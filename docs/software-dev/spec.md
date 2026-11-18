@@ -1,0 +1,147 @@
+# Software Development: feature spec
+
+Draft. No name yet (it comes last, see [principles](../principles.md)).
+
+Priorities:
+- **P0:** it can't be demoed without it.
+- **P1:** what makes it win.
+- **P2:** only if there's time.
+
+Each feature lists the rating-form line it earns.
+
+## Who it's for
+
+- **Students** in an intro CS course, AP CS Principles or AP CS A, practicing on their own or in class.
+- **Teachers**, who want debugging practice built from the code they already teach.
+- **Self-learners**, the same as students but with no class around them.
+
+**The problem:** practice is almost all writing code. Debugging gets learned by accident, and students now read a lot of code they didn't write.
+
+**How we'll know it works:** a pilot class takes a short debugging test before and after two weeks of use, alongside a group that doesn't use it if the teacher allows. We report what we measure, including a small or null result. *(Overall benefit, Coding Practices: requirements and testing)*
+
+## The core loop (P0)
+
+1. **Puzzle.** A short program (8 lines for beginners, at most 25), a one-line description of what it should do, and one failing example: input, expected output, actual output. A timer counts up.
+2. **Find.** Click the line with the bug. The first click is what gets rated. You can keep trying afterwards to learn, but the result is already settled.
+3. **Fix.** Beginners pick from three or four candidate edits. Advanced players edit the line directly. Either way, the fix is graded by running hidden tests, so any correct fix counts, not only ours.
+4. **Review.** The diff, one sentence on why the test failed, the bug's theme, your time and rating change, and (P1) where other players clicked.
+
+Keyboard: `j`/`k` move between lines, `Enter` selects, `1`–`4` pick a fix, `n` goes to the next puzzle.
+
+*(Technical Skill: flow; Creativity)*
+
+## Ratings (P0)
+
+- **Glicko-2** for players and puzzles. Each attempt counts as a game between the player and the puzzle: the player wins if the first click is the right line and the fix passes. Time is shown but not rated, as on Lichess.
+- **New players** start at 1500 with high uncertainty, so the first few puzzles calibrate quickly.
+- **Choosing the next puzzle:** an unseen puzzle rated near the player, leaning toward themes they miss (P1).
+- **Puzzle ratings** start from playtesting. Puzzles with too few attempts are marked provisional.
+- **Tested against the paper:** Glickman's Glicko-2 paper includes a worked example (a 1500 player with RD 200 plays three games and ends at 1464.06, RD 151.52). That becomes our first unit test.
+
+*(Complexity, Technical Skill, Coding Explanation)*
+
+## Where puzzles come from
+
+### Hand-written starter set (P0)
+
+About 60 puzzles covering every theme, each checked by two of us. Real, idiomatic code, not textbook toys.
+
+### The generator (P1, the technical centerpiece)
+
+**Input:** a correct Python function and its tests.
+
+**Mutation operators**, each tied to a theme:
+
+| Theme | Example change |
+| --- | --- |
+| Off-by-one | `range(n)` → `range(n - 1)`, `<` → `<=`, `i + 1` → `i` |
+| Wrong operator | `//` → `/`, `and` → `or`, `==` → `is` |
+| Shared reference | `b = a[:]` → `b = a`, `[[0] * n for _ in range(m)]` → `[[0] * n] * m` |
+| Mutable default | `seen=None` → `seen=[]` (the `if seen is None` check then never runs) |
+| Early return | `return` moved inside the loop |
+| Wrong base case | `n == 0` → `n == 1`, base case removed |
+| Accumulator not reset | `total = 0` moved outside the outer loop |
+| Wrong variable | two variables of the same type swapped at one use |
+| Order of steps | two adjacent dependent statements swapped |
+
+**The filter.** A mutant becomes a puzzle only if it:
+1. still parses and runs (syntax errors are the compiler's job, not a puzzle)
+2. fails at least one test, so the bug is real
+3. passes at least one test, so it's a subtle bug and not a broken function
+4. changes one line, so "click the line" has exactly one answer
+5. isn't flagged by a linter (pyflakes), because a bug a tool finds isn't worth a person's time
+6. isn't a duplicate of an existing puzzle once the diff is normalized
+
+That's all the filter promises. Whether a bug is *realistic* is judged by people: the starter set sets the standard, every generated puzzle has a report button, and teachers approve puzzles before students see them.
+
+**Sandbox.** Code runs in Pyodide (Python compiled for the browser) inside a Web Worker. If a test takes longer than a set time (for example, a mutant with an infinite loop), the worker is terminated and a new one started. Nothing touches the network or the disk.
+
+**Teacher import (P1).** Paste a function and its tests, get a list of candidate puzzles, approve the good ones, and share the set as a file or a code.
+
+*(Complexity, Creativity, Coding Explanation)*
+
+## Modes
+
+| Mode | What it is | Priority |
+| --- | --- | --- |
+| Rated | the core loop, endless | P0 |
+| Race | two players, the same puzzles, first to five, over the local network | P0 for the demo, P1 for users |
+| Daily | one puzzle a day for everyone, with a shareable text result | P1 |
+| Rush | three minutes, as many as you can, three misses and you're out | P1 |
+| Class | a teacher hosts a room; students join on the same network; the teacher sees which themes the class misses | P2 |
+
+## Progress (P1)
+
+- rating graph
+- accuracy by theme and the weakest themes
+- history of attempts, each one reopenable
+- streak of days practiced
+
+## Architecture
+
+- **Web app** in TypeScript. Framework still to be decided; pick what the team can explain.
+- **Runs fully offline.** All assets, including Pyodide, are served from the laptop. No CDN calls during the demo.
+- **At the competition:** the laptop runs a small local server that serves the app and relays races over WebSockets. A battery-powered travel router makes the network, and the tablets open the laptop's address.
+- **Clock sync for races:** the client sends its time, the server replies with its own, and the client estimates the offset from several round trips, keeping the one with the shortest delay. Races start at an agreed server time, so both screens reveal the puzzle together.
+- **Storage:** each device keeps its own progress locally. A hosted copy is used for the pilot and syncs attempts when online. The competition laptop carries a snapshot of the pilot data for the review heat map and puzzle ratings.
+
+## Code judges are likely to pick
+
+Keep each of these small, commented at the top (what it does and why it's built this way), and tested next to the code.
+
+| Module | What to be able to explain |
+| --- | --- |
+| mutation operators | how an AST change is made and mapped to a theme |
+| filter | each of the six checks and why it exists |
+| sandbox worker | how timeouts work and why it's safe |
+| Glicko-2 | the update step, and why Glicko-2 and not Elo (it tracks uncertainty) |
+| puzzle selection | how "near your rating" and "weak themes" combine |
+| race clock and room | offset estimation, and what happens when a tablet drops |
+| review aggregation | how clicks become the heat map |
+
+*(Coding Explanation ×3, Code Documentation ×2)*
+
+## Evidence for Coding Practices (×2)
+
+Keep it as we go, not at the end:
+- **Requirements:** survey results, teacher interview notes, user stories.
+- **Design:** this spec, an architecture diagram, and decision notes ("why Pyodide", "why Glicko-2").
+- **Implementation:** reviewed pull requests and a readable commit history.
+- **Testing:** unit tests (Glicko-2 against the paper, every mutation operator, the filter), an end-to-end test of the core loop, usability sessions with notes, and a generated test report.
+
+## Not building
+
+- **An AI hint chat.** It's an API call with nothing to explain, and it needs internet. AI-drafted explanations are fine if we review them and store them as data. Log them for the reflection.
+- **Accounts** beyond a local profile and, later, a class code.
+- **Java**, until the Python pilot is done.
+- **A mascot that talks.** See [principles](../principles.md).
+
+## Milestones
+
+Dates depend on our state's calendar, which we still need to check.
+
+1. **Core loop working:** 30 hand-written puzzles, Glicko-2 with its test, offline build. Five students playtest it.
+2. **Generator v1, review screen, race over the local network.** The pilot class starts.
+3. **Pilot results in hand, code documented, test report generated.** First full timed rehearsal.
+4. **State conference.**
+5. **Fixes from state, then the code freeze before the mid-May national deadline.**
