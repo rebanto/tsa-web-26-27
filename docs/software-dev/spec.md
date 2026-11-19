@@ -17,14 +17,14 @@ Each feature lists the rating-form line it earns.
 
 **The problem:** practice is almost all writing code. Debugging gets learned by accident, and students now read a lot of code they didn't write.
 
-**How we'll know it works:** a pilot class takes a short debugging test before and after two weeks of use, alongside a group that doesn't use it if the teacher allows. We report what we measure, including a small or null result. *(Overall benefit, Coding Practices: requirements and testing)*
+**How we'll know it works:** there's no formal class pilot, because the administrative pain isn't worth it. Instead, teammates, friends and chapter members play during development, and we write down where they get stuck. If there's time, a few of them take a short debugging test before and after a week of use. We report what we measure along with how many people it comes from, even if the numbers are small. *(Overall benefit, Coding Practices: requirements and testing)*
 
 ## The core loop (P0)
 
 1. **Puzzle.** A short program (8 lines for beginners, at most 25), a one-line description of what it should do, and one failing example: input, expected output, actual output. A timer counts up.
 2. **Find.** Click the line with the bug. The first click is what gets rated. You can keep trying afterwards to learn, but the result is already settled.
 3. **Fix.** Beginners pick from three or four candidate edits. Advanced players edit the line directly. Either way, the fix is graded by running hidden tests, so any correct fix counts, not only ours.
-4. **Review.** The diff, one sentence on why the test failed, the bug's theme, your time and rating change, and (P1) where other players clicked.
+4. **Review.** The diff, one sentence on why the test failed, the bug's theme, your time and rating change, and (P2) where other players clicked, once enough people have played.
 
 Keyboard: `j`/`k` move between lines, `Enter` selects, `1`–`4` pick a fix, `n` goes to the next puzzle.
 
@@ -35,7 +35,7 @@ Keyboard: `j`/`k` move between lines, `Enter` selects, `1`–`4` pick a fix, `n`
 - **Glicko-2** for players and puzzles. Each attempt counts as a game between the player and the puzzle: the player wins if the first click is the right line and the fix passes. Time is shown but not rated, as on Lichess.
 - **New players** start at 1500 with high uncertainty, so the first few puzzles calibrate quickly.
 - **Choosing the next puzzle:** an unseen puzzle rated near the player, leaning toward themes they miss (P1).
-- **Puzzle ratings** start from playtesting. Puzzles with too few attempts are marked provisional.
+- **Puzzle ratings** start from our own estimates (by theme and length) and update as people play. Puzzles with too few attempts are marked provisional.
 - **Tested against the paper:** Glickman's Glicko-2 paper includes a worked example (a 1500 player with RD 200 plays three games and ends at 1464.06, RD 151.52). That becomes our first unit test.
 
 *(Complexity, Technical Skill, Coding Explanation)*
@@ -103,7 +103,7 @@ That's all the filter promises. Whether a bug is *realistic* is judged by people
 - **Runs fully offline.** All assets, including Pyodide, are served from the laptop. No CDN calls during the demo.
 - **At the competition:** the laptop runs a small local server that serves the app and relays races over WebSockets. A battery-powered travel router makes the network, and the tablets open the laptop's address.
 - **Clock sync for races:** the client sends its time, the server replies with its own, and the client estimates the offset from several round trips, keeping the one with the shortest delay. Races start at an agreed server time, so both screens reveal the puzzle together.
-- **Storage:** each device keeps its own progress locally. A hosted copy is used for the pilot and syncs attempts when online. The competition laptop carries a snapshot of the pilot data for the review heat map and puzzle ratings.
+- **Storage:** each device keeps its own progress locally. A hosted copy collects playtesters' attempts when online. The competition laptop carries a snapshot of that data for puzzle ratings and the heat map.
 
 ## Code judges are likely to pick
 
@@ -124,7 +124,7 @@ Keep each of these small, commented at the top (what it does and why it's built 
 ## Evidence for Coding Practices (×2)
 
 Keep it as we go, not at the end:
-- **Requirements:** survey results, teacher interview notes, user stories.
+- **Requirements:** survey results, notes from a conversation with a CS teacher, user stories.
 - **Design:** this spec, an architecture diagram, and decision notes ("why Pyodide", "why Glicko-2").
 - **Implementation:** reviewed pull requests and a readable commit history.
 - **Testing:** unit tests (Glicko-2 against the paper, every mutation operator, the filter), an end-to-end test of the core loop, usability sessions with notes, and a generated test report.
@@ -133,15 +133,15 @@ Keep it as we go, not at the end:
 
 - **An AI hint chat.** It's an API call with nothing to explain, and it needs internet. AI-drafted explanations are fine if we review them and store them as data. Log them for the reflection.
 - **Accounts** beyond a local profile and, later, a class code.
-- **Java**, until the Python pilot is done.
+- **Java**, until the Python version is finished.
 - **A mascot that talks.** See [principles](../principles.md).
 
 ## Milestones
 
-Dates depend on our state's calendar, which we still need to check.
+Dates depend on the Georgia state conference, which we still need to look up.
 
-1. **Core loop working:** 30 hand-written puzzles, Glicko-2 with its test, offline build. Five students playtest it.
-2. **Generator v1, review screen, race over the local network.** The pilot class starts.
-3. **Pilot results in hand, code documented, test report generated.** First full timed rehearsal.
-4. **State conference.**
+1. **Core loop working:** 30 hand-written puzzles, Glicko-2 with its test, offline build. Teammates and a few friends playtest it.
+2. **Generator v1, review screen, race over the local network.** Chapter members playtest it.
+3. **Code documented, test report generated, survey written up.** First full timed rehearsal.
+4. **Georgia state conference.**
 5. **Fixes from state, then the code freeze before the mid-May national deadline.**

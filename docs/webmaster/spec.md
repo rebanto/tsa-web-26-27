@@ -78,7 +78,7 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 
 **Each puzzle records:** id, section, theme, type, prompt, payload, answer, explanation, sources, rating, and, where a model was involved, which model and when.
 
-**After every puzzle:** the answer, why it's right, the source, and how testers answered ("62% of 41 testers picked B, November 2026"). These answer splits come from playtesting and are shipped with the site, labeled with the count and the date. A live database would add nothing for a judge who's alone, and it's one more thing that can break.
+**After every puzzle:** the answer, why it's right, the source, and how testers answered ("62% of 23 testers picked B, March 2027"). These answer splits come from playtests with chapter members and friends, are shipped with the site, and are labeled with the count and the date. A puzzle answered by fewer than 10 people shows no split. A live database would add nothing for a judge who's alone, and it's one more thing that can break.
 
 ## Gamification and progress
 
@@ -91,7 +91,7 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 | Daily puzzle | One a day, with a shareable text result | P1 | |
 | Rush | Three minutes, as many as you can | P1 | |
 | Bots | Opponents at fixed ratings. A bot's chance of answering correctly comes from its rating against the puzzle's rating. | P1 | |
-| Ghost runs | Recorded rush runs by real testers, labeled as such | P2 | |
+| Ghost runs | Recorded rush runs by us and chapter members, labeled as such | P2 | |
 | Progress page | Completion by section, XP, rating history, mastery by theme, weakest themes, badges, and what to do next | P0 | Theme Challenges, Graphics |
 
 **Sample profile:** a full dashboard, clearly labeled as sample data, so a judge sees what months of use look like. The judge's own progress starts empty and fills as they play.
@@ -129,10 +129,10 @@ These lines are easy points to lose. *(Function and Compatibility, Spelling and 
 
 ## Milestones
 
-Dates depend on our state's calendar, which we still need to check.
+Dates depend on the Georgia state conference, which we still need to look up.
 
 1. **The skeleton:** site map, design system, the puzzle engine, completion and XP, one lesson per section. Deployed, with the link checker running.
-2. **All P0 lessons and the tool guide.** First playtest with 10 students.
-3. **Ratings, badges, the progress page and the sample profile.** Playtest with 20 or more students, and collect their answer splits.
-4. **State conference.**
+2. **All P0 lessons and the tool guide.** First playtest with chapter members.
+3. **Ratings, badges, the progress page and the sample profile.** A second chapter playtest, collecting answer splits.
+4. **Georgia state conference.**
 5. **P1 lessons, a polish pass, the reflection and the reference page finished.** Freeze before the mid-May deadline.

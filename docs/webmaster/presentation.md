@@ -51,7 +51,7 @@ The format, from the guide: up to 10 minutes, up to six team members, two or mor
 
 ### Roles
 
-Six people, six areas, so everyone has something substantive to say:
+Split these areas among whoever is in the room, so everyone has something substantive to say:
 1. Fundamentals content
 2. Tools & Techniques content
 3. Ethics content

@@ -22,7 +22,8 @@ Everything below comes from the 2027–28 guide and rating form.
    - **So:** they can use the product, not just watch it. The first interaction has to work within ten seconds, with no instructions.
 3. **That makes multiplayer possible.**
    - The Webmaster judges score alone. Ours are at a table with the presenters.
-   - **So:** a judge racing a presenter is the most memorable demo available. It's also the riskiest part, so it needs a fallback (see [presentation.md](presentation.md)).
+   - Judges do pick up a device when handed one.
+   - **So:** a judge racing a presenter is the centerpiece of the demo. It's still the riskiest part, so it keeps a fallback (see [presentation.md](presentation.md)).
 4. **There's no internet unless you bring it.**
    - TSA provides no Wi-Fi. A hotspot is allowed, but "students should have an alternate presentation plan in case access is unavailable." The laptop runs "solely on battery power."
    - **So:** the whole product, including the race, runs offline from the laptop. Any AI either runs on the laptop or isn't needed for the demo.
@@ -46,13 +47,13 @@ Everything below comes from the 2027–28 guide and rating form.
    - **So:** polish is the price of entry, not the strategy. The hours go into the engine, the tests and being able to explain them. This is the opposite of Webmaster, where 80 of the 150 website points are about how the site reads and looks.
 10. **The problem has to be real.**
     - The guide asks teams to "identify a societal need", and judges score "overall benefit of the work" and "how well the problem identified is solved."
-    - **So:** we need evidence: a survey of students, a teacher interview, and a small pilot with a before-and-after measure. That evidence is also our requirements.
+    - **So:** we need evidence, without a formal class pilot (the administrative pain isn't worth it): a short survey of students we know and our TSA chapter, a conversation with a CS teacher, the published research, and notes from informal playtests. That evidence is also our requirements.
 11. **The presentation has required contents:** design process, end-user applications, a demonstration, and information on the design.
     - **So:** build the seven minutes around those four headings.
 12. **The paperwork is scored.**
     - Nationally, the code is due in mid-May as a GitHub URL or PDF, along with the Resources and AI Reflection (up to 4 pages, ×1, 10 points).
-    - State rules differ. Washington, for example, runs a January virtual round with code and a one-page summary.
-    - **So:** check our state's calendar now. The first deadline may be in January.
+    - Georgia runs regular rounds only, with no early virtual round, so our first real deadline is the state conference.
+    - **So:** look up the Georgia state conference date and its submission deadline, and put them at the top of the milestones.
 13. **AI is allowed**, subject to the General Rules section we haven't read yet.
     - **So:** use AI where it's the best tool, keep the parts judges will quiz us on in our own code, and log every use for the reflection as we go.
 14. **Judges vary widely in background, and events run late.**
@@ -77,7 +78,7 @@ The details, priorities and the code we expect to be asked about are in [spec.md
 - Complexity and Technical Skill: a bug generator, a sandbox, a rating system and real-time sync, all written by us.
 - Coding Explanation: each of those is a small module with a clear purpose that a judge can pick.
 - Creativity: rated debugging with generated puzzles is something we haven't found anywhere.
-- Benefit: a pilot in a real CS class gives us a measured result.
+- Benefit: survey results, the research, and what playtesters actually struggled with.
 
 **Prior art:**
 - the book *Find the Bug* (on paper, 2005)
@@ -90,8 +91,8 @@ We haven't found a site with rated puzzles backed by a generator. That's a searc
 **Risks:**
 - **Generated bugs that are trivial or unfair.** The filter in the spec catches the mechanical problems. A report button and a hand-checked starter set catch the rest. Puzzle ratings alone won't, because an unfair puzzle just looks hard.
 - **Non-programmer judges.** Use 8-line puzzles that show the expected and actual output, so it reads like spot-the-difference.
-- **Ratings with no players.** Ratings mean nothing with 30 users. The pilot class and playtesters provide the data, and the demo only shows real numbers.
-- **Java.** AP CSA students are the obvious class audience, and running Java in the browser is a project of its own. Python comes first, and Java gets decided after the first pilot.
+- **Ratings with few players.** There's no pilot class, so puzzle ratings start from our own difficulty estimates and move as teammates, friends and chapter members play. The demo shows how the ratings work, not population statistics, and any number we show says how many people it comes from.
+- **Java.** AP CSA students are the obvious class audience, and running Java in the browser is a project of its own. Python comes first, and Java gets decided once the Python version is finished.
 
 ### If the team doesn't care about debugging
 
@@ -112,10 +113,7 @@ The Webmaster direction uses the same puzzle-and-rating shape. That's fine if th
 
 ## Open questions
 
-- Do preliminary-round SD judges actually pick up a device when handed one? This decides whether the race is the centerpiece or a bonus.
-- Can we get a CS teacher to pilot this with a class before the state conference?
-- What are our state's deadlines and format?
-- Who are the (up to) three presenters?
+- When is the Georgia state conference, and when is the code due for it?
 - What does the General Rules section on AI say, and what's on the reflection form?
 
 ---
@@ -123,7 +121,6 @@ The Webmaster direction uses the same puzzle-and-rating shape. That's fine if th
 Sources:
 - the 2027–28 Software Development guide and rating form
 - [TSA Themes and Problems](https://tsaweb.org/competitions/themes-and-problems?hspage=3)
-- [Washington TSA Software Development](https://www.washingtontsa.org/high-school-events/software-development)
 - [Find the Bug (book)](https://oreilly.com/library/view/find-the-bug/0321223918)
 - [Code.org debugging lesson](https://studio.code.org/s/coursed-2024/lessons/4)
 - [Daily Debug Challenge](https://www.producthunt.com/products/daily-debug-challenge/reviews)
