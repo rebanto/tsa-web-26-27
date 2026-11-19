@@ -46,7 +46,7 @@ The script runs 6:30, leaving 30 seconds for overruns.
 
 ## Code questions (30 points)
 
-Left open on purpose; we'll work out how to handle it closer to the conference. For now:
+Left open on purpose. In the team's experience, judges are usually lenient here, so it gets little prep for now and we'll work it out closer to the conference. For now:
 
 - Keep the code readable and the editor open on the laptop, so whatever a judge picks can be shown.
 - Practice explaining parts of the code to each other now and then.
