@@ -46,20 +46,10 @@ The script runs 6:30, leaving 30 seconds for overruns.
 
 ## Code questions (30 points)
 
-This is the heaviest line on the form, and it happens in three minutes.
+Left open on purpose; we'll work out how to handle it closer to the conference. For now:
 
-- **Every presenter can explain every module** listed in the [spec](spec.md#code-judges-are-likely-to-pick).
-- **The answer shape:** what it does → why it's built this way → how we tested it → what we'd change. About 60 seconds.
-- **Have the code ready to show:** the editor open on the laptop, the key files already in tabs, and a code tour at the top of the README so a judge reading the repo knows where to look.
-- **Drill weekly:** one teammate opens a random file from the repo and says "walk me through this." Rotate who answers.
-- **Prepare for these:**
-  - Why Glicko-2 and not Elo?
-  - How do you stop a generated bug from running forever?
-  - How do you know a generated bug is realistic?
-  - How did you use AI, and which parts did you write yourselves?
-  - How do you know students actually get better?
-  - What was the hardest bug *you* hit while building this?
-  - What would you do with another month?
+- Keep the code readable and the editor open on the laptop, so whatever a judge picks can be shown.
+- Practice explaining parts of the code to each other now and then.
 
 ## The table
 
