@@ -13,7 +13,7 @@ Each feature lists the rating-form line it earns.
 
 | Page | What's on it | Priority |
 | --- | --- | --- |
-| Home | One sentence saying what this is, today's puzzle playable right there, the three sections with your completion, and a link to the tour. Not a marketing splash page. | P0 |
+| Home | One sentence saying what this is, the starter lesson ("What counts as AI") playable right there, the three sections as the foldout syllabus with your completion, and a link to the sample profile once it exists (P1). Not a marketing splash page. | P0 |
 | Fundamentals, Tools & Techniques, Ethics | Each section's index: lessons in order, its puzzles, its rating and completion | P0 |
 | Lesson | An interactive explainer with sources, ending in two or three check puzzles | P0 |
 | Puzzles | The rated trainer across all sections: rated, daily and rush | P0 rated, P1 others |
@@ -76,15 +76,15 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 - ruling with a reveal
 - scenario chain
 
-**Each puzzle records:** id, section, theme, type, prompt, payload, answer, explanation, sources, rating, and, where a model was involved, which model and when.
+**Each puzzle records:** id, section, theme, type, prompt, payload, explanation, sources, and, where a model was involved, which model and when. Factual checks also record the answer and a rating. Ethics rulings record the real outcome and the strongest counter-argument instead, and aren't rated.
 
-**After every puzzle:** the answer, why it's right, the source, and how testers answered ("62% of 23 testers picked B, March 2027"). These answer splits come from playtests with chapter members and friends, are shipped with the site, and are labeled with the count and the date. A puzzle answered by fewer than 10 people shows no split. A live database would add nothing for a judge who's alone, and it's one more thing that can break.
+**After every puzzle:** for factual checks, the answer, why it's right and the source. For Ethics rulings, what actually happened and the strongest argument against the student's ruling, with no right or wrong; Ethics completion and rating come from its factual checks. Factual checks also show how testers answered ("62% of 23 testers picked B, March 2027"). These answer splits come from playtests with chapter members and friends, are shipped with the site, and are labeled with the count and the date. A puzzle answered by fewer than 10 people shows no split. A live database would add nothing for a judge who's alone, and it's one more thing that can break.
 
 ## Gamification and progress
 
 | Feature | Rule | Priority | Line |
 | --- | --- | --- | --- |
-| Completion | A lesson is complete when its checks are passed. Each section shows a percentage, and the header shows all three. | P0 (required) | Theme Challenges |
+| Completion | A lesson is complete when its checks are passed. Each section shows a count out of its full lesson count ("1 of 7") with a bar, and the header shows all three. | P0 (required) | Theme Challenges |
 | XP | Earned by completing lessons and solving puzzles. It measures how much you've done. | P0 | Theme Challenges |
 | Section ratings | Glicko-2, moving up and down. They measure skill, separately from XP. | P0 | Theme Challenges, Content |
 | Badges | About 15, each for something real ("finished Fundamentals", "1600 in Ethics", "10 fake citations caught", "beat the 1800 bot", "7-day streak"). Drawn by hand in the site's style. | P1 | Graphics, Theme Challenges |

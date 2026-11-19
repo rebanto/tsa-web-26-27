@@ -29,4 +29,5 @@ These apply to both entries and should outlast any one plan. When a decision is 
 - **Real content everywhere.** No placeholder text, fake testimonials, invented user counts or made-up statistics. Sample data is labeled as sample.
 - **Speed is design.** Everything responds instantly, every action has a keyboard shortcut, and there are no spinners where the data is local.
 - **Restraint.** One typeface family, a restrained palette, and motion only when it explains something.
+- **Fonts follow content, not sections.** Headings and body use the same face on every page. Mono marks code, data and machine output wherever it appears. Different parts of a product never get different fonts or accent colors to look distinct; they differ by structure.
 - **Screenshot test.** Would it look at home next to Lichess, Monkeytype, Linear or Desmos? If it would look at home on a generic ed-tech landing page, start over.

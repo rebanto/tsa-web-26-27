@@ -8,10 +8,10 @@ Picture the judge: a rating form in one window, our site in the other, and a sta
 
 ### The first five minutes
 
-1. **The home page answers "what is this?" in one sentence**, shows the three sections by name, and offers today's puzzle right there.
-2. **One click plays a puzzle.** The review screen right after it shows the rating move and the completion count, so the gamification is visible within the first minute.
-3. **The header always shows progress** across the three sections.
-4. **The tour.** A small "Take the three-minute tour" link on the home page goes through one lesson, one puzzle, the progress page and the sample profile. It's for any visitor, judges included. Steelman of the other side: a link that says "for judges" reads as pandering, so don't label it that way. Maitso, which won Nationals, had a box addressed to judges, so being helpful didn't hurt it.
+1. **The home page answers "what is this?" in one sentence**, shows the three sections as the foldout syllabus with counts out of each section's full lesson count ("0 of 7"), and starts the starter lesson right there.
+2. **The starter lesson is "What counts as AI"** (about 90 seconds is the playtest target). It completes after its normal checks, like any lesson. Finishing it visibly completes a lesson, so the gamification shows within the first two minutes, and then it hands the visitor the other two sections. This replaces a separate "tour" link (see [visual.md](visual.md)).
+3. **The header always shows progress** across the three sections, and a running head on every page says where you are and the lesson's check count.
+4. **A clearly labeled sample profile** (P1) shows what months of use look like, from its own entry point.
 
 ### Make every rating line findable
 
