@@ -159,7 +159,7 @@ Code Documentation (×2) is scored from the repo, so its first screen is a desig
 - a hand-drawn architecture diagram
 - a screenshot of the trace fork
 - the test report
-- a code tour pointing to the modules judges are likely to pick
+- a short code tour pointing to the main modules
 
 **Try.** It's the highest-value drawing in the event.
 

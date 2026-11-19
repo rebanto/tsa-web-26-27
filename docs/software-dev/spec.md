@@ -105,18 +105,9 @@ That's all the filter promises. Whether a bug is *realistic* is judged by people
 - **Clock sync for races:** the client sends its time, the server replies with its own, and the client estimates the offset from several round trips, keeping the one with the shortest delay. Races start at an agreed server time, so both screens reveal the puzzle together.
 - **Storage:** each device keeps its own progress locally. A hosted copy collects playtesters' attempts when online. The competition laptop carries a snapshot of that data for puzzle ratings.
 
-## Code judges are likely to pick
+## Code judges might pick
 
-Keep each of these small, commented at the top (what it does and why it's built this way), and tested next to the code.
-
-| Module | What to be able to explain |
-| --- | --- |
-| mutation operators | how an AST change is made and mapped to a theme |
-| filter | each of the six checks and why it exists |
-| sandbox worker | how timeouts work and why it's safe |
-| Glicko-2 | the update step, and why Glicko-2 and not Elo (it tracks uncertainty) |
-| puzzle selection | how "near your rating" and "weak themes" combine |
-| race clock and room | offset estimation, and what happens when a tablet drops |
+Left open for now. The likely candidates are the mutation operators, the filter, the sandbox worker, Glicko-2, puzzle selection and the race clock. Keeping each one small and commented at the top is enough for now.
 
 *(Coding Explanation ×3, Code Documentation ×2)*
 
