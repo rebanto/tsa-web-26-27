@@ -30,7 +30,7 @@ Everything below comes from the 2027–28 guide and rating form.
 5. **The setup is measured.**
    - It must fit in 2'×2'×2', and the coordinator's packet includes a measuring tape.
    - "Computer hardware is present" is the only go/no-go check.
-   - **So:** plan the table (laptop, travel router, two tablets) and bring a spare laptop with the build on it.
+   - **So:** plan the table (laptop, phone hotspot, two iPads) and bring a spare laptop with the build on it.
 6. **50 of the 160 points depend on your code.**
    - Coding Explanation (×3, 30 points): judges pick a section of the code you submitted, and you explain its purpose and how it's built. They must ask at least one question about the code, and it all happens inside the three-minute question period.
    - Code Documentation (×2, 20 points): commenting, structure, formatting, readability.
