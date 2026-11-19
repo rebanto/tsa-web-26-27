@@ -32,40 +32,42 @@ The script runs 6:30, leaving 30 seconds for overruns.
 
 | Time | What happens | Who | Required heading |
 | --- | --- | --- | --- |
-| 0:00–0:20 | One sentence on who we are and what this is. Hand a judge the tablet: "Find the bug." | A | |
-| 0:20–1:05 | The problem, with our evidence: survey numbers, a teacher quote. | B | end-user applications |
-| 1:05–3:00 | **Race:** a judge against a presenter, first to three, starting with the featured puzzle. The countdown starts at 1:05 and the race is capped at 75 seconds including it; at the cap, whoever solved more wins. By 2:20, the review of the featured puzzle: the test receipt and the trace checkpoint. | A drives, C talks | demonstration |
-| 3:00–4:15 | **Generator:** a judge picks a function from a list, and the inspection screen shows the real count after each filter check, one accepted bug with its failing test, and one rejected bug with the check that rejected it. | C | information on the design |
-| 4:15–5:15 | **Design process:** survey → requirements → architecture → tests (with the count and the report) → playtesting. | B | design process |
-| 5:15–6:00 | **Who uses it:** students, teachers, self-learners. Teachers importing their own code is named as future work. | A | end-user applications |
-| 6:00–6:30 | **Close:** one thing playtesting showed us and one sentence on what's next. | B | |
+| 0:00–0:55 | **Hook & Problem (hands free—don't hand over the iPad yet):** who we are, one punchy contrast (*"Every coding site trains writing code from scratch; almost none train finding bugs in code you didn't write—even though students read AI and teammate code every day"*), plus our survey numbers and CS teacher quote. | A → B | end-user applications |
+| 0:55–1:40 | **Synced 1-Puzzle Sprint:** hand the judge the iPad at `0:55`. Shared `3-2-1` countdown on both iPads and the laptop scoreboard, 35-second cap on one ultra-readable 8-line featured puzzle. | A drives, C talks | demonstration |
+| 1:40–2:45 | **The Payoff (Review):** live test receipt, **live `sys.settrace` Trace Fork** pinpointing the exact variable divergence, and the 4-second **"Explain it back"** comprehension check. | C | demonstration |
+| 2:45–4:05 | **Generator:** a judge picks a function from a short list, and the inspection screen shows the real filter counts (`84 → 52 → 19 → 6`), subtlety ranking, one subtle accepted bug, and one rejected infinite loop (`stopped at 10,000 steps in 3 ms`). | C | information on the design |
+| 4:05–5:10 | **Design process:** survey → requirements → 5 small core modules → automated tests (Glicko-2 paper test + operator/filter/tracer tests + report) → playtest metrics (fix accuracy + comprehension). | B | design process |
+| 5:10–5:55 | **Who uses it:** high school students, self-learners, and CS teachers (importing homework functions + JSON/QR puzzle packs named as future work). | A | end-user applications |
+| 5:55–6:30 | **Close:** one concrete thing playtesting changed and one clean closing sentence. | B | |
 
 **If a judge won't play:** judges usually do, but don't push if one doesn't. Two presenters race each other, or one presenter solves a puzzle while narrating. Rehearse this version just as often as the main one.
 
 **Slides:** few, and only where a picture beats the product: the evidence, the architecture diagram and what playtesting showed. Keep them in the app or on the laptop, not on a separate device.
 
-## Code questions (30 points)
+## Code questions (30 points — ×3, biggest single score line)
 
-Left open on purpose. In the team's experience, judges are usually lenient here, so it gets little prep for now and we'll work it out closer to the conference. For now:
+Never assume judges will be lenient at State or Nationals semifinals. Prepare by architecture rather than memorizing scripts:
 
-- Keep the code readable and the editor open on the laptop, so whatever a judge picks can be shown.
-- Practice explaining parts of the code to each other now and then.
+- Keep all 5 core modules (`mutator.py`, `filter.py`, `tracer.py`, `glicko2.ts`, `clock_sync.ts`) pure, plain, and under ~150 lines, linked from a **"Start the Code Tour Here"** table in our dedicated repo's root `README.md`.
+- Keep all 5 tabs already open in the laptop editor before walking in so any presenter can walk through any file cold in 45 seconds.
+- Practice 3-minute surprise code questions in every rehearsal.
 
 ## The table
 
-- **Hardware:** the laptop, a phone hotspot (TSA provides no Wi-Fi), two iPads on stands, and a spare laptop with the build in the bag.
-- **Measure it at home** with a tape. 2'×2'×2' is small once there are stands.
-- **Before walking in:** everything charged, the hotspot on, the server running, the tablets on the start screen and locked to the app (Guided Access or kiosk mode). Setup at the table should take under a minute.
+- **Dress code (20% penalty if wrong):** official royal blue TSA shirt, gray/black dress pants or skirt (no jeans, leggings, cargo pockets, or shorts), black dress shoes + dark socks (no sneakers or boots).
+- **Hardware:** the laptop, a **$30 pocket travel router** on a USB battery bank (`192.168.8.1`), two iPads on stands (with matte screen protectors), a spare laptop with the exact build in the bag, and a **printed backup binder** (Plan of Work Log, advisor-signed Student Copyright Checklist, architecture diagram, test report).
+- **Measure it at home** with a tape. `2'×2'×2'` is tight once there are stands; setup window is typically 5 minutes.
+- **Before walking in:** everything charged, the travel router on, the local server running, Pyodide preloaded, and the tablets on the start screen locked to the app (Guided Access). Table setup takes under 60 seconds.
 - **Fallbacks, in order:**
-  1. The network fails: the judge plays the featured puzzle solo on the laptop and gets the same review.
+  1. The router/network fails: the judge plays the featured puzzle solo on the laptop and gets the same live review.
   2. The laptop fails: switch to the spare.
   3. Everything fails: a screen recording of the full demo, on the laptop and on a phone.
 
 ## Rehearsal
 
-- At least ten full timed runs before the state conference. Record them and watch them back.
-- Present to people who've never seen it (teachers, parents) and let them be the judges, including the code question.
-- Practice the failure drills: turn off the hotspot in the middle of the race.
+- At least ten full timed runs before the **Feb 12** submission / **Mar 17–20** State conference. Record them and watch them back.
+- Present to people who've never seen it (teachers, parents) and let them be the judges, including a surprise code question.
+- Practice the failure drills: unplug the travel router in the middle of the sprint.
 - Keep a three-minute version for events running late.
 - After the preliminary round, write down every question we fumbled and fix the answers before the semifinal.
 

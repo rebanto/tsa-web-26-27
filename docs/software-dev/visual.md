@@ -72,7 +72,7 @@ This is unlike designing for a website:
 
 **P0: the same interaction for every bug.** Two to four candidate edits, each written out in full, all chosen with the same tap. Advanced players can type on the laptop.
 
-**Where candidates come from:** the generator's operators applied to the buggy line produce the wrong options, which we then check by hand. Writing about 200 distractors by hand for the starter set isn't realistic.
+**Where candidates come from:** operator templates generate distractors automatically for simple operator/boundary bugs, while structural bugs (aliasing, mutable defaults, variable swaps) store 2–3 tight hand-authored distractors in JSON. Every distractor is checked by hand across the 25–30 starter puzzles.
 
 **Maybe, later: gestures by bug type**, such as scrubbing a number for off-by-one, tapping an operator to cycle it, or dragging a line to reorder steps.
 - **Generated puzzles only.** The mutation already defines what's editable, so the gesture comes free. Hand-written puzzles would each need an extra interaction schema.
@@ -84,41 +84,38 @@ This is unlike designing for a website:
 
 **Where it's shown:** on the same tablet, in the same layout. The checkpoint panel takes the place of the fix column, so there's one layout to design, not two.
 
-**a. Trace fork (Try).** The best teaching visual in the file, scoped down from the first draft. **Hand-written puzzles only:** each needs an authored checkpoint, and generated puzzles don't have one. For the demo puzzles, the traces are recorded ahead of time rather than computed live.
-- one failing input, and one meaningful checkpoint shown for both versions, with the failing test highlighted
-  - for example: "the buggy loop stops before the last item; the fixed loop visits it"
-- labeled "first difference" only when the two traces really line up to that point (branches, repeated lines and changed loop counts can make raw traces hard to align)
-- traces capped to a few steps around the difference, plus a hard step limit
-- Pyodide preloaded during setup, so no judge ever watches it start (the test receipt still runs live)
+**a. Live Trace Fork (Try, P0).** The best teaching visual in the file—now **computed live on every puzzle** (hand-written, generated, or a player's custom fix) via the exact same `sys.settrace` hook that kills infinite loops in <5ms. Zero hardcoded traces.
+- captures local variable values on each line for `buggy_fn(failing_input)` vs. `fixed_fn(failing_input)`
+- aligns both executions and highlights the **exact first line and variable where they disagree** (for example: `"the buggy loop stops before the last item; the fixed loop visits it"`)
+- traces capped to a few steps around the divergence, plus a 10,000-step hard limit
+- Pyodide preloaded during setup (and benchmarked on actual iPads in Milestone 1), so no judge ever watches it start
 - a full trace scrubber can wait
 
-**b. Explain it back (Maybe).** After a solve, pick *why* the fix worked from three one-line explanations. It takes four seconds and turns "I found it" into "I understand it". It also gives a second honest number (understanding, next to accuracy) for "how do you know students get better?"
+**b. Explain it back (Try, P1 — included on the featured demo puzzle).** After a solve, pick *why* the fix worked from three concise one-line explanations. It takes four seconds, kills the *"students are just guessing"* objection, and gives a second honest number (understanding, next to fix accuracy) for "how do you know students get better?"
 
 **d. Rating move.** The number ticks to its new value. Provisional ratings (few attempts) are labeled as provisional.
 
 ## 5. Race
 
-- **First to three,** on approachable puzzles, with a hard cutoff of about 75 seconds that includes the countdown. At the cutoff, whoever solved more wins, and a tie is a tie. The race must end by about 2:20 in the script so the review keeps its time.
-- **The first race puzzle is the featured puzzle:** hand-written, with its recorded checkpoint. If nobody solves it, the review runs the original and the reference fix and shows that receipt and checkpoint, both labeled "Reference fix".
-- **The laptop scoreboard:** two big lanes, each puzzle a box that fills when solved.
-- **The countdown:** one shared 3-2-1 on both tablets and the laptop at the start. Repeating it before every puzzle would cost demo seconds the review needs.
-- **The clock offset** (for example "offset 12 ms") appears in the presenter overlay (section 7), ready for the question "how do you keep them in sync?". It doesn't belong on the scoreboard.
-- **Fallback:** if the network fails, the judge plays the same featured puzzle solo on the laptop and gets the same review. No second race layout to build.
-- **The review is the payoff, not the race.** A judge may ask whether racing rewards speed over understanding. The script uses the race as the setup and spends its time on the review.
-- **Kept in the app, cut from the script:** the post-race replay timeline.
-- **Dropped:** live opponent cursors.
+- **In the live demo: a 1-puzzle 35-second synced sprint** on the featured 8-line puzzle (the app still keeps First-to-Three for real students). Capped at 35 seconds including the countdown so non-programmer judges aren't overwhelmed and the Review screen gets a full minute (`1:40–2:45`).
+- **The featured puzzle** is written in plain English (e.g., `apply_discount(price, is_member)` with an obvious `>` vs. `>=` or `+` vs. `-` mistake—zero slice tricks) so even a non-coder judge can spot it. If nobody finishes by the cap, the review runs the original and the reference fix live and shows the real test receipt and live Trace Fork, both labeled `"Reference fix"`.
+- **The laptop scoreboard:** two big lanes, with clear solve status and elapsed time.
+- **The countdown:** one shared `3-2-1` on both tablets and the laptop at the start, proving clock sync immediately.
+- **The clock offset** (for example `"offset 12 ms"`) appears in the presenter overlay (section 7), ready for the question "how do you keep them in sync?". It doesn't belong on the scoreboard.
+- **Fallback:** if the pocket router fails, the judge plays the same featured puzzle solo on the laptop and gets the same live review. No second race layout to build.
+- **The review is the payoff, not the race.** A judge may ask whether racing rewards speed over understanding. The script uses the 35-second sprint as the hook and spends a full minute on the live Trace Fork + Explain It Back.
+- **Cut before Feb 12:** First-to-Three mode, post-race replay timeline, QR Judge-vs-Judge join, and live opponent cursors.
 
 ## 6. Making the generator visible
 
 The generator is our Complexity and Creativity points, and it's invisible unless we show it.
 
-- **The inspection screen (Try):** the original function, the real count after each filter check that can remove a candidate (for example `140 → 61 → 23 → 9 → 6`, measured, never invented, in the filter's actual order), then:
-  - **one accepted mutation** with its failing test
-  - **one rejected mutation** with the check that rejected it
-- **Motion:** about two seconds for the counts to land and the stamps to appear, then the screen holds still so a judge can ask about it.
-- **The timed-out mutant is not a separate beat.** It's one of the rejections, stamped "stopped after 2 s".
-- **The six-operator generator and this screen are required for the demo.** Teacher import and its operator switches are P2, mentioned in the script as future work.
-- **"Pick the missing test" (wild, Maybe):** the judge chooses one of three inputs, and a mutant the current tests miss goes from rejected to accepted. Only if it's real generator output and fits the time box.
+- **The inspection screen (P0):** the judge picks a real Python function from a short list, and the screen shows the real count after each filter check (for example `84 → 52 → 19 → 6`, measured, never invented, in the filter's actual order), ranked by **subtlety** (`tests_passed / total_tests`), then:
+  - **one top-ranked accepted mutation** with its failing edge-case test
+  - **one rejected mutation** stamped with why it was thrown out (e.g., `"Stopped at 10,000 steps in 3 ms"` or `"Caught by AST check"`)
+- **Motion:** about two seconds for the counts to land and the stamps to appear (fast because `sys.settrace` stops infinite loops in <5ms with no worker reboot), then the screen holds still so a judge can ask about it.
+- **The timed-out mutant is not a separate beat.** It's one of the rejections, stamped `"stopped at 10,000 steps (3 ms)"`.
+- **The six-operator generator and this screen are required for the demo.** Teacher import is P2, mentioned in the script as future work.
 
 ## 7. Presenter overlay
 
@@ -170,22 +167,24 @@ Code Documentation (×2) is scored from the repo, so its first screen is a desig
 - **A printed specimen card** of an easy puzzle: **Drop for now.** It competes with handing a judge the tablet at 0:20. Pick one, and the tablet wins.
 - **Stickers:** Maybe, understated.
 
-## Rejected outright, with the steelman
+## Rejected outright / cut before Feb 12
 
 - **Green-on-black "hacker" style.** Steelman: it says "code". Fails because it's a cliché and hard to read under conference lighting.
 - **Squashing bugs.** Steelman: satisfying. Fails because it's juvenile.
 - **Confetti on solve.** The tests turning green is the reward.
 - **Free typing on tablets as the main fix input.** Steelman: closest to real debugging. Fails because it's slow on glass, and a judge will fumble it.
 - **A mascot reaction to mistakes.** See 9.
+- **Cut clutter before Feb 12:** Daily mode, Rush mode, QR Judge-vs-Judge join, Field Guide species illustrations, Streak calendar, "Pick the missing test", "Watch 1 variable" hint, "Bug DNA" tags, and stickers.
 
 ## Decided
 
-- **Drawing (2026-11-18):** a teammate can draw, so the beetle, any species drawings and the architecture diagram are hand-drawn.
-- **Devices (2026-11-18):** iPads, probably our own, networked by a phone hotspot (the guide says TSA provides no Wi-Fi and allows a hotspot). The team is confident the hotspot works; the solo-on-laptop fallback still covers a failure.
-- **Screen fit is not urgent.** About 12 lines on an iPad is a fine working limit. Measure the exact viewport once the iPads are in hand, not before. Opening the app from the Home Screen hides Safari's toolbars and gains height.
+- **Drawing (2026-11-18):** a teammate can draw, so the optional beetle (subject to 5-stranger check) and the architecture diagram are hand-drawn.
+- **Devices (2026-11-18 / finalized 2026-11-19):** iPads networked over a **$30 pocket travel router** (USB battery bank powered, fixed `192.168.8.1` LAN—fits inside `2'×2'×2'` and avoids ballroom 2.4 GHz congestion and iOS hotspot drops). Solo-on-laptop fallback covers any network failure.
+- **Week-1 runtime check:** benchmark offline Pyodide on real iPads vs. native Python subprocess on the competition laptop before building the full sandbox.
+- **Screen fit:** about 12 lines on an iPad in landscape (`Home Screen` web app hides Safari toolbars).
 
-## Next steps
+## Next steps (start Milestone 1)
 
-1. Choose which Try items are P0.
-2. Turn the choices into component-system requirements: tokens sized for three viewing distances, the code view, the line marks (select, commit, correct), the failing-case headline, the test receipt, the candidate-fix list, the checkpoint panel, the funnel counts, the race lane and the start screen.
-3. Only then build the component system, and build screens from it.
+1. Split Software Development into its own dedicated GitHub repo, lock working name + stack, send the 5-question student survey, and run the Week-1 iPad runtime spike.
+2. Build component tokens sized for three viewing distances + the Copy Desk puzzle screen, line marks (`valid_lines`-safe), test receipt, live Trace Fork, generator funnel, and sprint scoreboard.
+3. Prove the 3 core P0 pillars before touching any P1/P2 extras.
