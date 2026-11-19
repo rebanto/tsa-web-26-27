@@ -27,9 +27,9 @@ The three registers are **roles**, not looks:
 
 **Type: the same everywhere.** One text face for headings and body on every page, in every section. Mono is used only where the content calls for it (code, recorded model outputs, token IDs, data labels), and it means the same thing in every section. Fonts follow the kind of content, never the section. Switching faces by section (for example a serif heading in Ethics and a sans heading elsewhere) would make it read as three sites stitched together, even within one superfamily.
 
-**Color: one accent for the whole site,** on a neutral paper-and-ink base, with right and wrong shown by shape as well as color (✓ and ✗), and no gradients. A per-section color would be a second way of switching identity by section, and the structure already tells the sections apart.
+**Color: one main accent plus clear status colors,** on a warm paper-and-ink base (never cold, sterile monochrome), with right/wrong/unsupported always paired with shapes (`✓`, `✗`, `~`) and no gradients. Different sections never switch accent colors—structure tells them apart.
 
-**Distinct by structure:** the index page shape and numbering in the table above. It costs no extra art. The index shape owns each index page, and the isometric trail (2a) is secondary on it, since the trail is the one thing that looks the same in all three sections.
+**Distinct by structure:** the index page shape and numbering in the table above. Each section index owns its native layout completely (Manual figures, Workbench table, Casebook docket)—no identical isometric trail pasted across all three.
 
 **Proving it:** the registers have to hold up on the three **section index pages** first, since a judge sees those before any lesson.
 
@@ -41,212 +41,137 @@ Every P0 figure is an instance of one of six shared compositions, so the compone
 
 | Composition | What it does | Used by |
 | --- | --- | --- |
-| **reveal a split** | guess, then see the real distribution | 4b next word, 4c temperature, 4d draw-it |
-| **matched pair** | two things side by side, difference highlighted | 4i prompts, Studying with AI, tool comparisons |
-| **tap to mark** | mark parts of a text, or tap items to sort them into bins | 4a tokens (guessing splits), 4j fact-check, 4k redaction, 0 "Sort it" (two bins) |
-| **drag a threshold** | move points or a line and watch the result change | 4e decision boundary (drag examples, the line redraws), 4o threshold tool |
-| **case fold** | facts revealed in order, then the outcome | 4m case folders, 4n what changed your mind |
-| **annotated specimen** | a thing with labeled parts and a numbered caption, no interaction needed | 4h tool spec sheets, 4l prompt anatomy, Fundamentals figure captions |
+| **reveal a split** | guess, then see the real distribution | `4.3` next-word fan, `4.5` temperature (P1) |
+| **matched pair** | two things side by side, difference highlighted | `4.7` prompts & Coach vs. Shortcut, `4.6` tool comparisons |
+| **tap to mark** | mark parts of a text, or tap items to sort them into bins | `4.1` Sort it, `4.3` tokens, `4.8` Hallucination Autopsy, `4.9` redaction |
+| **drag a threshold** | move points or a line and watch the result change | `4.2` Clickbait classifier + Break It Mode |
+| **case fold** | facts revealed in order, then the outcome | `4.11` False accusations, `4.12` Fakes & consent, `4.13` Air Canada, `4.14` Class AI Policy |
+| **annotated specimen** | a thing with labeled parts and a numbered caption, no interaction needed | `4.6` tool spec sheets, `4.16` energy & privacy receipt (P1), Fundamentals figure captions |
 
-**One flagship per section** gets custom work beyond its composition: token tiles (Fundamentals), the claim-by-claim fact-check (Tools), and what changed your mind (Ethics). Everything else stays plain.
+**One flagship per section** gets custom work beyond its composition: token tiles + token tax (Fundamentals), the claim-by-claim Hallucination Autopsy (Tools), and the Class AI Policy Simulator / what changed your mind (Ethics). Everything else stays plain.
 
-**Correctness marks (✓ ✗) are for factual checks only.** Ethics rulings get evidence and outcomes as feedback, never right or wrong. Ethics completion and rating come from its factual checks (for example "what did the court actually decide?"), not from rulings.
+**Correctness marks (`✓` `✗`) are for factual checks only.** Ethics rulings get evidence and outcomes as feedback, never right or wrong. Ethics completion comes from finishing the case interactions and policy stress tests—never from an Elo trivia rating.
 
-## 2. The course map
+## 2. Navigation & site shape (sorted)
 
-### 2a. Isometric trail (your idea)
-- Each lesson in a section is a low slab in isometric projection, connected along a path.
-- **Encoding: completion only, labeled.** A slab is drawn as an outline (not started), half-filled (started) or solid (complete), and each slab carries its lesson title. The list view is the index page's own list, table or docket, not a separate list.
-- **Drawn from data, not by hand:** slabs are generated from the lesson list with isometric math in SVG, so adding a lesson needs no new art.
-- **Where it lives (decided): inside each section index page,** as that section's own trail of 4–7 slabs, not one big map of every lesson. The home page uses the foldout syllabus (2d).
-- **Mobile:** designed at 390px first like the rest of the index page, as a vertical column of slabs.
-- **Verdict: Try**, with the encoding above.
-- **Dropped from the first draft: slab height as mastery.** The data model doesn't support it (completion is tracked per lesson, but skill is rated per section, and each lesson has only a few puzzles). Height in perspective is also hard to compare, and taller slabs hide shorter ones. Badges placed as objects on the terrain go with it.
-
-### 2b. Transit map
-- Three lines with lessons as stations, Beck or Vignelli style. A few **real** interchanges show where lessons connect across sections, such as Tokens ↔ Bias in the data, and Why models make things up ↔ Checking the output.
-- An interchange must not read as a prerequisite. Every lesson stays one click away.
-- **Verdict: Maybe, as a figure, not as navigation.** Its only homes (the about page and a printed poster) are themselves P1 or Maybe. It and the concept deck (2c) do the same job, so at most one survives.
-
-### 2c. Concept deck
-- Every concept as a tile (Tokens, Embeddings, Temperature, Bias), grouped by section and filled in as you learn it. The tile grid from the periodic-table idea, without the chemistry framing.
-- Shows the breadth of the curriculum on one screen, and works as a second view on the progress page.
-- **Verdict: Maybe.**
-
-### 2d. Foldout syllabus
-- Three labeled columns: every lesson, a one-line sample of its activity, and completion by section. On a phone they stack in the same order.
-- It's the plainest option and the easiest to read. The trail has to beat it to earn its place.
-- **Verdict: Try, decided as the home page navigation.**
-
-### Dropped
-- **Tech tree:** gating content hurts a judge who wants to jump around.
-- **The map is a neural network:** drifts toward the glowing-brain cliché, and the analogy is loose.
-- **Fog of war:** a judge's first view would be mostly fog.
-- **Bookshelf:** static, and only fits a fully editorial direction.
+- **Home page (`Foldout syllabus` + 15s warm-up — P0):** Three labeled columns showing every shipped lesson, a one-line sample of its activity, and section completion (`0 of N`), paired with a compact 15-second 4-card warm-up ("Rules or Learned?") right beside/above it. Plainest option, scannable in 5 seconds, stacks cleanly on phones (`390px`) and school Chromebooks (`1366×768`).
+- **Section index pages (P0):** Each section commits 100% to its native layout—Manual figure list (Fundamentals), Workbench comparison matrix (Tools), Casebook docket (Ethics).
+- **1-page Student Cheat Sheet / Glossary (P0):** Clean quick reference of key terms + MLA/APA disclosure rules linked straight from every lesson.
+- **Cut completely:** Isometric slab trail (`2a`), Transit map (`2b`), Concept Deck (`2c`), Tech tree, Neural-network map, Fog of war, Bookshelf.
 
 ## 3. Page layouts
 
 ### Home
-- **The desk (Try):** the first screen gets a judge from "what is this?" to doing something.
-  - one sentence saying what the site is
-  - the starter lesson, below
-  - **the foldout syllabus (2d) as the three-section block:** three columns, every lesson with a one-line sample of its activity and its completion, plus a count out of the full section ("1 of 7"). On a phone the columns stack in the same order. It continues below the first screen; it doesn't have to fit in one viewport.
-  - the **starter lesson**: "What counts as AI", the first Fundamentals lesson, in its normal form. It completes after its normal checks are passed, like every lesson, and that visibly updates the Fundamentals count. 90 seconds is the playtest target, not a promise. It's the same lesson and the same progress record whether it's started from the home page or from Fundamentals.
-  - a link to the clearly labeled sample profile (P1; the link appears once it exists)
-  - References in the header
-- **The starter lesson replaces the "three-minute tour" link.** Finishing it is the tour: completion changes, and you're handed the other two sections. This keeps the completion rule consistent with the spec, where completion comes from passing a lesson's checks, not from the daily puzzle.
-- **Dropped:** the full-screen map as the home page, the daily "front page" edition (a judge visits once), and the single-puzzle minimal home (it hides the sections).
+- **The desk (Try):** the first screen gets a judge from "what is this?" to trying something *without* pushing the three sections below the fold:
+  - one plain sentence saying what the site is
+  - a **15-second 4-card warm-up** ("Rules or Learned?") right beside/above the syllabus—completing those 4 taps visibly ticks Fundamentals progress and links straight into the rest of Lesson 1, Tools, or Ethics
+  - **the foldout syllabus as the three-section block:** three columns, every shipped lesson with a one-line sample of its activity and live completion count (`0 of N` shipped lessons). On a phone the columns stack cleanly.
+  - a 1-click button to preview the **Sample Student Profile (P0)**
+  - References, About, and Progress in the header
+- **Dropped:** putting a full multi-step lesson inline on Home (buries the 3 sections on phones and laptops), a full-screen map home, or a daily "front page" edition.
 
 ### Every page
-- **A running head** under the header: `Ethics · Case 3 of 6 · 3 checks` (the lesson's check count). The judge always knows where they are. A time estimate is added only once playtest timings exist, since unmeasured numbers break [principles](../principles.md). **Try.** It's the cheapest Layout and Navigation point available.
-- **Header progress:** three section names with plain counts, always out of the section's full lesson count ("1 of 7", not "1 of 4 P0 lessons"). Section ratings appear on the progress page, not as header sparklines.
-- **Mobile first for the two most-seen pages:** the home page and the section index pages are designed at 390px wide first, since Function and Compatibility scores mobile.
+- **A running head** under the header: `Ethics · Case 2 of 4 · 2 checks` (always out of shipped lessons). The judge always knows where they are. **P0.**
+- **Header progress:** three section names with plain counts out of each section's **shipped, playable** lesson count—never unbuilt placeholders.
+- **Design for real student screens first:** `390px` phones AND `1366×768` school Chromebooks.
 
-### Lesson
-- **Steps on one scrolling page:** learners go step by step, future steps are visible and dimmed (not locked), and a judge can scroll ahead. **Try.**
-- **Scrollytelling** with a sticky figure, for the longer explainers. **Maybe.**
-- **Margin notes for sources** (Tufte-style), so "well researched" shows at a glance. **Try.**
-- **A static poster frame for every interactive figure:** before anyone touches it, the figure shows a meaningful finished state, so a judge who clicks nothing still sees it working. It uses a worked example, never the answer to the active check or the outcome of the current case. **Try.**
-- **Glossary hovers:** **Maybe.**
-- **Mobile:** plain stacked order (text, then figure, then checks). No sliding sheet.
+### Lesson (max ~250 words · 1 interactive · 2 checks · ~2 minutes)
+- **Steps on one scrolling page:** future steps are visible and lightly dimmed (never locked), so a judge can skim ahead.
+- **Margin / inline footnotes for sources** (Tufte-style), so "well researched" shows at a glance.
+- **Worked starting state:** every interactive figure shows a meaningful worked example before anyone clicks (never spoiling the active check).
+- **Mobile:** plain stacked order (text, then figure, then checks).
 
-### Progress page (P0, the page that most literally answers "visually track completion")
-- **Top:** your own progress first, from empty: completion by section as counts and bars, then XP.
-- **Then:**
-  - section ratings with their history
-  - weakest themes
-  - badges
-  - one sentence on what to do next
-- **Empty state:** a first-time visitor sees a clear "nothing yet, start here" with the starter lesson, plus the link to the sample profile once it exists (P1). Never a page of zeros.
-- **The sample profile** has its own entry point and a persistent "sample data" label.
+### Progress page (P0 — 4 clean widgets only, zero clutter)
+- **Widget 1:** Section completion bars (`done of shipped`) + XP.
+- **Widget 2:** **Confidence Calibration chart** (accuracy vs. `50% / 75% / 95%` confidence calls).
+- **Widget 3:** **Ethics Profile** (which of the Five Ethical Lenses you weight most + how often new evidence shifted your call).
+- **Widget 4:** Hand-drawn **Skill Badges** (8–10 real skill badges, P1).
+- **Empty state:** a clear "Start here" CTA plus a 1-click **"Preview Sample Student Profile"** button (P0) with a persistent `Viewing Sample Progress · Switch back to yours` top ribbon.
+
+### Cheat Sheet / Glossary (P0)
+- A single clean reference page of core terms (*Token, Hallucination, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure format*) linked directly from every lesson.
 
 ### References
-- A real bibliography. Every source is tagged with where it's used, can be filtered by section, and is linked from the margin notes. Tool comparisons carry a "checked on" date, because the site freezes in May. **Try.**
+- A real bibliography (MLA/APA). Every source is tagged with where it's used, can be filtered by section, and is linked from the margin notes. Tool comparisons carry a `"checked on"` date, because the site freezes in Feb/May. Embeds + links direct downloads for the advisor-signed **Student Copyright Checklist PDF** and **Plan of Work Log**. **Try.**
 
 ### 404
 - Leads with "This page doesn't exist" and the way back. Below that, a short, clearly marked example: a confident AI-style answer about the missing page, with fact-check marks showing it's made up. **Try,** as polish after the working pages. It doesn't replace the link checker.
 
-## 4. Representations inside lessons
+## 4. Lesson interactives (sorted cleanly: P0 first, P1 second, graveyard cut)
 
-Each figure names its lesson. **P0** marks figures for the P0 lessons in [spec.md](spec.md).
+Each P0 lesson has **exactly one** focused interactive (no double-stuffed pages).
 
 ### Fundamentals (the manual)
 
-**0. Sort it.** *Lesson: What counts as AI. P0, and the starter lesson.* Tap to sort everyday things (a spam filter, a calculator, autocomplete, a thermostat) into "follows rules someone wrote" and "learned from examples". Tap-to-mark composition. **Try.**
-
-**a. Tokens as tiles.** *Lesson: Tokens. P0.* Type anything and see it split into tiles with their IDs. Then the same sentence in several languages (checked translations), with tile counts side by side, labeled with the tokenizer used: "for these sentences and this tokenizer". Links to Ethics (Petrov et al., 2023). **Try. The flagship for this section.**
-
-**b. Next word as a branching fan.** *Lesson: Predicting the next word. P0.* Possible next words fan out, each branch as thick as its recorded probability. Click a branch to extend the sentence. **Try.**
-
-**c. Temperature as a reshaping distribution.** *Lesson: Randomness (P1).* Bars of ranked next-word probabilities that flatten as the temperature slider rises, with a few sampled draws falling into the bars. Changed from the first draft's Galton board, whose peg geometry teaches the wrong mechanism. **Try.**
-
-**d. "You draw it" predictions.** *Lesson: Tokens (guess the token counts by language before the reveal).* Draw your guess, then see the real bars drawn over it (NYT, "You Draw It"). **Maybe.** Tapping a guess does the same job more cheaply.
-
-**e. Decision boundary as a fence.** *Lesson: Learning from examples. P0.* Drag examples into two piles and watch the separating line redraw, then drag a point until the classifier gets it wrong. Our own classifier code. **Try.**
-
-**f. Meaning map.** *Lesson: Meaning as distance.* Precomputed embeddings shown in 2D, with a note that 2D projections distort. **Maybe.**
-
-**g. A tiny model you can see all of.** *Lesson: Predicting the next word (an extension).* A small character-level model we write and train ourselves, with weights shipped as a small file, running in the page and labeled as a toy. It demystifies by showing everything, and every line can be explained in the interview. **Maybe (wild).** Strong, but a real engineering project.
-
-**No lesson yet (Maybe until one claims them):** the scale scroll ("if one book were one pixel"), attention lines, and the denoising scrubber.
+- **P0 · `4.1` Sort it + 3 Playable Eras.** *Lesson 1.* Sort everyday tech into rules vs. learned, then try 3 tiny live demos (`1966 ELIZA` regex → `Markov Chain` JS → `Transformer` probability fan). *(Perceptron merged into `4.2` so we don't build the same math twice.)*
+- **P0 · `4.2` Clickbait Classifier + Break It Mode (GradVex-inspired).** *Lesson 2.* Drag real Clickbait vs. Normal headlines (`ALL-CAPS` vs. `!`) and watch our classifier fence redraw—then toggle **Break It Mode** (corrupt 30% of labels, drop half the data, inject noise, or overfit) and predict what fails before hitting Run.
+- **P0 · `4.3` Tokens + Token Tax + Next-Word Fan (Flagship).** *Lesson 3.* Live JS tokenizer showing tiles + IDs, a 4-language **Token Tax** meter (English, Spanish, Hindi, Korean; Petrov et al., 2023), and a clickable recorded next-word probability fan showing why "sounds likely" creates hallucinations.
+- **P1 · `4.4` Context Window Spotlight.** *Lesson 4.* Live 45-token window over a short school chat showing old instructions slide out of memory.
+- **P1 · `4.5` Temperature Distribution.** *Lesson 5.* Ranked probability bars flattening as temperature rises.
 
 ### Tools & Techniques (the workbench)
 
-**h. Tool spec sheets.** *Lesson: The tool guide. P0.* Every tool gets the same label (what it's for at school, cost, whether it cites sources, what it keeps, age limits), with a "checked on" date and one recorded example. **Try.**
-
-**i. Prompt before and after.** *Lesson: Prompts that work. P0.* Two or three matched pairs: a weak prompt and an improved one, each with several recorded outputs, and the observable difference highlighted (for example, whether the output followed the requested format). Changed from the first draft's 16-way mixing desk: 16 recordings are cheap to store but expensive to curate, and one sample per setting makes random variation look like an effect. The full mixing desk stays a **Maybe** for later. **Try.**
-
-**j. Claim-by-claim fact-check.** *Lesson: Checking the output. P0.* Every claim in an AI answer is underlined. Check each one against a source and it gets a proofreader's mark (✓, ✗ or "unsupported"). **Try. The flagship for this section.**
-
-**k. Redact before you send.** *Lesson: What not to paste (P1).* Tap to select the parts of a message that shouldn't be sent, then preview exactly what would go out. The review shows what was missed. **Try.**
-
-**l. Prompt anatomy.** *Lesson: Prompts that work.* Brackets in the margin label each part of a good prompt. **Try,** as a static figure.
-
-**l2. Summary versus quiz.** *Lesson: Studying with AI, not instead of it. P0.* A matched pair: "summarize this" and "quiz me on this", each with recorded outputs, and the student picks which one helps them learn. Reuses the matched-pair composition. **Try.**
-
-**Maybe:** the card catalog (fake citation among real ones) and the snap-together citation builder.
+- **P0 · `4.6` Tool Spec Matrix + Model Matchmaker.** *Lesson 1.* Real named tools grouped by school task with filterable cost/speed/privacy specs and `"checked on"` dates, paired with 3 realistic school Matchmaker scenarios (including `"Use no AI"`).
+- **P0 · `4.7` Prompt Pairs + Coach vs. Shortcut.** *Lesson 2.* Matched before/after prompt pairs and a 3-turn recorded Coach (`"quiz me with hints"`) vs. Shortcut (`"write my summary"`) comparison on AP Bio / Algebra + 1-question recall check.
+- **P0 · `4.8` Hallucination Autopsy + Citation Sleuth (Flagship).** *Lesson 3.* Underlined claims in a recorded AI answer + a 4-source bibliography beside **3 clickable evidence cards** (encyclopedia excerpt, journal lookup showing a paper doesn't exist, math scratchpad). Stamp each `✓ Verified`, `✗ Made up`, or `~ Unsupported`.
+- **P0 · `4.9` Model Detective + Privacy Redact.** *Lesson 4.* Spend 4 of 10 structured probes on a mystery flawed model (recorded outputs) to diagnose its hidden weakness (sycophancy, fake citations, arithmetic failure, recency bias), plus a quick tap-to-redact privacy check.
+- **P1 · `4.10` Prompt Injection Defense.** *Lesson 5.* Offline recorded injection cases where students patch a leaky system prompt.
 
 ### Ethics (the casebook)
 
-**m. Case folders.** *Every case lesson. The shared frame is P0; each case keeps its lesson's priority in the spec.* A summary sheet, facts revealed in order, documents with redactions you uncover, and the real outcome last. **Try,** as the shared frame.
+Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags (*Who benefits/bears costs, Consent, Disclosure, Substitution, Verification*).
 
-**n. What changed your mind.** *Lessons: False accusations, Where's the line at school.* After each new fact, rate the case and pick which evidence mattered. The payoff shows your earlier and later reasons side by side. Other testers' lines are **not** shown on the public page, because they'd read like an answer key. **Try. The flagship for this section.**
+- **P0 · `4.11` "Human or AI?" Opener + What Changed Your Mind.** *Lesson 1 (False accusations).* 6 curated writing excerpts (including a non-native English student essay!) with Confidence Checks, followed by Liang et al. (2023) step by step showing how your reasons shift.
+- **P0 · `4.12` Fakes, Consent & Synthetic Media.** *Lesson 2 (Promoted to P0 for 2026–27 relevance).* Static recorded voice/image deepfake cues + 2024 New Hampshire robocall case weighed through Consent & Verification.
+- **P0 · `4.13` Who's Responsible? Case Folder.** *Lesson 3.* 2024 Air Canada chatbot ruling (`Connects from ← Hallucinations`).
+- **P0 · `4.14` Write Your Class's AI Policy (Co-Flagship).** *Lesson 4.* Toggle 5 real classroom rules, run **5 school-year stress tests** (ESL polish, AP CS debugging, pasting classmates' grades, false detector flag, cited generated lab report), and generate a copyable MLA/APA disclosure blurb + printable 1-page policy.
+- **P1 · `4.15` Bias in the Data.** *Lesson 5.* COMPAS + automated grading / multilingual bias (`Connects from ← Tokens`). *(COMPAS mathematical threshold slider cut permanently.)*
+- **P1 · `4.16` Energy & Privacy Receipt.** *Lesson 6.* Sourced estimates (with ranges) comparing text vs. image prompts vs. streaming video + free vs. school data retention.
 
-**o. The threshold tool.** *Lesson: Bias in the data.* Two groups of people as dots and a threshold you drag. Each fairness criterion is named, the counts behind each rate are shown, and the claim stays limited to what the displayed data shows: on this data, these two criteria can't both be equal. After Google's "Attacking discrimination with smarter machine learning". **Try,** if the team can explain it plainly in the interview. If not, it's cut, and the case folder carries the lesson.
+## 5. Gamification and progress visuals (4 clean widgets)
 
-**p. Policy consequences.** *Lesson: Write your class's AI policy (P1).* Your rules are run against a fixed set of cases, and each case shows what your rule allows and who it affects. No green "pass", because a contested judgment shouldn't look settled. **Try.**
-
-## 5. Gamification and progress visuals
-
-- **Completion:** plain counts and bars by section, in the header and on the progress page. **P0.**
-- **Section ratings** with a history line, on the progress page. **Try.**
-- **Badges:** flat, drawn, on a simple grid, with how each was earned written under it. **Try**, drawn by a teammate. Flip animations are deferred.
-- **Confidence betting:** before some answers, set how sure you are, and the progress page shows a calibration chart. It pairs with the lesson on models being confidently wrong. **Maybe (P1).** Deep, but not needed for the first release.
-- **Streak calendar,** GitHub-style. **Maybe.**
-- **Answer reveal:** for factual checks, the right answer, why, and the source. For Ethics rulings, what actually happened and the strongest argument against your ruling, with no right or wrong. Tester answer splits appear on factual checks only (on rulings they'd read like an answer key), and only after at least 10 answers, labeled with the count and the date (see [spec.md](spec.md)). **Try.**
-- **Bots named after AI history:** **Maybe.** Putting "400" next to ELIZA suggests ELIZA's real skill is being rated, which is false. If bots earn their place, label them as simulated opponents and keep the history in a history activity.
+- **Completion + XP (P0):** plain counts and bars by section in the header and Progress.
+- **Confidence Calibration chart (P0):** pick `Guess 50% / Pretty Sure 75% / Certain 95%` before factual checks; Progress plots accuracy vs. confidence.
+- **Ethics Profile (P0):** shows which of the **Five Ethical Lenses** you emphasize most and how often new evidence shifted your call.
+- **Skill Badges (P1):** 8–10 flat, hand-drawn badges ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete").
+- **Spot the Misconception (P0/P1):** offline Feynman check at the end of key lessons (tap the wrong assumption in a classmate's 2-sentence explanation).
+- **Answer reveal (P0):** factual checks show right answer + one sentence of why + source + Calibration update; Ethics shows real outcome + strongest counter-argument + Ethics Profile update. Optional tester splits show only after ≥10 real testers.
 
 ## 6. Provenance: showing what's human and what's machine
 
 - **Every recorded model output has one consistent look:** a left rule and a visible label giving the model and the date. The label expands to show the prompt and any edits we made.
-- **A visible switch** in the footer highlights the recorded model outputs on the page, and nothing else. The lesson text is ours, so the switch must never suggest otherwise.
-- **A colophon page** (Maybe; course content sources are TBD later): what we wrote, what models wrote, and how we checked it, in the casebook style. It merges provenance, the AI reflection and the interview's "how did you use AI?" into one page. It only works if we're willing to be specific and truthful.
-
-**Verdict: Try, and make the labels P0.**
+- **A visible switch** in the footer labeled **"Highlight AI Examples"** outlines every recorded AI output on the page—never called "Human vs. Machine" so judges always know our lesson prose is 100% student-written. **P0.**
 
 ## 7. Interaction patterns
 
 - **Predict, then reveal**, everywhere.
-- **Scrub numbers in text** (Tangle-style): **Maybe.**
-- **One-key answers** (`1`–`4`, `Space` to continue).
-- **Designed focus rings.**
-- **No shake on a wrong answer.** On a factual check, show the right answer and one sentence of why.
+- **One-key answers** (`1`–`4`, `Space`/`Enter` to continue) + touch-friendly tap targets.
+- **Designed focus rings** and **WCAG AA contrast**.
+- **No shake or buzzers on wrong answers.**
 - **Sound off.**
-- **Reduced motion:** every animation has a static version, and every figure has a plain table or list behind it.
-- **Command palette and shortcut sheet:** cut from the first build.
+- **Reduced motion:** static fallbacks for every animation and plain text/table fallbacks behind interactive charts.
 
-## 8. Mascot candidates
+## 8. Mascot
 
-At most one, quiet, drawn by a person (see [principles](../principles.md)).
+At most one quiet mascot, hand-drawn by a teammate (see [principles](../principles.md)). Candidate: a tiny rectangular **token tile** character. Show the drawing to 5 honest students—if it looks cheesy or clip-arty, **ship with crisp geometric icons and no mascot.** Never a robot, glowing brain, or owl.
 
-| Candidate | Verdict |
-| --- | --- |
-| **A token:** a small rectangular tile with feet, the same shape as the token tiles in 4a | **Try**, drawn by a teammate. If the drawing doesn't land, no mascot. |
-| A desk lamp | Maybe. Pixar's lamp is too close. |
-| A pencil | Maybe. |
-| A robot, a brain, or an owl | Drop. |
+## 9. Cut permanently (out of scope)
 
-## 9. Off-screen
-
-- **A print stylesheet:** lessons print as clean handouts, and the transit map prints as the interview poster. **Maybe.**
-- **Stickers:** P2 at most.
-
-## Rejected outright, with the steelman
-
-- **A full 3D WebGL world.** Steelman: the most memorable possible first screen. Fails because it loads slowly on school laptops, performs badly on phones, and judges are short on patience.
-- **Circuit boards, glowing brains, blue-purple gradients.** The default AI look.
-- **Terminal or hacker aesthetic.** Steelman: it feels "technical". Fails because it's a cliché and alienates ninth graders.
-- **A chat box as navigation.** It needs a live model, and it's the most generic AI interface there is.
-- **The site gains color as you progress.** Steelman: a beautiful metaphor for demystifying. Fails because the judge sees a mostly gray site.
-- **A story world with a guide character.** A premise.
-- **Slab height as mastery.** See 2a.
+- Full 3D WebGL worlds, glowing brains, purple-blue gradients, hacker/terminal aesthetics, chat-box navigation, "site gains color as you progress", and story worlds with talking guides.
+- From the 22-page brainstorm (`TSA Web + SD 2026.pdf`): Competitive Arena (Prompt Golf, live Prompt Wars, Promptathon, Open/Engine Elo, Rush, Bots, Ghost Runs, Leagues, Friends, Spectator, Judge vs. Judge), live "Teach the Mascot" bot, onboarding commitment quiz, 11-subject AI + X tree, visual n8n workflow builder, and 3D/video/image generation lab.
+- Cut clutter from earlier drafts: Isometric slab trail, Transit map, Concept Deck, Shareable Readiness Card, You Draw It, Meaning Map, tiny character transformer, scale scroll, attention lines, denoising scrubber, COMPAS threshold slider, colophon page, scrub numbers, and stickers.
 
 ## Decided
 
-On 2026-11-18:
+On 2026-11-18 / finalized 2026-11-19:
 
-- The foldout syllabus is the home navigation, the trail lives inside each section index, and there's one accent and one typeface treatment for the whole site.
-- **A teammate can draw.** The mascot and badges are hand-drawn; the trail's slabs stay generated from data, with drawn details only where they help.
-- **Course content sources: TBD later.** The colophon question waits until the content exists.
+- **11 tight P0 lessons (3 · 4 · 4)**, 1 focused interactive each, ~250 words max, plus a 1-page Glossary/Cheat Sheet and 4 clean widgets on Progress.
+- Home uses the foldout syllabus + 15-second 4-card warm-up; each section index owns its native register cleanly.
+- Warm paper-and-ink base, one main accent + clear `✓`/`✗`/`~` status colors, one typeface family + mono for code/AI outputs.
+- **A teammate can draw.** Hand-drawn badges and optional mascot (subject to the 5-stranger quality test).
 
-## Next steps
+## Next steps (start Milestone 1)
 
-1. Choose which Try items are P0.
-2. Turn the choices into component-system requirements:
-   - tokens: type, color, spacing, motion
-   - primitives
-   - the six figure compositions (1b), with chart primitives underneath them (dots, bars, lines, a draggable threshold, a before-and-after pair)
-   - the answer-reveal pattern
-   - the table or list fallback behind every figure
-   - shared pieces: running head, section progress, lesson frame, figure frame with poster state, margin note, provenance label, empty states and the 404 frame
-3. Only then build the component system, and build screens from it. Prove the three section index pages before any lesson.
+1. Lock working name, framework/stack, JSON lesson schema, and section owners.
+2. Build component tokens + the 6 shared compositions + shared chrome (header, running head, provenance card, footer switch, empty/sample states).
+3. Prove the 3 section index pages at `390px` (phone) and `1366×768` (Chromebook) before building all 11 P0 lessons.

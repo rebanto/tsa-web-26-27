@@ -1,6 +1,7 @@
 # Webmaster 2026–27
 
 - [spec.md](spec.md): what we build
+- [visual.md](visual.md): visual directions, section registers, and interactive figures
 - [presentation.md](presentation.md): how the site presents itself to remote judges, and the interview
 - [../principles.md](../principles.md): how we decide, and the taste rules
 
@@ -23,8 +24,8 @@ Everything below comes from the 2027–28 guide and rating form.
 2. **A site behind a login is not judged.**
    - **So:** no account wall anywhere. Progress is saved in the browser and works from the first click.
 3. **Each judge is alone.**
-   - Leagues, friends, matchmaking and spectating show one person an empty screen.
-   - **So:** every competitive feature works for a single visitor. Use bots at fixed ratings, ghost runs (recorded attempts by real testers) and leaderboards seeded with those runs, labeled as such. An "invite a friend" screen is a dead end.
+   - Leagues, friends, matchmaking, bots and spectating either show an empty screen or feel like off-theme clutter.
+   - **So:** every interactive and gamified feature works natively for one visitor—completion bars, XP, Confidence Checks ("How sure are you?"), a visual topic grid, and hand-drawn skill badges. An "invite a friend" screen or fake Elo bot is a dead end.
 4. **Theme Challenges is the heaviest line (×3, 30 points).**
    - The top score needs a solution that is "well researched", every expected component, plus "additional related elements that enhance the final product", and "no unrelated or distracting elements".
    - **So:** more features score more, but only if each one is visibly about learning AI. Off-theme extras cost points, and the research has to show on the page (sources on every lesson), not just exist in our notes.
@@ -44,8 +45,10 @@ Everything below comes from the 2027–28 guide and rating form.
    - The top Function and Compatibility score needs no broken links or images, correct rendering in current Edge, Firefox and Chrome, and a site usable on mobile.
    - **So:** put interactive pieces in every section, run a link checker on every deploy, and test on a phone and in Firefox every week.
 10. **The deadline freezes the site.**
-    - Entries or changes after the mid-May deadline aren't judged, and the site must be reachable "24 hours a day, 7 days a week, 52 weeks per year."
-    - **So:** the site has to run unattended for months:
+    - **Georgia TSA State pre-conference freeze: Feb 12, 2027 (9:00 PM)** in `myGATSA` (State conference: **Mar 17–20, 2027**, Athens, GA).
+    - **National TSA freeze: mid-May 2027** (Nationals: **June 23–27, 2027**, Orlando, FL).
+    - Changes after a deadline aren't judged (and can disqualify), and the site must stay reachable 24/7.
+    - **So:** the site runs completely unattended for months:
       - no API key that expires or runs out of credit
       - no free-tier database that pauses when idle (Supabase pauses idle free projects)
       - pinned dependencies
@@ -55,18 +58,18 @@ Everything below comes from the 2027–28 guide and rating form.
     - It exposes keys, costs money, hits rate limits, has outages, and answers differently every time.
     - **So:** the site works without a live model:
       - Record real model outputs once and serve them as data, labeled with the model and the date.
-      - Run small models in the browser for the hands-on parts.
+      - Run small demos directly in the browser (real JS tokenizer, tiny 2D classifier, token-window visualizer).
       - If a server-side model appears anywhere, put it behind a proxy with a spending cap and a cached fallback.
-12. **The paperwork is scored and has traps.**
-    - The reference page needs four items:
-      - every source used
+12. **The paperwork and general rules have 20% traps.**
+    - Team size: **2–6 students**, 1 team per chapter; **official TSA dress code** for semifinal interviews (royal blue TSA shirt, gray/black dress pants or skirt, black dress shoes—no jeans or sneakers).
+    - **Citations (20% penalty if missed):** cite *every* outside image, font, quote, study, or library—even free ones—in MLA, APA, Chicago, or IEEE.
+    - The Reference Page needs:
+      - every source used (cited cleanly in MLA/APA)
       - written permission for any copyrighted material
-      - the Student Copyright Checklist (PDF, 1 page)
-      - the Resources and AI Reflection (PDF, up to 4 pages)
-    - Any framework used must be listed on that page.
-    - Website builders and content management systems (Wix, Squarespace, Webflow, WordPress and similar) are a rules violation, which costs 20%.
-    - All pages must be built during this school year.
-    - **So:** keep the reference page and the reflection up to date from day one, and don't reuse code from Zeit.
+      - the advisor-signed **Student Copyright Checklist** (PDF, 1 page)
+      - our **Plan of Work Log** (date, task, time, initials—track from day one)
+      - every framework/library used
+    - Website builders and CMS tools (Wix, Weebly, Squarespace, Webflow, WordPress) are a 20% rules violation. Multi-page real code only, built fresh this school year (don't reuse code from Zeit).
 13. **AI is allowed, but the content has to be ours.**
     - The lowest Content score is for content that "lacks originality". Spelling and Grammar is its own line.
     - **So:** write the lesson text ourselves. Generated filler reads as generic.
@@ -78,31 +81,36 @@ Everything below comes from the 2027–28 guide and rating form.
     - Maitso, the 2025 Nationals first-place site, was a broad, polished restaurant site. It even had a box of test credentials labeled for TSA judges.
     - **So:** novelty isn't required, but completeness and polish are. That's two sites (with Roots and Routes), so it's a hint, not a law.
 
-## Direction: a puzzle trainer with real lessons
+## Direction: an interactive AI learning workbench with Confidence Checks
 
-Your notes already point here: puzzles instead of assignments, a count-up timer, a review after each puzzle, and a rating kept separate from XP. Keep that core, drop the parts that need live users or live AI, and give it a real content layer so it reads as a learning portal and not only a quiz game.
+Keep the tight "guess → play with it → see why" loop, drop the chess-style Elo ratings, Rush, Bots, and Ghost Runs that didn't fit Ethics or AI literacy, and replace them with **Confidence Checks ("How sure are you?")**—a mechanic 100% native to AI literacy (learning when you—and an AI—sound confident even when wrong).
 
-**The structure:**
-- **Lessons** are short interactive explainers (predict → manipulate → reveal) with sources. Finishing a lesson's checks completes it.
-- **Puzzles** are the basic unit of practice: short, self-contained, rated and reviewed.
-- **The tool guide** in the practical section showcases real tools with recorded examples.
-- **Progress** tracks completion (required) and skill (our addition) side by side.
+**The structure (lean P0 for Feb 12, 2027):**
+- **11 tight P0 lessons (3 Fundamentals · 4 Tools · 4 Ethics):** each capped at ~250 words, **one** focused interactive, and 2 quick checks (~2 minutes to finish), plus inline sources and offline **"Spot the Misconception"** checks (the Feynman effect without a talking bot).
+- **Confidence Checks** ask how sure you are (`Guess 50% / Pretty Sure 75% / Certain 95%`) before factual checks, then plot your calibration on the Progress page.
+- **Hands-on interactives (100% in-browser, zero live APIs):** 3 playable AI eras (`ELIZA` → `Markov` → `Transformer`), **Break It Mode** on our tiny Clickbait classifier, **Tokens & Token Tax**, **Tool Guide + Model Matchmaker**, **Hallucination Autopsy + Citation Sleuth**, offline **Model Detective**, **Human or AI?** specimen check, **Fakes & Consent** (2026–27 synthetic media literacy), and **Write Your Class's AI Policy**.
+- **Five Ethical Lenses & Ethics Profile:** every Ethics case applies five lenses (*Who benefits/bears costs, Consent, Disclosure, Substitution, Verification*) and updates a personal **Ethics Profile** on Progress instead of an awkward Ethics score.
+- **Progress (4 clean widgets—zero clutter):** Completion bars + XP, Confidence Calibration chart, Ethics Profile, and hand-drawn Skill Badges—plus a 1-click **Sample Student Profile** preview (P0) and a **1-page Student Cheat Sheet / Glossary (P0)**.
+- **Connected Threads:** explicit `"Connects to →"` links tie big ideas across all three sections (e.g., *Hallucinations*: Next-word math → Hallucination Autopsy → Air Canada ruling).
 
-The full site map, lesson list, puzzle types and gamification rules are in [spec.md](spec.md).
+The full site map, sorted P0/P1/Cut list, lesson table and gamification rules are in [spec.md](spec.md) and [visual.md](visual.md).
 
-**From the earlier notes:**
-- **Keep:** puzzles, the count-up timer, post-puzzle review, a rating separate from XP, case files and "write the rule".
-- **Changed:** "write the rule" becomes a structured rule builder, since a free-text rule can't be checked without a live model.
-- **Drop:**
-  - the mascot that gets angry (a quiet mascot is allowed, see [principles](../principles.md))
-  - leagues, friends and spectator mode, which need real users
-  - grading by a live model
-  - 3D generation that doesn't serve a lesson
+**From the 22-page master brainstorm (`TSA Web + SD 2026.pdf`) — sorted:**
+- **In P0 (shipping by Feb 12):** Break It Mode, 3-Era Playable History, Model Matchmaker, offline Model Detective, Five Ethical Lenses + Ethics Profile, Write Your Class's AI Policy, static Human-or-AI opener, Fakes & Consent (synthetic media), offline Spot the Misconception, Confidence Calibration, Connected Threads, and 1-page Glossary/Cheat Sheet.
+- **Cut completely (no distractions):**
+  - Competitive Arena (Prompt Golf, live Prompt Wars, Promptathon, Open/Engine Elo, Rush, Bots, Ghost Runs, Leagues, Friends, Spectator, Judge vs. Judge—needs live APIs + live opponents; keep real-time races + Glicko-2 in Software Development)
+  - Live "Teach the Mascot" AI chatbot & dramatic Weekend Path
+  - 11-subject AI + X missions & separate Careers portal (weave AP Bio, Algebra, History/English, CS directly into existing lessons instead)
+  - Visual AI Workflow Builder (n8n clone) & 3D/Video/Image Gen Lab (Astra)
+  - Onboarding commitment quiz (Extended/Focused/Weekend paths)
+  - Dashboard bloat (Concept Deck, Shareable Readiness Card) and duplicate features (Perceptron duplicated with 2D classifier; duplicate disclosure builders)
+  - Isometric slab trails on section indexes
 
-## Open questions
+## Immediate Week-1 decisions (before coding)
 
-- We haven't read the General Rules section on AI or the Resources and AI Reflection form yet.
-- When is the Georgia state conference, and when is the website due for it?
+- Pick our **framework/stack**, **working name**, and **lesson owner** per section.
+- Verify our guide quotes against the advisor's official **2026–27** High School Webmaster PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload rules.
+- Confirm exact team size (2–6) for the interview role split.
 
 ---
 
