@@ -9,92 +9,86 @@ Priorities:
 
 Each feature lists the rating-form line it earns.
 
-## Site map
+## Site map (sorted by priority)
 
 | Page | What's on it | Priority |
 | --- | --- | --- |
-| Home | One sentence saying what this is, the starter lesson ("What counts as AI") playable right there, the three sections as the foldout syllabus with your completion, and a link to the sample profile once it exists (P1). Not a marketing splash page. | P0 |
-| Fundamentals, Tools & Techniques, Ethics | Each section's index: lessons in order, its puzzles, its rating and completion | P0 |
-| Lesson | An interactive explainer with sources, ending in two or three check puzzles | P0 |
-| Puzzles | The rated trainer across all sections: rated, daily and rush | P0 rated, P1 others |
-| Progress | The dashboard (see below) | P0 |
-| Tool guide | Real tools, compared (inside Tools & Techniques) | P0 |
-| Sample profile | A full, clearly labeled example dashboard | P1 |
-| About | Who we are, how we built it, our design process and user testing | P1 |
-| References | Sources, permissions, the copyright checklist PDF, the AI reflection PDF and every framework used | P0 |
-| 404 | On theme, with a way back | P1 |
+| Home | One plain sentence saying what this is, a **15-second 4-card warm-up** ("Rules or Learned?") right beside/above the 3-section foldout syllabus with live completion counts, and a 1-click preview of the Sample Student Profile. Never buries the three sections below the fold. | P0 |
+| Fundamentals, Tools & Techniques, Ethics | Each section's index in its own visual layout (Manual figures, Workbench table, Casebook docket): shipped lessons in order and section completion. | P0 |
+| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive, inline sources, and 2 quick checks (with Confidence Checks on factual questions). | P0 |
+| Progress | **4 clean widgets only:** section completion bars + XP, Confidence Calibration chart, Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
+| Sample profile | Full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner so solo judges see months of use without wiping their own clicks. | P0 |
+| Cheat Sheet / Glossary | Clean 1-page quick reference (Tokens, Hallucinations, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure rules) auto-linked from every lesson. | P0 |
+| About | Who we are, how we built it, our design process and playtest notes. | P0 |
+| References | Filterable bibliography (MLA/APA), permissions, embedded preview + download for the advisor-signed Student Copyright Checklist PDF, Plan of Work Log, and every framework used. | P0 |
+| 404 | On theme ("This page doesn't exist" + a fake AI answer about the missing page marked with red fact-check strikethroughs) and a clear way back. | P0 |
+| Mixed Practice | Quick mixed checks across all three sections to sharpen confidence calibration. | P1 |
 
-**Navigation:** every section, Progress and References are one click from anywhere. *(Layout and Navigation ×2, Theme ×2)*
+**Navigation:** all 3 sections, Progress, Glossary, About and References are one click from anywhere. *(Layout and Navigation ×2, Theme ×2)*
 
-## The three sections
+## The three sections (11 tight P0 lessons: 3 · 4 · 4)
 
-Each section needs its own lessons, its own kind of activity and its own rating, so "distinct" is obvious. **P0 is the first four lessons in each section.** The rest are P1. *(Theme Challenges ×3, Content ×2)*
+**Strict lesson cap:** **1 lesson = 1 focused interactive**, ~250 words max, 2 quick checks, ~2 minutes to finish. Every lesson listed on a live judged site must be finished and playable—the header denominator always equals the number of **shipped** lessons, never unbuilt placeholders. *(Theme Challenges ×3, Content ×2)*
 
-### Fundamentals: how AI actually works
+### Fundamentals: how AI actually works (3 P0 · 2 P1)
 
-| Lesson | The interactive part |
-| --- | --- |
-| What counts as AI | Sort everyday things (a spam filter, a calculator, autocomplete, a thermostat) into rules and learned behavior. |
-| Learning from examples | Train a tiny classifier in the page on examples you pick, then find the example that breaks it. |
-| Predicting the next word | Guess a model's most likely next word, then see the real probabilities, recorded from a real model. |
-| Tokens | Type anything and watch a real tokenizer split it, running in the page. Then guess the splits. |
-| Randomness | Move a temperature slider across recorded outputs, then tell low from high temperature. |
-| Meaning as distance | Guess which sentences a model considers closest, using precomputed real embeddings, and explore a 2D map of them. |
-| Why models make things up | Leads into the checking lessons in Tools & Techniques. |
+| # | Lesson | Priority | The single focused interactive |
+| --- | --- | --- | --- |
+| 1 | Rules, learned & 3 eras of AI | P0 | Sort everyday tech into rules vs. learned behavior, then try **3 tiny in-browser eras** (`1966 ELIZA` 20-line regex → `Markov Chain` JS generator → `Transformer` probability fan) to feel why each era replaced the last. |
+| 2 | Train & break a classifier (Break It Mode) | P0 | Drag real Clickbait vs. Normal headlines onto a 2D chart (`ALL-CAPS` vs. `!`) and watch our own classifier fence redraw—then hit **Break It Mode** (corrupt 30% of labels, drop half the data, inject noise, or overfit) and predict what fails before running. |
+| 3 | Tokens, next word & hallucinations | P0 | **Flagship:** Type anything into a real JS tokenizer (tiles + IDs) with a 4-language **Token Tax** meter (English, Spanish, Hindi, Korean; Petrov et al., 2023), then click a recorded next-word probability fan showing why "sounds likely" causes hallucinations (`Connects to → Checking output`). |
+| 4 | Context window spotlight | P1 | Type or toggle turns in a short school chat inside a 45-token window and watch older rules slide out of memory (`"Forgotten — outside window"`). |
+| 5 | Randomness (Temperature) | P1 | Move a temperature slider across recorded probability distributions and watch the bars flatten out. |
 
-### Tools & Techniques: using AI well at school
+### Tools & Techniques: using AI well at school (4 P0 · 1 P1)
 
-| Lesson | The interactive part |
-| --- | --- |
-| The tool guide | Real, named tools (general chatbots, search with citations, tools that answer from your own notes, math tools, writing assistants, image generators): what each is good for in school, cost, data use, and a recorded example of each. Then pick the right tool for a task, including "none". |
-| Prompts that work | Pick which prompt produced a recorded answer, then choose the edit that improves a weak one. |
-| Studying with AI, not instead of it | Compare "write my summary" with "quiz me on this" using recorded outputs, and decide which one helps you learn. |
-| Checking the output | Spot the made-up citation among real ones, and check an answer's math or facts against a source. |
-| What not to paste | Decide which of a set of messages are unsafe to send to a chatbot. |
-| Citing and disclosing AI use | Build a correct citation using MLA and APA's published guidance, and decide what a teacher's disclosure rule requires. |
+| # | Lesson | Priority | The single focused interactive |
+| --- | --- | --- | --- |
+| 1 | Tool Guide & Model Matchmaker | P0 | Real named tools grouped by **school task** (General Chat, Cited Search, Study-from-Your-Notes, Math Help, Image Tools) with filterable cost/speed/privacy specs and `"checked on"` dates—plus **Model Matchmaker** (3 real school/club scenarios where you pick the best tool, including **"Use no AI"**). |
+| 2 | Prompts & studying with AI | P0 | Before/after weak vs. strong prompt pairs, plus a 3-turn recorded **Coach ("quiz me with hints")** vs. **Shortcut ("write my summary")** chat on AP Bio / Algebra ending in a 1-question recall check. |
+| 3 | Hallucination Autopsy & Citation Sleuth | P0 | **Flagship:** Inspect underlined claims in a recorded AI answer and a 4-source bibliography against **3 clickable evidence cards** right beside them, stamping each `Verified ✓`, `Made Up ✗`, or `Unsupported ~`. |
+| 4 | Model Detective & safe prompting | P0 | Spend **4 test probes** from a deck of 10 structured inputs on a mystery flawed model (recorded outputs) to diagnose its hidden weakness (sycophancy, fake citations, arithmetic failure, or recency bias), plus a quick tap-to-redact privacy check (classmate names, grades, unreleased exam). |
+| 5 | Prompt injection & AI defense | P1 | Offline security puzzle: inspect real recorded prompt-injection attacks and patch a leaky system prompt without breaking normal student help. |
 
-### Ethics: real cases, your call
+### Ethics: real cases, your call (4 P0 · 2 P1)
 
-| Lesson | The interactive part |
-| --- | --- |
-| Bias in the data | Case files: COMPAS risk scores and Amazon's recruiting tool. Make a ruling, then see what happened. |
-| Who's responsible | Case file: the Air Canada chatbot ruling (2024). |
-| False accusations | Case file: AI detectors flagging non-native English writers (Liang et al., 2023). Scenario chain: facts arrive one at a time and you re-rate after each. |
-| Where's the line at school | Scenario chains on academic integrity: which uses are fine, which aren't, and which depend on the class. |
-| Fakes and consent | Case file: the 2024 New Hampshire robocall that faked a candidate's voice. |
-| Write your class's AI policy | A structured rule builder: choose what's allowed, for which tasks, with what disclosure. Your policy is run against a fixed set of cases, and you see which ones it handles badly. |
+Every Ethics lesson applies the **Five Ethical Lenses** (*1. Who benefits & who bears costs? 2. Consent 3. Disclosure 4. Substitution—is AI replacing the skill being assessed? 5. Verification*) and updates the student's **Ethics Profile** on Progress.
+
+| # | Lesson | Priority | The single focused interactive |
+| --- | --- | --- | --- |
+| 1 | False accusations & "Human or AI?" | P0 | Open with a 6-excerpt **Human or AI?** specimen check (including a non-native English student essay!) with Confidence Checks, then step through the Liang et al. (2023) case file (`What changed your mind`). |
+| 2 | Fakes, consent & synthetic media | P0 | Inspect static recorded voice/image deepfake cues and the 2024 New Hampshire robocall case—weighing Consent & Verification for 2026–27 high school synthetic media issues. |
+| 3 | Who's responsible? (Air Canada) | P0 | Case file: the 2024 Air Canada chatbot ruling (`Connects from ← Hallucinations`). Make your call through the Five Lenses, then see the tribunal's actual decision. |
+| 4 | Write your class's AI policy | P0 | **Co-Flagship:** Toggle 5 realistic classroom rules (brainstorming, ESL/grammar polish, code debugging, summarizing, disclosure), run **5 school-year stress tests** against your policy, and generate a clean copyable MLA/APA disclosure line + printable 1-page policy. |
+| 5 | Bias in the data | P1 | Case files: COMPAS risk scores and automated grading / multilingual bias (`Connects from ← Tokens`). |
+| 6 | The energy & privacy receipt | P1 | Clean, sourced comparison of published estimates (with ranges) for text vs. image prompts vs. streaming video, plus what free vs. school accounts retain. |
 
 Every case file links to its primary sources (the ruling, the study, the reporting).
 
-## Puzzles
+## Interactive checks, Confidence Checks & Offline Protégé Effect
 
-**Types** (stored as data, with no code per puzzle):
-- multiple choice
-- ranking
-- estimate on a slider
-- click the sentence in a passage
-- ruling with a reveal
-- scenario chain
+**Types** (stored as clean JSON data, zero custom page code per question):
+- multiple choice / sorting
+- **Confidence Check:** before factual checks, pick how sure you are (`Guess 50% / Pretty Sure 75% / Certain 95%`)
+- **Spot the Misconception (offline Feynman effect):** read a classmate's *almost-right* 2-sentence explanation and tap the exact wrong assumption to fix it—zero live AI bot
+- tap to mark a span in a passage (fact-checking & redaction)
+- **Model Detective probe deck:** spend 4 of 10 structured probes on a mystery model (recorded outputs)
+- ruling with a reveal + **Five Ethical Lenses** tag (Ethics—never graded right/wrong)
 
-**Each puzzle records:** id, section, theme, type, prompt, payload, explanation, sources, and, where a model was involved, which model and when. Factual checks also record the answer and a rating. Ethics rulings record the real outcome and the strongest counter-argument instead, and aren't rated.
+**Each check records:** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and—where a model was involved—`model` and `date`. Ethics rulings record the real outcome, applicable Lenses, and the strongest counter-argument—never right or wrong.
 
-**After every puzzle:** for factual checks, the answer, why it's right and the source. For Ethics rulings, what actually happened and the strongest argument against the student's ruling, with no right or wrong; Ethics completion and rating come from its factual checks. Factual checks also show how testers answered ("62% of 23 testers picked B, March 2027"). These answer splits come from playtests with chapter members and friends, are shipped with the site, and are labeled with the count and the date. A puzzle answered by fewer than 10 people shows no split. A live database would add nothing for a judge who's alone, and it's one more thing that can break.
+**After every check:** for factual checks, the right answer, one concise sentence of why, the source, and how it updates **Confidence Calibration**. For Ethics rulings, what happened, the strongest counter-argument, and how it updates your **Ethics Profile**. Optional playtest splits (`"62% of 23 testers picked B, Jan 2027"`) show *only* when ≥10 real testers have answered that item.
 
-## Gamification and progress
+## Gamification and progress (4 clean widgets—zero clutter)
 
 | Feature | Rule | Priority | Line |
 | --- | --- | --- | --- |
-| Completion | A lesson is complete when its checks are passed. Each section shows a count out of its full lesson count ("1 of 7") with a bar, and the header shows all three. | P0 (required) | Theme Challenges |
-| XP | Earned by completing lessons and solving puzzles. It measures how much you've done. | P0 | Theme Challenges |
-| Section ratings | Glicko-2, moving up and down. They measure skill, separately from XP. | P0 | Theme Challenges, Content |
-| Badges | About 15, each for something real ("finished Fundamentals", "1600 in Ethics", "10 fake citations caught", "beat the 1800 bot", "7-day streak"). Drawn by hand in the site's style. | P1 | Graphics, Theme Challenges |
-| Daily puzzle | One a day, with a shareable text result | P1 | |
-| Rush | Three minutes, as many as you can | P1 | |
-| Bots | Opponents at fixed ratings. A bot's chance of answering correctly comes from its rating against the puzzle's rating. | P1 | |
-| Ghost runs | Recorded rush runs by us and chapter members, labeled as such | P2 | |
-| Progress page | Completion by section, XP, rating history, mastery by theme, weakest themes, badges, and what to do next | P0 | Theme Challenges, Graphics |
+| Completion + XP | Finishing a lesson's checks completes it. Header + Progress show `done of shipped` bars for all 3 sections plus total XP. | P0 (required) | Theme Challenges |
+| Confidence Calibration | Compares how sure you felt (`50% / 75% / 95%`) against how often you were right—mirroring how LLMs sound sure even when wrong. | P0 | Theme Challenges, Content, Graphics |
+| Ethics Profile | Shows which of the **Five Ethical Lenses** you weight most heavily and how often new evidence shifted your call. | P0 | Theme Challenges, Content, Graphics |
+| Skill Badges | 8–10 hand-drawn badges for real skills ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). | P1 | Graphics, Theme Challenges |
 
-**Sample profile:** a full dashboard, clearly labeled as sample data, so a judge sees what months of use look like. The judge's own progress starts empty and fills as they play.
+**Sample profile (P0):** a full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner, so a solo judge sees months of use immediately without wiping their own clicks.
 
 ## Technical plan
 
@@ -113,26 +107,27 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 These lines are easy points to lose. *(Function and Compatibility, Spelling and Grammar, Graphics and Color)*
 
 - **Links:** an automated link and image checker runs on every deploy.
-- **Browsers:** Chrome, Firefox, Edge and Safari, plus a phone, every week.
+- **Browsers & screens:** Chrome, Firefox, Edge and Safari, **school Chromebooks (`1366×768`)**, and phones (`390px`), tested every week.
 - **Accessibility:** WCAG AA contrast, everything usable from the keyboard, reduced motion respected, and labels for screen readers.
 - **Speed:** the first page loads fast on school Wi-Fi, and nothing loads that the page doesn't use.
-- **Writing:** we write the text, two people review every lesson, and every page gets a spelling and grammar pass. Aim for a ninth-grade reading level.
+- **Writing:** we write the text, two people review every lesson, and every page gets a spelling and grammar pass. Aim for a ninth-grade reading level and max ~250 words per lesson.
 
-## Not building
+## Not building (cut completely)
 
 - accounts or a login of any kind
-- leagues, friends or spectating
-- grading by a live model
-- a chatbot "tutor"
-- a mascot that talks or gets angry
-- 3D that doesn't serve a lesson
+- Glicko-2 Elo ratings, 3-minute Rush, Bots, Ghost Runs, Competitive Arena, leagues, friends, or spectating (keep real-time races + Glicko-2 in Software Development)
+- live AI grading, chatbot "tutors", or live "Teach the Mascot" bots
+- 11-subject AI + X trees, visual workflow builders, or 3D/video generation labs
+- onboarding commitment quizzes, Concept Deck, or Shareable Readiness Cards (keep Progress to 4 clean widgets)
+- talking or angry mascots
 
 ## Milestones
 
-Dates depend on the Georgia state conference, which we still need to look up.
+Working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in `myGATSA`):
 
-1. **The skeleton:** site map, design system, the puzzle engine, completion and XP, one lesson per section. Deployed, with the link checker running.
-2. **All P0 lessons and the tool guide.** First playtest with chapter members.
-3. **Ratings, badges, the progress page and the sample profile.** A second chapter playtest, collecting answer splits.
-4. **Georgia state conference.**
-5. **P1 lessons, a polish pass, the reflection and the reference page finished.** Freeze before the mid-May deadline.
+1. **Week 1 setup (late Nov 2026):** lock working name, framework/stack, JSON lesson schema, and section owners.
+2. **The skeleton (early Dec 2026):** warm design system, check & Confidence Calibration engine, completion/XP, 1 lesson per section, 1-page Glossary, About, 404, References. Deployed with automated link checker.
+3. **All 11 P0 lessons + Flagships (mid Jan 2027):** 3 Fundamentals + 4 Tools + 4 Ethics lessons, Sample Profile preview. First chapter playtest.
+4. **Badges, polish, paperwork & blind judge test (late Jan – Feb 8, 2027):** 8–10 hand-drawn badges, `1366×768` Chromebook + `390px` phone + browser QA, spellcheck, advisor-signed Copyright Checklist PDF, Plan of Work Log, and a 5-minute blind judge test with 2–3 teachers/parents.
+5. **Georgia TSA State Freeze: Feb 12, 2027 (9:00 PM).** (State conference: **Mar 17–20, 2027**, Athens, GA.)
+6. **Nationals polish (Apr – mid-May 2027):** add P1 lessons, apply State feedback, freeze before mid-May Nationals deadline (Conference: **June 23–27, 2027**, Orlando, FL).

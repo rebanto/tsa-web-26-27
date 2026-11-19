@@ -8,10 +8,10 @@ Picture the judge: a rating form in one window, our site in the other, and a sta
 
 ### The first five minutes
 
-1. **The home page answers "what is this?" in one sentence**, shows the three sections as the foldout syllabus with counts out of each section's full lesson count ("0 of 7"), and starts the starter lesson right there.
-2. **The starter lesson is "What counts as AI"** (about 90 seconds is the playtest target). It completes after its normal checks, like any lesson. Finishing it visibly completes a lesson, so the gamification shows within the first two minutes, and then it hands the visitor the other two sections. This replaces a separate "tour" link (see [visual.md](visual.md)).
-3. **The header always shows progress** across the three sections, and a running head on every page says where you are and the lesson's check count.
-4. **A clearly labeled sample profile** (P1) shows what months of use look like, from its own entry point.
+1. **The home page answers "what is this?" in one plain sentence**, shows a **15-second 4-card warm-up** ("Rules or Learned?") right beside/above the **3-section foldout syllabus** with live completion counts (`0 of N` shipped lessons). Nothing buries the three sections below the fold.
+2. **Finishing the 4-card warm-up visibly updates Fundamentals progress** within 30 seconds and invites the judge into the rest of Lesson 1—or straight into Tools & Techniques or Ethics in one click.
+3. **The header always shows progress** across all three sections, and a running head on every page says where you are and the lesson's check count.
+4. **A 1-click Sample Student Profile preview (P0)** (`Viewing Sample Progress · Switch back to yours`) shows what months of use look like right away without wiping the judge's own progress.
 
 ### Make every rating line findable
 
@@ -73,21 +73,22 @@ Who we are, the problem (students use AI every day without knowing how it works 
 
 ### Questions to prepare
 
-- Why puzzles instead of lessons and quizzes?
+- Why Confidence Checks (calibration) and the Ethics Profile instead of simple quizzes or Elo leaderboards?
 - Why no login, and how is progress saved?
 - How did you decide what to teach in each section?
-- How did you use AI to build this, and how did you check what it gave you?
+- How did you design the Class AI Policy simulator and the Model Matchmaker?
 - Why aren't there any live AI features?
-- How do you know students learn anything?
-- How did you make it accessible?
+- How do you know students actually learn or calibrate better?
+- How did you test accessibility, phones (`390px`), and school Chromebooks (`1366×768`)?
 - What was hardest to teach about AI ethics?
 - What would you change with more time?
 
 ### Delivery
 
+- **Official TSA dress code** (20% penalty if wrong): royal blue TSA shirt, gray or black dress pants/skirt (no jeans, leggings, cargo pockets, or shorts), black dress shoes + dark socks (no sneakers or boots).
 - No reading. Short answers first, then detail if they want it.
-- Hand off by name, and nobody answers twice in a row while others haven't spoken.
-- Bring a laptop with the site and the design log open in case they want to see something. Confirm with the coordinator that this is allowed.
+- Hand off by name, and nobody answers twice in a row while others haven't spoken. Remap the 6 roles above if fewer than 6 students compete.
+- Bring a **printed 1-page design-log and playtest summary** as backup alongside a laptop (confirm laptop permission with the coordinator—interview rooms often lack Wi-Fi).
 
 ### Rehearsal
 
