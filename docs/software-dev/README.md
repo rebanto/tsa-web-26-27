@@ -1,6 +1,7 @@
 # Software Development 2026–27
 
 - [spec.md](spec.md): what we build
+- [visual.md](visual.md): Copy Desk look, tablet layout, and live demo visuals
 - [presentation.md](presentation.md): the seven minutes, the code questions and the table
 - [../principles.md](../principles.md): how we decide, and the taste rules
 
@@ -27,10 +28,10 @@ Everything below comes from the 2027–28 guide and rating form.
 4. **There's no internet unless you bring it.**
    - TSA provides no Wi-Fi. A hotspot is allowed, but "students should have an alternate presentation plan in case access is unavailable." The laptop runs "solely on battery power."
    - **So:** the whole product, including the race, runs offline from the laptop. Any AI either runs on the laptop or isn't needed for the demo.
-5. **The setup is measured.**
-   - It must fit in 2'×2'×2', and the coordinator's packet includes a measuring tape.
-   - "Computer hardware is present" is the only go/no-go check.
-   - **So:** plan the table (laptop, phone hotspot, two iPads) and bring a spare laptop with the build on it.
+5. **The setup is measured (and strict dress code applies).**
+   - It must fit in `2'×2'×2'`, setup is typically 5 minutes, and the coordinator's packet includes a measuring tape.
+   - "Computer hardware is present" is the only go/no-go check. Presenters wear **official TSA dress code** (royal blue TSA shirt, gray/black dress pants or skirt, black dress shoes—no jeans or sneakers; 20% penalty if wrong).
+   - **So:** plan the table (laptop, **$30 pocket travel router** on a USB battery bank—way more reliable than a phone hotspot in a crowded ballroom—and two iPads on stands) plus a spare laptop with the build on it.
 6. **50 of the 160 points depend on your code.**
    - Coding Explanation (×3, 30 points): judges pick a section of the code you submitted, and you explain its purpose and how it's built. They must ask at least one question about the code, and it all happens inside the three-minute question period.
    - Code Documentation (×2, 20 points): commenting, structure, formatting, readability.
@@ -50,10 +51,10 @@ Everything below comes from the 2027–28 guide and rating form.
     - **So:** we need evidence, without a formal class pilot (the administrative pain isn't worth it): a short survey of students we know and our TSA chapter, a conversation with a CS teacher, the published research, and notes from informal playtests. That evidence is also our requirements.
 11. **The presentation has required contents:** design process, end-user applications, a demonstration, and information on the design.
     - **So:** build the seven minutes around those four headings.
-12. **The paperwork is scored.**
-    - Nationally, the code is due in mid-May as a GitHub URL or PDF, along with the Resources and AI Reflection (up to 4 pages, ×1, 10 points).
-    - Georgia runs regular rounds only, with no early virtual round, so our first real deadline is the state conference.
-    - **So:** look up the Georgia state conference date and its submission deadline, and put them at the top of the milestones.
+12. **The paperwork and real deadlines.**
+    - **Georgia TSA Pre-Conference Freeze: Feb 12, 2027 (9:00 PM)** in `myGATSA` (State conference: **Mar 17–20, 2027**, Athens, GA).
+    - **National TSA Freeze: mid-May 2027** (Conference: **June 23–27, 2027**, Orlando, FL).
+    - Keep a 1-page **Plan of Work Log** (date, task, time, initials), advisor-signed **Student Copyright Checklist**, and software lifecycle docs (requirements, design, test outputs, user guide)—plus a crisp printed backup binder for the table.
 13. **AI is allowed**, subject to the General Rules section we haven't read yet.
     - **So:** use AI where it's the best tool, keep the parts judges will quiz us on in our own code, and log every use for the reflection as we go.
 14. **Judges vary widely in background, and events run late.**
@@ -109,12 +110,12 @@ Two that pass:
 
 ### Overlap with Webmaster
 
-The Webmaster direction uses the same puzzle-and-rating shape. That's fine if they stay separate products with separate code. Check the General Rules on reusing work across events.
+Webmaster dropped Glicko-2, Rush, Bots, and Ghost Runs in favor of Confidence Checks, so the two entries now have completely distinct mechanics as well as separate codebases. **Move Software Development into its own dedicated GitHub repository before writing code** so the submitted repo has a clean commit history and zero Webmaster files.
 
 ## Open questions
 
-- When is the Georgia state conference, and when is the code due for it?
-- What does the General Rules section on AI say, and what's on the reflection form?
+- Verify our guide quotes against the advisor's official **2026–27** High School Software Development PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload format (GitHub URL vs. PDF) and printed portfolio rules.
+- Watch 3–5 recent Nationals SD finalists before locking final demo polish.
 
 ---
 
