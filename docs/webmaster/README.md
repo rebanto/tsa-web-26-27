@@ -101,11 +101,8 @@ The full site map, lesson list, puzzle types and gamification rules are in [spec
 
 ## Open questions
 
-- Do we put a small "three-minute tour" link on the home page for anyone, judges included? (Recommended: yes, see [presentation.md](presentation.md).)
-- Who owns which section? Six members map well to three content sections plus engineering, design and research.
-- Can we get 20 or more students to playtest? The bots, ghost runs and "how others answered" all need their data.
 - We haven't read the General Rules section on AI or the Resources and AI Reflection form yet.
-- What are our state conference's deadlines and format?
+- When is the Georgia state conference, and when is the website due for it?
 
 ---
 

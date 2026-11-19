@@ -36,13 +36,13 @@ The script runs 6:30, leaving 30 seconds for overruns.
 | 0:20–1:10 | The problem, with our evidence: survey numbers, a teacher quote. | B | end-user applications |
 | 1:10–3:00 | **Race:** a judge against a presenter, first to three on beginner puzzles. Then the review screen, the heat map and the rating graph. | A drives, C talks | demonstration |
 | 3:00–4:15 | **Generator:** a judge picks a function from a list, new puzzles appear, and we show one bug the filter rejected and why. | C | information on the design |
-| 4:15–5:15 | **Design process:** interviews → requirements → architecture → tests (with the count and the report) → pilot. | B | design process |
+| 4:15–5:15 | **Design process:** survey → requirements → architecture → tests (with the count and the report) → playtesting. | B | design process |
 | 5:15–6:00 | **Who uses it:** students, teachers importing their own code, self-learners. | A | end-user applications |
-| 6:00–6:30 | **Close:** one measured result from the pilot and one sentence on what's next. | B | |
+| 6:00–6:30 | **Close:** one thing playtesting showed us and one sentence on what's next. | B | |
 
-**If a judge won't play:** don't push. Two presenters race each other, or one presenter solves a puzzle while narrating. Rehearse this version just as often as the main one.
+**If a judge won't play:** judges usually do, but don't push if one doesn't. Two presenters race each other, or one presenter solves a puzzle while narrating. Rehearse this version just as often as the main one.
 
-**Slides:** few, and only where a picture beats the product: the evidence, the architecture diagram and the pilot results. Keep them in the app or on the laptop, not on a separate device.
+**Slides:** few, and only where a picture beats the product: the evidence, the architecture diagram and what playtesting showed. Keep them in the app or on the laptop, not on a separate device.
 
 ## Code questions (30 points)
 
