@@ -120,7 +120,7 @@ Webmaster dropped Glicko-2, Rush, Bots, and Ghost Runs in favor of Confidence Ch
 ---
 
 Sources:
-- the 2027 & 2028 Software Development guide and rating form (*High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences*)
+- [the 2027 & 2028 Software Development guide and rating form](../rules/hs-software-development-guide-2027-2028.pdf) (*High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences*)
 - [TSA Themes and Problems](https://tsaweb.org/competitions/themes-and-problems?hspage=3)
 - [Find the Bug (book)](https://oreilly.com/library/view/find-the-bug/0321223918)
 - [Code.org debugging lesson](https://studio.code.org/s/coursed-2024/lessons/4)

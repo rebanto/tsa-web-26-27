@@ -124,6 +124,6 @@ The full site map, sorted P0/P1/Cut list, lesson table and gamification rules ar
 ---
 
 Sources:
-- the 2027 & 2028 Webmaster guide and rating form (*High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences*)
+- [the 2027 & 2028 Webmaster guide and rating form](../rules/hs-webmaster-guide-2027-2028.pdf) (*High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences*)
 - [TSA Themes and Problems](https://tsaweb.org/competitions/themes-and-problems?hspage=3)
 - [Maitso](https://maitso.vercel.app/) (2025 Nationals 1st) and [Roots and Routes](https://roots-and-routes-bothell.vercel.app/) (2026 Washington 1st)
