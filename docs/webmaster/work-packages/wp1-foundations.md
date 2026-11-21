@@ -20,7 +20,7 @@
 - [ ] **Working name** from the idea, plainly ([philosophy.md §The name](../philosophy.md#the-name); [principles.md](../../principles.md) naming rules).
 - [ ] **Framework/stack** chosen from lane B's one-page rationale (static output, multi-page real code, no CMS or site builder, explainable in the interview).
 - [ ] **People roles** assigned: three content owners, platform reviewer, philosophy steward, research & paperwork lead ([README](README.md#people-roles-separate-from-packages)).
-- [ ] Guide quotes verified against the advisor's official **2026–27** High School Webmaster PDF + Georgia SLC Quick Reference Guide (`myGATSA`): upload rules, deadline time, team size.
+- [ ] Guide quotes verified against the advisor's official **2027 & 2028** High School Webmaster guide PDF + Georgia SLC Quick Reference Guide (`myGATSA`): upload rules, deadline time, team size.
 - [ ] Domain decision: buy one (paid through the summer) or use the host's subdomain.
 - [ ] Flat XP value for Ethics steps (the factual formula is fixed).
 

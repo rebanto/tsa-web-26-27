@@ -1,6 +1,6 @@
 # Software Development: presentation
 
-## The format (2027–28 guide)
+## The format (2027 & 2028 guide)
 
 - Up to 7 minutes of presentation and 3 minutes of questions, timed with a stopwatch.
 - Up to three presenters, and two or more judges.
