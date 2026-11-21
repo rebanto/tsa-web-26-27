@@ -64,14 +64,14 @@ At `1366×768`, the warm-up sits beside the three-column syllabus, both above th
 Measured on a mid-range Android over throttled 4G, not only on a laptop. Real measured numbers go in the QA log, not on slides until measured.
 
 - **Targets:** Core Web Vitals "good" thresholds on mobile: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 (cite web.dev when we quote them).
-- **JS budget per page,** enforced in CI by WP1. Starting proposal: ≤ 150 KB compressed for the initial load of any page, excluding a figure's own lazy chunk. Tune it once the stack is chosen.
+- **JS budget per page,** enforced in CI from WP1.2. Starting proposal: ≤ 150 KB compressed for the initial load of any page, excluding a figure's own lazy chunk. Tune it once the stack is chosen.
 - **Every figure renders its worked starting state without its heavy code.** Heavy assets (the tokenizer vocabulary, recorded probability files, the classifier dataset) load after first paint or on first interaction. The static worked state is real precomputed output, never a spinner.
 - **Fonts:** one text face plus one mono, subset, at most a few files, `font-display: swap`.
 - No layout shift from late-loading fonts, images or the progress meter (reserve space).
 
 ## Every P0 figure, on a phone
 
-Each figure's owner builds the phone layout first. The desktop layout is the enhancement.
+Whoever builds a figure builds its phone layout first. The desktop layout is the enhancement.
 
 | Figure | Phone (360px) | Desktop enhancement |
 | --- | --- | --- |
@@ -94,4 +94,4 @@ Each figure's owner builds the phone layout first. The desktop layout is the enh
 
 - **Real devices, weekly:** at least one iPhone (Safari) and one mid-range Android (Chrome) on the team. Emulators don't replace them.
 - **Every PR that changes UI** includes a 360px screenshot and a `1366×768` screenshot (PR template).
-- **Final QA sweep** (WP5, Feb 1–8) covers 320 / 360 / 390 / 768 / 1366×768 / 1440 in Chrome, Firefox, Edge and Safari (iOS Safari included), plus a one-handed pass through every P0 lesson on a phone.
+- **Final QA sweep** (WP8.2, Feb 1–8) covers 320 / 360 / 390 / 768 / 1366×768 / 1440 in Chrome, Firefox, Edge and Safari (iOS Safari included), plus a one-handed pass through every P0 lesson on a phone.

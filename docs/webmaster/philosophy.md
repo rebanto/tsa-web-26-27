@@ -58,7 +58,7 @@ Calibration here means **knowing how well you understand something**. Being sure
 
 ## Every lesson, mapped
 
-Every P0 lesson must name its mechanism, its predict step, and its takeaway. Tools and Ethics lessons must link back to the mechanism. The takeaways below are **working drafts for planning only**. The lesson owner writes the shipped wording, and a second teammate reviews it.
+Every P0 lesson must name its mechanism, its predict step, and its takeaway. Tools and Ethics lessons must link back to the mechanism. The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it.
 
 | Lesson | Mechanism (taught, or `←` traced to) | Predict → run → see | Takeaway draft: How it works / So |
 | --- | --- | --- | --- |
@@ -129,13 +129,13 @@ Factual predictions award XP by the **log score**, a proper scoring rule: the be
 - Next-word training minimizes log loss (cross-entropy): it rewards putting high probability on what actually came next. **The rule that scores you is the rule that trained the model.** F3 teaches it with a source, and Progress links back to F3. That one link turns the gamification into a Fundamentals lesson.
 - Bluffing "Certain" never pays off on average. XP never goes negative. No shake, no buzzer.
 - Ethics rulings, case steps and stress tests award flat completion XP and are never scored.
-- WP1 implements the formula exactly. The `20` makes "Certain and wrong" land on exactly 0.
+- The scoring function (WP2.1) implements the formula exactly. The `20` makes "Certain and wrong" land on exactly 0.
 
 ### Calibration: you vs. a model
 
 The Confidence Calibration chart on Progress plots your accuracy at each confidence level and **overlays a recorded model's** answers to the same factual checks.
 
-- WP3's pipeline asks a named model each factual check, with the same three options, **once**, and labels the results with the model and the date.
+- The recording pipeline asks a named model each factual check, with the same three options, **once**, and labels the results with the model and the date.
 - Whatever its calibration turns out to be, we show it, with `n` and the date. No cherry-picking.
 - The learner and the machine are measured the same way, which is the mechanism idea applied to the student.
 
@@ -163,7 +163,7 @@ A site that teaches how things work has to show how it works. The judge should b
 
 It's enforced in three places so it doesn't depend on anyone remembering it.
 
-### 1. In code (WP1 contracts; the build fails without it)
+### 1. In code (the shared contracts; the build fails without it)
 
 - Every lesson file requires `takeaway: { howItWorks, so }` (human-written, optional source ids).
 - Fundamentals lessons declare the `mechanisms` they teach (ids such as `rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`).
@@ -187,7 +187,7 @@ A "no" or "n/a" needs a reason in the PR. A feature that can't answer 1 doesn't 
 
 ### 3. At the gate (flipping a lesson to `shipped`)
 
-The WP5 owner is the **philosophy steward**. A lesson flips to `status: shipped` only after the steward reads it against this page. The check covers the loop, a mechanism link, the takeaway, the dial where it belongs, and whether the lesson reads as part of one site rather than a separate one. The steward can block, and has to say why in writing.
+A named teammate is the **philosophy steward** (a people role, assigned in WP1.1). A lesson flips to `status: shipped` only after the steward reads it against this page. The check covers the loop, a mechanism link, the takeaway, the dial where it belongs, and whether the lesson reads as part of one site rather than a separate one. The steward can block, and has to say why in writing.
 
 ## What this changed in the plan
 
@@ -200,7 +200,7 @@ No new lessons. It connects the ones we have.
 - **Cheat Sheet:** takeaways first, then terms.
 - **E4 Class AI Policy:** the capstone, with stress tests that name their mechanisms.
 - **XP:** the log score, tied to how models are trained (F3).
-- **Calibration chart:** recorded model overlay (new recording batch for WP3).
+- **Calibration chart:** recorded model overlay (dry run in WP4.4, final run in WP8.1).
 - **About:** "How this site works."
 - **Spine walkthroughs:** F3 → T3 → E3, and F2/F3 → E1.
 - **Enforcement:** schema fields, PR template, steward gate.

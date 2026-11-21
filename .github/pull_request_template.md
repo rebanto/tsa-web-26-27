@@ -1,6 +1,6 @@
 ## What this changes
 
-<!-- One or two sentences. Which work package (WP1–WP5)? -->
+<!-- One or two sentences. Which work package and milestone (e.g. WP3.1)? -->
 
 ## Philosophy test
 
@@ -25,4 +25,4 @@ Required for any PR that adds or changes a lesson, figure, check or page. See `d
 - [ ] Shipped prose is human-written and reviewed by a second teammate
 - [ ] Checked in Chrome and Firefox, and on a real phone
 - [ ] Plan of Work Log updated
-- [ ] If this flips a lesson to `shipped`: philosophy steward (WP5 owner) approved
+- [ ] If this flips a lesson to `shipped`: philosophy steward approved

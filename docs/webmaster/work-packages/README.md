@@ -1,91 +1,102 @@
 # Webmaster: work packages
 
-The Webmaster P0 scope ([spec.md](../spec.md), [visual.md](../visual.md), [presentation.md](../presentation.md)) is split into five work packages. Each package is one **milestone** with one owner (a developer plus their agents). Each package is written so that anyone can pick it up cold: scope, the contracts it uses and provides, the paths it owns, dated checkpoints, a definition of done, and a handoff log.
+The Webmaster build is split into **nine work packages that track progress toward a finished, submitted site**, not who does the work. Each package is a **stage of completion**: a state the product reaches, with dated milestones packed inside it and a clear exit test. Packages close in order. Work inside a later package can start as soon as its entry conditions are met.
 
 **Two documents govern every package. Read them before any code:**
 - [philosophy.md](../philosophy.md): *every behavior has a mechanism, and you can see it.* Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Every interactive runs **predict → run it → see the mechanism → update**. It's enforced by schema, the PR template and a steward gate.
 - [mobile.md](../mobile.md): everything is built at **360px first**, then enhanced. It includes a phone layout for every P0 figure and a performance budget.
 
-| WP | Milestone | What it delivers | Interview role | Owner |
+Scope comes from [spec.md](../spec.md), [visual.md](../visual.md) and [presentation.md](../presentation.md).
+
+## The packages
+
+| WP | Stage reached when it closes | Milestones inside | Window | Closes |
 | --- | --- | --- | --- | --- |
-| [WP1](wp1-platform.md) | **Platform & design system** | stack, deploy, CI, design tokens, shared chrome, the 6 figure compositions, check engine, progress store | Engineering | TBD |
-| [WP2](wp2-fundamentals.md) | **Fundamentals section** | Manual index + 3 P0 lessons (eras, classifier + Break It, tokens + next-word fan) + 2 P1 | Fundamentals content | TBD |
-| [WP3](wp3-tools.md) | **Tools & Techniques section** | Workbench index + 4 P0 lessons (Tool Guide, prompts, Hallucination Autopsy, Model Detective) + 1 P1, and the recorded-output pipeline | Tools & Techniques content | TBD |
-| [WP4](wp4-ethics.md) | **Ethics section** | Casebook index + 4 P0 cases (Human or AI?, Fakes, Air Canada, Class AI Policy) + 2 P1, Five Lenses + Ethics Profile logic | Ethics content | TBD |
-| [WP5](wp5-site-progress-launch.md) | **Site pages, progress & launch** | Home, Progress (4 widgets), Sample Profile, Glossary, About, References, 404, badges, QA sweep, paperwork, blind judge test | Design, research & process | TBD |
-
-The sixth interview role (if a sixth student competes) splits off WP5: one person takes design and user testing, the other takes research, sources and the AI reflection.
-
-## Dependency shape
+| [WP1](wp1-foundations.md) | **Foundations:** decisions made, repo deploys, contracts frozen, design tokens exist | 1.1 decisions · 1.2 repo + CI · 1.3 contracts · 1.4 tokens · 1.5 research list | Nov 23 – Dec 1 | **Tue Dec 1** |
+| [WP2](wp2-walking-skeleton.md) | **Walking skeleton:** a judge can finish one lesson per section on a phone and a Chromebook, and progress updates | 2.1 chrome + engine · 2.2 recording pipeline · 2.3 three lessons + indexes · 2.4 site pages v1 | Dec 2 – Dec 11 | **Fri Dec 11** |
+| [WP3](wp3-mechanisms.md) | **Mechanisms complete:** all of Fundamentals shipped; every mechanism the site links to exists; platform hardened | 3.1 classifier · 3.2 tokenizer + Token Tax · 3.3 next-word fan · 3.4 platform hardening | Dec 7 – Dec 23 | **Wed Dec 23** |
+| [WP4](wp4-application.md) | **Application complete:** all of Tools & Techniques shipped | 4.1 Hallucination Autopsy · 4.2 Model Detective · 4.3 Prompts · 4.4 recordings + tool facts | Dec 14 – Jan 8 | **Fri Jan 8** |
+| [WP5](wp5-consequences.md) | **Consequences complete:** all of Ethics shipped, including the capstone | 5.1 lenses + Ethics Profile · 5.2 Human or AI? · 5.3 Fakes · 5.4 Class AI Policy | Dec 14 – Jan 15 | **Fri Jan 15** |
+| [WP6](wp6-site-and-progress.md) | **Feature complete:** every P0 page and widget done; the whole site tells one story | 6.1 Home · 6.2 Progress + Sample Profile · 6.3 Cheat Sheet, About, References, 404 · 6.4 brand + mechanism audit | Dec 14 – Jan 15 | **Fri Jan 15** |
+| [WP7](wp7-playtest-and-lock.md) | **Content locked:** tested on real students, findings fixed, prose final | 7.1 playtest · 7.2 fixes · 7.3 content lock | Jan 18 – Jan 29 | **Fri Jan 29** |
+| [WP8](wp8-release-and-state.md) | **Submitted and interview-ready:** release candidate passes QA and blind judges, paperwork done, submitted, team rehearsed | 8.1 RC · 8.2 QA + blind test · 8.3 submitted · 8.4 interview ready | Feb 1 – Mar 17 | **Fri Feb 12, 9:00 PM** (site) · Mar 17 (interview) |
+| [WP9](wp9-nationals.md) | **Nationals version:** P1 lessons, State feedback applied, refrozen | 9.1 feedback · 9.2 P1 lessons · 9.3 re-verify · 9.4 Nationals freeze | Mar 21 – mid-May | **mid-May (Nationals freeze)** |
 
 ```
-          WP1 contracts v1 (Dec 1)
-         /      |       |        \
-      WP2     WP3     WP4      WP5
-        \      |       |        /
-         \  WP3 recorded outputs (feeds WP2 fan, WP4 specimens, WP5 calibration overlay)
-          \    |       |      /
-     WP5 integrates: Home syllabus, Progress, Sample Profile, References, QA
+Nov 23   Dec 1     Dec 11        Dec 23      Jan 8   Jan 15   Jan 29    Feb 12      mid-May
+  |--WP1--|--WP2----|
+             |------WP3------------|
+                      |---------WP4------------|
+                      |---------WP5-------------------|
+                      |---------WP6-------------------|
+                                                       |--WP7---|
+                                                                 |--WP8--|...Mar 17
+                                                                                |--WP9--|
 ```
 
-- **Only WP1 blocks everyone, and only on contracts, not on finished code.** WP1 publishes the contracts below as typed interfaces plus stub components by **Dec 1**. Section packages build against the stubs and swap in the real components as they land.
-- **Flagship interactives don't wait for anything.** The tokenizer, classifier, ELIZA/Markov demos, Hallucination Autopsy and Policy Simulator are self-contained and can start on day one.
-- **WP5 is last to finish by design.** It consumes every section's data. Until sections ship, it builds against the sample fixtures WP1 provides.
+WP3–WP6 overlap on purpose: that's where most of the work is, and it's where the team spreads out. Each package still closes on its own date, in order.
 
-## Shared timeline (Georgia State freeze)
+## How a package works
 
-| Date | Checkpoint | Who |
+- **Lanes, not owners.** Each package lists its **lanes**: independent streams of work that can run at the same time, each sized for one developer and their agents. Anyone can claim any lane by writing their initials in the lane table. When a lane is done, claim another, in the same package or the next one that's open. The number of lanes, not the number of people, sets how wide a package can go.
+- **Entry conditions.** A package says what must already be true before its lanes can start. If they're met early, start early.
+- **Milestones.** Each package packs several dated milestones (`3.1`, `3.2`, …), each with a checklist and a "done when." A milestone is done only when its checklist is done, not when its date arrives.
+- **Exit test.** Each package ends with a test that says the stage is reached. A package isn't closed until the exit test passes, and the next one in order can't close before it.
+- **Handoff log.** Each package ends with a handoff log. Update it at every milestone so any lane can change hands without a meeting: what's done, what's half done, the next step, links to branches or PRs.
+- **Late work rolls forward, visibly.** If a milestone slips, move it into the next open package's checklist with a note in both handoff logs. Never mark a package closed with open P0 items.
+
+## People roles (separate from packages)
+
+A few responsibilities belong to people, not to stages, because they last the whole season. Assign them in WP1 (milestone 1.1).
+
+| Role | Responsibility | Interview role it maps to |
 | --- | --- | --- |
-| **Mon Nov 23 – Fri Nov 27** | Week-1 decisions: working name, framework/stack, owners for each WP, verify guide quotes against the official 2026–27 PDF + Georgia SLC Quick Reference. Start the Plan of Work Log. | whole team |
-| **Tue Dec 1** | **Contracts v1 frozen** (see below). Repo scaffold builds and deploys. | WP1 |
-| **Fri Dec 11** | **Skeleton live:** chrome, check engine, progress store, **one lesson per section** (Fundamentals 1, Tools 1, Ethics 3), Glossary, About, 404 and References (first real versions). Link checker on every deploy. | WP1 + all |
-| Dec 14 – Jan 3 | Holiday stretch: section lessons 2–4, Progress widgets, recorded outputs. | WP2–5 |
-| **Fri Jan 15, 2027** | **All 11 P0 lessons playable**, Sample Profile, Home syllabus live with real counts. | WP2–5 |
-| Week of Jan 18 | First chapter playtest (WP5 runs it, every WP fixes its findings). | all |
-| **Fri Jan 29** | **Content lock:** all prose final, two-person review done, every source in the bibliography. | WP2–4 |
-| Mon Feb 1 – Wed Feb 3 | Record the model's answers to the final factual checks (calibration overlay). | WP3 |
-| Mon Feb 1 – Mon Feb 8 | Badges, QA sweep (phones `320`/`360`/`390` on real devices, Chromebook `1366×768`, Chrome/Firefox/Edge/Safari incl. iOS), paperwork, blind judge test. Only bug fixes merge. | WP5 leads |
-| **Fri Feb 12, 9:00 PM** | **Georgia TSA State freeze** in `myGATSA`. Nothing merges after this. | — |
-| Apr – mid-May | Nationals: P1 lessons, State feedback, second freeze. | each WP owns its P1 |
+| **Fundamentals content owner** | writes and signs off Fundamentals prose, checks, takeaways | Fundamentals content |
+| **Tools content owner** | same for Tools & Techniques; owns tool-fact accuracy | Tools & Techniques content |
+| **Ethics content owner** | same for Ethics; owns case accuracy and specimen permissions | Ethics content |
+| **Platform reviewer** | reviews every change to shared code (contracts, engine, store, components, CI) | Engineering |
+| **Philosophy steward** | signs off every lesson before it ships ([philosophy.md](../philosophy.md#3-at-the-gate-flipping-a-lesson-to-shipped)); owns the mechanism map | Design and user testing |
+| **Research & paperwork lead** | source registry, Plan of Work Log, permissions, Copyright Checklist, AI reflection | Research and process |
 
-## Shared contracts (owned by WP1, frozen Dec 1)
+One person can hold more than one role. Holding a role doesn't stop anyone from claiming lanes anywhere.
 
-These are what lets five people work at once. WP1 writes them as code (types + JSON schema + stub components) in the repo; this list is the minimum they must cover. Any change after Dec 1 goes through a PR that tags every affected WP owner.
+## Shared contracts (defined in WP1, frozen Dec 1)
+
+These let many lanes run at once. WP1 writes them as code (types + JSON schema + stub components). This list is the minimum they must cover. Any change after Dec 1 needs the platform reviewer's approval, and the PR notes which open lanes it affects.
 
 1. **Lesson content file.** One file per lesson: `id`, `section` (`fundamentals` | `tools` | `ethics`), `order`, `title`, `status` (`shipped` | `draft`), human-written prose blocks, the figure to mount, its checks, `sources` (ids), glossary terms used, and the **philosophy fields** (validation fails without them):
    - `takeaway: { howItWorks, so }`: human-written, optional source ids
-   - Fundamentals: `mechanisms`, the mechanism ids it teaches (starting set: `rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`)
-   - Tools and Ethics: `because`, at least one mechanism id taught by a **shipped** Fundamentals lesson. This generates `Why it happens ←` here and `Where this shows up →` on the Fundamentals side.
-   - `predict`: the figure's opening prediction (what the learner commits to before running it)
+   - `predict`: the figure's opening prediction
+   - Fundamentals: `mechanisms`, the mechanism ids it teaches. The ids are fixed at contract freeze so later lessons can reference them early: `rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`.
+   - Tools and Ethics: `because`, at least one mechanism id. A **shipped** lesson may only point at a mechanism taught by a **shipped** Fundamentals lesson. Drafts may point at drafts.
 
    **Only `status: shipped` lessons count in any denominator or appear in navigation.**
-2. **Check record.** The spec's fields: `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and `model` + `date` where a model was involved. Factual checks must use the confidence dial (validation fails otherwise). Ethics rulings also carry `outcome`, `lenses`, and `counterArgument`, and are never graded right or wrong.
-3. **Check type registry.** WP1 ships the generic types (multiple choice, sort into bins, tap-to-mark span, Confidence Check wrapper, Spot the Misconception, ruling-with-reveal). A section package can register a new type (for example WP3's probe deck) without editing WP1's code.
-4. **Progress events and store.** Figures and checks emit events (`check.answered` with confidence and correctness, `lesson.completed`, `ethics.ruling` with lenses picked and initial vs. final call, `badge.earned`). The store persists to `localStorage`, supports two profiles (`mine` and `sample`) so the sample never overwrites the judge's progress, and has export/import codes. Selectors: completion per section, XP, calibration buckets. (The Ethics Profile selector is WP4's, built on the same events.) **XP comes only from the scoring function** `XP = 100 × (1 + log₂₀ p)` for factual checks, plus flat completion XP for Ethics steps ([philosophy.md](../philosophy.md#xp-is-scored-the-way-language-models-are-trained)).
-5. **Recorded model output.** `{ id, model, date, prompt, output, edits? , logprobs? }`. Rendered only through the shared provenance card so the "Highlight AI Examples" switch finds every one. A second kind, **model check answers** `{ checkId, model, date, answer, confidence }`, feeds the calibration overlay.
-6. **Shared lesson pieces.** One component each, used identically everywhere: confidence dial + check bar, `How this works` panel, `Why it happens ←` / `Where this shows up →` links, takeaway card.
-7. **Source registry.** One entry per source with MLA/APA-ready fields, `usedIn` lesson ids, and `checkedOn` for tool facts. One file per section (`sources/fundamentals`, `sources/tools`, `sources/ethics`, `sources/site`) so packages don't conflict.
-8. **Glossary terms.** `{ term, short, long, seeAlso, lessons }`. Lessons mark terms with the shared `Term` component; WP5 owns the glossary page and data file, section owners add their terms by PR.
-9. **Sample fixtures.** WP1 ships a fake-but-labeled progress dataset covering every event type, so WP5 can build Progress before any section ships.
+2. **Check record.** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and `model` + `date` where a model was involved. Factual checks must use the confidence dial (validation fails otherwise). Ethics rulings also carry `outcome`, `lenses` and `counterArgument`, and are never graded right or wrong.
+3. **Check type registry.** Generic types (multiple choice, sort into bins, tap-to-mark span, confidence dial wrapper, Spot the Misconception, ruling-with-reveal). New types (for example the probe deck in WP4) register without editing engine code.
+4. **Progress events and store.** Events: `check.answered` (confidence and correctness), `lesson.completed`, `ethics.ruling` (lenses picked, initial vs. final call), `badge.earned`. `localStorage` with `mine` and `sample` profiles and export/import codes. Selectors: completion per section, XP, calibration buckets; the `ethicsProfile` selector is built in WP5 on the same events. **XP comes only from the scoring function:** `XP = 100 × (1 + log₂₀ p)` for factual checks, flat completion XP for Ethics steps ([philosophy.md](../philosophy.md#xp-is-scored-the-way-language-models-are-trained)).
+5. **Recorded model output.** `{ id, model, date, prompt, output, edits?, logprobs? }`, rendered only through the provenance card so "Highlight AI Examples" finds every one. **Model check answers** `{ checkId, model, date, answer, confidence }` feed the calibration overlay.
+6. **Shared lesson pieces.** One component each, identical everywhere: confidence dial + check bar, `How this works` panel, `Why it happens ←` / `Where this shows up →` links, takeaway card.
+7. **Source registry.** MLA/APA-ready fields, `usedIn` lesson ids, `checkedOn` for tool facts. One file per section plus `sources/site`, so parallel lanes don't conflict.
+8. **Glossary terms.** `{ term, short, long, seeAlso, lessons }`. Lessons mark terms with the shared `Term` component.
+9. **Sample fixtures.** A labeled sample progress dataset covering every event type, so Progress can be built before every lesson exists.
 
-## Rules for every package
+## Rules for every lane
 
 - **Pass the philosophy test.** Every PR that adds or changes a lesson, figure, check or page answers the six questions in the [PR template](../../../.github/pull_request_template.md). A feature that can't name the mechanism it teaches or traces to doesn't ship.
 - **Build at 360px first.** Phone layout first, desktop as enhancement, per [mobile.md](../mobile.md). Every UI PR includes a 360px and a `1366×768` screenshot.
 - **Show the workings.** Every in-browser demo ships with its `How this works` panel showing the real mechanism, never a simplified fake.
-- **Prose is human-written.** Agents build figures, data plumbing, layout and tests. Lesson text (~250 words), case write-ups, About and the AI reflection are written by a teammate and reviewed by a second one ([spec.md](../spec.md), rule 13 in [README](../README.md)). Agents may outline and fact-check, not author the shipped prose.
-- **Drawings are human-made.** Badges, the optional mascot, and any illustration are drawn by a teammate.
+- **Prose is human-written.** Agents build figures, data plumbing, layout and tests. Lesson text (~250 words), case write-ups, takeaways, About and the AI reflection are written by a teammate and reviewed by a second one. Agents may outline and fact-check, not author the shipped prose.
+- **Drawings are human-made.** Badges, the optional mascot and any illustration are drawn by a teammate.
 - **No live AI on the site.** Everything model-generated is recorded once and served as data with its model and date.
-- **No placeholders on the live site.** Unfinished lessons stay `status: draft` and are invisible. The live URL is judgeable at all times.
+- **No placeholders on the live site.** Unfinished lessons stay `status: draft` and are invisible. The production URL is judgeable at all times from WP2 on.
 - **Cite as you go.** Every outside image, font, library, quote and study goes into the source registry the day it's used. Missing citations cost 20%.
 - **Log your time.** Every working session gets a Plan of Work Log line (date, task, time, initials).
-- **Own your paths.** Each WP doc lists the paths it owns. Edit another package's paths only by PR reviewed by that owner.
-- **Test where judges and students are.** Each owner checks their own pages in Firefox and on a real phone every week, not only at the end.
-- **Keep the handoff log current.** Each WP doc ends with a handoff log. Update it at every checkpoint so the package can change hands without a meeting.
+- **Review by area.** Shared platform code needs the platform reviewer. Lesson content needs that section's content owner. Shipping a lesson needs the philosophy steward.
+- **Test where judges and students are.** Check your own work in Firefox and on a real phone every week, not only at the end.
 
 ## Definition of "shipped" for any lesson
 
-A lesson can flip to `status: shipped` only when all of these hold, **and the philosophy steward (WP5 owner) has signed off**:
+A lesson can flip to `status: shipped` only when all of these hold, **and the philosophy steward has signed off**:
 
 - [ ] prose ≤ ~250 words, human-written, reviewed by a second teammate, spell-checked
 - [ ] exactly one focused interactive that **opens with a prediction**, with a meaningful worked starting state

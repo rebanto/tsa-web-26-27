@@ -1,0 +1,52 @@
+# WP9: Nationals version
+
+**Stage reached when it closes:** State feedback is applied, the P1 lessons are shipped (each passing the same philosophy and mobile rules as P0), every fact is re-verified, the site has re-passed QA and blind judges, and it's frozen before the National deadline.
+**Window:** Sun Mar 21 – mid-May 2027 · **Closes:** the National TSA freeze (mid-May; confirm the exact date). Nationals: June 23–27, Orlando.
+**Entry conditions:** State conference over (Mar 20). Work happens on a branch; `main` changes only if TSA rules allow and the advisor confirms.
+**Rating lines served:** all of them, with a stronger Theme Challenges (×3) from more "additional related elements."
+
+## Lanes
+
+| Lane | Work | Milestones | Claimed by |
+| --- | --- | --- | --- |
+| A. Feedback | State judge feedback, triage | 9.1 | |
+| B. Fundamentals P1 | F4 Context window, F5 Temperature | 9.2 | |
+| C. Tools P1 | T5 Prompt injection | 9.2 | |
+| D. Ethics P1 | E5 Bias in the data, E6 Energy & privacy receipt | 9.2 | |
+| E. Practice + re-verify | Mixed Practice page, facts, recordings | 9.2, 9.3 | |
+| F. Release | QA, blind test, freeze, interview refresh | 9.4 | |
+
+## Milestones
+
+### 9.1 State feedback triaged · Fri Mar 26
+- [ ] Every comment from State judges (rating sheets, interview) recorded and turned into issues.
+- [ ] Decide which P1 lessons fit before the freeze, in this order: F4 (T2 and T4 lean on it), E5, T5, F5, E6, Mixed Practice.
+
+### 9.2 P1 lessons shipped · mid-April to early May
+- [ ] **F4 Context window spotlight** (`4.4`): a 45-token window over a short school chat; older rules slide out. Adds mechanism `context-window`; T2 and T4 add it to `because`.
+- [ ] **F5 Temperature** (`4.5`): a slider over recorded distributions; the bars flatten.
+- [ ] **T5 Prompt injection & AI defense** (`4.10`): recorded injection cases; patch a leaky system prompt without breaking normal help. `because: next-token-probability` (plus `context-window` once F4 ships).
+- [ ] **E5 Bias in the data** (`4.15`): COMPAS and automated grading / multilingual bias. `because: learning-from-data, tokens` (the Token Tax). No threshold slider.
+- [ ] **E6 Energy & privacy receipt** (`4.16`): sourced estimates with ranges, text vs. image vs. video; free vs. school account retention.
+- [ ] **Mixed Practice**: quick mixed checks across sections to sharpen calibration.
+- [ ] Each one passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson), including the steward's sign-off and its [mobile.md](../mobile.md) phone layout (write the row first).
+
+### 9.3 Re-verified · early May
+- [ ] Every tool fact re-checked; `checked on` dates current.
+- [ ] Calibration overlay re-run on the new full check list.
+- [ ] Cheat Sheet, mechanism map and References updated automatically; checked by hand.
+
+### 9.4 Nationals freeze · mid-May
+- [ ] Content lock, playtest-style check with 3+ new students, QA sweep, and blind judge test, as in WP7 and WP8.
+- [ ] Paperwork updated (Plan of Work Log, new sources, permissions, reflection).
+- [ ] Submitted and frozen before the National deadline; uptime and domain through June.
+- [ ] Interview refreshed with the new lessons and State feedback stories; mocks repeated.
+
+## Exit test
+- [ ] Submitted before the National deadline.
+- [ ] Every P1 lesson shipped meets the same bar as P0. Anything not finished stays `draft` and invisible.
+
+## Handoff log
+| Date | Lane | Who | State | Next step |
+| --- | --- | --- | --- | --- |
+| 2026-11-21 | all | — | package written | starts after State |
