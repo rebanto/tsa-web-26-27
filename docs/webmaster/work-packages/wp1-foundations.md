@@ -37,7 +37,7 @@
 
 ### 1.3 Contracts frozen · Tue Dec 1
 - [x] Every item in [Shared contracts](README.md#shared-contracts-defined-in-wp1-frozen-dec-1) as types + JSON schema + validation.
-- [x] **Philosophy enforcement in code** ([philosophy.md](../philosophy.md#1-in-code-the-shared-contracts-the-build-fails-without-it)). The build fails when:
+- [x] **Philosophy enforcement in code** ([philosophy.md](../philosophy.md#how-the-philosophy-is-enforced)). The build fails when:
   - a lesson is missing `takeaway` or `predict`
   - a shipped Tools or Ethics lesson has no `because` pointing at a shipped mechanism
   - a factual check has no confidence dial

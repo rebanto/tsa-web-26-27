@@ -30,7 +30,7 @@ Each feature lists the rating-form line it earns.
 
 ## The three sections (11 tight P0 lessons: 3 · 4 · 4)
 
-**Strict lesson cap:** **1 lesson = 1 focused interactive**, ~250 words max, 2 quick checks, ~2 minutes to finish. Every lesson names its mechanism (or traces to one with `because`), opens its interactive with a prediction, and ends with its takeaway. The mechanism map and draft takeaways are in [philosophy.md](philosophy.md#every-lesson-mapped). Every lesson listed on a live judged site must be finished and playable—the header denominator always equals the number of **shipped** lessons, never unbuilt placeholders. *(Theme Challenges ×3, Content ×2)*
+**Strict lesson cap:** **1 lesson = 1 focused interactive**, ~250 words max, 2 quick checks, ~2 minutes to finish. Every lesson names its mechanism (or traces to one with `because`), opens its interactive with a prediction, and ends with its takeaway. The draft takeaways are [below](#every-lesson-mapped), and the mechanism map is in [philosophy.md](philosophy.md#the-mechanism-map). Every lesson listed on a live judged site must be finished and playable—the header denominator always equals the number of **shipped** lessons, never unbuilt placeholders. *(Theme Challenges ×3, Content ×2)*
 
 ### Fundamentals: *How does it actually work?* — the mechanisms (3 P0 · 2 P1)
 
@@ -71,6 +71,39 @@ Every Ethics lesson applies the **Five Ethical Lenses** (*1. Who benefits & who 
 
 Every case file links to its primary sources (the ruling, the study, the reporting).
 
+## Every lesson, mapped
+
+Every P0 lesson names its mechanism, its predict step and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#a-link-has-to-be-true-not-just-tagged)).
+
+| Lesson | Mechanism (taught, or `←` traced to) | Predict → run → see | Takeaway draft: How it works / So |
+| --- | --- | --- | --- |
+| Home warm-up: Rules or Learned? | rules vs. learned (previews F1) | 4 cards, each with the dial → reveal → one-line readout ("You said Certain 3 times and were right 2") | — (previews the loop) |
+| **F1** Rules, learned & 3 eras | rules vs. learned; generation by rules (ELIZA), by counts (Markov), by learned probabilities (Transformer, recorded) | which era wrote this reply? → chat with each → `How this works` shows ELIZA's rules and the Markov table | Each era generates text a different way, and the newest learns its patterns from data. / Sounding fluent isn't the same as understanding (people trusted ELIZA in 1966). |
+| **F2** Train & break a classifier | a model learns a boundary from labeled examples | predict where the fence moves under each Break It option → run → see the update rule | It draws whatever line best fits the examples it was given. / The data decides what it learns, mistakes included. |
+| **F3** Tokens, next word & hallucinations | text → tokens; the model scores every possible next token; next-word training rewards probability on what actually came next (log loss) | predict token counts across 4 languages and the likeliest next word → tokenizer + recorded probability fan | It picks a likely next token, one at a time. / Likely isn't the same as true, and some languages cost more tokens. |
+| **T1** Tool Guide & Model Matchmaker | `← F1` how a tool gets its answer: generated (learned) vs. calculated (rules); *looked up* (search results the model reads and cites) is taught in place | predict the best tool per scenario + dial → spec sheets → `checked on` facts; sometimes "Use no AI" | Tools differ in *how* they produce an answer. / Pick the one whose method fits the task. |
+| **T2** Prompts & studying | `← F3` output is the likely continuation of everything in the context; the context window is taught in place until F4 ships | predict which prompt gets the more useful answer → matched pairs → Coach vs. Shortcut + recall check | What you put in shapes what's likely to come out. / Ask for help that makes you think. |
+| **T3** Hallucination Autopsy | `← F3` a fake citation is a plausible pattern, not a lookup | stamp each claim ✓ ✗ ~ + dial → evidence cards → verdicts | Plausible text can describe things that don't exist. / Check every claim that matters against a source you can open. |
+| **T4** Model Detective | `← F2, F3` training data has a cutoff (recency); tokenization (arithmetic). Sycophancy comes from training on human approval, taught in place (Sharma et al., 2023) | name the hidden flaw + dial → spend 4 probes → reveal; redact before pasting | Failures follow from how it was built and trained. / Find how a tool fails before you rely on it. |
+| **E1** False accusations & Human or AI? | `← F2, F3` a detector is a classifier that leans on how predictable the text is; simpler word choices read as more predictable (Liang et al., 2023) | Human or AI? with dial → the study, step by step → what changed your mind | Detectors measure predictability, not authorship. / A detector score isn't proof. |
+| **E2** Fakes & consent | `← F2` a model learns from examples; models that *generate* a voice or face from recordings are taught in place | real or fake + lenses → cue markers → the New Hampshire robocall | If it can be learned from examples, it can be imitated. / Realistic isn't real. Ask who consented. |
+| **E3** Air Canada | `← F3` the chatbot stated a refund policy that didn't exist. Neither the ruling nor the airline says how the bot worked, and the lesson says so | your call + lenses → case facts → the tribunal's ruling | The bot's answer wasn't company policy, however it was produced. / Whoever deploys it answers for what it says. |
+| **E4** Your class's AI policy (capstone) | `← all` each stress test names the mechanism behind it | set the rules → 5 stress tests → what broke, and why | Good rules start from how the tools work and what the class values. / Say when you used AI, and for what. |
+| 404 | `← F3` | a confident AI answer about the missing page → fact-check strikethroughs | — (the joke is the lesson) |
+
+- The **Cheat Sheet** opens with all takeaways in order (the course in eleven pairs of sentences), then the glossary terms.
+- **E4** is the capstone. Nothing is locked, so a judge who jumps straight to E4 still gets a complete lesson.
+- If time allows, **F4 Context Window** is the first P1 to promote. T2 and T4 lean on it.
+
+### What `How this works` shows
+
+A shared toggle on every in-browser demo we built and on the scoring. It shows the real mechanism, short and readable, never a simplified fake:
+
+- **F1:** ELIZA's actual rules (≈ 20 lines) and the Markov transition counts for the current text. The Transformer era is a recording, labeled with model and date.
+- **F2:** the classifier's update rule and current weights, in plain math.
+- **F3:** the tokenizer's merge steps for the typed word. The probability fan is recorded, so its panel says where the numbers came from (model + date) rather than how the model works.
+- **Progress:** the XP formula and the calibration math.
+
 ## Interactive checks, Confidence Checks & Offline Protégé Effect
 
 **Types** (stored as clean JSON data, zero custom page code per question):
@@ -95,6 +128,30 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 | Skill Badges | 8–10 hand-drawn badges that reward understanding, not volume, each stating its criteria ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). | P1 | Graphics, Theme Challenges |
 
 **Sample profile (P0):** a full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner, so a solo judge sees months of use immediately without wiping their own clicks.
+
+### XP and calibration math
+
+Factual checks earn XP by the log score: `XP = 100 × (1 + log₂₀ p)`, where `p` is the confidence you gave to what turned out to be true. `scoreFactual` in `src/core/scoring.ts` is the only implementation.
+
+| You said | Right | Wrong |
+| --- | --- | --- |
+| Guess 50% | 77 | 77 |
+| Pretty sure 75% | 90 | 54 |
+| Certain 95% | 98 | 0 |
+
+- **Proper scoring rule** (Gneiting & Raftery, 2007): among the three dial settings, the honest one earns the most on average. With only three settings, "Pretty sure" is the honest pick anywhere from about 63% to 87% sure.
+- **Same family as next-word training** (cross-entropy). F3 teaches it with a source, and Progress links back to F3. Chat models are also trained on human approval, so don't call it "the rule that trained the model."
+- The `20` makes "Certain and wrong" land on exactly 0, so XP never goes negative. No shake, no buzzer.
+- Ethics rulings, case steps and stress tests earn flat completion XP and are never scored.
+- **Open ([decisions.md](decisions.md)):**
+  - "Guess 50%" earns 77 whether you're right or wrong. Tapping through everything on Guess earns 77% of the maximum, and full mastery earns at most 21 more per check.
+  - The formula treats every check as two-sided. On a check with 3 or 4 answers, a blind guess is right 25–33% of the time, below the dial's lowest setting.
+
+**Calibration chart:**
+- It shows your accuracy at each dial setting next to a recorded model's answers to the same checks.
+- The recording pipeline asks a named model each factual check once, with the same three settings, and labels the result with model, date and `n`. Whatever its calibration turns out to be, we show it.
+- A visitor answers only a dozen or so factual checks across three settings. A setting with too few answers says "not enough answers yet" instead of plotting a point (threshold set in WP2).
+- The recorded model only answers checks it can read as text. Checks about a figure's live state are skipped, and the chart says how many.
 
 ## Technical plan
 

@@ -69,7 +69,7 @@
 - [ ] All three demos are fully playable one-handed on a real phone.
 
 ## Human-only work
-- F2 and F3 prose, checks and takeaways (drafts in [philosophy.md](../philosophy.md#every-lesson-mapped)); choosing the headlines and the parallel passage.
+- F2 and F3 prose, checks and takeaways (drafts in [spec.md](../spec.md#every-lesson-mapped)); choosing the headlines and the parallel passage.
 
 ## Handoff log
 | Date | Lane | Who | State | Next step |
