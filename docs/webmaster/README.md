@@ -90,7 +90,7 @@ Everything below comes from the *High School Competitive Events Guide for the 20
 
 ## Direction: an interactive AI learning workbench with Confidence Checks
 
-**Foundational idea ([philosophy.md](philosophy.md)): every behavior has a mechanism, and you can see it.** Fundamentals teaches the mechanisms (*How does it actually work?*), Tools & Techniques applies them (*How do you use it well?*), and Ethics traces their consequences (*What does it change for people?*). Every interactive runs **predict → run it → see the mechanism → update**, every Tools and Ethics lesson links `Why it happens ←` to its mechanism, and the site shows its own workings. Built **mobile first** ([mobile.md](mobile.md)).
+**Foundational idea ([philosophy.md](philosophy.md)): every behavior has a mechanism, and you can see it.** Fundamentals teaches the mechanisms (*How does it actually work?*), Tools & Techniques applies them (*How do you use it well?*), and Ethics traces their consequences (*What does it change for people?*). Each interactive gets the shape its job needs (predict first only where the surprise teaches), every Tools and Ethics lesson links `Why it happens ←` to its mechanism, and the site shows its own workings. Built **mobile first** ([mobile.md](mobile.md)).
 
 Keep the tight "guess → play with it → see why" loop, drop the chess-style Elo ratings, Rush, Bots, and Ghost Runs that didn't fit Ethics or AI literacy, and replace them with **Confidence Checks ("How sure are you?")**—a mechanic 100% native to AI literacy (learning when you—and an AI—sound confident even when wrong).
 

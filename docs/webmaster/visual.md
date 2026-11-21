@@ -9,7 +9,7 @@ Each idea is marked:
 
 Every lesson figure names the lesson it belongs to. A figure with no lesson is a Maybe until one claims it.
 
-**Governing docs:** [philosophy.md](philosophy.md) decides what every figure is *for* (show a mechanism, make the learner predict it), and [mobile.md](mobile.md) decides how it's laid out (360px first, per-figure phone layouts). Where this page and those disagree, they win.
+**Governing docs:** [philosophy.md](philosophy.md) decides what every figure is *for* (the mechanism it shows and the job it does) and the craft rules it follows, and [mobile.md](mobile.md) decides how it's laid out (360px first, per-figure phone layouts). Where this page and those disagree, they win.
 
 Why this matters more here than in SD: 80 of the 150 website points (Theme, Content, Layout and Navigation, Graphics and Color) are about how the site reads and looks, and the top Graphics score wants "interactive elements [that] effectively engage the user". The judge is alone, so the visuals do the explaining.
 
@@ -151,7 +151,7 @@ Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags 
 
 ## 7. Interaction patterns
 
-- **Predict → run it → see the mechanism → update**, everywhere ([philosophy.md](philosophy.md#one-loop-everywhere)).
+- **The shape follows the job:** explore, experiment, investigate, compare, judge or build. Predict first only where the surprise teaches ([philosophy.md](philosophy.md#each-feature-gets-the-interaction-its-job-needs)).
 - **One-key answers** (`1`–`4`, `Space`/`Enter` to continue) on desktop; on touch, ≥ 44px targets and a tap alternative for every drag ([mobile.md](mobile.md#touch-and-input)).
 - **Designed focus rings** and **WCAG AA contrast**.
 - **No shake or buzzers on wrong answers.**

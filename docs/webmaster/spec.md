@@ -2,7 +2,7 @@
 
 Draft. No name yet (it comes last, see [principles](../principles.md)).
 
-**Read [philosophy.md](philosophy.md) first.** Every feature below serves its idea (*every behavior has a mechanism, and you can see it*): Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences, and every interactive runs **predict → run it → see the mechanism → update**. Everything is built **mobile first** ([mobile.md](mobile.md)).
+**Read [philosophy.md](philosophy.md) first.** Every feature below serves its idea (*every behavior has a mechanism, and you can see it*): Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Each interactive gets the shape its job needs ([philosophy.md](philosophy.md#each-feature-gets-the-interaction-its-job-needs)), and the craft rules there apply to every page. Everything is built **mobile first** ([mobile.md](mobile.md)).
 
 Priorities:
 - **P0:** without it the entry is incomplete or loses points outright.
@@ -17,7 +17,7 @@ Each feature lists the rating-form line it earns.
 | --- | --- | --- |
 | Home | One plain sentence saying what this is, the three sections with their sub-question subtitles, a **15-second 4-card warm-up** ("Rules or Learned?", each card with the confidence dial, ending in a one-line readout) beside/above the 3-section foldout syllabus with live completion counts, and a 1-click preview of the Sample Student Profile. Never buries the three sections below the fold; on phones a compact three-section strip comes right after the opening sentence ([mobile.md](mobile.md#home-on-a-phone)). | P0 |
 | Fundamentals, Tools & Techniques, Ethics | Each section's index in its own visual layout (Manual figures, Workbench table, Casebook docket) under its sub-question subtitle: shipped lessons in order and section completion. Fundamentals entries list `Where this shows up →`; Tools and Ethics entries show `Why it happens ←`. | P0 |
-| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive that starts with a prediction, inline sources, 2 quick checks (confidence dial on factual ones), a `Why it happens ←` mechanism link (Tools, Ethics), `How this works` on in-browser demos, and a two-line takeaway (**How it works** / **So**). | P0 |
+| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive shaped for its job (predict-first only where the surprise teaches), inline sources, 2 quick checks (confidence dial on factual ones), a `Why it happens ←` mechanism link (Tools, Ethics), `How this works` on in-browser demos, and a two-line takeaway (**How it works** / **So**). | P0 |
 | Progress | **4 clean widgets only:** section completion bars + XP (log score, with `How this works`), Confidence Calibration chart (you vs. a recorded model), Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
 | Sample profile | Full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner so solo judges see months of use without wiping their own clicks. | P0 |
 | Cheat Sheet / Glossary | Clean 1-page quick reference: every lesson's takeaway in order first (the course in eleven pairs of sentences), then terms (Tokens, Hallucinations, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure rules), auto-linked from every lesson. | P0 |
@@ -30,7 +30,7 @@ Each feature lists the rating-form line it earns.
 
 ## The three sections (11 tight P0 lessons: 3 · 4 · 4)
 
-**Strict lesson cap:** **1 lesson = 1 focused interactive**, ~250 words max, 2 quick checks, ~2 minutes to finish. Every lesson names its mechanism (or traces to one with `because`), opens its interactive with a prediction, and ends with its takeaway. The draft takeaways are [below](#every-lesson-mapped), and the mechanism map is in [philosophy.md](philosophy.md#the-mechanism-map). Every lesson listed on a live judged site must be finished and playable—the header denominator always equals the number of **shipped** lessons, never unbuilt placeholders. *(Theme Challenges ×3, Content ×2)*
+**Strict lesson cap:** **1 lesson = 1 focused interactive**, ~250 words max, 2 quick checks, ~2 minutes to finish. Every lesson names its mechanism (or traces to one with `because`), gives its interactive the shape its job needs, and ends with its takeaway. The draft takeaways are [below](#every-lesson-mapped), and the mechanism map is in [philosophy.md](philosophy.md#the-mechanism-map). Every lesson listed on a live judged site must be finished and playable—the header denominator always equals the number of **shipped** lessons, never unbuilt placeholders. *(Theme Challenges ×3, Content ×2)*
 
 ### Fundamentals: *How does it actually work?* — the mechanisms (3 P0 · 2 P1)
 
@@ -73,9 +73,9 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 
 ## Every lesson, mapped
 
-Every P0 lesson names its mechanism, its predict step and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#a-link-has-to-be-true-not-just-tagged)).
+Every P0 lesson names its mechanism, what the learner does, and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#where-the-idea-stops)).
 
-| Lesson | Mechanism (taught, or `←` traced to) | Predict → run → see | Takeaway draft: How it works / So |
+| Lesson | Mechanism (taught, or `←` traced to) | What you do → what you see | Takeaway draft: How it works / So |
 | --- | --- | --- | --- |
 | Home warm-up: Rules or Learned? | rules vs. learned (previews F1) | 4 cards, each with the dial → reveal → one-line readout ("You said Certain 3 times and were right 2") | — (previews the loop) |
 | **F1** Rules, learned & 3 eras | rules vs. learned; generation by rules (ELIZA), by counts (Markov), by learned probabilities (Transformer, recorded) | which era wrote this reply? → chat with each → `How this works` shows ELIZA's rules and the Markov table | Each era generates text a different way, and the newest learns its patterns from data. / Sounding fluent isn't the same as understanding (people trusted ELIZA in 1966). |
