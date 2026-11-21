@@ -130,7 +130,7 @@ These lines are easy points to lose. *(Function and Compatibility, Spelling and 
 
 ## Milestones
 
-Working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in `myGATSA`):
+The detailed plan is [work-packages/](work-packages/README.md): nine stages of completion (WP1 Foundations → WP9 Nationals), each with dated milestones and claimable lanes. Summary, working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in `myGATSA`):
 
 1. **Week 1 setup (late Nov 2026):** lock working name, framework/stack, JSON lesson schema, and section owners.
 2. **The skeleton (early Dec 2026):** warm design system, check & Confidence Calibration engine, completion/XP, 1 lesson per section, 1-page Glossary, About, 404, References. Deployed with automated link checker.

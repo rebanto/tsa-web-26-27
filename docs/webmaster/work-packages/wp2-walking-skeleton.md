@@ -1,0 +1,77 @@
+# WP2: Walking skeleton
+
+**Stage reached when it closes:** the production site works end to end. A judge on a phone or a Chromebook can open Home, finish **one complete lesson in each section** (F1, T1, E3), and see their progress, XP and calibration update. Every required page exists with real content. Everything after this is filling in, not wiring up.
+**Window:** Wed Dec 2 – Fri Dec 11, 2026 · **Closes:** Fri Dec 11
+**Entry conditions:** WP1 closed (contracts frozen, deploys working, tokens exist).
+**Rating lines served:** Layout and Navigation (×2), Theme (×2), Theme Challenges (×3, all three sections plus completion tracking visible from day one).
+
+The three first lessons are chosen to prove the three sections' frames: F1 proves the Manual + sort + demos, T1 proves the Workbench + spec sheets, and E3 (Air Canada, the simplest case) proves the Casebook + Case Folder.
+
+## Lanes
+
+| Lane | Work | Milestones | Claimed by |
+| --- | --- | --- | --- |
+| A. Chrome, engine & store | phone + desktop chrome, check engine, confidence dial, scoring, store | 2.1 | |
+| B. Compositions & lesson pieces | the 6 compositions (usable), `How this works`, mechanism links, takeaway card | 2.1 | |
+| C. Recording pipeline | the script, first batch | 2.2 | |
+| D. Fundamentals frame + F1 | Manual index, F1 sort + ELIZA/Markov/Transformer, warm-up cards | 2.3 | |
+| E. Tools frame + T1 | Workbench index, T1 Tool Guide + Matchmaker | 2.3 | |
+| F. Ethics frame + E3 | Casebook index, Case Folder frame, E3 Air Canada | 2.3 | |
+| G. Site pages v1 | Home v1, Progress v1, Glossary, About, References, 404 | 2.4 | |
+
+## Milestones
+
+### 2.1 Chrome and engine on preview · Fri Dec 4
+- [ ] **Phones:** compact top bar (name + three-segment progress meter; tap opens per-section counts), **bottom tab bar** (`Learn`, `Progress`, `Cheat Sheet`, `References`), safe-area insets ([mobile.md](../mobile.md#navigation-on-phones)).
+- [ ] **Desktop:** header with all 3 sections (sub-question subtitles in the menu), Progress, Glossary, About, References; counts out of **shipped** lessons only.
+- [ ] Running head (`Ethics · Case 2 of 4 · 2 checks`; phone `Ethics · 2/4`). Footer with About, References and the **Highlight AI Examples** switch. Sample Profile ribbon slot.
+- [ ] Lesson template: steps on one scrolling page, future steps dimmed not locked; phone stacked order with tap-to-expand inline source notes; margin notes from desktop widths; takeaway card at the end.
+- [ ] Section index template with three layout slots (Manual, Workbench, Casebook) and the sub-question subtitle.
+- [ ] Check engine with the generic types and the type registry; answer reveal (factual: answer + why + source + calibration update; ethics: outcome + counter-argument + profile update); one-key answers; no shake, buzzer or sound.
+- [ ] **Confidence dial inside the check bar** (sticky bottom on phones, inline on desktop).
+- [ ] **Scoring function** (log score) with unit tests for the table values. Store with `mine`/`sample` profiles, try/catch around storage, schema version.
+- [ ] Shared bits: `Term`, `Source`, provenance card, bottom sheet / side panel primitive.
+- [ ] All 6 compositions usable at 360px with tap alternatives for drags. Fallbacks can finish in WP3.4.
+- [ ] `How this works` panel, `Why it happens ←` / `Where this shows up →` links (generated from `mechanisms` / `because`), takeaway card.
+
+**Done when:** a fixture lesson using every component is playable on a real phone in a preview deploy.
+
+### 2.2 Recording pipeline and first batch · Tue Dec 8
+- [ ] A script in the repo sends listed prompts to named models **once** and writes recorded-output files in the contract format. API keys only in local env; never committed, never in the deployed bundle.
+- [ ] Supports at least one model that returns token probabilities (needed for F1's Transformer fan and F3's next-word fan).
+- [ ] Manual edits recorded in `edits` and shown by the provenance card.
+- [ ] First batch: everything F1 and T1 need, plus a first pass of F3's probabilities.
+
+**Done when:** F1's Transformer fan renders from recorded data with model + date shown.
+
+### 2.3 Three lessons and three section indexes shipped · Fri Dec 11
+- [ ] **Fundamentals index (Manual):** numbered figure list (`Fig. 1.1`, …), `done of shipped`, `Where this shows up →` per entry.
+- [ ] **F1 Rules, learned & 3 eras** (`4.1`): sort everyday tech into rules vs. learned (tap a card, then tap a bin); predict "Which era wrote this reply?" with the dial; ELIZA (~20-line regex, ours), Markov generator (cited corpus), Transformer fan (recorded). `How this works`: ELIZA's rules and the Markov counts. The ELIZA effect framed and sourced (Weizenbaum, 1976). The **warm-up cards** for Home come from this lesson's data.
+- [ ] **Tools index (Workbench):** comparison table (cards on phones), each row with its `Why it happens ←` mechanism.
+- [ ] **T1 Tool Guide & Model Matchmaker** (`4.6`): real named tools by school task with cost, privacy and `checked on` dates, each saying *how* it gets its answer (generates, looks up with citations, calculates); 3 scenarios where you predict the best tool with the dial, including "Use no AI". `because: rules-vs-learned`.
+- [ ] **Ethics index (Casebook):** numbered docket, `done of shipped`.
+- [ ] **Five Lenses + Case Folder frame:** facts in order → your call + lenses → outcome + strongest counter-argument → why it happened (the mechanism) → takeaway. On phones, a vertical timeline with lenses as chips.
+- [ ] **E3 Who's responsible? (Air Canada)** (`4.13`): the 2024 ruling with primary source; `because: next-token-probability`.
+- [ ] Each of the three passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson) and has the steward's sign-off.
+
+**Done when:** all three are `status: shipped` on production.
+
+### 2.4 Site pages v1 · Fri Dec 11
+- [ ] **Home v1:** the plain sentence; three sections with sub-question subtitles; the compact three-section strip on phones; warm-up (4 cards with the dial, then the one-line readout); syllabus with live counts. Three sections above the fold at `1366×768`.
+- [ ] **Progress v1:** completion bars + XP (with `How this works` for the formula).
+- [ ] **Glossary/Cheat Sheet, About, References, 404:** first real versions. Short is fine; placeholder text isn't. References reads all `sources/*` files.
+- [ ] Uptime monitor on production, alerting the team.
+
+**Done when:** each page is live, on theme, and correct at 360px and `1366×768`.
+
+## Exit test
+- [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → E3 → Progress, and every counter, XP total and calibration point is right.
+- [ ] Link checker, validation and JS budget green on production.
+
+## Human-only work
+- F1, T1 and E3 prose, checks and takeaways; tool facts verified by hand; the E3 case write-up.
+
+## Handoff log
+| Date | Lane | Who | State | Next step |
+| --- | --- | --- | --- | --- |
+| 2026-11-21 | all | — | package written | waits on WP1 |

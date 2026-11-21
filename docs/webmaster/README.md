@@ -5,7 +5,7 @@
 - [visual.md](visual.md): visual directions, section registers, and interactive figures
 - [mobile.md](mobile.md): mobile-first rules, per-figure phone layouts, performance budget
 - [presentation.md](presentation.md): how the site presents itself to remote judges, and the interview
-- [work-packages/](work-packages/): the build split into 5 milestones, one per developer
+- [work-packages/](work-packages/): the build as 9 stages of completion (WP1–WP9), each packed with dated milestones and claimable lanes
 - [../principles.md](../principles.md): how we decide, and the taste rules
 
 ## The challenge (exact wording)
@@ -113,7 +113,7 @@ The full site map, sorted P0/P1/Cut list, lesson table and gamification rules ar
 
 ## Immediate Week-1 decisions (before coding)
 
-- Pick our **framework/stack**, **working name**, and **lesson owner** per section.
+- Pick our **framework/stack**, **working name**, and **people roles** (content owner per section, platform reviewer, philosophy steward, research & paperwork lead). See [WP1](work-packages/wp1-foundations.md).
 - Verify our guide quotes against the advisor's official **2026–27** High School Webmaster PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload rules.
 - Confirm exact team size (2–6) for the interview role split.
 
