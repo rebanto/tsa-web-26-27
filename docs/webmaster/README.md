@@ -1,7 +1,9 @@
 # Webmaster 2026–27
 
+- [philosophy.md](philosophy.md): **read first.** The idea every feature serves, and how it's enforced
 - [spec.md](spec.md): what we build
 - [visual.md](visual.md): visual directions, section registers, and interactive figures
+- [mobile.md](mobile.md): mobile-first rules, per-figure phone layouts, performance budget
 - [presentation.md](presentation.md): how the site presents itself to remote judges, and the interview
 - [work-packages/](work-packages/): the build split into 5 milestones, one per developer
 - [../principles.md](../principles.md): how we decide, and the taste rules
@@ -84,6 +86,8 @@ Everything below comes from the 2027–28 guide and rating form.
 
 ## Direction: an interactive AI learning workbench with Confidence Checks
 
+**Foundational idea ([philosophy.md](philosophy.md)): every behavior has a mechanism, and you can see it.** Fundamentals teaches the mechanisms (*How does it actually work?*), Tools & Techniques applies them (*How do you use it well?*), and Ethics traces their consequences (*What does it change for people?*). Every interactive runs **predict → run it → see the mechanism → update**, every Tools and Ethics lesson links `Why it happens ←` to its mechanism, and the site shows its own workings. Built **mobile first** ([mobile.md](mobile.md)).
+
 Keep the tight "guess → play with it → see why" loop, drop the chess-style Elo ratings, Rush, Bots, and Ghost Runs that didn't fit Ethics or AI literacy, and replace them with **Confidence Checks ("How sure are you?")**—a mechanic 100% native to AI literacy (learning when you—and an AI—sound confident even when wrong).
 
 **The structure (lean P0 for Feb 12, 2027):**
@@ -92,12 +96,12 @@ Keep the tight "guess → play with it → see why" loop, drop the chess-style E
 - **Hands-on interactives (100% in-browser, zero live APIs):** 3 playable AI eras (`ELIZA` → `Markov` → `Transformer`), **Break It Mode** on our tiny Clickbait classifier, **Tokens & Token Tax**, **Tool Guide + Model Matchmaker**, **Hallucination Autopsy + Citation Sleuth**, offline **Model Detective**, **Human or AI?** specimen check, **Fakes & Consent** (2026–27 synthetic media literacy), and **Write Your Class's AI Policy**.
 - **Five Ethical Lenses & Ethics Profile:** every Ethics case applies five lenses (*Who benefits/bears costs, Consent, Disclosure, Substitution, Verification*) and updates a personal **Ethics Profile** on Progress instead of an awkward Ethics score.
 - **Progress (4 clean widgets—zero clutter):** Completion bars + XP, Confidence Calibration chart, Ethics Profile, and hand-drawn Skill Badges—plus a 1-click **Sample Student Profile** preview (P0) and a **1-page Student Cheat Sheet / Glossary (P0)**.
-- **Connected Threads:** explicit `"Connects to →"` links tie big ideas across all three sections (e.g., *Hallucinations*: Next-word math → Hallucination Autopsy → Air Canada ruling).
+- **Mechanism links (formerly Connected Threads):** every Tools and Ethics lesson links `Why it happens ←` to the Fundamentals mechanism behind it; the spine is *Hallucinations*: next-word probability (F3) → Hallucination Autopsy (T3) → Air Canada ruling (E3). See [philosophy.md](philosophy.md#the-mechanism-map).
 
 The full site map, sorted P0/P1/Cut list, lesson table and gamification rules are in [spec.md](spec.md) and [visual.md](visual.md).
 
 **From the 22-page master brainstorm (`TSA Web + SD 2026.pdf`) — sorted:**
-- **In P0 (shipping by Feb 12):** Break It Mode, 3-Era Playable History, Model Matchmaker, offline Model Detective, Five Ethical Lenses + Ethics Profile, Write Your Class's AI Policy, static Human-or-AI opener, Fakes & Consent (synthetic media), offline Spot the Misconception, Confidence Calibration, Connected Threads, and 1-page Glossary/Cheat Sheet.
+- **In P0 (shipping by Feb 12):** Break It Mode, 3-Era Playable History, Model Matchmaker, offline Model Detective, Five Ethical Lenses + Ethics Profile, Write Your Class's AI Policy, static Human-or-AI opener, Fakes & Consent (synthetic media), offline Spot the Misconception, Confidence Calibration, mechanism links, and 1-page Glossary/Cheat Sheet.
 - **Cut completely (no distractions):**
   - Competitive Arena (Prompt Golf, live Prompt Wars, Promptathon, Open/Engine Elo, Rush, Bots, Ghost Runs, Leagues, Friends, Spectator, Judge vs. Judge—needs live APIs + live opponents; keep real-time races + Glicko-2 in Software Development)
   - Live "Teach the Mascot" AI chatbot & dramatic Weekend Path

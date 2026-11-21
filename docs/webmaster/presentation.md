@@ -8,10 +8,11 @@ Picture the judge: a rating form in one window, our site in the other, and a sta
 
 ### The first five minutes
 
-1. **The home page answers "what is this?" in one plain sentence**, shows a **15-second 4-card warm-up** ("Rules or Learned?") right beside/above the **3-section foldout syllabus** with live completion counts (`0 of N` shipped lessons). Nothing buries the three sections below the fold.
+1. **The home page answers "what is this?" in one plain sentence**, with the three sections' sub-questions (*How does it actually work? · How do you use it well? · What does it change for people?*) visible as their subtitles, shows a **15-second 4-card warm-up** ("Rules or Learned?") right beside/above the **3-section foldout syllabus** with live completion counts (`0 of N` shipped lessons). Nothing buries the three sections below the fold.
 2. **Finishing the 4-card warm-up visibly updates Fundamentals progress** within 30 seconds and invites the judge into the rest of Lesson 1—or straight into Tools & Techniques or Ethics in one click.
 3. **The header always shows progress** across all three sections, and a running head on every page says where you are and the lesson's check count.
-4. **A 1-click Sample Student Profile preview (P0)** (`Viewing Sample Progress · Switch back to yours`) shows what months of use look like right away without wiping the judge's own progress.
+4. **The spine is one click deep.** From any Tools or Ethics lesson, `Why it happens ←` leads back to the mechanism. A judge who follows F3 → T3 → E3 sees the whole idea of the site ([philosophy.md](philosophy.md#the-mechanism-map)) in under five minutes.
+5. **A 1-click Sample Student Profile preview (P0)** (`Viewing Sample Progress · Switch back to yours`) shows what months of use look like right away without wiping the judge's own progress.
 
 ### Make every rating line findable
 
@@ -63,7 +64,7 @@ Everyone can still answer the basics about every area.
 
 ### The opening (90 seconds, if they invite one)
 
-Who we are, the problem (students use AI every day without knowing how it works or when to trust it), what we built, and one thing user testing changed. End with a handoff, not a summary.
+Who we are, the problem (students use AI every day without knowing how it works, so its behavior looks like magic, and so do its failures), the idea (every behavior has a mechanism: we teach the mechanism first, then show how good use and good judgment follow from it), what we built, and one thing user testing changed. End with a handoff, not a summary.
 
 ### Turning questions into a conversation
 
@@ -73,13 +74,15 @@ Who we are, the problem (students use AI every day without knowing how it works 
 
 ### Questions to prepare
 
+- What's the one idea behind the site, and how do the three sections connect?
+- Why is XP scored with a log score? (The rule that scores you is the rule that trained the model.)
 - Why Confidence Checks (calibration) and the Ethics Profile instead of simple quizzes or Elo leaderboards?
 - Why no login, and how is progress saved?
 - How did you decide what to teach in each section?
 - How did you design the Class AI Policy simulator and the Model Matchmaker?
 - Why aren't there any live AI features?
 - How do you know students actually learn or calibrate better?
-- How did you test accessibility, phones (`390px`), and school Chromebooks (`1366×768`)?
+- Why mobile first, and how did you test phones (`360`/`390px`, real devices), accessibility, and school Chromebooks (`1366×768`)?
 - What was hardest to teach about AI ethics?
 - What would you change with more time?
 
