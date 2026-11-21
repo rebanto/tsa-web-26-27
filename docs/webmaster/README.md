@@ -3,6 +3,7 @@
 - [spec.md](spec.md): what we build
 - [visual.md](visual.md): visual directions, section registers, and interactive figures
 - [presentation.md](presentation.md): how the site presents itself to remote judges, and the interview
+- [work-packages/](work-packages/): the build split into 5 milestones, one per developer
 - [../principles.md](../principles.md): how we decide, and the taste rules
 
 ## The challenge (exact wording)
