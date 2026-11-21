@@ -9,6 +9,8 @@ Each idea is marked:
 
 Every lesson figure names the lesson it belongs to. A figure with no lesson is a Maybe until one claims it.
 
+**Governing docs:** [philosophy.md](philosophy.md) decides what every figure is *for* (show a mechanism, make the learner predict it), and [mobile.md](mobile.md) decides how it's laid out (360px first, per-figure phone layouts). Where this page and those disagree, they win.
+
 Why this matters more here than in SD: 80 of the 150 website points (Theme, Content, Layout and Navigation, Graphics and Color) are about how the site reads and looks, and the top Graphics score wants "interactive elements [that] effectively engage the user". The judge is alone, so the visuals do the explaining.
 
 ## 1. The big idea: one system, three registers
@@ -19,9 +21,9 @@ The three registers are **roles**, not looks:
 
 | Section | Register | What the learner does | Index page shape | Flagship | References |
 | --- | --- | --- | --- | --- | --- |
-| Fundamentals | **the manual** | inspects how something works | a list of numbered figures ("Fig. 1.1", "Fig. 1.2", …) | token tiles | Teenage Engineering manuals, Distill.pub figures |
-| Tools & Techniques | **the workbench** | compares and operates | a comparison table | the claim-by-claim fact-check | nutrition labels, spec sheets |
-| Ethics | **the casebook** | weighs evidence | a docket of numbered cases | what changed your mind | court dockets, case timelines |
+| Fundamentals (*How does it actually work?*) | **the manual** | inspects how something works | a list of numbered figures ("Fig. 1.1", "Fig. 1.2", …) | token tiles | Teenage Engineering manuals, Distill.pub figures |
+| Tools & Techniques (*How do you use it well?*) | **the workbench** | compares and operates | a comparison table | the claim-by-claim fact-check | nutrition labels, spec sheets |
+| Ethics (*What does it change for people?*) | **the casebook** | weighs evidence | a docket of numbered cases | what changed your mind | court dockets, case timelines |
 
 **Shared:** everything else, meaning the grid, type family, controls, answer-reveal pattern, progress chrome and navigation. Three separate widget vocabularies would mean maintaining three sites.
 
@@ -31,7 +33,9 @@ The three registers are **roles**, not looks:
 
 **Distinct by structure:** the index page shape and numbering in the table above. Each section index owns its native layout completely (Manual figures, Workbench table, Casebook docket)—no identical isometric trail pasted across all three.
 
-**Proving it:** the registers have to hold up on the three **section index pages** first, since a judge sees those before any lesson.
+**Connected by mechanism:** the registers make the sections look distinct; the `Why it happens ←` / `Where this shows up →` links make them read as one argument. Both link styles are one shared component, identical in every section.
+
+**Proving it:** the registers have to hold up on the three **section index pages** first, since a judge sees those before any lesson, at `360px` first and then `1366×768`.
 
 **Verdict: Try.**
 
@@ -50,11 +54,13 @@ Every P0 figure is an instance of one of six shared compositions, so the compone
 
 **One flagship per section** gets custom work beyond its composition: token tiles + token tax (Fundamentals), the claim-by-claim Hallucination Autopsy (Tools), and the Class AI Policy Simulator / what changed your mind (Ethics). Everything else stays plain.
 
+**Shared pieces every lesson uses:** the confidence dial (in the sticky check bar on phones), the `How this works` panel on in-browser demos, the `Why it happens ←` link, and the two-line takeaway card (**How it works** / **So**). Each is one component, the same everywhere.
+
 **Correctness marks (`✓` `✗`) are for factual checks only.** Ethics rulings get evidence and outcomes as feedback, never right or wrong. Ethics completion comes from finishing the case interactions and policy stress tests—never from an Elo trivia rating.
 
 ## 2. Navigation & site shape (sorted)
 
-- **Home page (`Foldout syllabus` + 15s warm-up — P0):** Three labeled columns showing every shipped lesson, a one-line sample of its activity, and section completion (`0 of N`), paired with a compact 15-second 4-card warm-up ("Rules or Learned?") right beside/above it. Plainest option, scannable in 5 seconds, stacks cleanly on phones (`390px`) and school Chromebooks (`1366×768`).
+- **Home page (`Foldout syllabus` + 15s warm-up — P0):** Three labeled columns showing every shipped lesson, a one-line sample of its activity, and section completion (`0 of N`), paired with a compact 15-second 4-card warm-up ("Rules or Learned?") right beside/above it. Plainest option, scannable in 5 seconds, stacks cleanly on phones (`360px` first) and school Chromebooks (`1366×768`).
 - **Section index pages (P0):** Each section commits 100% to its native layout—Manual figure list (Fundamentals), Workbench comparison matrix (Tools), Casebook docket (Ethics).
 - **1-page Student Cheat Sheet / Glossary (P0):** Clean quick reference of key terms + MLA/APA disclosure rules linked straight from every lesson.
 - **Cut completely:** Isometric slab trail (`2a`), Transit map (`2b`), Concept Deck (`2c`), Tech tree, Neural-network map, Fog of war, Bookshelf.
@@ -73,23 +79,24 @@ Every P0 figure is an instance of one of six shared compositions, so the compone
 ### Every page
 - **A running head** under the header: `Ethics · Case 2 of 4 · 2 checks` (always out of shipped lessons). The judge always knows where they are. **P0.**
 - **Header progress:** three section names with plain counts out of each section's **shipped, playable** lesson count—never unbuilt placeholders.
-- **Design for real student screens first:** `390px` phones AND `1366×768` school Chromebooks.
+- **Mobile first:** design at `360px` first, then enhance up to `1366×768` Chromebooks and desktop. Phones get a bottom tab bar and a compact progress meter ([mobile.md](mobile.md#navigation-on-phones)).
 
 ### Lesson (max ~250 words · 1 interactive · 2 checks · ~2 minutes)
 - **Steps on one scrolling page:** future steps are visible and lightly dimmed (never locked), so a judge can skim ahead.
 - **Margin / inline footnotes for sources** (Tufte-style), so "well researched" shows at a glance.
 - **Worked starting state:** every interactive figure shows a meaningful worked example before anyone clicks (never spoiling the active check).
-- **Mobile:** plain stacked order (text, then figure, then checks).
+- **Mobile:** plain stacked order (text, then figure, then checks); margin notes become tap-to-expand inline notes; the check bar is sticky at the bottom.
+- **Ends with the takeaway card** (**How it works** / **So**).
 
 ### Progress page (P0 — 4 clean widgets only, zero clutter)
 - **Widget 1:** Section completion bars (`done of shipped`) + XP.
-- **Widget 2:** **Confidence Calibration chart** (accuracy vs. `50% / 75% / 95%` confidence calls).
+- **Widget 2:** **Confidence Calibration chart** (accuracy vs. `50% / 75% / 95%` confidence calls), with a recorded model plotted on the same axes.
 - **Widget 3:** **Ethics Profile** (which of the Five Ethical Lenses you weight most + how often new evidence shifted your call).
 - **Widget 4:** Hand-drawn **Skill Badges** (8–10 real skill badges, P1).
 - **Empty state:** a clear "Start here" CTA plus a 1-click **"Preview Sample Student Profile"** button (P0) with a persistent `Viewing Sample Progress · Switch back to yours` top ribbon.
 
 ### Cheat Sheet / Glossary (P0)
-- A single clean reference page of core terms (*Token, Hallucination, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure format*) linked directly from every lesson.
+- Opens with every lesson's takeaway in order, then a clean reference of core terms (*Token, Hallucination, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure format*) linked directly from every lesson.
 
 ### References
 - A real bibliography (MLA/APA). Every source is tagged with where it's used, can be filtered by section, and is linked from the margin notes. Tool comparisons carry a `"checked on"` date, because the site freezes in Feb/May. Embeds + links direct downloads for the advisor-signed **Student Copyright Checklist PDF** and **Plan of Work Log**. **Try.**
@@ -123,9 +130,9 @@ Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags 
 
 - **P0 · `4.11` "Human or AI?" Opener + What Changed Your Mind.** *Lesson 1 (False accusations).* 6 curated writing excerpts (including a non-native English student essay!) with Confidence Checks, followed by Liang et al. (2023) step by step showing how your reasons shift.
 - **P0 · `4.12` Fakes, Consent & Synthetic Media.** *Lesson 2 (Promoted to P0 for 2026–27 relevance).* Static recorded voice/image deepfake cues + 2024 New Hampshire robocall case weighed through Consent & Verification.
-- **P0 · `4.13` Who's Responsible? Case Folder.** *Lesson 3.* 2024 Air Canada chatbot ruling (`Connects from ← Hallucinations`).
+- **P0 · `4.13` Who's Responsible? Case Folder.** *Lesson 3.* 2024 Air Canada chatbot ruling (`Why it happens ← F3`).
 - **P0 · `4.14` Write Your Class's AI Policy (Co-Flagship).** *Lesson 4.* Toggle 5 real classroom rules, run **5 school-year stress tests** (ESL polish, AP CS debugging, pasting classmates' grades, false detector flag, cited generated lab report), and generate a copyable MLA/APA disclosure blurb + printable 1-page policy.
-- **P1 · `4.15` Bias in the Data.** *Lesson 5.* COMPAS + automated grading / multilingual bias (`Connects from ← Tokens`). *(COMPAS mathematical threshold slider cut permanently.)*
+- **P1 · `4.15` Bias in the Data.** *Lesson 5.* COMPAS + automated grading / multilingual bias (`Why it happens ← F3 Tokens`). *(COMPAS mathematical threshold slider cut permanently.)*
 - **P1 · `4.16` Energy & Privacy Receipt.** *Lesson 6.* Sourced estimates (with ranges) comparing text vs. image prompts vs. streaming video + free vs. school data retention.
 
 ## 5. Gamification and progress visuals (4 clean widgets)
@@ -144,8 +151,8 @@ Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags 
 
 ## 7. Interaction patterns
 
-- **Predict, then reveal**, everywhere.
-- **One-key answers** (`1`–`4`, `Space`/`Enter` to continue) + touch-friendly tap targets.
+- **Predict → run it → see the mechanism → update**, everywhere ([philosophy.md](philosophy.md#one-loop-everywhere)).
+- **One-key answers** (`1`–`4`, `Space`/`Enter` to continue) on desktop; on touch, ≥ 44px targets and a tap alternative for every drag ([mobile.md](mobile.md#touch-and-input)).
 - **Designed focus rings** and **WCAG AA contrast**.
 - **No shake or buzzers on wrong answers.**
 - **Sound off.**
@@ -174,4 +181,4 @@ On 2026-11-18 / finalized 2026-11-19:
 
 1. Lock working name, framework/stack, JSON lesson schema, and section owners.
 2. Build component tokens + the 6 shared compositions + shared chrome (header, running head, provenance card, footer switch, empty/sample states).
-3. Prove the 3 section index pages at `390px` (phone) and `1366×768` (Chromebook) before building all 11 P0 lessons.
+3. Prove the 3 section index pages at `360px` (phone, first) and `1366×768` (Chromebook) before building all 11 P0 lessons.

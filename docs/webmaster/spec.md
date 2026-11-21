@@ -2,6 +2,8 @@
 
 Draft. No name yet (it comes last, see [principles](../principles.md)).
 
+**Read [philosophy.md](philosophy.md) first.** Every feature below serves its idea (*every behavior has a mechanism, and you can see it*): Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences, and every interactive runs **predict → run it → see the mechanism → update**. Everything is built **mobile first** ([mobile.md](mobile.md)).
+
 Priorities:
 - **P0:** without it the entry is incomplete or loses points outright.
 - **P1:** what makes it win.
@@ -13,13 +15,13 @@ Each feature lists the rating-form line it earns.
 
 | Page | What's on it | Priority |
 | --- | --- | --- |
-| Home | One plain sentence saying what this is, a **15-second 4-card warm-up** ("Rules or Learned?") right beside/above the 3-section foldout syllabus with live completion counts, and a 1-click preview of the Sample Student Profile. Never buries the three sections below the fold. | P0 |
-| Fundamentals, Tools & Techniques, Ethics | Each section's index in its own visual layout (Manual figures, Workbench table, Casebook docket): shipped lessons in order and section completion. | P0 |
-| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive, inline sources, and 2 quick checks (with Confidence Checks on factual questions). | P0 |
-| Progress | **4 clean widgets only:** section completion bars + XP, Confidence Calibration chart, Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
+| Home | One plain sentence saying what this is, the three sections with their sub-question subtitles, a **15-second 4-card warm-up** ("Rules or Learned?", each card with the confidence dial, ending in a one-line readout) beside/above the 3-section foldout syllabus with live completion counts, and a 1-click preview of the Sample Student Profile. Never buries the three sections below the fold; on phones a compact three-section strip comes right after the opening sentence ([mobile.md](mobile.md#home-on-a-phone)). | P0 |
+| Fundamentals, Tools & Techniques, Ethics | Each section's index in its own visual layout (Manual figures, Workbench table, Casebook docket) under its sub-question subtitle: shipped lessons in order and section completion. Fundamentals entries list `Where this shows up →`; Tools and Ethics entries show `Why it happens ←`. | P0 |
+| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive that starts with a prediction, inline sources, 2 quick checks (confidence dial on factual ones), a `Why it happens ←` mechanism link (Tools, Ethics), `How this works` on in-browser demos, and a two-line takeaway (**How it works** / **So**). | P0 |
+| Progress | **4 clean widgets only:** section completion bars + XP (log score, with `How this works`), Confidence Calibration chart (you vs. a recorded model), Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
 | Sample profile | Full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner so solo judges see months of use without wiping their own clicks. | P0 |
-| Cheat Sheet / Glossary | Clean 1-page quick reference (Tokens, Hallucinations, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure rules) auto-linked from every lesson. | P0 |
-| About | Who we are, how we built it, our design process and playtest notes. | P0 |
+| Cheat Sheet / Glossary | Clean 1-page quick reference: every lesson's takeaway in order first (the course in eleven pairs of sentences), then terms (Tokens, Hallucinations, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure rules), auto-linked from every lesson. | P0 |
+| About | Who we are, how we built it, our design process and playtest notes, and "How this site works" (provenance, sources, measured numbers only, no live AI). | P0 |
 | References | Filterable bibliography (MLA/APA), permissions, embedded preview + download for the advisor-signed Student Copyright Checklist PDF, Plan of Work Log, and every framework used. | P0 |
 | 404 | On theme ("This page doesn't exist" + a fake AI answer about the missing page marked with red fact-check strikethroughs) and a clear way back. | P0 |
 | Mixed Practice | Quick mixed checks across all three sections to sharpen confidence calibration. | P1 |
@@ -28,19 +30,21 @@ Each feature lists the rating-form line it earns.
 
 ## The three sections (11 tight P0 lessons: 3 · 4 · 4)
 
-**Strict lesson cap:** **1 lesson = 1 focused interactive**, ~250 words max, 2 quick checks, ~2 minutes to finish. Every lesson listed on a live judged site must be finished and playable—the header denominator always equals the number of **shipped** lessons, never unbuilt placeholders. *(Theme Challenges ×3, Content ×2)*
+**Strict lesson cap:** **1 lesson = 1 focused interactive**, ~250 words max, 2 quick checks, ~2 minutes to finish. Every lesson names its mechanism (or traces to one with `because`), opens its interactive with a prediction, and ends with its takeaway. The mechanism map and draft takeaways are in [philosophy.md](philosophy.md#every-lesson-mapped). Every lesson listed on a live judged site must be finished and playable—the header denominator always equals the number of **shipped** lessons, never unbuilt placeholders. *(Theme Challenges ×3, Content ×2)*
 
-### Fundamentals: how AI actually works (3 P0 · 2 P1)
+### Fundamentals: *How does it actually work?* — the mechanisms (3 P0 · 2 P1)
 
 | # | Lesson | Priority | The single focused interactive |
 | --- | --- | --- | --- |
 | 1 | Rules, learned & 3 eras of AI | P0 | Sort everyday tech into rules vs. learned behavior, then try **3 tiny in-browser eras** (`1966 ELIZA` 20-line regex → `Markov Chain` JS generator → `Transformer` probability fan) to feel why each era replaced the last. |
 | 2 | Train & break a classifier (Break It Mode) | P0 | Drag real Clickbait vs. Normal headlines onto a 2D chart (`ALL-CAPS` vs. `!`) and watch our own classifier fence redraw—then hit **Break It Mode** (corrupt 30% of labels, drop half the data, inject noise, or overfit) and predict what fails before running. |
-| 3 | Tokens, next word & hallucinations | P0 | **Flagship:** Type anything into a real JS tokenizer (tiles + IDs) with a 4-language **Token Tax** meter (English, Spanish, Hindi, Korean; Petrov et al., 2023), then click a recorded next-word probability fan showing why "sounds likely" causes hallucinations (`Connects to → Checking output`). |
-| 4 | Context window spotlight | P1 | Type or toggle turns in a short school chat inside a 45-token window and watch older rules slide out of memory (`"Forgotten — outside window"`). |
+| 3 | Tokens, next word & hallucinations | P0 | **Flagship:** Type anything into a real JS tokenizer (tiles + IDs) with a 4-language **Token Tax** meter (English, Spanish, Hindi, Korean; Petrov et al., 2023), then click a recorded next-word probability fan showing why "sounds likely" causes hallucinations (`Where this shows up →` T2, T3, E1, E3). |
+| 4 | Context window spotlight | P1 (first to promote: T2 and T4 lean on it) | Type or toggle turns in a short school chat inside a 45-token window and watch older rules slide out of memory (`"Forgotten — outside window"`). |
 | 5 | Randomness (Temperature) | P1 | Move a temperature slider across recorded probability distributions and watch the bars flatten out. |
 
-### Tools & Techniques: using AI well at school (4 P0 · 1 P1)
+### Tools & Techniques: *How do you use it well?* — applying the mechanisms (4 P0 · 1 P1)
+
+Every Tools lesson links `Why it happens ←` to the Fundamentals mechanism behind it.
 
 | # | Lesson | Priority | The single focused interactive |
 | --- | --- | --- | --- |
@@ -50,7 +54,9 @@ Each feature lists the rating-form line it earns.
 | 4 | Model Detective & safe prompting | P0 | Spend **4 test probes** from a deck of 10 structured inputs on a mystery flawed model (recorded outputs) to diagnose its hidden weakness (sycophancy, fake citations, arithmetic failure, or recency bias), plus a quick tap-to-redact privacy check (classmate names, grades, unreleased exam). |
 | 5 | Prompt injection & AI defense | P1 | Offline security puzzle: inspect real recorded prompt-injection attacks and patch a leaky system prompt without breaking normal student help. |
 
-### Ethics: real cases, your call (4 P0 · 2 P1)
+### Ethics: *What does it change for people?* — the mechanisms' consequences (4 P0 · 2 P1)
+
+Every Ethics case links `Why it happens ←` to the Fundamentals mechanism behind it (for example, E1's detectors are classifiers leaning on predictability, `← F2, F3`). Lesson 4 (Class AI Policy) is the capstone: its stress tests name the mechanisms they rest on.
 
 Every Ethics lesson applies the **Five Ethical Lenses** (*1. Who benefits & who bears costs? 2. Consent 3. Disclosure 4. Substitution—is AI replacing the skill being assessed? 5. Verification*) and updates the student's **Ethics Profile** on Progress.
 
@@ -58,9 +64,9 @@ Every Ethics lesson applies the **Five Ethical Lenses** (*1. Who benefits & who 
 | --- | --- | --- | --- |
 | 1 | False accusations & "Human or AI?" | P0 | Open with a 6-excerpt **Human or AI?** specimen check (including a non-native English student essay!) with Confidence Checks, then step through the Liang et al. (2023) case file (`What changed your mind`). |
 | 2 | Fakes, consent & synthetic media | P0 | Inspect static recorded voice/image deepfake cues and the 2024 New Hampshire robocall case—weighing Consent & Verification for 2026–27 high school synthetic media issues. |
-| 3 | Who's responsible? (Air Canada) | P0 | Case file: the 2024 Air Canada chatbot ruling (`Connects from ← Hallucinations`). Make your call through the Five Lenses, then see the tribunal's actual decision. |
+| 3 | Who's responsible? (Air Canada) | P0 | Case file: the 2024 Air Canada chatbot ruling (`Why it happens ← F3`). Make your call through the Five Lenses, then see the tribunal's actual decision. |
 | 4 | Write your class's AI policy | P0 | **Co-Flagship:** Toggle 5 realistic classroom rules (brainstorming, ESL/grammar polish, code debugging, summarizing, disclosure), run **5 school-year stress tests** against your policy, and generate a clean copyable MLA/APA disclosure line + printable 1-page policy. |
-| 5 | Bias in the data | P1 | Case files: COMPAS risk scores and automated grading / multilingual bias (`Connects from ← Tokens`). |
+| 5 | Bias in the data | P1 | Case files: COMPAS risk scores and automated grading / multilingual bias (`Why it happens ← F3 Tokens`). |
 | 6 | The energy & privacy receipt | P1 | Clean, sourced comparison of published estimates (with ranges) for text vs. image prompts vs. streaming video, plus what free vs. school accounts retain. |
 
 Every case file links to its primary sources (the ruling, the study, the reporting).
@@ -69,7 +75,7 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 
 **Types** (stored as clean JSON data, zero custom page code per question):
 - multiple choice / sorting
-- **Confidence Check:** before factual checks, pick how sure you are (`Guess 50% / Pretty Sure 75% / Certain 95%`)
+- **Confidence Check:** before factual checks, pick how sure you are (`Guess 50% / Pretty Sure 75% / Certain 95%`). One shared dial component, identical everywhere; it measures how well you understand the mechanism.
 - **Spot the Misconception (offline Feynman effect):** read a classmate's *almost-right* 2-sentence explanation and tap the exact wrong assumption to fix it—zero live AI bot
 - tap to mark a span in a passage (fact-checking & redaction)
 - **Model Detective probe deck:** spend 4 of 10 structured probes on a mystery model (recorded outputs)
@@ -83,18 +89,19 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 
 | Feature | Rule | Priority | Line |
 | --- | --- | --- | --- |
-| Completion + XP | Finishing a lesson's checks completes it. Header + Progress show `done of shipped` bars for all 3 sections plus total XP. | P0 (required) | Theme Challenges |
-| Confidence Calibration | Compares how sure you felt (`50% / 75% / 95%`) against how often you were right—mirroring how LLMs sound sure even when wrong. | P0 | Theme Challenges, Content, Graphics |
+| Completion + XP | Finishing a lesson's checks completes it. Header + Progress show `done of shipped` bars for all 3 sections plus total XP. Factual XP uses the log score `XP = 100 × (1 + log₂₀ p)` (77/77 · 90/54 · 98/0), the same family of rule that trains language models, explained in F3 and behind `How this works`. Ethics steps earn flat completion XP. | P0 (required) | Theme Challenges, Content |
+| Confidence Calibration | Compares how sure you felt (`50% / 75% / 95%`) against how often you were right, overlaid with a recorded model's answers to the same checks (model, date and `n` labeled; no cherry-picking). | P0 | Theme Challenges, Content, Graphics |
 | Ethics Profile | Shows which of the **Five Ethical Lenses** you weight most heavily and how often new evidence shifted your call. | P0 | Theme Challenges, Content, Graphics |
-| Skill Badges | 8–10 hand-drawn badges for real skills ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). | P1 | Graphics, Theme Challenges |
+| Skill Badges | 8–10 hand-drawn badges that reward understanding, not volume, each stating its criteria ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). | P1 | Graphics, Theme Challenges |
 
 **Sample profile (P0):** a full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner, so a solo judge sees months of use immediately without wiping their own clicks.
 
 ## Technical plan
 
 - **Static site** on a host that doesn't sleep. No server is needed for P0.
+- **Mobile first:** base styles are the 360px phone layout; breakpoints only add. Per-figure phone layouts, touch rules and the performance budget are in [mobile.md](mobile.md).
 - **Progress** is stored in the browser, with an export and import code so it can move between devices.
-- **Recorded model outputs** are JSON files made by a script in the repo, run once. Each is labeled with the model and the date.
+- **Recorded model outputs** are JSON files made by a script in the repo, run once. Each is labeled with the model and the date. This includes the model's answers and confidence on every factual check (for the calibration overlay).
 - **In the browser:**
   - a real tokenizer (a JavaScript port)
   - a tiny classifier we write ourselves, so it can be explained in the interview
@@ -107,9 +114,9 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 These lines are easy points to lose. *(Function and Compatibility, Spelling and Grammar, Graphics and Color)*
 
 - **Links:** an automated link and image checker runs on every deploy.
-- **Browsers & screens:** Chrome, Firefox, Edge and Safari, **school Chromebooks (`1366×768`)**, and phones (`390px`), tested every week.
+- **Mobile first:** every layout is designed at `360px` first, then enhanced. Chrome, Firefox, Edge and Safari (incl. iOS Safari), real phones weekly (one iPhone, one mid-range Android), `320`/`360`/`390`, and **school Chromebooks (`1366×768`)**. See [mobile.md](mobile.md#testing).
 - **Accessibility:** WCAG AA contrast, everything usable from the keyboard, reduced motion respected, and labels for screen readers.
-- **Speed:** the first page loads fast on school Wi-Fi, and nothing loads that the page doesn't use.
+- **Speed:** Core Web Vitals "good" on a mid-range phone over throttled 4G, a per-page JS budget enforced in CI, and nothing loads that the page doesn't use. Every figure shows its worked state before its heavy code loads.
 - **Writing:** we write the text, two people review every lesson, and every page gets a spelling and grammar pass. Aim for a ninth-grade reading level and max ~250 words per lesson.
 
 ## Not building (cut completely)
@@ -128,6 +135,6 @@ Working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in
 1. **Week 1 setup (late Nov 2026):** lock working name, framework/stack, JSON lesson schema, and section owners.
 2. **The skeleton (early Dec 2026):** warm design system, check & Confidence Calibration engine, completion/XP, 1 lesson per section, 1-page Glossary, About, 404, References. Deployed with automated link checker.
 3. **All 11 P0 lessons + Flagships (mid Jan 2027):** 3 Fundamentals + 4 Tools + 4 Ethics lessons, Sample Profile preview. First chapter playtest.
-4. **Badges, polish, paperwork & blind judge test (late Jan – Feb 8, 2027):** 8–10 hand-drawn badges, `1366×768` Chromebook + `390px` phone + browser QA, spellcheck, advisor-signed Copyright Checklist PDF, Plan of Work Log, and a 5-minute blind judge test with 2–3 teachers/parents.
+4. **Badges, polish, paperwork & blind judge test (late Jan – Feb 8, 2027):** 8–10 hand-drawn badges, `320`–`390px` phones on real devices + `1366×768` Chromebook + browser QA, spellcheck, advisor-signed Copyright Checklist PDF, Plan of Work Log, and a 5-minute blind judge test with 2–3 teachers/parents.
 5. **Georgia TSA State Freeze: Feb 12, 2027 (9:00 PM).** (State conference: **Mar 17–20, 2027**, Athens, GA.)
 6. **Nationals polish (Apr – mid-May 2027):** add P1 lessons, apply State feedback, freeze before mid-May Nationals deadline (Conference: **June 23–27, 2027**, Orlando, FL).

@@ -1,0 +1,97 @@
+# Webmaster: mobile first
+
+The site is **designed and built at phone width first**, then enhanced for larger screens. This is a build rule, not a QA step at the end.
+
+- The audience is high school students, and many of them will open the site on a phone.
+- The top Function and Compatibility score requires a site that is usable on mobile.
+- Judges will likely score on a laptop. So mobile-first never means desktop-later. The `1366×768` Chromebook view and wide desktop views must look *designed*, not stretched.
+
+Every interactive must pass the last question of the [philosophy test](philosophy.md#2-in-review-every-pr): *built at 360px first, works one-handed on a phone?*
+
+## Target screens
+
+| Width | Device | Role |
+| --- | --- | --- |
+| **360 × 640** | small Android | **base design width**: every layout starts here |
+| 390 × 844 | current iPhone | primary phone check |
+| 320 | old/small phones, zoomed text | must not break (no overlap, no horizontal scroll) |
+| 768 | tablet / phone landscape | first enhancement |
+| **1366 × 768** | school Chromebook | primary desktop check; three sections above the fold on Home |
+| 1440+ | desktop | max content width, no stretched lines |
+
+CSS is written min-width up: the base styles are the phone styles, and each breakpoint only adds. A breakpoint that *repairs* a broken phone layout is a bug.
+
+## Layout rules
+
+- **Single column at base.** Side-by-side layouts (matched pairs, autopsy + evidence, margin notes) appear only at widths where both sides are readable.
+- **No horizontal page scroll, ever.** Wide data (the tool matrix) becomes cards on phones, or a contained scroller with a sticky first column. It never widens the page.
+- **Line length** stays comfortable at every width (cap the measure on desktop).
+- **Margin source notes** become numbered inline markers on phones. Tapping one expands the note in place. Nothing depends on hover.
+- **Images and figures** are responsive (width descriptors, modern formats), with fixed aspect ratios so nothing shifts while loading.
+
+## Navigation on phones
+
+- **Bottom tab bar** (thumb reach): `Learn` (the three sections), `Progress`, `Cheat Sheet`, `References`. About lives in the footer on every page, so everything stays one tap away.
+- **Compact top bar:** the site name plus a three-segment progress meter (one segment per section, `done of shipped`). Tapping it opens a sheet with per-section counts.
+- **Running head** shortens to `Ethics · 2/4` on phones.
+- **Desktop** gets the full header with section names and counts. Same information, different layout.
+
+## Home on a phone
+
+The three sections must still be seen first. Order at 360px:
+
+1. one plain sentence saying what the site is
+2. **a compact three-section strip**: name, sub-question, `0 of N`, each a full-width tap target (about 1 screen-third in total)
+3. the 15-second warm-up (4 cards, one at a time, dial in the check bar)
+4. the full foldout syllabus (columns stack)
+5. Preview Sample Student Profile
+
+At `1366×768`, the warm-up sits beside the three-column syllabus, both above the fold.
+
+## Touch and input
+
+- **Tap targets ≥ 44 × 44 px**, with ≥ 8px between targets.
+- **The check bar:** while a check is active on a phone, the confidence dial and the answer/continue buttons sit in a sticky bar at the bottom, in thumb reach, above the safe-area inset. The same component docks inline on desktop.
+- **Every drag has a tap alternative** (and a keyboard one): tap to select, tap to place, or step buttons. Figures set `touch-action` so a drag inside a figure never fights page scroll. Page scroll is never hijacked.
+- **No swipe-only and no hover-only interactions.** Tooltips open on tap.
+- **Bottom sheets** for secondary panels on phones: evidence cards, glossary previews, source details. They are dismissible by button, `Esc`, and tapping outside, and they trap focus correctly.
+- **Text inputs ≥ 16px** (stops iOS auto-zoom), with the right `inputmode`. Layouts handle the on-screen keyboard (`visualViewport`), so the tokenizer's tiles stay visible while typing.
+- Portrait and landscape both work. Respect `env(safe-area-inset-*)`.
+- Keyboard shortcuts (`1`–`4`, `Enter`, `Space`) stay for desktop. Touch never depends on them.
+
+## Performance on a phone
+
+Measured on a mid-range Android over throttled 4G, not only on a laptop. Real measured numbers go in the QA log, not on slides until measured.
+
+- **Targets:** Core Web Vitals "good" thresholds on mobile: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 (cite web.dev when we quote them).
+- **JS budget per page,** enforced in CI by WP1. Starting proposal: ≤ 150 KB compressed for the initial load of any page, excluding a figure's own lazy chunk. Tune it once the stack is chosen.
+- **Every figure renders its worked starting state without its heavy code.** Heavy assets (the tokenizer vocabulary, recorded probability files, the classifier dataset) load after first paint or on first interaction. The static worked state is real precomputed output, never a spinner.
+- **Fonts:** one text face plus one mono, subset, at most a few files, `font-display: swap`.
+- No layout shift from late-loading fonts, images or the progress meter (reserve space).
+
+## Every P0 figure, on a phone
+
+Each figure's owner builds the phone layout first. The desktop layout is the enhancement.
+
+| Figure | Phone (360px) | Desktop enhancement |
+| --- | --- | --- |
+| Home warm-up | one card at a time, dial in check bar, readout after card 4 | 4 cards in a row beside the syllabus |
+| `4.1` Sort + 3 eras | tap a card, then tap `Rules` / `Learned`; eras as a 3-segment tab, chat input pinned above the keyboard | bins visible side by side; eras side by side |
+| `4.2` Classifier + Break It | square chart, full width; tap a point, then tap where it goes, or use nudge buttons; Break It options as a 2×2 chip grid; predict + Run in check bar | drag directly; controls beside the chart |
+| `4.3` Tokens + Token Tax + fan | input on top, tiles wrap below, token IDs behind a toggle; Token Tax as 4 stacked bars; next-word "fan" as vertical ranked bars | IDs shown inline; fan drawn as a fan |
+| `4.6` Tool Guide + Matchmaker | one card per tool, sticky filter chips (task, cost, privacy); scenarios one at a time | full comparison table with filters |
+| `4.7` Prompt pairs + Coach/Shortcut | `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs of chat bubbles | matched pair side by side |
+| `4.8` Hallucination Autopsy | answer full width; tap a claim to open a bottom sheet with the 3 evidence cards as tabs and `✓ ✗ ~` stamps at the bottom | answer and evidence side by side |
+| `4.9` Model Detective + Redact | probes as a list of chips, sticky "probes left: 4", responses append below; redact by tapping words | probe deck beside the transcript |
+| `4.11` Human or AI? + case | one excerpt per card, dial in check bar; case fold as a vertical timeline | excerpt grid; timeline with margin evidence |
+| `4.12` Fakes & consent | specimens full width, tap numbered cue markers; native audio controls | specimens with cues annotated in the margin |
+| `4.13` Air Canada | case fold as a vertical timeline; lenses as chips | same, with facts and lenses side by side |
+| `4.14` Class AI Policy | rules as stacked switches with one-line descriptions; stress tests one at a time, then a summary; copy-to-clipboard disclosure; print/share the policy | rules and stress-test results side by side |
+| Progress | widgets stacked; calibration chart square with a `Table` toggle; badges in a 3-column grid | 2×2 widget grid |
+| References | filter chips, one source per row, tap to expand | filters in a sidebar |
+
+## Testing
+
+- **Real devices, weekly:** at least one iPhone (Safari) and one mid-range Android (Chrome) on the team. Emulators don't replace them.
+- **Every PR that changes UI** includes a 360px screenshot and a `1366×768` screenshot (PR template).
+- **Final QA sweep** (WP5, Feb 1–8) covers 320 / 360 / 390 / 768 / 1366×768 / 1440 in Chrome, Firefox, Edge and Safari (iOS Safari included), plus a one-handed pass through every P0 lesson on a phone.
