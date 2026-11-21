@@ -3,7 +3,7 @@
 The Webmaster build is split into **nine work packages that track progress toward a finished, submitted site**, not who does the work. Each package is a **stage of completion**: a state the product reaches, with dated milestones packed inside it and a clear exit test. Packages close in order. Work inside a later package can start as soon as its entry conditions are met.
 
 **Two documents govern every package. Read them before any code:**
-- [philosophy.md](../philosophy.md): *every behavior has a mechanism, and you can see it.* Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Every interactive runs **predict → run it → see the mechanism → update**. It's enforced by schema, the PR template and a steward gate.
+- [philosophy.md](../philosophy.md): *every behavior has a mechanism, and you can see it.* Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Each interactive gets the shape its job needs, and the craft rules (reasons over precedents, designed states, emphasis by contrast, undo over confirm) apply everywhere. It's enforced by schema, the PR template and a steward gate.
 - [mobile.md](../mobile.md): everything is built at **360px first**, then enhanced. It includes a phone layout for every P0 figure and a performance budget.
 
 Scope comes from [spec.md](../spec.md), [visual.md](../visual.md) and [presentation.md](../presentation.md).
@@ -82,7 +82,7 @@ These let many lanes run at once. WP1 writes them as code (types + JSON schema +
 
 ## Rules for every lane
 
-- **Pass the philosophy test.** Every PR that adds or changes a lesson, figure, check or page answers the six questions in the [PR template](../../../.github/pull_request_template.md). A feature that can't name the mechanism it teaches or traces to doesn't ship.
+- **Pass the philosophy test.** Every PR that adds or changes a lesson, figure, check or page answers the seven questions in the [PR template](../../../.github/pull_request_template.md). A feature that can't name the mechanism it teaches or traces to doesn't ship.
 - **Build at 360px first.** Phone layout first, desktop as enhancement, per [mobile.md](../mobile.md). Every UI PR includes a 360px and a `1366×768` screenshot.
 - **Show the workings.** Every in-browser demo ships with its `How this works` panel showing the real mechanism, never a simplified fake.
 - **Prose is human-written.** Agents build figures, data plumbing, layout and tests. Lesson text (~250 words), case write-ups, takeaways, About and the AI reflection are written by a teammate and reviewed by a second one. Agents may outline and fact-check, not author the shipped prose.
