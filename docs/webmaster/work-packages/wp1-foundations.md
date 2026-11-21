@@ -20,7 +20,7 @@
 - [ ] **Working name** from the idea, plainly ([philosophy.md §The name](../philosophy.md#the-name); [principles.md](../../principles.md) naming rules).
 - [ ] **Framework/stack** chosen from lane B's one-page rationale (static output, multi-page real code, no CMS or site builder, explainable in the interview).
 - [ ] **People roles** assigned: three content owners, platform reviewer, philosophy steward, research & paperwork lead ([README](README.md#people-roles-separate-from-packages)).
-- [ ] Guide quotes verified against the advisor's official **2026–27** High School Webmaster PDF + Georgia SLC Quick Reference Guide (`myGATSA`): upload rules, deadline time, team size.
+- [ ] Guide quotes verified against the advisor's official **2027 & 2028** High School Webmaster guide PDF + Georgia SLC Quick Reference Guide (`myGATSA`): upload rules, deadline time, team size.
 - [ ] Domain decision: buy one (paid through the summer) or use the host's subdomain.
 - [ ] Flat XP value for Ethics steps (the factual formula is fixed).
 
@@ -37,7 +37,7 @@
 
 ### 1.3 Contracts frozen · Tue Dec 1
 - [x] Every item in [Shared contracts](README.md#shared-contracts-defined-in-wp1-frozen-dec-1) as types + JSON schema + validation.
-- [x] **Philosophy enforcement in code** ([philosophy.md](../philosophy.md#1-in-code-the-shared-contracts-the-build-fails-without-it)). The build fails when:
+- [x] **Philosophy enforcement in code** ([philosophy.md](../philosophy.md#how-the-philosophy-is-enforced)). The build fails when:
   - a lesson is missing `takeaway` or `predict`
   - a shipped Tools or Ethics lesson has no `because` pointing at a shipped mechanism
   - a factual check has no confidence dial

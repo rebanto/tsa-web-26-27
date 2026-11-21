@@ -21,7 +21,7 @@ Required:
 
 ## How it's actually judged, and what that means for us
 
-Everything below comes from the 2027–28 guide and rating form.
+Everything below comes from the *High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences* and its rating form.
 
 1. **The website alone gets you to the semifinal.**
    - Two or more judges score 150 of the 200 points remotely, from our URL, before the conference.
@@ -73,6 +73,7 @@ Everything below comes from the 2027–28 guide and rating form.
       - every source used (cited cleanly in MLA/APA)
       - written permission for any copyrighted material
       - the advisor-signed **Student Copyright Checklist** (PDF, 1 page)
+      - the **Resources and AI Reflection** (PDF, 4 pages max)
       - our **Plan of Work Log** (date, task, time, initials—track from day one)
       - every framework/library used
     - Website builders and CMS tools (Wix, Weebly, Squarespace, Webflow, WordPress) are a 20% rules violation. Multi-page real code only, built fresh this school year (don't reuse code from Zeit).
@@ -117,12 +118,12 @@ The full site map, sorted P0/P1/Cut list, lesson table and gamification rules ar
 ## Immediate Week-1 decisions (before coding)
 
 - Pick our **framework/stack**, **working name**, and **people roles** (content owner per section, platform reviewer, philosophy steward, research & paperwork lead). See [WP1](work-packages/wp1-foundations.md).
-- Verify our guide quotes against the advisor's official **2026–27** High School Webmaster PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload rules.
+- Verify our guide quotes against the advisor's official **2027 & 2028** High School Webmaster guide PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload rules.
 - Confirm exact team size (2–6) for the interview role split.
 
 ---
 
 Sources:
-- the 2027–28 Webmaster guide and rating form
+- [the 2027 & 2028 Webmaster guide and rating form](../rules/hs-webmaster-guide-2027-2028.pdf) (*High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences*)
 - [TSA Themes and Problems](https://tsaweb.org/competitions/themes-and-problems?hspage=3)
 - [Maitso](https://maitso.vercel.app/) (2025 Nationals 1st) and [Roots and Routes](https://roots-and-routes-bothell.vercel.app/) (2026 Washington 1st)

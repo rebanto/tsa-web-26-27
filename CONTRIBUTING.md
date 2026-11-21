@@ -91,7 +91,7 @@ terms: []                               # terms from content/glossary.yaml
 The lesson prose goes here, about 250 words, written by a teammate and reviewed by a second one.
 ```
 
-Validation tells you exactly which field is wrong. The philosophy rules it enforces are listed in [philosophy.md](docs/webmaster/philosophy.md#1-in-code-the-shared-contracts-the-build-fails-without-it).
+Validation tells you exactly which field is wrong. The philosophy rules it enforces are listed in [philosophy.md](docs/webmaster/philosophy.md#how-the-philosophy-is-enforced).
 
 ## Add a check type
 

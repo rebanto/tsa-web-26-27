@@ -6,7 +6,7 @@ The site is **designed and built at phone width first**, then enhanced for large
 - The top Function and Compatibility score requires a site that is usable on mobile.
 - Judges will likely score on a laptop. So mobile-first never means desktop-later. The `1366×768` Chromebook view and wide desktop views must look *designed*, not stretched.
 
-Every interactive must pass the last question of the [philosophy test](philosophy.md#2-in-review-every-pr): *built at 360px first, works one-handed on a phone?*
+Every interactive must pass the last question of the philosophy test in the [PR template](../../.github/pull_request_template.md): *built at 360px first, works one-handed on a phone?*
 
 ## Target screens
 

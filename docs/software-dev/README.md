@@ -13,7 +13,7 @@ The three AI sections (fundamentals, practical tools, ethics) belong to the Webm
 
 ## How it's actually judged, and what that means for us
 
-Everything below comes from the 2027–28 guide and rating form.
+Everything below comes from the *High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences* and its rating form.
 
 1. **It's a live, timed show.**
    - Seven minutes of presentation plus three minutes of questions, up to three presenters, timed with a stopwatch.
@@ -114,13 +114,13 @@ Webmaster dropped Glicko-2, Rush, Bots, and Ghost Runs in favor of Confidence Ch
 
 ## Open questions
 
-- Verify our guide quotes against the advisor's official **2026–27** High School Software Development PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload format (GitHub URL vs. PDF) and printed portfolio rules.
+- Verify our guide quotes against the advisor's official **2027 & 2028** High School Software Development guide PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload format (GitHub URL vs. PDF) and printed portfolio rules.
 - Watch 3–5 recent Nationals SD finalists before locking final demo polish.
 
 ---
 
 Sources:
-- the 2027–28 Software Development guide and rating form
+- [the 2027 & 2028 Software Development guide and rating form](../rules/hs-software-development-guide-2027-2028.pdf) (*High School Competitive Events Guide for the 2027 & 2028 National TSA Conferences*)
 - [TSA Themes and Problems](https://tsaweb.org/competitions/themes-and-problems?hspage=3)
 - [Find the Bug (book)](https://oreilly.com/library/view/find-the-bug/0321223918)
 - [Code.org debugging lesson](https://studio.code.org/s/coursed-2024/lessons/4)

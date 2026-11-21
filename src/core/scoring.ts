@@ -1,6 +1,6 @@
 /**
- * The only place XP is computed (philosophy.md, "XP is scored the way language
- * models are trained").
+ * The only place XP is computed (docs/webmaster/spec.md, "XP and calibration
+ * math"; the open questions about guesses are in docs/webmaster/decisions.md).
  *
  * Factual checks use the log score, a strictly proper scoring rule: reporting
  * how sure you actually are always earns the most on average.
