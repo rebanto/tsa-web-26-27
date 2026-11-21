@@ -12,8 +12,10 @@
 
 - id: moffatt-v-air-canada-2024
   kind: case
-  title: Moffatt v. Air Canada
+  title: "Moffatt v. Air Canada, 2024 BCCRT 149"
   year: 2024
-  container: Civil Resolution Tribunal of British Columbia
+  container: Civil Resolution Tribunal of British Columbia (Feb. 14, 2024)
+  url: https://decisions.civilresolutionbc.ca/crt/crtd/en/item/525338/index.do
+  usedIn: [e3-air-canada]
   verified: false
-  note: Planned for E3. Confirm the citation (believed to be 2024 BCCRT 149) against the tribunal's published decision.
+  note: "Tribunal Member Christopher C. Rivers; CAD $812.02 awarded ($650.88 damages, $36.14 pre-judgment interest, $125.00 tribunal fees). Confirm directly against the published decision PDF."

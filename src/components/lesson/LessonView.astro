@@ -2,15 +2,14 @@
 /**
  * Renders one lesson from its content file, in the order every lesson uses:
  * prediction → prose → figure (+ How this works) → checks → mechanism links →
- * takeaway. Uses the WP1 stubs; WP2.1 swaps in the real components without
- * changing this order.
+ * takeaway. Uses the real WP2 Check Engine, 6 Compositions, and custom F1 figure.
  */
 import "../../checks";
-import { getCheckType } from "../../core/contracts/checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { SECTION_INFO } from "../../core/contracts/vocab";
-import { CheckStub } from "../checks/CheckStub";
-import { CompositionStub } from "../compositions/CompositionStub";
+import { LessonChecks } from "../checks/LessonChecks";
+import { CompositionView } from "../compositions/CompositionView";
+import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
@@ -26,6 +25,11 @@ interface Props {
 const { lesson, all, url } = Astro.props;
 const section = SECTION_INFO[lesson.section];
 const { figure } = lesson;
+const cfg = figure.config as {
+  sortItems?: F1SortItem[];
+  corpusText?: string;
+  corpusLabel?: string;
+};
 ---
 
 <article class="lesson" data-section={lesson.section}>
@@ -39,21 +43,24 @@ const { figure } = lesson;
     <figcaption class="lesson__figcaption">Fig. {figure.number} · {figure.title}</figcaption>
     {
       figure.composition === "custom" ? (
-        <p class="mono">Custom figure: {figure.component} (built in its section's package)</p>
+        figure.component === "F1ErasDemo" ? (
+          <F1ErasDemo
+            client:visible
+            sortItems={cfg.sortItems}
+            corpusText={cfg.corpusText}
+            corpusLabel={cfg.corpusLabel}
+          />
+        ) : (
+          <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
+        )
       ) : (
-        <CompositionStub composition={figure.composition} config={figure.config} />
+        <CompositionView client:visible composition={figure.composition} config={figure.config} />
       )
     }
     {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
   </figure>
 
-  <section aria-label="Checks">
-    {
-      lesson.checks.map((check) => (
-        <CheckStub client:visible check={check} grading={getCheckType(check.type)?.grading ?? "factual"} />
-      ))
-    }
-  </section>
+  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />
 
   <MechanismLinks lesson={{ ...lesson, url }} all={all} />
   <TakeawayCard takeaway={lesson.takeaway} />

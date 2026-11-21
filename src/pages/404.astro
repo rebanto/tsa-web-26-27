@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found" runningHead={{ full: "404 · Page not found", short: "404" }}>
+  <h1>This page doesn't exist</h1>
+  <p class="lede">
+    The link you opened isn't a real page on this site. Instead of guessing what might be here,
+    here's how a language model fails when it doesn't know an answer:
+  </p>
+
+  <p>
+    <a class="button" data-variant="primary" href="/">
+      Back to Home
+    </a>
+  </p>
+
+  <section class="comp-box" aria-label="Illustrative example of a hallucinated page summary">
+    <p class="mono">Illustrative example (not generated live)</p>
+    <blockquote class="hallucinated-sample">
+      <p>
+        <span class="status" data-status="bad">✗ Made up</span>{" "}
+        <s>
+          "Welcome to our Neural Simulator Module 9, published in the 2021 Stanford AI Handbook (p.
+          412), which includes full 3D GPU weights."
+        </s>
+      </p>
+    </blockquote>
+    <p>
+      <strong>Why this happens:</strong> next-word models predict plausible-sounding titles and
+      page numbers even when the thing doesn't exist. Check every claim and URL before you trust
+      it.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hallucinated-sample {
+    margin: var(--space-3) 0;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--bad);
+    font-family: var(--font-mono);
+  }
+</style>

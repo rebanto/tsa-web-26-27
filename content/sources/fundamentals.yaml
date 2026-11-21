@@ -1,6 +1,17 @@
-# Fundamentals sources. Seeded from the Webmaster planning docs (WP1.5).
+# Fundamentals sources. Seeded from the Webmaster planning docs (WP1.5) and WP2.3.
 # Every entry stays `verified: false` until a teammate opens the source and checks
-# every field. Add `usedIn` lesson ids once the lesson files exist.
+# every field.
+
+- id: weizenbaum-1966
+  kind: paper
+  title: "ELIZA—A Computer Program for the Study of Natural Language Communication Between Man and Machine"
+  authors: [Joseph Weizenbaum]
+  year: 1966
+  container: Communications of the ACM, vol. 9, no. 1, pp. 36–45
+  url: https://dl.acm.org/doi/10.1145/365153.365168
+  usedIn: [f1-rules-learned-eras]
+  verified: false
+  note: Planned for F1 (ELIZA rule-based demo).
 
 - id: weizenbaum-1976
   kind: book
@@ -8,8 +19,21 @@
   authors: [Joseph Weizenbaum]
   year: 1976
   container: W. H. Freeman
+  usedIn: [f1-rules-learned-eras]
   verified: false
   note: "Planned for F1 (the ELIZA effect). Verify the passage before quoting."
+
+- id: carroll-1865
+  kind: book
+  title: "Alice's Adventures in Wonderland (Public Domain Corpus Excerpt)"
+  authors: [Lewis Carroll]
+  year: 1865
+  container: Macmillan / Project Gutenberg
+  url: https://www.gutenberg.org/ebooks/11
+  usedIn: [f1-rules-learned-eras]
+  license: Public domain
+  verified: false
+  note: Opening paragraph used for F1's Markov chain count table.
 
 - id: petrov-2023
   kind: paper
@@ -25,8 +49,9 @@
   title: Speech and Language Processing
   authors: [Daniel Jurafsky, James H. Martin]
   container: 3rd edition draft
+  usedIn: [f1-rules-learned-eras]
   verified: false
-  note: Planned for F3 (next-token training with cross-entropy loss). Pick the chapter and edition date when citing.
+  note: Planned for F1 & F3 (language models and n-gram probabilities). Pick the chapter and edition date when citing.
 
 - id: gneiting-raftery-2007
   kind: paper

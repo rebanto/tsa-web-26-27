@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../config/site";
+---
+
+<Base title="About" runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
+  <h1>About {SITE.name}</h1>
+  <p class="lede">
+    Every behavior has a mechanism, and you can see it. Understanding how AI produces outputs comes
+    first; choosing tools well and judging real-world consequences follow from that foundation.
+  </p>
+
+  <section aria-label="How this site works">
+    <h2>How this site works</h2>
+    <ul>
+      <li>
+        <strong>Mechanisms visible:</strong> Our in-browser demos (ELIZA rules, Markov word
+        counts, classifier weights, and log-score XP math) expose their actual code or equations
+        under <em>How this works</em>.
+      </li>
+      <li>
+        <strong>No live AI on the site:</strong> Public API keys expire, cost money, and return
+        different text to different visitors. All language-model specimens are recorded once and
+        displayed with model name, date, and prompt via the Provenance Card.
+      </li>
+      <li>
+        <strong>Highlight AI Examples:</strong> Use the switch in the footer to outline every
+        recorded model output on any page. Lesson prose is human-written.
+      </li>
+      <li>
+        <strong>One source registry:</strong> Inline citations and the{" "}
+        <a href="/references/">References</a> page read from the same YAML registry files so
+        sources cannot drift apart.
+      </li>
+      <li>
+        <strong>Fresh dates on tool facts:</strong> Tool comparisons carry explicit{" "}
+        <code>checkedOn</code> dates so stale claims stay visible.
+      </li>
+    </ul>
+  </section>
+</Base>

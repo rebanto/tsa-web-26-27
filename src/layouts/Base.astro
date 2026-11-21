@@ -1,23 +1,32 @@
 ---
 /**
- * The page shell. WP2.1 replaces the placeholder header and footer with the
- * real chrome (phone bottom tab bar, compact progress meter, desktop header,
- * running head, Highlight AI Examples switch).
+ * WP2.1 Page Shell: real phone + desktop header, live section progress meter,
+ * bottom tab bar, Sample Profile ribbon, running head, and Highlight AI Examples footer switch.
  */
 import "../styles/base.css";
 import "../styles/controls.css";
 import "../styles/checks.css";
+import "../styles/chrome.css";
+import "../styles/components.css";
 import { SITE } from "../config/site";
+import { shippedLessons } from "../core/content";
+import { MobileTabBar, SiteFooterControls, SiteHeader } from "../components/chrome/SiteChrome";
 
 interface Props {
   title?: string;
   description?: string;
+  runningHead?: {
+    full: string;
+    short: string;
+  };
   /** Keep a page out of search results (dev pages). */
   noindex?: boolean;
 }
 
-const { title, description = SITE.description, noindex = false } = Astro.props;
+const { title, description = SITE.description, runningHead, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.section }));
+const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -33,19 +42,24 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="page site-header__inner">
-        <a class="site-name" href="/">{SITE.name}</a>
-      </div>
-    </header>
+    <SiteHeader client:idle shipped={shipped} currentPath={currentPath} runningHead={runningHead} />
     <main id="main" class="page">
       <slot />
     </main>
     <footer class="site-footer">
+      <div class="page site-footer__inner">
+        <ul class="site-footer__links">
+          <li><a href="/about/">About</a></li>
+          <li><a href="/cheat-sheet/">Cheat Sheet</a></li>
+          <li><a href="/references/">References</a></li>
+        </ul>
+        <SiteFooterControls client:idle />
+      </div>
       <div class="page">
         <slot name="footer" />
       </div>
     </footer>
+    <MobileTabBar client:idle currentPath={currentPath} />
   </body>
 </html>
 
@@ -58,27 +72,10 @@ const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
     background: var(--ink);
     color: var(--paper);
     border-radius: var(--radius-1);
-    z-index: 10;
+    z-index: 30;
   }
   .skip-link:focus {
     top: var(--space-2);
-  }
-  .site-header {
-    border-bottom: var(--border);
-    padding-top: env(safe-area-inset-top);
-  }
-  .site-header__inner {
-    display: flex;
-    align-items: center;
-    min-height: 3.5rem;
-  }
-  .site-name {
-    color: var(--ink);
-    font-weight: 700;
-    text-decoration: none;
-    min-height: var(--tap);
-    display: inline-flex;
-    align-items: center;
   }
   main {
     padding-block: var(--space-6) var(--space-8);
