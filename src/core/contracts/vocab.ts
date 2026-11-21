@@ -1,0 +1,78 @@
+/**
+ * Fixed vocabularies shared by every contract.
+ *
+ * Mechanism ids are frozen at contract freeze (WP1.3) so Tools and Ethics
+ * lessons can reference them before the Fundamentals lessons that teach them
+ * have shipped. Adding one (e.g. `context-window` for the P1 lesson F4) is a
+ * contract change: it needs the platform reviewer.
+ * See docs/webmaster/philosophy.md#the-mechanism-map.
+ */
+import { z } from "zod";
+
+export const SECTIONS = ["fundamentals", "tools", "ethics"] as const;
+export const Section = z.enum(SECTIONS);
+export type Section = z.infer<typeof Section>;
+
+/** The sub-question each section answers. One source for every subtitle. */
+export const SECTION_INFO: Record<Section, { name: string; question: string; role: string }> = {
+  fundamentals: {
+    name: "Fundamentals",
+    question: "How does it actually work?",
+    role: "mechanism",
+  },
+  tools: {
+    name: "Tools & Techniques",
+    question: "How do you use it well?",
+    role: "application",
+  },
+  ethics: {
+    name: "Ethics",
+    question: "What does it change for people?",
+    role: "consequence",
+  },
+};
+
+export const MECHANISMS = [
+  "rules-vs-learned",
+  "learning-from-data",
+  "tokens",
+  "next-token-probability",
+] as const;
+export const MechanismId = z.enum(MECHANISMS);
+export type MechanismId = z.infer<typeof MechanismId>;
+
+/** The Five Ethical Lenses, in their teaching order. */
+export const LENSES = [
+  "benefits-costs",
+  "consent",
+  "disclosure",
+  "substitution",
+  "verification",
+] as const;
+export const Lens = z.enum(LENSES);
+export type Lens = z.infer<typeof Lens>;
+
+export const LENS_LABELS: Record<Lens, string> = {
+  "benefits-costs": "Who benefits and who bears the costs?",
+  consent: "Consent",
+  disclosure: "Disclosure",
+  substitution: "Substitution",
+  verification: "Verification",
+};
+
+/** The confidence dial's three options. Nothing else is a valid confidence. */
+export const CONFIDENCE_LEVELS = [0.5, 0.75, 0.95] as const;
+export const Confidence = z.union([z.literal(0.5), z.literal(0.75), z.literal(0.95)]);
+export type Confidence = z.infer<typeof Confidence>;
+
+export const CONFIDENCE_LABELS: Record<Confidence, string> = {
+  0.5: "Guess 50%",
+  0.75: "Pretty sure 75%",
+  0.95: "Certain 95%",
+};
+
+/** Kebab-case id used for lessons, checks, sources, recordings. */
+export const Id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase-kebab-case");
+
+/** ISO calendar date, e.g. 2026-12-04. */
+export const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");

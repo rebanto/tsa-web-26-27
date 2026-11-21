@@ -1,0 +1,38 @@
+# Fundamentals sources. Seeded from docs/webmaster/philosophy.md (WP1.5).
+# Every entry stays `verified: false` until a teammate opens the source and checks
+# every field. Add `usedIn` lesson ids once the lesson files exist.
+
+- id: weizenbaum-1976
+  kind: book
+  title: "Computer Power and Human Reason: From Judgment to Calculation"
+  authors: [Joseph Weizenbaum]
+  year: 1976
+  container: W. H. Freeman
+  verified: false
+  note: "Planned for F1 (the ELIZA effect). Verify the passage before quoting."
+
+- id: petrov-2023
+  kind: paper
+  title: Language Model Tokenizers Introduce Unfairness Between Languages
+  authors: [Aleksandar Petrov, Emanuele La Malfa, Philip H. S. Torr, Adel Bibi]
+  year: 2023
+  container: Advances in Neural Information Processing Systems (NeurIPS)
+  verified: false
+  note: Planned for F3 (Token Tax).
+
+- id: jurafsky-martin-slp
+  kind: book
+  title: Speech and Language Processing
+  authors: [Daniel Jurafsky, James H. Martin]
+  container: 3rd edition draft
+  verified: false
+  note: Planned for F3 (next-token training with cross-entropy loss). Pick the chapter and edition date when citing.
+
+- id: gneiting-raftery-2007
+  kind: paper
+  title: Strictly Proper Scoring Rules, Prediction, and Estimation
+  authors: [Tilmann Gneiting, Adrian E. Raftery]
+  year: 2007
+  container: Journal of the American Statistical Association
+  verified: false
+  note: Planned for F3 and Progress (the XP rule).

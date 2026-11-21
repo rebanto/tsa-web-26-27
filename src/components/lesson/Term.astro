@@ -1,0 +1,18 @@
+---
+/** Marks a glossary term and links it to the Cheat Sheet (built in WP2.4). */
+interface Props {
+  term: string;
+}
+const { term } = Astro.props;
+const slug = term.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+---
+
+<a class="term" href={`/cheat-sheet/#term-${slug}`}><slot>{term}</slot></a>
+
+<style>
+  .term {
+    color: inherit;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--accent);
+  }
+</style>

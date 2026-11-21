@@ -6,6 +6,9 @@
 - [mobile.md](mobile.md): mobile-first rules, per-figure phone layouts, performance budget
 - [presentation.md](presentation.md): how the site presents itself to remote judges, and the interview
 - [work-packages/](work-packages/): the build as 9 stages of completion (WP1–WP9), each packed with dated milestones and claimable lanes
+- [decisions.md](decisions.md): Week-1 decisions and their status (proposed / decided / open)
+- [research.md](research.md): what each lesson still needs (sources, datasets, permissions, recordings)
+- [plan-of-work-log.md](plan-of-work-log.md): the Plan of Work Log (required on the Reference Page)
 - [../principles.md](../principles.md): how we decide, and the taste rules
 
 ## The challenge (exact wording)

@@ -1,0 +1,81 @@
+---
+/**
+ * Renders one lesson from its content file, in the order every lesson uses:
+ * prediction → prose → figure (+ How this works) → checks → mechanism links →
+ * takeaway. Uses the WP1 stubs; WP2.1 swaps in the real components without
+ * changing this order.
+ */
+import "../../checks";
+import { getCheckType } from "../../core/contracts/checks";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { SECTION_INFO } from "../../core/contracts/vocab";
+import { CheckStub } from "../checks/CheckStub";
+import { CompositionStub } from "../compositions/CompositionStub";
+import HowThisWorks from "./HowThisWorks.astro";
+import MechanismLinks from "./MechanismLinks.astro";
+import TakeawayCard from "./TakeawayCard.astro";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+
+interface Props {
+  lesson: LessonFrontmatter;
+  /** Every lesson on this build, for the mechanism links. */
+  all: Ref[];
+  url: string;
+}
+const { lesson, all, url } = Astro.props;
+const section = SECTION_INFO[lesson.section];
+const { figure } = lesson;
+---
+
+<article class="lesson" data-section={lesson.section}>
+  <p class="lesson__running-head">{section.name} · {section.question}</p>
+  <h1>{lesson.title}</h1>
+  <p class="lesson__predict"><strong>Predict first.</strong> {lesson.predict}</p>
+
+  <div class="lesson__prose"><slot /></div>
+
+  <figure class="lesson__figure">
+    <figcaption class="lesson__figcaption">Fig. {figure.number} · {figure.title}</figcaption>
+    {
+      figure.composition === "custom" ? (
+        <p class="mono">Custom figure: {figure.component} (built in its section's package)</p>
+      ) : (
+        <CompositionStub composition={figure.composition} config={figure.config} />
+      )
+    }
+    {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
+  </figure>
+
+  <section aria-label="Checks">
+    {
+      lesson.checks.map((check) => (
+        <CheckStub client:visible check={check} grading={getCheckType(check.type)?.grading ?? "factual"} />
+      ))
+    }
+  </section>
+
+  <MechanismLinks lesson={{ ...lesson, url }} all={all} />
+  <TakeawayCard takeaway={lesson.takeaway} />
+</article>
+
+<style>
+  .lesson__running-head {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    margin-bottom: var(--space-2);
+  }
+  .lesson__predict {
+    padding: var(--space-3) var(--space-4);
+    background: var(--accent-wash);
+    border-radius: var(--radius-2);
+  }
+  .lesson__figure {
+    margin: var(--space-5) 0;
+  }
+  .lesson__figcaption {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+</style>

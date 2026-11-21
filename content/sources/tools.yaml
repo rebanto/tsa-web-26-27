@@ -1,0 +1,11 @@
+# Tools & Techniques sources. Tool facts must carry `checkedOn` (the site freezes Feb 12).
+# Every entry stays `verified: false` until a teammate checks it.
+
+- id: sharma-2023
+  kind: paper
+  title: Towards Understanding Sycophancy in Language Models
+  authors: [Mrinank Sharma, et al.]
+  year: 2023
+  container: arXiv
+  verified: false
+  note: Planned for T4 (the sycophancy flaw). Check the full author list and the published version.

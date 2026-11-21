@@ -1,0 +1,28 @@
+---
+/** One page per lesson. Production builds only shipped lessons; `astro dev` also shows drafts. */
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import LessonView from "../../components/lesson/LessonView.astro";
+import { lessons, type Lesson } from "../../core/content";
+
+export const getStaticPaths = (() => {
+  const all = lessons();
+  return all.map((lesson) => ({
+    params: { section: lesson.data.section, lesson: lesson.data.id },
+    props: { lesson },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  lesson: Lesson;
+}
+const { lesson } = Astro.props;
+const all = lessons().map((l) => ({ ...l.data, url: l.url }));
+const { Content } = lesson;
+---
+
+<Base title={lesson.data.title}>
+  <LessonView lesson={lesson.data} all={all} url={lesson.url}>
+    <Content />
+  </LessonView>
+</Base>
