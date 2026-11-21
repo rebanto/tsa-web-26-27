@@ -1,0 +1,92 @@
+---
+/**
+ * The page shell. WP2.1 replaces the placeholder header and footer with the
+ * real chrome (phone bottom tab bar, compact progress meter, desktop header,
+ * running head, Highlight AI Examples switch).
+ */
+import "../styles/base.css";
+import "../styles/controls.css";
+import "../styles/checks.css";
+import { SITE } from "../config/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Keep a page out of search results (dev pages). */
+  noindex?: boolean;
+}
+
+const { title, description = SITE.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f6f1e7" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="page site-header__inner">
+        <a class="site-name" href="/">{SITE.name}</a>
+      </div>
+    </header>
+    <main id="main" class="page">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="page">
+        <slot name="footer" />
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: var(--space-2);
+    top: -3rem;
+    padding: var(--space-2) var(--space-3);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius-1);
+    z-index: 10;
+  }
+  .skip-link:focus {
+    top: var(--space-2);
+  }
+  .site-header {
+    border-bottom: var(--border);
+    padding-top: env(safe-area-inset-top);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+  }
+  .site-name {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    min-height: var(--tap);
+    display: inline-flex;
+    align-items: center;
+  }
+  main {
+    padding-block: var(--space-6) var(--space-8);
+  }
+  .site-footer {
+    border-top: var(--border);
+    padding-block: var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+</style>

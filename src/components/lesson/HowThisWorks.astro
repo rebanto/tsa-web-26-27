@@ -1,0 +1,60 @@
+---
+/**
+ * The `How this works` panel on every in-browser demo: the real code or math,
+ * never a simplified fake. A native <details>, so it works with no JavaScript,
+ * from the keyboard, and with screen readers.
+ */
+import type { HowItWorks } from "../../core/contracts/lesson";
+
+interface Props {
+  panel: HowItWorks;
+}
+const { panel } = Astro.props;
+---
+
+<details class="how">
+  <summary class="how__summary">How this works</summary>
+  <div class="how__body">
+    <p>{panel.summary}</p>
+    {
+      panel.blocks.map((block) =>
+        "code" in block ? (
+          <figure class="how__code">
+            <pre><code data-lang={block.lang}>{block.code}</code></pre>
+            {block.caption && <figcaption>{block.caption}</figcaption>}
+          </figure>
+        ) : (
+          <p>{block.text}</p>
+        ),
+      )
+    }
+  </div>
+</details>
+
+<style>
+  .how {
+    margin-block: var(--space-4);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-2);
+    background: var(--paper-raised);
+  }
+  .how__summary {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    padding-inline: var(--space-4);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .how__body {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+  .how__code {
+    margin: 0 0 var(--space-4);
+  }
+  .how__code figcaption {
+    margin-top: var(--space-1);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+</style>

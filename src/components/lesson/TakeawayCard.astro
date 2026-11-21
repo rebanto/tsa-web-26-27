@@ -1,0 +1,45 @@
+---
+/** The two-line takeaway every lesson ends with (philosophy.md). One look, everywhere. */
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+
+interface Props {
+  takeaway: LessonFrontmatter["takeaway"];
+}
+const { takeaway } = Astro.props;
+---
+
+<aside class="takeaway" aria-label="Takeaway">
+  <p class="takeaway__row"><span class="takeaway__label">How it works</span>{takeaway.howItWorks}</p>
+  <p class="takeaway__row"><span class="takeaway__label">So</span>{takeaway.so}</p>
+</aside>
+
+<style>
+  .takeaway {
+    display: grid;
+    gap: var(--space-3);
+    margin-block: var(--space-6);
+    padding: var(--space-4);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-2);
+    background: var(--paper-raised);
+    max-width: var(--measure);
+  }
+  .takeaway__row {
+    margin: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+  .takeaway__label {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 600px) {
+    .takeaway__row {
+      grid-template-columns: 8rem 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

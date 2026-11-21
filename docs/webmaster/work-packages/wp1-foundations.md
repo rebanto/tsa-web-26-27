@@ -9,10 +9,10 @@
 
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
-| A. Decisions & research | name, people roles, rule verification, research list, Plan of Work Log | 1.1, 1.5 | |
-| B. Stack, repo & CI | framework, host, scaffold, deploys, CI checks, PR template live | 1.2 | |
-| C. Contracts | types, schema, validation, stubs, fixtures, CONTRIBUTING | 1.3 | |
-| D. Design tokens | color, type, spacing, controls at 360px; component page | 1.4 | |
+| A. Decisions & research | name, people roles, rule verification, research list, Plan of Work Log | 1.1, 1.5 | open: proposals in [decisions.md](../decisions.md) |
+| B. Stack, repo & CI | framework, host, scaffold, deploys, CI checks, PR template live | 1.2 | started on branch `wp1-foundations` |
+| C. Contracts | types, schema, validation, stubs, fixtures, CONTRIBUTING | 1.3 | started on branch `wp1-foundations` |
+| D. Design tokens | color, type, spacing, controls at 360px; component page | 1.4 | started on branch `wp1-foundations` |
 
 ## Milestones
 
@@ -27,37 +27,37 @@
 **Done when:** each decision is written into the relevant doc with the date.
 
 ### 1.2 Repo builds and deploys · Fri Nov 27
-- [ ] Scaffold in the chosen stack; pinned dependencies; lockfile committed.
+- [x] Scaffold in the chosen stack; pinned dependencies; lockfile committed.
 - [ ] Host that never sleeps. Production deploys on merge to `main`, preview deploys on every PR.
-- [ ] CI runs: type check, lint, spellcheck, content validation, link + image checker (fails the build), and the per-page JS budget (start ≤ 150 KB compressed initial load, excluding a figure's lazy chunk; tune after this milestone) ([mobile.md](../mobile.md#performance-on-a-phone)).
+- [x] CI runs: type check, lint, spellcheck, content validation, link + image checker (fails the build), and the per-page JS budget (start ≤ 150 KB compressed initial load, excluding a figure's lazy chunk; tune after this milestone) ([mobile.md](../mobile.md#performance-on-a-phone)).
 - [ ] Lighthouse mobile run on every preview, reported in the PR (Core Web Vitals "good": LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1).
-- [ ] The [PR template](../../../.github/pull_request_template.md) is in use.
+- [x] The [PR template](../../../.github/pull_request_template.md) is in use.
 
 **Done when:** a trivial PR gets a preview URL and all checks; merging it deploys production.
 
 ### 1.3 Contracts frozen · Tue Dec 1
-- [ ] Every item in [Shared contracts](README.md#shared-contracts-defined-in-wp1-frozen-dec-1) as types + JSON schema + validation.
-- [ ] **Philosophy enforcement in code** ([philosophy.md](../philosophy.md#1-in-code-the-shared-contracts-the-build-fails-without-it)). The build fails when:
+- [x] Every item in [Shared contracts](README.md#shared-contracts-defined-in-wp1-frozen-dec-1) as types + JSON schema + validation.
+- [x] **Philosophy enforcement in code** ([philosophy.md](../philosophy.md#1-in-code-the-shared-contracts-the-build-fails-without-it)). The build fails when:
   - a lesson is missing `takeaway` or `predict`
   - a shipped Tools or Ethics lesson has no `because` pointing at a shipped mechanism
   - a factual check has no confidence dial
   - an in-browser demo has no `How this works` panel
   - model output is rendered outside the provenance card (lint rule)
   - XP is awarded anywhere except the scoring function
-- [ ] Each failure is proven with a deliberately broken fixture in the test suite.
-- [ ] Stub components for every composition, check type and shared lesson piece, so lessons can mount real data immediately.
-- [ ] Sample fixtures (labeled as sample) covering every progress event type.
-- [ ] Empty source registry files (`sources/fundamentals`, `tools`, `ethics`, `site`) and the glossary data file.
-- [ ] `CONTRIBUTING`: how to add a lesson, a check type, a source, a term, a recorded output.
+- [x] Each failure is proven with a deliberately broken fixture in the test suite.
+- [x] Stub components for every composition, check type and shared lesson piece, so lessons can mount real data immediately.
+- [x] Sample fixtures (labeled as sample) covering every progress event type.
+- [x] Empty source registry files (`sources/fundamentals`, `tools`, `ethics`, `site`) and the glossary data file.
+- [x] `CONTRIBUTING`: how to add a lesson, a check type, a source, a term, a recorded output.
 
 **Done when:** a sample lesson file with every field renders through stubs, and removing any philosophy field fails CI.
 
 ### 1.4 Design tokens at 360px · Tue Dec 1
-- [ ] **Base styles are the 360px phone styles**; min-width breakpoints only ([mobile.md](../mobile.md#target-screens)).
-- [ ] Warm paper-and-ink base, one main accent, status colors always paired with `✓` / `✗` / `~`, no gradients, WCAG AA verified.
-- [ ] One text face for headings and body; mono only for code, model output, token IDs, data labels. Fonts subset and cited.
-- [ ] Controls: buttons, toggles, sliders, segmented choices; targets ≥ 44px with ≥ 8px spacing; inputs ≥ 16px text; designed focus rings; motion rules with `prefers-reduced-motion` fallbacks.
-- [ ] A dev-only component page (not linked from the judged site) showing every token and control at 360px and `1366×768`.
+- [x] **Base styles are the 360px phone styles**; min-width breakpoints only ([mobile.md](../mobile.md#target-screens)).
+- [x] Warm paper-and-ink base, one main accent, status colors always paired with `✓` / `✗` / `~`, no gradients, WCAG AA verified.
+- [x] One text face for headings and body; mono only for code, model output, token IDs, data labels. Fonts subset and cited.
+- [x] Controls: buttons, toggles, sliders, segmented choices; targets ≥ 44px with ≥ 8px spacing; inputs ≥ 16px text; designed focus rings; motion rules with `prefers-reduced-motion` fallbacks.
+- [x] A dev-only component page (not linked from the judged site) showing every token and control at 360px and `1366×768`.
 
 **Done when:** the component page passes an AA contrast check and looks right on a real phone.
 
@@ -80,3 +80,4 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | claim lanes; start 1.1 and 1.2 |
+| 2026-11-21 | B, C, D | Claude (agent) | Branch `wp1-foundations`: Astro 7 + React 19 scaffold, pinned deps, CI workflow (validate, rules, lint, typecheck, tests, spell, build, links, JS budget), all contracts as Zod schemas with philosophy validation + 64 tests (a broken fixture per rule), stubs for every composition / check type / lesson piece, store + scoring + selectors, tokens + controls + dev component page, CONTRIBUTING. All checks green locally. | **Open:** connect Vercel (production + PR previews) and add Lighthouse mobile on previews (1.2); team sign-off on [decisions.md](../decisions.md) (1.1); check the component page on a real phone (1.4); verify the seeded sources and fill [research.md](../research.md) (1.5); start the [Plan of Work Log](../plan-of-work-log.md). |

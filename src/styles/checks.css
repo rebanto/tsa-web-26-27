@@ -1,0 +1,51 @@
+/* Check bar, dial and stub styles. Phone first. */
+.check-bar {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+/* On phones the active check bar sticks in thumb reach. */
+.check-bar[data-active] {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--paper-raised);
+  border-top: 1px solid var(--control);
+  box-shadow: 0 -4px 12px rgb(28 26 22 / 0.08);
+}
+@media (min-width: 900px) {
+  .check-bar[data-active] {
+    position: static;
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .check-bar {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+
+.check-stub,
+.composition-stub {
+  margin-block: var(--space-5);
+  padding: var(--space-4);
+  border: 1px dashed var(--control);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+}
+.check-stub__type {
+  margin: 0 0 var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.check-stub__prompt {
+  font-weight: 650;
+}
+.check-stub__reveal {
+  margin-top: var(--space-3);
+}

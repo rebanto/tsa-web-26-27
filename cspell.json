@@ -1,0 +1,50 @@
+{
+  "version": "0.2",
+  "language": "en-US",
+  "ignorePaths": [
+    "node_modules",
+    "dist",
+    ".astro",
+    "package-lock.json"
+  ],
+  "ignoreRegExpList": [
+    "/#[0-9a-fA-F]{6}\\b/g",
+    "/\\bdata-[a-z-]+/g",
+    "/^\\s*authors:.*$/gm",
+    "/^\\s*-?\\s*id:.*$/gm"
+  ],
+  "words": [
+    "Adel",
+    "Atkinson",
+    "BCCRT",
+    "Bibi",
+    "Eemeli",
+    "Emanuele",
+    "figcaption",
+    "fontsource",
+    "frontmatter",
+    "Frontmatter",
+    "gatsa",
+    "Gneiting",
+    "Hyperlegible",
+    "Jurafsky",
+    "lede",
+    "logprobs",
+    "Malfa",
+    "Moffatt",
+    "Mrinank",
+    "myGATSA",
+    "NeurIPS",
+    "noindex",
+    "Raftery",
+    "segmented",
+    "Sharma",
+    "sharma",
+    "Tilmann",
+    "unbuilt",
+    "unsure",
+    "Weizenbaum",
+    "Yining",
+    "Yuksekgonul"
+  ]
+}

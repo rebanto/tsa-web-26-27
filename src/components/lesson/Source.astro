@@ -1,0 +1,26 @@
+---
+/**
+ * An inline source citation. STUB (WP1.3): renders the short citation inline.
+ * WP2.1 turns it into a numbered note that expands on tap on phones and sits
+ * in the margin from desktop widths up.
+ */
+import { source as findSource } from "../../core/content";
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const source = findSource(id);
+if (!source) throw new Error(`<Source id="${id}"> is not in the source registry.`);
+const who = source.authors[0]?.split(" ").at(-1) ?? source.title;
+const short = `${who}${source.authors.length > 1 ? " et al." : ""}${source.year ? `, ${source.year}` : ""}`;
+---
+
+<span class="cite">(<a href={`/references/#${source.id}`}>{short}</a>)</span>
+
+<style>
+  .cite {
+    font-size: 0.9em;
+    color: var(--ink-muted);
+  }
+</style>

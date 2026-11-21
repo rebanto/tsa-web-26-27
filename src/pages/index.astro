@@ -1,0 +1,71 @@
+---
+/**
+ * Foundation-stage home page (WP1). Shows the site's structure from the one
+ * source of section subtitles. WP2.4 replaces it with the real Home (warm-up,
+ * syllabus, Sample Profile), written by the team.
+ */
+import Base from "../layouts/Base.astro";
+import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
+import { lessons } from "../core/content";
+import { SITE } from "../config/site";
+---
+
+<Base>
+  <h1>{SITE.name}</h1>
+  <p class="lede">{SITE.description}</p>
+  <ol class="sections">
+    {
+      SECTIONS.map((section) => {
+        const list = lessons(section);
+        return (
+          <li class="sections__item">
+            <h2 class="sections__name">{SECTION_INFO[section].name}</h2>
+            <p class="sections__question">{SECTION_INFO[section].question}</p>
+            {list.length > 0 && (
+              <ul>
+                {list.map((l) => (
+                  <li>
+                    <a href={l.url}>{l.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</Base>
+
+<style>
+  .lede {
+    font-size: var(--step-1);
+  }
+  .sections {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0 0;
+    display: grid;
+    gap: var(--space-4);
+    max-width: none;
+  }
+  .sections__item {
+    padding: var(--space-4);
+    border: var(--border);
+    border-radius: var(--radius-2);
+    background: var(--paper-raised);
+  }
+  .sections__name {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-1);
+  }
+  .sections__question {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 900px) {
+    .sections {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
