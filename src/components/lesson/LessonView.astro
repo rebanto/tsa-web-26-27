@@ -10,6 +10,8 @@ import { SECTION_INFO } from "../../core/contracts/vocab";
 import { LessonChecks } from "../checks/LessonChecks";
 import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
+import { F3TokensDemo } from "../../figures/F3TokensDemo";
+import "../../styles/tokenizer.css";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
@@ -50,6 +52,8 @@ const cfg = figure.config as {
             corpusText={cfg.corpusText}
             corpusLabel={cfg.corpusLabel}
           />
+        ) : figure.component === "F3TokensDemo" ? (
+          <F3TokensDemo client:visible />
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )

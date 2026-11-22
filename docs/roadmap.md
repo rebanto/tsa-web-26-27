@@ -27,7 +27,7 @@ Skill badges remain the next enhancement in the current spec. They are not a rea
 
 - `main` contains the earlier planning documents. WP1/WP2 implementation exists on other branches and still needs review/integration.
 - The code includes the site shell, check engine, local event store, progress views and ELIZA/Markov demonstrations.
-- F1, T1 and E3 exist as **drafts**. There are no shipped lessons and no recorded model-output files.
+- F1, T1, E3 and a tokenizer-only F3 exist as **drafts**. There are no shipped lessons and no recorded model-output files. F3 does not yet teach the next-token mechanism E3 needs.
 - The F1 Transformer probability display is unfinished. There is no team-trained browser Transformer yet.
 - Hosting is recorded as not connected. Production availability has not been verified.
 - The sample dashboard still uses development fixtures; the Ethics Profile, real badges and model comparison overlay are not complete.

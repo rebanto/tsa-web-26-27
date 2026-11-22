@@ -110,6 +110,12 @@ Add `{ term, short, long?, seeAlso?, lessons? }` to `content/glossary.yaml`. Ter
 
 ## Add a recorded output
 
+### F3 worked tokenizer state
+
+The vocabulary is loaded lazily. `src/fixtures/tokenizer-worked.json` is a small, real worked state rendered before that chunk loads. Run `npm run tokenizer:example` after changing the pinned tokenizer or worked text; tests compare the fixture to the real encoder. Keep `TOKENIZER_VERSION` in sync with the exact dependency version. This is computed tokenizer data, not a recorded language-model response.
+
+### Model recordings
+
 Recorded outputs come only from the recording pipeline (WP2.2), are recorded once, and carry `model` and `date`. Read them with `recordedOutput(id)` from `src/core/recorded.ts`, and render them with `ProvenanceCard`. `npm run rules` fails if a component uses recorded output without the card.
 
 ## Before you open a PR

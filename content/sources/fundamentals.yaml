@@ -2,6 +2,26 @@
 # Every entry stays `verified: false` until a teammate opens the source and checks
 # every field.
 
+- id: openai-key-concepts
+  kind: web
+  title: Key concepts
+  authors: [OpenAI]
+  url: https://developers.openai.com/api/docs/concepts
+  accessed: "2026-11-21"
+  usedIn: [f3-tokens-next-word]
+  verified: false
+  note: "Agent checked the token section; human lesson/source review remains pending."
+
+- id: openai-tiktoken
+  kind: software
+  title: tiktoken
+  authors: [OpenAI]
+  url: https://github.com/openai/tiktoken
+  license: MIT
+  usedIn: [f3-tokens-next-word]
+  verified: false
+  note: "Reference for reversible byte-pair encoding and educational merge tracing. The browser uses the cited JavaScript port, not this Python package."
+
 - id: weizenbaum-1966
   kind: paper
   title: "ELIZA—A Computer Program for the Study of Natural Language Communication Between Man and Machine"

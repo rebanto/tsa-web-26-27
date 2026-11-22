@@ -75,3 +75,4 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | lanes A–C can start demo logic any time |
+| 2026-11-21 | B | Codex (agent) | Partial WP3.2: pinned real cl100k_base tokenizer; text tiles, IDs, raw UTF-8 bytes, reversible decoding, bounded word-merge trace, lazy vocabulary, generated worked state and draft F3 integration. | Still open: reviewed parallel-language passage and Token Tax activity; real-phone testing; human prose/check/source review; WP3.3 model recordings and next-token activity. F3 remains draft and does not yet declare next-token-probability. |
