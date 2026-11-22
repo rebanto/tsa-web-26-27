@@ -3,20 +3,20 @@
 
 - id: tool-notebooklm-2026
   kind: web
-  title: NotebookLM Help and Privacy Overview
+  title: Gemini Notebook Help (formerly NotebookLM)
   authors: [Google]
-  url: https://support.google.com/notebooklm/
+  url: https://support.google.com/gemininotebook/
   accessed: "2026-11-21"
   checkedOn: "2026-11-21"
   usedIn: [t1-tool-guide]
   verified: false
-  note: Grounded in user-uploaded sources; check school IT guidelines for student records.
+  note: "Google renamed NotebookLM to Gemini Notebook on July 16, 2026 (blog.google, 'NotebookLM is now Gemini Notebook'); the old help URL now redirects. Grounded in user-uploaded sources; check school IT guidelines for student records. Plan/age details not yet checked."
 
 - id: tool-perplexity-2026
   kind: web
-  title: Perplexity AI Help Center and Plan Limits
+  title: Perplexity Help Center
   authors: [Perplexity AI]
-  url: https://www.perplexity.ai/hub
+  url: https://www.perplexity.ai/help-center/en
   accessed: "2026-11-21"
   checkedOn: "2026-11-21"
   usedIn: [t1-tool-guide]
@@ -25,9 +25,9 @@
 
 - id: tool-chatgpt-2026
   kind: web
-  title: ChatGPT Plans and Data Controls FAQ
+  title: OpenAI Help Center
   authors: [OpenAI]
-  url: https://help.openai.com/
+  url: https://help.openai.com/en
   accessed: "2026-11-21"
   checkedOn: "2026-11-21"
   usedIn: [t1-tool-guide]
@@ -36,9 +36,9 @@
 
 - id: tool-claude-2026
   kind: web
-  title: Claude Free Plan Usage and Privacy Center
+  title: Claude Help Center
   authors: [Anthropic]
-  url: https://support.anthropic.com/
+  url: https://support.claude.com/en/
   accessed: "2026-11-21"
   checkedOn: "2026-11-21"
   usedIn: [t1-tool-guide]
@@ -47,7 +47,7 @@
 
 - id: tool-wolframalpha-2026
   kind: web
-  title: Wolfram|Alpha Features and Pricing
+  title: "Wolfram|Alpha: Computational Intelligence"
   authors: [Wolfram Research]
   url: https://www.wolframalpha.com/
   accessed: "2026-11-21"
@@ -105,8 +105,8 @@
   title: "TruthfulQA: Measuring How Models Mimic Human Falsehoods"
   authors: [Stephanie Lin, Jacob Hilton, Owain Evans]
   year: 2022
-  container: ACL
-  url: https://arxiv.org/abs/2109.07958
+  container: "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 3214–3252"
+  url: https://doi.org/10.18653/v1/2022.acl-long.229
   accessed: "2026-11-21"
   usedIn: [t3-hallucination-autopsy, t4-model-detective]
   verified: false

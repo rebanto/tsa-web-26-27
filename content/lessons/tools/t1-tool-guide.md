@@ -17,7 +17,7 @@ figure:
   demo: false
   config:
     specs:
-      - name: "NotebookLM (Google)"
+      - name: "Gemini Notebook (Google; formerly NotebookLM)"
         taskGroup: "study-from-notes"
         answerMethod: "looks-up-with-citations"
         bestForSchool: "Quiz prep and study guides grounded strictly in uploaded class PDFs or notes."
@@ -64,12 +64,12 @@ checks:
     prompt: "You have a 40-page AP Biology PDF from your teacher and want quiz questions based strictly on that packet—not random web pages. Which tool fits best?"
     payload:
       options:
-        - "NotebookLM (answers from your uploaded packet with line citations)"
+        - "Gemini Notebook, formerly NotebookLM (answers from your uploaded packet with line citations)"
         - "Wolfram|Alpha (symbolic math solver)"
         - "An ungrounded general chat prompt"
         - "Use no AI"
       answer: 0
-    explanation: "NotebookLM retrieves and cites passages directly from your uploaded PDF rather than guessing from open-ended memory."
+    explanation: "Gemini Notebook (formerly NotebookLM) retrieves and cites passages directly from your uploaded PDF rather than guessing from open-ended memory."
     sources: [tool-notebooklm-2026]
     confidence: true
   - id: t1-check-none
