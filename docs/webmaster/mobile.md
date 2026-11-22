@@ -6,7 +6,7 @@ The site is **designed and built at phone width first**, then enhanced for large
 - The top Function and Compatibility score requires a site that is usable on mobile.
 - Judges will likely score on a laptop. So mobile-first never means desktop-later. The `1366×768` Chromebook view and wide desktop views must look *designed*, not stretched.
 
-Every interactive must pass the last question of the [philosophy test](philosophy.md#2-in-review-every-pr): *built at 360px first, works one-handed on a phone?*
+Every interactive must pass the last question of the philosophy test in the [PR template](../../.github/pull_request_template.md): *built at 360px first, works one-handed on a phone?*
 
 ## Target screens
 
@@ -51,7 +51,7 @@ At `1366×768`, the warm-up sits beside the three-column syllabus, both above th
 ## Touch and input
 
 - **Tap targets ≥ 44 × 44 px**, with ≥ 8px between targets.
-- **The check bar:** while a check is active on a phone, the confidence dial and the answer/continue buttons sit in a sticky bar at the bottom, in thumb reach, above the safe-area inset. The same component docks inline on desktop.
+- **The check bar:** while a check is active on a phone, the confidence dial (only on marked confidence checks) and the answer/continue buttons sit in a sticky bar at the bottom, in thumb reach, above the safe-area inset. The same component docks inline on desktop.
 - **Every drag has a tap alternative** (and a keyboard one): tap to select, tap to place, or step buttons. Figures set `touch-action` so a drag inside a figure never fights page scroll. Page scroll is never hijacked.
 - **No swipe-only and no hover-only interactions.** Tooltips open on tap.
 - **Bottom sheets** for secondary panels on phones: evidence cards, glossary previews, source details. They are dismissible by button, `Esc`, and tapping outside, and they trap focus correctly.

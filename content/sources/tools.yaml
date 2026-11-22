@@ -1,0 +1,135 @@
+# Tools & Techniques sources. Tool facts must carry `checkedOn` (the site freezes Feb 12).
+# Every entry stays `verified: false` until a teammate checks it directly.
+
+- id: tool-notebooklm-2026
+  kind: web
+  title: Gemini Notebook Help (formerly NotebookLM)
+  authors: [Google]
+  url: https://support.google.com/gemininotebook/
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: "Google renamed NotebookLM to Gemini Notebook on July 16, 2026 (blog.google, 'NotebookLM is now Gemini Notebook'); the old help URL now redirects. Grounded in user-uploaded sources; check school IT guidelines for student records. Plan/age details not yet checked."
+
+- id: tool-perplexity-2026
+  kind: web
+  title: Perplexity Help Center
+  authors: [Perplexity AI]
+  url: https://www.perplexity.ai/help-center/en
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: Free standard search with inline citations; limited Pro searches per day.
+
+- id: tool-chatgpt-2026
+  kind: web
+  title: OpenAI Help Center
+  authors: [OpenAI]
+  url: https://help.openai.com/en
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: Free consumer tier may use chats for training unless opted out.
+
+- id: tool-claude-2026
+  kind: web
+  title: Claude Help Center
+  authors: [Anthropic]
+  url: https://support.claude.com/en/
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: General chat model with rolling usage windows on free plan.
+
+- id: tool-wolframalpha-2026
+  kind: web
+  title: "Wolfram|Alpha: Computational Intelligence"
+  authors: [Wolfram Research]
+  url: https://www.wolframalpha.com/
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: Deterministic computation for math, chemistry, and structured data.
+
+- id: sharma-2023
+  kind: paper
+  title: Towards Understanding Sycophancy in Language Models
+  authors: [Mrinank Sharma, Meg Tong, Tomasz Korbak, David Duvenaud, Amanda Askell, Samuel R. Bowman, Newton Cheng, Esin Durmus, Zac Hatfield-Dodds, Scott R. Johnston, Shauna Kravec, Timothy Maxwell, Sam McCandlish, Kamal Ndousse, Oliver Rausch, Nicholas Schiefer, Da Yan, Miranda Zhang, Ethan Perez]
+  year: 2023
+  container: arXiv
+  url: https://arxiv.org/abs/2310.13548
+  accessed: "2026-11-21"
+  usedIn: [t4-model-detective]
+  verified: false
+  note: "Agent checked metadata and abstract of v4 (revised 2025). Original submission 2023; the study does not establish that a newly recorded model will show the same failure. Human review pending."
+
+- id: openstax-elementary-algebra-2e
+  kind: book
+  title: Elementary Algebra 2e
+  authors: [Lynn Marecek, MaryAnne Anthony-Smith, Andrea Honeycutt Mathis]
+  container: OpenStax
+  url: https://openstax.org/books/elementary-algebra-2e/pages/preface
+  accessed: "2026-11-21"
+  usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective]
+  license: CC BY-NC-SA 4.0
+  verified: false
+  note: "Agent checked the current preface and license. Reference for solving and checking linear equations; use team-written exercises. Any copied/adapted book content needs attribution and the applicable license conditions. Author metadata needs teammate review."
+
+- id: nasa-neptune-facts
+  kind: web
+  title: "Neptune: Facts"
+  authors: [NASA]
+  url: https://science.nasa.gov/neptune/neptune-facts/
+  accessed: "2026-11-21"
+  usedIn: [t3-hallucination-autopsy, t4-model-detective]
+  verified: false
+  note: "Agent located the primary fact page for a proposed Neptune evidence task. Cite factual summaries; do not copy images or assume every credited asset has the same rights. Exact evidence claims still need review."
+
+- id: nasa-voyager-2
+  kind: web
+  title: "Voyager 2: First To Visit All Four Giants"
+  authors: [NASA]
+  url: https://science.nasa.gov/mission/voyager/voyager-2/
+  accessed: "2026-11-21"
+  usedIn: [t3-hallucination-autopsy]
+  verified: false
+  note: "Primary mission reference for proposed Neptune verification task. Agent opened the page; exact claims and any reused assets require review."
+
+- id: truthfulqa
+  kind: paper
+  title: "TruthfulQA: Measuring How Models Mimic Human Falsehoods"
+  authors: [Stephanie Lin, Jacob Hilton, Owain Evans]
+  year: 2022
+  container: "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 3214–3252"
+  url: https://doi.org/10.18653/v1/2022.acl-long.229
+  accessed: "2026-11-21"
+  usedIn: [t3-hallucination-autopsy, t4-model-detective]
+  verified: false
+  note: "Agent checked metadata and abstract. Motivates testing rather than trusting fluent answers; published benchmark results are historical, not scores for our selected model. No benchmark items copied."
+
+- id: openai-data-controls
+  kind: web
+  title: Data controls in ChatGPT
+  authors: [OpenAI]
+  url: https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide, t4-model-detective]
+  verified: false
+  note: "Agent opened the specific controls article. Personal, school-managed and business accounts differ; do not turn this source into a blanket privacy claim or school approval. Recheck before publication."
+
+- id: wolfram-algebra-examples
+  kind: web
+  title: "Wolfram|Alpha Examples: Algebra"
+  authors: [Wolfram Research]
+  url: https://www.wolframalpha.com/examples/mathematics/algebra
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: "Agent opened the official symbolic/numeric equation examples. This does not verify current plan limits, student age requirements or school privacy approval."

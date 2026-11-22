@@ -18,7 +18,7 @@
 ## Milestones
 
 ### 8.1 Release candidate · Wed Feb 3
-- [ ] **Final calibration overlay run:** the named model answers every factual check on the locked list (WP7.3) with the same three options. No questions dropped and no model swapped to change the result. The chart is labeled with model, date and `n`.
+- [ ] **Final calibration overlay run:** the named model answers every eligible marked confidence check on the locked list (WP7.3) with the same five reports. Disclose checks omitted because their live figure state is inaccessible. No eligible questions dropped and no model swapped to change the result. The chart is labeled with model, date and `n`.
 - [ ] **Badge art** drawn by a teammate, integrated, badges switched on.
 - [ ] Remaining bug fixes merged; release candidate tagged.
 

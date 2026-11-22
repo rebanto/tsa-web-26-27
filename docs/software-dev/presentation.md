@@ -1,6 +1,8 @@
 # Software Development: presentation
 
-## The format (2027–28 guide)
+**Concept not confirmed:** this document develops the rated-debugging proposal. The supplied conversation also contains the discovery-based AI portal and CONNECT. [The roadmap](../roadmap.md#software-development-is-a-separate-decision) records the unresolved choice; this proposal is not evidence of team approval. Do not start Software Development implementation until that choice is recorded.
+
+## The format (2027 & 2028 guide)
 
 - Up to 7 minutes of presentation and 3 minutes of questions, timed with a stopwatch.
 - Up to three presenters, and two or more judges.

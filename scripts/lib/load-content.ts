@@ -1,0 +1,117 @@
+/**
+ * Reads every content file from disk and validates it. Shared by
+ * scripts/validate-content.ts and the tests.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import matter from "gray-matter";
+import { parse as parseYaml } from "yaml";
+import { ModelCheckAnswer, RecordedOutput } from "../../src/core/contracts/registry";
+import { recordedCatalogErrors } from "../../src/core/recorded-validation";
+import { recordingIntegrityErrors } from "./recording-integrity";
+import {
+  crossValidate,
+  parseGlossary,
+  parseLesson,
+  parseSources,
+  type ContentBundle,
+  type LessonEntry,
+} from "../../src/core/validate";
+
+function walk(dir: string, ext: string): string[] {
+  let entries: string[];
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  return entries.flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return walk(path, ext);
+    return path.endsWith(ext) ? [path] : [];
+  });
+}
+
+export interface LoadResult {
+  bundle: ContentBundle;
+  errors: string[];
+  counts: { lessons: number; sources: number; terms: number; recorded: number };
+}
+
+export function loadContent(root: string): LoadResult {
+  const errors: string[] = [];
+  const rel = (p: string) => relative(root, p).replace(/\\/g, "/");
+  function readYaml(file: string): { ok: true; data: unknown } | { ok: false } {
+    let text: string;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      errors.push(`${rel(file)}: could not read YAML file.`);
+      return { ok: false };
+    }
+    try {
+      return { ok: true, data: parseYaml(text) };
+    } catch {
+      errors.push(`${rel(file)}: invalid YAML.`);
+      return { ok: false };
+    }
+  }
+
+  const lessons: LessonEntry[] = [];
+  for (const file of walk(join(root, "content/lessons"), ".md")) {
+    let data: unknown;
+    try {
+      data = matter(readFileSync(file, "utf8")).data;
+    } catch (e) {
+      errors.push(`${rel(file)}: frontmatter is not valid YAML (${(e as Error).message})`);
+      continue;
+    }
+    const { entry, errors: lessonErrors } = parseLesson(rel(file), data);
+    errors.push(...lessonErrors);
+    if (entry) lessons.push(entry);
+  }
+
+  const sources = walk(join(root, "content/sources"), ".yaml").flatMap((file) => {
+    const data = readYaml(file);
+    if (!data.ok) return [];
+    const result = parseSources(rel(file), data.data);
+    errors.push(...result.errors);
+    return result.sources;
+  });
+
+  const glossaryFile = join(root, "content/glossary.yaml");
+  const glossaryData = readYaml(glossaryFile);
+  const { glossary, errors: glossaryErrors } = glossaryData.ok
+    ? parseGlossary(rel(glossaryFile), glossaryData.data)
+    : { glossary: [], errors: [] };
+  errors.push(...glossaryErrors);
+
+  let recorded = 0;
+  const outputs: RecordedOutput[] = [];
+  const answers: ModelCheckAnswer[] = [];
+  for (const [folder, schema] of [
+    ["content/recorded/outputs", RecordedOutput],
+    ["content/recorded/model-answers", ModelCheckAnswer],
+  ] as const) {
+    for (const file of walk(join(root, folder), ".json")) {
+      try {
+        const parsed = schema.array().safeParse(JSON.parse(readFileSync(file, "utf8")));
+        if (parsed.success) {
+          recorded += parsed.data.length;
+          if (folder === "content/recorded/outputs") {
+            const items = parsed.data as RecordedOutput[];
+            outputs.push(...items);
+            items.forEach((record) => errors.push(...recordingIntegrityErrors(record)));
+          } else answers.push(...parsed.data as ModelCheckAnswer[]);
+        } else errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
+      } catch {
+        errors.push(`${rel(file)}: recording file is not readable JSON.`);
+      }
+    }
+  }
+
+  const bundle = { lessons, sources, glossary };
+  errors.push(...recordedCatalogErrors(outputs, answers));
+  errors.push(...crossValidate(bundle));
+  return { bundle, errors, counts: { lessons: lessons.length, sources: sources.length, terms: glossary.length, recorded } };
+}

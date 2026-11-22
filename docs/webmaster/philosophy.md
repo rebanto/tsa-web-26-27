@@ -1,84 +1,39 @@
 # Webmaster: the foundational philosophy
 
-This page sits above [spec.md](spec.md), [visual.md](visual.md), [mobile.md](mobile.md) and the [work packages](work-packages/README.md). If a feature, page, figure or sentence doesn't serve what's written here, it doesn't ship. [principles.md](../principles.md) still governs taste. This page governs **what the site is about** and **why its parts belong together**.
+This page has two halves. **The idea** says what the site teaches and why its parts belong together. **The craft** says how it has to be made: the specific details that make a site feel made by people who cared, not generated. Both govern [spec.md](spec.md), [visual.md](visual.md), [mobile.md](mobile.md) and the [work packages](work-packages/README.md). [principles.md](../principles.md) still sets taste for both events.
+
+The lesson-by-lesson map, the XP math and what each `How this works` panel shows are in [spec.md](spec.md#every-lesson-mapped).
 
 ## The idea
 
 > **Every behavior has a mechanism, and you can see it.**
 
-AI stops being magic once you understand how it works well enough to **predict what it will do**, including when it will be wrong. The site teaches the inner workings first. It then shows that everything else follows from them: how to use the tools well, and what they change for people.
+AI stops being magic once you understand how it works well enough to **predict what it will do**, including when it will be wrong. The site teaches the inner workings first, then uses them to explain how to use the tools well and what they change for people.
 
-The prompt asks us to "demystify AI by providing a foundational understanding of the technology, showcasing practical tools, and teaching techniques to leverage AI effectively and ethically." This philosophy reads that sentence as a chain, not a list: **understanding comes first, and good use and good judgment are built on it.**
+The prompt asks us to "demystify AI by providing a foundational understanding of the technology, showcasing practical tools, and teaching techniques to leverage AI effectively and ethically." We read that as a chain, not a list: **understanding comes first, and good use and good judgment build on it.**
 
-### What that means in practice
+- **Fundamentals is the foundation.** Its mechanisms (rules vs. learned behavior, learning from data, tokens, next-word probability) are the vocabulary the rest of the site uses.
+- **Tools and Ethics lessons trace back to a mechanism** with a `Why it happens ←` link. Hallucinated citations follow from next-word prediction. Detectors flagging non-native writers follows from a classifier that scores how predictable text is.
+- **Everything we built shows its workings.** Our own demos (ELIZA's rules, the Markov table, the classifier, the tokenizer, the XP math) have a `How this works` toggle. The real language models are recordings, labeled with model and date, and never passed off as something we explain line by line.
 
-- **Fundamentals is the foundation, not the intro.** Its mechanisms (rules vs. learned behavior, learning from data, tokens, next-word probability) are the vocabulary the rest of the site is written in.
-- **Every Tools and Ethics lesson traces back to a mechanism.** Hallucinated citations aren't a quirk to memorize. They follow from next-word prediction. AI detectors flagging non-native writers isn't random. It follows from how a classifier scores how predictable text is. A visible `Why it happens ←` link on every one of those lessons points back to the Fundamentals lesson that explains it.
-- **You learn a mechanism by predicting it.** Every interactive asks you to predict what the system will do before it does it. A good prediction means you understand it. A confident wrong one shows you where your mental model breaks, which is exactly where the learning is.
-- **Nothing on the site is a black box.** The in-browser demos show their own workings (ELIZA's rules, the Markov table, the classifier's update, the tokenizer's merges, the XP formula), behind a consistent `How this works` toggle.
+### Where the idea stops
 
-### Why this is the right spine
-
-- It is the prompt's own priority ("foundational understanding" comes first) and the bulk of what we're building. The flagship demos are mechanism demos.
-- It makes the three sections **distinct but connected**. Fundamentals explains mechanisms, Tools applies them, and Ethics traces their consequences. Theme Challenges (×3) rewards "additional related elements that enhance" and punishes "unrelated or distracting elements." Every element either explains, applies or traces a mechanism, or it's cut.
-- It gives the interview a story: "we taught how it works, then showed everything else follows from it." That turns into "a conversation about the topic," because judges can ask *why* about any page and get a mechanism back.
-
-### Why it isn't a "premise"
-
-[principles.md](../principles.md) warns against clever premises (story worlds, metaphors, AI twists). This isn't one. There's no character, world or frame. In five seconds the site still looks like a course site: three sections, lessons, progress. The philosophy is a *teaching order and a linking rule*, and it decides what goes in.
-
-**Steelman of the alternative** (three independent topic areas): simpler to divide and each can go its own way. It loses because the sections stop explaining each other. A student learns "AI hallucinates" in Tools as a fact to memorize, instead of as something they can now predict because they saw the next-word fan in Fundamentals.
+- **It must not flatten the sections.** The rules require three *distinct* sections, and one idea across all three risks failing that. So the sections differ in what the learner *does* ([below](#each-feature-gets-the-interaction-its-job-needs)) and in how their pages are built ([visual.md](visual.md)). The mechanism link is one line in a lesson, never its content.
+- **It doesn't decide what's right.** Consent, disclosure, whether AI replaces the skill being assessed, and who answers for a chatbot's words are questions of values and law. Ethics uses mechanisms as evidence and the Five Lenses for judgment.
+- **A link has to be true, not just tagged.** Some P0 lessons depend on ideas no P0 lesson teaches: the context window (T2, T4), training on human approval (T4's sycophancy), search the model cites (T1), and models that *generate* a voice or face (E2). Until each has a home, the lesson explains it in place. Never tag a nearby mechanism id just to make a link appear ([decisions.md](decisions.md)).
+- **E3 says what we don't know.** Neither the Air Canada ruling nor the airline says how its chatbot worked. F3 explains why a language model would state a policy that doesn't exist, and the ruling holds whatever the bot ran on.
 
 ## Three sections, one chain
 
-The sections keep the names the prompt gives them (judges must recognize them on sight). Each gets a sub-question as its subtitle on Home, its index page and the menu.
-
-| Section | Sub-question (subtitle) | Role in the chain |
-| --- | --- | --- |
-| **Fundamentals** | *How does it actually work?* | **Mechanism.** Rules vs. learned behavior; learning a boundary from data; tokens; next-word probability trained by log loss. Each mechanism is something you can run, break and predict in the browser. |
-| **Tools & Techniques** | *How do you use it well?* | **Application.** Because you know how it produces answers, you know how to pick a tool, prompt it, check it, and find where it fails. |
-| **Ethics** | *What does it change for people?* | **Consequence.** The same mechanisms, at the scale of real people: a detector that is a biased classifier, a voice clone learned from recordings, a chatbot that generated a plausible but false policy. Then you write the rules. |
+| Section | Sub-question (subtitle) | Role | What the learner mostly does |
+| --- | --- | --- | --- |
+| **Fundamentals** | *How does it actually work?* | **Mechanism** | explores and experiments with working models |
+| **Tools & Techniques** | *How do you use it well?* | **Application** | compares, chooses and checks real tools and real output |
+| **Ethics** | *What does it change for people?* | **Consequence and judgment** | weighs real cases, then writes rules |
 
 Read in order, the subtitles state the site's argument: **how it works → how to use it → what it changes.**
 
-## One loop, everywhere
-
-Every interactive, from the 15-second warm-up to the policy simulator, runs the same four beats:
-
-1. **Predict.** Say what the system will do (or, in Ethics, make your call). For factual predictions, say how sure you are on the confidence dial: `Guess 50%` · `Pretty sure 75%` · `Certain 95%`.
-2. **Run it.** Work with the real thing: type into the tokenizer, break the classifier, spend the probe, stamp the claim, run the stress test.
-3. **See the mechanism.** See what happened *and why*: the probability fan, the moved boundary, the source, the ruling, and the strongest counter-argument.
-4. **Update.** Your calibration point moves (or your Ethics Profile shifts), and the lesson leaves a two-line takeaway: **How it works** and **So**.
-
-### The confidence dial measures understanding
-
-The dial is the one signature control, and it's identical everywhere a factual prediction is asked for: the warm-up, every factual check, Human or AI?, Model Matchmaker, and Spot the Misconception. It sits in the sticky check bar on phones ([mobile.md](mobile.md)).
-
-Calibration here means **knowing how well you understand something**. Being sure and right shows understanding. Being sure and wrong shows a misconception worth fixing. Being unsure and right shows understanding you don't trust yet. That's also the skill students need with AI output, so the dial does double duty without changing the subject. Ethics rulings never use it, because they have no right answer to be sure about.
-
-## Every lesson, mapped
-
-Every P0 lesson must name its mechanism, its predict step, and its takeaway. Tools and Ethics lessons must link back to the mechanism. The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it.
-
-| Lesson | Mechanism (taught, or `←` traced to) | Predict → run → see | Takeaway draft: How it works / So |
-| --- | --- | --- | --- |
-| Home warm-up: Rules or Learned? | rules vs. learned (previews F1) | 4 cards, each with the dial → reveal → one-line readout ("You said Certain 3 times and were right 2") | — (previews the loop) |
-| **F1** Rules, learned & 3 eras | rules vs. learned; generation by rules (ELIZA), by counts (Markov), by learned probabilities (Transformer) | which era wrote this reply? → chat with each → `How this works` shows ELIZA's rules and the Markov table | Each era generates text a different way, and the newest learns its patterns from data. / Sounding fluent isn't the same as understanding (people trusted ELIZA in 1966). |
-| **F2** Train & break a classifier | a model learns a boundary from labeled examples | predict where the fence moves under each Break It option → run → see the update rule | It draws whatever line best fits the examples it was given. / The data decides what it learns, mistakes included. |
-| **F3** Tokens, next word & hallucinations | text → tokens; the model scores every possible next token; training rewards probability on what actually came next (log loss) | predict token counts across 4 languages and the likeliest next word → tokenizer + recorded probability fan | It picks a likely next token, one at a time. / Likely isn't the same as true, and some languages cost more tokens. |
-| **T1** Tool Guide & Model Matchmaker | `← F1` how a tool gets its answer: generated vs. looked up (cited search) vs. calculated | predict the best tool per scenario + dial → spec sheets → `checked on` facts; sometimes "Use no AI" | Tools differ in *how* they produce an answer. / Pick the one whose method fits the task. |
-| **T2** Prompts & studying | `← F3` output is the likely continuation of everything in the context | predict which prompt gets the more useful answer → matched pairs → Coach vs. Shortcut + recall check | What you put in shapes what's likely to come out. / Ask for help that makes you think. |
-| **T3** Hallucination Autopsy | `← F3` a fake citation is a plausible pattern, not a lookup | stamp each claim ✓ ✗ ~ + dial → evidence cards → verdicts | Plausible text can describe things that don't exist. / Check every claim that matters against a source you can open. |
-| **T4** Model Detective | `← F2, F3` training shapes systematic failures: training cutoff (recency), tokenization (arithmetic), training for approval (sycophancy) | name the hidden flaw + dial → spend 4 probes → reveal; redact before pasting | Failures follow from how it was built and trained. / Find how a tool fails before you rely on it. |
-| **E1** False accusations & Human or AI? | `← F2, F3` a detector is a classifier that leans on how predictable the text is; simpler word choices read as more predictable (Liang et al., 2023) | Human or AI? with dial → the study, step by step → what changed your mind | Detectors measure predictability, not authorship. / A detector score isn't proof. |
-| **E2** Fakes & consent | `← F1, F2` generative models learn a voice or face from recordings of it | real or fake + lenses → cue markers → the New Hampshire robocall | If it can be learned from examples, it can be imitated. / Realistic isn't real. Ask who consented. |
-| **E3** Air Canada | `← F3` the chatbot generated a plausible policy that didn't exist | your call + lenses → case facts → the tribunal's ruling | The bot produced likely text, not company policy. / Whoever deploys it answers for what it says. |
-| **E4** Your class's AI policy (capstone) | `← all` each stress test names the mechanism behind it | set the rules → 5 stress tests → what broke, and why | Good rules follow from how the tools work. / Say when you used AI, and for what. |
-| 404 | `← F3` | a confident AI answer about the missing page → fact-check strikethroughs | — (the joke is the lesson) |
-
 ### The mechanism map
-
-The `Why it happens ←` links form one map, and it's the clearest picture of the whole site:
 
 ```
  F1 rules vs. learned ──┬──> T1 how tools get answers ──> E2 fakes
@@ -89,132 +44,191 @@ The `Why it happens ←` links form one map, and it's the clearest picture of th
                                                           all ──> E4 policy
 ```
 
-- Each Fundamentals index entry lists `Where this shows up →` its downstream lessons, so the foundation visibly holds the rest up.
-- **The spine walkthrough** for judges and the interview: **F3 → T3 → E3** (how the model produces a confident falsehood → catch it claim by claim → a tribunal decides who pays). A second one: **F2/F3 → E1** (a detector is a classifier → it flags non-native writers).
-- If time allows, **Context Window (F4)** is the first P1 to promote. T2 and T4 lean on it.
+**Spine walkthroughs** for judges and the interview: **F3 → T3 → E3** (how a model produces a confident falsehood → catch it claim by claim → a tribunal decides who pays), and **F2/F3 → E1** (a detector is a classifier → it flags non-native writers).
 
-### Takeaways tie the site together
+## Each feature gets the interaction its job needs
 
-- Every lesson ends with the same two-line takeaway card: **How it works** (the mechanism in one sentence) and **So** (what it means for you), each with a source where it rests on one.
-- The **Cheat Sheet** opens with all takeaways in order. Read top to bottom, they are the course in eleven pairs of sentences. The glossary terms follow.
-- **E4 Class AI Policy** is the capstone. Its stress tests cite the mechanisms behind them. Nothing is locked, so a judge who jumps straight to E4 still gets a complete lesson.
+An earlier draft made every interactive run the same four beats (predict, run, see, update). That's a template, and templates are what make a site feel generated: the same shape whether or not it fits. **The shape follows the job.** Ask the learner to predict first only where being surprised is the lesson. Everywhere else, a prediction is a toll.
 
-## Nothing is a black box: `How this works`
+| Job | Features | Shape | Where a prediction belongs |
+| --- | --- | --- | --- |
+| **Explore** | F3 tokenizer, F1 era chats | opens already working (a sentence typed, a chat started); you change it and the result updates as you type | at most one guess where the result surprises, e.g. "which language costs the most tokens?" before Token Tax |
+| **Experiment** | F2 Break It, F3 next-word fan | pick a change, commit to what you expect, run it, see why | **always first.** This is where a confident wrong guess teaches the most |
+| **Investigate** | T3 Hallucination Autopsy, T4 Model Detective, E2 fakes | the evidence sits beside the claim; you stamp, probe or mark; the verdict comes last | the stamp *is* the call. No separate prediction step |
+| **Compare and choose** | T1 Tool Guide + Matchmaker, T2 prompt pairs | filter and compare side by side; then a few real scenarios | only the Matchmaker scenarios ask. A spec sheet never quizzes you |
+| **Judge** | E1 Human or AI?, E3 Air Canada | make your call, then the case unfolds in order: facts, ruling, strongest counter-argument | your call, which is never graded right or wrong |
+| **Build** | E4 Class AI Policy | set the rules, run the stress tests, take something away (the disclosure line, the printed policy) | none. The stress tests do the checking |
 
-A shared `How this works` toggle sits on every in-browser demo and on the scoring. It reveals the real mechanism, short and readable, and never a simplified fake:
+Shared across all of them: the mechanism link, the takeaway card (**How it works** / **So**), the provenance card, the check bar and the dial component when a check uses it. **Same parts, different shapes.** That is also what makes the sections distinct without changing fonts or colors.
 
-- **F1:** ELIZA's actual rules (≈ 20 lines) and the Markov transition counts for the current text.
-- **F2:** the classifier's update rule and current weights, in plain math.
-- **F3:** the tokenizer's merge steps for the typed word, and where the recorded probabilities came from (model + date).
-- **Progress:** the XP formula and the calibration math.
+### The confidence dial goes where confidence is the lesson
 
-This is the theory made touchable. It's also the strongest "well researched" signal a judge can find without being told.
+Use the dial where being confidently wrong is the point:
+- the Home warm-up
+- Human or AI?
+- the Hallucination Autopsy stamps
+- Matchmaker
+- Spot the Misconception
 
-## Gamification that follows the mechanism
+On a recall check at the end of a lesson it's one more tap with nothing to teach. The contracts now require `predict` only for experiments and the dial only on checks marked `confidence: true`. Confidence affects calibration, never XP. See [learning-rules.md](learning-rules.md) for reports, rewards and compatibility.
 
-Completion tracking is required, and it stays plain and visible. The rest of the gamification is built on the same ideas the site teaches.
+## The craft: details that make it feel made
 
-### XP is scored the way language models are trained
+Judges will have seen plenty of AI-generated sites, and **an AI-literacy site that looks generated argues against itself.** Generated UI is the average of everything a model was trained on. It copies what other interfaces look like, but not why each part is there. As Kole Jain puts it, "if you don't have an opinion, AI will give you one." Each rule below is applied to a named place on our site. The sources are listed at the end.
 
-Factual predictions award XP by the **log score**, a proper scoring rule: the best strategy is always to report how sure you actually are.
+### 1. Every element needs a reason, not a precedent
 
-`XP = 100 × (1 + log₂₀ p)`, where `p` is the confidence you gave to what turned out to be true.
+Before adding something because other course sites have it, ask: why would someone open this? What do they want next? What are we leaving out?
 
-| You said | Right | Wrong |
-| --- | --- | --- |
-| Guess 50% | 77 | 77 |
-| Pretty sure 75% | 90 | 54 |
-| Certain 95% | 98 | 0 |
+- **No streaks, daily goals, level-up pop-ups, leaderboards or "Welcome! Here's how it works" slides in the first-release baseline.** Each one is a habit borrowed from other learning sites, with no reason to exist for a judge who visits once.
+- **The running head (`Ethics · Case 2 of 4`) earns its place:** the judge is alone and needs to know where they are. The progress meter earns its place because completion tracking is required. Both stay small.
+- **Leaving things out is the work.** One lesson, one figure. A second idea becomes a second lesson or gets cut.
 
-- Next-word training minimizes log loss (cross-entropy): it rewards putting high probability on what actually came next. **The rule that scores you is the rule that trained the model.** F3 teaches it with a source, and Progress links back to F3. That one link turns the gamification into a Fundamentals lesson.
-- Bluffing "Certain" never pays off on average. XP never goes negative. No shake, no buzzer.
-- Ethics rulings, case steps and stress tests award flat completion XP and are never scored.
-- The scoring function (WP2.1) implements the formula exactly. The `20` makes "Certain and wrong" land on exactly 0.
+### 2. The site carries the complexity, not the learner
 
-### Calibration: you vs. a model
+Complexity can't be removed, only moved (Tesler's law). Either the system carries it or the learner does.
 
-The Confidence Calibration chart on Progress plots your accuracy at each confidence level and **overlays a recorded model's** answers to the same factual checks.
+- **No onboarding modal.** The Home warm-up *is* the onboarding: four taps that teach rules vs. learned by doing it, and that count toward real progress. Good onboarding builds the thing instead of explaining it.
+- **Every figure opens in a worked state.** The tokenizer already has a sentence in it, the classifier is already trained and the fan is already drawn. The learner changes something rather than facing a blank box.
+- **Progress saves itself on every answer.** There's no Save button. Moving to another device takes one copy (with a `Copied` confirmation) and one paste. Before an import replaces anything, it says what it will replace.
 
-- The recording pipeline asks a named model each factual check, with the same three options, **once**, and labels the results with the model and the date.
-- Whatever its calibration turns out to be, we show it, with `n` and the date. No cherry-picking.
-- The learner and the machine are measured the same way, which is the mechanism idea applied to the student.
+### 3. Answers come to you
 
-### Ethics Profile, badges
+Wikipedia barely needs a menu: almost every noun is a link, and hovering shows a preview without leaving the page. Lessons should work the same way.
 
-- **Ethics Profile:** which Five Lenses you weigh most, and how often new evidence changed your call. Changing your mind for a good reason reads as a strength.
-- **Badges** reward understanding, not volume. For example, "Model Breaker" requires correctly predicting the outcome of every Break It option, not visiting the page. Each badge states its criteria in plain words.
+- **Glossary terms link from the lesson text with a preview.** It's a popover on desktop and a bottom sheet on a phone, showing the one-line definition and where the term is taught. Opening the Cheat Sheet is never required.
+- **`Why it happens ←` previews before it navigates.** The preview shows the mechanism's **How it works** line, which is usually all you need. A preview carries only what you'd want from where you are, not the whole lesson.
+- **Margin sources show author, year and the exact claim they support.** The References page is for browsing, not for checking one claim.
+- **Lessons link to each other wherever one mentions another's idea**, not only through the section index.
+
+### 4. Show instead of tell
+
+When something isn't clear, the instinct is to explain it harder: another label, another tooltip, another sentence. That makes the screen harder to read in order to make it easier to understand. Use things that register at a glance.
+
+- **The figure carries the explanation.** The ~250 words set it up. If a paragraph describes what the figure already shows, cut the paragraph.
+- **Visuals over sentences:**
+  - Token tiles *are* the tokenization.
+  - Token Tax is four bars, not four numbers in a sentence.
+  - Claims get stamped ✓ ✗ ~ in place.
+  - The Air Canada case is a timeline.
+- **Tool facts are chips with icons** (cost, whether it trains on your chats, account needed), not paragraphs.
+
+### 5. Emphasis is the difference from neighbors
+
+Nothing is emphasized on its own. It stands out because what's around it is quieter. Defaults are gray.
+
+- **The one accent color is spent on what the learner is touching now:**
+  - the selected token tile
+  - the chosen word in the fan
+  - the points that flipped after Break It
+  - the current step
+- **In the tool matrix, ordinary values stay quiet.** Only facts that should change your choice ("uses your chats for training") get a status color, always with its shape.
+- **Nothing is green or red until you've answered.**
+- If everything on a screen is bold, nothing is.
+
+### 6. Edges and alignment, not boxes
+
+Interfaces look "weirdly perfect" when every element sits on an edge. Boxes inside boxes, borders on borders and three stacked corner radii are what generated layouts look like.
+
+- **The lesson page has one text column.** Margin notes, the figure and the check bar line up to its edges. A figure sits in the column, not in a card inside a card.
+- **No card inside a card.** Where nesting can't be avoided, the inner radius is the outer radius minus the padding.
+- **Alignment:** numbers right-aligned with tabular figures (tool prices, token counts, XP), text left-aligned, and centering only for the few things nobody reads closely.
+- **Long content is grouped, not padded.** For example, Model Detective's probes are grouped by kind instead of spaced out in one long list.
+
+### 7. The data decides the form
+
+- **The shape comes from the data:**
+  - The Air Canada case happened in order, so it's a timeline.
+  - Tools get compared, so the guide is a table (cards on phones).
+  - The fan is a probability distribution, so it's ranked bars.
+- **Every chart has labeled axes, gridlines, units and its `n`.** Lines are straight between points, never smoothed (a smoothed curve invents values in between), and bars start at zero.
+- **The calibration chart says when there's too little data** instead of drawing noise.
+
+### 8. Every action gets a response, and every state is designed
+
+Generated UI only shows the happy path. A finished product is mostly the parts you only see sometimes.
+
+- **Every control has default, hover, pressed, focus and disabled states.**
+  - Buttons act on release, so sliding off cancels.
+  - Toggles, tabs and the dial act on press.
+- **Every screen has its empty and failure states written:**
+  - Progress before any answers: what will fill it, plus the Sample Profile.
+  - Storage blocked: "progress can't be saved in this browser," and the session still works.
+  - Too few answers for calibration.
+  - A figure whose script failed to load still shows its worked state.
+- **Answers reveal instantly.** Everything is local, so nothing gets a spinner.
+- **Undo beats "Are you sure?"** Resetting progress or importing a code happens immediately with an `Undo` toast, and the previous progress is kept until the next reset. Nothing on the site is irreversible enough to need a confirmation modal.
+- **Icon-only controls get a label or a tooltip,** and tooltips open on tap on phones.
+
+### 9. Motion explains or confirms, nothing else
+
+[principles.md](../principles.md) sets the rule. Here it is applied:
+
+- **The classifier's fence glides from its old position to its new one.** The motion *is* the update rule.
+- **Token tiles split along their merges.** The fan's bars grow from zero, which shows they're probabilities.
+- **Stamps and `Copied` confirmations are short and eased,** never linear. Nothing loops for attention, scroll is never hijacked, and reduced motion gets the end state.
+
+### 10. One system, decided once
+
+A design system isn't a pile of components. It's a decision you stick to.
+
+- **Lessons supply data, not new widgets.** The same check bar, dial, provenance card, takeaway card and mechanism link appear in every lesson.
+- **Fixed basics:** one spacing scale, one radius scale, one icon set at one stroke weight, and icons sized to the text's line height.
+- **Surprise gets budgeted.** Each section's flagship gets one, and the 404 gets to be fun. Everything else stays plain.
+
+### 11. Copy says what happens and how it helps
+
+- **Buttons name the action** ("Stamp claim," "Run with broken labels"), never "Submit" or "Continue" when something more specific fits.
+- **The takeaway's So line says what changes for you,** not what the lesson covered.
+- The copy rules in [principles.md](../principles.md) apply everywhere.
 
 ## The site shows its own workings
 
-A site that teaches how things work has to show how it works. The judge should be able to find this without being told:
-
 | What we teach | How the site does it to itself |
 | --- | --- |
-| Every behavior has a mechanism | `How this works` on every demo and on the scoring |
-| Know what came from a machine | Every recorded AI output uses the provenance card (model + date, prompt and edits on expand). The **Highlight AI Examples** switch outlines them all. Lesson prose is written by students. |
-| Check claims against sources | Margin sources on every claim. The References page is generated from the same registry, so they can't drift apart. |
-| Don't trust numbers you can't check | No number we didn't measure. Tester splits only with ≥ 10 real testers. Estimates as ranges. |
+| Every behavior has a mechanism | `How this works` on every demo we built, and on the scoring |
+| Know what came from a machine | Recorded AI output always uses the provenance card (model + date; prompt and edits on expand). The **Highlight AI Examples** switch outlines all of it. Lesson prose is written by students. |
+| Check claims against sources | Margin sources on every claim. The References page is generated from the same registry. |
+| Don't trust numbers you can't check | No number we didn't measure. Every chart shows its `n`. Tester splits only with ≥ 10 real testers. |
 | Facts go stale | `checked on` dates on every tool fact |
 | Plausible text can be false | The 404 page |
 
-**About** carries a short "How this site works" section listing the right-hand column in plain words, plus the fact that the site runs no live AI and why.
+**About** says this in plain words, plus the fact that the site runs no live AI, and why.
+
+**Gamification** follows the same ideas:
+- **XP** rewards first-answer correctness and Ethics completion. Confidence uses a separate log score and accuracy buckets; it never changes XP ([learning-rules.md](learning-rules.md)).
+- **Calibration** puts your answers next to a recorded model's.
+- **Badges** reward understanding, not volume, and state their criteria.
 
 ## How the philosophy is enforced
 
-It's enforced in three places so it doesn't depend on anyone remembering it.
+1. **In code** (the build fails without it):
+   - Every lesson has a takeaway.
+   - Tools and Ethics lessons declare `because`, pointing at a mechanism a shipped lesson teaches.
+   - Recorded output renders only through the provenance card, and in-browser demos have `How this works`.
+   - XP comes only from the scoring function.
+   - Every figure declares its interaction shape. Experiments require `predict`; confidence checks opt in to the dial. Ordinary checks may omit it ([learning-rules.md](learning-rules.md)).
+2. **In review:** the philosophy test in the [PR template](../../.github/pull_request_template.md) asks:
+   - what mechanism the change serves
+   - what the learner does, and why that shape fits the job
+   - which states were designed
+   - what was left out
+3. **At the gate:** a lesson flips to `shipped` only after the **philosophy steward** reads it against this page. The code checks tags. The steward checks that the link is true, that the shape fits the job, and the craft list above. The steward can block, with a written reason.
 
-### 1. In code (the shared contracts; the build fails without it)
-
-- Every lesson file requires `takeaway: { howItWorks, so }` (human-written, optional source ids).
-- Fundamentals lessons declare the `mechanisms` they teach (ids such as `rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`).
-- Every Tools and Ethics lesson requires `because`: at least one mechanism id taught by a **shipped** Fundamentals lesson. That generates the `Why it happens ←` link, and the reverse `Where this shows up →` list on the Fundamentals side.
-- Every factual check must be wrapped in the confidence dial. Every recorded output must render through the provenance card. Every in-browser demo must provide a `How this works` panel.
-- XP comes only from the scoring function. No component awards XP directly.
-- Section subtitles come from one source, so they match everywhere.
-
-### 2. In review (every PR)
-
-The [PR template](../../.github/pull_request_template.md) asks the **philosophy test** of any PR that adds or changes a lesson, figure, check or page:
-
-1. **What mechanism** does this teach, or trace back to (`because`)?
-2. **What does the learner predict** before they run it, and is the dial there if it's factual?
-3. **How does the learner see the mechanism** (the reveal, `How this works`, the source)?
-4. **What updates** (calibration, Ethics Profile, takeaway)?
-5. **Does the site show its own workings here** (provenance, sources, measured numbers only)?
-6. **Was it built at 360px first**, and does it work one-handed on a phone? ([mobile.md](mobile.md))
-
-A "no" or "n/a" needs a reason in the PR. A feature that can't answer 1 doesn't ship. That's "every feature names its points," applied to meaning.
-
-### 3. At the gate (flipping a lesson to `shipped`)
-
-A named teammate is the **philosophy steward** (a people role, assigned in WP1.1). A lesson flips to `status: shipped` only after the steward reads it against this page. The check covers the loop, a mechanism link, the takeaway, the dial where it belongs, and whether the lesson reads as part of one site rather than a separate one. The steward can block, and has to say why in writing.
-
-## What this changed in the plan
-
-No new lessons. It connects the ones we have.
-
-- **Home:** section subtitles are the three sub-questions; the warm-up gets the dial and a one-line readout.
-- **Lessons:** each has a predict step, a mechanism link (`because`), and a two-line takeaway.
-- **Fundamentals index:** each figure lists `Where this shows up →`.
-- **`How this works`** toggle on every in-browser demo and on the XP and calibration math.
-- **Cheat Sheet:** takeaways first, then terms.
-- **E4 Class AI Policy:** the capstone, with stress tests that name their mechanisms.
-- **XP:** the log score, tied to how models are trained (F3).
-- **Calibration chart:** recorded model overlay (dry run in WP4.4, final run in WP8.1).
-- **About:** "How this site works."
-- **Spine walkthroughs:** F3 → T3 → E3, and F2/F3 → E1.
-- **Enforcement:** schema fields, PR template, steward gate.
-- **Mobile first:** [mobile.md](mobile.md).
+This page is a hypothesis until students use the site. If the first playtest shows something here isn't working, change this page first, then the contracts.
 
 ## The name
 
-The working name should come from the idea, plainly (no "AI", Quest, Academy, Lab, Hub; see [principles.md](../principles.md)). Starting points for the Week-1 decision, not a decision: *Show Your Work*, *Inner Workings*, *Open Box*. Judge each by whether a ninth grader would say it out loud without wincing.
+The working name should come from the idea, plainly (no "AI", Quest, Academy, Lab or Hub; see [principles.md](../principles.md)). The current proposal is in [decisions.md](decisions.md). Judge any candidate by whether a ninth grader would say it out loud without wincing.
 
-## Sources to cite where these claims appear on the site
+## Sources
 
-- Weizenbaum, J. (1976). *Computer Power and Human Reason* (the ELIZA effect). Verify the passage before quoting.
-- Liang, W., et al. (2023). "GPT detectors are biased against non-native English writers." *Patterns* (detectors and perplexity).
-- Petrov, A., et al. (2023). "Language Model Tokenizers Introduce Unfairness Between Languages." (Token Tax.)
-- A standard reference for next-token training with cross-entropy loss (for example Jurafsky & Martin, *Speech and Language Processing*, the chapter on language models).
-- Gneiting, T., & Raftery, A. (2007). "Strictly Proper Scoring Rules, Prediction, and Estimation." *JASA* (the XP rule).
-- Sharma, M., et al. (2023). "Towards Understanding Sycophancy in Language Models." (T4's sycophancy flaw.)
+Site sources are in the registry (`content/sources/`), which generates the References page. The craft rules draw on these videos by Kole Jain:
+
+- [Why everyone can tell you're a vibe coder](https://www.youtube.com/watch?v=NHOCPS1G1xw): reasons over precedents, Tesler's law, onboarding that builds instead of explaining, Wikipedia-style links and previews
+- [Why the best software must LIE to you](https://www.youtube.com/watch?v=S8DcTJm8pYM): undo instead of confirmation modals, buttons that act on release
+- [The secret behind weirdly perfect UI designs](https://www.youtube.com/watch?v=neE6wOuBIP8): edges, grouping, showing instead of telling, emphasis by contrast with neighbors
+- [The 3 dashboard UI flaws that give away you've NEVER built one](https://www.youtube.com/watch?v=Ksx9C2-3yMo): the data driving the form, progressive disclosure, the UI you can't see
+- [Stop Making Pretty UIs. Think Like a Product Designer](https://www.youtube.com/watch?v=ADaQuZS04Rc): designed states, flows, a design system as a decision
+- [7 UI/UX mistakes that SCREAM you're a beginner](https://www.youtube.com/watch?v=AH_ugxmLeUM): consistent components, honest charts
+- [The Formula Behind Truly Captivating UI Sections](https://www.youtube.com/watch?v=tNMAFjzapOk): motion that supports clarity

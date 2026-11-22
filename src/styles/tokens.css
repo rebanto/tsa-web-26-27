@@ -1,0 +1,98 @@
+/*
+ * Design tokens (WP1.4). PROPOSED palette and type: see docs/webmaster/decisions.md.
+ *
+ * Rules (principles.md, visual.md):
+ * - warm paper-and-ink base, one main accent, no gradients
+ * - status colors are always paired with a shape: ✓ ok, ✗ bad, ~ unsure
+ * - sections never get their own colors or fonts; structure tells them apart
+ * - one text face for headings and body; mono only for code, model output,
+ *   token IDs and data labels
+ *
+ * Contrast is checked by tests/contrast.test.ts. If you change a color here,
+ * run `npm test`.
+ *
+ * Breakpoints (min-width only; base styles are the 360px phone layout):
+ *   600px  large phones / small tablets
+ *   900px  tablets, phone landscape
+ *   1200px Chromebook 1366×768 and up
+ */
+:root {
+  /* Paper and ink */
+  --paper: #f6f1e7;
+  --paper-raised: #fcfaf5;
+  --paper-sunk: #ece5d6;
+  --ink: #1c1a16;
+  --ink-muted: #58524a;
+  /* Decorative rules only (dividers). Not for control borders. */
+  --rule: #d8cfbe;
+  /* Borders of inputs and controls (non-text contrast ≥ 3:1). */
+  --control: #8a8174;
+
+  /* The one accent */
+  --accent: #2346c4;
+  --accent-ink: #ffffff;
+  --accent-wash: #e3e8f8;
+
+  /* Status (always with ✓ ✗ ~) */
+  --ok: #1a6b34;
+  --bad: #b42318;
+  --unsure: #8a5a00;
+  --ok-wash: #e2efe4;
+  --bad-wash: #f7e1de;
+  --unsure-wash: #f3e8d2;
+
+  /* Type */
+  --font-text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  /* Scale for a 16px base; steps grow on wider screens in base.css. */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.4375rem;
+  --step-3: 1.75rem;
+  --step-4: 2.125rem;
+  --leading-tight: 1.2;
+  --leading-body: 1.55;
+  --measure: 38rem;
+
+  /* Space (4px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --gutter: 1rem;
+
+  /* Shape */
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 14px;
+  --border: 1px solid var(--rule);
+  --shadow-raised: 0 1px 0 rgb(28 26 22 / 0.06), 0 2px 8px rgb(28 26 22 / 0.06);
+
+  /* Touch (mobile.md) */
+  --tap: 44px;
+  --tap-gap: 8px;
+  --check-bar-height: 4.5rem;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration-1: 120ms;
+  --duration-2: 220ms;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-1: 0ms;
+    --duration-2: 0ms;
+  }
+}

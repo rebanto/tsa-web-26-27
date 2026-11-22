@@ -1,0 +1,61 @@
+{
+  "name": "tsa-webmaster-2026-27",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "validate": "tsx scripts/validate-content.ts",
+    "rules": "tsx scripts/check-rules.ts",
+    "typecheck": "astro check",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "tokenizer:example": "tsx scripts/tokenizer-example.ts",
+    "record": "node --env-file-if-exists=.env.local --import tsx scripts/record-models.ts",
+    "record:edit": "tsx scripts/edit-recording.ts",
+    "spell": "cspell --no-progress \"content/**/*.{md,yaml}\" \"src/**/*.{astro,ts,tsx}\"",
+    "check:links": "tsx scripts/check-links.ts",
+    "check:budget": "tsx scripts/check-budget.ts",
+    "check:performance": "lhci autorun --config=lighthouse.config.mjs",
+    "performance:summary": "tsx scripts/lighthouse-summary.ts",
+    "ci": "npm run validate && npm run rules && npm run lint && npm run typecheck && npm run test && npm run spell && npm run build && npm run check:links && npm run check:budget"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.4",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "astro": "7.4.7",
+    "gpt-tokenizer": "4.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "cspell": "10.4.1",
+    "eslint": "10.14.0",
+    "eslint-plugin-astro": "3.2.1",
+    "eslint-plugin-jsx-a11y-x": "0.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "gray-matter": "4.0.3",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

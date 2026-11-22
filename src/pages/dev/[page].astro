@@ -1,0 +1,171 @@
+---
+/**
+ * DEV-ONLY component page (WP1.4): every token, control and shared piece, and
+ * the sample lessons rendered through the stubs. Exists in `astro dev` at
+ * /dev/components/ and is never built for production.
+ */
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import LessonView from "../../components/lesson/LessonView.astro";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import { ConfidenceDial } from "../../components/checks/ConfidenceDial";
+import { CompositionStub, COMPOSITION_INFO } from "../../components/compositions/CompositionStub";
+import { COMPOSITIONS } from "../../core/contracts/lesson";
+import { listCheckTypes } from "../../checks";
+import { sampleLessons } from "../../fixtures/sample-lessons";
+import { scoreCalibration } from "../../core/scoring";
+import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS } from "../../core/contracts/vocab";
+import type { RecordedOutput } from "../../core/contracts/registry";
+
+export const getStaticPaths = (() => (import.meta.env.DEV ? [{ params: { page: "components" } }] : [])) satisfies GetStaticPaths;
+
+const swatches = [
+  ["paper", "ink"],
+  ["paper-raised", "ink"],
+  ["paper-sunk", "ink"],
+  ["ink", "paper"],
+  ["ink-muted", "paper"],
+  ["accent", "accent-ink"],
+  ["accent-wash", "ink"],
+  ["ok-wash", "ok"],
+  ["bad-wash", "bad"],
+  ["unsure-wash", "unsure"],
+  ["control", "paper"],
+  ["rule", "ink"],
+] as const;
+
+const sampleOutput: RecordedOutput = {
+  id: "sample-output",
+  model: "sample-model",
+  date: "2026-12-01",
+  prompt: "Sample prompt (fixture).",
+  output: "Sample recorded output. Real outputs come from the recording pipeline (WP2.2).",
+  edits: [],
+};
+const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` }));
+---
+
+<Base title="Components (dev)" noindex>
+  <h1>Components</h1>
+  <p>Dev only. Check every row at 360px and at 1366×768.</p>
+
+  <h2>Color tokens</h2>
+  <ul class="swatches">
+    {
+      swatches.map(([bg, fg]) => (
+        <li style={`background: var(--${bg}); color: var(--${fg})`}>
+          <span class="mono">--{bg}</span>
+          <span class="mono">text: --{fg}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Type</h2>
+  <p style="font-size: var(--step-4); font-weight: 700; margin: 0">Step 4 heading</p>
+  <p style="font-size: var(--step-3); font-weight: 700; margin: 0">Step 3 heading</p>
+  <p style="font-size: var(--step-2); font-weight: 650; margin: 0">Step 2 heading</p>
+  <p style="font-size: var(--step-1)">Step 1 lede. One text face for headings and body on every page.</p>
+  <p>Body text at step 0. Mono marks <code>token IDs 4521 · 318</code> and recorded model output wherever it appears.</p>
+  <p style="font-size: var(--step--1)">Step −1 for captions and running heads.</p>
+
+  <h2>Controls</h2>
+  <div class="row">
+    <button class="button" type="button">Secondary</button>
+    <button class="button" data-variant="primary" type="button">Primary</button>
+    <button class="button" type="button" disabled>Disabled</button>
+  </div>
+  <label class="toggle"><input type="checkbox" role="switch" /> Highlight AI Examples</label>
+  <label class="slider">Temperature <input type="range" min="0" max="2" step="0.1" value="1" /></label>
+  <p class="row">
+    <span class="status" data-status="ok">✓ Verified</span>
+    <span class="status" data-status="bad">✗ Made up</span>
+    <span class="status" data-status="unsure">~ Unsupported</span>
+  </p>
+
+  <h2>Confidence dial</h2>
+  <ConfidenceDial client:load value={null} onChange={() => {}} />
+  <table class="xp">
+    <caption>Confidence score (separate from XP)</caption>
+    <thead><tr><th scope="col">You said</th><th scope="col">Right</th><th scope="col">Wrong</th></tr></thead>
+    <tbody>
+      {
+        CONFIDENCE_LEVELS.map((c) => (
+          <tr>
+            <th scope="row">{CONFIDENCE_LABELS[c]}</th>
+            <td>{scoreCalibration(c, true)}</td>
+            <td>{scoreCalibration(c, false)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <h2>Provenance card</h2>
+  <ProvenanceCard output={sampleOutput} />
+
+  <h2>Compositions (stubs)</h2>
+  {COMPOSITIONS.map((c) => <CompositionStub composition={c} config={{ sample: COMPOSITION_INFO[c].name }} />)}
+
+  <h2>Registered check types</h2>
+  <ul>
+    {
+      listCheckTypes().map((t) => (
+        <li>
+          <span class="mono">{t.type}</span> ({t.grading}): {t.description}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Sample lessons (fixtures)</h2>
+  {
+    sampleLessons.map((lesson) => (
+      <section id={lesson.id} class="sample">
+        <LessonView lesson={lesson} all={all} url={`/dev/components/#${lesson.id}`}>
+          <p>Sample prose block (fixture). Real lesson prose is written by the team.</p>
+        </LessonView>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .swatches {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--space-2);
+    max-width: none;
+  }
+  .swatches li {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: var(--border);
+    border-radius: var(--radius-2);
+    font-size: var(--step--1);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tap-gap);
+    margin-bottom: var(--space-4);
+  }
+  .xp {
+    border-collapse: collapse;
+    margin-block: var(--space-4);
+  }
+  .xp th,
+  .xp td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border);
+    text-align: left;
+  }
+  .sample {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 2px solid var(--ink);
+  }
+</style>

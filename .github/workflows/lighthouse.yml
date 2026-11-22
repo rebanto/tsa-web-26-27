@@ -1,0 +1,56 @@
+name: Mobile Lighthouse
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: Optional HTTPS Vercel preview origin; blank audits the local production build
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.deployment.id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PREVIEW_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url || inputs.preview_url }}
+    steps:
+      # Deployment events run trusted default-branch audit code, never the deployed PR's scripts.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'deployment_status' && github.event.repository.default_branch || github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build production pages for local audit
+        if: env.PREVIEW_URL == ''
+        run: npm run build
+      - name: Audit mobile pages
+        run: npm run check:performance
+      - name: Write report summary
+        if: always()
+        run: npm run performance:summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-lighthouse-${{ github.run_id }}
+          path: |
+            .lighthouseci/
+            reports/lighthouse/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

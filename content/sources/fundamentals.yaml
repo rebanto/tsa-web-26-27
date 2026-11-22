@@ -1,0 +1,134 @@
+# Fundamentals sources. Seeded from the Webmaster planning docs (WP1.5) and WP2.3.
+# Every entry stays `verified: false` until a teammate opens the source and checks
+# every field.
+
+- id: openai-key-concepts
+  kind: web
+  title: Key concepts
+  authors: [OpenAI]
+  url: https://developers.openai.com/api/docs/concepts
+  accessed: "2026-11-21"
+  usedIn: [f3-tokens-next-word]
+  verified: false
+  note: "Agent checked the token section; human lesson/source review remains pending."
+
+- id: openai-tiktoken
+  kind: software
+  title: tiktoken
+  authors: [OpenAI]
+  url: https://github.com/openai/tiktoken
+  license: MIT
+  usedIn: [f3-tokens-next-word]
+  verified: false
+  note: "Reference for reversible byte-pair encoding and educational merge tracing. The browser uses the cited JavaScript port, not this Python package."
+
+- id: weizenbaum-1966
+  kind: paper
+  title: "ELIZA—A Computer Program for the Study of Natural Language Communication Between Man and Machine"
+  authors: [Joseph Weizenbaum]
+  year: 1966
+  container: Communications of the ACM, vol. 9, no. 1, pp. 36–45
+  url: https://dl.acm.org/doi/10.1145/365153.365168
+  usedIn: [f1-rules-learned-eras]
+  verified: false
+  note: Planned for F1 (ELIZA rule-based demo).
+
+- id: weizenbaum-1976
+  kind: book
+  title: "Computer Power and Human Reason: From Judgment to Calculation"
+  authors: [Joseph Weizenbaum]
+  year: 1976
+  container: W. H. Freeman
+  usedIn: [f1-rules-learned-eras]
+  verified: false
+  note: "Planned for F1 (the ELIZA effect). Verify the passage before quoting."
+
+- id: carroll-1865
+  kind: book
+  title: "Alice's Adventures in Wonderland (Public Domain Corpus Excerpt)"
+  authors: [Lewis Carroll]
+  year: 1865
+  container: Macmillan / Project Gutenberg
+  url: https://www.gutenberg.org/ebooks/11
+  usedIn: [f1-rules-learned-eras]
+  license: Public domain
+  verified: false
+  note: Opening paragraph used for F1's Markov chain count table.
+
+- id: petrov-2023
+  kind: paper
+  title: Language Model Tokenizers Introduce Unfairness Between Languages
+  authors: [Aleksandar Petrov, Emanuele La Malfa, Philip H. S. Torr, Adel Bibi]
+  year: 2023
+  container: Advances in Neural Information Processing Systems 36 (NeurIPS 2023)
+  url: https://arxiv.org/abs/2305.15425
+  accessed: "2026-11-21"
+  usedIn: [f3-tokens-next-word]
+  verified: false
+  note: "Agent reviewed the abstract and metadata; use for tokenizer-specific comparisons, not claims about every language model. Human source review pending."
+
+- id: jurafsky-martin-slp
+  kind: book
+  title: Speech and Language Processing
+  authors: [Daniel Jurafsky, James H. Martin]
+  container: 3rd edition draft
+  usedIn: [f1-rules-learned-eras]
+  verified: false
+  note: Planned for F1 & F3 (language models and n-gram probabilities). Pick the chapter and edition date when citing.
+
+- id: gneiting-raftery-2007
+  kind: paper
+  title: Strictly Proper Scoring Rules, Prediction, and Estimation
+  authors: [Tilmann Gneiting, Adrian E. Raftery]
+  year: 2007
+  container: "Journal of the American Statistical Association, vol. 102, no. 477, pp. 359–378"
+  url: https://doi.org/10.1198/016214506000001437
+  accessed: "2026-11-22"
+  verified: false
+  note: "Background for the separate confidence score, not the factual or ethics XP amounts. Human source review pending."
+
+- id: webis-clickbait-17
+  kind: dataset
+  title: Webis-Clickbait-17
+  authors: [Webis]
+  year: 2017
+  url: https://webis.de/data/webis-clickbait-17.html
+  accessed: "2026-11-21"
+  usedIn: [f2-train-and-break]
+  verified: false
+  note: "Candidate only. Agent reviewed the corpus description and annotation scale. Download/license could not be verified; do not redistribute posts or linked articles yet. Public availability is not permission."
+
+- id: flores-200
+  kind: dataset
+  title: FLORES-200 Evaluation Benchmark
+  authors: [NLLB Team]
+  year: 2022
+  url: https://github.com/facebookresearch/flores/tree/main/flores200
+  accessed: "2026-11-21"
+  usedIn: [f3-tokens-next-word]
+  license: CC BY-SA 4.0
+  verified: false
+  note: "Agent reviewed the original README and parent license listing. Candidate parallel sentences in eng_Latn, spa_Latn, hin_Deva and kor_Hang; freeze a revision, split and row before importing. Preserve attribution and ShareAlike obligations for adapted excerpts. Human language/source review pending."
+
+- id: qwen25-1-5b-instruct
+  kind: software
+  title: Qwen2.5-1.5B-Instruct
+  authors: [Qwen Team, Alibaba Cloud]
+  year: 2024
+  url: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+  license: Apache-2.0
+  accessed: "2026-11-22"
+  usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
+  verified: false
+  note: "Open-weights model used for the recorded next-token probabilities. Pinned to commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306; run offline on our own computer (float32, greedy), so captures cost nothing and reproduce exactly. Agent confirmed the Apache-2.0 LICENSE file in that commit on 2026-11-22."
+
+- id: qwen25-report-2024
+  kind: paper
+  title: Qwen2.5 Technical Report
+  authors: [Qwen Team]
+  year: 2024
+  container: arXiv:2412.15115
+  url: https://arxiv.org/abs/2412.15115
+  usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
+  verified: false
+  note: "Describes the model family used for the recordings. Agent matched title and ID against the arXiv API on 2026-11-22."

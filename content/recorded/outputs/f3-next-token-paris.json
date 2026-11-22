@@ -1,0 +1,149 @@
+[
+  {
+    "id": "f3-next-token-paris",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "date": "2026-11-22",
+    "prompt": "Continue this sentence with one word only, with no introduction: The capital of France is",
+    "output": "Paris.",
+    "edits": [],
+    "logprobs": [
+      {
+        "token": "Paris",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115
+        ],
+        "logprob": -0.0039902145154548825,
+        "top": [
+          {
+            "token": "Paris",
+            "p": 0.9960177358124649,
+            "bytes": [
+              80,
+              97,
+              114,
+              105,
+              115
+            ],
+            "logprob": -0.0039902145154548825
+          },
+          {
+            "token": "巴黎",
+            "p": 0.002526060254726994,
+            "bytes": [
+              229,
+              183,
+              180,
+              233,
+              187,
+              142
+            ],
+            "logprob": -5.981094401527174
+          },
+          {
+            "token": " Paris",
+            "p": 0.0009298459047534486,
+            "bytes": [
+              32,
+              80,
+              97,
+              114,
+              105,
+              115
+            ],
+            "logprob": -6.980491679359205
+          },
+          {
+            "token": "PAR",
+            "p": 0.00009354792295097303,
+            "bytes": [
+              80,
+              65,
+              82
+            ],
+            "logprob": -9.277036708045728
+          },
+          {
+            "token": "The",
+            "p": 0.00007466688487471703,
+            "bytes": [
+              84,
+              104,
+              101
+            ],
+            "logprob": -9.502473872352368
+          }
+        ]
+      },
+      {
+        "token": ".",
+        "bytes": [
+          46
+        ],
+        "logprob": -0.42876985969580744,
+        "top": [
+          {
+            "token": ".",
+            "p": 0.6513098045707346,
+            "bytes": [
+              46
+            ],
+            "logprob": -0.42876985969580744
+          },
+          {
+            "token": "<|im_end|>",
+            "p": 0.34840431274963685,
+            "logprob": -1.0543916553501043
+          },
+          {
+            "token": ",",
+            "p": 0.0001573839210786404,
+            "bytes": [
+              44
+            ],
+            "logprob": -8.75682238044776
+          },
+          {
+            "token": " is",
+            "p": 0.000021546190511512294,
+            "bytes": [
+              32,
+              105,
+              115
+            ],
+            "logprob": -10.745311531448737
+          },
+          {
+            "token": ".\n\n",
+            "p": 0.000017957556341584825,
+            "bytes": [
+              46,
+              10,
+              10
+            ],
+            "logprob": -10.927499565506354
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · float32 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-639887cff89900124c4adefa",
+      "requestedModel": "Qwen/Qwen2.5-1.5B-Instruct",
+      "recordedAt": "2026-11-22T06:20:02.820Z",
+      "requestSha256": "fa9eaed34c46119c5acd9b6f2657ce4056d05f9c88bf20c20e697ec3cf7af266",
+      "rawResponseSha256": "a781cdf618bc488ca2a5b187d2aba76cb8563a6a26f272c53f24712ce4ff1503",
+      "sourceOutputSha256": "bdff8c417ab50e95e95cce16035a3799c7e00104de4a7b3453f06728c620faf7",
+      "outputSha256": "bdff8c417ab50e95e95cce16035a3799c7e00104de4a7b3453f06728c620faf7",
+      "maxOutputTokens": 64,
+      "topLogprobs": 5,
+      "temperature": 0
+    }
+  }
+]

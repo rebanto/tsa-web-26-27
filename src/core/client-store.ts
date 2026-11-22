@@ -1,0 +1,77 @@
+/**
+ * Browser singleton wrapper around WP1's ProgressStore (`src/core/store.ts`) plus
+ * the `Highlight AI Examples` toggle state shared with Base/Footer.
+ */
+import { useSyncExternalStore } from "react";
+import { browserStorage, createStore, STORAGE_KEY, type ProgressStore } from "./store";
+import type { ProgressEvent } from "./contracts/events";
+import { sampleProgressEvents } from "../fixtures/sample-progress";
+
+let browserStore: ProgressStore | null = null;
+const memoryStore = createStore({ sampleEvents: sampleProgressEvents });
+
+export function getClientStore(): ProgressStore {
+  if (typeof window === "undefined") {
+    return memoryStore;
+  }
+  if (!browserStore) {
+    const store = createStore({ storage: browserStorage(), sampleEvents: sampleProgressEvents });
+    // Another tab saved progress: pick it up so this tab neither shows stale
+    // numbers nor writes over the newer history.
+    window.addEventListener("storage", (event) => {
+      if (event.key === STORAGE_KEY || event.key === null) store.refresh();
+    });
+    browserStore = store;
+  }
+  return browserStore;
+}
+
+const EMPTY_EVENTS: readonly ProgressEvent[] = [];
+
+export function useProgressEvents(): {
+  events: readonly ProgressEvent[];
+  activeProfile: "mine" | "sample";
+  store: ProgressStore;
+} {
+  const store = getClientStore();
+  const events = useSyncExternalStore(
+    (onStoreChange) => store.subscribe(onStoreChange),
+    () => store.events(),
+    () => EMPTY_EVENTS,
+  );
+  const activeProfile = useSyncExternalStore(
+    (onStoreChange) => store.subscribe(onStoreChange),
+    () => store.active(),
+    () => "mine" as const,
+  );
+  return { events, activeProfile, store };
+}
+
+// --- Highlight AI Examples toggle ---
+
+let highlightAi = false;
+const highlightListeners = new Set<() => void>();
+
+export function setHighlightAi(next: boolean): void {
+  highlightAi = next;
+  if (typeof document !== "undefined") {
+    if (next) {
+      document.documentElement.setAttribute("data-highlight-ai", "true");
+    } else {
+      document.documentElement.removeAttribute("data-highlight-ai");
+    }
+  }
+  for (const listener of highlightListeners) listener();
+}
+
+export function useHighlightAi(): [boolean, (next: boolean) => void] {
+  const value = useSyncExternalStore(
+    (cb) => {
+      highlightListeners.add(cb);
+      return () => highlightListeners.delete(cb);
+    },
+    () => highlightAi,
+    () => false,
+  );
+  return [value, setHighlightAi];
+}

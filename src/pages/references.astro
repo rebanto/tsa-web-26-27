@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import { sources } from "../core/content";
+
+const allSources = sources();
+const frameworks = allSources.filter((s) => s.kind === "software" || s.kind === "font");
+const citations = allSources.filter((s) => s.kind !== "software" && s.kind !== "font");
+---
+
+<Base title="References" runningHead={{ full: "References · Sources, Frameworks & Paperwork", short: "References" }}>
+  <h1>References</h1>
+  <p class="lede">
+    Every source, tool documentation check, framework, font, and required TSA paperwork item lives
+    here and reads directly from our source registry.
+  </p>
+
+  <section aria-label="Sources">
+    <h2>Cited sources &amp; tool checks</h2>
+    <ul class="ref-list">
+      {
+        citations.map((s) => (
+          <li id={s.id} class="comp-box">
+            <p class="mono ref-id">
+              {s.id} · {s.kind}
+              {s.checkedOn ? ` · checked ${s.checkedOn}` : ""}
+              {!s.verified ? " · unverified draft" : ""}
+            </p>
+            <p>
+              <strong>{s.title}</strong>
+              {s.authors.length > 0 ? ` — ${s.authors.join(", ")}` : ""}
+              {s.year ? ` (${s.year})` : ""}
+              {s.container ? `, ${s.container}` : ""}.
+            </p>
+            {s.url && (
+              <p>
+                <a href={s.url}>{s.url}</a>
+                {s.accessed ? <span class="mono"> (accessed {s.accessed})</span> : ""}
+              </p>
+            )}
+            {s.usedIn.length > 0 && (
+              <p class="mono">Used in: {s.usedIn.join(", ")}</p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-label="Frameworks and fonts">
+    <h2>Frameworks, libraries &amp; fonts</h2>
+    <ul class="ref-list">
+      {
+        frameworks.map((s) => (
+          <li id={s.id} class="comp-box">
+            <p>
+              <strong>{s.title}</strong>
+              {s.license ? <span class="mono"> ({s.license})</span> : ""}
+              {s.url ? <> — <a href={s.url}>{s.url}</a></> : ""}
+            </p>
+            {s.note && <p>{s.note}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-label="Required TSA paperwork">
+    <h2>Required TSA Documentation</h2>
+    <ul>
+      <li>
+        <strong>Student Copyright Checklist (1-page PDF):</strong> signed checklist and any
+        written permissions will be linked here prior to the Feb 12 Georgia State freeze (WP8.2).
+      </li>
+      <li>
+        <strong>Resources and AI Reflection (up to 4-page PDF):</strong> compiled and posted here
+        before submission (WP8.2).
+      </li>
+      <li>
+        <strong>Plan of Work Log:</strong> maintained throughout development and linked here before
+        submission.
+      </li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .ref-list {
+    list-style: none;
+    padding: 0;
+  }
+  .ref-id {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    margin-bottom: var(--space-1);
+  }
+</style>

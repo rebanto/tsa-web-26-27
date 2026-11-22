@@ -3,6 +3,8 @@
 **Stage reached when it closes:** the production site works end to end. A judge on a phone or a Chromebook can open Home, finish **one complete lesson in each section** (F1, T1, E3), and see their progress, XP and calibration update. Every required page exists with real content. Everything after this is filling in, not wiring up.
 **Window:** Wed Dec 2 – Fri Dec 11, 2026 · **Closes:** Fri Dec 11
 **Entry conditions:** WP1 closed (contracts frozen, deploys working, tokens exist).
+
+**Dependency correction (2026-11-21):** E3 traces to F3. Start the WP3/F3 work before this package closes and ship F3 before E3. The exit path includes F3; do not bypass shipped-mechanism validation.
 **Rating lines served:** Layout and Navigation (×2), Theme (×2), Theme Challenges (×3, all three sections plus completion tracking visible from day one).
 
 The three first lessons are chosen to prove the three sections' frames: F1 proves the Manual + sort + demos, T1 proves the Workbench + spec sheets, and E3 (Air Canada, the simplest case) proves the Casebook + Case Folder.
@@ -11,13 +13,13 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
-| A. Chrome, engine & store | phone + desktop chrome, check engine, confidence dial, scoring, store | 2.1 | |
-| B. Compositions & lesson pieces | the 6 compositions (usable), `How this works`, mechanism links, takeaway card | 2.1 | |
+| A. Chrome, engine & store | phone + desktop chrome, check engine, confidence dial, scoring, store | 2.1 | DL (open to share) |
+| B. Compositions & lesson pieces | the 6 compositions (usable), `How this works`, mechanism links, takeaway card | 2.1 | DL (open to share) |
 | C. Recording pipeline | the script, first batch | 2.2 | |
-| D. Fundamentals frame + F1 | Manual index, F1 sort + ELIZA/Markov/Transformer, warm-up cards | 2.3 | |
-| E. Tools frame + T1 | Workbench index, T1 Tool Guide + Matchmaker | 2.3 | |
-| F. Ethics frame + E3 | Casebook index, Case Folder frame, E3 Air Canada | 2.3 | |
-| G. Site pages v1 | Home v1, Progress v1, Glossary, About, References, 404 | 2.4 | |
+| D. Fundamentals frame + F1 | Manual index, F1 sort + ELIZA/Markov/Transformer, warm-up cards | 2.3 | DL (open to share) |
+| E. Tools frame + T1 | Workbench index, T1 Tool Guide + Matchmaker | 2.3 | DL (open to share) |
+| F. Ethics frame + E3 | Casebook index, Case Folder frame, E3 Air Canada | 2.3 | DL (open to share) |
+| G. Site pages v1 | Home v1, Progress v1, Glossary, About, References, 404 | 2.4 | DL (open to share) |
 
 ## Milestones
 
@@ -29,7 +31,7 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 - [ ] Section index template with three layout slots (Manual, Workbench, Casebook) and the sub-question subtitle.
 - [ ] Check engine with the generic types and the type registry; answer reveal (factual: answer + why + source + calibration update; ethics: outcome + counter-argument + profile update); one-key answers; no shake, buzzer or sound.
 - [ ] **Confidence dial inside the check bar** (sticky bottom on phones, inline on desktop).
-- [ ] **Scoring function** (log score) with unit tests for the table values. Store with `mine`/`sample` profiles, try/catch around storage, schema version.
+- [ ] **Scoring functions:** correctness XP separate from the confidence log score, with tests for no confidence-based XP and first-attempt counting. Store with `mine`/`sample` profiles, try/catch around storage, schema version.
 - [ ] Shared bits: `Term`, `Source`, provenance card, bottom sheet / side panel primitive.
 - [ ] All 6 compositions usable at 360px with tap alternatives for drags. Fallbacks can finish in WP3.4.
 - [ ] `How this works` panel, `Why it happens ←` / `Where this shows up →` links (generated from `mechanisms` / `because`), takeaway card.
@@ -37,10 +39,13 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 **Done when:** a fixture lesson using every component is playable on a real phone in a preview deploy.
 
 ### 2.2 Recording pipeline and first batch · Tue Dec 8
-- [ ] A script in the repo sends listed prompts to named models **once** and writes recorded-output files in the contract format. API keys only in local env; never committed, never in the deployed bundle.
-- [ ] Supports at least one model that returns token probabilities (needed for F1's Transformer fan and F3's next-word fan).
-- [ ] Manual edits recorded in `edits` and shown by the provenance card.
-- [ ] First batch: everything F1 and T1 need, plus a first pass of F3's probabilities.
+
+See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first real batch was recorded for free with a pinned open-weights model run locally, and F1/F3 render it. Remaining: a content owner reviews the two captures.
+- [x] A script in the repo sends listed prompts to named models **once** and writes recorded-output files in the contract format. API keys only in local env; never committed, never in the deployed bundle. (The free `local` provider needs no key at all.)
+- [x] Supports at least one model that returns token probabilities: Qwen2.5-1.5B-Instruct at a pinned commit, full-vocabulary softmax, reproduces bit-for-bit.
+- [x] Manual edits recorded in `edits` and shown by the provenance card.
+- [x] First batch: F1 (`f1-next-token-school`) and a first pass of F3 (`f3-next-token-paris`). T1 needs no recording: it cites dated primary tool sources instead (see [recording specifications](../recording-specifications.md)).
+- [ ] Content owner reviews both captures and the fan's wording.
 
 **Done when:** F1's Transformer fan renders from recorded data with model + date shown.
 
@@ -65,7 +70,7 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 **Done when:** each page is live, on theme, and correct at 360px and `1366×768`.
 
 ## Exit test
-- [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → E3 → Progress, and every counter, XP total and calibration point is right.
+- [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → F3 → E3 → Progress, and every counter, XP total and calibration point is right.
 - [ ] Link checker, validation and JS budget green on production.
 
 ## Human-only work
@@ -75,3 +80,6 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | waits on WP1 |
+| 2026-11-21 | A, B, D–G | DL | Branch `wp2-walking-skeleton`: real chrome, check engine + compositions, section indexes, F1 ELIZA/Markov demo + draft F1/T1/E3 lessons, Home/Progress/Cheat Sheet/About/References/404 v1 | **Open:** Lane C (WP2.2 recording pipeline + F1 Transformer fan); human prose & verification on `f1-rules-learned-eras`, `t1-tool-guide`, `e3-air-canada` + sources before philosophy steward flips `status: shipped` |
+| 2026-11-21 | C | Codex (agent) | Recording script, strict response/probability validation, durable local receipts, raw archives, request/output hashes, provenance details and documented manual edits implemented with offline tests. Default command is a dry run; no live recordings created. | Complete secure key setup; choose/verify a compatible model; review prompts and make the first real captures; connect F1/F3 views. WP2.2 stays open. |
+| 2026-11-22 | C | Claude (agent) | Added a free `local` provider (Qwen2.5-1.5B-Instruct, Apache-2.0, pinned commit, float32 CPU, greedy) instead of a paid API. Captured `f1-next-token-school` and `f3-next-token-paris`; a re-run matched exactly. New `NextTokenFan` (predict → reveal → step through, remainder always shown) in F1's Transformer tab and under F3's tokenizer, each with its provenance card. | **Open:** content owner reviews the two captures and the fan copy; real-phone check of the fan at 360px. T2–T4/E1 captures are WP4/WP5 and are deliberately *not* made with this small model; see the decision in recording-specifications.md. |

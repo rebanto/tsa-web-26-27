@@ -1,0 +1,204 @@
+/**
+ * WP2.4 Progress v1:
+ * - Section completion bars (shipped lessons only)
+ * - Correctness XP, separate from confidence calibration
+ * - Confidence Calibration table/buckets
+ * - Empty state CTA + Mine / Sample toggle + export/import progress code
+ */
+import { useState } from "react";
+import { CONFIDENCE_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
+import { calibration, completion, firstAnswers, totalXp } from "../../core/selectors";
+import { useProgressEvents } from "../../core/client-store";
+
+export interface ProgressViewProps {
+  shipped: Array<{ id: string; section: Section }>;
+}
+
+export function ProgressView({ shipped }: ProgressViewProps) {
+  const { events, activeProfile, store } = useProgressEvents();
+  const [exportOut, setExportOut] = useState("");
+  const [importIn, setImportIn] = useState("");
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+
+  const counts = completion(events, shipped);
+  const xp = totalXp(events);
+  const answers = firstAnswers(events);
+  const buckets = calibration(answers);
+
+  const handleImport = () => {
+    try {
+      store.importCode(importIn);
+      setImportIn("");
+      setImportMsg("Progress restored from code.");
+    } catch {
+      setImportMsg("That backup code is invalid or incomplete.");
+    }
+  };
+
+  return (
+    <div>
+      <div className="comp-row" role="group" aria-label="Profile switcher">
+        <button
+          type="button"
+          className="button"
+          aria-pressed={activeProfile === "mine"}
+          onClick={() => store.setActive("mine")}
+        >
+          Your progress
+        </button>
+        <button
+          type="button"
+          className="button"
+          aria-pressed={activeProfile === "sample"}
+          onClick={() => store.setActive("sample")}
+        >
+          Preview Sample Student Profile
+        </button>
+      </div>
+
+      {events.length === 0 && (
+        <div className="comp-box">
+          <p className="check-card__prompt">Nothing recorded yet.</p>
+          <p>
+            Start with the 15-second warm-up on Home or open any section to see your completion bars,
+            XP, and calibration update—or preview the Sample Student Profile above.
+          </p>
+          <a className="button" data-variant="primary" href="/">
+            Start here
+          </a>
+        </div>
+      )}
+
+      <div className="progress-grid">
+        <section className="widget-card" aria-label="Section completion and XP">
+          <h2>Completion &amp; XP</h2>
+          <p>
+            Total XP: <strong className="mono">{xp} XP</strong>
+          </p>
+          <ul className="prog-bars">
+            {SECTIONS.map((sec) => {
+              const c = counts[sec];
+              const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
+              return (
+                <li key={sec}>
+                  <div className="prog-bar__row">
+                    <span>{SECTION_INFO[sec].name}</span>
+                    <span className="mono">
+                      {c.done} of {c.total}
+                    </span>
+                  </div>
+                  <div className="prog-bar__track" aria-hidden="true">
+                    <span className="prog-bar__fill" style={{ width: `${pct}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <details className="how" style={{ marginTop: "var(--space-4)" }}>
+            <summary className="how__summary">How XP works</summary>
+            <div className="how__body">
+              <p>
+                The first answer to a factual check earns {FACTUAL_CORRECT_XP} XP when right and 0
+                when wrong. Reporting confidence never changes XP. Each completed Ethics ruling
+                earns {ETHICS_STEP_XP} XP regardless of your position. Repeating a check adds no XP.
+              </p>
+            </div>
+          </details>
+        </section>
+
+        <section className="widget-card" aria-label="Confidence calibration">
+          <h2>Confidence Calibration</h2>
+          <p>
+            When you report 95%, how often are you right? Only first answers with a confidence
+            choice count here. Ordinary checks do not add calibration data.
+          </p>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Confidence</th>
+                <th scope="col">Checks</th>
+                <th scope="col">Right</th>
+                <th scope="col">Accuracy and score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {buckets.map((b) => (
+                <tr key={b.confidence}>
+                  <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
+                  <td className="mono">{b.n}</td>
+                  <td className="mono">{b.correct}</td>
+                  <td className="mono">
+                    {b.n < 1
+                      ? "not enough answers yet"
+                      : `${Math.round((b.accuracy ?? 0) * 100)}%`}
+                    {b.meanScore !== null && <div>Mean score: {b.meanScore.toFixed(1)} / 100</div>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <details className="how">
+            <summary className="how__summary">How the confidence score works</summary>
+            <div className="how__body">
+              <p>
+                The separate score uses <code>100 × (1 + log₂₀ p)</code>, where p is your reported
+                probability of the outcome that happened. It gives less credit for confident
+                mistakes. It adds no XP and does not certify mastery. Read it with the number of
+                checks; a few answers cannot establish a pattern.
+              </p>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <section className="widget-card" aria-label="Save or move progress between devices">
+        <h2>Move progress between devices</h2>
+        <p>No accounts needed. Copy a backup code to save or restore your own progress.</p>
+        <div className="comp-row">
+          <button
+            type="button"
+            className="button"
+            onClick={() => setExportOut(store.exportCode())}
+          >
+            Generate backup code
+          </button>
+        </div>
+        {exportOut && (
+          <div style={{ marginBottom: "var(--space-3)" }}>
+            <label htmlFor="export-code" className="visually-hidden">
+              Your backup code
+            </label>
+            <textarea
+              id="export-code"
+              readOnly
+              rows={2}
+              value={exportOut}
+              style={{ width: "100%", fontFamily: "var(--font-mono)" }}
+            />
+          </div>
+        )}
+        <div className="eliza-input-row">
+          <label htmlFor="import-code" className="visually-hidden">
+            Paste a backup code
+          </label>
+          <input
+            id="import-code"
+            type="text"
+            placeholder="Paste backup code here"
+            value={importIn}
+            onChange={(e) => setImportIn(e.target.value)}
+          />
+          <button type="button" className="button" onClick={handleImport} disabled={!importIn.trim()}>
+            Restore code
+          </button>
+        </div>
+        {importMsg && (
+          <p role="status" style={{ marginTop: "var(--space-2)" }}>
+            {importMsg}
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,26 @@
+# Glossary terms for the Cheat Sheet. Human-written definitions.
+# Lessons mark terms with <Term>; every term a lesson lists must exist here.
+
+- term: Rule-based system
+  short: Software that follows fixed instructions written by a person (if X, then do Y).
+  lessons: [f1-rules-learned-eras]
+
+- term: Machine learning
+  short: Software that adjusts numbers from training examples instead of following hand-written rules.
+  lessons: [f1-rules-learned-eras]
+
+- term: ELIZA effect
+  short: The habit of treating a fluent computer reply as if the machine understands or cares.
+  lessons: [f1-rules-learned-eras]
+
+- term: Markov chain
+  short: A simple text generator that picks the next word using only counts of what followed the previous word.
+  lessons: [f1-rules-learned-eras]
+
+- term: Confidence calibration
+  short: How closely your confidence rating ("Guess", "Pretty sure", "Certain") matches how often you are actually right.
+  lessons: [t1-tool-guide]
+
+- term: Five Ethical Lenses
+  short: Five questions for AI cases—who benefits and bears costs, consent, disclosure, substitution, and verification.
+  lessons: [e3-air-canada]

@@ -6,12 +6,13 @@
 
 Required for any PR that adds or changes a lesson, figure, check or page. See `docs/webmaster/philosophy.md`. Answer every line; "n/a" needs a reason.
 
-1. **Mechanism:** what mechanism does this teach, or trace back to (`because`)?
-2. **Predict:** what does the learner predict before running it? Is the confidence dial there if it's factual?
+1. **Mechanism:** what mechanism does this teach, or trace back to (`because`)? Is the link true, not just tagged?
+2. **Shape:** what does the learner do (explore, experiment, investigate, compare, judge, build), and why does that shape fit? If it asks for a prediction or the dial, what does the surprise teach?
 3. **See the mechanism:** how does the learner see why (reveal, `How this works`, source)?
-4. **Update:** what changes afterward (calibration, Ethics Profile, takeaway)?
-5. **Shows its workings:** provenance card on model output, sources on claims, measured numbers only?
-6. **Mobile first:** built at 360px first, works one-handed on a phone, tap alternative for every drag?
+4. **States:** which states did you design (pressed, focus, disabled, empty, error, not enough data)? Any confirm modal that should be an undo?
+5. **Left out:** what did you cut or not add, and what's the one thing on screen that should stand out?
+6. **Shows its workings:** provenance card on model output, sources on claims, measured numbers only?
+7. **Mobile first:** built at 360px first, works one-handed on a phone, tap alternative for every drag?
 
 ## Screenshots (UI changes)
 

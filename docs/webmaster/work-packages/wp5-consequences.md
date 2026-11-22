@@ -9,7 +9,7 @@ The sub-question is *What does it change for people?* Tracing each harm to a mec
 
 | Case | `because` |
 | --- | --- |
-| E1 False accusations | `learning-from-data`, `next-token-probability`: a detector is a classifier leaning on how predictable text is; simpler word choices read as more predictable (Liang et al., 2023) |
+| E1 False accusations | `learning-from-data`, `next-token-probability`: investigate the tested 2023 detectors' failures and compare later evidence. Detector mechanisms differ; predictability is not a universal explanation. See [research](../research.md). |
 | E2 Fakes & consent | `rules-vs-learned`, `learning-from-data`: a voice or face model learns from recordings of a person |
 | E3 Air Canada (shipped in WP2) | `next-token-probability` |
 | E4 Class AI Policy | all: each stress test names the mechanism behind it |
@@ -32,7 +32,7 @@ The sub-question is *What does it change for people?* Tracing each harm to a mec
 
 ### 5.2 E1 False accusations & "Human or AI?" · Fri Jan 8 · figure `4.11`
 - [ ] 6-excerpt **Human or AI?** check with the dial, including a non-native English student essay (with written permission, or a cited public sample).
-- [ ] The Liang et al. (2023) case file step by step, with "What changed your mind", including *why* detectors flag non-native writers (predictability; `← F2, F3`). The student has just used the dial themselves; the detector is doing the same job, less fairly.
+- [ ] The Liang et al. (2023) case file step by step, with "What changed your mind": distinguish its tested English samples/detectors from later Czech-language results (Al Ali et al., 2026). Explain the specific tested mechanisms and uncertainty (`← F2, F3`); do not claim all detectors use perplexity, share the same bias, or that a student's dial recreates a detector.
 - [ ] Phone: one excerpt per card, dial in the check bar.
 
 ### 5.3 E2 Fakes, consent & synthetic media · Fri Jan 8 · figure `4.12`
@@ -42,7 +42,7 @@ The sub-question is *What does it change for people?* Tracing each harm to a mec
 
 ### 5.4 E4 Write your class's AI policy (the capstone) · Fri Jan 15 · figure `4.14`
 - [ ] Toggle 5 classroom rules (brainstorming, ESL/grammar polish, code debugging, summarizing, disclosure).
-- [ ] **Predict** which stress tests your policy survives, then run all 5 (ESL polish, AP CS debugging, pasting classmates' grades, false detector flag, cited generated lab report).
+- [ ] Run all 5 stress tests against your policy; no separate prediction toll (ESL polish, AP CS debugging, pasting classmates' grades, false detector flag, cited generated lab report).
 - [ ] Each result names its mechanism and links the lesson that taught it (e.g. false detector flag `← E1, F2`; cited generated lab report `← T3, F3`). Nothing is locked: a judge who starts here still gets a complete lesson.
 - [ ] Copyable MLA/APA disclosure line; printable 1-page policy (print stylesheet); copy/share on phones.
 - [ ] Phone: rules as stacked switches; stress tests one at a time, then a summary.

@@ -75,7 +75,7 @@ Who we are, the problem (students use AI every day without knowing how it works,
 ### Questions to prepare
 
 - What's the one idea behind the site, and how do the three sections connect?
-- Why is XP scored with a log score? (The rule that scores you is the rule that trained the model.)
+- Why are correctness XP and confidence calibration separate? Explain the optional dial, first attempts and the separate confidence log score; never equate XP with model training.
 - Why Confidence Checks (calibration) and the Ethics Profile instead of simple quizzes or Elo leaderboards?
 - Why no login, and how is progress saved?
 - How did you decide what to teach in each section?

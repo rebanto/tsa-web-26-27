@@ -1,0 +1,97 @@
+---
+/**
+ * The only way recorded model output appears on the site. Shows the model and
+ * date up front; expands to show the prompt and every edit we made.
+ * `data-ai-example` lets the footer's "Highlight AI Examples" switch find it.
+ */
+import type { RecordedOutput } from "../../core/contracts/registry";
+
+interface Props {
+  output: RecordedOutput;
+}
+const { output } = Astro.props;
+---
+
+<figure class="prov" data-ai-example>
+  <blockquote class="prov__output">{output.output}</blockquote>
+  <figcaption>
+    <details class="prov__details">
+      <summary class="prov__label">
+        Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time>
+      </summary>
+      <dl class="prov__meta">
+        <dt>Prompt</dt>
+        <dd class="mono">{output.prompt}</dd>
+        <dt>Our edits</dt>
+        <dd>{output.edits.length ? output.edits.join(" ") : "None. This is the output exactly as recorded."}</dd>
+        {output.provenance && (
+          <>
+            <dt>Provider and response</dt>
+            <dd class="mono">{output.provenance.provider} · {output.provenance.responseId}</dd>
+            <dt>Requested model</dt>
+            <dd class="mono">{output.provenance.requestedModel}</dd>
+            {output.provenance.modelRevision && (
+              <>
+                <dt>Model weights (commit)</dt>
+                <dd class="mono">{output.provenance.modelRevision}</dd>
+              </>
+            )}
+            {output.provenance.runtime && (
+              <>
+                <dt>Ran on</dt>
+                <dd>Our own computer, offline: {output.provenance.runtime}.</dd>
+              </>
+            )}
+            <dt>Capture settings</dt>
+            <dd>
+              Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.
+              {output.provenance.temperature !== undefined && <> Temperature: {output.provenance.temperature}.</>}
+            </dd>
+            <dt>Request SHA-256</dt>
+            <dd class="mono">{output.provenance.requestSha256}</dd>
+            <dt>Raw response SHA-256</dt>
+            <dd class="mono">{output.provenance.rawResponseSha256}</dd>
+          </>
+        )}
+      </dl>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .prov {
+    margin: var(--space-4) 0;
+    padding-left: var(--space-4);
+    border-left: 4px solid var(--ink-muted);
+    max-width: var(--measure);
+  }
+  .prov__output {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    white-space: pre-wrap;
+  }
+  .prov__label {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .prov__meta {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+  .prov__meta dt {
+    font-weight: 700;
+  }
+  .prov__meta dd {
+    margin: 0 0 var(--space-2);
+    overflow-wrap: anywhere;
+  }
+  :global([data-highlight-ai]) .prov {
+    outline: 3px dashed var(--accent);
+    outline-offset: 4px;
+  }
+</style>

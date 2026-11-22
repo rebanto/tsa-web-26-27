@@ -1,0 +1,113 @@
+# Site-wide sources: frameworks, libraries and fonts (the References page must list
+# every framework/library used). `verified: false` until a teammate has checked
+# every field against the source itself.
+
+- id: gpt-tokenizer
+  kind: software
+  title: gpt-tokenizer
+  authors: [gpt-tokenizer contributors]
+  url: https://github.com/niieani/gpt-tokenizer
+  license: MIT
+  usedIn: [f3-tokens-next-word]
+  verified: false
+  note: "Pinned 4.1.2. Agent inspected the package source and exports for cl100k_base on 2026-11-21; teammate source review remains pending."
+
+- id: astro
+  kind: software
+  title: Astro
+  authors: [The Astro Technology Company]
+  url: https://astro.build
+  license: MIT
+  usedIn: [site]
+  verified: false
+  note: Static site framework. Pinned version is in package.json.
+
+- id: react
+  kind: software
+  title: React
+  authors: [Meta Platforms, Inc. and affiliates]
+  url: https://react.dev
+  license: MIT
+  usedIn: [site]
+  verified: false
+  note: Interactive figures (islands).
+
+- id: zod
+  kind: software
+  title: Zod
+  authors: [Colin McDonnell]
+  url: https://zod.dev
+  license: MIT
+  usedIn: [site]
+  verified: false
+  note: Content contracts and validation.
+
+- id: yaml-library
+  kind: software
+  title: yaml
+  authors: [Eemeli Aro]
+  url: https://eemeli.org/yaml/
+  license: ISC
+  usedIn: [site]
+  verified: false
+  note: Reads the source registry and glossary files.
+
+- id: atkinson-hyperlegible-next
+  kind: font
+  title: Atkinson Hyperlegible Next
+  authors: [Braille Institute of America]
+  url: https://www.brailleinstitute.org/freefont/
+  license: SIL Open Font License 1.1
+  usedIn: [site]
+  verified: false
+  note: Text face for headings and body. PROPOSED in docs/webmaster/decisions.md.
+
+- id: atkinson-hyperlegible-mono
+  kind: font
+  title: Atkinson Hyperlegible Mono
+  authors: [Braille Institute of America]
+  url: https://www.brailleinstitute.org/freefont/
+  license: SIL Open Font License 1.1
+  usedIn: [site]
+  verified: false
+  note: Mono face for code, model output, token IDs and data labels. PROPOSED.
+
+- id: fontsource
+  kind: software
+  title: Fontsource
+  authors: [Fontsource contributors]
+  url: https://fontsource.org
+  license: MIT
+  usedIn: [site]
+  verified: false
+  note: Self-hosted font packages for the two Atkinson Hyperlegible faces.
+
+- id: lighthouse-ci
+  kind: software
+  title: Lighthouse CI
+  authors: [GoogleChrome contributors]
+  url: https://github.com/GoogleChrome/lighthouse-ci
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: "Development-only mobile performance audit tooling, pinned at 0.16.1. Agent reviewed configuration documentation; human source review pending. Not shipped in the browser bundle."
+
+- id: hf-transformers
+  kind: software
+  title: Transformers
+  authors: [Hugging Face]
+  url: https://github.com/huggingface/transformers
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: "Recording tool only (scripts/recordings/local_model.py); not shipped to visitors. Pinned 4.57.3 in scripts/recordings/requirements.txt."
+
+- id: pytorch
+  kind: software
+  title: PyTorch
+  authors: [PyTorch Foundation]
+  url: https://pytorch.org
+  license: BSD-3-Clause
+  usedIn: [site]
+  verified: false
+  note: "Recording tool only; runs the local model. Pinned 2.9.1 (CPU build) in scripts/recordings/requirements.txt."

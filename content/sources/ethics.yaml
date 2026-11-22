@@ -1,0 +1,72 @@
+# Ethics sources. Every case links its primary sources (the ruling, the study, the reporting).
+# Every entry stays `verified: false` until a teammate checks it.
+
+- id: liang-2023
+  kind: paper
+  title: GPT detectors are biased against non-native English writers
+  authors: [Weixin Liang, Mert Yuksekgonul, Yining Mao, Eric Wu, James Zou]
+  year: 2023
+  container: "Patterns, vol. 4, no. 7, article 100779"
+  url: https://doi.org/10.1016/j.patter.2023.100779
+  accessed: "2026-11-21"
+  usedIn: [e1-false-accusations]
+  verified: false
+  note: "Agent reviewed publisher metadata and abstract. Findings concern the tested 2023 detectors/data; do not generalize to every detector or language. Pair with al-ali-2026. Paper access does not grant permission to reuse student essays."
+
+- id: al-ali-2026
+  kind: paper
+  title: "Different Time, Different Language: Revisiting the Bias Against Non-Native Speakers in GPT Detectors"
+  authors: [Adnan Al Ali, Jindřich Helcl, Jindřich Libovický]
+  year: 2026
+  container: "Proceedings of the EACL 2026 Student Research Workshop, pp. 277–291"
+  url: https://aclanthology.org/2026.eacl-srw.20/
+  accessed: "2026-11-21"
+  usedIn: [e1-false-accusations, e4-class-ai-policy]
+  verified: false
+  note: "Agent reviewed metadata and abstract: Czech-language study found no systematic bias in its tested detector families. This does not invalidate the 2023 English study or prove all detectors fair. Human review pending."
+
+- id: fcc-lingo-2024
+  kind: case
+  title: "Lingo Telecom, LLC: Order and Consent Decree (DA 24-790)"
+  authors: [Federal Communications Commission]
+  year: 2024
+  url: https://docs.fcc.gov/public/attachments/DA-24-790A1.pdf
+  accessed: "2026-11-21"
+  usedIn: [e2-fakes-consent]
+  verified: false
+  note: "Agent read the PDF on 2026-11-22: Order adopted and released August 21, 2024, File EB-TCD-24-00036425, resolving apparent violations of 47 CFR 64.6301(a) (STIR/SHAKEN caller ID authentication); the decree includes a $1,000,000 civil penalty. Primary source candidate for the New Hampshire robocall case. Read the full decree before stating findings or settlement terms. No audio copied."
+
+- id: unesco-student-ai-framework-2024
+  kind: web
+  title: AI competency framework for students
+  authors: [Fengchun Miao, Kelly Shiohira, Natalie Lao]
+  year: 2024
+  container: UNESCO
+  url: https://www.unesco.org/en/articles/ai-competency-framework-students
+  accessed: "2026-11-21"
+  usedIn: [e4-class-ai-policy, t2-prompts-studying]
+  verified: false
+  note: "Agent reviewed the publication overview and metadata. Supports a student-centered competency approach; not a binding school policy or proof our lessons work. Human review of the full framework pending."
+
+- id: nist-genai-profile-2024
+  kind: article
+  title: "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile"
+  authors: [National Institute of Standards and Technology]
+  year: 2024
+  container: NIST AI 600-1
+  url: https://doi.org/10.6028/NIST.AI.600-1
+  accessed: "2026-11-21"
+  usedIn: [e2-fakes-consent, e4-class-ai-policy, t3-hallucination-autopsy, t4-model-detective]
+  verified: false
+  note: "Agent opened the final July 2024 publication, not the withdrawn draft. Background on generated-content risks and evaluation; does not prescribe our five ethical lenses. Human section-level review pending."
+
+- id: moffatt-v-air-canada-2024
+  kind: case
+  title: "Moffatt v. Air Canada, 2024 BCCRT 149"
+  year: 2024
+  container: Civil Resolution Tribunal of British Columbia (Feb. 14, 2024)
+  url: https://decisions.civilresolutionbc.ca/crt/crtd/en/item/525448/index.do
+  accessed: "2026-11-22"
+  usedIn: [e3-air-canada]
+  verified: false
+  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Human paragraph-level review pending."
