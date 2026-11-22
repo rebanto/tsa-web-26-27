@@ -121,6 +121,12 @@ describe("philosophy rules: a lesson file fails when", () => {
 });
 
 describe("cross-lesson rules", () => {
+  it("rejects shared check IDs across lessons so progress cannot leak between them", () => {
+    const tools = clone(sampleTools) as unknown as Mutable;
+    tools.checks[0]!.id = sampleFundamentals.checks[0]!.id;
+    const errors = crossValidate({ lessons: entries(sampleFundamentals, tools), sources, glossary: [] });
+    expect(errors.join()).toMatch(/check id .* also used/);
+  });
   it("rejects a shipped lesson tracing to a mechanism no shipped lesson teaches", () => {
     const draftTeacher = { ...clone(sampleFundamentals), status: "draft" as const };
     const errors = crossValidate({ lessons: entries(draftTeacher, sampleTools), sources, glossary: [] });

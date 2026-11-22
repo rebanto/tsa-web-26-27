@@ -7,7 +7,7 @@ Read these first: [docs/webmaster/philosophy.md](docs/webmaster/philosophy.md) (
 ## Setup
 
 - **Node 24** (see `.nvmrc`) and **npm 11** (bundled with Node 24). npm 10 fails to install this project because of an npm bug, so run `npx npm@11 install` if `npm -v` says 10.
-- `npm install`, then `npm run dev` and open <http://localhost:4321>.
+- `npm ci`, then `npm run dev` and open <http://localhost:4321>. Use `npm install` when intentionally changing dependencies and commit the updated lockfile.
 - The dev-only component page is at <http://localhost:4321/dev/components/>. It shows every token, control and shared piece, plus the sample lessons rendered through the stubs. It isn't built for production.
 - Draft lessons show up in `npm run dev` only. Production builds contain only `status: shipped` lessons.
 
@@ -25,9 +25,11 @@ Read these first: [docs/webmaster/philosophy.md](docs/webmaster/philosophy.md) (
 | `npm run build` | static build into `dist/` (also validates content) |
 | `npm run check:links` | every internal link, image, script and `#fragment` in `dist/` |
 | `npm run check:budget` | initial JS per page, compressed, against the mobile budget |
+| `npm run check:performance` | mobile Lighthouse on an existing production build, or a specified Vercel preview |
+| `npm run performance:summary` | summarize the raw Lighthouse reports; full reports are Actions artifacts |
 | `npm run ci` | everything above, in CI order |
 
-CI runs all of them on every PR and every push to `main`. A red check blocks the merge.
+The validation workflow runs `npm run ci` on every PR and every push to `main`; the separate mobile workflow builds and runs Lighthouse. See [performance checks](docs/webmaster/performance-checks.md) for deployment triggers and measurement limits. Require these checks in GitHub branch protection before claiming a red check blocks merging.
 
 ## Where things live
 
@@ -96,6 +98,8 @@ The lesson prose goes here, about 250 words, written by a teammate and reviewed 
 
 Validation tells you exactly which field is wrong. The philosophy rules it enforces are listed in [philosophy.md](docs/webmaster/philosophy.md#how-the-philosophy-is-enforced).
 
+Check IDs must be unique across the entire site, including draft lessons: saved progress and first-attempt scoring use them as keys. Keep a lesson-specific prefix when adding checks.
+
 ## Add a check type
 
 Create `src/checks/<type>.ts` that calls `registerCheckType({ type, grading, payload, description })` with a Zod schema for its payload, then add one `import "./<type>";` line to `src/checks/index.ts`. `grading: "factual"` types use the dial only on checks marked `confidence: true`; other factual checks record no confidence. `grading: "ethics"` types automatically require outcome, lenses and counter-argument, and never use the dial.
@@ -115,6 +119,8 @@ Add `{ term, short, long?, seeAlso?, lessons? }` to `content/glossary.yaml`. Ter
 The vocabulary is loaded lazily. `src/fixtures/tokenizer-worked.json` is a small, real worked state rendered before that chunk loads. Run `npm run tokenizer:example` after changing the pinned tokenizer or worked text; tests compare the fixture to the real encoder. Keep `TOKENIZER_VERSION` in sync with the exact dependency version. This is computed tokenizer data, not a recorded language-model response.
 
 ### Model recordings
+
+The script, dry-run mode, record provenance, failure receipts and edit workflow are documented in [recording-pipeline.md](docs/webmaster/recording-pipeline.md). `npm run record` is offline by default. Tests use synthetic fixtures outside site content; only real captures with provenance belong in `content/recorded/`.
 
 Recorded outputs come only from the recording pipeline (WP2.2), are recorded once, and carry `model` and `date`. Read them with `recordedOutput(id)` from `src/core/recorded.ts`, and render them with `ProvenanceCard`. `npm run rules` fails if a component uses recorded output without the card.
 

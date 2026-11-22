@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createStore, STORAGE_KEY, type StorageLike } from "../src/core/store";
 import { calibration, completion, firstAnswers, totalXp } from "../src/core/selectors";
 import { sampleProgressEvents } from "../src/fixtures/sample-progress";
@@ -19,6 +19,49 @@ const answer = (checkId: string, confidence: 0.5 | 0.75 | 0.95, correct: boolean
 });
 
 describe("progress store", () => {
+  it("rejects corrupted UTF-8 without changing saved progress or the active profile", () => {
+    const storage = memoryStorage();
+    const store = createStore({ storage, sampleEvents: sampleProgressEvents });
+    store.record(answer("mine", 0.75, true));
+    store.setActive("sample");
+    const before = storage.getItem(STORAGE_KEY);
+    const notify = vi.fn();
+    store.subscribe(notify);
+    const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, events: [{
+      type: "ethics.ruling", at: 0, lessonId: "case-a", checkId: "call-a",
+      lenses: ["consent"], initialCall: "café", finalCall: "café",
+    }] }));
+    const accent = bytes.indexOf(0xc3);
+    expect(accent).toBeGreaterThan(-1);
+    bytes[accent + 1] = 0x28; // Invalid UTF-8 continuation, still inside a JSON string.
+    const damaged = btoa(String.fromCharCode(...bytes));
+    expect(() => store.importCode(damaged)).toThrow();
+    expect(store.active()).toBe("sample");
+    expect(storage.getItem(STORAGE_KEY)).toBe(before);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("exports the learner's own history while displaying sample progress", () => {
+    const store = createStore({ sampleEvents: sampleProgressEvents });
+    const own = answer("mine", 0.95, true);
+    store.record(own);
+    store.setActive("sample");
+    const restored = createStore({});
+    restored.importCode(store.exportCode());
+    expect(restored.events()).toEqual([own]);
+    expect(restored.active()).toBe("mine");
+  });
+
+  it("does not save or notify when an invalid event is rejected", () => {
+    const storage = memoryStorage();
+    const store = createStore({ storage });
+    const notify = vi.fn();
+    store.subscribe(notify);
+    expect(() => store.record({ ...answer("invalid", 0.95, true), confidence: 0.99 } as unknown as ProgressEvent)).toThrow();
+    expect(store.events()).toEqual([]);
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    expect(notify).not.toHaveBeenCalled();
+  });
   it("persists events and reloads them", () => {
     const storage = memoryStorage();
     createStore({ storage }).record(answer("c1", 0.75, true));

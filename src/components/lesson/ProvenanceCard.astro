@@ -24,6 +24,23 @@ const { output } = Astro.props;
         <dd class="mono">{output.prompt}</dd>
         <dt>Our edits</dt>
         <dd>{output.edits.length ? output.edits.join(" ") : "None. This is the output exactly as recorded."}</dd>
+        {output.provenance && (
+          <>
+            <dt>Provider and response</dt>
+            <dd class="mono">{output.provenance.provider} · {output.provenance.responseId}</dd>
+            <dt>Requested model</dt>
+            <dd class="mono">{output.provenance.requestedModel}</dd>
+            <dt>Capture settings</dt>
+            <dd>
+              Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.
+              {output.provenance.temperature !== undefined && <> Temperature: {output.provenance.temperature}.</>}
+            </dd>
+            <dt>Request SHA-256</dt>
+            <dd class="mono">{output.provenance.requestSha256}</dd>
+            <dt>Raw response SHA-256</dt>
+            <dd class="mono">{output.provenance.rawResponseSha256}</dd>
+          </>
+        )}
       </dl>
     </details>
   </figcaption>
@@ -59,6 +76,7 @@ const { output } = Astro.props;
   }
   .prov__meta dd {
     margin: 0 0 var(--space-2);
+    overflow-wrap: anywhere;
   }
   :global([data-highlight-ai]) .prov {
     outline: 3px dashed var(--accent);

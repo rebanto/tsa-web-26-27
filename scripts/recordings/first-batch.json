@@ -1,0 +1,14 @@
+[
+  {
+    "id": "f1-next-token-school",
+    "prompt": "Continue this sentence with one word only, with no introduction: Students learn best when they",
+    "maxOutputTokens": 64,
+    "topLogprobs": 5
+  },
+  {
+    "id": "f3-next-token-paris",
+    "prompt": "Continue this sentence with one word only, with no introduction: The capital of France is",
+    "maxOutputTokens": 64,
+    "topLogprobs": 5
+  }
+]

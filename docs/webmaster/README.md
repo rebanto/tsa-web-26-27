@@ -1,5 +1,10 @@
 # Webmaster 2026–27
 
+- [recording-pipeline.md](recording-pipeline.md): WP2.2 commands, provenance, validation and offline-test boundary.
+- [design-references.md](design-references.md): researched 3D/UI inspiration and possible later applications.
+- [rules-review.md](rules-review.md): the older attachment/newer repository guide distinction and remaining verification.
+- [verification.md](verification.md): what automated checks establish and which human/device checks remain open.
+
 Release boundaries are in [the roadmap](../roadmap.md); shared behavior is in [learning-rules.md](learning-rules.md). The full concept is retained beyond the first-release baseline. Dates and event-rule interpretations below still require the advisor checks listed at the end.
 
 - [philosophy.md](philosophy.md): **read first.** The idea every feature serves, and how it's enforced
@@ -69,14 +74,14 @@ Everything below comes from the *High School Competitive Events Guide for the 20
       - Run small demos directly in the browser (real JS tokenizer, tiny 2D classifier, token-window visualizer).
       - If a server-side model appears anywhere, put it behind a proxy with a spending cap and a cached fallback.
 12. **The paperwork and general rules have 20% traps.**
-    - Team size: **2–6 students**, 1 team per chapter; **official TSA dress code** for semifinal interviews (royal blue TSA shirt, gray/black dress pants or skirt, black dress shoes—no jeans or sneakers).
+    - The repository's 2027–2028 event extract permits **individual entries, up to six participants**, one team per chapter. Confirm applicable attire requirements against the current General Rules; the event extract specifies TSA competition attire.
     - **Citations (20% penalty if missed):** cite *every* outside image, font, quote, study, or library—even free ones—in MLA, APA, Chicago, or IEEE.
     - The Reference Page needs:
       - every source used (cited cleanly in MLA/APA)
       - written permission for any copyrighted material
       - the advisor-signed **Student Copyright Checklist** (PDF, 1 page)
       - the **Resources and AI Reflection** (PDF, 4 pages max)
-      - our **Plan of Work Log** (date, task, time, initials—track from day one)
+      - our **Plan of Work Log** as a development record (date, task, time, initials); verify its submission role against the current forms/General Rules
       - every framework/library used
     - Website builders and CMS tools (Wix, Weebly, Squarespace, Webflow, WordPress) are a 20% rules violation. Multi-page real code only, built fresh this school year (don't reuse code from Zeit).
 13. **AI is allowed, but the content has to be ours.**
@@ -85,7 +90,7 @@ Everything below comes from the *High School Competitive Events Guide for the 20
 14. **The interview is about process and research.**
     - The guide stresses "web design methods and practices" and "research for the annual design topic."
     - The top engagement score describes the interview becoming "a conversation about the topic and solution."
-    - **So:** start a design log, user-testing notes and a research file now. All six members should be able to discuss AI literacy, not just the site.
+    - **So:** start a design log, user-testing notes and a research file now. All team representatives should be able to discuss AI literacy and the site.
 15. **The one past winner we studied closely was conventional and complete.**
     - Maitso, the 2025 Nationals first-place site, was a broad, polished restaurant site. It even had a box of test credentials labeled for TSA judges.
     - **So:** novelty isn't required, but completeness and polish are. That's two sites (with Roots and Routes), so it's a hint, not a law.

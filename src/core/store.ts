@@ -69,7 +69,7 @@ function toBase64Url(text: string): string {
 function fromBase64Url(code: string): string {
   const base64 = code.trim().replace(/-/g, "+").replace(/_/g, "/");
   const binary = atob(base64 + "=".repeat((4 - (base64.length % 4)) % 4));
-  return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+  return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
 }
 
 const ExportPayload = z.strictObject({ v: z.literal(SCHEMA_VERSION), events: z.array(ProgressEvent) });

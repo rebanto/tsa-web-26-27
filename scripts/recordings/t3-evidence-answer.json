@@ -1,0 +1,8 @@
+[
+  {
+    "id": "t3-neptune-evidence-answer",
+    "prompt": "Write a short explanation for a high school student of how Neptune was discovered and what Voyager 2 observed there. Include four references with enough information to look them up. If you cannot verify a detail or reference, say so rather than invent it. Keep the answer under 350 words.",
+    "maxOutputTokens": 768,
+    "topLogprobs": 0
+  }
+]

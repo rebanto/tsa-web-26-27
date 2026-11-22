@@ -39,6 +39,8 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 **Done when:** a fixture lesson using every component is playable on a real phone in a preview deploy.
 
 ### 2.2 Recording pipeline and first batch · Tue Dec 8
+
+The script and offline validation are implemented; see [recording-pipeline.md](../recording-pipeline.md). This milestone remains open: live captures, human review and integration with F1's probability display have not happened.
 - [ ] A script in the repo sends listed prompts to named models **once** and writes recorded-output files in the contract format. API keys only in local env; never committed, never in the deployed bundle.
 - [ ] Supports at least one model that returns token probabilities (needed for F1's Transformer fan and F3's next-word fan).
 - [ ] Manual edits recorded in `edits` and shown by the provenance card.
@@ -78,3 +80,4 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | waits on WP1 |
 | 2026-11-21 | A, B, D–G | DL | Branch `wp2-walking-skeleton`: real chrome, check engine + compositions, section indexes, F1 ELIZA/Markov demo + draft F1/T1/E3 lessons, Home/Progress/Cheat Sheet/About/References/404 v1 | **Open:** Lane C (WP2.2 recording pipeline + F1 Transformer fan); human prose & verification on `f1-rules-learned-eras`, `t1-tool-guide`, `e3-air-canada` + sources before philosophy steward flips `status: shipped` |
+| 2026-11-21 | C | Codex (agent) | Recording script, strict response/probability validation, durable local receipts, raw archives, request/output hashes, provenance details and documented manual edits implemented with offline tests. Default command is a dry run; no live recordings created. | Complete secure key setup; choose/verify a compatible model; review prompts and make the first real captures; connect F1/F3 views. WP2.2 stays open. |

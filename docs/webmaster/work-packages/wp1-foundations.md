@@ -64,8 +64,8 @@
 ### 1.5 Research list started · Tue Dec 1
 - [ ] Plan of Work Log started (date, task, time, initials) and everyone logging.
 - [ ] For every P0 lesson: primary sources named, datasets and corpora chosen (headlines for F2, Token Tax parallel text for F3, Markov corpus for F1), and specimen permissions identified (E1 student essay, E2 media).
-- [ ] Recording requests drafted for WP2.2: which models, which prompts, which outputs need `logprobs`.
-- [ ] Each source entered in the registry as it's chosen.
+- [ ] Recording requests drafted for WP2.2: which models, which prompts, which outputs need `logprobs`. **Prompts/probabilities prepared:** five proposed manifests pass offline dry runs; review criteria and multi-turn gaps documented in [recording specifications](../recording-specifications.md). Model selection remains open; no real captures yet.
+- [x] Named primary-source candidates entered for all first-release lessons, with narrower agent review notes. Human verification, final dataset/excerpt selection and permissions remain open; see [research](../research.md).
 
 **Done when:** every P0 lesson has at least its primary sources in the registry.
 
@@ -74,6 +74,8 @@
 - [ ] A new teammate can follow `CONTRIBUTING` and get a draft lesson rendering in a preview deploy in under an hour.
 
 ## Human-only work
+
+Prepared procedures and blank evidence fields: [WP1 handoff checklist](../wp1-handoff-checklist.md). Mobile automation and hosted-event verification: [performance checks](../performance-checks.md). These do not substitute for a person/device/advisor pass.
 - The name, the stack rationale (the platform reviewer must be able to defend it in the interview), role assignments, rule verification with the advisor.
 
 ## Handoff log
