@@ -26,6 +26,7 @@ figure:
       - text: "The Markov generator builds a count table for every adjacent pair (word_i -> word_{i+1}) in the Alice excerpt."
   config:
     corpusLabel: "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)"
+    recording: f1-next-token-school
 checks:
   - id: f1-check-era
     type: multiple-choice

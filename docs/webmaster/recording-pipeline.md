@@ -1,6 +1,49 @@
 # Model recording pipeline (WP2.2)
 
-The pipeline is implemented and tested offline. No API call has been made for this work, and no synthetic response has been added to site content. WP2.2 remains open until real captures are reviewed and the F1 probability display uses them.
+The pipeline has two providers. **`local` is free:** it runs an open-weights model on our own computer, with no account, key or bill. **`openai` is paid** and has never been called. The first real batch (F1/F3, two captures) was recorded with the local provider on 2026-11-22. F1's Transformer tab and F3 show it through the next-token fan (`src/figures/NextTokenFan.tsx`). No synthetic response is in site content.
+
+## Free local provider (decision, 2026-11-22)
+
+**Model:** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), Apache-2.0, pinned to commit `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. It runs in float32 on the CPU with greedy decoding (always the top token), through the model's default chat template. That template adds the model's own default system message, which the raw archive records in `chat_template_prompt`.
+
+**Why this, not a paid API:**
+- **Cost:** zero. The team rule is not to spend money on outside services.
+- **Exact and complete:** we compute the softmax over the whole vocabulary ourselves. APIs return at most 20 candidates, and the model behind a name can change.
+- **Reproducible:** re-running a capture on 2026-11-22 gave the same text and candidates with a log-probability difference of exactly 0.0. Judges and teammates can re-check any number.
+- **Licensing:** Apache-2.0 allows showing outputs publicly. The weights are never shipped to visitors; only recorded numbers are.
+- **Honest scope:** a 1.5B model is small. That's fine for "what comes next" fans. It is **not** used for Tools-section demos about frontier assistants (T2–T4, E1). Those manifests still need a separate decision; see [recording specifications](recording-specifications.md).
+
+Larger Apache-2.0 models (Qwen2.5-3B is *not* Apache-2.0) would need about 4× the memory for little teaching benefit here.
+
+**One-time setup** (about 4 GB of downloads, free):
+
+```sh
+python -m venv .recordings/venv
+.recordings/venv/Scripts/python -m pip install -r scripts/recordings/requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+```
+
+On macOS/Linux use `.recordings/venv/bin/python`. Weights download into `.recordings/hf/` on the first capture. Everything under `.recordings/` is ignored by Git and ESLint. Set `RECORDING_PYTHON` to use a different interpreter.
+
+**Capture:**
+
+```sh
+npm run record -- --provider local --model Qwen/Qwen2.5-1.5B-Instruct --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 --manifest scripts/recordings/first-batch.json --execute
+```
+
+The local provider refuses sampling (any temperature other than 0) and any revision that isn't a full 40-character commit. It also refuses a runner that reports different weights than requested. Provenance records `provider: local`, `endpoint: transformers`, the commit and the runtime, and the provenance card shows them. Only local-runner errors are printed in full, because they can't contain a key.
+
+**Windows note:** transformers 4.57.3 fails to load a tokenizer by name when `HF_HUB_OFFLINE=1`. The runner avoids this by resolving the pinned commit to its snapshot folder and loading only from that folder.
+
+### First batch (2026-11-22)
+
+| ID | Prompt ends | Output | First-token top candidates |
+| --- | --- | --- | --- |
+| `f1-next-token-school` | "…Students learn best when they" | `are engaged.` (3 tokens) | are 57.4% · engage 4.6% · they 3.9% · connect 2.2% · actively 2.0% |
+| `f3-next-token-paris` | "…The capital of France is" | `Paris.` (2 tokens) | Paris 99.6% · 巴黎 0.3% · ␣Paris 0.1% · … |
+
+Both illustrate the spec's warning: "one word only" still produced several tokens. The first attempt at `f1-next-token-school` stopped before the model ran (the offline bug above). Its receipt was reviewed and archived in `.recordings/receipts-reviewed/` with a note, not deleted silently.
+
+## OpenAI provider (paid, unused)
 
 ## Commands
 
@@ -16,7 +59,7 @@ The default manifest contains two proposed short completion prompts for F1/F3. A
 After secure key setup is complete, select a model that supports the requested Responses API parameters. No default model or fallback substitution is built in:
 
 ```sh
-npm run record -- --model MODEL_ID --execute
+npm run record -- --provider openai --model MODEL_ID --execute
 ```
 
 Replace `MODEL_ID` with the actual chosen model ID. This command reads `OPENAI_API_KEY` from the environment; Node also loads the ignored `.env.local` if present. Key provisioning and model access have not been verified by the offline work. No secret values are printed or copied into captures. `--execute` and `--dry-run` cannot be combined.

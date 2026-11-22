@@ -30,6 +30,18 @@ const { output } = Astro.props;
             <dd class="mono">{output.provenance.provider} · {output.provenance.responseId}</dd>
             <dt>Requested model</dt>
             <dd class="mono">{output.provenance.requestedModel}</dd>
+            {output.provenance.modelRevision && (
+              <>
+                <dt>Model weights (commit)</dt>
+                <dd class="mono">{output.provenance.modelRevision}</dd>
+              </>
+            )}
+            {output.provenance.runtime && (
+              <>
+                <dt>Ran on</dt>
+                <dd>Our own computer, offline: {output.provenance.runtime}.</dd>
+              </>
+            )}
             <dt>Capture settings</dt>
             <dd>
               Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.

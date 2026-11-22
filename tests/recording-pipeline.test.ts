@@ -293,3 +293,47 @@ describe("explicit execution boundary", () => {
     expect(json).not.toHaveBeenCalled();
   });
 });
+
+describe("free local provider", () => {
+  const revision = "a".repeat(40);
+  const local = { provider: "local", revision } as const;
+  const greedy: RecordingJob = { ...job, temperature: 0 };
+  function localResponse(overrides: Record<string, unknown> = {}) {
+    return {
+      object: "local.response", id: "local-offline-fixture", model, revision, created_at: now.getTime() / 1000,
+      status: "completed", finish_reason: "stop", chat_template_prompt: "<fixture template>",
+      runtime: { transformers: "0.0-fixture", torch: "0.0-fixture", dtype: "float32", device: "cpu", decoding: "greedy", chat_template: "fixture default" },
+      output_text: " hi",
+      logprobs: [{ token: " hi", bytes: [32, 104, 105], logprob: Math.log(0.6), top_logprobs: [
+        { token: " hi", bytes: [32, 104, 105], logprob: Math.log(0.6) },
+        { token: "<|im_end|>", logprob: Math.log(0.1) },
+      ] }],
+      ...overrides,
+    };
+  }
+
+  it("pins the weights, records greedy settings and passes integrity checks", () => {
+    const request = requestFor(greedy, model, local);
+    expect(request).toMatchObject({ provider: "local", revision, temperature: 0, top_logprobs: 2, max_new_tokens: 64 });
+    const record = convertResponse(greedy, request, localResponse(), now);
+    expect(record.provenance).toMatchObject({ provider: "local", endpoint: "transformers", modelRevision: revision, temperature: 0 });
+    expect(record.provenance!.runtime).toMatch(/float32 on cpu · greedy decoding/);
+    expect(record.logprobs![0]!.top.reduce((n, candidate) => n + candidate.p, 0)).toBeCloseTo(0.7);
+    expect(recordingIntegrityErrors(record)).toEqual([]);
+    expect(recordingIntegrityErrors({ ...record, provenance: { ...record.provenance!, modelRevision: "b".repeat(40) } }).join()).toMatch(/request provenance/);
+  });
+
+  it("refuses sampling, an unpinned revision, or a runner that loaded different weights", () => {
+    expect(() => requestFor({ ...job, temperature: 0.7 }, model, local)).toThrow(/greedy/);
+    expect(() => requestFor(job, model, { provider: "local", revision: "main" })).toThrow(/40-character/);
+    expect(() => convertResponse(greedy, requestFor(greedy, model, local), localResponse({ revision: "b".repeat(40) }), now)).toThrow(/different model/);
+    expect(() => convertResponse(greedy, requestFor(greedy, model, local), localResponse({ output_text: " ho" }), now)).toThrow();
+  });
+
+  it("captures through an injected local transport without touching the network", async () => {
+    const root = workspace();
+    const record = await captureOne(root, greedy, model, async () => localResponse(), now, local);
+    expect(record.provenance!.provider).toBe("local");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

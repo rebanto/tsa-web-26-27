@@ -94,8 +94,13 @@ const TokenProbabilities = z.strictObject({
 });
 
 export const RecordingProvenance = z.strictObject({
-  provider: z.literal("openai"),
-  endpoint: z.literal("responses"),
+  /** `openai`: the paid Responses API. `local`: an open-weights model run on our own computer, for free. */
+  provider: z.enum(["openai", "local"]),
+  endpoint: z.enum(["responses", "transformers"]),
+  /** Local captures pin the exact model weights (a Hugging Face commit). */
+  modelRevision: z.string().regex(/^[a-f0-9]{40}$/).optional(),
+  /** Local captures name the software that ran the model. */
+  runtime: z.string().min(1).optional(),
   responseId: z.string().min(1),
   requestedModel: z.string().min(1),
   recordedAt: z.iso.datetime(),
@@ -106,6 +111,14 @@ export const RecordingProvenance = z.strictObject({
   maxOutputTokens: z.number().int().positive(),
   topLogprobs: z.number().int().min(0).max(20),
   temperature: z.number().min(0).max(2).optional(),
+}).superRefine((provenance, ctx) => {
+  const local = provenance.provider === "local";
+  if (local !== (provenance.endpoint === "transformers")) {
+    ctx.addIssue({ code: "custom", path: ["endpoint"], message: "Local captures use the transformers endpoint; OpenAI captures use responses." });
+  }
+  if (local && (!provenance.modelRevision || !provenance.runtime)) {
+    ctx.addIssue({ code: "custom", path: ["modelRevision"], message: "Local captures must pin the model revision and name the runtime." });
+  }
 });
 
 /** A model output recorded once by the pipeline and served as data. */

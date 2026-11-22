@@ -11,7 +11,11 @@ import { LessonChecks } from "../checks/LessonChecks";
 import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
+import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
+import { recordedOutput } from "../../core/recorded";
 import "../../styles/tokenizer.css";
+import "../../styles/next-token.css";
+import ProvenanceCard from "./ProvenanceCard.astro";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
@@ -31,6 +35,18 @@ const cfg = figure.config as {
   sortItems?: F1SortItem[];
   corpusText?: string;
   corpusLabel?: string;
+  /** id of a recorded output (with token probabilities) to show as a next-token fan. */
+  recording?: string;
+};
+const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
+if (recording && !recording.logprobs) throw new Error(`${cfg.recording}: a next-token fan needs a recording with token probabilities.`);
+const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs && {
+  prompt: recording.prompt,
+  modelName: recording.model.split("/").at(-1) ?? recording.model,
+  positions: recording.logprobs.map((position) => ({
+    token: position.token,
+    top: position.top.map(({ token, p }) => ({ token, p })),
+  })),
 };
 ---
 
@@ -51,9 +67,26 @@ const cfg = figure.config as {
             sortItems={cfg.sortItems}
             corpusText={cfg.corpusText}
             corpusLabel={cfg.corpusLabel}
-          />
+            fan={fan}
+          >
+            {recording && <ProvenanceCard output={recording} />}
+          </F1ErasDemo>
         ) : figure.component === "F3TokensDemo" ? (
-          <F3TokensDemo client:visible />
+          <>
+            <F3TokensDemo client:visible />
+            {fan && recording && (
+              <section class="lesson__fan" aria-label="From tokens to the next token">
+                <h2 class="lesson__fan-title">Then: which token comes next?</h2>
+                <p>
+                  A language model reads the tokens and gives every token in its vocabulary a probability of coming next.
+                  This model uses its own tokenizer, not the cl100k_base one above, so its pieces can differ.
+                </p>
+                <NextTokenFan client:visible {...fan}>
+                  <ProvenanceCard output={recording} />
+                </NextTokenFan>
+              </section>
+            )}
+          </>
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )
@@ -83,6 +116,14 @@ const cfg = figure.config as {
   }
   .lesson__figure {
     margin: var(--space-5) 0;
+  }
+  .lesson__fan {
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+  .lesson__fan-title {
+    font-size: var(--step-1);
   }
   .lesson__figcaption {
     font-family: var(--font-mono);
