@@ -22,7 +22,10 @@ export interface LessonChecksProps {
 }
 
 export function LessonChecks({ lessonId, section, checks }: LessonChecksProps) {
-  const { events } = useProgressEvents();
+  // Answers always go into the learner's own profile, so completion is judged
+  // there too, even while the labeled sample profile is on screen.
+  const { store } = useProgressEvents();
+  const events = store.mineEvents();
   const [completedLocally, setCompletedLocally] = useState<Record<string, boolean>>({});
 
   useEffect(() => {

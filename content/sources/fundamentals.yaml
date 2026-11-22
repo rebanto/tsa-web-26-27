@@ -61,8 +61,11 @@
   authors: [Aleksandar Petrov, Emanuele La Malfa, Philip H. S. Torr, Adel Bibi]
   year: 2023
   container: Advances in Neural Information Processing Systems (NeurIPS)
+  url: https://arxiv.org/abs/2305.15425
+  accessed: "2026-11-21"
+  usedIn: [f3-tokens-next-word]
   verified: false
-  note: Planned for F3 (Token Tax).
+  note: "Agent reviewed the abstract and metadata; use for tokenizer-specific comparisons, not claims about every language model. Human source review pending."
 
 - id: jurafsky-martin-slp
   kind: book
@@ -80,4 +83,27 @@
   year: 2007
   container: Journal of the American Statistical Association
   verified: false
-  note: Planned for F3 and Progress (the XP rule).
+  note: "Background for the separate confidence score, not the factual or ethics XP amounts. Human source review pending."
+
+- id: webis-clickbait-17
+  kind: dataset
+  title: Webis-Clickbait-17
+  authors: [Webis]
+  year: 2017
+  url: https://webis.de/data/webis-clickbait-17.html
+  accessed: "2026-11-21"
+  usedIn: [f2-train-and-break]
+  verified: false
+  note: "Candidate only. Agent reviewed the corpus description and annotation scale. Download/license could not be verified; do not redistribute posts or linked articles yet. Public availability is not permission."
+
+- id: flores-200
+  kind: dataset
+  title: FLORES-200 Evaluation Benchmark
+  authors: [NLLB Team]
+  year: 2022
+  url: https://github.com/facebookresearch/flores/tree/main/flores200
+  accessed: "2026-11-21"
+  usedIn: [f3-tokens-next-word]
+  license: CC BY-SA 4.0
+  verified: false
+  note: "Agent reviewed the original README and parent license listing. Candidate parallel sentences in eng_Latn, spa_Latn, hin_Deva and kor_Hang; freeze a revision, split and row before importing. Preserve attribution and ShareAlike obligations for adapted excerpts. Human language/source review pending."

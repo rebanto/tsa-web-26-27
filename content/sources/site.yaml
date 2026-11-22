@@ -81,3 +81,13 @@
   usedIn: [site]
   verified: false
   note: Self-hosted font packages for the two Atkinson Hyperlegible faces.
+
+- id: lighthouse-ci
+  kind: software
+  title: Lighthouse CI
+  authors: [GoogleChrome contributors]
+  url: https://github.com/GoogleChrome/lighthouse-ci
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: "Development-only mobile performance audit tooling, pinned at 0.16.1. Agent reviewed configuration documentation; human source review pending. Not shipped in the browser bundle."

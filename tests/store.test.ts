@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { createStore, STORAGE_KEY, type StorageLike } from "../src/core/store";
+import { describe, expect, it, vi } from "vitest";
+import { BACKUP_KEY, createStore, STORAGE_KEY, type StorageLike } from "../src/core/store";
 import { calibration, completion, firstAnswers, totalXp } from "../src/core/selectors";
 import { sampleProgressEvents } from "../src/fixtures/sample-progress";
 import type { ProgressEvent } from "../src/core/contracts/events";
@@ -19,6 +19,94 @@ const answer = (checkId: string, confidence: 0.5 | 0.75 | 0.95, correct: boolean
 });
 
 describe("progress store", () => {
+  it("keeps both tabs' answers when two tabs share storage", () => {
+    const storage = memoryStorage();
+    const tabA = createStore({ storage });
+    const tabB = createStore({ storage });
+    tabA.record(answer("from-a", 0.75, true, 1));
+    tabB.record(answer("from-b", 0.75, true, 2));
+    expect(createStore({ storage }).events().map((e) => e.type === "check.answered" && e.checkId)).toEqual(["from-a", "from-b"]);
+  });
+
+  it("refreshes from storage and notifies only when another tab changed it", () => {
+    const storage = memoryStorage();
+    const tabA = createStore({ storage });
+    const tabB = createStore({ storage });
+    const notify = vi.fn();
+    tabB.subscribe(notify);
+    tabB.refresh();
+    expect(notify).not.toHaveBeenCalled();
+    tabA.record(answer("from-a", 0.75, true));
+    tabB.refresh();
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(tabB.events()).toHaveLength(1);
+  });
+
+  it("backs up unreadable saved progress and recovers the valid events", () => {
+    const storage = memoryStorage();
+    const good = answer("good", 0.75, true);
+    const raw = JSON.stringify({ version: 1, active: "mine", events: [good, { type: "not-an-event" }] });
+    storage.setItem(STORAGE_KEY, raw);
+    const store = createStore({ storage });
+    expect(store.events()).toEqual([good]);
+    expect(storage.getItem(BACKUP_KEY)).toBe(raw);
+    store.record(answer("next", 0.5, false));
+    expect(storage.getItem(BACKUP_KEY)).toBe(raw);
+    expect(createStore({ storage }).events()).toHaveLength(2);
+  });
+
+  it("reports the learner's own events while the sample is shown", () => {
+    const store = createStore({ sampleEvents: sampleProgressEvents });
+    const own = answer("mine", 0.95, true);
+    store.record(own);
+    store.setActive("sample");
+    expect(store.events()).toBe(sampleProgressEvents);
+    expect(store.mineEvents()).toEqual([own]);
+  });
+
+  it("rejects corrupted UTF-8 without changing saved progress or the active profile", () => {
+    const storage = memoryStorage();
+    const store = createStore({ storage, sampleEvents: sampleProgressEvents });
+    store.record(answer("mine", 0.75, true));
+    store.setActive("sample");
+    const before = storage.getItem(STORAGE_KEY);
+    const notify = vi.fn();
+    store.subscribe(notify);
+    const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, events: [{
+      type: "ethics.ruling", at: 0, lessonId: "case-a", checkId: "call-a",
+      lenses: ["consent"], initialCall: "café", finalCall: "café",
+    }] }));
+    const accent = bytes.indexOf(0xc3);
+    expect(accent).toBeGreaterThan(-1);
+    bytes[accent + 1] = 0x28; // Invalid UTF-8 continuation, still inside a JSON string.
+    const damaged = btoa(String.fromCharCode(...bytes));
+    expect(() => store.importCode(damaged)).toThrow();
+    expect(store.active()).toBe("sample");
+    expect(storage.getItem(STORAGE_KEY)).toBe(before);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("exports the learner's own history while displaying sample progress", () => {
+    const store = createStore({ sampleEvents: sampleProgressEvents });
+    const own = answer("mine", 0.95, true);
+    store.record(own);
+    store.setActive("sample");
+    const restored = createStore({});
+    restored.importCode(store.exportCode());
+    expect(restored.events()).toEqual([own]);
+    expect(restored.active()).toBe("mine");
+  });
+
+  it("does not save or notify when an invalid event is rejected", () => {
+    const storage = memoryStorage();
+    const store = createStore({ storage });
+    const notify = vi.fn();
+    store.subscribe(notify);
+    expect(() => store.record({ ...answer("invalid", 0.95, true), confidence: 0.99 } as unknown as ProgressEvent)).toThrow();
+    expect(store.events()).toEqual([]);
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+    expect(notify).not.toHaveBeenCalled();
+  });
   it("persists events and reloads them", () => {
     const storage = memoryStorage();
     createStore({ storage }).record(answer("c1", 0.75, true));

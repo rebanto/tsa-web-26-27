@@ -16,9 +16,13 @@
     "lint": "eslint .",
     "test": "vitest run",
     "tokenizer:example": "tsx scripts/tokenizer-example.ts",
+    "record": "node --env-file-if-exists=.env.local --import tsx scripts/record-models.ts",
+    "record:edit": "tsx scripts/edit-recording.ts",
     "spell": "cspell --no-progress \"content/**/*.{md,yaml}\" \"src/**/*.{astro,ts,tsx}\"",
     "check:links": "tsx scripts/check-links.ts",
     "check:budget": "tsx scripts/check-budget.ts",
+    "check:performance": "lhci autorun --config=lighthouse.config.mjs",
+    "performance:summary": "tsx scripts/lighthouse-summary.ts",
     "ci": "npm run validate && npm run rules && npm run lint && npm run typecheck && npm run test && npm run spell && npm run build && npm run check:links && npm run check:budget"
   },
   "dependencies": {
@@ -35,6 +39,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

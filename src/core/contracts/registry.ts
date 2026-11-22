@@ -64,6 +64,50 @@ export const GlossaryTerm = z.strictObject({
 export type GlossaryTerm = z.infer<typeof GlossaryTerm>;
 export const GlossaryFile = z.array(GlossaryTerm);
 
+const Sha256 = z.string().regex(/^[a-f0-9]{64}$/);
+const Bytes = z.array(z.number().int().min(0).max(255));
+
+/** API probabilities remain absolute; a top-k list is not the whole distribution. */
+const TokenCandidate = z.strictObject({
+  token: z.string(),
+  p: z.number().min(0).max(1),
+  bytes: Bytes.optional(),
+  logprob: z.number().max(0).optional(),
+}).refine((candidate) => candidate.logprob === undefined || Math.abs(Math.exp(candidate.logprob) - candidate.p) < 1e-8,
+  { message: "Probability must equal exp(logprob); do not normalize the displayed candidates." });
+
+const TokenProbabilities = z.strictObject({
+  token: z.string(),
+  bytes: Bytes.optional(),
+  logprob: z.number().max(0).optional(),
+  top: z.array(TokenCandidate).min(1).max(20),
+}).superRefine((position, ctx) => {
+  if (position.top.reduce((sum, candidate) => sum + candidate.p, 0) > 1 + 1e-6) {
+    ctx.addIssue({ code: "custom", path: ["top"], message: "Candidate probabilities exceed one." });
+  }
+  const seen = new Set<string>();
+  for (const candidate of position.top) {
+    const key = candidate.bytes ? JSON.stringify(candidate.bytes) : candidate.token;
+    if (seen.has(key)) ctx.addIssue({ code: "custom", path: ["top"], message: "Duplicate candidate token." });
+    seen.add(key);
+  }
+});
+
+export const RecordingProvenance = z.strictObject({
+  provider: z.literal("openai"),
+  endpoint: z.literal("responses"),
+  responseId: z.string().min(1),
+  requestedModel: z.string().min(1),
+  recordedAt: z.iso.datetime(),
+  requestSha256: Sha256,
+  rawResponseSha256: Sha256,
+  sourceOutputSha256: Sha256,
+  outputSha256: Sha256,
+  maxOutputTokens: z.number().int().positive(),
+  topLogprobs: z.number().int().min(0).max(20),
+  temperature: z.number().min(0).max(2).optional(),
+});
+
 /** A model output recorded once by the pipeline and served as data. */
 export const RecordedOutput = z.strictObject({
   id: Id,
@@ -74,9 +118,26 @@ export const RecordedOutput = z.strictObject({
   /** Every manual edit we made, in plain words. Shown by the provenance card. */
   edits: z.array(z.string()).default([]),
   /** Next-token probabilities, where the figure needs them. */
-  logprobs: z
-    .array(z.strictObject({ token: z.string(), top: z.array(z.strictObject({ token: z.string(), p: z.number().min(0).max(1) })) }))
-    .optional(),
+  logprobs: z.array(TokenProbabilities).min(1).optional(),
+  /** Optional for legacy fixtures; new pipeline captures always include it. */
+  provenance: RecordingProvenance.optional(),
+}).superRefine((record, ctx) => {
+  if (record.edits.length > 0 && record.logprobs) {
+    ctx.addIssue({ code: "custom", path: ["logprobs"], message: "Edited output cannot retain probabilities from the original text." });
+  }
+  if (record.provenance && record.provenance.sourceOutputSha256 !== record.provenance.outputSha256 && record.edits.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["edits"], message: "Changed output needs an edit explanation." });
+  }
+  if (record.logprobs?.some((position) => position.bytes !== undefined) && record.logprobs.some((position) => position.bytes === undefined)) {
+    ctx.addIssue({ code: "custom", path: ["logprobs"], message: "Supply token bytes for every position or omit them throughout a legacy recording." });
+  }
+  if (record.logprobs?.every((position) => position.bytes !== undefined)) {
+    const bytes = Uint8Array.from(record.logprobs.flatMap((position) => position.bytes!));
+    const expected = new TextEncoder().encode(record.output);
+    if (bytes.length !== expected.length || bytes.some((byte, index) => byte !== expected[index])) {
+      ctx.addIssue({ code: "custom", path: ["logprobs"], message: "Token bytes do not reconstruct the displayed output." });
+    }
+  }
 });
 export type RecordedOutput = z.infer<typeof RecordedOutput>;
 

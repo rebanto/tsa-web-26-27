@@ -3,7 +3,7 @@
  * the `Highlight AI Examples` toggle state shared with Base/Footer.
  */
 import { useSyncExternalStore } from "react";
-import { createStore, type ProgressStore } from "./store";
+import { browserStorage, createStore, STORAGE_KEY, type ProgressStore } from "./store";
 import type { ProgressEvent } from "./contracts/events";
 import { sampleProgressEvents } from "../fixtures/sample-progress";
 
@@ -15,13 +15,13 @@ export function getClientStore(): ProgressStore {
     return memoryStore;
   }
   if (!browserStore) {
-    let storage: Storage | undefined;
-    try {
-      storage = window.localStorage;
-    } catch {
-      storage = undefined;
-    }
-    browserStore = createStore({ storage, sampleEvents: sampleProgressEvents });
+    const store = createStore({ storage: browserStorage(), sampleEvents: sampleProgressEvents });
+    // Another tab saved progress: pick it up so this tab neither shows stale
+    // numbers nor writes over the newer history.
+    window.addEventListener("storage", (event) => {
+      if (event.key === STORAGE_KEY || event.key === null) store.refresh();
+    });
+    browserStore = store;
   }
   return browserStore;
 }

@@ -6,16 +6,16 @@
  * so every model output on the site carries its model and date.
  */
 import { ModelCheckAnswer, RecordedOutput } from "./contracts/registry";
+import { recordedCatalogErrors } from "./recorded-validation";
 
 const outputFiles = import.meta.glob<unknown>("/content/recorded/outputs/*.json", { eager: true, import: "default" });
 const answerFiles = import.meta.glob<unknown>("/content/recorded/model-answers/*.json", { eager: true, import: "default" });
 
-const outputs = new Map(
-  Object.values(outputFiles)
-    .flatMap((data) => RecordedOutput.array().parse(data))
-    .map((o) => [o.id, o] as const),
-);
+const outputList = Object.values(outputFiles).flatMap((data) => RecordedOutput.array().parse(data));
 const answers = Object.values(answerFiles).flatMap((data) => ModelCheckAnswer.array().parse(data));
+const errors = recordedCatalogErrors(outputList, answers);
+if (errors.length) throw new Error(errors.join("\n"));
+const outputs = new Map(outputList.map((output) => [output.id, output] as const));
 
 export function recordedOutput(id: string): RecordedOutput {
   const output = outputs.get(id);

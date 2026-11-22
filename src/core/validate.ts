@@ -64,6 +64,8 @@ export function crossValidate(bundle: ContentBundle): string[] {
   // Unique lesson ids, and unique order within a section.
   const byId = new Map<string, LessonEntry>();
   const byOrder = new Map<string, LessonEntry>();
+  // Progress events identify checks by ID, so that ID must be unique site-wide.
+  const checkOwners = new Map<string, LessonEntry>();
   for (const lesson of lessons) {
     const { id, section, order } = lesson.data;
     const dupe = byId.get(id);
@@ -73,6 +75,11 @@ export function crossValidate(bundle: ContentBundle): string[] {
     const clash = byOrder.get(key);
     if (clash) errors.push(`${lesson.file}: ${section} order ${order} is also used by ${clash.file}`);
     byOrder.set(key, lesson);
+    for (const check of lesson.data.checks) {
+      const owner = checkOwners.get(check.id);
+      if (owner) errors.push(`${lesson.file}: check id "${check.id}" is also used by ${owner.file}`);
+      checkOwners.set(check.id, lesson);
+    }
   }
 
   // Each mechanism is taught by at most one lesson, so `Why it happens ←` has one target.
