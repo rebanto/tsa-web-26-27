@@ -1,0 +1,60 @@
+/**
+ * SAMPLE headlines for the draft F2 figure.
+ *
+ * Written for this draft so the classifier can be built and tested before the
+ * real labeled dataset is cleared. They are not real news and not from any
+ * dataset. The planned source is Webis-Clickbait-17 (`webis-clickbait-17` in
+ * content/sources/fundamentals.yaml), whose license is still unverified.
+ * Replace these with a cleared, cited subset before F2 ships; the figure shows
+ * a "sample" label while `SAMPLE_HEADLINES_ARE_PLACEHOLDERS` is true.
+ *
+ * Some headlines are deliberately hard: clickbait with no caps or "!", and
+ * normal news with an acronym (NASA, AI) or a quoted "!". Two measurements
+ * can't separate them perfectly, and the lesson needs that.
+ */
+import type { Headline } from "./classifier";
+
+export const SAMPLE_HEADLINES_ARE_PLACEHOLDERS = true;
+
+export const SAMPLE_HEADLINES: readonly Headline[] = [
+  // Training: clickbait
+  { id: "c1", set: "train", label: 1, text: "You WON'T BELIEVE What This Teacher Found in Her Desk!!" },
+  { id: "c2", set: "train", label: 1, text: "This ONE Study Trick Will Change Your Life!" },
+  { id: "c3", set: "train", label: 1, text: "Doctors HATE This Simple Morning Habit" },
+  { id: "c4", set: "train", label: 1, text: "SHOCKING: What Happens When You Skip Breakfast for a Week!!!" },
+  { id: "c5", set: "train", label: 1, text: "10 Lunch Ideas That Will Make Everyone JEALOUS!" },
+  { id: "c6", set: "train", label: 1, text: "She Opened Her Locker and Could NOT Believe Her Eyes!!" },
+  { id: "c7", set: "train", label: 1, text: "The Homework Hack Teachers Don't Want You to Know" },
+  { id: "c8", set: "train", label: 1, text: "WAIT Until You See What This Dog Does Next!!!" },
+  { id: "c9", set: "train", label: 1, text: "This Is the BEST Pizza in the Country, and It's Not Even Close!" },
+  { id: "c10", set: "train", label: 1, text: "Nobody Expected What Happened at This Science Fair!" },
+  { id: "c11", set: "train", label: 1, text: "STOP Doing This Before Your Next Test!!" },
+  { id: "c12", set: "train", label: 1, text: "What This Kid Built in His Garage Will AMAZE You!" },
+  // Training: normal
+  { id: "n1", set: "train", label: 0, text: "City Council Approves New Bike Lanes Downtown" },
+  { id: "n2", set: "train", label: 0, text: "School Board Delays Vote on Later Start Times" },
+  { id: "n3", set: "train", label: 0, text: "Local Library Extends Weekend Hours for Exam Season" },
+  { id: "n4", set: "train", label: 0, text: "NASA Delays Launch After Engine Sensor Fault" },
+  { id: "n5", set: "train", label: 0, text: "Heavy Rain Expected Across the Region on Friday" },
+  { id: "n6", set: "train", label: 0, text: "High School Robotics Team Qualifies for State Finals" },
+  { id: "n7", set: "train", label: 0, text: "Study Finds Teens Sleep Less During Exam Weeks" },
+  { id: "n8", set: "train", label: 0, text: "New AI Rules Proposed for State Classrooms" },
+  { id: "n9", set: "train", label: 0, text: "Students Rally for Longer Lunch: 'We Need Time!'" },
+  { id: "n10", set: "train", label: 0, text: "Museum Opens Free Exhibit on Ancient Maps" },
+  { id: "n11", set: "train", label: 0, text: "Gas Prices Fall for Third Straight Week" },
+  { id: "n12", set: "train", label: 0, text: "Water Main Break Closes Two Downtown Streets" },
+  // New headlines (held back): clickbait
+  { id: "tc1", set: "test", label: 1, text: "This Video Will Make You CRY Happy Tears!!" },
+  { id: "tc2", set: "test", label: 1, text: "INSANE Trick to Finish Homework in 10 Minutes!" },
+  { id: "tc3", set: "test", label: 1, text: "What Happened Next Will SHOCK You!!!" },
+  { id: "tc4", set: "test", label: 1, text: "Teachers Are Obsessed With This New App!" },
+  { id: "tc5", set: "test", label: 1, text: "The Real Reason You're Always Tired (It's Not What You Think)" },
+  { id: "tc6", set: "test", label: 1, text: "You NEED to See This Before Summer!!" },
+  // New headlines (held back): normal
+  { id: "tn1", set: "test", label: 0, text: "County Opens Two New Cooling Centers" },
+  { id: "tn2", set: "test", label: 0, text: "Students Present Research at Regional Science Fair" },
+  { id: "tn3", set: "test", label: 0, text: "FAA Reviews Airport Noise Complaints" },
+  { id: "tn4", set: "test", label: 0, text: "Team Wins Title in Overtime: 'Unreal!' Says Coach" },
+  { id: "tn5", set: "test", label: 0, text: "Library Adds Laptop Lending Program" },
+  { id: "tn6", set: "test", label: 0, text: "Report Shows Rise in Electric Bus Use" },
+];
