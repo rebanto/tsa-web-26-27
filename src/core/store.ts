@@ -12,6 +12,8 @@ import { z } from "zod";
 import { ProgressEvent } from "./contracts/events";
 
 export const STORAGE_KEY = "progress:v1";
+/** Where unreadable saved progress is kept, untouched, before anything overwrites it. */
+export const BACKUP_KEY = "progress:v1:unreadable";
 export const SCHEMA_VERSION = 1;
 
 export type ProfileId = "mine" | "sample";
@@ -32,6 +34,8 @@ export interface StorageLike {
 export interface ProgressStore {
   /** Events of the active profile. */
   events(): readonly ProgressEvent[];
+  /** The learner's own events, whichever profile is shown. */
+  mineEvents(): readonly ProgressEvent[];
   active(): ProfileId;
   setActive(profile: ProfileId): void;
   /** Always records into `mine`, even while the sample is shown. */
@@ -40,6 +44,8 @@ export interface ProgressStore {
   /** Replaces `mine` with the events in a code. Throws on an invalid code. */
   importCode(code: string): void;
   subscribe(listener: () => void): () => void;
+  /** Re-reads storage (another tab may have saved) and notifies if it changed. */
+  refresh(): void;
 }
 
 function emptyState(): Persisted {
@@ -48,15 +54,37 @@ function emptyState(): Persisted {
 
 function read(storage: StorageLike | undefined): Persisted {
   if (!storage) return emptyState();
+  let raw: string | null;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return emptyState();
-    const parsed = Persisted.safeParse(JSON.parse(raw));
-    // A future schema version adds its migration here before giving up.
-    return parsed.success ? parsed.data : emptyState();
+    raw = storage.getItem(STORAGE_KEY);
   } catch {
     return emptyState();
   }
+  if (!raw) return emptyState();
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    json = undefined;
+  }
+  const parsed = Persisted.safeParse(json);
+  // A future schema version adds its migration here before giving up.
+  if (parsed.success) return parsed.data;
+  // Never let one bad event silently erase a learner's history: keep the raw
+  // text aside once, then recover every event that is still valid.
+  try {
+    if (storage.getItem(BACKUP_KEY) === null) storage.setItem(BACKUP_KEY, raw);
+  } catch {
+    // Storage full or blocked: recovery below still works in memory.
+  }
+  const loose = json as { active?: unknown; events?: unknown } | undefined;
+  const events = Array.isArray(loose?.events)
+    ? loose.events.flatMap((event) => {
+        const result = ProgressEvent.safeParse(event);
+        return result.success ? [result.data] : [];
+      })
+    : [];
+  return { version: SCHEMA_VERSION, active: loose?.active === "sample" ? "sample" : "mine", events };
 }
 
 function toBase64Url(text: string): string {
@@ -83,7 +111,13 @@ export function createStore(options: {
   let state = read(storage);
   const listeners = new Set<() => void>();
 
-  function commit(next: Persisted) {
+  function notify() {
+    for (const listener of listeners) listener();
+  }
+
+  /** Applies a change on top of the latest saved state, so tabs don't overwrite each other. */
+  function commit(change: (current: Persisted) => Persisted) {
+    const next = change(storage ? latest() : state);
     state = next;
     if (storage) {
       try {
@@ -92,14 +126,28 @@ export function createStore(options: {
         // Storage full or blocked: keep working in memory.
       }
     }
-    for (const listener of listeners) listener();
+    notify();
+  }
+
+  /** The saved state, unless storage is unreadable; then what this tab already has. */
+  function latest(): Persisted {
+    try {
+      if (!storage?.getItem(STORAGE_KEY)) return state;
+    } catch {
+      return state;
+    }
+    return read(storage);
   }
 
   return {
     events: () => (state.active === "sample" ? sampleEvents : state.events),
+    mineEvents: () => state.events,
     active: () => state.active,
-    setActive: (profile) => commit({ ...state, active: profile }),
-    record: (event) => commit({ ...state, events: [...state.events, ProgressEvent.parse(event)] }),
+    setActive: (profile) => commit((current) => ({ ...current, active: profile })),
+    record: (event) => {
+      const valid = ProgressEvent.parse(event);
+      commit((current) => ({ ...current, events: [...current.events, valid] }));
+    },
     exportCode: () => toBase64Url(JSON.stringify({ v: SCHEMA_VERSION, events: state.events })),
     importCode: (code) => {
       let payload: unknown;
@@ -110,11 +158,18 @@ export function createStore(options: {
       }
       const parsed = ExportPayload.safeParse(payload);
       if (!parsed.success) throw new Error("That progress code is damaged or from a different version.");
-      commit({ ...state, active: "mine", events: parsed.data.events });
+      commit((current) => ({ ...current, active: "mine", events: parsed.data.events }));
     },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
+    },
+    refresh: () => {
+      if (!storage) return;
+      const next = latest();
+      if (JSON.stringify(next) === JSON.stringify(state)) return;
+      state = next;
+      notify();
     },
   };
 }

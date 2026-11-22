@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createStore, STORAGE_KEY, type StorageLike } from "../src/core/store";
+import { BACKUP_KEY, createStore, STORAGE_KEY, type StorageLike } from "../src/core/store";
 import { calibration, completion, firstAnswers, totalXp } from "../src/core/selectors";
 import { sampleProgressEvents } from "../src/fixtures/sample-progress";
 import type { ProgressEvent } from "../src/core/contracts/events";
@@ -19,6 +19,51 @@ const answer = (checkId: string, confidence: 0.5 | 0.75 | 0.95, correct: boolean
 });
 
 describe("progress store", () => {
+  it("keeps both tabs' answers when two tabs share storage", () => {
+    const storage = memoryStorage();
+    const tabA = createStore({ storage });
+    const tabB = createStore({ storage });
+    tabA.record(answer("from-a", 0.75, true, 1));
+    tabB.record(answer("from-b", 0.75, true, 2));
+    expect(createStore({ storage }).events().map((e) => e.type === "check.answered" && e.checkId)).toEqual(["from-a", "from-b"]);
+  });
+
+  it("refreshes from storage and notifies only when another tab changed it", () => {
+    const storage = memoryStorage();
+    const tabA = createStore({ storage });
+    const tabB = createStore({ storage });
+    const notify = vi.fn();
+    tabB.subscribe(notify);
+    tabB.refresh();
+    expect(notify).not.toHaveBeenCalled();
+    tabA.record(answer("from-a", 0.75, true));
+    tabB.refresh();
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(tabB.events()).toHaveLength(1);
+  });
+
+  it("backs up unreadable saved progress and recovers the valid events", () => {
+    const storage = memoryStorage();
+    const good = answer("good", 0.75, true);
+    const raw = JSON.stringify({ version: 1, active: "mine", events: [good, { type: "not-an-event" }] });
+    storage.setItem(STORAGE_KEY, raw);
+    const store = createStore({ storage });
+    expect(store.events()).toEqual([good]);
+    expect(storage.getItem(BACKUP_KEY)).toBe(raw);
+    store.record(answer("next", 0.5, false));
+    expect(storage.getItem(BACKUP_KEY)).toBe(raw);
+    expect(createStore({ storage }).events()).toHaveLength(2);
+  });
+
+  it("reports the learner's own events while the sample is shown", () => {
+    const store = createStore({ sampleEvents: sampleProgressEvents });
+    const own = answer("mine", 0.95, true);
+    store.record(own);
+    store.setActive("sample");
+    expect(store.events()).toBe(sampleProgressEvents);
+    expect(store.mineEvents()).toEqual([own]);
+  });
+
   it("rejects corrupted UTF-8 without changing saved progress or the active profile", () => {
     const storage = memoryStorage();
     const store = createStore({ storage, sampleEvents: sampleProgressEvents });
