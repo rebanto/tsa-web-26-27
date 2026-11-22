@@ -1,6 +1,8 @@
 # Proposed recording specifications
 
-Updated 2026-11-21. These are engineering specimens for content-owner review, not approved lesson prose, chosen model behavior or real recordings. No model or live-execution budget is selected. All current manifests default to dry run.
+Updated 2026-11-22. These are engineering specimens for content-owner review, not approved lesson prose. **`first-batch.json` has been captured** for free with the local provider (Qwen2.5-1.5B-Instruct, pinned; see [pipeline](recording-pipeline.md#free-local-provider-decision-2026-11-22)). The other four manifests are uncaptured and still default to dry run.
+
+**Decision for T2–T4 and E1 (2026-11-22):** don't capture these with the 1.5B local model. Those lessons are about how students' real assistants behave, and a tiny model's mistakes would misrepresent them. With no budget, the plan is to capture them in WP4/WP5 through a free route that keeps provenance: the free web tiers of the tools T1 already cites, recorded by a teammate as dated screenshots plus a typed transcript, reviewed like any other recording. A free-tier API key could also work if a teammate has one. A paid API stays out unless the team decides to spend.
 
 | Manifest under `scripts/recordings/` | Lesson and purpose | Requests | Maximum output tokens | Probabilities |
 | --- | --- | ---: | ---: | --- |

@@ -1,9 +1,12 @@
+import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { RecordedOutput } from "../../src/core/contracts/registry";
 import { Id } from "../../src/core/contracts/vocab";
-import { buildRecordingRequest, recordingIntegrityErrors, sha256 } from "./recording-integrity";
+import { buildRecordingRequest, recordingIntegrityErrors, sha256, type RecordingTarget } from "./recording-integrity";
+
+export type { RecordingTarget } from "./recording-integrity";
 
 export const RecordingJob = z.strictObject({
   id: Id,
@@ -21,9 +24,12 @@ export const RecordingPlan = z.array(RecordingJob).min(1).max(20).superRefine((j
   });
 });
 
-export function requestFor(job: RecordingJob, model: string) {
+export function requestFor(job: RecordingJob, model: string, target: RecordingTarget = { provider: "openai" }) {
   if (!model.trim()) throw new Error("Choose an explicit model ID before recording.");
-  return buildRecordingRequest(job.prompt, model, job);
+  if (target.provider === "local" && !/^[a-f0-9]{40}$/.test(target.revision)) {
+    throw new Error("Local captures need --revision with the model's full 40-character Hugging Face commit.");
+  }
+  return buildRecordingRequest(job.prompt, model, job, target);
 }
 export type RecordingRequest = ReturnType<typeof requestFor>;
 export type RecordingTransport = (request: RecordingRequest) => Promise<unknown>;
@@ -40,7 +46,53 @@ const ApiResponse = z.object({
   status: z.literal("completed"), output: z.array(z.looseObject({ type: z.string() })),
 });
 
+const Byte = z.number().int().min(0).max(255);
+const LocalCandidate = z.strictObject({ token: z.string(), bytes: z.array(Byte).optional(), logprob: z.number().max(0) });
+const LocalResponse = z.strictObject({
+  object: z.literal("local.response"), id: z.string().min(1), model: z.string().min(1),
+  revision: z.string().regex(/^[a-f0-9]{40}$/), created_at: z.number().int().nonnegative(),
+  status: z.literal("completed"), finish_reason: z.enum(["stop", "length"]), chat_template_prompt: z.string(),
+  runtime: z.strictObject({
+    transformers: z.string(), torch: z.string(), dtype: z.string(), device: z.string(), decoding: z.literal("greedy"),
+    chat_template: z.string(),
+  }),
+  output_text: z.string(),
+  logprobs: z.array(LocalCandidate.extend({ bytes: z.array(Byte), top_logprobs: z.array(LocalCandidate).min(1).optional() })),
+});
+type LocalRequest = Extract<RecordingRequest, { provider: "local" }>;
+
+function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unknown, recordedAt: Date): RecordedOutput {
+  const response = LocalResponse.parse(raw);
+  if (response.model !== request.model || response.revision !== request.revision) {
+    throw new Error("The local runner loaded a different model or revision than requested.");
+  }
+  if (!response.output_text.length) throw new Error("The local model returned empty output text.");
+  if (job.topLogprobs > 0 && response.logprobs.some((position) => !position.top_logprobs?.length)) {
+    throw new Error("Token probabilities were requested but not returned. No values were invented.");
+  }
+  const { runtime } = response;
+  return RecordedOutput.parse({
+    id: job.id, model: response.model,
+    date: new Date(response.created_at * 1000).toISOString().slice(0, 10),
+    prompt: job.prompt, output: response.output_text, edits: [],
+    ...(job.topLogprobs === 0 ? {} : { logprobs: response.logprobs.map((position) => ({
+      token: position.token, bytes: position.bytes, logprob: position.logprob,
+      top: (position.top_logprobs ?? []).map((candidate) => ({ ...candidate, p: Math.exp(candidate.logprob) })),
+    })) }),
+    provenance: {
+      provider: "local", endpoint: "transformers", responseId: response.id,
+      requestedModel: request.model, modelRevision: request.revision,
+      runtime: `transformers ${runtime.transformers} · torch ${runtime.torch} · ${runtime.dtype} on ${runtime.device} · ${runtime.decoding} decoding · chat template: ${runtime.chat_template}`,
+      recordedAt: recordedAt.toISOString(),
+      requestSha256: sha256(JSON.stringify(request)), rawResponseSha256: sha256(JSON.stringify(raw)),
+      sourceOutputSha256: sha256(response.output_text), outputSha256: sha256(response.output_text),
+      maxOutputTokens: job.maxOutputTokens, topLogprobs: job.topLogprobs, temperature: 0,
+    },
+  });
+}
+
 export function convertResponse(job: RecordingJob, request: RecordingRequest, raw: unknown, recordedAt: Date): RecordedOutput {
+  if (request.provider === "local") return convertLocalResponse(job, request, raw, recordedAt);
   const response = ApiResponse.parse(raw);
   const parts: z.infer<typeof ApiText>[] = [];
   for (const item of response.output) {
@@ -111,9 +163,12 @@ export function assertFreshPlan(root: string, jobs: RecordingJob[]): void {
 }
 
 /** A durable receipt is acquired before the API call, including uncertain failures. */
-export async function captureOne(root: string, job: RecordingJob, model: string, transport: RecordingTransport, now = new Date()): Promise<RecordedOutput> {
+export async function captureOne(
+  root: string, job: RecordingJob, model: string, transport: RecordingTransport, now = new Date(),
+  target: RecordingTarget = { provider: "openai" },
+): Promise<RecordedOutput> {
   RecordingJob.parse(job);
-  const request = requestFor(job, model);
+  const request = requestFor(job, model, target);
   assertFreshPlan(root, [job]);
   const paths = pathsFor(root, job.id);
   for (const directory of [".recordings/receipts", ".recordings/raw", "content/recorded/outputs"]) mkdirSync(join(root, directory), { recursive: true });
@@ -127,9 +182,11 @@ export async function captureOne(root: string, job: RecordingJob, model: string,
     writeFileSync(paths.output, JSON.stringify([record], null, 2) + "\n", { flag: "wx" });
     writeFileSync(paths.receipt, JSON.stringify({ ...receipt, state: "complete", responseId: record.provenance!.responseId }, null, 2) + "\n");
     return record;
-  } catch {
+  } catch (error) {
     writeFileSync(paths.receipt, JSON.stringify({ ...receipt, state: "needs-review" }, null, 2) + "\n");
-    throw new Error(`${job.id}: capture stopped. Review the local receipt and any raw response before using a new ID. No automatic retry was made.`);
+    // Only the local runner's errors are shown: it has no key or service body to leak.
+    const cause = target.provider === "local" && error instanceof Error ? ` Cause: ${error.message}` : "";
+    throw new Error(`${job.id}: capture stopped. Review the local receipt and any raw response before using a new ID. No automatic retry was made.${cause}`, { cause: error });
   }
 }
 
@@ -144,6 +201,41 @@ export function openAiTransport(apiKey: string): RecordingTransport {
     if (!response.ok) throw new Error(`OpenAI request failed (HTTP ${response.status}); service body was not logged.`);
     return response.json();
   };
+}
+
+/**
+ * Free provider: runs scripts/recordings/local_model.py in the project's local
+ * Python environment (`.recordings/venv`, or RECORDING_PYTHON). The request
+ * goes in on stdin; the raw response comes back on stdout.
+ */
+export function localTransport(root: string, python = process.env.RECORDING_PYTHON): RecordingTransport {
+  const interpreter = python?.trim() || [
+    join(root, ".recordings/venv/Scripts/python.exe"), join(root, ".recordings/venv/bin/python"),
+  ].find((path) => existsSync(path));
+  if (!interpreter) throw new Error("No local model environment. Follow docs/webmaster/recording-pipeline.md to create .recordings/venv.");
+  return (request) => new Promise((resolvePromise, reject) => {
+    const child = spawn(interpreter, [join(root, "scripts/recordings/local_model.py")], {
+      stdio: ["pipe", "pipe", "pipe"],
+      env: { HF_HOME: join(root, ".recordings/hf"), ...process.env, PYTHONIOENCODING: "utf-8" },
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(`Local model exited with code ${code}: ${stderr.trim().split("\n").at(-1) ?? ""}`));
+        return;
+      }
+      try {
+        resolvePromise(JSON.parse(stdout));
+      } catch {
+        reject(new Error("The local model did not return JSON."));
+      }
+    });
+    child.stdin.end(JSON.stringify(request));
+  });
 }
 
 export function editRecording(root: string, id: string, output: string, reason: string): RecordedOutput {

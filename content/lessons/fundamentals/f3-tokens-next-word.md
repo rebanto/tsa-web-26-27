@@ -25,7 +25,8 @@ figure:
       - text: "A token may contain only part of a UTF-8 character. Such tiles show bytes instead of inventing a replacement character; decoding all IDs together reconstructs the text."
       - text: "The word trace starts with single ASCII bytes, repeatedly merges the adjacent pair with the lowest available vocabulary rank, and checks the final IDs against the production encoder. It is limited to one word of English letters."
       - text: "The vocabulary loads as a separate chunk. The worked example was computed by scripts/tokenizer-example.ts, not typed in by hand. This tokenizer does not generate an answer."
-  config: {}
+  config:
+    recording: f3-next-token-paris
 checks:
   - id: f3-check-token-word
     type: multiple-choice

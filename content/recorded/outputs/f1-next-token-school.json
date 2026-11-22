@@ -1,0 +1,253 @@
+[
+  {
+    "id": "f1-next-token-school",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "date": "2026-11-22",
+    "prompt": "Continue this sentence with one word only, with no introduction: Students learn best when they",
+    "output": "are engaged.",
+    "edits": [],
+    "logprobs": [
+      {
+        "token": "are",
+        "bytes": [
+          97,
+          114,
+          101
+        ],
+        "logprob": -0.554870612588293,
+        "top": [
+          {
+            "token": "are",
+            "p": 0.5741465437259535,
+            "bytes": [
+              97,
+              114,
+              101
+            ],
+            "logprob": -0.554870612588293
+          },
+          {
+            "token": "engage",
+            "p": 0.045849989837821584,
+            "bytes": [
+              101,
+              110,
+              103,
+              97,
+              103,
+              101
+            ],
+            "logprob": -3.082380301919348
+          },
+          {
+            "token": "they",
+            "p": 0.03901992489981971,
+            "bytes": [
+              116,
+              104,
+              101,
+              121
+            ],
+            "logprob": -3.243682868447668
+          },
+          {
+            "token": "connect",
+            "p": 0.02230785549691966,
+            "bytes": [
+              99,
+              111,
+              110,
+              110,
+              101,
+              99,
+              116
+            ],
+            "logprob": -3.802816398110754
+          },
+          {
+            "token": "actively",
+            "p": 0.020297204391854687,
+            "bytes": [
+              97,
+              99,
+              116,
+              105,
+              118,
+              101,
+              108,
+              121
+            ],
+            "logprob": -3.8972721171048947
+          }
+        ]
+      },
+      {
+        "token": " engaged",
+        "bytes": [
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100
+        ],
+        "logprob": -0.20994794046110557,
+        "top": [
+          {
+            "token": " engaged",
+            "p": 0.8106264457107074,
+            "bytes": [
+              32,
+              101,
+              110,
+              103,
+              97,
+              103,
+              101,
+              100
+            ],
+            "logprob": -0.20994794046110557
+          },
+          {
+            "token": " motivated",
+            "p": 0.15276869323366213,
+            "bytes": [
+              32,
+              109,
+              111,
+              116,
+              105,
+              118,
+              97,
+              116,
+              101,
+              100
+            ],
+            "logprob": -1.8788303104562227
+          },
+          {
+            "token": " actively",
+            "p": 0.010338241516058699,
+            "bytes": [
+              32,
+              97,
+              99,
+              116,
+              105,
+              118,
+              101,
+              108,
+              121
+            ],
+            "logprob": -4.571905490509934
+          },
+          {
+            "token": " interested",
+            "p": 0.009283026151423741,
+            "bytes": [
+              32,
+              105,
+              110,
+              116,
+              101,
+              114,
+              101,
+              115,
+              116,
+              101,
+              100
+            ],
+            "logprob": -4.6795676914376685
+          },
+          {
+            "token": " encouraged",
+            "p": 0.003262168462745367,
+            "bytes": [
+              32,
+              101,
+              110,
+              99,
+              111,
+              117,
+              114,
+              97,
+              103,
+              101,
+              100
+            ],
+            "logprob": -5.725363132111497
+          }
+        ]
+      },
+      {
+        "token": ".",
+        "bytes": [
+          46
+        ],
+        "logprob": -0.0075948093647699695,
+        "top": [
+          {
+            "token": ".",
+            "p": 0.9924339583254296,
+            "bytes": [
+              46
+            ],
+            "logprob": -0.0075948093647699695
+          },
+          {
+            "token": "<|im_end|>",
+            "p": 0.004012936173772244,
+            "logprob": -5.518232092689965
+          },
+          {
+            "token": " in",
+            "p": 0.0015329753005615958,
+            "bytes": [
+              32,
+              105,
+              110
+            ],
+            "logprob": -6.480544791054223
+          },
+          {
+            "token": " and",
+            "p": 0.0007432238374454121,
+            "bytes": [
+              32,
+              97,
+              110,
+              100
+            ],
+            "logprob": -7.204513296913598
+          },
+          {
+            "token": ",",
+            "p": 0.0003142832805014975,
+            "bytes": [
+              44
+            ],
+            "logprob": -8.065215811562036
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · float32 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-ebdb71e53af7a53b30b8084f",
+      "requestedModel": "Qwen/Qwen2.5-1.5B-Instruct",
+      "recordedAt": "2026-11-22T06:19:36.143Z",
+      "requestSha256": "2570dc2fb685d3b035a5fe029df1ad810b6a61c7ada95ba30d45115a0968bc7b",
+      "rawResponseSha256": "cf439c33147e5226a215385dec900ba9b05c385d019c86e07cd320501bb30bed",
+      "sourceOutputSha256": "e7d07d60795d9fffd4ba21fc7a9d5079074ce79f627acaa08024be52c1d94202",
+      "outputSha256": "e7d07d60795d9fffd4ba21fc7a9d5079074ce79f627acaa08024be52c1d94202",
+      "maxOutputTokens": 64,
+      "topLogprobs": 5,
+      "temperature": 0
+    }
+  }
+]

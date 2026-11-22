@@ -91,3 +91,23 @@
   usedIn: [site]
   verified: false
   note: "Development-only mobile performance audit tooling, pinned at 0.16.1. Agent reviewed configuration documentation; human source review pending. Not shipped in the browser bundle."
+
+- id: hf-transformers
+  kind: software
+  title: Transformers
+  authors: [Hugging Face]
+  url: https://github.com/huggingface/transformers
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: "Recording tool only (scripts/recordings/local_model.py); not shipped to visitors. Pinned 4.57.3 in scripts/recordings/requirements.txt."
+
+- id: pytorch
+  kind: software
+  title: PyTorch
+  authors: [PyTorch Foundation]
+  url: https://pytorch.org
+  license: BSD-3-Clause
+  usedIn: [site]
+  verified: false
+  note: "Recording tool only; runs the local model. Pinned 2.9.1 (CPU build) in scripts/recordings/requirements.txt."

@@ -1,0 +1,11 @@
+# Free local recording environment (WP2.2). Install into .recordings/venv:
+#   python -m venv .recordings/venv
+#   .recordings/venv/Scripts/python -m pip install -r scripts/recordings/requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+# (On macOS/Linux the interpreter is .recordings/venv/bin/python.)
+torch==2.9.1
+transformers==4.57.3
+huggingface_hub==0.36.2
+hf-xet==1.8.0
+safetensors==0.8.0
+tokenizers==0.22.2
+numpy==2.5.5
