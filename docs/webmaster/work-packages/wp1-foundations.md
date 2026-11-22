@@ -62,10 +62,11 @@
 **Done when:** the component page passes an AA contrast check and looks right on a real phone.
 
 ### 1.5 Research list started · Tue Dec 1
-- [ ] Plan of Work Log started (date, task, time, initials) and everyone logging.
+- [ ] Plan of Work Log started (date, task, time, initials) and everyone logging. *Started; so far only agent rows. Each teammate adds their own sessions.*
 - [ ] For every P0 lesson: primary sources named, datasets and corpora chosen (headlines for F2, Token Tax parallel text for F3, Markov corpus for F1), and specimen permissions identified (E1 student essay, E2 media).
-- [ ] Recording requests drafted for WP2.2: which models, which prompts, which outputs need `logprobs`. **Prompts/probabilities prepared:** five proposed manifests pass offline dry runs; review criteria and multi-turn gaps documented in [recording specifications](../recording-specifications.md). Model selection remains open; no real captures yet.
+- [ ] Recording requests drafted for WP2.2: which models, which prompts, which outputs need `logprobs`. **Prompts/probabilities prepared:** five proposed manifests pass offline dry runs; review criteria and multi-turn gaps documented in [recording specifications](../recording-specifications.md). Model chosen 2026-11-22 for probability captures (free local Qwen2.5-1.5B-Instruct); F1/F3 captured. Model for T2–T4/E1 still open.
 - [x] Named primary-source candidates entered for all first-release lessons, with narrower agent review notes. Human verification, final dataset/excerpt selection and permissions remain open; see [research](../research.md).
+- [x] Agent link-and-metadata check of all 41 sources (2026-11-22): fixed a Moffatt link that opened the wrong case, the NotebookLM → Gemini Notebook rename, invented tool-page titles and five incomplete citations. See [source check](../source-check-2026-11-22.md). Human claim-level review remains.
 
 **Done when:** every P0 lesson has at least its primary sources in the registry.
 
@@ -83,3 +84,4 @@ Prepared procedures and blank evidence fields: [WP1 handoff checklist](../wp1-ha
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | claim lanes; start 1.1 and 1.2 |
 | 2026-11-21 | B, C, D | Claude (agent) | Branch `wp1-foundations`: Astro 7 + React 19 scaffold, pinned deps, CI workflow (validate, rules, lint, typecheck, tests, spell, build, links, JS budget), all contracts as Zod schemas with philosophy validation + 64 tests (a broken fixture per rule), stubs for every composition / check type / lesson piece, store + scoring + selectors, tokens + controls + dev component page, CONTRIBUTING. All checks green locally. | **Open:** connect Vercel (production + PR previews) and add Lighthouse mobile on previews (1.2); team sign-off on [decisions.md](../decisions.md) (1.1); check the component page on a real phone (1.4); verify the seeded sources and fill [research.md](../research.md) (1.5); start the [Plan of Work Log](../plan-of-work-log.md). |
+| 2026-11-22 | A | Claude (agent) | Source check of all 41 registry entries ([source-check-2026-11-22.md](../source-check-2026-11-22.md)); 4 problems fixed, `verified` left false. Reviewed PR #1: fixed cross-tab progress loss, silent wipe of a damaged save, and completion judged on the sample profile. | **Open:** teammates check lesson claims against sources; recheck Project Gutenberg (503 all day); dated help articles for every T1 tool fact; hosting decision (1.2). |

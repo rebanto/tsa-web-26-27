@@ -6,7 +6,7 @@
   title: GPT detectors are biased against non-native English writers
   authors: [Weixin Liang, Mert Yuksekgonul, Yining Mao, Eric Wu, James Zou]
   year: 2023
-  container: Patterns
+  container: "Patterns, vol. 4, no. 7, article 100779"
   url: https://doi.org/10.1016/j.patter.2023.100779
   accessed: "2026-11-21"
   usedIn: [e1-false-accusations]
@@ -16,9 +16,9 @@
 - id: al-ali-2026
   kind: paper
   title: "Different Time, Different Language: Revisiting the Bias Against Non-Native Speakers in GPT Detectors"
-  authors: [Adnan Al Ali, Jindrich Helcl, Jindrich Libovicky]
+  authors: [Adnan Al Ali, Jindřich Helcl, Jindřich Libovický]
   year: 2026
-  container: EACL Student Research Workshop
+  container: "Proceedings of the EACL 2026 Student Research Workshop, pp. 277–291"
   url: https://aclanthology.org/2026.eacl-srw.20/
   accessed: "2026-11-21"
   usedIn: [e1-false-accusations, e4-class-ai-policy]
@@ -34,7 +34,7 @@
   accessed: "2026-11-21"
   usedIn: [e2-fakes-consent]
   verified: false
-  note: "Located through the official indexed text; direct PDF fetch returned 403. Primary source candidate for the New Hampshire robocall case. Read the full decree before stating findings or settlement terms. No audio copied."
+  note: "Agent read the PDF on 2026-11-22: Order adopted and released August 21, 2024, File EB-TCD-24-00036425, resolving apparent violations of 47 CFR 64.6301(a) (STIR/SHAKEN caller ID authentication); the decree includes a $1,000,000 civil penalty. Primary source candidate for the New Hampshire robocall case. Read the full decree before stating findings or settlement terms. No audio copied."
 
 - id: unesco-student-ai-framework-2024
   kind: web
@@ -65,7 +65,8 @@
   title: "Moffatt v. Air Canada, 2024 BCCRT 149"
   year: 2024
   container: Civil Resolution Tribunal of British Columbia (Feb. 14, 2024)
-  url: https://decisions.civilresolutionbc.ca/crt/crtd/en/item/525338/index.do
+  url: https://decisions.civilresolutionbc.ca/crt/crtd/en/item/525448/index.do
+  accessed: "2026-11-22"
   usedIn: [e3-air-canada]
   verified: false
-  note: "Tribunal Member Christopher C. Rivers; CAD $812.02 awarded ($650.88 damages, $36.14 pre-judgment interest, $125.00 tribunal fees). Confirm directly against the published decision PDF."
+  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Human paragraph-level review pending."
