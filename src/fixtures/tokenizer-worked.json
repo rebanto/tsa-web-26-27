@@ -1,0 +1,265 @@
+{
+  "encoding": "cl100k_base",
+  "packageVersion": "4.1.2",
+  "snapshot": {
+    "text": "AI can sound right and still be wrong.",
+    "ids": [
+      15836,
+      649,
+      5222,
+      1314,
+      323,
+      2103,
+      387,
+      5076,
+      13
+    ],
+    "tiles": [
+      {
+        "id": 15836,
+        "bytes": [
+          65,
+          73
+        ],
+        "text": "AI"
+      },
+      {
+        "id": 649,
+        "bytes": [
+          32,
+          99,
+          97,
+          110
+        ],
+        "text": " can"
+      },
+      {
+        "id": 5222,
+        "bytes": [
+          32,
+          115,
+          111,
+          117,
+          110,
+          100
+        ],
+        "text": " sound"
+      },
+      {
+        "id": 1314,
+        "bytes": [
+          32,
+          114,
+          105,
+          103,
+          104,
+          116
+        ],
+        "text": " right"
+      },
+      {
+        "id": 323,
+        "bytes": [
+          32,
+          97,
+          110,
+          100
+        ],
+        "text": " and"
+      },
+      {
+        "id": 2103,
+        "bytes": [
+          32,
+          115,
+          116,
+          105,
+          108,
+          108
+        ],
+        "text": " still"
+      },
+      {
+        "id": 387,
+        "bytes": [
+          32,
+          98,
+          101
+        ],
+        "text": " be"
+      },
+      {
+        "id": 5076,
+        "bytes": [
+          32,
+          119,
+          114,
+          111,
+          110,
+          103
+        ],
+        "text": " wrong"
+      },
+      {
+        "id": 13,
+        "bytes": [
+          46
+        ],
+        "text": "."
+      }
+    ],
+    "decoded": "AI can sound right and still be wrong."
+  },
+  "trace": {
+    "word": "tokenization",
+    "steps": [
+      {
+        "pieces": [
+          "t",
+          "o",
+          "k",
+          "e",
+          "n",
+          "i",
+          "z",
+          "a",
+          "t",
+          "i",
+          "o",
+          "n"
+        ],
+        "pair": null,
+        "rank": null
+      },
+      {
+        "pieces": [
+          "t",
+          "o",
+          "k",
+          "e",
+          "n",
+          "i",
+          "z",
+          "a",
+          "t",
+          "i",
+          "on"
+        ],
+        "pair": "on",
+        "rank": 263
+      },
+      {
+        "pieces": [
+          "t",
+          "o",
+          "k",
+          "e",
+          "n",
+          "i",
+          "z",
+          "at",
+          "i",
+          "on"
+        ],
+        "pair": "at",
+        "rank": 266
+      },
+      {
+        "pieces": [
+          "t",
+          "o",
+          "k",
+          "en",
+          "i",
+          "z",
+          "at",
+          "i",
+          "on"
+        ],
+        "pair": "en",
+        "rank": 268
+      },
+      {
+        "pieces": [
+          "t",
+          "o",
+          "k",
+          "en",
+          "i",
+          "z",
+          "at",
+          "ion"
+        ],
+        "pair": "ion",
+        "rank": 290
+      },
+      {
+        "pieces": [
+          "t",
+          "o",
+          "k",
+          "en",
+          "i",
+          "z",
+          "ation"
+        ],
+        "pair": "ation",
+        "rank": 367
+      },
+      {
+        "pieces": [
+          "t",
+          "o",
+          "k",
+          "en",
+          "iz",
+          "ation"
+        ],
+        "pair": "iz",
+        "rank": 450
+      },
+      {
+        "pieces": [
+          "t",
+          "ok",
+          "en",
+          "iz",
+          "ation"
+        ],
+        "pair": "ok",
+        "rank": 564
+      },
+      {
+        "pieces": [
+          "t",
+          "oken",
+          "iz",
+          "ation"
+        ],
+        "pair": "oken",
+        "rank": 1713
+      },
+      {
+        "pieces": [
+          "t",
+          "oken",
+          "ization"
+        ],
+        "pair": "ization",
+        "rank": 2065
+      },
+      {
+        "pieces": [
+          "token",
+          "ization"
+        ],
+        "pair": "token",
+        "rank": 5963
+      }
+    ],
+    "ids": [
+      5963,
+      2065
+    ]
+  }
+}

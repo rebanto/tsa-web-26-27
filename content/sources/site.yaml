@@ -2,6 +2,16 @@
 # every framework/library used). `verified: false` until a teammate has checked
 # every field against the source itself.
 
+- id: gpt-tokenizer
+  kind: software
+  title: gpt-tokenizer
+  authors: [gpt-tokenizer contributors]
+  url: https://github.com/niieani/gpt-tokenizer
+  license: MIT
+  usedIn: [f3-tokens-next-word]
+  verified: false
+  note: "Pinned 4.1.2. Agent inspected the package source and exports for cl100k_base on 2026-11-21; teammate source review remains pending."
+
 - id: astro
   kind: software
   title: Astro

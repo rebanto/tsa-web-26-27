@@ -1,0 +1,216 @@
+---
+/**
+ * WP2.3 Section Index Pages in three distinct structural layouts:
+ *   - Fundamentals: The Manual (numbered figure list + Where this shows up →)
+ *   - Tools & Techniques: The Workbench (spec cards/table + Why it happens ←)
+ *   - Ethics: The Casebook (numbered case docket + Why it happens ←)
+ */
+import type { GetStaticPaths } from "astro";
+import Base from "../../layouts/Base.astro";
+import { lessons } from "../../core/content";
+import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { MECHANISM_LABELS, whereThisShowsUp, whyItHappens } from "../../core/mechanisms";
+
+export const getStaticPaths = (() =>
+  SECTIONS.map((section) => ({
+    params: { section },
+    props: { section },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  section: Section;
+}
+const { section } = Astro.props;
+const info = SECTION_INFO[section];
+const allLessons = lessons();
+const list = allLessons.filter((l) => l.data.section === section);
+const allRefs = allLessons.map((l) => ({ ...l.data, url: l.url }));
+const register =
+  section === "fundamentals" ? "The Manual" : section === "tools" ? "The Workbench" : "The Casebook";
+---
+
+<Base
+  title={info.name}
+  runningHead={{
+    full: `${info.name} (${register}) · ${list.length} shipped`,
+    short: `${info.name} · ${list.length}`,
+  }}
+>
+  <p class="section-kicker mono">{register}</p>
+  <h1>{info.name}</h1>
+  <p class="lede">{info.question}</p>
+
+  {
+    list.length === 0 ? (
+      <div class="comp-box">
+        <p class="check-card__prompt">Lessons in this section are in draft review.</p>
+        <p>
+          In development (`astro dev`), draft lessons appear automatically. For production builds, a
+          lesson appears here only once its prose and sources pass the philosophy steward gate.
+        </p>
+        <a class="button" href="/">Back to Home</a>
+      </div>
+    ) : section === "fundamentals" ? (
+      <ol class="manual-list">
+        {list.map((l) => {
+          const downstream = whereThisShowsUp(l.data, allRefs);
+          return (
+            <li class="manual-item">
+              <div class="manual-item__top">
+                <span class="mono">Fig. {l.data.figure.number}</span>
+                {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+              </div>
+              <h2>
+                <a href={l.url}>{l.data.title}</a>
+              </h2>
+              <p>{l.data.figure.title}</p>
+              {downstream.length > 0 && (
+                <p class="mono manual-item__links">
+                  Where this shows up → {downstream.map((d) => d.title).join(", ")}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    ) : section === "tools" ? (
+      <div class="workbench">
+        <ul class="spec-cards">
+          {list.map((l) => {
+            const origins = whyItHappens(l.data, allRefs);
+            return (
+              <li class="spec-card">
+                <div class="spec-card__head">
+                  <a href={l.url}>
+                    <strong>{l.data.title}</strong>
+                  </a>
+                  <span class="mono">Fig. {l.data.figure.number}</span>
+                </div>
+                <p>{l.data.figure.title}</p>
+                {origins.length > 0 && (
+                  <p class="mono">
+                    Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Lesson</th>
+                <th scope="col">Figure</th>
+                <th scope="col">What you practice</th>
+                <th scope="col">Why it happens ←</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((l) => {
+                const origins = whyItHappens(l.data, allRefs);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={l.url}>{l.data.title}</a>
+                    </th>
+                    <td class="mono">Fig. {l.data.figure.number}</td>
+                    <td>{l.data.figure.title}</td>
+                    <td class="mono">
+                      {origins.length > 0
+                        ? origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")
+                        : "Mechanism link"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ) : (
+      <ol class="docket-list">
+        {list.map((l, idx) => {
+          const origins = whyItHappens(l.data, allRefs);
+          return (
+            <li class="docket-item">
+              <div class="docket-item__head">
+                <span class="mono">Case {idx + 1}</span>
+                {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+              </div>
+              <h2>
+                <a href={l.url}>{l.data.title}</a>
+              </h2>
+              <p>{l.data.figure.title}</p>
+              {origins.length > 0 && (
+                <p class="mono docket-item__links">
+                  Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    )
+  }
+</Base>
+
+<style>
+  .section-kicker {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    margin-bottom: var(--space-1);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .lede {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+  }
+  .manual-list,
+  .docket-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+  }
+  .manual-item {
+    padding: var(--space-4);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-2);
+    background: var(--paper-raised);
+  }
+  .docket-item {
+    padding: var(--space-4);
+    border-left: 4px solid var(--ink);
+    border-top: var(--border);
+    border-right: var(--border);
+    border-bottom: var(--border);
+    background: var(--paper-raised);
+  }
+  .manual-item__top,
+  .docket-item__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-2);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .manual-item h2,
+  .docket-item h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-2);
+  }
+  .manual-item__links,
+  .docket-item__links {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    margin-bottom: 0;
+  }
+  .workbench {
+    margin-top: var(--space-5);
+  }
+</style>

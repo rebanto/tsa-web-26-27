@@ -23,8 +23,8 @@
 - [ ] **Phone order** ([mobile.md](../mobile.md#home-on-a-phone)): sentence → three-section strip → warm-up → syllabus → Preview Sample Student Profile.
 
 ### 6.2 Progress and Sample Profile · Fri Jan 15
-- [ ] **Completion + XP** per section (`done of shipped`), with `How this works` for the log score and a link back to F3.
-- [ ] **Confidence Calibration**: your accuracy at `50% / 75% / 95%` **with the recorded model on the same axes** (dry-run data from WP4.4 until the final run in WP8.1; model, date and `n` labeled), a plain-language reading, `How this works`, and a table fallback. Square and full width on phones.
+- [ ] **Completion + XP** per section (`done of shipped`), with `How this works` for correctness/flat-completion rewards; explain the separate confidence score alongside calibration.
+- [ ] **Confidence Calibration**: your accuracy at 25% / about 33% / 50% / 75% / 95% **with the recorded model on the same axes** (dry-run data from WP4.4 until the final run in WP8.1; model, date and `n` labeled), a plain-language reading, `How this works`, and a table fallback. Square and full width on phones.
 - [ ] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). Changing your mind for a good reason reads as a strength.
 - [ ] **Skill Badges** slot and earn logic: 8–10 badges rewarding understanding, not volume, each stating its criteria in plain words. Hidden until the art is in (WP8.1); never shown as placeholders.
 - [ ] Empty state: "Start here" + Preview Sample Student Profile. Export/import UI.

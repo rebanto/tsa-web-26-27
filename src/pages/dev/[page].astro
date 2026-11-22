@@ -13,7 +13,7 @@ import { CompositionStub, COMPOSITION_INFO } from "../../components/compositions
 import { COMPOSITIONS } from "../../core/contracts/lesson";
 import { listCheckTypes } from "../../checks";
 import { sampleLessons } from "../../fixtures/sample-lessons";
-import { scoreFactual } from "../../core/scoring";
+import { scoreCalibration } from "../../core/scoring";
 import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS } from "../../core/contracts/vocab";
 import type { RecordedOutput } from "../../core/contracts/registry";
 
@@ -86,15 +86,15 @@ const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` })
   <h2>Confidence dial</h2>
   <ConfidenceDial client:load value={null} onChange={() => {}} />
   <table class="xp">
-    <caption>XP by the log score</caption>
+    <caption>Confidence score (separate from XP)</caption>
     <thead><tr><th scope="col">You said</th><th scope="col">Right</th><th scope="col">Wrong</th></tr></thead>
     <tbody>
       {
         CONFIDENCE_LEVELS.map((c) => (
           <tr>
             <th scope="row">{CONFIDENCE_LABELS[c]}</th>
-            <td>{scoreFactual(c, true)}</td>
-            <td>{scoreFactual(c, false)}</td>
+            <td>{scoreCalibration(c, true)}</td>
+            <td>{scoreCalibration(c, false)}</td>
           </tr>
         ))
       }

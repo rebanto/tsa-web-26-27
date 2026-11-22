@@ -42,7 +42,7 @@ The sub-question is *What does it change for people?* Tracing each harm to a mec
 
 ### 5.4 E4 Write your class's AI policy (the capstone) · Fri Jan 15 · figure `4.14`
 - [ ] Toggle 5 classroom rules (brainstorming, ESL/grammar polish, code debugging, summarizing, disclosure).
-- [ ] **Predict** which stress tests your policy survives, then run all 5 (ESL polish, AP CS debugging, pasting classmates' grades, false detector flag, cited generated lab report).
+- [ ] Run all 5 stress tests against your policy; no separate prediction toll (ESL polish, AP CS debugging, pasting classmates' grades, false detector flag, cited generated lab report).
 - [ ] Each result names its mechanism and links the lesson that taught it (e.g. false detector flag `← E1, F2`; cited generated lab report `← T3, F3`). Nothing is locked: a judge who starts here still gets a complete lesson.
 - [ ] Copyable MLA/APA disclosure line; printable 1-page policy (print stylesheet); copy/share on phones.
 - [ ] Phone: rules as stacked switches; stress tests one at a time, then a summary.

@@ -1,71 +1,194 @@
 ---
 /**
- * Foundation-stage home page (WP1). Shows the site's structure from the one
- * source of section subtitles. WP2.4 replaces it with the real Home (warm-up,
- * syllabus, Sample Profile), written by the team.
+ * WP2.4 Home v1:
+ * - Phone (360px): sentence → compact 3-section strip → 15s warm-up → foldout syllabus → Sample Profile button
+ * - Chromebook / Desktop (1200px+): warm-up sits beside the 3-column syllabus above the fold
  */
 import Base from "../layouts/Base.astro";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
-import { lessons } from "../core/content";
+import { lessons, shippedLessons } from "../core/content";
 import { SITE } from "../config/site";
+import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
+
+const shipped = shippedLessons();
 ---
 
 <Base>
-  <h1>{SITE.name}</h1>
-  <p class="lede">{SITE.description}</p>
-  <ol class="sections">
+  <section class="home-hero">
+    <h1>{SITE.name}</h1>
+    <p class="lede">{SITE.description}</p>
+    <div class="home-actions">
+      <SampleProfileLink client:idle />
+    </div>
+  </section>
+
+  <!-- Compact 3-section strip for 360px phones (visible immediately) -->
+  <ul class="section-strip" aria-label="Course sections">
     {
       SECTIONS.map((section) => {
-        const list = lessons(section);
+        const info = SECTION_INFO[section];
+        const count = shipped.filter((l) => l.data.section === section).length;
         return (
-          <li class="sections__item">
-            <h2 class="sections__name">{SECTION_INFO[section].name}</h2>
-            <p class="sections__question">{SECTION_INFO[section].question}</p>
-            {list.length > 0 && (
-              <ul>
-                {list.map((l) => (
-                  <li>
-                    <a href={l.url}>{l.data.title}</a>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <li class="section-strip__item">
+            <a href={`/${section}/`} class="section-strip__link">
+              <span class="section-strip__top">
+                <strong>{info.name}</strong>
+                <span class="mono">0 of {count}</span>
+              </span>
+              <span class="section-strip__q">{info.question}</span>
+            </a>
           </li>
         );
       })
     }
-  </ol>
+  </ul>
+
+  <div class="home-main">
+    <div class="home-main__warmup">
+      <HomeWarmup client:idle />
+    </div>
+
+    <section class="home-main__syllabus" aria-label="Course syllabus">
+      <h2>Three sections, one chain</h2>
+      <ol class="sections">
+        {
+          SECTIONS.map((section) => {
+            const list = lessons(section);
+            const info = SECTION_INFO[section];
+            const shippedCount = shipped.filter((l) => l.data.section === section).length;
+            return (
+              <li class="sections__item">
+                <div class="sections__head">
+                  <h3 class="sections__name">
+                    <a href={`/${section}/`}>{info.name}</a>
+                  </h3>
+                  <span class="mono sections__count">0 of {shippedCount}</span>
+                </div>
+                <p class="sections__question">{info.question}</p>
+                {list.length > 0 ? (
+                  <ul class="sections__lessons">
+                    {list.map((l) => (
+                      <li>
+                        <a href={l.url}>{l.data.title}</a>
+                        {l.data.status === "draft" && (
+                          <span class="mono"> (draft)</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="sections__empty">
+                    <a href={`/${section}/`}>Open {info.name}</a>
+                  </p>
+                )}
+              </li>
+            );
+          })
+        }
+      </ol>
+    </section>
+  </div>
 </Base>
 
 <style>
+  .home-hero {
+    margin-bottom: var(--space-4);
+  }
   .lede {
     font-size: var(--step-1);
+    margin-bottom: var(--space-3);
+  }
+  .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tap-gap);
+  }
+  .section-strip {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-4) 0;
+    display: grid;
+    gap: var(--tap-gap);
+    max-width: none;
+  }
+  .section-strip__link {
+    display: grid;
+    gap: 2px;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-2);
+    background: var(--paper-raised);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .section-strip__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-strip__q {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .home-main {
+    display: grid;
+    gap: var(--space-5);
   }
   .sections {
     list-style: none;
     padding: 0;
-    margin: var(--space-6) 0 0;
+    margin: var(--space-3) 0 0;
     display: grid;
     gap: var(--space-4);
     max-width: none;
   }
   .sections__item {
     padding: var(--space-4);
-    border: var(--border);
+    border: 1px solid var(--control);
     border-radius: var(--radius-2);
     background: var(--paper-raised);
+  }
+  .sections__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2);
   }
   .sections__name {
     font-size: var(--step-2);
     margin-bottom: var(--space-1);
   }
+  .sections__count {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
   .sections__question {
-    margin: 0;
+    margin: 0 0 var(--space-3);
     color: var(--ink-muted);
   }
+  .sections__lessons {
+    margin: 0;
+    padding-left: var(--space-4);
+  }
+  .sections__empty {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
   @media (min-width: 900px) {
+    .section-strip {
+      display: none;
+    }
     .sections {
       grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1200px) {
+    .home-main {
+      grid-template-columns: minmax(20rem, 24rem) 1fr;
+      align-items: start;
     }
   }
 </style>

@@ -3,6 +3,8 @@
 **Stage reached when it closes:** the production site works end to end. A judge on a phone or a Chromebook can open Home, finish **one complete lesson in each section** (F1, T1, E3), and see their progress, XP and calibration update. Every required page exists with real content. Everything after this is filling in, not wiring up.
 **Window:** Wed Dec 2 – Fri Dec 11, 2026 · **Closes:** Fri Dec 11
 **Entry conditions:** WP1 closed (contracts frozen, deploys working, tokens exist).
+
+**Dependency correction (2026-11-21):** E3 traces to F3. Start the WP3/F3 work before this package closes and ship F3 before E3. The exit path includes F3; do not bypass shipped-mechanism validation.
 **Rating lines served:** Layout and Navigation (×2), Theme (×2), Theme Challenges (×3, all three sections plus completion tracking visible from day one).
 
 The three first lessons are chosen to prove the three sections' frames: F1 proves the Manual + sort + demos, T1 proves the Workbench + spec sheets, and E3 (Air Canada, the simplest case) proves the Casebook + Case Folder.
@@ -11,13 +13,13 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
-| A. Chrome, engine & store | phone + desktop chrome, check engine, confidence dial, scoring, store | 2.1 | |
-| B. Compositions & lesson pieces | the 6 compositions (usable), `How this works`, mechanism links, takeaway card | 2.1 | |
+| A. Chrome, engine & store | phone + desktop chrome, check engine, confidence dial, scoring, store | 2.1 | DL (open to share) |
+| B. Compositions & lesson pieces | the 6 compositions (usable), `How this works`, mechanism links, takeaway card | 2.1 | DL (open to share) |
 | C. Recording pipeline | the script, first batch | 2.2 | |
-| D. Fundamentals frame + F1 | Manual index, F1 sort + ELIZA/Markov/Transformer, warm-up cards | 2.3 | |
-| E. Tools frame + T1 | Workbench index, T1 Tool Guide + Matchmaker | 2.3 | |
-| F. Ethics frame + E3 | Casebook index, Case Folder frame, E3 Air Canada | 2.3 | |
-| G. Site pages v1 | Home v1, Progress v1, Glossary, About, References, 404 | 2.4 | |
+| D. Fundamentals frame + F1 | Manual index, F1 sort + ELIZA/Markov/Transformer, warm-up cards | 2.3 | DL (open to share) |
+| E. Tools frame + T1 | Workbench index, T1 Tool Guide + Matchmaker | 2.3 | DL (open to share) |
+| F. Ethics frame + E3 | Casebook index, Case Folder frame, E3 Air Canada | 2.3 | DL (open to share) |
+| G. Site pages v1 | Home v1, Progress v1, Glossary, About, References, 404 | 2.4 | DL (open to share) |
 
 ## Milestones
 
@@ -29,7 +31,7 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 - [ ] Section index template with three layout slots (Manual, Workbench, Casebook) and the sub-question subtitle.
 - [ ] Check engine with the generic types and the type registry; answer reveal (factual: answer + why + source + calibration update; ethics: outcome + counter-argument + profile update); one-key answers; no shake, buzzer or sound.
 - [ ] **Confidence dial inside the check bar** (sticky bottom on phones, inline on desktop).
-- [ ] **Scoring function** (log score) with unit tests for the table values. Store with `mine`/`sample` profiles, try/catch around storage, schema version.
+- [ ] **Scoring functions:** correctness XP separate from the confidence log score, with tests for no confidence-based XP and first-attempt counting. Store with `mine`/`sample` profiles, try/catch around storage, schema version.
 - [ ] Shared bits: `Term`, `Source`, provenance card, bottom sheet / side panel primitive.
 - [ ] All 6 compositions usable at 360px with tap alternatives for drags. Fallbacks can finish in WP3.4.
 - [ ] `How this works` panel, `Why it happens ←` / `Where this shows up →` links (generated from `mechanisms` / `because`), takeaway card.
@@ -65,7 +67,7 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 **Done when:** each page is live, on theme, and correct at 360px and `1366×768`.
 
 ## Exit test
-- [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → E3 → Progress, and every counter, XP total and calibration point is right.
+- [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → F3 → E3 → Progress, and every counter, XP total and calibration point is right.
 - [ ] Link checker, validation and JS budget green on production.
 
 ## Human-only work
@@ -75,3 +77,4 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | waits on WP1 |
+| 2026-11-21 | A, B, D–G | DL | Branch `wp2-walking-skeleton`: real chrome, check engine + compositions, section indexes, F1 ELIZA/Markov demo + draft F1/T1/E3 lessons, Home/Progress/Cheat Sheet/About/References/404 v1 | **Open:** Lane C (WP2.2 recording pipeline + F1 Transformer fan); human prose & verification on `f1-rules-learned-eras`, `t1-tool-guide`, `e3-air-canada` + sources before philosophy steward flips `status: shipped` |

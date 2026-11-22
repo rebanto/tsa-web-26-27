@@ -24,6 +24,7 @@ export const sampleFundamentals = {
   figure: {
     number: "4.1",
     title: "Sample figure: sort it",
+    interaction: "experiment",
     composition: "tap-to-mark",
     demo: true,
     howItWorks: {
@@ -79,6 +80,7 @@ export const sampleTools = {
   figure: {
     number: "4.6",
     title: "Sample figure: spec sheet",
+    interaction: "compare",
     composition: "annotated-specimen",
     demo: false,
     config: {},

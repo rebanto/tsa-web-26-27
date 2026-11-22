@@ -3,10 +3,12 @@
 The Webmaster build is split into **nine work packages that track progress toward a finished, submitted site**, not who does the work. Each package is a **stage of completion**: a state the product reaches, with dated milestones packed inside it and a clear exit test. Packages close in order. Work inside a later package can start as soon as its entry conditions are met.
 
 **Two documents govern every package. Read them before any code:**
-- [philosophy.md](../philosophy.md): *every behavior has a mechanism, and you can see it.* Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Every interactive runs **predict → run it → see the mechanism → update**. It's enforced by schema, the PR template and a steward gate.
+- [philosophy.md](../philosophy.md): *every behavior has a mechanism, and you can see it.* Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Each interactive gets the shape its job needs, and the craft rules (reasons over precedents, designed states, emphasis by contrast, undo over confirm) apply everywhere. It's enforced by schema, the PR template and a steward gate.
 - [mobile.md](../mobile.md): everything is built at **360px first**, then enhanced. It includes a phone layout for every P0 figure and a performance budget.
 
-Scope comes from [spec.md](../spec.md), [visual.md](../visual.md) and [presentation.md](../presentation.md).
+Release scope comes from [the roadmap](../../roadmap.md); first-release details come from [spec.md](../spec.md), [visual.md](../visual.md) and [presentation.md](../presentation.md). [Shared learning rules](../learning-rules.md) supersede earlier blanket prediction/dial and log-XP requirements.
+
+**Dependency correction:** WP2 names E3, which depends on F3. Start WP3/F3 early and ship it before E3; WP2 cannot close before that dependency and its actual exit test pass.
 
 ## The packages
 
@@ -66,14 +68,15 @@ These let many lanes run at once. WP1 writes them as code (types + JSON schema +
 
 1. **Lesson content file.** One file per lesson: `id`, `section` (`fundamentals` | `tools` | `ethics`), `order`, `title`, `status` (`shipped` | `draft`), human-written prose blocks, the figure to mount, its checks, `sources` (ids), glossary terms used, and the **philosophy fields** (validation fails without them):
    - `takeaway: { howItWorks, so }`: human-written, optional source ids
-   - `predict`: the figure's opening prediction
+   - `figure.interaction`: explore, experiment, investigate, compare, judge or build
+   - `predict`: required for experiments; optional elsewhere
    - Fundamentals: `mechanisms`, the mechanism ids it teaches. The ids are fixed at contract freeze so later lessons can reference them early: `rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`.
    - Tools and Ethics: `because`, at least one mechanism id. A **shipped** lesson may only point at a mechanism taught by a **shipped** Fundamentals lesson. Drafts may point at drafts.
 
    **Only `status: shipped` lessons count in any denominator or appear in navigation.**
-2. **Check record.** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and `model` + `date` where a model was involved. Factual checks must use the confidence dial (validation fails otherwise). Ethics rulings also carry `outcome`, `lenses` and `counterArgument`, and are never graded right or wrong.
+2. **Check record.** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and `model` + `date` where a model was involved. Factual checks opt in with `confidence: true`; only those checks require the dial. Ordinary checks omit it. Ethics rulings also carry `outcome`, `lenses` and `counterArgument`, and are never graded right or wrong.
 3. **Check type registry.** Generic types (multiple choice, sort into bins, tap-to-mark span, confidence dial wrapper, Spot the Misconception, ruling-with-reveal). New types (for example the probe deck in WP4) register without editing engine code.
-4. **Progress events and store.** Events: `check.answered` (confidence and correctness), `lesson.completed`, `ethics.ruling` (lenses picked, initial vs. final call), `badge.earned`. `localStorage` with `mine` and `sample` profiles and export/import codes. Selectors: completion per section, XP, calibration buckets; the `ethicsProfile` selector is built in WP5 on the same events. **XP comes only from the scoring function:** `XP = 100 × (1 + log₂₀ p)` for factual checks, flat completion XP for Ethics steps ([spec.md](../spec.md#xp-and-calibration-math)).
+4. **Progress events and store.** Events: `check.answered` (correctness, optional reported confidence), `lesson.completed`, `ethics.ruling` (lenses picked, initial vs. final call), `badge.earned`. `localStorage` with `mine` and `sample` profiles and export/import codes. Selectors: completion per section, XP, calibration buckets; the `ethicsProfile` selector is built in WP5 on the same events. **XP comes only from the scoring function:** first factual answers earn 100 if right, 0 if wrong, independent of confidence; Ethics rulings retain flat 77 completion XP. The log calculation is a separate confidence score; amounts are provisional ([spec.md](../spec.md#xp-and-calibration-math)).
 5. **Recorded model output.** `{ id, model, date, prompt, output, edits?, logprobs? }`, rendered only through the provenance card so "Highlight AI Examples" finds every one. **Model check answers** `{ checkId, model, date, answer, confidence }` feed the calibration overlay.
 6. **Shared lesson pieces.** One component each, identical everywhere: confidence dial + check bar, `How this works` panel, `Why it happens ←` / `Where this shows up →` links, takeaway card.
 7. **Source registry.** MLA/APA-ready fields, `usedIn` lesson ids, `checkedOn` for tool facts. One file per section plus `sources/site`, so parallel lanes don't conflict.
@@ -82,7 +85,7 @@ These let many lanes run at once. WP1 writes them as code (types + JSON schema +
 
 ## Rules for every lane
 
-- **Pass the philosophy test.** Every PR that adds or changes a lesson, figure, check or page answers the six questions in the [PR template](../../../.github/pull_request_template.md). A feature that can't name the mechanism it teaches or traces to doesn't ship.
+- **Pass the philosophy test.** Every PR that adds or changes a lesson, figure, check or page answers the seven questions in the [PR template](../../../.github/pull_request_template.md). A feature that can't name the mechanism it teaches or traces to doesn't ship.
 - **Build at 360px first.** Phone layout first, desktop as enhancement, per [mobile.md](../mobile.md). Every UI PR includes a 360px and a `1366×768` screenshot.
 - **Show the workings.** Every in-browser demo ships with its `How this works` panel showing the real mechanism, never a simplified fake.
 - **Prose is human-written.** Agents build figures, data plumbing, layout and tests. Lesson text (~250 words), case write-ups, takeaways, About and the AI reflection are written by a teammate and reviewed by a second one. Agents may outline and fact-check, not author the shipped prose.
@@ -99,10 +102,10 @@ These let many lanes run at once. WP1 writes them as code (types + JSON schema +
 A lesson can flip to `status: shipped` only when all of these hold, **and the philosophy steward has signed off**:
 
 - [ ] prose ≤ ~250 words, human-written, reviewed by a second teammate, spell-checked
-- [ ] exactly one focused interactive that **opens with a prediction**, with a meaningful worked starting state
+- [ ] exactly one focused interactive with a declared learning job and meaningful worked starting state; experiments require a prediction before Run
 - [ ] its mechanism: declared (`mechanisms`, Fundamentals) or traced (`because` → `Why it happens ←`, Tools and Ethics)
 - [ ] `How this works` panel on any in-browser demo
-- [ ] 2 checks, the confidence dial on factual ones (Ethics: rulings with lenses instead)
+- [ ] 2 checks, the confidence dial only on checks marked `confidence: true` (Ethics: rulings with lenses instead)
 - [ ] takeaway card (**How it works** / **So**), human-written
 - [ ] every claim sourced inline; every source in the registry
 - [ ] glossary terms marked

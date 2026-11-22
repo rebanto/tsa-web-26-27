@@ -1,5 +1,60 @@
 # Tools & Techniques sources. Tool facts must carry `checkedOn` (the site freezes Feb 12).
-# Every entry stays `verified: false` until a teammate checks it.
+# Every entry stays `verified: false` until a teammate checks it directly.
+
+- id: tool-notebooklm-2026
+  kind: web
+  title: NotebookLM Help and Privacy Overview
+  authors: [Google]
+  url: https://support.google.com/notebooklm/
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: Grounded in user-uploaded sources; check school IT guidelines for student records.
+
+- id: tool-perplexity-2026
+  kind: web
+  title: Perplexity AI Help Center and Plan Limits
+  authors: [Perplexity AI]
+  url: https://www.perplexity.ai/hub
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: Free standard search with inline citations; limited Pro searches per day.
+
+- id: tool-chatgpt-2026
+  kind: web
+  title: ChatGPT Plans and Data Controls FAQ
+  authors: [OpenAI]
+  url: https://help.openai.com/
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: Free consumer tier may use chats for training unless opted out.
+
+- id: tool-claude-2026
+  kind: web
+  title: Claude Free Plan Usage and Privacy Center
+  authors: [Anthropic]
+  url: https://support.anthropic.com/
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: General chat model with rolling usage windows on free plan.
+
+- id: tool-wolframalpha-2026
+  kind: web
+  title: Wolfram|Alpha Features and Pricing
+  authors: [Wolfram Research]
+  url: https://www.wolframalpha.com/
+  accessed: "2026-11-21"
+  checkedOn: "2026-11-21"
+  usedIn: [t1-tool-guide]
+  verified: false
+  note: Deterministic computation for math, chemistry, and structured data.
 
 - id: sharma-2023
   kind: paper

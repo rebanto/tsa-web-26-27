@@ -7,7 +7,7 @@
  * registered from `src/checks/`, without editing this file.
  *
  * Philosophy rules enforced here (docs/webmaster/philosophy.md):
- * - every factual check is wrapped in the confidence dial (`confidence: true`)
+ * - only factual checks marked `confidence: true` use the confidence dial
  * - ethics rulings never use the dial and always carry outcome, lenses and the
  *   strongest counter-argument; they are never graded right or wrong
  */
@@ -60,7 +60,7 @@ const CheckBase = z.strictObject({
   /** Set when a recorded model output is part of the check. Both or neither. */
   model: z.string().optional(),
   date: IsoDate.optional(),
-  /** Factual checks must be wrapped in the confidence dial. */
+  /** Opt in only when judging confidence is part of the factual check. */
   confidence: z.literal(true).optional(),
   /** Ethics rulings only. */
   outcome: z.string().optional(),
@@ -95,14 +95,6 @@ export const Check = CheckBase.superRefine((check, ctx) => {
   }
 
   if (def.grading === "factual") {
-    if (check.confidence !== true) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["confidence"],
-        message:
-          "Factual checks must use the confidence dial: add `confidence: true` (philosophy.md, 'The confidence dial measures understanding').",
-      });
-    }
     for (const field of ["outcome", "lenses", "counterArgument"] as const) {
       if (check[field] !== undefined) {
         ctx.addIssue({ code: "custom", path: [field], message: `\`${field}\` is only for ethics rulings.` });

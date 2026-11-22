@@ -9,7 +9,7 @@ Each idea is marked:
 
 Every lesson figure names the lesson it belongs to. A figure with no lesson is a Maybe until one claims it.
 
-**Governing docs:** [philosophy.md](philosophy.md) decides what every figure is *for* (show a mechanism, make the learner predict it), and [mobile.md](mobile.md) decides how it's laid out (360px first, per-figure phone layouts). Where this page and those disagree, they win.
+**Governing docs:** [philosophy.md](philosophy.md) decides what every figure is *for* (the mechanism it shows and the job it does) and the craft rules it follows, and [mobile.md](mobile.md) decides how it's laid out (360px first, per-figure phone layouts). Where this page and those disagree, they win.
 
 Why this matters more here than in SD: 80 of the 150 website points (Theme, Content, Layout and Navigation, Graphics and Color) are about how the site reads and looks, and the top Graphics score wants "interactive elements [that] effectively engage the user". The judge is alone, so the visuals do the explaining.
 
@@ -54,7 +54,7 @@ Every P0 figure is an instance of one of six shared compositions, so the compone
 
 **One flagship per section** gets custom work beyond its composition: token tiles + token tax (Fundamentals), the claim-by-claim Hallucination Autopsy (Tools), and the Class AI Policy Simulator / what changed your mind (Ethics). Everything else stays plain.
 
-**Shared pieces every lesson uses:** the confidence dial (in the sticky check bar on phones), the `How this works` panel on in-browser demos, the `Why it happens ←` link, and the two-line takeaway card (**How it works** / **So**). Each is one component, the same everywhere.
+**Shared pieces every lesson uses:** the optional confidence dial (on marked confidence checks, in the sticky check bar on phones), the `How this works` panel on in-browser demos, the `Why it happens ←` link, and the two-line takeaway card (**How it works** / **So**). Each is one component, the same everywhere.
 
 **Correctness marks (`✓` `✗`) are for factual checks only.** Ethics rulings get evidence and outcomes as feedback, never right or wrong. Ethics completion comes from finishing the case interactions and policy stress tests—never from an Elo trivia rating.
 
@@ -90,7 +90,7 @@ Every P0 figure is an instance of one of six shared compositions, so the compone
 
 ### Progress page (P0 — 4 clean widgets only, zero clutter)
 - **Widget 1:** Section completion bars (`done of shipped`) + XP.
-- **Widget 2:** **Confidence Calibration chart** (accuracy vs. `50% / 75% / 95%` confidence calls), with a recorded model plotted on the same axes.
+- **Widget 2:** **Confidence Calibration chart** (accuracy vs. 25% / about 33% / 50% / 75% / 95% confidence calls), with a recorded model plotted on the same axes.
 - **Widget 3:** **Ethics Profile** (which of the Five Ethical Lenses you weight most + how often new evidence shifted your call).
 - **Widget 4:** Hand-drawn **Skill Badges** (8–10 real skill badges, P1).
 - **Empty state:** a clear "Start here" CTA plus a 1-click **"Preview Sample Student Profile"** button (P0) with a persistent `Viewing Sample Progress · Switch back to yours` top ribbon.
@@ -138,7 +138,7 @@ Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags 
 ## 5. Gamification and progress visuals (4 clean widgets)
 
 - **Completion + XP (P0):** plain counts and bars by section in the header and Progress.
-- **Confidence Calibration chart (P0):** pick `Guess 50% / Pretty Sure 75% / Certain 95%` before factual checks; Progress plots accuracy vs. confidence.
+- **Confidence Calibration chart (P0):** pick 25% / about 33% / 50% / 75% / 95% on marked confidence checks; Progress plots accuracy vs. confidence.
 - **Ethics Profile (P0):** shows which of the **Five Ethical Lenses** you emphasize most and how often new evidence shifted your call.
 - **Skill Badges (P1):** 8–10 flat, hand-drawn badges ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete").
 - **Spot the Misconception (P0/P1):** offline Feynman check at the end of key lessons (tap the wrong assumption in a classmate's 2-sentence explanation).
@@ -151,7 +151,7 @@ Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags 
 
 ## 7. Interaction patterns
 
-- **Predict → run it → see the mechanism → update**, everywhere ([philosophy.md](philosophy.md#one-loop-everywhere)).
+- **The shape follows the job:** explore, experiment, investigate, compare, judge or build. Predict first only where the surprise teaches ([philosophy.md](philosophy.md#each-feature-gets-the-interaction-its-job-needs)).
 - **One-key answers** (`1`–`4`, `Space`/`Enter` to continue) on desktop; on touch, ≥ 44px targets and a tap alternative for every drag ([mobile.md](mobile.md#touch-and-input)).
 - **Designed focus rings** and **WCAG AA contrast**.
 - **No shake or buzzers on wrong answers.**

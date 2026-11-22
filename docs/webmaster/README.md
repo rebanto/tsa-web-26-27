@@ -1,5 +1,7 @@
 # Webmaster 2026–27
 
+Release boundaries are in [the roadmap](../roadmap.md); shared behavior is in [learning-rules.md](learning-rules.md). The full concept is retained beyond the first-release baseline. Dates and event-rule interpretations below still require the advisor checks listed at the end.
+
 - [philosophy.md](philosophy.md): **read first.** The idea every feature serves, and how it's enforced
 - [spec.md](spec.md): what we build
 - [visual.md](visual.md): visual directions, section registers, and interactive figures
@@ -43,7 +45,7 @@ Everything below comes from the *High School Competitive Events Guide for the 20
    - **So:** taste is worth a lot here, unlike Software Development, where nothing on the form scores looks.
 7. **The required structure isn't optional.**
    - Three distinct sections plus gamification, and the gamification has to "visually track their completion of the learning modules."
-   - **So:** each section needs its own content, its own activities and its own proof of skill. One gimmick stretched across all three fails "distinct". Completion tracking is required. Our skill ratings come on top of it and don't replace it. The August plan, Blacklight Files, dropped XP and badges outright, which breaks this requirement.
+   - **So:** each section needs its own content, its own activities and its own proof of skill. One gimmick stretched across all three fails "distinct". Completion tracking is required. Completion tracking is required; XP and badges are implementation choices, not individually required by the supplied prompt. Confidence calibration does not replace completion.
 8. **"Showcasing practical tools" is in the prompt.**
    - **So:** the practical section has to show real, named tools (what each is good for in school, what it costs, what it does with your data), not only prompting puzzles. A puzzle-only site would come up short here and on "well researched".
 9. **Interactivity and mobile are scored.**
@@ -90,29 +92,29 @@ Everything below comes from the *High School Competitive Events Guide for the 20
 
 ## Direction: an interactive AI learning workbench with Confidence Checks
 
-**Foundational idea ([philosophy.md](philosophy.md)): every behavior has a mechanism, and you can see it.** Fundamentals teaches the mechanisms (*How does it actually work?*), Tools & Techniques applies them (*How do you use it well?*), and Ethics traces their consequences (*What does it change for people?*). Every interactive runs **predict → run it → see the mechanism → update**, every Tools and Ethics lesson links `Why it happens ←` to its mechanism, and the site shows its own workings. Built **mobile first** ([mobile.md](mobile.md)).
+**Foundational idea ([philosophy.md](philosophy.md)): every behavior has a mechanism, and you can see it.** Fundamentals teaches the mechanisms (*How does it actually work?*), Tools & Techniques applies them (*How do you use it well?*), and Ethics traces their consequences (*What does it change for people?*). Each interactive gets the shape its job needs (predict first only where the surprise teaches), every Tools and Ethics lesson links `Why it happens ←` to its mechanism, and the site shows its own workings. Built **mobile first** ([mobile.md](mobile.md)).
 
-Keep the tight "guess → play with it → see why" loop, drop the chess-style Elo ratings, Rush, Bots, and Ghost Runs that didn't fit Ethics or AI literacy, and replace them with **Confidence Checks ("How sure are you?")**—a mechanic 100% native to AI literacy (learning when you—and an AI—sound confident even when wrong).
+The first release uses exploration and **Confidence Checks ("How sure are you?")** where confidence judgment teaches something. Competition remains in the full roadmap, after the core learning experience works.
 
 **The structure (lean P0 for Feb 12, 2027):**
 - **11 tight P0 lessons (3 Fundamentals · 4 Tools · 4 Ethics):** each capped at ~250 words, **one** focused interactive, and 2 quick checks (~2 minutes to finish), plus inline sources and offline **"Spot the Misconception"** checks (the Feynman effect without a talking bot).
-- **Confidence Checks** ask how sure you are (`Guess 50% / Pretty Sure 75% / Certain 95%`) before factual checks, then plot your calibration on the Progress page.
+- **Confidence Checks** ask how sure you are (25%, about 33%, 50%, 75%, 95%; no default) on marked confidence checks, then plot your calibration on the Progress page.
 - **Hands-on interactives (100% in-browser, zero live APIs):** 3 playable AI eras (`ELIZA` → `Markov` → `Transformer`), **Break It Mode** on our tiny Clickbait classifier, **Tokens & Token Tax**, **Tool Guide + Model Matchmaker**, **Hallucination Autopsy + Citation Sleuth**, offline **Model Detective**, **Human or AI?** specimen check, **Fakes & Consent** (2026–27 synthetic media literacy), and **Write Your Class's AI Policy**.
 - **Five Ethical Lenses & Ethics Profile:** every Ethics case applies five lenses (*Who benefits/bears costs, Consent, Disclosure, Substitution, Verification*) and updates a personal **Ethics Profile** on Progress instead of an awkward Ethics score.
 - **Progress (4 clean widgets—zero clutter):** Completion bars + XP, Confidence Calibration chart, Ethics Profile, and hand-drawn Skill Badges—plus a 1-click **Sample Student Profile** preview (P0) and a **1-page Student Cheat Sheet / Glossary (P0)**.
 - **Mechanism links (formerly Connected Threads):** every Tools and Ethics lesson links `Why it happens ←` to the Fundamentals mechanism behind it; the spine is *Hallucinations*: next-word probability (F3) → Hallucination Autopsy (T3) → Air Canada ruling (E3). See [philosophy.md](philosophy.md#the-mechanism-map).
 
-The full site map, sorted P0/P1/Cut list, lesson table and gamification rules are in [spec.md](spec.md) and [visual.md](visual.md).
+The full site map, first-release P0/P1 list, lesson table and gamification rules are in [spec.md](spec.md) and [visual.md](visual.md).
 
 **From the 22-page master brainstorm (`TSA Web + SD 2026.pdf`) — sorted:**
 - **In P0 (shipping by Feb 12):** Break It Mode, 3-Era Playable History, Model Matchmaker, offline Model Detective, Five Ethical Lenses + Ethics Profile, Write Your Class's AI Policy, static Human-or-AI opener, Fakes & Consent (synthetic media), offline Spot the Misconception, Confidence Calibration, mechanism links, and 1-page Glossary/Cheat Sheet.
-- **Cut completely (no distractions):**
-  - Competitive Arena (Prompt Golf, live Prompt Wars, Promptathon, Open/Engine Elo, Rush, Bots, Ghost Runs, Leagues, Friends, Spectator, Judge vs. Judge—needs live APIs + live opponents; keep real-time races + Glicko-2 in Software Development)
+- **Outside this first release; retained where applicable in [the roadmap](../roadmap.md):**
+  - Competitive Arena (Prompt Golf, live Prompt Wars, Promptathon, Open/Engine Elo, Rush, Bots, Ghost Runs, Leagues, Friends, Spectator, Judge vs. Judge—requires separate service and population planning)
   - Live "Teach the Mascot" AI chatbot & dramatic Weekend Path
   - 11-subject AI + X missions & separate Careers portal (weave AP Bio, Algebra, History/English, CS directly into existing lessons instead)
   - Visual AI Workflow Builder (n8n clone) & 3D/Video/Image Gen Lab (Astra)
   - Onboarding commitment quiz (Extended/Focused/Weekend paths)
-  - Dashboard bloat (Concept Deck, Shareable Readiness Card) and duplicate features (Perceptron duplicated with 2D classifier; duplicate disclosure builders)
+  - Additional dashboard views and broader model demonstrations; avoid duplicating existing activities without a learning reason
   - Isometric slab trails on section indexes
 
 ## Immediate Week-1 decisions (before coding)

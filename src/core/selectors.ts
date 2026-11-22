@@ -5,7 +5,7 @@
  */
 import type { CheckAnsweredEvent, ProgressEvent } from "./contracts/events";
 import { CONFIDENCE_LEVELS, SECTIONS, type Confidence, type Section } from "./contracts/vocab";
-import { ETHICS_STEP_XP, scoreFactual } from "./scoring";
+import { ETHICS_STEP_XP, scoreCalibration, scoreFactual } from "./scoring";
 
 /** Only the first answer to each check counts, so re-answering can't farm XP. */
 export function firstAnswers(events: readonly ProgressEvent[]): CheckAnsweredEvent[] {
@@ -17,7 +17,7 @@ export function firstAnswers(events: readonly ProgressEvent[]): CheckAnsweredEve
 }
 
 export function totalXp(events: readonly ProgressEvent[]): number {
-  const factual = firstAnswers(events).reduce((sum, a) => sum + scoreFactual(a.confidence, a.correct), 0);
+  const factual = firstAnswers(events).reduce((sum, a) => sum + scoreFactual(a.correct), 0);
   const rulings = new Set(events.filter((e) => e.type === "ethics.ruling").map((e) => e.checkId));
   return factual + rulings.size * ETHICS_STEP_XP;
 }
@@ -47,13 +47,22 @@ export interface CalibrationBucket {
   correct: number;
   /** Share right, or null when there are no answers at this level. */
   accuracy: number | null;
+  meanScore: number | null;
 }
 
 /** Works for the learner's answers and for the recorded model's answers alike. */
-export function calibration(answers: readonly { confidence: Confidence; correct: boolean }[]): CalibrationBucket[] {
+export function calibration(answers: readonly { confidence?: Confidence; correct: boolean }[]): CalibrationBucket[] {
   return CONFIDENCE_LEVELS.map((confidence) => {
     const atLevel = answers.filter((a) => a.confidence === confidence);
     const correct = atLevel.filter((a) => a.correct).length;
-    return { confidence, n: atLevel.length, correct, accuracy: atLevel.length ? correct / atLevel.length : null };
+    return {
+      confidence,
+      n: atLevel.length,
+      correct,
+      accuracy: atLevel.length ? correct / atLevel.length : null,
+      meanScore: atLevel.length
+        ? atLevel.reduce((sum, a) => sum + scoreCalibration(confidence, a.correct), 0) / atLevel.length
+        : null,
+    };
   });
 }

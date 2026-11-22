@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import { glossary, shippedLessons } from "../core/content";
+
+const shipped = shippedLessons();
+const terms = glossary();
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+---
+
+<Base title="Cheat Sheet" runningHead={{ full: "Cheat Sheet · Takeaways & Glossary", short: "Cheat Sheet" }}>
+  <h1>Cheat Sheet</h1>
+  <p class="lede">Every shipped takeaway in order, followed by core terms used across the site.</p>
+
+  <section aria-label="Lesson takeaways">
+    <h2>Course takeaways</h2>
+    {
+      shipped.length === 0 ? (
+        <p>
+          Takeaways appear here automatically in teaching order as each lesson passes review and
+          ships.
+        </p>
+      ) : (
+        <ol class="takeaway-list">
+          {shipped.map((l) => (
+            <li class="comp-box">
+              <p class="mono">{l.data.title}</p>
+              <p>
+                <strong>How it works:</strong> {l.data.takeaway.howItWorks}
+              </p>
+              <p>
+                <strong>So:</strong> {l.data.takeaway.so}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </section>
+
+  <section aria-label="Glossary">
+    <h2>Glossary</h2>
+    <dl class="glossary-list">
+      {
+        terms.map((item) => (
+          <div id={`term-${slug(item.term)}`} class="comp-box">
+            <dt>
+              <strong>{item.term}</strong>
+            </dt>
+            <dd>
+              <p>{item.short}</p>
+              {item.long && <p>{item.long}</p>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .takeaway-list,
+  .glossary-list {
+    padding: 0;
+    list-style: none;
+  }
+  dd {
+    margin: var(--space-2) 0 0;
+  }
+</style>

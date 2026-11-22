@@ -2,7 +2,7 @@
 
 **Stage reached when it closes:** all of Fundamentals is shipped. Every mechanism the rest of the site links back to (`rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`) is taught by a shipped lesson with its real workings visible. The platform is hardened: fallbacks, export/import, performance.
 **Window:** Mon Dec 7 – Wed Dec 23, 2026 · **Closes:** Wed Dec 23
-**Entry conditions:** WP2.1 done (engine, compositions, lesson pieces usable). Lanes A–C can start on their demos' pure logic before that; they don't depend on anything.
+**Entry conditions:** WP2.1 done (engine, compositions, lesson pieces usable). Start F3 before WP2 closes so E3 can ship; this uses the existing permission for overlapping package work. Lanes A–C can start on their demos' pure logic before that; they don't depend on anything.
 **Rating lines served:** Theme Challenges (×3), Content (×2), Graphics and Color (×2).
 
 **Why this closes first among the content packages:** Fundamentals is the foundation ([philosophy.md](../philosophy.md)). Tools and Ethics lessons can't ship until the mechanisms they point to have shipped. Its sub-question is *How does it actually work?* Write each mechanism so a downstream lesson can point at it in one link without re-explaining it.
@@ -12,7 +12,7 @@
 | `rules-vs-learned` | F1 (shipped in WP2) | T1, E2 |
 | `learning-from-data` | F2 | T4, E1, E2 |
 | `tokens` | F3 | T4 (arithmetic), E5 (P1) |
-| `next-token-probability` | F3 | T2, T3, E1, E3, 404, the XP rule on Progress |
+| `next-token-probability` | F3 | T2, T3, E1, E3, 404, the separate confidence score on Progress |
 
 ## Lanes
 
@@ -49,7 +49,7 @@
 - [ ] Recorded next-word probabilities (from the pipeline, model + date) as a clickable fan; vertical ranked bars on phones.
 - [ ] Predict the likeliest next word with the dial before the fan opens.
 - [ ] Why "likely" isn't "true": the hallucination setup that T3, E1 and E3 link back to.
-- [ ] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *the rule that scores your XP is the rule that trained the model*.
+- [ ] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*.
 - [ ] 2 checks with the dial; takeaway card. `mechanisms: [tokens, next-token-probability]`.
 
 **Done when:** F3 is shipped, with the steward's sign-off.
@@ -75,3 +75,4 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | lanes A–C can start demo logic any time |
+| 2026-11-21 | B | Codex (agent) | Partial WP3.2: pinned real cl100k_base tokenizer; text tiles, IDs, raw UTF-8 bytes, reversible decoding, bounded word-merge trace, lazy vocabulary, generated worked state and draft F3 integration. | Still open: reviewed parallel-language passage and Token Tax activity; real-phone testing; human prose/check/source review; WP3.3 model recordings and next-token activity. F3 remains draft and does not yet declare next-token-probability. |

@@ -1,8 +1,7 @@
 /**
  * The confidence dial: the one signature control (philosophy.md). Identical
- * everywhere a factual prediction is asked for. Three options only.
- * Keyboard: arrow keys move between options (native radio group); the check
- * bar adds 1–3 shortcuts on desktop.
+ * wherever confidence judgment is part of a factual check. No default choice.
+ * Keyboard: arrow keys move between options (native radio group).
  */
 import { useId } from "react";
 import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS, type Confidence } from "../../core/contracts/vocab";
