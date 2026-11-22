@@ -1,5 +1,7 @@
 # Software Development 2026–27
 
+**Concept not confirmed:** this document develops the rated-debugging proposal. The supplied conversation also contains the discovery-based AI portal and CONNECT. [The roadmap](../roadmap.md#software-development-is-a-separate-decision) records the unresolved choice; this proposal is not evidence of team approval. Do not start Software Development implementation until that choice is recorded.
+
 - [spec.md](spec.md): what we build
 - [visual.md](visual.md): Copy Desk look, tablet layout, and live demo visuals
 - [presentation.md](presentation.md): the seven minutes, the code questions and the table

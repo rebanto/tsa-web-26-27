@@ -1,7 +1,7 @@
 ---
 /**
  * Renders one lesson from its content file, in the order every lesson uses:
- * prediction → prose → figure (+ How this works) → checks → mechanism links →
+ * optional prediction → prose → figure (+ How this works) → checks → mechanism links →
  * takeaway. Uses the real WP2 Check Engine, 6 Compositions, and custom F1 figure.
  */
 import "../../checks";
@@ -35,7 +35,7 @@ const cfg = figure.config as {
 <article class="lesson" data-section={lesson.section}>
   <p class="lesson__running-head">{section.name} · {section.question}</p>
   <h1>{lesson.title}</h1>
-  <p class="lesson__predict"><strong>Predict first.</strong> {lesson.predict}</p>
+  {lesson.predict && <p class="lesson__predict"><strong>Predict first.</strong> {lesson.predict}</p>}
 
   <div class="lesson__prose"><slot /></div>
 

@@ -4,13 +4,13 @@ section: fundamentals
 order: 1
 title: "Rules, learned & 3 eras"
 status: draft
-predict: "Sort everyday tools into rules vs. learned behavior, then guess which era wrote a short reply before testing each one."
 takeaway:
   howItWorks: "Draft takeaway (human-written before shipping): early chatbots ran hand-written pattern rules, Markov models counted word pairs, and newer models learn token probabilities from examples."
   so: "Draft takeaway (human-written before shipping): sounding fluent is not the same as understanding, a trap users fell into with ELIZA in 1966."
   sources: [weizenbaum-1966, weizenbaum-1976]
 mechanisms: [rules-vs-learned]
 figure:
+  interaction: explore
   number: "4.1"
   title: "Sort it + 3 eras of text generation"
   composition: custom
@@ -39,7 +39,6 @@ checks:
       answer: 0
     explanation: "ELIZA transforms statements like 'I am tired' using fixed template rules and pronoun swaps."
     sources: [weizenbaum-1966]
-    confidence: true
   - id: f1-check-sort
     type: sort
     theme: rules-vs-learned
@@ -59,7 +58,6 @@ checks:
           bin: 1
     explanation: "Fixed scripts and calculators execute rules programmers wrote; spam filters and keyboards adjust weights from examples."
     sources: [weizenbaum-1976, jurafsky-martin-slp]
-    confidence: true
 sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp]
 terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 ---

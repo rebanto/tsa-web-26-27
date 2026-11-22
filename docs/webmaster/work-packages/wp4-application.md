@@ -48,7 +48,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 
 ### 4.4 Recordings and tool facts · Fri Jan 8
 - [ ] Batch 2: everything T2–T4 and Ethics need (E1 excerpts if any are model-written, E2 specimens if recorded).
-- [ ] **Calibration overlay dry run:** ask a named model every factual check that exists so far, with the same three confidence options; save model check answers. The final run happens in WP8.1, after content lock.
+- [ ] **Calibration overlay dry run:** ask a named model every factual check that exists so far, on eligible confidence checks, with the same five reports; save model check answers. The final run happens in WP8.1, after content lock.
 - [ ] Every tool on T1 re-checked; `checked on` dates current; sources in the registry.
 - [ ] Spot the Misconception: at least one in Tools.
 - [ ] No API key anywhere in the repo history or the deployed bundle (checked, not assumed).

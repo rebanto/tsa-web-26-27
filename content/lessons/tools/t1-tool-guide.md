@@ -4,13 +4,13 @@ section: tools
 order: 1
 title: "Tool Guide & Model Matchmaker"
 status: draft
-predict: "Pick the tool (or 'Use no AI') that fits each school task before checking the full comparison table."
 takeaway:
   howItWorks: "Draft takeaway (human-written before shipping): tools differ in how they produce answers—looking up uploaded notes, searching the live web, computing math, or predicting text."
   so: "Draft takeaway (human-written before shipping): match the tool's method, privacy rules, and checked date to the assignment."
   sources: [tool-notebooklm-2026, tool-wolframalpha-2026]
 because: [rules-vs-learned]
 figure:
+  interaction: compare
   number: "4.6"
   title: "School AI Tool Workbench (checked 2026-11-21)"
   composition: annotated-specimen

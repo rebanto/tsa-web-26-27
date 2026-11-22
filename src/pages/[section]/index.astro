@@ -63,7 +63,7 @@ const register =
               <h2>
                 <a href={l.url}>{l.data.title}</a>
               </h2>
-              <p>{l.data.predict}</p>
+              <p>{l.data.figure.title}</p>
               {downstream.length > 0 && (
                 <p class="mono manual-item__links">
                   Where this shows up → {downstream.map((d) => d.title).join(", ")}
@@ -86,7 +86,7 @@ const register =
                   </a>
                   <span class="mono">Fig. {l.data.figure.number}</span>
                 </div>
-                <p>{l.data.predict}</p>
+                <p>{l.data.figure.title}</p>
                 {origins.length > 0 && (
                   <p class="mono">
                     Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
@@ -115,7 +115,7 @@ const register =
                       <a href={l.url}>{l.data.title}</a>
                     </th>
                     <td class="mono">Fig. {l.data.figure.number}</td>
-                    <td>{l.data.predict}</td>
+                    <td>{l.data.figure.title}</td>
                     <td class="mono">
                       {origins.length > 0
                         ? origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")
@@ -141,7 +141,7 @@ const register =
               <h2>
                 <a href={l.url}>{l.data.title}</a>
               </h2>
-              <p>{l.data.predict}</p>
+              <p>{l.data.figure.title}</p>
               {origins.length > 0 && (
                 <p class="mono docket-item__links">
                   Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}

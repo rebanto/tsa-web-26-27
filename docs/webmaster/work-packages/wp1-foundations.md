@@ -22,7 +22,7 @@
 - [ ] **People roles** assigned: three content owners, platform reviewer, philosophy steward, research & paperwork lead ([README](README.md#people-roles-separate-from-packages)).
 - [ ] Guide quotes verified against the advisor's official **2027 & 2028** High School Webmaster guide PDF + Georgia SLC Quick Reference Guide (`myGATSA`): upload rules, deadline time, team size.
 - [ ] Domain decision: buy one (paid through the summer) or use the host's subdomain.
-- [ ] Flat XP value for Ethics steps (the factual formula is fixed).
+- [ ] Review provisional reward amounts; keep confidence separate from XP ([shared rules](../learning-rules.md)).
 
 **Done when:** each decision is written into the relevant doc with the date.
 
@@ -38,9 +38,9 @@
 ### 1.3 Contracts frozen · Tue Dec 1
 - [x] Every item in [Shared contracts](README.md#shared-contracts-defined-in-wp1-frozen-dec-1) as types + JSON schema + validation.
 - [x] **Philosophy enforcement in code** ([philosophy.md](../philosophy.md#how-the-philosophy-is-enforced)). The build fails when:
-  - a lesson is missing `takeaway` or `predict`
+  - a lesson is missing `takeaway`, its interaction shape, or an experiment's `predict`
   - a shipped Tools or Ethics lesson has no `because` pointing at a shipped mechanism
-  - a factual check has no confidence dial
+  - a marked confidence check cannot submit without reported confidence (UI test; ordinary checks omit the dial)
   - an in-browser demo has no `How this works` panel
   - model output is rendered outside the provenance card (lint rule)
   - XP is awarded anywhere except the scoring function

@@ -4,13 +4,13 @@ section: ethics
 order: 3
 title: "Who's responsible? (Air Canada)"
 status: draft
-predict: "Read the case facts in order and weigh who should answer when a company's support chatbot states a false refund policy."
 takeaway:
   howItWorks: "Draft takeaway (human-written before shipping): neither the ruling nor Air Canada states how the bot worked under the hood, though its confident wrong answer echoed how automated systems generate plausible text without checking real rules."
   so: "Draft takeaway (human-written before shipping): whoever deploys an AI tool on their site stays responsible for what it tells customers."
   sources: [moffatt-v-air-canada-2024]
 because: [next-token-probability]
 figure:
+  interaction: judge
   number: "4.13"
   title: "Case Docket: Moffatt v. Air Canada (2024 BCCRT 149)"
   composition: case-fold

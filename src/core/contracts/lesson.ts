@@ -5,7 +5,7 @@
  * frontmatter matches `LessonFrontmatter`, and whose body is the human-written
  * prose. The philosophy fields are required (docs/webmaster/philosophy.md,
  * "How the philosophy is enforced"):
- * - `predict`: what the learner commits to before running the figure
+ * - `predict`: required for experiments, optional for other interaction shapes
  * - `takeaway`: How it works / So
  * - Fundamentals: `mechanisms` taught; Tools and Ethics: `because` (traced to)
  * - an in-browser demo must have a `How this works` panel
@@ -26,6 +26,9 @@ export const COMPOSITIONS = [
 ] as const;
 export const Composition = z.enum(COMPOSITIONS);
 export type Composition = z.infer<typeof Composition>;
+
+/** The learning job, independent of the visual composition used to present it. */
+export const Interaction = z.enum(["explore", "experiment", "investigate", "compare", "judge", "build"]);
 
 /**
  * The `How this works` panel: the real code or math a demo runs, never a
@@ -50,6 +53,7 @@ export const Figure = z
     /** Spec figure number, e.g. "4.2". */
     number: z.string().regex(/^\d+\.\d+$/),
     title: z.string().min(1),
+    interaction: Interaction,
     /** One of the six shared compositions, or `custom` for a flagship's own component. */
     composition: z.union([Composition, z.literal("custom")]),
     /** Required when `composition` is `custom`: the component name under src/figures/. */
@@ -90,8 +94,8 @@ export const LessonFrontmatter = z
     order: z.number().int().positive(),
     title: z.string().min(1),
     status: z.enum(["draft", "shipped"]),
-    /** The figure's opening prediction. */
-    predict: z.string().min(1),
+    /** An experiment's opening prediction; optional elsewhere. */
+    predict: z.string().min(1).optional(),
     takeaway: Takeaway,
     /** Fundamentals only: mechanism ids this lesson teaches. */
     mechanisms: z.array(MechanismId).optional(),
@@ -104,6 +108,9 @@ export const LessonFrontmatter = z
     terms: z.array(z.string()).default([]),
   })
   .superRefine((lesson, ctx) => {
+    if (lesson.figure.interaction === "experiment" && !lesson.predict) {
+      ctx.addIssue({ code: "custom", path: ["predict"], message: "An experiment needs a `predict` prompt before it runs." });
+    }
     if (lesson.section === "fundamentals") {
       if (!lesson.mechanisms || lesson.mechanisms.length === 0) {
         ctx.addIssue({

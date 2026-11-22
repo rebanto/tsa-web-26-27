@@ -10,7 +10,7 @@ const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.se
   <h1>Progress</h1>
   <p class="lede">
     Saved directly in your browser with no account required. Preview the Sample Student Profile to
-    see how completion, log-score XP, and confidence calibration look after finishing modules.
+    see how completion, correctness XP, and confidence calibration look after finishing modules.
   </p>
   <ProgressView client:idle shipped={shipped} />
 </Base>

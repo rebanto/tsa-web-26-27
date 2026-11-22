@@ -137,7 +137,7 @@ export function HomeWarmup() {
                   {pick === card.answer ? "✓ Right" : "✗ Not quite"}
                 </span>{" "}
                 {card.why}{" "}
-                <span className="mono">({scoreFactual(confidence, pick === card.answer)} XP)</span>
+                <span className="mono">({scoreFactual(pick === card.answer)} XP)</span>
               </p>
             </div>
           )}

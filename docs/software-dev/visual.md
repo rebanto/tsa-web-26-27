@@ -1,5 +1,7 @@
 # Software Development: visual directions
 
+**Concept not confirmed:** this document develops the rated-debugging proposal. The supplied conversation also contains the discovery-based AI portal and CONNECT. [The roadmap](../roadmap.md#software-development-is-a-separate-decision) records the unresolved choice; this proposal is not evidence of team approval. Do not start Software Development implementation until that choice is recorded.
+
 **Draft. This is a divergent list, and nothing here is decided.** The aim is to collect many options and narrow them down on paper. No code or mockups until the spec and these directions are settled. After that, a proper component system comes first, and screens are built from it.
 
 Each idea is marked:

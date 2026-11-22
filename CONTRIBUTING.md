@@ -1,5 +1,7 @@
 # Contributing
 
+Release scope: [the full roadmap](docs/roadmap.md). Shared behavior: [learning rules](docs/webmaster/learning-rules.md).
+
 Read these first: [docs/webmaster/philosophy.md](docs/webmaster/philosophy.md) (what every feature is for), [docs/webmaster/mobile.md](docs/webmaster/mobile.md) (360px first), and [docs/webmaster/work-packages/](docs/webmaster/work-packages/README.md) (what to work on: claim a lane).
 
 ## Setup
@@ -67,6 +69,7 @@ mechanisms: [learning-from-data] # Fundamentals only: what it teaches
 figure:
   number: "4.2"
   title: Clickbait classifier and Break It Mode
+  interaction: experiment        # requires predict; other shapes may omit it
   composition: drag-a-threshold  # one of the six, or `custom` + `component:`
   demo: true                     # runs a real mechanism in the browser
   howItWorks:                    # required when demo is true: the real code or math
@@ -83,7 +86,7 @@ checks:
     payload: { options: ["It barely moves", "It tilts toward the wrong labels", "It disappears"], answer: 1 }
     explanation: One sentence of why.   # human-written
     sources: []
-    confidence: true                    # every factual check uses the dial
+    confidence: true                    # opt in only when confidence judgment is part of the task
 sources: []                             # ids from content/sources/
 terms: []                               # terms from content/glossary.yaml
 ---
@@ -95,7 +98,7 @@ Validation tells you exactly which field is wrong. The philosophy rules it enfor
 
 ## Add a check type
 
-Create `src/checks/<type>.ts` that calls `registerCheckType({ type, grading, payload, description })` with a Zod schema for its payload, then add one `import "./<type>";` line to `src/checks/index.ts`. `grading: "factual"` types automatically require the confidence dial. `grading: "ethics"` types automatically require outcome, lenses and counter-argument, and never use the dial.
+Create `src/checks/<type>.ts` that calls `registerCheckType({ type, grading, payload, description })` with a Zod schema for its payload, then add one `import "./<type>";` line to `src/checks/index.ts`. `grading: "factual"` types use the dial only on checks marked `confidence: true`; other factual checks record no confidence. `grading: "ethics"` types automatically require outcome, lenses and counter-argument, and never use the dial.
 
 ## Add a source
 

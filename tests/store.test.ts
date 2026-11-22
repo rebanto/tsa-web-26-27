@@ -78,7 +78,7 @@ describe("selectors", () => {
   });
 
   it("adds flat XP per ethics ruling", () => {
-    expect(totalXp(sampleProgressEvents)).toBe(98 + 54 + 77 + 77);
+    expect(totalXp(sampleProgressEvents)).toBe(100 + 0 + 100 + 77);
   });
 
   it("counts completion out of shipped lessons only", () => {
@@ -98,9 +98,54 @@ describe("selectors", () => {
       { confidence: 0.5, correct: true },
     ]);
     expect(buckets).toEqual([
-      { confidence: 0.5, n: 1, correct: 1, accuracy: 1 },
-      { confidence: 0.75, n: 0, correct: 0, accuracy: null },
-      { confidence: 0.95, n: 2, correct: 1, accuracy: 0.5 },
+      { confidence: 0.25, n: 0, correct: 0, accuracy: null, meanScore: null },
+      { confidence: 1 / 3, n: 0, correct: 0, accuracy: null, meanScore: null },
+      { confidence: 0.5, n: 1, correct: 1, accuracy: 1, meanScore: 77 },
+      { confidence: 0.75, n: 0, correct: 0, accuracy: null, meanScore: null },
+      { confidence: 0.95, n: 2, correct: 1, accuracy: 0.5, meanScore: 49 },
     ]);
+  });
+});
+
+describe("compatible progress and calibration", () => {
+  it("keeps old v1 history and round-trips ordinary and new-confidence answers", () => {
+    const storage = memoryStorage();
+    const legacy = answer("legacy", 0.75, false);
+    storage.data.set(STORAGE_KEY, JSON.stringify({ version: 1, active: "mine", events: [legacy] }));
+    const a = createStore({ storage });
+    a.record({ type: "check.answered", at: 1, lessonId: "lesson-a", checkId: "ordinary", correct: true });
+    a.record({ type: "check.answered", at: 2, lessonId: "lesson-a", checkId: "third", confidence: 0.3333333333333333, correct: false });
+    const b = createStore({ storage: memoryStorage() });
+    b.importCode(a.exportCode());
+    expect(b.events()).toEqual(a.events());
+    expect(createStore({ storage }).events()).toEqual(a.events());
+    expect(b.events()[0]).toEqual(legacy);
+    expect(totalXp(b.events())).toBe(100);
+  });
+
+  it("does not let confidence change XP", () => {
+    for (const confidence of [0.25, 0.3333333333333333, 0.5, 0.75, 0.95, undefined] as const) {
+      const event = { type: "check.answered" as const, at: 0, lessonId: "a", checkId: "b", confidence, correct: false };
+      expect(totalXp([event])).toBe(0);
+      expect(totalXp([{ ...event, correct: true }])).toBe(100);
+    }
+  });
+
+  it("calibrates only first answers with explicit confidence", () => {
+    const events: ProgressEvent[] = [
+      answer("repeat", 0.95, false, 0),
+      answer("repeat", 0.5, true, 1),
+      { type: "check.answered", at: 2, lessonId: "a", checkId: "ordinary", correct: true },
+      answer("ordinary", 0.95, true, 3),
+    ];
+    const buckets = calibration(firstAnswers(events));
+    expect(buckets.reduce((n, b) => n + b.n, 0)).toBe(1);
+    expect(buckets.find((b) => b.confidence === 0.95)).toMatchObject({ n: 1, accuracy: 0 });
+    expect(buckets.find((b) => b.confidence === 0.5)).toMatchObject({ n: 0, accuracy: null });
+  });
+
+  it("awards ethics completion once regardless of revised positions", () => {
+    const ruling = sampleProgressEvents.find((e) => e.type === "ethics.ruling")!;
+    expect(totalXp([ruling, { ...ruling, at: ruling.at + 1 }])).toBe(77);
   });
 });

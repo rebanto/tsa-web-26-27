@@ -23,7 +23,7 @@ export function CheckStub({ check, grading }: CheckStubProps) {
 
   const payload = check.payload as { options?: string[]; answer?: number };
   const options = payload.options;
-  const canAnswer = choice !== null && (grading === "ethics" || confidence !== null);
+  const canAnswer = choice !== null && (grading === "ethics" || check.confidence !== true || confidence !== null);
   const correct = grading === "factual" && choice === payload.answer;
 
   return (
@@ -46,7 +46,7 @@ export function CheckStub({ check, grading }: CheckStubProps) {
         <pre className="check-stub__payload">{JSON.stringify(check.payload, null, 2)}</pre>
       )}
       <CheckBar active={!revealed}>
-        {grading === "factual" && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
+        {grading === "factual" && check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
         <button
           type="button"
           className="button"
@@ -64,7 +64,7 @@ export function CheckStub({ check, grading }: CheckStubProps) {
               <span className="status" data-status={correct ? "ok" : "bad"}>
                 {correct ? "✓ Right" : "✗ Not quite"}
               </span>{" "}
-              {check.explanation} ({confidence !== null ? scoreFactual(confidence, correct) : 0} XP)
+              {check.explanation} ({scoreFactual(correct)} XP)
             </p>
           ) : (
             <>

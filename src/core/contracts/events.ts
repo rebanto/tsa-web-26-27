@@ -16,7 +16,8 @@ export const CheckAnswered = z.strictObject({
   at: Timestamp,
   lessonId: Id,
   checkId: Id,
-  confidence: Confidence,
+  /** Absent on ordinary factual checks. Never invent a confidence for them. */
+  confidence: Confidence.optional(),
   correct: z.boolean(),
 });
 

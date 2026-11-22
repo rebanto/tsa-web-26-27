@@ -37,7 +37,7 @@ describe("the sample fixtures", () => {
 });
 
 describe("philosophy rules: a lesson file fails when", () => {
-  it("is missing `predict`", () => {
+  it("is an experiment missing `predict`", () => {
     const l = clone(sampleFundamentals) as Partial<Mutable>;
     delete l.predict;
     expect(errorsFor(l).join()).toMatch(/predict/);
@@ -61,10 +61,23 @@ describe("philosophy rules: a lesson file fails when", () => {
     expect(errorsFor(l, "content/lessons/tools/x.md").join()).toMatch(/because/);
   });
 
-  it("has a factual check without the confidence dial", () => {
+  it("allows an ordinary factual check without the confidence dial", () => {
     const l = clone(sampleFundamentals) as unknown as Mutable;
     delete l.checks[0]!.confidence;
-    expect(errorsFor(l).join()).toMatch(/confidence dial/);
+    expect(errorsFor(l)).toEqual([]);
+  });
+
+  it.each(["explore", "investigate", "compare", "judge", "build"])("allows %s without a prediction", (interaction) => {
+    const l = clone(sampleFundamentals) as unknown as Mutable;
+    delete l.predict;
+    l.figure.interaction = interaction;
+    expect(errorsFor(l)).toEqual([]);
+  });
+
+  it("requires a declared interaction shape", () => {
+    const l = clone(sampleFundamentals) as unknown as Mutable;
+    delete l.figure.interaction;
+    expect(errorsFor(l).join()).toMatch(/interaction/);
   });
 
   it("puts the confidence dial on an ethics ruling", () => {
@@ -153,8 +166,18 @@ describe("progress events", () => {
     expect(ProgressEvent.safeParse(event).success).toBe(false);
   });
 
-  it("only accept the dial's three confidence levels", () => {
+  it("rejects confidence outside the dial's supported reports", () => {
     const event = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", confidence: 0.99, correct: true };
     expect(ProgressEvent.safeParse(event).success).toBe(false);
+  });
+
+  it("accepts ordinary answers without inventing confidence", () => {
+    const event = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", correct: true };
+    expect(ProgressEvent.parse(event)).toEqual(event);
+  });
+
+  it.each([0.25, 1 / 3, 0.5, 0.75, 0.95])("accepts reported confidence %s", (confidence) => {
+    const event = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", confidence, correct: true };
+    expect(ProgressEvent.safeParse(event).success).toBe(true);
   });
 });

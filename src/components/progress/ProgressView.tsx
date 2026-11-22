@@ -1,14 +1,14 @@
 /**
  * WP2.4 Progress v1:
  * - Section completion bars (shipped lessons only)
- * - Log-score XP with How this works formula
+ * - Correctness XP, separate from confidence calibration
  * - Confidence Calibration table/buckets
  * - Empty state CTA + Mine / Sample toggle + export/import progress code
  */
 import { useState } from "react";
-import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
-import { scoreFactual } from "../../core/scoring";
-import { calibration, completion, totalXp } from "../../core/selectors";
+import { CONFIDENCE_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
+import { calibration, completion, firstAnswers, totalXp } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
 
 export interface ProgressViewProps {
@@ -23,7 +23,7 @@ export function ProgressView({ shipped }: ProgressViewProps) {
 
   const counts = completion(events, shipped);
   const xp = totalXp(events);
-  const answers = events.filter((e) => e.type === "check.answered");
+  const answers = firstAnswers(events);
   const buckets = calibration(answers);
 
   const handleImport = () => {
@@ -96,44 +96,30 @@ export function ProgressView({ shipped }: ProgressViewProps) {
             })}
           </ul>
           <details className="how" style={{ marginTop: "var(--space-4)" }}>
-            <summary className="how__summary">How this works (XP formula)</summary>
+            <summary className="how__summary">How XP works</summary>
             <div className="how__body">
               <p>
-                Factual checks use the log score—a proper scoring rule from the same mathematical
-                family as next-word training: <code>XP = 100 × (1 + log₂₀ p)</code>.
+                The first answer to a factual check earns {FACTUAL_CORRECT_XP} XP when right and 0
+                when wrong. Reporting confidence never changes XP. Each completed Ethics ruling
+                earns {ETHICS_STEP_XP} XP regardless of your position. Repeating a check adds no XP.
               </p>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">You said</th>
-                    <th scope="col">Right</th>
-                    <th scope="col">Wrong</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {CONFIDENCE_LEVELS.map((level) => (
-                    <tr key={level}>
-                      <th scope="row">{CONFIDENCE_LABELS[level]}</th>
-                      <td className="mono">{scoreFactual(level, true)}</td>
-                      <td className="mono">{scoreFactual(level, false)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
           </details>
         </section>
 
         <section className="widget-card" aria-label="Confidence calibration">
           <h2>Confidence Calibration</h2>
-          <p>When you say Certain 95%, how often are you actually right?</p>
+          <p>
+            When you report 95%, how often are you right? Only first answers with a confidence
+            choice count here. Ordinary checks do not add calibration data.
+          </p>
           <table className="data-table">
             <thead>
               <tr>
                 <th scope="col">Confidence</th>
                 <th scope="col">Checks</th>
                 <th scope="col">Right</th>
-                <th scope="col">Accuracy</th>
+                <th scope="col">Accuracy and score</th>
               </tr>
             </thead>
             <tbody>
@@ -146,11 +132,23 @@ export function ProgressView({ shipped }: ProgressViewProps) {
                     {b.n < 1
                       ? "not enough answers yet"
                       : `${Math.round((b.accuracy ?? 0) * 100)}%`}
+                    {b.meanScore !== null && <div>Mean score: {b.meanScore.toFixed(1)} / 100</div>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <details className="how">
+            <summary className="how__summary">How the confidence score works</summary>
+            <div className="how__body">
+              <p>
+                The separate score uses <code>100 × (1 + log₂₀ p)</code>, where p is your reported
+                probability of the outcome that happened. It gives less credit for confident
+                mistakes. It adds no XP and does not certify mastery. Read it with the number of
+                checks; a few answers cannot establish a pattern.
+              </p>
+            </div>
+          </details>
         </section>
       </div>
 

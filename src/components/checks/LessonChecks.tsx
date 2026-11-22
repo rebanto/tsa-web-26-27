@@ -90,7 +90,7 @@ function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
 
-  const canAnswer = choice !== null && confidence !== null;
+  const canAnswer = choice !== null && (check.confidence !== true || confidence !== null);
   const correct = choice === payload.answer;
 
   const submit = () => {
@@ -101,7 +101,7 @@ function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
       at: Date.now(),
       lessonId,
       checkId: check.id,
-      confidence,
+      ...(check.confidence === true && confidence !== null ? { confidence } : {}),
       correct,
     });
     onDone();
@@ -137,7 +137,7 @@ function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
         ))}
       </fieldset>
       <CheckBar active={!revealed}>
-        <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />
+        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
         <button
           type="button"
           className="button"
@@ -148,11 +148,11 @@ function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
           Check
         </button>
       </CheckBar>
-      {revealed && confidence !== null && (
+      {revealed && (
         <FactualReveal
           correct={correct}
           explanation={check.explanation}
-          earned={scoreFactual(confidence, correct)}
+          earned={scoreFactual(correct)}
         />
       )}
     </div>
@@ -170,7 +170,7 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
   const [revealed, setRevealed] = useState(false);
 
   const allPlaced = payload.items.every((_, idx) => assignments[idx] !== undefined);
-  const canAnswer = allPlaced && confidence !== null;
+  const canAnswer = allPlaced && (check.confidence !== true || confidence !== null);
   const correct =
     allPlaced && payload.items.every((item, idx) => assignments[idx] === item.bin);
 
@@ -195,7 +195,7 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
       at: Date.now(),
       lessonId,
       checkId: check.id,
-      confidence,
+      ...(check.confidence === true && confidence !== null ? { confidence } : {}),
       correct,
     });
     onDone();
@@ -241,7 +241,7 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
         ))}
       </div>
       <CheckBar active={!revealed}>
-        <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />
+        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
         <button
           type="button"
           className="button"
@@ -252,11 +252,11 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
           Check
         </button>
       </CheckBar>
-      {revealed && confidence !== null && (
+      {revealed && (
         <FactualReveal
           correct={correct}
           explanation={check.explanation}
-          earned={scoreFactual(confidence, correct)}
+          earned={scoreFactual(correct)}
         />
       )}
     </div>
@@ -276,7 +276,7 @@ function TapToMarkCheck({ check, lessonId, onDone }: SingleCheckProps) {
     );
   };
 
-  const canAnswer = selected.length > 0 && confidence !== null;
+  const canAnswer = selected.length > 0 && (check.confidence !== true || confidence !== null);
   const sortedSel = [...selected].sort((a, b) => a - b);
   const sortedAns = [...payload.answer].sort((a, b) => a - b);
   const correct =
@@ -291,7 +291,7 @@ function TapToMarkCheck({ check, lessonId, onDone }: SingleCheckProps) {
       at: Date.now(),
       lessonId,
       checkId: check.id,
-      confidence,
+      ...(check.confidence === true && confidence !== null ? { confidence } : {}),
       correct,
     });
     onDone();
@@ -315,7 +315,7 @@ function TapToMarkCheck({ check, lessonId, onDone }: SingleCheckProps) {
         ))}
       </div>
       <CheckBar active={!revealed}>
-        <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />
+        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
         <button
           type="button"
           className="button"
@@ -326,11 +326,11 @@ function TapToMarkCheck({ check, lessonId, onDone }: SingleCheckProps) {
           Check
         </button>
       </CheckBar>
-      {revealed && confidence !== null && (
+      {revealed && (
         <FactualReveal
           correct={correct}
           explanation={check.explanation}
-          earned={scoreFactual(confidence, correct)}
+          earned={scoreFactual(correct)}
         />
       )}
     </div>
@@ -347,7 +347,7 @@ function SpotMisconceptionCheck({ check, lessonId, onDone }: SingleCheckProps) {
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
 
-  const canAnswer = picked !== null && confidence !== null;
+  const canAnswer = picked !== null && (check.confidence !== true || confidence !== null);
   const correct = picked === payload.wrong;
 
   const submit = () => {
@@ -358,7 +358,7 @@ function SpotMisconceptionCheck({ check, lessonId, onDone }: SingleCheckProps) {
       at: Date.now(),
       lessonId,
       checkId: check.id,
-      confidence,
+      ...(check.confidence === true && confidence !== null ? { confidence } : {}),
       correct,
     });
     onDone();
@@ -382,7 +382,7 @@ function SpotMisconceptionCheck({ check, lessonId, onDone }: SingleCheckProps) {
         ))}
       </div>
       <CheckBar active={!revealed}>
-        <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />
+        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
         <button
           type="button"
           className="button"
@@ -393,11 +393,11 @@ function SpotMisconceptionCheck({ check, lessonId, onDone }: SingleCheckProps) {
           Check
         </button>
       </CheckBar>
-      {revealed && confidence !== null && (
+      {revealed && (
         <FactualReveal
           correct={correct}
           explanation={`${check.explanation} Correction: ${payload.fix}`}
-          earned={scoreFactual(confidence, correct)}
+          earned={scoreFactual(correct)}
         />
       )}
     </div>

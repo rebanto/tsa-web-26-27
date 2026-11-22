@@ -1,6 +1,6 @@
 # Webmaster: feature spec
 
-Draft. No name yet (it comes last, see [principles](../principles.md)).
+First-release working spec. The proposed name is *Show Your Work*; it is not yet signed off. The [roadmap](../roadmap.md) retains the full feature concept and governs release boundaries. [Shared learning rules](learning-rules.md) govern predictions, confidence, XP and saved-progress compatibility.
 
 **Read [philosophy.md](philosophy.md) first.** Every feature below serves its idea (*every behavior has a mechanism, and you can see it*): Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Each interactive gets the shape its job needs ([philosophy.md](philosophy.md#each-feature-gets-the-interaction-its-job-needs)), and the craft rules there apply to every page. Everything is built **mobile first** ([mobile.md](mobile.md)).
 
@@ -17,8 +17,8 @@ Each feature lists the rating-form line it earns.
 | --- | --- | --- |
 | Home | One plain sentence saying what this is, the three sections with their sub-question subtitles, a **15-second 4-card warm-up** ("Rules or Learned?", each card with the confidence dial, ending in a one-line readout) beside/above the 3-section foldout syllabus with live completion counts, and a 1-click preview of the Sample Student Profile. Never buries the three sections below the fold; on phones a compact three-section strip comes right after the opening sentence ([mobile.md](mobile.md#home-on-a-phone)). | P0 |
 | Fundamentals, Tools & Techniques, Ethics | Each section's index in its own visual layout (Manual figures, Workbench table, Casebook docket) under its sub-question subtitle: shipped lessons in order and section completion. Fundamentals entries list `Where this shows up →`; Tools and Ethics entries show `Why it happens ←`. | P0 |
-| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive shaped for its job (predict-first only where the surprise teaches), inline sources, 2 quick checks (confidence dial on factual ones), a `Why it happens ←` mechanism link (Tools, Ethics), `How this works` on in-browser demos, and a two-line takeaway (**How it works** / **So**). | P0 |
-| Progress | **4 clean widgets only:** section completion bars + XP (log score, with `How this works`), Confidence Calibration chart (you vs. a recorded model), Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
+| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive shaped for its job (predict-first only where the surprise teaches), inline sources, 2 quick checks (confidence dial only on marked confidence checks), a `Why it happens ←` mechanism link (Tools, Ethics), `How this works` on in-browser demos, and a two-line takeaway (**How it works** / **So**). | P0 |
+| Progress | **4 clean widgets only:** section completion bars + XP (correctness-based, with `How this works`), Confidence Calibration chart (you vs. a recorded model), Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
 | Sample profile | Full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner so solo judges see months of use without wiping their own clicks. | P0 |
 | Cheat Sheet / Glossary | Clean 1-page quick reference: every lesson's takeaway in order first (the course in eleven pairs of sentences), then terms (Tokens, Hallucinations, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure rules), auto-linked from every lesson. | P0 |
 | About | Who we are, how we built it, our design process and playtest notes, and "How this site works" (provenance, sources, measured numbers only, no live AI). | P0 |
@@ -108,7 +108,7 @@ A shared toggle on every in-browser demo we built and on the scoring. It shows t
 
 **Types** (stored as clean JSON data, zero custom page code per question):
 - multiple choice / sorting
-- **Confidence Check:** before factual checks, pick how sure you are (`Guess 50% / Pretty Sure 75% / Certain 95%`). One shared dial component, identical everywhere; it measures how well you understand the mechanism.
+- **Confidence Check:** on marked confidence checks, pick how sure you are (25%, about 33%, 50%, 75%, 95%; no default). One shared dial component, identical everywhere; it measures how well you understand the mechanism.
 - **Spot the Misconception (offline Feynman effect):** read a classmate's *almost-right* 2-sentence explanation and tap the exact wrong assumption to fix it—zero live AI bot
 - tap to mark a span in a passage (fact-checking & redaction)
 - **Model Detective probe deck:** spend 4 of 10 structured probes on a mystery model (recorded outputs)
@@ -116,14 +116,14 @@ A shared toggle on every in-browser demo we built and on the scoring. It shows t
 
 **Each check records:** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and—where a model was involved—`model` and `date`. Ethics rulings record the real outcome, applicable Lenses, and the strongest counter-argument—never right or wrong.
 
-**After every check:** for factual checks, the right answer, one concise sentence of why, the source, and how it updates **Confidence Calibration**. For Ethics rulings, what happened, the strongest counter-argument, and how it updates your **Ethics Profile**. Optional playtest splits (`"62% of 23 testers picked B, Jan 2027"`) show *only* when ≥10 real testers have answered that item.
+**After every check:** for factual checks, the right answer, one concise sentence of why, the source, and, only when confidence was reported, how it updates **Confidence Calibration**. For Ethics rulings, what happened, the strongest counter-argument, and how it updates your **Ethics Profile**. Optional playtest splits (`"62% of 23 testers picked B, Jan 2027"`) show *only* when ≥10 real testers have answered that item.
 
 ## Gamification and progress (4 clean widgets—zero clutter)
 
 | Feature | Rule | Priority | Line |
 | --- | --- | --- | --- |
-| Completion + XP | Finishing a lesson's checks completes it. Header + Progress show `done of shipped` bars for all 3 sections plus total XP. Factual XP uses the log score `XP = 100 × (1 + log₂₀ p)` (77/77 · 90/54 · 98/0), the same family of rule that trains language models, explained in F3 and behind `How this works`. Ethics steps earn flat completion XP. | P0 (required) | Theme Challenges, Content |
-| Confidence Calibration | Compares how sure you felt (`50% / 75% / 95%`) against how often you were right, overlaid with a recorded model's answers to the same checks (model, date and `n` labeled; no cherry-picking). | P0 | Theme Challenges, Content, Graphics |
+| Completion + XP | Finishing a lesson's checks completes it. Header + Progress show `done of shipped` bars for all 3 sections plus total XP. First factual answers earn 100 XP if correct and 0 if incorrect, independent of confidence. Distinct Ethics rulings earn flat 77 completion XP. Amounts are provisional. Completion is not a mastery certificate; retries add no XP. | P0 (required) | Theme Challenges, Content |
+| Confidence Calibration | Compares how sure you felt (25%, about 33%, 50%, 75%, 95%) against how often you were right, overlaid with a recorded model's answers to the same checks (model, date and `n` labeled; no cherry-picking). | P0 | Theme Challenges, Content, Graphics |
 | Ethics Profile | Shows which of the **Five Ethical Lenses** you weight most heavily and how often new evidence shifted your call. | P0 | Theme Challenges, Content, Graphics |
 | Skill Badges | 8–10 hand-drawn badges that reward understanding, not volume, each stating its criteria ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). | P1 | Graphics, Theme Challenges |
 
@@ -131,34 +131,20 @@ A shared toggle on every in-browser demo we built and on the scoring. It shows t
 
 ### XP and calibration math
 
-Factual checks earn XP by the log score: `XP = 100 × (1 + log₂₀ p)`, where `p` is the confidence you gave to what turned out to be true. `scoreFactual` in `src/core/scoring.ts` is the only implementation.
+See [learning-rules.md](learning-rules.md) for the complete behavior contract and saved-progress compatibility.
 
-| You said | Right | Wrong |
-| --- | --- | --- |
-| Guess 50% | 77 | 77 |
-| Pretty sure 75% | 90 | 54 |
-| Certain 95% | 98 | 0 |
-
-- **Proper scoring rule** (Gneiting & Raftery, 2007): among the three dial settings, the honest one earns the most on average. With only three settings, "Pretty sure" is the honest pick anywhere from about 63% to 87% sure.
-- **Same family as next-word training** (cross-entropy). F3 teaches it with a source, and Progress links back to F3. Chat models are also trained on human approval, so don't call it "the rule that trained the model."
-- The `20` makes "Certain and wrong" land on exactly 0, so XP never goes negative. No shake, no buzzer.
-- Ethics rulings, case steps and stress tests earn flat completion XP and are never scored.
-- **Open ([decisions.md](decisions.md)):**
-  - "Guess 50%" earns 77 whether you're right or wrong. Tapping through everything on Guess earns 77% of the maximum, and full mastery earns at most 21 more per check.
-  - The formula treats every check as two-sided. On a check with 3 or 4 answers, a blind guess is right 25–33% of the time, below the dial's lowest setting.
-
-**Calibration chart:**
-- It shows your accuracy at each dial setting next to a recorded model's answers to the same checks.
-- The recording pipeline asks a named model each factual check once, with the same three settings, and labels the result with model, date and `n`. Whatever its calibration turns out to be, we show it.
-- A visitor answers only a dozen or so factual checks across three settings. A setting with too few answers says "not enough answers yet" instead of plotting a point (threshold set in WP2).
-- The recorded model only answers checks it can read as text. Checks about a figure's live state are skipped, and the chart says how many.
+- `scoreFactual(correct)` awards correctness XP, independently of confidence. Ethics retains flat completion XP. The exact point amounts remain provisional.
+- `scoreCalibration(confidence, correct)` keeps the earlier log calculation **separate from XP**: `100 × (1 + log₂₀ p)`, where `p` is confidence when right and `1 − confidence` when wrong. It describes the binary event that the selected answer was correct, not a full distribution over answer options. It is a teaching aid, not demonstrated mastery.
+- Learner calibration uses only the first answer to each check and only explicit confidence reports. Missing confidence is not replaced with 50%. Display counts and avoid strong conclusions from small samples.
+- The future recorded-model overlay uses the same eligible checks and confidence reports, with model/date/counts and omissions labeled. Never fabricate or cherry-pick results. Checks requiring an inaccessible live figure state are skipped and counted as omissions.
+- F3 may explain the relationship between log scoring and probability training, with sources. XP is no longer that formula; do not say “the rule that scores your XP trained the model.”
 
 ## Technical plan
 
 - **Static site** on a host that doesn't sleep. No server is needed for P0.
 - **Mobile first:** base styles are the 360px phone layout; breakpoints only add. Per-figure phone layouts, touch rules and the performance budget are in [mobile.md](mobile.md).
 - **Progress** is stored in the browser, with an export and import code so it can move between devices.
-- **Recorded model outputs** are JSON files made by a script in the repo, run once. Each is labeled with the model and the date. This includes the model's answers and confidence on every factual check (for the calibration overlay).
+- **Recorded model outputs** are JSON files made by a script in the repo, run once. Each is labeled with the model and the date. This includes the model's answers and confidence on eligible marked confidence checks (for the calibration overlay).
 - **In the browser:**
   - a real tokenizer (a JavaScript port)
   - a tiny classifier we write ourselves, so it can be explained in the interview
@@ -176,14 +162,9 @@ These lines are easy points to lose. *(Function and Compatibility, Spelling and 
 - **Speed:** Core Web Vitals "good" on a mid-range phone over throttled 4G, a per-page JS budget enforced in CI, and nothing loads that the page doesn't use. Every figure shows its worked state before its heavy code loads.
 - **Writing:** we write the text, two people review every lesson, and every page gets a spelling and grammar pass. Aim for a ninth-grade reading level and max ~250 words per lesson.
 
-## Not building (cut completely)
+## Outside the first-release baseline
 
-- accounts or a login of any kind
-- Glicko-2 Elo ratings, 3-minute Rush, Bots, Ghost Runs, Competitive Arena, leagues, friends, or spectating (keep real-time races + Glicko-2 in Software Development)
-- live AI grading, chatbot "tutors", or live "Teach the Mascot" bots
-- 11-subject AI + X trees, visual workflow builders, or 3D/video generation labs
-- onboarding commitment quizzes, Concept Deck, or Shareable Readiness Cards (keep Progress to 4 clean widgets)
-- talking or angry mascots
+Accounts, Arena and social play, live-model tutoring, the teaching mascot, wider AI + X missions, workflow builders, multimodal/3D experiments and personalized paths remain in [the full roadmap](../roadmap.md). They are not prerequisites for the eleven-lesson release. Older permanent-cut language is superseded by that roadmap.
 
 ## Milestones
 

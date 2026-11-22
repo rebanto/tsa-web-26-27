@@ -15,4 +15,4 @@ What each P0 lesson still needs before it can be built. Sources go into `content
 | E2 Fakes & consent | — | static voice/image specimens; reporting on the 2024 New Hampshire robocall | **permission or license** for every specimen | — |
 | E3 Air Canada | `moffatt-v-air-canada-2024` | reporting to pair with the tribunal decision | — | — |
 | E4 Class AI Policy | — | the 5 stress tests' scenarios | — | — |
-| Progress (calibration overlay) | `gneiting-raftery-2007` | which named model answers our checks | — | the model's answer + confidence for every factual check (dry run WP4.4, final WP8.1) |
+| Progress (calibration overlay) | `gneiting-raftery-2007` | which named model answers our checks | — | the model's answer + confidence for every eligible marked confidence check; list inaccessible figure-state omissions (dry run WP4.4, final WP8.1) |

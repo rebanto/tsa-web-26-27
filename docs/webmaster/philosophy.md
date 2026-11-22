@@ -70,7 +70,7 @@ Use the dial where being confidently wrong is the point:
 - Matchmaker
 - Spot the Misconception
 
-On a recall check at the end of a lesson it's one more tap with nothing to teach. Right now the code requires a `predict` on every lesson and the dial on every factual check, so this is open in [decisions.md](decisions.md), along with how much XP a guess earns.
+On a recall check at the end of a lesson it's one more tap with nothing to teach. The contracts now require `predict` only for experiments and the dial only on checks marked `confidence: true`. Confidence affects calibration, never XP. See [learning-rules.md](learning-rules.md) for reports, rewards and compatibility.
 
 ## The craft: details that make it feel made
 
@@ -80,7 +80,7 @@ Judges will have seen plenty of AI-generated sites, and **an AI-literacy site th
 
 Before adding something because other course sites have it, ask: why would someone open this? What do they want next? What are we leaving out?
 
-- **No streaks, daily goals, level-up pop-ups, leaderboards or "Welcome! Here's how it works" slides.** Each one is a habit borrowed from other learning sites, with no reason to exist for a judge who visits once.
+- **No streaks, daily goals, level-up pop-ups, leaderboards or "Welcome! Here's how it works" slides in the first-release baseline.** Each one is a habit borrowed from other learning sites, with no reason to exist for a judge who visits once.
 - **The running head (`Ethics · Case 2 of 4`) earns its place:** the judge is alone and needs to know where they are. The progress meter earns its place because completion tracking is required. Both stay small.
 - **Leaving things out is the work.** One lesson, one figure. A second idea becomes a second lesson or gets cut.
 
@@ -196,7 +196,7 @@ A design system isn't a pile of components. It's a decision you stick to.
 **About** says this in plain words, plus the fact that the site runs no live AI, and why.
 
 **Gamification** follows the same ideas:
-- **XP** is a log score, the same family of rule as next-word training ([spec.md](spec.md#xp-and-calibration-math)).
+- **XP** rewards first-answer correctness and Ethics completion. Confidence uses a separate log score and accuracy buckets; it never changes XP ([learning-rules.md](learning-rules.md)).
 - **Calibration** puts your answers next to a recorded model's.
 - **Badges** reward understanding, not volume, and state their criteria.
 
@@ -207,7 +207,7 @@ A design system isn't a pile of components. It's a decision you stick to.
    - Tools and Ethics lessons declare `because`, pointing at a mechanism a shipped lesson teaches.
    - Recorded output renders only through the provenance card, and in-browser demos have `How this works`.
    - XP comes only from the scoring function.
-   - The code also requires `predict` on every lesson and the dial on every factual check. Both are under review ([decisions.md](decisions.md)).
+   - Every figure declares its interaction shape. Experiments require `predict`; confidence checks opt in to the dial. Ordinary checks may omit it ([learning-rules.md](learning-rules.md)).
 2. **In review:** the philosophy test in the [PR template](../../.github/pull_request_template.md) asks:
    - what mechanism the change serves
    - what the learner does, and why that shape fits the job
