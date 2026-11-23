@@ -9,17 +9,33 @@ import type { MechanismId } from "./contracts/vocab";
 
 type LessonRef = Pick<LessonFrontmatter, "id" | "section" | "title" | "status" | "mechanisms" | "because">;
 
-export function whyItHappens<T extends LessonRef>(lesson: LessonRef, all: readonly T[]): { mechanism: MechanismId; lesson: T }[] {
+export interface LinkOptions {
+  /**
+   * Also link to draft lessons. Only for builds that contain drafts (`astro dev`
+   * and PR previews), so reviewers can follow the links; production has no
+   * drafts, so there it changes nothing. A shipped lesson is always preferred.
+   */
+  drafts?: boolean;
+}
+
+const linkable = (l: LessonRef, options: LinkOptions) => l.status === "shipped" || options.drafts === true;
+
+export function whyItHappens<T extends LessonRef>(
+  lesson: LessonRef,
+  all: readonly T[],
+  options: LinkOptions = {},
+): { mechanism: MechanismId; lesson: T }[] {
   return (lesson.because ?? []).flatMap((mechanism) => {
-    const teacher = all.find((l) => l.status === "shipped" && l.mechanisms?.includes(mechanism));
+    const teachers = all.filter((l) => linkable(l, options) && l.mechanisms?.includes(mechanism));
+    const teacher = teachers.find((l) => l.status === "shipped") ?? teachers[0];
     return teacher ? [{ mechanism, lesson: teacher }] : [];
   });
 }
 
-export function whereThisShowsUp<T extends LessonRef>(lesson: LessonRef, all: readonly T[]): T[] {
+export function whereThisShowsUp<T extends LessonRef>(lesson: LessonRef, all: readonly T[], options: LinkOptions = {}): T[] {
   const taught = new Set(lesson.mechanisms ?? []);
   if (taught.size === 0) return [];
-  return all.filter((l) => l.status === "shipped" && l.id !== lesson.id && (l.because ?? []).some((m) => taught.has(m)));
+  return all.filter((l) => linkable(l, options) && l.id !== lesson.id && (l.because ?? []).some((m) => taught.has(m)));
 }
 
 export const MECHANISM_LABELS: Record<MechanismId, string> = {

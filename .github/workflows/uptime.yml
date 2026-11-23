@@ -1,0 +1,85 @@
+name: Uptime
+
+# Checks production every 15 minutes (WP2.4). When a page doesn't answer 200,
+# it opens one GitHub issue labelled `uptime`, or comments on the one that's
+# already open (at most once an hour), and the run fails, so GitHub also emails
+# whoever watches Actions. Close the issue by hand once the site is back.
+#
+# Scheduled runs only happen from the default branch, and GitHub may pause a
+# schedule after 60 days without repository activity. Run it by hand from the
+# Actions tab with "Run workflow".
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://tsa-web-26-27.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Request each page
+        id: check
+        run: |
+          down=0
+          : > report.md
+          for path in / /progress/; do
+            # Retries ride out a single dropped connection; a real outage still fails.
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 --retry 2 --retry-delay 10 --retry-all-errors "$SITE$path" 2>curl-error.txt) || true
+            code=${code:-000}
+            if [ "$code" = "200" ]; then
+              echo "✓ $path → HTTP $code"
+              echo "- ✓ \`$path\`: HTTP $code" >> report.md
+            else
+              down=1
+              detail=$(tr -d '\r' < curl-error.txt | head -c 300)
+              echo "✗ $path → HTTP $code $detail"
+              echo "- ✗ \`$path\`: HTTP $code ${detail:+($detail)}" >> report.md
+            fi
+          done
+          echo "down=$down" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the uptime issue
+        if: steps.check.outputs.down == '1'
+        run: |
+          now=$(date -u +"%Y-%m-%d %H:%M UTC")
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          {
+            echo "Production check at $now found a page that isn't answering 200."
+            echo
+            cat report.md
+            echo
+            echo "Run: $run_url"
+          } > body.md
+          gh label create uptime --color B42318 --description "Production uptime alerts" 2>/dev/null || true
+          issue=$(gh issue list --label uptime --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -z "$issue" ]; then
+            gh issue create --title "Production is down: $SITE" --label uptime --body-file body.md
+          else
+            updated=$(gh issue view "$issue" --json updatedAt --jq .updatedAt)
+            age=$(( $(date -u +%s) - $(date -u -d "$updated" +%s) ))
+            if [ "$age" -ge 3600 ]; then
+              gh issue comment "$issue" --body-file body.md
+            else
+              echo "Issue #$issue was updated ${age}s ago; not commenting again within the hour."
+            fi
+          fi
+
+      - name: Fail the run while production is down
+        if: steps.check.outputs.down == '1'
+        run: |
+          cat report.md
+          exit 1

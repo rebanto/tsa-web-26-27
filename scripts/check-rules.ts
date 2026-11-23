@@ -1,4 +1,4 @@
-/** `npm run rules`: provenance and XP rules over every file in src/. */
+/** `npm run rules`: provenance, XP and quiet-reveal rules over every file in src/. */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { checkRules, type SourceFile } from "./lib/rules";
@@ -8,7 +8,7 @@ const root = process.cwd();
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    return statSync(path).isDirectory() ? walk(path) : /\.(astro|ts|tsx)$/.test(name) ? [path] : [];
+    return statSync(path).isDirectory() ? walk(path) : /\.(astro|ts|tsx|css)$/.test(name) ? [path] : [];
   });
 }
 

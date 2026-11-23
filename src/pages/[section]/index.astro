@@ -7,7 +7,10 @@
  */
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
+import LiveProgress from "../../components/progress/LiveProgress.astro";
 import { lessons } from "../../core/content";
+import { SHOW_DRAFTS } from "../../config/build";
+import { figureLabel, sectionPosition } from "../../core/lesson-numbers";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { MECHANISM_LABELS, whereThisShowsUp, whyItHappens } from "../../core/mechanisms";
 
@@ -27,7 +30,11 @@ const list = allLessons.filter((l) => l.data.section === section);
 const allRefs = allLessons.map((l) => ({ ...l.data, url: l.url }));
 const register =
   section === "fundamentals" ? "The Manual" : section === "tools" ? "The Workbench" : "The Casebook";
-const shippedCount = list.filter((l) => l.data.status === "shipped").length;
+const shipped = list.filter((l) => l.data.status === "shipped");
+const shippedCount = shipped.length;
+const shippedIds = shipped.map((l) => l.data.id).join(" ");
+const numbered = allLessons.map((l) => l.data);
+const links = { drafts: SHOW_DRAFTS };
 const drafts = list.length - shippedCount;
 const blurb: Record<Section, string> = {
   fundamentals: "Each figure opens up one working part of an AI system. Change it, run it, and watch what happens inside.",
@@ -46,30 +53,33 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
 >
   <header class="section-head" data-section={section} slot="masthead">
     <div class="page">
-    <p class="section-head__register">{register}</p>
-    <h1 class="section-head__title">{info.name}</h1>
-    <p class="section-head__question">{info.question}</p>
-    <p class="section-head__blurb">{blurb[section]}</p>
+      <p class="section-head__register">{register}</p>
+      <h1 class="section-head__title">{info.name}</h1>
+      <p class="section-head__question">{info.question}</p>
+      <p class="section-head__blurb">{blurb[section]}</p>
+      <p class="section-head__progress mono">
+        <span data-live-done data-lessons={shippedIds}>0</span> of {shippedCount} done
+      </p>
     </div>
   </header>
+  <LiveProgress />
 
   {
     list.length === 0 ? (
       <div class="comp-box">
         <p class="check-card__prompt">Lessons in this section are in draft review.</p>
         <p>
-          In development (`astro dev`), draft lessons appear automatically. For production builds, a
-          lesson appears here only once its prose and sources pass the philosophy steward gate.
+          A lesson appears here once its prose, sources and checks pass team review.
         </p>
         <a class="button" href="/">Back to Home</a>
       </div>
     ) : section === "fundamentals" ? (
       <ol class="manual-list">
         {list.map((l) => {
-          const downstream = whereThisShowsUp(l.data, allRefs);
+          const downstream = whereThisShowsUp(l.data, allRefs, links);
           return (
             <li class="manual-item">
-              <span class="manual-item__fig mono">Fig. {l.data.figure.number}</span>
+              <span class="manual-item__fig mono">{figureLabel(l.data, numbered)}</span>
               <div class="manual-item__body">
                 <h2>
                   <a href={l.url}>{l.data.title}</a>
@@ -77,11 +87,12 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
                 <p>{l.data.figure.title}</p>
               </div>
               {l.data.status === "draft" && <span class="status manual-item__status" data-status="unsure">~ Draft</span>}
-              {downstream.length > 0 && (
-                <p class="mono manual-item__links">
-                  Where this shows up → {downstream.map((d) => d.title).join(", ")}
-                </p>
-              )}
+              <p class="mono manual-item__links">
+                Where this shows up →{" "}
+                {downstream.length === 0 ? "No linked lessons yet" : downstream.map((target, i) => (
+                  <>{i > 0 && ", "}<a href={target.url}>{target.title}{target.status === "draft" && " (draft)"}</a></>
+                ))}
+              </p>
             </li>
           );
         })}
@@ -90,21 +101,23 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
       <div class="workbench">
         <ul class="spec-cards">
           {list.map((l) => {
-            const origins = whyItHappens(l.data, allRefs);
+            const origins = whyItHappens(l.data, allRefs, links);
             return (
               <li class="spec-card">
                 <div class="spec-card__head">
                   <a href={l.url}>
                     <strong>{l.data.title}</strong>
                   </a>
-                  <span class="mono">Fig. {l.data.figure.number}</span>
+                  <span class="mono">{figureLabel(l.data, numbered)}</span>
                 </div>
                 <p>{l.data.figure.title}</p>
-                {origins.length > 0 && (
-                  <p class="mono">
-                    Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
-                  </p>
-                )}
+                {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+                <p class="mono">
+                  Why it happens ←{" "}
+                  {origins.length ? origins.map(({ mechanism, lesson }, i) => (
+                    <>{i > 0 && ", "}<a href={lesson.url}>{MECHANISM_LABELS[mechanism]}{lesson.status === "draft" && " (draft)"}</a></>
+                  )) : "No linked lesson yet"}
+                </p>
               </li>
             );
           })}
@@ -121,18 +134,19 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
             </thead>
             <tbody>
               {list.map((l) => {
-                const origins = whyItHappens(l.data, allRefs);
+                const origins = whyItHappens(l.data, allRefs, links);
                 return (
                   <tr>
                     <th scope="row">
                       <a href={l.url}>{l.data.title}</a>
+                      {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
                     </th>
-                    <td class="mono">Fig. {l.data.figure.number}</td>
+                    <td class="mono">{figureLabel(l.data, numbered)}</td>
                     <td>{l.data.figure.title}</td>
-                    <td class="mono">
-                      {origins.length > 0
-                        ? origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")
-                        : "Mechanism link"}
+                    <td class="mono workbench-links">
+                      {origins.length ? origins.map(({ mechanism, lesson }, i) => (
+                        <>{i > 0 && ", "}<a href={lesson.url}>{MECHANISM_LABELS[mechanism]}{lesson.status === "draft" && " (draft)"}</a></>
+                      )) : "No linked lesson yet"}
                     </td>
                   </tr>
                 );
@@ -143,12 +157,12 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
       </div>
     ) : (
       <ol class="docket-list">
-        {list.map((l, idx) => {
-          const origins = whyItHappens(l.data, allRefs);
+        {list.map((l) => {
+          const origins = whyItHappens(l.data, allRefs, links);
           return (
             <li class="docket-item">
               <div class="docket-item__head">
-                <span class="mono">Case {idx + 1}</span>
+                <span class="mono">Case {sectionPosition(l.data, numbered)}</span>
                 {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
               </div>
               <h2>
@@ -157,7 +171,10 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
               <p>{l.data.figure.title}</p>
               {origins.length > 0 && (
                 <p class="mono docket-item__links">
-                  Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
+                  Why it happens ←{" "}
+                  {origins.map(({ mechanism, lesson }, i) => (
+                    <>{i > 0 && ", "}<a href={lesson.url}>{MECHANISM_LABELS[mechanism]}{lesson.status === "draft" && " (draft)"}</a></>
+                  ))}
                 </p>
               )}
             </li>
@@ -235,15 +252,20 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
     color: var(--ink);
     text-decoration: none;
   }
-  /* The whole row is clickable; the heading link stays the one real link. */
-  .manual-item__body h2 a::after,
-  .docket-item h2 a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
+  .section-head__progress {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    margin: var(--space-2) 0 0;
   }
-  .manual-item:hover h2 a,
-  .docket-item:hover h2 a {
+  .manual-item a,
+  .docket-item a,
+  .workbench a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .manual-item h2 a:hover,
+  .docket-item h2 a:hover {
     color: var(--accent);
     text-decoration: underline;
     text-decoration-thickness: 3px;

@@ -1,26 +1,27 @@
 ---
 /**
- * An inline source citation. STUB (WP1.3): renders the short citation inline.
- * WP2.1 turns it into a numbered note that expands on tap on phones and sits
- * in the margin from desktop widths up.
+ * An inline source note: a numbered marker that expands the note in place on
+ * tap on phones, and a margin note beside the line from 900px up. Same markup
+ * as `[@source-id]` in lesson Markdown (src/core/source-notes.ts).
+ *
+ * Put it straight after the claim it supports:
+ *   ELIZA used short substitution rules.<Source id="weizenbaum-1966" n={1} />
+ * Margin notes need room to the right, which the lesson column leaves; on
+ * other pages wrap the text in `.has-margin-notes`.
  */
 import { source as findSource } from "../../core/content";
+import { sourceNoteHtml } from "../../core/source-notes";
 
 interface Props {
   id: string;
+  /** This note's number on the page (1, 2, …). */
+  n: number;
+  /** Only needed when one page holds two numbered sequences. */
+  scope?: string;
 }
-const { id } = Astro.props;
+const { id, n, scope } = Astro.props;
 const source = findSource(id);
 if (!source) throw new Error(`<Source id="${id}"> is not in the source registry.`);
-const who = source.authors[0]?.split(" ").at(-1) ?? source.title;
-const short = `${who}${source.authors.length > 1 ? " et al." : ""}${source.year ? `, ${source.year}` : ""}`;
 ---
 
-<span class="cite">(<a href={`/references/#${source.id}`}>{short}</a>)</span>
-
-<style>
-  .cite {
-    font-size: 0.9em;
-    color: var(--ink-muted);
-  }
-</style>
+<Fragment set:html={sourceNoteHtml({ source, n, scope })} />

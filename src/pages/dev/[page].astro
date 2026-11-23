@@ -10,7 +10,11 @@ import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import { ConfidenceDial } from "../../components/checks/ConfidenceDial";
-import { CompositionStub, COMPOSITION_INFO } from "../../components/compositions/CompositionStub";
+import { COMPOSITION_INFO } from "../../components/compositions/CompositionStub";
+import { CompositionView } from "../../components/compositions/CompositionView";
+import { SheetDemo } from "../../components/ui/SheetDemo";
+import Source from "../../components/lesson/Source.astro";
+import { sampleCompositionConfigs } from "../../fixtures/sample-compositions";
 import { COMPOSITIONS } from "../../core/contracts/lesson";
 import { listCheckTypes } from "../../checks";
 import { sampleLessons } from "../../fixtures/sample-lessons";
@@ -105,8 +109,28 @@ const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` })
   <h2>Provenance card</h2>
   <ProvenanceCard output={sampleOutput} />
 
-  <h2>Compositions (stubs)</h2>
-  {COMPOSITIONS.map((c) => <CompositionStub composition={c} config={{ sample: COMPOSITION_INFO[c].name }} />)}
+  <h2>Bottom sheet / side panel</h2>
+  <SheetDemo client:visible />
+
+  <h2>Source notes</h2>
+  <div class="has-margin-notes">
+    <p>
+      Sample sentence with a claim that needs a source.<Source id="weizenbaum-1966" n={1} /> On a phone, tap the number
+      to open the note in place; from 900px the note sits in the margin.<Source id="liang-2023" n={2} /> Lesson Markdown
+      writes the same note as <code>[@source-id]</code>.
+    </p>
+  </div>
+
+  <h2>Compositions</h2>
+  {
+    COMPOSITIONS.map((c) => (
+      <section class="sample-composition">
+        <h3>{COMPOSITION_INFO[c].name}</h3>
+        <p>{COMPOSITION_INFO[c].does}</p>
+        <CompositionView client:visible composition={c} config={sampleCompositionConfigs[c]} />
+      </section>
+    ))
+  }
 
   <h2>Registered check types</h2>
   <ul>

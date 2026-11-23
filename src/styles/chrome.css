@@ -61,29 +61,21 @@ body {
   display: none;
 }
 
-/* Compact 3-segment meter on phones */
-.mobile-meter {
-  position: relative;
-}
-
+/* Compact 3-segment meter on phones; tapping it opens the per-section sheet. */
 .mobile-meter__summary {
-  list-style: none;
   min-height: var(--tap);
   min-width: var(--tap);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--control);
   border-radius: var(--radius-2);
   background: var(--paper);
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
   font-size: var(--step--1);
   font-family: var(--font-mono);
-}
-
-.mobile-meter__summary::-webkit-details-marker {
-  display: none;
 }
 
 .meter-segments {
@@ -108,19 +100,6 @@ body {
   background: var(--accent);
 }
 
-.mobile-meter__panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-2));
-  width: min(19rem, calc(100vw - 2 * var(--gutter)));
-  padding: var(--space-3);
-  background: var(--paper-raised);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
-  box-shadow: var(--shadow-raised);
-  z-index: 20;
-}
-
 .mobile-meter__list {
   list-style: none;
   padding: 0;
@@ -142,8 +121,13 @@ body {
   text-decoration: none;
   color: var(--ink);
   min-height: var(--tap);
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  align-content: center;
+}
+
+.mobile-meter__q {
+  font-weight: 400;
+  color: var(--ink-muted);
 }
 
 .sample-ribbon {
@@ -172,6 +156,10 @@ body {
 
 .running-head__full {
   display: none;
+}
+
+:root {
+  --tab-bar-height: calc(var(--tap) + 2 * var(--space-1) + 1px);
 }
 
 /* Fixed thumb-reach bottom tab bar on phones */
@@ -239,11 +227,17 @@ body {
   }
 }
 
+@media (min-width: 1200px) {
+  .desktop-nav .desktop-nav__question {
+    display: block;
+  }
+}
+
 @media (min-width: 900px) {
   body {
     padding-bottom: 0;
   }
-  .mobile-meter,
+  .mobile-meter__summary,
   .tab-bar {
     display: none;
   }
@@ -271,6 +265,19 @@ body {
   .desktop-nav__link[aria-current="page"] {
     background: var(--accent-wash);
     color: var(--accent);
+  }
+  .desktop-nav__link[data-section] {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    column-gap: var(--space-1);
+    align-content: center;
+  }
+  .desktop-nav__question {
+    display: none;
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--ink-muted);
   }
   .desktop-nav__count {
     font-family: var(--font-mono);
