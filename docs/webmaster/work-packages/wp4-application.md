@@ -46,6 +46,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [x] Phone: `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs.
 - [x] 2 checks; takeaway card.
 - [x] Link to shipped F3 for next-token prediction and verify the T2 sources.
+- [x] Validate keyboard and touch emulation, including the saved checks and XP. See [360px](../screenshots/t2/t2-mobile-360x800.png) and [1366px](../screenshots/t2/t2-desktop-1366x768.png).
 - [ ] Independent prose, takeaway and philosophy review, plus physical-phone verification, before shipping.
 
 ### 4.4 Recordings and tool facts · Wed Nov 25
