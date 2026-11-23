@@ -11,6 +11,7 @@ import "../checks";
 import type { GlossaryTerm, Source } from "./contracts/registry";
 import type { Section } from "./contracts/vocab";
 import { crossValidate, parseGlossary, parseLesson, parseSources, type LessonEntry } from "./validate";
+import { SHOW_DRAFTS } from "../config/build";
 
 type LessonModule = MarkdownInstance<Record<string, unknown>>;
 
@@ -52,7 +53,7 @@ function load() {
 
 const content = load();
 
-const visible = (l: Lesson) => import.meta.env.DEV || l.data.status === "shipped";
+const visible = (l: Lesson) => SHOW_DRAFTS || l.data.status === "shipped";
 
 /** Lessons that exist on this build of the site. */
 export function lessons(section?: Section): Lesson[] {

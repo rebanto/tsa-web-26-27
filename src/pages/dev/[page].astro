@@ -1,10 +1,11 @@
 ---
 /**
- * DEV-ONLY component page (WP1.4): every token, control and shared piece, and
- * the sample lessons rendered through the stubs. Exists in `astro dev` at
- * /dev/components/ and is never built for production.
+ * Component page (WP1.4): every token, control and shared piece, and the sample
+ * lessons rendered through the stubs. At /dev/components/ in `astro dev` and on
+ * PR preview deploys (for real-phone checks); never built for production.
  */
 import type { GetStaticPaths } from "astro";
+import { SHOW_DRAFTS } from "../../config/build";
 import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
@@ -17,7 +18,7 @@ import { scoreCalibration } from "../../core/scoring";
 import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS } from "../../core/contracts/vocab";
 import type { RecordedOutput } from "../../core/contracts/registry";
 
-export const getStaticPaths = (() => (import.meta.env.DEV ? [{ params: { page: "components" } }] : [])) satisfies GetStaticPaths;
+export const getStaticPaths = (() => (SHOW_DRAFTS ? [{ params: { page: "components" } }] : [])) satisfies GetStaticPaths;
 
 const swatches = [
   ["paper", "ink"],

@@ -1,7 +1,7 @@
 # WP2: Walking skeleton
 
 **Stage reached when it closes:** the production site works end to end. A judge on a phone or a Chromebook can open Home, finish **one complete lesson in each section** (F1, T1, E3), and see their progress, XP and calibration update. Every required page exists with real content. Everything after this is filling in, not wiring up.
-**Window:** Wed Dec 2 – Fri Dec 11, 2026 · **Closes:** Fri Dec 11
+**Window:** Mon Nov 23 – Tue Nov 24, 2026 · **Closes:** Tue Nov 24
 **Entry conditions:** WP1 closed (contracts frozen, deploys working, tokens exist).
 
 **Dependency correction (2026-11-21):** E3 traces to F3. Start the WP3/F3 work before this package closes and ship F3 before E3. The exit path includes F3; do not bypass shipped-mechanism validation.
@@ -23,7 +23,7 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 
 ## Milestones
 
-### 2.1 Chrome and engine on preview · Fri Dec 4
+### 2.1 Chrome and engine on preview · Mon Nov 23
 - [ ] **Phones:** compact top bar (name + three-segment progress meter; tap opens per-section counts), **bottom tab bar** (`Learn`, `Progress`, `Cheat Sheet`, `References`), safe-area insets ([mobile.md](../mobile.md#navigation-on-phones)).
 - [ ] **Desktop:** header with all 3 sections (sub-question subtitles in the menu), Progress, Glossary, About, References; counts out of **shipped** lessons only.
 - [ ] Running head (`Ethics · Case 2 of 4 · 2 checks`; phone `Ethics · 2/4`). Footer with About, References and the **Highlight AI Examples** switch. Sample Profile ribbon slot.
@@ -38,18 +38,18 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 
 **Done when:** a fixture lesson using every component is playable on a real phone in a preview deploy.
 
-### 2.2 Recording pipeline and first batch · Tue Dec 8
+### 2.2 Recording pipeline and first batch · Mon Nov 23
 
-See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first real batch was recorded for free with a pinned open-weights model run locally, and F1/F3 render it. Remaining: a content owner reviews the two captures.
+See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first real batch was recorded for free with a pinned open-weights model run locally, and F1/F3 render it. Remaining: a teammate reviews the two captures.
 - [x] A script in the repo sends listed prompts to named models **once** and writes recorded-output files in the contract format. API keys only in local env; never committed, never in the deployed bundle. (The free `local` provider needs no key at all.)
 - [x] Supports at least one model that returns token probabilities: Qwen2.5-1.5B-Instruct at a pinned commit, full-vocabulary softmax, reproduces bit-for-bit.
 - [x] Manual edits recorded in `edits` and shown by the provenance card.
 - [x] First batch: F1 (`f1-next-token-school`) and a first pass of F3 (`f3-next-token-paris`). T1 needs no recording: it cites dated primary tool sources instead (see [recording specifications](../recording-specifications.md)).
-- [ ] Content owner reviews both captures and the fan's wording.
+- [ ] A teammate reviews both captures and the fan's wording.
 
 **Done when:** F1's Transformer fan renders from recorded data with model + date shown.
 
-### 2.3 Three lessons and three section indexes shipped · Fri Dec 11
+### 2.3 Three lessons and three section indexes shipped · Tue Nov 24
 - [ ] **Fundamentals index (Manual):** numbered figure list (`Fig. 1.1`, …), `done of shipped`, `Where this shows up →` per entry.
 - [ ] **F1 Rules, learned & 3 eras** (`4.1`): sort everyday tech into rules vs. learned (tap a card, then tap a bin); predict "Which era wrote this reply?" with the dial; ELIZA (~20-line regex, ours), Markov generator (cited corpus), Transformer fan (recorded). `How this works`: ELIZA's rules and the Markov counts. The ELIZA effect framed and sourced (Weizenbaum, 1976). The **warm-up cards** for Home come from this lesson's data.
 - [ ] **Tools index (Workbench):** comparison table (cards on phones), each row with its `Why it happens ←` mechanism.
@@ -57,11 +57,11 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 - [ ] **Ethics index (Casebook):** numbered docket, `done of shipped`.
 - [ ] **Five Lenses + Case Folder frame:** facts in order → your call + lenses → outcome + strongest counter-argument → why it happened (the mechanism) → takeaway. On phones, a vertical timeline with lenses as chips.
 - [ ] **E3 Who's responsible? (Air Canada)** (`4.13`): the 2024 ruling with primary source; `because: next-token-probability`.
-- [ ] Each of the three passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson) and has the steward's sign-off.
+- [ ] Each of the three passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson) and has a teammate's philosophy check.
 
 **Done when:** all three are `status: shipped` on production.
 
-### 2.4 Site pages v1 · Fri Dec 11
+### 2.4 Site pages v1 · Tue Nov 24
 - [ ] **Home v1:** the plain sentence; three sections with sub-question subtitles; the compact three-section strip on phones; warm-up (4 cards with the dial, then the one-line readout); syllabus with live counts. Three sections above the fold at `1366×768`.
 - [ ] **Progress v1:** completion bars + XP (with `How this works` for the formula).
 - [ ] **Glossary/Cheat Sheet, About, References, 404:** first real versions. Short is fine; placeholder text isn't. References reads all `sources/*` files.

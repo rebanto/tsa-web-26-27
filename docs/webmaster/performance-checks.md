@@ -18,12 +18,10 @@ These [Lighthouse lab measurements](https://developer.chrome.com/docs/lighthouse
 
 ## Pull requests and deployed previews
 
-`.github/workflows/lighthouse.yml` runs a local production-build audit for PRs and pushes to main. It uploads full HTML/JSON reports as a 14-day Actions artifact and writes the metrics to the run summary. The normal validation workflow remains separate. A workflow definition added locally is not evidence of a successful GitHub run.
+`.github/workflows/deploy.yml` deploys every same-repo PR to a Vercel preview and every push to `main` to production, then audits **that live deploy** at 360px. On a PR it posts one comment with the preview link and the metrics table, and updates it on later pushes. A failed LCP/CLS/status assertion fails the check. Full HTML/JSON reports are a 14-day Actions artifact. Preview deploys have no login wall, so the audit sees the real page, not a Vercel sign-in page.
 
-Once hosting Git integration is connected, successful GitHub deployment events with environment `Preview` trigger an audit of the actual deployment. That path checks out trusted default-branch audit code, uses a read-only GitHub token and accepts only an HTTPS `*.vercel.app` origin. No API key or paid Lighthouse service is needed. There are no automatic PR comments or public report-storage uploads.
+`.github/workflows/lighthouse.yml` stays for manual runs: dispatch it with a `preview_url` to audit any `*.vercel.app` deploy, or blank to audit a local production build.
 
-The environment name/event delivery and public accessibility must be confirmed on the first real deployment. If the host does not emit the expected event, dispatch the workflow manually with its `preview_url` input and reconcile integration before closing WP1. Authentication walls must not be mistaken for the app; do not call a login-page audit a pass. Arbitrary custom domains are intentionally outside the current preview configuration.
-
-For a local audit of an existing Vercel preview, set `PREVIEW_URL` to its origin and run `npm run check:performance`. The CLI does not deploy anything. Deployment-preview results are pending until an actual target is connected.
+For a local audit of an existing Vercel preview, set `PREVIEW_URL` to its origin and run `npm run check:performance`. The CLI does not deploy anything.
 
 Production currently has no shipped lessons; draft routes and the dev component page are excluded. These runs check the shell/empty states and Progress, not the tokenizer's complete loading/interaction behavior. See [verification](verification.md) and [phone/handoff checks](wp1-handoff-checklist.md).
