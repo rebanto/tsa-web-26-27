@@ -1,74 +1,65 @@
 ---
 import Base from "../layouts/Base.astro";
 import { glossary, lessons, shippedLessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
 import { LessonGraph } from "../components/reference/LessonGraph";
 import "../styles/lesson-graph.css";
+import "../styles/reference-pages.css";
 
-const shipped = shippedLessons();
+const shipped = coursePath(shippedLessons().map(({ data, url }) => ({ ...data, url })));
 const terms = glossary();
-const graphLessons = lessons().map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, section: lesson.data.section, status: lesson.data.status, url: lesson.url, mechanisms: lesson.data.mechanisms, because: lesson.data.because }));
-const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const graphLessons = lessons().map(({ data, url }) => ({
+  id: data.id, title: data.title, section: data.section, status: data.status,
+  url, mechanisms: data.mechanisms, because: data.because,
+}));
+const slug = (term: string) => term.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 ---
 
 <Base title="Cheat Sheet" runningHead={{ full: "Cheat Sheet · Takeaways & Glossary", short: "Cheat Sheet" }}>
-  <h1>Cheat Sheet</h1>
-  <p class="lede">Every shipped takeaway in order, followed by core terms used across the site.</p>
+  <article class="reference-page">
+    <h1>Cheat Sheet</h1>
+    <p class="lede">The course takeaways and a glossary of terms used across the lessons.</p>
 
-  <LessonGraph client:visible lessons={graphLessons} />
-
-  <section aria-label="Lesson takeaways">
-    <h2>Course takeaways</h2>
-    {
-      shipped.length === 0 ? (
-        <p>
-          Takeaways appear here automatically in teaching order as each lesson passes review and
-          ships.
-        </p>
-      ) : (
-        <ol class="takeaway-list">
-          {shipped.map((l) => (
-            <li class="comp-box">
-              <p class="mono">{l.data.title}</p>
-              <p>
-                <strong>How it works:</strong> {l.data.takeaway.howItWorks}
-              </p>
-              <p>
-                <strong>So:</strong> {l.data.takeaway.so}
-              </p>
-            </li>
-          ))}
-        </ol>
-      )
-    }
-  </section>
-
-  <section aria-label="Glossary">
-    <h2>Glossary</h2>
-    <dl class="glossary-list">
+    <section class="reference-section" aria-labelledby="takeaways-title">
+      <h2 id="takeaways-title">Course takeaways</h2>
       {
-        terms.map((item) => (
-          <div id={`term-${slug(item.term)}`} class="comp-box">
-            <dt>
-              <strong>{item.term}</strong>
-            </dt>
-            <dd>
-              <p>{item.short}</p>
-              {item.long && <p>{item.long}</p>}
-            </dd>
-          </div>
-        ))
+        shipped.length === 0 ? <p>Takeaways appear here as lessons are published.</p> : (
+          <ol class="reference-list">
+            {shipped.map((lesson) => (
+              <li class="reference-row">
+                <h3><a class="reference-link" href={lesson.url}>{lesson.title}</a></h3>
+                <p><strong>How it works:</strong> {lesson.takeaway.howItWorks}</p>
+                <p><strong>So:</strong> {lesson.takeaway.so}</p>
+              </li>
+            ))}
+          </ol>
+        )
       }
-    </dl>
-  </section>
-</Base>
+    </section>
 
-<style>
-  .takeaway-list,
-  .glossary-list {
-    padding: 0;
-    list-style: none;
-  }
-  dd {
-    margin: var(--space-2) 0 0;
-  }
-</style>
+    <section class="reference-section" aria-labelledby="glossary-title">
+      <h2 id="glossary-title">Glossary</h2>
+      <dl class="reference-list">
+        {
+          terms.map((item) => (
+            <div id={`term-${slug(item.term)}`} class="reference-row">
+              <dt><strong>{item.term}</strong></dt>
+              <dd>
+                <p>{item.short}</p>
+                {item.long && <p>{item.long}</p>}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="reference-section" aria-labelledby="connections-title">
+      <h2 id="connections-title">Lesson connections</h2>
+      <details>
+        <summary class="reference-disclosure">Explore the mechanism map</summary>
+        <LessonGraph client:visible lessons={graphLessons} />
+      </details>
+    </section>
+  </article>
+</Base>

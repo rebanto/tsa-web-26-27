@@ -22,8 +22,10 @@ interface Props {
   only?: Section;
   /** Heading level for part names: 2 on a section page's list, 3 under a page heading. */
   level?: 2 | 3;
+  /** Progress can show the full course structure even when a part has no published lessons yet. */
+  showEmptyParts?: boolean;
 }
-const { lessons, only, level = 3 } = Astro.props;
+const { lessons, only, level = 3, showEmptyParts = false } = Astro.props;
 const all = lessons.map((l) => l.data);
 const ordered = coursePath(lessons.map((l) => ({ ...l.data, url: l.url, lesson: l })));
 const total = ordered.length;
@@ -31,7 +33,7 @@ const parts = SECTIONS.filter((s) => !only || s === only).map((section) => {
   const rows = ordered.filter((l) => l.section === section);
   const shipped = rows.filter((l) => l.status === "shipped").map((l) => l.id);
   return { section, info: SECTION_INFO[section], rows, shipped };
-}).filter((p) => p.rows.length > 0);
+}).filter((p) => showEmptyParts || p.rows.length > 0);
 const Heading = level === 2 ? "h2" : "h3";
 ---
 
@@ -51,7 +53,7 @@ const Heading = level === 2 ? "h2" : "h3";
             </p>
           </div>
         )}
-        <ol class="path-lessons">
+        {rows.length === 0 ? <p class="path-part__question">No lessons published yet.</p> : <ol class="path-lessons">
           {rows.map((row) => {
             const n = pathPosition(row, all);
             return (
@@ -75,7 +77,7 @@ const Heading = level === 2 ? "h2" : "h3";
               </li>
             );
           })}
-        </ol>
+        </ol>}
       </li>
     ))
   }

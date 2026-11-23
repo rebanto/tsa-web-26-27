@@ -1,5 +1,5 @@
 /**
- * Fills in live progress on static pages (Home, section indexes) from the
+ * Fills in live progress on static pages from the
  * saved events of the active profile, and keeps it current:
  * - `[data-live-done][data-lessons="id id"]`: how many of those lessons are done
  * - `[data-lesson-done="id"]`: shown once that lesson is done (starts `hidden`)
@@ -27,7 +27,12 @@ function apply(): void {
   }
   for (const el of document.querySelectorAll<HTMLAnchorElement>("a[data-continue]")) {
     const path = JSON.parse(el.dataset.path ?? "[]") as { id: string; url: string; label: string }[];
-    if (path.length === 0 || !path.some((l) => done.has(l.id))) continue; // keep "Start" for new learners
+    if (path.length === 0) continue;
+    if (!path.some((l) => done.has(l.id))) {
+      el.href = path[0]!.url;
+      el.textContent = el.dataset.continue || "Start lesson 1";
+      continue;
+    }
     const next = path.find((l) => !done.has(l.id));
     el.href = next ? next.url : "/progress/";
     el.textContent = next ? `Continue: ${next.label}` : "See your progress";

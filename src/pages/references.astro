@@ -1,96 +1,82 @@
 ---
 import Base from "../layouts/Base.astro";
-import { sources } from "../core/content";
+import { lessons, sources } from "../core/content";
+import { SECTION_INFO, SECTIONS } from "../core/contracts/vocab";
+import type { Source } from "../core/contracts/registry";
+import "../styles/reference-pages.css";
 
-const allSources = sources();
-const frameworks = allSources.filter((s) => s.kind === "software" || s.kind === "font");
-const citations = allSources.filter((s) => s.kind !== "software" && s.kind !== "font");
+const lessonById = new Map(lessons().map((lesson) => [lesson.data.id, lesson]));
+const groupFor = (source: Source) => {
+  if (source.kind === "software" || source.kind === "font") return "frameworks";
+  return SECTIONS.find((section) => source.usedIn.some((id) =>
+    lessonById.get(id)?.data.section === section || new RegExp(`^${section[0]}[0-9]+-`).test(id),
+  )) ?? "site-sources";
+};
+const groups = [
+  ...SECTIONS.map((id) => ({ id, title: SECTION_INFO[id].name })),
+  { id: "site-sources", title: "Site and competition sources" },
+  { id: "frameworks", title: "Frameworks, libraries and fonts" },
+].map((group) => ({
+  ...group, entries: sources().filter((source) => groupFor(source) === group.id),
+})).filter((group) => group.entries.length > 0);
 ---
 
 <Base title="References" runningHead={{ full: "References · Sources, Frameworks & Paperwork", short: "References" }}>
-  <h1>References</h1>
-  <p class="lede">
-    Every source, tool documentation check, framework, font, and required TSA paperwork item lives
-    here and reads directly from our source registry.
-  </p>
+  <article class="reference-page">
+    <h1>References</h1>
+    <nav class="reference-nav" aria-label="Reference groups">
+      <a class="reference-link" href="#documentation">TSA documentation</a>
+      {groups.map(({ id, title }) => <a class="reference-link" href={`#${id}`}>{title}</a>)}
+    </nav>
 
-  <section aria-label="Sources">
-    <h2>Cited sources &amp; tool checks</h2>
-    <ul class="ref-list">
-      {
-        citations.map((s) => (
-          <li id={s.id} class="comp-box">
-            <p class="mono ref-id">
-              {s.id} · {s.kind}
-              {s.checkedOn ? ` · checked ${s.checkedOn}` : ""}
-              {!s.verified ? " · unverified draft" : ""}
-            </p>
-            <p>
-              <strong>{s.title}</strong>
-              {s.authors.length > 0 ? ` — ${s.authors.join(", ")}` : ""}
-              {s.year ? ` (${s.year})` : ""}
-              {s.container ? `, ${s.container}` : ""}.
-            </p>
-            {s.url && (
-              <p>
-                <a href={s.url}>{s.url}</a>
-                {s.accessed ? <span class="mono"> (accessed {s.accessed})</span> : ""}
-              </p>
-            )}
-            {s.usedIn.length > 0 && (
-              <p class="mono">Used in: {s.usedIn.join(", ")}</p>
-            )}
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+    <section class="reference-section" aria-labelledby="documentation">
+      <h2 id="documentation">TSA documentation</h2>
+      <div class="reference-row">
+        <h3><a class="reference-link" href="/plan-of-work-log.md" download>Download the Plan of Work Log</a></h3>
+        <p>The development record includes dates, tasks, time and contributors.</p>
+      </div>
+      <div class="reference-row">
+        <h3>Student Copyright Checklist and permissions</h3>
+        <p>The advisor-signed checklist and written permissions are pending.</p>
+      </div>
+      <div class="reference-row">
+        <h3>Resources and AI Reflection</h3>
+        <p>The submission PDF is pending.</p>
+      </div>
+    </section>
 
-  <section aria-label="Frameworks and fonts">
-    <h2>Frameworks, libraries &amp; fonts</h2>
-    <ul class="ref-list">
-      {
-        frameworks.map((s) => (
-          <li id={s.id} class="comp-box">
-            <p>
-              <strong>{s.title}</strong>
-              {s.license ? <span class="mono"> ({s.license})</span> : ""}
-              {s.url ? <> — <a href={s.url}>{s.url}</a></> : ""}
-            </p>
-            {s.note && <p>{s.note}</p>}
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section aria-label="Required TSA paperwork">
-    <h2>Required TSA Documentation</h2>
-    <ul>
-      <li>
-        <strong>Student Copyright Checklist (1-page PDF):</strong> signed checklist and any
-        written permissions will be linked here prior to the Feb 12 Georgia State freeze (WP8.2).
-      </li>
-      <li>
-        <strong>Resources and AI Reflection (up to 4-page PDF):</strong> compiled and posted here
-        before submission (WP8.2).
-      </li>
-      <li>
-        <strong>Plan of Work Log:</strong> maintained throughout development and linked here before
-        submission.
-      </li>
-    </ul>
-  </section>
+    {
+      groups.map(({ id, title, entries }) => (
+        <section class="reference-section" aria-labelledby={id}>
+          <h2 id={id}>{title}</h2>
+          <ul class="reference-list">
+            {entries.map((s) => (
+              <li id={s.id} class="reference-row">
+                <h3>
+                  {s.url ? <a class="reference-link" href={s.url}>{s.title}</a> : s.title}
+                </h3>
+                <p>
+                  {[s.authors.join(", "), s.container, s.year, s.license].filter(Boolean).join(" · ")}
+                </p>
+                {(s.checkedOn || s.accessed || !s.verified) && (
+                  <p class="reference-meta">
+                    {[
+                      s.checkedOn && `Checked ${s.checkedOn}`,
+                      s.accessed && `Accessed ${s.accessed}`,
+                      !s.verified && "Verification pending",
+                    ].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+                {s.usedIn.length > 0 && (
+                  <p class="reference-meta">
+                    Used in {s.usedIn.map((lessonId) => lessonById.get(lessonId)?.data.title ?? (lessonId === "site" ? "site-wide design and development" : lessonId)).join(", ")}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </article>
 </Base>
-
-<style>
-  .ref-list {
-    list-style: none;
-    padding: 0;
-  }
-  .ref-id {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-    margin-bottom: var(--space-1);
-  }
-</style>
