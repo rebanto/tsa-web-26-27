@@ -110,6 +110,10 @@ const layouts = [
     box-shadow: 0 0 0 100vmax var(--ink);
     clip-path: inset(0 -100vmax);
   }
+  /* Last on the page: meet the footer instead of leaving a blank strip. */
+  .crowd:last-child {
+    margin-block-end: calc(-1 * var(--space-8));
+  }
   .crowd__title {
     font-size: var(--step-display);
     letter-spacing: var(--tracking-display);

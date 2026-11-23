@@ -5,12 +5,12 @@
  * else stays quiet: the course path (one ordered list of every lesson, in
  * three parts), the warm-up, and one featured story.
  *
- * Phone (360px) first: hero text → specimen → course → warm-up → story, stacked.
+ * Phone (360px) first: hero text → specimen → warm-up → course map → story, stacked.
  */
 import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
 import LiveProgress from "../components/progress/LiveProgress.astro";
-import CoursePath from "../components/path/CoursePath.astro";
+import CourseOverview from "../components/path/CourseOverview.astro";
 import { coursePath } from "../core/lesson-numbers";
 import { lessons } from "../core/content";
 import { recordedOutput } from "../core/recorded";
@@ -42,7 +42,7 @@ const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: 
       <h1 id="hero-title" class="hero__title">AI, with the working shown.</h1>
       <p class="hero__lede">
         Short, hands-on lessons on how AI really works, how to use it well at school, and what it changes for
-        people. Recorded examples show the model and prompt, with probabilities where we captured them.
+        people.
       </p>
       <div class="hero__actions">
         <a class="button" data-variant="primary" href={pathLessons[0]?.url ?? "/fundamentals/"} data-continue data-path={continuePath}>Start lesson 1</a>
@@ -96,29 +96,27 @@ const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: 
     </figure>
   </section>
 
-  <section class="course" aria-labelledby="course-title">
-    <div class="course__intro">
-      <h2 id="course-title" class="course__title">The course</h2>
-      <p class="course__lede">
-        {pathLessons.length} short lessons in three parts. Learn how AI works first, then how to use it well, then what it
-        changes for people. Each lesson ends with a link to the next one.
-      </p>
-    </div>
-    <CoursePath lessons={allLessons} />
-  </section>
-
-
   <section class="try" aria-labelledby="try-title">
     <div class="try__intro">
-      <h2 id="try-title">Try a warm-up</h2>
+      <h2 id="try-title">Try one in 15 seconds</h2>
       <p>
-        Is it following rules a person wrote, or patterns it learned from examples? Make the call, say how sure you are,
-        then see why.
+        Rules a person wrote, or patterns learned from examples? Make the call, say how sure you are, then see why.
       </p>
     </div>
     <div class="try__card">
       <HomeWarmup client:idle />
     </div>
+  </section>
+
+  <section class="course" aria-labelledby="course-title">
+    <div class="course__intro">
+      <h2 id="course-title" class="course__title">The course</h2>
+      <p class="course__lede">
+        {pathLessons.length} short lessons in three parts, in order: how AI works, how to use it well, then what it changes
+        for people.
+      </p>
+    </div>
+    <CourseOverview lessons={allLessons} />
   </section>
 
   <DetectorCrowd />
@@ -351,10 +349,10 @@ const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: 
 
   /* ---------- Sections ---------- */
   .course {
-    padding-block: var(--space-4);
+    padding-block: var(--space-6);
   }
   .course__intro {
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-5);
   }
   .course__title {
     margin-bottom: var(--space-2);
