@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { ModelAnswerCapture, type ModelCheckAnswer } from "../../src/core/contracts/model-answers";
 import { CALIBRATION_FILE, calibrationPlan, gradeCalibrationReply } from "./calibration-checks";
 import { loadContent } from "./load-content";
-import { localTransport, parseLocalResponse, requestFor } from "./recording-pipeline";
+import { localRecordingSession, parseLocalResponse, requestFor } from "./recording-pipeline";
 import { sha256 } from "./recording-integrity";
 
 const model = ModelAnswerCapture.shape.model.value;
@@ -38,41 +38,46 @@ export async function captureCalibration(root: string, execute: boolean) {
 
   const archive = join(root, ".recordings/calibration");
   const answers: ModelCheckAnswer[] = [];
-  for (const check of checks) {
-    const prior = unchanged(check);
-    if (prior) {
-      answers.push(gradeCalibrationReply(check, prior.date, prior.rawReply, prior.finishReason));
-      continue;
-    }
-    const request = requestFor(
-      { id: check.checkId, prompt: check.prompt, maxOutputTokens: 16, topLogprobs: 0, temperature },
-      model, { provider: "local", revision, dtype },
-    );
-    if (!("provider" in request) || request.provider !== "local") throw new Error("Calibration requires the local provider.");
-    const fingerprint = sha256(JSON.stringify(request));
-    const stem = join(archive, `${check.checkId}-${fingerprint}`);
-    const rawPath = stem + ".raw";
-    let raw: unknown;
-    if (existsSync(rawPath)) {
-      raw = JSON.parse(readFileSync(rawPath, "utf8"));
-    } else {
-      const transport = localTransport(root);
-      mkdirSync(archive, { recursive: true });
-      writeFileSync(stem + ".receipt", JSON.stringify({ request, startedAt: new Date().toISOString() }), { flag: "wx" });
-      try {
-        raw = await transport(request);
-      } catch (cause) {
-        const detail = cause instanceof Error ? ` ${cause.message}` : "";
-        throw new Error(`${check.checkId}: capture stopped. Review the receipt before attempting recovery.${detail}`, { cause });
+  let session: ReturnType<typeof localRecordingSession> | undefined;
+  try {
+    for (const check of checks) {
+      const prior = unchanged(check);
+      if (prior) {
+        answers.push(gradeCalibrationReply(check, prior.date, prior.rawReply, prior.finishReason));
+        continue;
       }
-      writeFileSync(rawPath + ".pending", JSON.stringify(raw), { flag: "wx" });
-      renameSync(rawPath + ".pending", rawPath);
+      const request = requestFor(
+        { id: check.checkId, prompt: check.prompt, maxOutputTokens: 16, topLogprobs: 0, temperature },
+        model, { provider: "local", revision, dtype },
+      );
+      if (!("provider" in request) || request.provider !== "local") throw new Error("Calibration requires the local provider.");
+      const fingerprint = sha256(JSON.stringify(request));
+      const stem = join(archive, `${check.checkId}-${fingerprint}`);
+      const rawPath = stem + ".raw";
+      let raw: unknown;
+      if (existsSync(rawPath)) {
+        raw = JSON.parse(readFileSync(rawPath, "utf8"));
+      } else {
+        session ??= localRecordingSession(root);
+        mkdirSync(archive, { recursive: true });
+        writeFileSync(stem + ".receipt", JSON.stringify({ request, startedAt: new Date().toISOString() }), { flag: "wx" });
+        try {
+          raw = await session.capture(request);
+        } catch (cause) {
+          const detail = cause instanceof Error ? ` ${cause.message}` : "";
+          throw new Error(`${check.checkId}: capture stopped. Review the receipt before attempting recovery.${detail}`, { cause });
+        }
+        writeFileSync(rawPath + ".pending", JSON.stringify(raw), { flag: "wx" });
+        renameSync(rawPath + ".pending", rawPath);
+      }
+      const response = parseLocalResponse(request, raw);
+      const date = new Date(response.created_at * 1000).toISOString().slice(0, 10);
+      const answer = gradeCalibrationReply(check, date, response.output_text, response.finish_reason);
+      answers.push(answer);
+      console.log(`Recorded ${check.checkId} on ${date} (${answer.status}).`);
     }
-    const response = parseLocalResponse(request, raw);
-    const date = new Date(response.created_at * 1000).toISOString().slice(0, 10);
-    const answer = gradeCalibrationReply(check, date, response.output_text, response.finish_reason);
-    answers.push(answer);
-    console.log(`Recorded ${check.checkId} on ${date} (${answer.status}).`);
+  } finally {
+    session?.close();
   }
 
   const capture = ModelAnswerCapture.parse({ model, revision, dtype, temperature, answers, omitted });

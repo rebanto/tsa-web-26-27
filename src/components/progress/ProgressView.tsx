@@ -198,7 +198,7 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
             </ul>
           </section>
 
-          <Calibration buckets={calibration(answers)} model={model} />
+          <Calibration buckets={calibration(answers)} model={model} isSample={isSample} />
           <section className="pv-section" aria-labelledby="progress-ethics-title">
             <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
             {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
@@ -248,12 +248,17 @@ function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lesso
   );
 }
 
-function Calibration({ buckets, model }: { buckets: CalibrationBucket[]; model: ProgressViewProps["model"] }) {
+function Calibration({ buckets, model, isSample = false }: {
+  buckets: CalibrationBucket[];
+  model: ProgressViewProps["model"];
+  isSample?: boolean;
+}) {
   const [table, setTable] = useState(false);
   const total = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
   const hasPoints = total > 0 || (model?.n ?? 0) > 0;
+  const learner = isSample ? "Sample student" : "You";
   const series = [
-    { name: "You", kind: "learner", buckets },
+    { name: learner, kind: "learner", buckets },
     ...(model ? [{ name: model.name, kind: "model", buckets: model.buckets }] : []),
   ];
 
@@ -283,7 +288,7 @@ function Calibration({ buckets, model }: { buckets: CalibrationBucket[]; model: 
           {model && (
             <>
               <ul className="pv-cal__legend small">
-                {total > 0 && <li><span className="pv-cal__swatch" aria-hidden="true" />You (n = {total})</li>}
+                {total > 0 && <li><span className="pv-cal__swatch" aria-hidden="true" />{learner} (n = {total})</li>}
                 <li>
                   <span className="pv-cal__swatch" data-model aria-hidden="true" />
                   <span>
@@ -406,7 +411,7 @@ function CalibrationChart({ series, provisional }: { series: CalibrationSeries[]
         </div>
       </div>
       <figcaption className="small muted">
-        The dashed line marks a match between how sure you or the model said you were and how often the answers were right.
+        On the dashed line, the reported confidence matches the percent right. Each point shows right/answered.
       </figcaption>
     </figure>
   );
