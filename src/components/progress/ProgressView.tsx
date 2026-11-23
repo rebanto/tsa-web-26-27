@@ -1,4 +1,5 @@
 /**
+ * cspell:ignore noninteractive
  * Progress (WP2.4), computed entirely from saved events by src/core/selectors:
  * - Totals: XP, lessons finished, checks answered (out of the checks on this
  *   build plus the Home warm-up), with the XP working shown underneath
@@ -10,10 +11,10 @@
  * - Backup codes as a quiet utility at the bottom
  */
 import { useState } from "react";
-import { CONFIDENCE_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, completion, firstAnswers, totalXp, type CalibrationBucket } from "../../core/selectors";
-import { useProgressEvents } from "../../core/client-store";
+import { calibration, completion, ethicsProfile, firstAnswers, totalXp, type CalibrationBucket } from "../../core/selectors";
+import { useCanSaveProgress, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 
@@ -42,10 +43,13 @@ function completedIds(events: readonly ProgressEvent[]): Set<string> {
 
 export function ProgressView({ lessons }: ProgressViewProps) {
   const { events, activeProfile, store } = useProgressEvents();
+  const canSave = useCanSaveProgress();
   const isSample = activeProfile === "sample";
 
   const counts = completion(events, lessons);
   const done = completedIds(events);
+  const next = lessons.find((lesson) => !done.has(lesson.id));
+  const profile = ethicsProfile(events);
   const xp = totalXp(events);
   const answers = firstAnswers(events);
   const rightFirst = answers.filter((a) => a.correct).length;
@@ -62,9 +66,12 @@ export function ProgressView({ lessons }: ProgressViewProps) {
 
   return (
     <div className="pv">
+      {!isSample && !canSave && (
+        <p className="pv-storage-note">Progress can’t be saved in this browser. <a href="#backup">Use a backup code</a> before leaving.</p>
+      )}
       {isEmpty ? (
         <div className="pv-empty">
-          <p className="pv-empty__title">Nothing saved yet.</p>
+          <p className="pv-empty__title">Your course progress starts here.</p>
           <p className="pv-empty__text">Answer one check and this page starts filling in.</p>
           <div className="pv-actions">
             <a className="button button--primary" href="/#warm-up">
@@ -136,6 +143,7 @@ export function ProgressView({ lessons }: ProgressViewProps) {
               </details>
             </div>
           </section>
+          {next && <p className="pv-next"><strong>Next up</strong> <a href={next.url}>{next.title} →</a></p>}
 
           <section className="pv-section" aria-labelledby="pv-sections-title">
             <h2 id="pv-sections-title" className="pv-h2">
@@ -187,10 +195,21 @@ export function ProgressView({ lessons }: ProgressViewProps) {
           </section>
 
           <Calibration buckets={calibration(answers)} />
+          <section className="pv-section" aria-labelledby="progress-ethics-title">
+            <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
+            {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
+              <>
+                <p>New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
+                <ul className="pv-lenses">
+                  {profile.lenses.map(({ lens, count }) => <li key={lens}>{LENS_LABELS[lens]} <strong>{count}</strong></li>)}
+                </ul>
+              </>
+            )}
+          </section>
         </>
       )}
 
-      <Backup collapsed={isEmpty} />
+      <Backup collapsed={isEmpty && canSave} />
     </div>
   );
 }
@@ -218,10 +237,10 @@ function Calibration({ buckets }: { buckets: CalibrationBucket[] }) {
         <div className="pv-cal__body">
           <div>
             <p>When you say you’re 75% sure, are you right about 75% of the time?</p>
-            <p className="small muted">Based on {plural(total, "first answer")} with a confidence rating.</p>
+            <p className="small muted">{total < 5 ? `Too early to see a pattern (${plural(total, "answer")}).` : `Based on ${plural(total, "first answer")} with a confidence rating.`}</p>
           </div>
           <div id="pv-cal-view" className="pv-cal__view">
-            {table ? <CalibrationTable buckets={buckets} /> : <CalibrationChart buckets={buckets} />}
+            {table ? <CalibrationTable buckets={buckets} /> : <CalibrationChart buckets={buckets} provisional={total < 5} />}
           </div>
         </div>
       ) : (
@@ -234,28 +253,32 @@ function Calibration({ buckets }: { buckets: CalibrationBucket[] }) {
 function CalibrationTable({ buckets }: { buckets: CalibrationBucket[] }) {
   return (
     <>
-      <table className="table pv-table" aria-label="Calibration by confidence level">
-        <thead>
-          <tr>
-            <th scope="col">You said</th>
-            <th scope="col" className="num">Answers</th>
-            <th scope="col" className="num">Right</th>
-            <th scope="col" className="num">Right %</th>
-            <th scope="col" className="num">Score</th>
-          </tr>
-        </thead>
-        <tbody>
-          {buckets.map((b) => (
-            <tr key={b.confidence}>
-              <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
-              <td className="num">{b.n}</td>
-              <td className="num">{b.correct}</td>
-              <td className="num">{b.accuracy === null ? "–" : `${Math.round(b.accuracy * 100)}%`}</td>
-              <td className="num">{b.meanScore === null ? "–" : b.meanScore.toFixed(1)}</td>
+      {/* Keyboard users need to reach the horizontal scroll area at narrow widths. */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
+      <div className="pv-table-scroll" tabIndex={0} role="region" aria-label="Calibration table">
+        <table className="table pv-table" aria-label="Calibration by confidence level">
+          <thead>
+            <tr>
+              <th scope="col">You said</th>
+              <th scope="col" className="num">Answers</th>
+              <th scope="col" className="num">Right</th>
+              <th scope="col" className="num">Right %</th>
+              <th scope="col" className="num">Score</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {buckets.map((b) => (
+              <tr key={b.confidence}>
+                <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
+                <td className="num">{b.n}</td>
+                <td className="num">{b.correct}</td>
+                <td className="num">{b.accuracy === null ? "–" : `${Math.round(b.accuracy * 100)}%`}</td>
+                <td className="num">{b.meanScore === null ? "–" : b.meanScore.toFixed(1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="small muted">
         The score averages <code>100 × (1 + log₂₀ p)</code> for each confidence level, where p is the chance
         you gave to what actually happened. Confident mistakes score lowest.
@@ -266,7 +289,7 @@ function CalibrationTable({ buckets }: { buckets: CalibrationBucket[] }) {
 
 const TICKS = [0, 25, 50, 75, 100];
 
-function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) {
+function CalibrationChart({ buckets, provisional }: { buckets: CalibrationBucket[]; provisional: boolean }) {
   const points = buckets.filter((b) => b.accuracy !== null);
   const maxN = Math.max(1, ...points.map((b) => b.n));
   const label = `Calibration chart. ${points
@@ -274,7 +297,7 @@ function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) {
     .join(" ")}`;
 
   return (
-    <figure className="pv-chart">
+    <figure className="pv-chart" data-provisional={provisional || undefined}>
       <div role="img" aria-label={label}>
         <div aria-hidden="true">
           <p className="pv-chart__axis">How often you were right</p>
@@ -297,6 +320,7 @@ function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) {
                 key={b.confidence}
                 className="pv-chart__point"
                 data-flip={b.confidence > 0.8 || undefined}
+                data-upper={(b.accuracy ?? 0) >= 0.9 || undefined}
                 style={{ left: `${b.confidence * 100}%`, bottom: `${(b.accuracy ?? 0) * 100}%` }}
               >
                 <span className="pv-chart__dot" style={{ width: `${10 + 10 * Math.sqrt(b.n / maxN)}px` }} />
@@ -363,10 +387,10 @@ function Backup({ collapsed }: { collapsed: boolean }) {
   };
 
   return (
-    <details className="pv-backup" open={!collapsed || undefined}>
+    <details id="backup" className="disclosure pv-backup" open={!collapsed || undefined}>
       <summary className="pv-backup__title">Back up or move your progress</summary>
       <p className="pv-backup__intro">
-        Your progress lives only in this browser. To keep it or carry it to another device, make a backup code
+        To keep your progress or carry it to another device, make a backup code
         and paste it there. The code holds your own answers, never the sample.
       </p>
       <div className="pv-backup__grid">

@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Confidence } from "../../core/contracts/vocab";
 import { scoreFactual } from "../../core/scoring";
 import { getClientStore } from "../../core/client-store";
-import { CheckBar } from "../checks/CheckBar";
+import { CheckAnswerButton, CheckBar } from "../checks/CheckBar";
 import { ConfidenceDial } from "../checks/ConfidenceDial";
 
 import { WARMUP_CARDS } from "./warmup-cards";
@@ -29,6 +29,15 @@ export function HomeWarmup() {
   /** Whether this card's answer earned XP (only a first answer can). */
   const [counted, setCounted] = useState(true);
   const [history, setHistory] = useState<Array<{ confidence: Confidence; correct: boolean }>>([]);
+
+  const promptRef = useRef<HTMLParagraphElement>(null);
+  const focusPrompt = useRef(false);
+  useEffect(() => {
+    if (focusPrompt.current) {
+      focusPrompt.current = false;
+      promptRef.current?.focus();
+    }
+  }, [index]);
 
   const nextRef = useRef<HTMLButtonElement>(null);
   // After a check the Check button is gone: keep keyboard focus on the next step.
@@ -60,6 +69,7 @@ export function HomeWarmup() {
   };
 
   const nextCard = () => {
+    focusPrompt.current = true;
     setIndex((i) => i + 1);
     setPick(null);
     setConfidence(null);
@@ -90,7 +100,7 @@ export function HomeWarmup() {
       {!finished && card ? (
         <>
           <p className="warmup__ask">Does it follow rules a person wrote, or patterns it learned from examples?</p>
-          <p className="warmup__item">{card.label}</p>
+          <p className="warmup__item" tabIndex={-1} ref={promptRef}>{card.label}</p>
           <div className="choice-group" role="group" aria-label="Pick rules or learned">
             {CHOICES.map((choice) => (
               <button
@@ -115,21 +125,12 @@ export function HomeWarmup() {
             ))}
           </div>
           {!revealed ? (
-            <CheckBar
-              active
-              docked={pick !== null}
-              hint={pick === null ? "Pick an answer first" : confidence === null ? "Choose how sure you are" : undefined}
-            >
+            <CheckBar active docked={pick !== null}>
               <ConfidenceDial value={confidence} onChange={setConfidence} />
-              <button
-                type="button"
-                className="button"
-                data-variant="primary"
-                disabled={pick === null || confidence === null}
+              <CheckAnswerButton
+                hint={pick === null ? "Pick an answer first" : confidence === null ? "Choose how sure you are" : undefined}
                 onClick={submitCard}
-              >
-                Check answer
-              </button>
+              />
             </CheckBar>
           ) : (
             <>
@@ -152,12 +153,12 @@ export function HomeWarmup() {
         </>
       ) : (
         <div className="warmup__done" role="status">
-          <p className="warmup__readout">
+          <p className="warmup__readout" tabIndex={-1} ref={promptRef}>
             {certainCalls.length > 0
               ? `You said 95% sure ${certainCalls.length} ${certainCalls.length === 1 ? "time" : "times"} and were right ${certainRight}.`
               : `You got ${totalRight} of ${history.length} right without saying 95% sure once.`}
           </p>
-          <p className="warmup__next">Your four answers are saved in your progress, in this browser.</p>
+          <p className="warmup__next">See how these answers count toward your progress.</p>
           <div className="comp-row">
             <a className="button" data-variant="primary" href="/fundamentals/">
               Go to Fundamentals
@@ -169,6 +170,7 @@ export function HomeWarmup() {
               type="button"
               className="button button--quiet"
               onClick={() => {
+                focusPrompt.current = true;
                 setIndex(0);
                 setHistory([]);
                 setPick(null);

@@ -12,7 +12,7 @@
  * layout and, while the bar is actually stuck, its surface and shadow (CSS
  * scroll-state queries, with a plain hairline as the fallback). checks.css.
  */
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 export interface CheckBarProps {
   children: ReactNode;
@@ -24,18 +24,13 @@ export interface CheckBarProps {
    * out and the bar stays in normal flow.
    */
   docked?: boolean;
-  /**
-   * Short text shown beside a disabled button, saying what is missing
-   * ("Pick an answer first"). Hidden by CSS once the button is enabled.
-   */
-  hint?: ReactNode;
 }
 
 /** What counts as "the chosen answer" inside a check (outside the bar itself). */
 const SELECTED =
   '[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], input:checked';
 
-export function CheckBar({ children, active, docked = false, hint }: CheckBarProps) {
+export function CheckBar({ children, active, docked = false }: CheckBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isDocked = active && docked;
 
@@ -60,8 +55,40 @@ export function CheckBar({ children, active, docked = false, hint }: CheckBarPro
     <div ref={ref} className="check-bar" data-active={active || undefined} data-docked={isDocked || undefined}>
       <div className="check-bar__inner">
         {children}
-        {hint ? <span className="check-hint">{hint}</span> : null}
       </div>
     </div>
+  );
+}
+
+/** A blocked answer can explain what is missing when the learner tries to submit. */
+export function CheckAnswerButton({ children = "Check answer", hint, onClick }: {
+  children?: ReactNode;
+  hint?: string;
+  onClick: () => void;
+}) {
+  const id = useId();
+  const [attemptedHint, setAttemptedHint] = useState<string>();
+  const explain = hint !== undefined && attemptedHint === hint;
+
+  return (
+    <>
+      <button
+        type="button"
+        className="button check-answer"
+        data-variant={hint ? undefined : "primary"}
+        aria-disabled={hint ? true : undefined}
+        aria-describedby={explain ? id : undefined}
+        onClick={() => {
+          if (hint) setAttemptedHint(hint);
+          else {
+            setAttemptedHint(undefined);
+            onClick();
+          }
+        }}
+      >
+        {children}
+      </button>
+      <span id={id} className="check-hint" role="status" hidden={!explain}>{explain && hint}</span>
+    </>
   );
 }

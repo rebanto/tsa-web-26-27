@@ -7,10 +7,16 @@
  * button with a print stylesheet that turns the page into a handout.
  */
 import Base from "../layouts/Base.astro";
+import { LessonGraph } from "../components/reference/LessonGraph";
+import "../styles/lesson-graph.css";
 import { glossary, lessons } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 
 const all = lessons();
+const graphLessons = all.map(({ data, url }) => ({
+  id: data.id, title: data.title, section: data.section, status: data.status,
+  url, mechanisms: data.mechanisms, because: data.because,
+}));
 const bySection = SECTIONS.map((section) => ({
   section,
   list: all.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order),
@@ -34,6 +40,7 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
       <nav class="cs-jump" aria-label="On this page">
         <a href="#takeaways">Takeaways</a>
         <a href="#terms">Terms</a>
+        <a href="#connections-title">Lesson connections</a>
       </nav>
       <button type="button" class="button cs-print" data-print hidden>Print this sheet</button>
     </div>
@@ -64,7 +71,7 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
               {list.map((l) => (
                 <li class="cs-take">
                   <h4 class="cs-take__title">
-                    <a href={l.url}>{l.data.title}</a>
+                    <a href={l.url}>{l.data.title} <span aria-hidden="true">→</span></a>
                   </h4>
                   <dl class="cs-take__pair">
                     <dt>How it works</dt>
@@ -139,6 +146,13 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
       }
     </dl>
   </section>
+  <section class="cs-block cs-connections" aria-labelledby="connections-title">
+    <h2 id="connections-title" class="cs-h2">Lesson connections</h2>
+    <details class="disclosure">
+      <summary>Explore the mechanism map</summary>
+      <LessonGraph client:visible lessons={graphLessons} />
+    </details>
+  </section>
 </Base>
 
 <script>
@@ -170,6 +184,7 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
   }
   .cs-jump {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-5);
     font-size: var(--step--1);
     font-weight: 650;
@@ -193,8 +208,8 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
     gap: 0 var(--space-1);
   }
   .cs-index--az a {
+    min-width: var(--tap);
     justify-content: center;
-    min-width: 2rem;
     text-decoration: none;
   }
   .cs-index--az a:hover {
@@ -352,7 +367,7 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
   /* ---------- Print: a compact handout ---------- */
   @media print {
     .cs-tools,
-    .cs-index {
+    .cs-index, .cs-connections {
       display: none;
     }
     .cs-head {

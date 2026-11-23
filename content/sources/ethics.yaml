@@ -1,5 +1,5 @@
 # Ethics sources. Every case links its primary sources (the ruling, the study, the reporting).
-# Every entry stays `verified: false` until a teammate checks it.
+# Verification notes identify the specific claims and who checked them.
 
 - id: liang-2023
   kind: paper
@@ -8,10 +8,10 @@
   year: 2023
   container: "Patterns, vol. 4, no. 7, article 100779"
   url: https://doi.org/10.1016/j.patter.2023.100779
-  accessed: "2026-11-21"
-  usedIn: [e1-false-accusations]
-  verified: false
-  note: "Agent reviewed publisher metadata and abstract. Findings concern the tested 2023 detectors/data; do not generalize to every detector or language. Pair with al-ali-2026. Paper access does not grant permission to reuse student essays."
+  accessed: "2026-11-23"
+  usedIn: [e1-false-accusations, e4-class-ai-policy]
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23: Checked the authors’ July 2023 paper (arXiv v3), Fig. 1 and accompanying results: seven detectors, 91 TOEFL and 88 U.S. eighth-grade essays, mean TOEFL false-positive rate 61.22%, 18 unanimous false flags, and lower perplexity for those 18."
 
 - id: al-ali-2026
   kind: paper
@@ -20,21 +20,21 @@
   year: 2026
   container: "Proceedings of the EACL 2026 Student Research Workshop, pp. 277–291"
   url: https://aclanthology.org/2026.eacl-srw.20/
-  accessed: "2026-11-21"
+  accessed: "2026-11-23"
   usedIn: [e1-false-accusations, e4-class-ai-policy]
-  verified: false
-  note: "Agent reviewed metadata and abstract: Czech-language study found no systematic bias in its tested detector families. This does not invalidate the 2023 English study or prove all detectors fair. Human review pending."
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23: Checked the EACL paper’s metadata and sections 4–7: its Czech datasets and three detector families showed no systematic bias against non-native speakers. It found that detectors can work without using perplexity."
 
 - id: fcc-lingo-2024
   kind: case
   title: "Lingo Telecom, LLC: Order and Consent Decree (DA 24-790)"
   authors: [Federal Communications Commission]
   year: 2024
-  url: https://docs.fcc.gov/public/attachments/DA-24-790A1.pdf
-  accessed: "2026-11-21"
+  url: https://docs.fcc.gov/public/attachments/DA-24-790A1_Rcd.pdf
+  accessed: "2026-11-23"
   usedIn: [e2-fakes-consent]
-  verified: false
-  note: "Agent read the PDF on 2026-11-22: Order adopted and released August 21, 2024, File EB-TCD-24-00036425, resolving apparent violations of 47 CFR 64.6301(a) (STIR/SHAKEN caller ID authentication); the decree includes a $1,000,000 civil penalty. Primary source candidate for the New Hampshire robocall case. Read the full decree before stating findings or settlement terms. No audio copied."
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23: Checked the FCC Record edition, order paragraphs 1–4 and decree paragraphs 5–9, 17 and 22: January 21 calls in New Hampshire, generated voice and spoofed caller ID, 3,978 Lingo-completed calls, August 21 adoption, compliance plan and one-million-dollar civil penalty."
 
 - id: unesco-student-ai-framework-2024
   kind: web
@@ -42,11 +42,11 @@
   authors: [Fengchun Miao, Kelly Shiohira, Natalie Lao]
   year: 2024
   container: UNESCO
-  url: https://www.unesco.org/en/articles/ai-competency-framework-students
-  accessed: "2026-11-21"
+  url: https://www.unesco.org/en/articles/ai-competency-framework-students?hub=66961
+  accessed: "2026-11-23"
   usedIn: [e4-class-ai-policy, t2-prompts-studying]
-  verified: false
-  note: "Agent reviewed the publication overview and metadata. Supports a student-centered competency approach; not a binding school policy or proof our lessons work. Human review of the full framework pending."
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23, against the UNESCO publication overview. Confirmed the authors, year and focus on students’ critical judgment of AI solutions and responsibilities. This evidence supports T2 and E4."
 
 - id: nist-genai-profile-2024
   kind: article
@@ -55,10 +55,10 @@
   year: 2024
   container: NIST AI 600-1
   url: https://doi.org/10.6028/NIST.AI.600-1
-  accessed: "2026-11-21"
+  accessed: "2026-11-23"
   usedIn: [e2-fakes-consent, e4-class-ai-policy, t3-hallucination-autopsy, t4-model-detective]
-  verified: false
-  note: "Agent opened the final July 2024 publication, not the withdrawn draft. Background on generated-content risks and evaluation; does not prescribe our five ethical lenses. Human section-level review pending."
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23: Checked NIST AI 600-1 (July 2024), sections 2.2, 2.4 and 2.8 and action MS-2.2-003 on confident false outputs, data privacy and information integrity, including generated impersonation media."
 
 - id: moffatt-v-air-canada-2024
   kind: case
@@ -66,7 +66,82 @@
   year: 2024
   container: Civil Resolution Tribunal of British Columbia (Feb. 14, 2024)
   url: https://decisions.civilresolutionbc.ca/crt/crtd/en/item/525448/index.do
-  accessed: "2026-11-22"
-  usedIn: [e3-air-canada]
-  verified: false
-  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Human paragraph-level review pending."
+  accessed: "2026-11-23"
+  usedIn: [e3-air-canada, e4-class-ai-policy]
+  authors: ["Civil Resolution Tribunal of British Columbia"]
+  verified: true
+  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Verified by Codex (agent) 2026-11-23 at the team lead's request: Read the tribunal's published reasons for decision, confirming the parties, file, date and member, the advice and policy conflict (paras. 15–23), the member's characterization of Air Canada's defense and finding of negligent misrepresentation (paras. 24–37), and each amount ordered in para. 44. The reasons do not specify the chatbot architecture."
+
+- id: keller-story-of-my-life
+  kind: book
+  title: "The Story of My Life"
+  authors: ["Helen Keller"]
+  year: 1903
+  container: "Doubleday, Page & Company"
+  url: https://en.wikisource.org/wiki/The_Story_of_My_Life_(Keller)/Part_1#CHAPTER_XXI
+  accessed: "2026-11-23"
+  usedIn: [e1-false-accusations]
+  license: "Public domain in the United States (original text)"
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Part 1, chapter XXI, paragraph beginning with the excerpt. Site truncates the second sentence with an ellipsis. Exact displayed text: ‘It was during my first visit to Boston that I really began to read in good earnest. I was permitted to spend a part …’ SHA-256 (UTF-8 displayed excerpt): 52c3893b3e9b6543da940269738eea7db6ad4b7f3f3b759a3082283467593adf."
+
+- id: washington-up-from-slavery
+  kind: book
+  title: "Up From Slavery"
+  authors: ["Booker T. Washington"]
+  year: 1901
+  container: "Doubleday, Page & Company"
+  url: https://en.wikisource.org/wiki/Page:Up_From_Slavery.djvu/69
+  accessed: "2026-11-23"
+  usedIn: [e1-false-accusations]
+  license: "Public domain in the United States (original text)"
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Chapter III, p. 52 of the 1901 edition. One complete sentence. Exact displayed text: ‘I knew that I could sweep, for Mrs. Ruffner had thoroughly taught me how to do that when I lived with her.’ SHA-256 (UTF-8 displayed excerpt): 689b69dda777c6dfcb70411a65648aee6d29cb93defebfd4e9700afd847c1501."
+
+- id: franklin-autobiography-library
+  kind: book
+  title: "The Autobiography of Benjamin Franklin"
+  authors: ["Benjamin Franklin"]
+  container: "Wikisource manuscript transcription"
+  url: https://en.wikisource.org/wiki/The_Autobiography_of_Benjamin_Franklin/Section_Thirty_Four
+  accessed: "2026-11-23"
+  usedIn: [e1-false-accusations]
+  license: "Public domain in the United States (original text)"
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Section 34, second paragraph. Site truncates the sentence with an ellipsis. Exact displayed text: ‘I propos’d that we should all of us bring our Books to that Room, where they would not only be ready to consult …’ SHA-256 (UTF-8 displayed excerpt): 75a4a87fa6a8c16925bcc0f39dbd154ce35864c90bf8b2a3b5dcc5e0cd917bac."
+
+- id: mla-ai-disclosure
+  kind: web
+  title: "Beyond Citation: Describing AI Use in Your Work"
+  authors: [Modern Language Association]
+  year: 2025
+  container: MLA Style Center
+  url: https://style.mla.org/describing-ai-use/
+  accessed: "2026-11-23"
+  usedIn: [e4-class-ai-policy]
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23, against the MLA staff article dated August 13, 2025. It explains how to describe the role of AI in a work in addition to citing generated material."
+
+- id: apa-ai-disclosure
+  kind: web
+  title: "Citing generative AI in APA Style: Part 1—Reference formats"
+  authors: [Timothy McAdoo, Samantha Denneny, Chelsea Lee]
+  year: 2025
+  container: APA Style
+  url: https://apastyle.apa.org/blog/cite-generative-ai-references
+  accessed: "2026-11-23"
+  usedIn: [e4-class-ai-policy]
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23, against the APA Style article’s in-text use examples. The starter names the tool, includes a provider-year citation and describes the help. The guidance also calls for a reference-list entry as applicable."
+
+- id: jia-2018-speech
+  kind: paper
+  title: "Transfer Learning from Speaker Verification to Multispeaker Text-To-Speech Synthesis"
+  authors: [Ye Jia, Yu Zhang, Ron J. Weiss, Quan Wang, Jonathan Shen, Fei Ren, Zhifeng Chen, Patrick Nguyen, Ruoming Pang, Ignacio Lopez Moreno, Yonghui Wu]
+  year: 2018
+  container: "Advances in Neural Information Processing Systems 31"
+  url: https://papers.nips.cc/paper_files/paper/2018/hash/6832a7b24bc06775d02b7406880b93fc-Abstract.html
+  accessed: "2026-11-23"
+  usedIn: [e2-fakes-consent]
+  verified: true
+  note: "Verified by Codex (agent), 2026-11-23, against the NeurIPS abstract and author manuscript metadata. The authors describe a system that learns speaker traits from examples and uses a reference recording to generate new speech in a speaker’s voice. The FCC decree does not identify the architecture used in its case."

@@ -1,16 +1,17 @@
 # Site-wide sources: frameworks, libraries and fonts (the References page must list
 # every framework/library used). `verified: false` until a teammate has checked
 # every field against the source itself.
+# cspell:words Safetensors Vitest
 
 - id: gpt-tokenizer
   kind: software
   title: gpt-tokenizer
-  authors: [gpt-tokenizer contributors]
+  authors: [Bazyli Brzoska and contributors]
   url: https://github.com/niieani/gpt-tokenizer
   license: MIT
   usedIn: [f3-tokens-next-word]
-  verified: false
-  note: "Pinned 4.1.2. Agent inspected the package source and exports for cl100k_base on 2026-11-21; teammate source review remains pending."
+  verified: true
+  note: "Pinned 4.1.2. Verified by Codex (agent) 2026-11-23 at the team lead's request: checked the upstream README and the installed 4.1.2 package metadata, MIT LICENSE, and cl100k_base encoding and vocabulary exports used by the browser."
 
 - id: astro
   kind: software
@@ -24,7 +25,7 @@
 
 - id: react
   kind: software
-  title: React
+  title: React, React DOM and the React Hooks ESLint plugin
   authors: [Meta Platforms, Inc. and affiliates]
   url: https://react.dev
   license: MIT
@@ -60,7 +61,7 @@
   license: SIL Open Font License 1.1
   usedIn: [site]
   verified: false
-  note: Text face for headings and body. PROPOSED in docs/webmaster/decisions.md.
+  note: Text face for headings and body.
 
 - id: atkinson-hyperlegible-mono
   kind: font
@@ -70,7 +71,7 @@
   license: SIL Open Font License 1.1
   usedIn: [site]
   verified: false
-  note: Mono face for code, model output, token IDs and data labels. PROPOSED.
+  note: Mono face for code, model output, token IDs and data labels.
 
 - id: fontsource
   kind: software
@@ -111,3 +112,334 @@
   usedIn: [site]
   verified: false
   note: "Recording tool only; runs the local model. Pinned 2.9.1 (CPU build) in scripts/recordings/requirements.txt."
+
+- id: design-khan-mastery
+  kind: web
+  title: Khan Academy Algebra
+  authors: [Khan Academy]
+  url: https://www.khanacademy.org/math/algebra
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected inspiration for the Progress mastery grid. Original implementation uses our check events; no assets or curriculum copied. Human reference review pending."
+
+- id: design-artificial-analysis
+  kind: web
+  title: Artificial Analysis
+  authors: [Artificial Analysis]
+  url: https://artificialanalysis.ai/
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected inspiration for the dark calibration chart and category browser. Uses our confidence events and dated T1 rows, not outside benchmarks or copied UI assets."
+
+- id: design-mechanical-watch
+  kind: web
+  title: Mechanical Watch
+  authors: [Bartosz Ciechanowski]
+  url: https://ciechanow.ski/mechanical-watch/
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected playback/scrubber interaction reference. Original controls step through our recorded token positions; no source code or diagrams copied."
+
+- id: design-op1-guide
+  kind: web
+  title: OP-1 Guide
+  authors: [Teenage Engineering]
+  url: https://teenage.engineering/guides/op-1
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected manual and line-navigation reference. The small section drawings are original paths, not downloaded brand icons."
+
+- id: design-distill-figures
+  kind: web
+  title: Feature Visualization
+  authors: [Distill]
+  url: https://distill.pub/2017/feature-visualization/
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected reference for interactive figures. Original enlarge control retains the existing figure, with Escape and keyboard focus handling. No article figures copied."
+
+- id: qwen25-7b-instruct
+  kind: software
+  title: Qwen2.5-7B-Instruct
+  authors: [Qwen Team, Alibaba Cloud]
+  year: 2024
+  url: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/tree/a09a35458c702b33eeacc393d103063234e8bc28
+  license: Apache-2.0
+  accessed: "2026-11-23"
+  usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, e1-false-accusations]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the pinned Qwen model repository and its LICENSE confirm the model and Apache-2.0 terms. All four T2 recording receipts report this revision, bfloat16 on CPU and greedy decoding. Also verified for T3/T4: the pinned Qwen repository identifies the model and Apache-2.0 license. The saved T3 and T4 provenance and recording specifications identify the matching revision and offline CPU capture."
+
+- id: tsa-webmaster-challenge
+  kind: web
+  title: High School Webmaster challenge
+  authors: [Technology Student Association]
+  url: https://tsaweb.org/competitions/themes-and-problems?authuser=0&hspage=4&mspage=4
+  accessed: "2026-11-23"
+  usedIn: [site]
+  verified: true
+  note: "Codex (agent), 2026-11-23: matched the AI-learning-portal theme on the official site and read the repository's 2027 and 2028 Webmaster event extract, printed pages 397–402. State and General Rules confirmation is pending."
+
+- id: tsa-webmaster-guide
+  kind: book
+  title: "High School Competitive Events Guide for the 2027 and 2028 National TSA Conferences"
+  authors: [Technology Student Association]
+  container: "Webmaster, pp. 397–402"
+  usedIn: [site]
+  verified: true
+  note: "Codex (agent), 2026-11-23: inspected the repository event extract, its Reference Page requirements and the official rating form."
+
+- id: astro-react-integration
+  kind: software
+  title: Astro React integration
+  authors: [Astro contributors]
+  url: https://docs.astro.build/en/guides/integrations-guide/react/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: astro-check
+  kind: software
+  title: Astro Check
+  authors: [Astro contributors]
+  url: https://github.com/withastro/language-tools
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: typescript
+  kind: software
+  title: TypeScript
+  authors: [Microsoft and contributors]
+  url: https://www.typescriptlang.org/
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+
+- id: definitelytyped
+  kind: software
+  title: DefinitelyTyped (Node, React and React DOM type declarations)
+  authors: [DefinitelyTyped contributors]
+  url: https://github.com/DefinitelyTyped/DefinitelyTyped
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: eslint
+  kind: software
+  title: ESLint and its JavaScript rule configurations
+  authors: [ESLint contributors]
+  url: https://eslint.org/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: eslint-plugin-astro
+  kind: software
+  title: ESLint Plugin Astro
+  authors: [Yosuke Ota and contributors]
+  url: https://github.com/ota-meshi/eslint-plugin-astro
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: eslint-plugin-jsx-a11y-x
+  kind: software
+  title: ESLint Plugin JSX Accessibility
+  authors: [ES Tooling authors]
+  url: https://github.com/es-tooling/eslint-plugin-jsx-a11y-x
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: typescript-eslint
+  kind: software
+  title: typescript-eslint
+  authors: [typescript-eslint contributors]
+  url: https://typescript-eslint.io/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: globals-library
+  kind: software
+  title: globals
+  authors: [Sindre Sorhus and contributors]
+  url: https://github.com/sindresorhus/globals
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: gray-matter
+  kind: software
+  title: gray-matter
+  authors: [Jon Schlinkert and contributors]
+  url: https://github.com/jonschlinkert/gray-matter
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: cspell
+  kind: software
+  title: CSpell
+  authors: [Jason Dent and contributors]
+  url: https://cspell.org/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: tsx
+  kind: software
+  title: tsx
+  authors: [Hiroki Osame and contributors]
+  url: https://tsx.hirok.io/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: vitest
+  kind: software
+  title: Vitest
+  authors: [Vitest contributors]
+  url: https://vitest.dev/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: playwright
+  kind: software
+  title: Playwright
+  authors: [Microsoft and contributors]
+  url: https://playwright.dev/
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: Browser testing tool. Runs outside the site.
+
+- id: axe-core
+  kind: software
+  title: axe-core
+  authors: [Deque Systems and contributors]
+  url: https://github.com/dequelabs/axe-core
+  license: Mozilla Public License 2.0
+  usedIn: [site]
+  verified: false
+  note: Accessibility testing tool. Runs outside the site.
+
+- id: huggingface-hub
+  kind: software
+  title: Hugging Face Hub Python client
+  authors: [Hugging Face]
+  url: https://github.com/huggingface/huggingface_hub
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: Downloads the pinned model revision for offline capture.
+
+- id: huggingface-tokenizers
+  kind: software
+  title: Hugging Face Tokenizers
+  authors: [Hugging Face]
+  url: https://github.com/huggingface/tokenizers
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: Tokenization in the Python recording environment.
+
+- id: huggingface-safetensors
+  kind: software
+  title: Hugging Face Safetensors
+  authors: [Hugging Face]
+  url: https://github.com/huggingface/safetensors
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: Weight file format used in the Python recording environment.
+
+- id: huggingface-xet
+  kind: software
+  title: Hugging Face Xet
+  authors: [Hugging Face]
+  url: https://github.com/huggingface/xet-core
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: Model download transport in the Python recording environment.
+
+- id: numpy
+  kind: software
+  title: NumPy
+  authors: [NumPy developers]
+  url: https://numpy.org/
+  license: BSD-3-Clause
+  usedIn: [site]
+  verified: false
+  note: Numeric library in the Python recording environment.
+
+- id: design-jain-1
+  kind: video
+  title: "Why everyone can tell you're a vibe coder"
+  authors: [Kole Jain]
+  url: https://www.youtube.com/watch?v=NHOCPS1G1xw
+  usedIn: [site]
+  verified: false
+  note: Design process reference documented in the project philosophy.
+
+- id: design-jain-2
+  kind: video
+  title: "Why the best software must LIE to you"
+  authors: [Kole Jain]
+  url: https://www.youtube.com/watch?v=S8DcTJm8pYM
+  usedIn: [site]
+  verified: false
+  note: Design process reference documented in the project philosophy.
+
+- id: design-jain-3
+  kind: video
+  title: "The secret behind weirdly perfect UI designs"
+  authors: [Kole Jain]
+  url: https://www.youtube.com/watch?v=neE6wOuBIP8
+  usedIn: [site]
+  verified: false
+  note: Design process reference documented in the project philosophy.
+
+- id: design-jain-4
+  kind: video
+  title: "The 3 dashboard UI flaws that give away you've NEVER built one"
+  authors: [Kole Jain]
+  url: https://www.youtube.com/watch?v=Ksx9C2-3yMo
+  usedIn: [site]
+  verified: false
+  note: Design process reference documented in the project philosophy.
+
+- id: design-jain-5
+  kind: video
+  title: "Stop Making Pretty UIs. Think Like a Product Designer"
+  authors: [Kole Jain]
+  url: https://www.youtube.com/watch?v=ADaQuZS04Rc
+  usedIn: [site]
+  verified: false
+  note: Design process reference documented in the project philosophy.
+
+- id: design-jain-6
+  kind: video
+  title: "7 UI/UX mistakes that SCREAM you're a beginner"
+  authors: [Kole Jain]
+  url: https://www.youtube.com/watch?v=AH_ugxmLeUM
+  usedIn: [site]
+  verified: false
+  note: Design process reference documented in the project philosophy.
+
+- id: design-jain-7
+  kind: video
+  title: "The Formula Behind Truly Captivating UI Sections"
+  authors: [Kole Jain]
+  url: https://www.youtube.com/watch?v=tNMAFjzapOk
+  usedIn: [site]
+  verified: false
+  note: Design process reference documented in the project philosophy.

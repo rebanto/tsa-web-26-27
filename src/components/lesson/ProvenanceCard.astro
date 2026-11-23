@@ -8,22 +8,46 @@ import type { RecordedOutput } from "../../core/contracts/registry";
 
 interface Props {
   output: RecordedOutput;
-  /** Hide the output text when the page already shows it another way (e.g. as a chart). */
+  /** Hide the transcript when the recording is presented as a figure. */
   hideOutput?: boolean;
+  /** Keep the complete prompt visible when its wording is part of the example. */
+  showPrompt?: boolean;
+  /** Preview length for an excerpt with an interactive attribution reveal. */
+  previewWords?: number;
+  /** Exact spans of the recording that the surrounding figure lets learners inspect. */
+  annotations?: { id: string; text: string }[];
 }
-const { output, hideOutput = false } = Astro.props;
+const { output, hideOutput = false, showPrompt = false, previewWords, annotations = [] } = Astro.props;
+const words = output.output.split(/\s+/);
+const excerpt = previewWords && words.length > previewWords
+  ? `${words.slice(0, previewWords).join(" ")} …`
+  : undefined;
+let offset = 0;
+const annotated = annotations.map(({ id, text }) => {
+  const start = output.output.indexOf(text, offset);
+  if (start < 0 || text.length === 0) {
+    throw new Error(`${output.id}: cannot annotate exact span ${id}.`);
+  }
+  const before = output.output.slice(offset, start);
+  offset = start + text.length;
+  return { id, text, before };
+});
 ---
 
 <figure class="prov" data-ai-example>
-  {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
-  <figcaption>
-    <details class="prov__details disclosure">
+  {showPrompt && <p class="prov__prompt"><strong>Prompt sent to the model</strong><br /><span class="mono">{output.prompt}</span></p>}
+  {!hideOutput && (excerpt ? <blockquote class="prov__output">{excerpt}</blockquote> : <blockquote class="prov__output">{annotated.map(({ id, text, before }) => (
+    <Fragment>{before}<button type="button" class="prov__annotation" data-annotation={id} disabled>{text}</button></Fragment>
+  ))}{output.output.slice(offset)}</blockquote>)}
+  <slot />
+  <figcaption data-authorship-origin={previewWords ? "" : undefined}>
+    <details class="prov__details">
       <summary class="prov__label">
-        <span>Recorded from <strong>{output.model}</strong> on <time datetime={output.date}>{output.date}</time></span>
+        <span>Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time></span>
       </summary>
+      {excerpt && <blockquote class="prov__output">{output.output}</blockquote>}
       <dl class="prov__meta">
-        <dt>Prompt</dt>
-        <dd class="mono">{output.prompt}</dd>
+        {!showPrompt && <><dt>Prompt</dt><dd class="mono">{output.prompt}</dd></>}
         <dt>Our edits</dt>
         <dd>{output.edits.length ? output.edits.join(" ") : "None. This is the output exactly as recorded."}</dd>
         {output.provenance && (
@@ -62,27 +86,46 @@ const { output, hideOutput = false } = Astro.props;
 
 <style>
   .prov {
-    margin: var(--space-4) 0 0;
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--rule-strong);
-    min-width: 0;
+    margin: var(--space-4) 0;
+    padding-left: var(--space-4);
+    border-left: 4px solid var(--ink-muted);
+    max-width: var(--measure);
   }
+  .prov__prompt { overflow-wrap: anywhere; }
   .prov__output {
-    margin: var(--space-2) 0 0;
+    overflow-wrap: anywhere;
+    margin: 0 0 var(--space-2);
     font-family: var(--font-mono);
     font-size: 0.9375rem;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    max-width: var(--measure);
   }
+  .prov__annotation {
+    min-width: var(--tap);
+    min-height: var(--tap);
+    max-width: 100%;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-1);
+    background: var(--accent-wash);
+    color: var(--accent);
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .prov__annotation[aria-pressed="true"] { border-color: var(--accent); text-decoration-thickness: 2px; }
+  .prov__annotation:disabled { cursor: default; }
   .prov__label {
+    min-height: var(--tap);
+    display: flex;
+    align-items: center;
     font-size: var(--step--1);
-    font-weight: 400;
+    color: var(--ink-muted);
+    cursor: pointer;
     overflow-wrap: anywhere;
   }
   .prov__meta {
-    margin: var(--space-2) 0 0;
-    max-width: var(--measure);
+    margin: 0;
     font-size: var(--step--1);
   }
   .prov__meta dt {
@@ -92,7 +135,7 @@ const { output, hideOutput = false } = Astro.props;
     margin: 0 0 var(--space-2);
     overflow-wrap: anywhere;
   }
-  :global([data-highlight-ai]) .prov {
+  :global([data-highlight-ai]) .prov:not(:global(.specimen__recording *, .fan__recording *)) {
     outline: 3px dashed var(--accent);
     outline-offset: 4px;
   }

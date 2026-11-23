@@ -21,8 +21,7 @@
  * disabled. Put the "why" right under the options, above any Next button.
  *
  * ---- "Pick an answer first" ----
- * A button disabled until something is chosen gets a short hint beside it:
- * <span class="check-hint">Pick an answer first</span> (CheckBar `hint`). */
+ * CheckAnswerButton reveals a short hint on an attempted submission. */
 .check-bar {
   margin-block: var(--space-4) 0;
 }
@@ -45,16 +44,17 @@
   font-size: var(--step--1);
   line-height: 1.35;
 }
-/* Once the button can be pressed, the hint has done its job. */
-.check-bar__inner > .button:enabled ~ .check-hint {
-  display: none;
+.button.check-answer[aria-disabled="true"] {
+  opacity: 1;
+  color: var(--ink);
+  border-color: var(--rule-strong);
 }
 
 /* Docked on a phone: sticky above the tab bar. At rest it takes the surface
    it sits on; once actually stuck it lifts onto white with the one shadow. */
 .check-bar[data-active][data-docked] {
   position: sticky;
-  bottom: var(--tab-bar-h);
+  bottom: calc(var(--tab-bar-h) + 2px);
   z-index: 5;
   margin-inline: calc(-1 * var(--bar-pad, var(--gutter)));
   container-type: scroll-state;
@@ -204,3 +204,5 @@
 .check-stub__reveal {
   margin-top: var(--space-3);
 }
+
+.confidence-dial > label { white-space: nowrap; }

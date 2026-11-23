@@ -30,6 +30,13 @@ export function checkRules(files: readonly SourceFile[]): string[] {
       errors.push(`${path}: uses recorded model output without ProvenanceCard. Every model output shows its model and date.`);
     }
 
+    // 4. A wrong answer is never punished with motion, vibration or sound (visual.md §7).
+    //    Native <audio> is allowed in figures (the fakes specimens), not in answer UI.
+    const answerUi = /^src\/components\/(checks|home)\//.test(path);
+    if (/navigator\s*\.\s*vibrate|new\s+(?:Audio|AudioContext|webkitAudioContext)\b|@keyframes\s+[\w-]*shake|animation(?:-name)?\s*:\s*[\w-]*shake/i.test(text) || (answerUi && /<audio\b/i.test(text))) {
+      errors.push(`${path}: shakes, buzzes or plays sound. Answers reveal quietly: no shake, vibration or sound.`);
+    }
+
     // 3. XP is only ever computed by the scoring function.
     if (!XP_HOME.has(path)) {
       // Reading XP (`const xp = totalXp(events)`) is fine; awarding or adjusting it is not.

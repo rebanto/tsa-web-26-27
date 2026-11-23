@@ -36,6 +36,7 @@ import {
   type Point,
   type Score,
 } from "./classifier";
+import { CheckAnswerButton } from "../components/checks/CheckBar";
 import { experimentReducer, initialExperiment } from "./f2-experiment";
 import { SAMPLE_HEADLINES, SAMPLE_HEADLINES_ARE_PLACEHOLDERS } from "./f2-sample-headlines";
 
@@ -48,7 +49,7 @@ export interface F2ClassifierDemoProps {
 }
 
 const DEFAULT_SAMPLE_NOTE =
-  "Sample headlines written for this draft. The real labeled dataset is waiting on license review.";
+  "Sample headlines we wrote for this lesson. They are not real news headlines.";
 
 const OPTIONS: { id: BreakOption; name: string; detail: string }[] = [
   { id: "flip-labels", name: "Mislabel", detail: "" },
@@ -139,7 +140,7 @@ export function F2ClassifierDemo({
   const trainedOn = broken?.points ?? cleanPoints;
   const before = batch?.before ?? { train: score(cleanModel, cleanPoints), test: score(cleanModel, testPoints) };
   const predictedRight = prediction !== null && (batch?.winners.includes(prediction) ?? false);
-  const verdict = predictedRight ? "As you predicted" : "Not what you predicted";
+  const verdict = predictedRight ? "Right" : "Not quite";
   const lastDraw = firstDraw + DRAWS_PER_RUN - 1;
   const clickbait = cleanPoints.filter((p) => p.label === 1).length;
 
@@ -241,7 +242,7 @@ export function F2ClassifierDemo({
 
       {sample && (
         <p className="clf__sample">
-          <span className="status" data-status="unsure">~ Sample</span> {sampleNote ?? DEFAULT_SAMPLE_NOTE}
+          <strong>Sample data.</strong> {sampleNote ?? DEFAULT_SAMPLE_NOTE}
         </p>
       )}
 
@@ -283,6 +284,7 @@ export function F2ClassifierDemo({
               <span className="clf__swatch" aria-hidden="true" />
               Model says clickbait
             </li>
+            <li><span className="clf__swatch clf__swatch--normal" aria-hidden="true" />Model says normal</li>
             <li>
               <span className="clf__key-count" aria-hidden="true">3</span>
               Headlines on the same spot
@@ -307,6 +309,10 @@ export function F2ClassifierDemo({
             )}
           </ul>
 
+          {first && <p className="clf__chart-update">
+            <strong>{predictedRight ? "✓ Right" : "✗ Not quite"}</strong>
+            {" "}· Draw {first.number} on new headlines <ScoreText s={before.test} /> → <ScoreText s={first.test} /> right
+          </p>}
           <dl className="clf__scores">
             <div>
               <dt>Headlines it trained on</dt>
@@ -370,10 +376,7 @@ export function F2ClassifierDemo({
                 ))}
               </div>
               <div className="clf__actions">
-                <button type="button" className="button" data-variant="primary" disabled={!prediction} onClick={runIt}>
-                  Run it
-                </button>
-                {!prediction && <span className="check-hint">Pick an answer first</span>}
+                <CheckAnswerButton hint={!prediction ? "Pick an answer first" : undefined} onClick={runIt}>Run it</CheckAnswerButton>
               </div>
             </fieldset>
           )}
@@ -788,7 +791,7 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
     const hasBait = markers.some((p) => p.label === 1);
     const hasNormal = markers.some((p) => p.label === 0);
     const base = `clf__dot clf__dot--${kind}`;
-    const size = kind === "test" ? 2.8 : 1.8;
+    const size = kind === "test" ? 1.65 : 1.25;
     return (
       <g key={`${kind}-${g.key}`}>
         {hasNormal && (

@@ -81,7 +81,7 @@ const layouts = [
         ))
       }
       <ul class="crowd__legend">
-        <li><span class="key key--all" aria-hidden="true">✗</span><strong>18</strong> flagged as AI by all seven detectors</li>
+        <li><span class="key key--all" aria-hidden="true"></span><strong>18</strong> flagged as AI by all seven detectors</li>
         <li><span class="key key--some" aria-hidden="true"></span><strong>71</strong> flagged by some of them</li>
         <li><span class="key key--none" aria-hidden="true"></span><strong>2</strong> never flagged</li>
       </ul>
@@ -139,12 +139,13 @@ const layouts = [
   }
   .person--some {
     fill: var(--paper-raised);
-    stroke: var(--bad);
+    stroke: var(--control);
     stroke-width: 2;
   }
   .person--all {
     fill: var(--bad);
   }
+  .person__badge { display: none; }
   .person__badge circle {
     fill: var(--paper-raised);
     stroke: var(--bad);
@@ -191,7 +192,7 @@ const layouts = [
     color: var(--paper-raised);
   }
   .key--some {
-    border: 2px solid var(--bad);
+    border: 2px solid var(--control);
     background: var(--paper-raised);
   }
   .key--none {

@@ -1,0 +1,209 @@
+---
+/**
+ * The course path: the one list of lessons used on Home and on each section
+ * page, so the site reads as one course, not a pile of pages.
+ *
+ * Anatomy (one dominant element per row): status marker · title · one line
+ * of description · arrow. The whole row is the link, so the target is big.
+ * Parts are the three sections in path order; each part says the one
+ * question it answers.
+ */
+import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { coursePath, partNumber, pathPosition } from "../../core/lesson-numbers";
+
+interface PathLesson {
+  data: LessonFrontmatter;
+  url: string;
+}
+interface Props {
+  lessons: PathLesson[];
+  /** Show only this part (a section page). */
+  only?: Section;
+  /** Heading level for part names: 2 on a section page's list, 3 under a page heading. */
+  level?: 2 | 3;
+  /** Progress can show the full course structure even when a part has no published lessons yet. */
+  showEmptyParts?: boolean;
+}
+const { lessons, only, level = 3, showEmptyParts = false } = Astro.props;
+const all = lessons.map((l) => l.data);
+const ordered = coursePath(lessons.map((l) => ({ ...l.data, url: l.url, lesson: l })));
+const total = ordered.length;
+const parts = SECTIONS.filter((s) => !only || s === only).map((section) => {
+  const rows = ordered.filter((l) => l.section === section);
+  const shipped = rows.filter((l) => l.status === "shipped").map((l) => l.id);
+  return { section, info: SECTION_INFO[section], rows, shipped };
+}).filter((p) => showEmptyParts || p.rows.length > 0);
+const Heading = level === 2 ? "h2" : "h3";
+---
+
+<ol class="path" aria-label={only ? `${SECTION_INFO[only].name} lessons` : `The course: ${total} lessons in ${parts.length} parts`}>
+  {
+    parts.map(({ section, info, rows, shipped }) => (
+      <li class="path-part" data-section={section}>
+        {!only && (
+          <div class="path-part__head">
+            <p class="path-part__kicker">Part {partNumber(section)}</p>
+            <Heading class="path-part__name">
+              <a href={`/${section}/`}>{info.name}</a>
+            </Heading>
+            <p class="path-part__question">{info.question}</p>
+            <p class="path-part__count">
+              <span data-live-done data-lessons={shipped.join(" ")}>0</span> of {shipped.length} done
+            </p>
+          </div>
+        )}
+        {rows.length === 0 ? <p class="path-part__question">No lessons published yet.</p> : <ol class="path-lessons">
+          {rows.map((row) => {
+            const n = pathPosition(row, all);
+            return (
+              <li>
+                <a class="path-row" href={row.url}>
+                  <span class="path-row__marker" aria-hidden="true">
+                    <span data-lesson-pending={row.id}>{n}</span>
+                    <span class="path-row__check" data-lesson-done={row.id} hidden>✓</span>
+                  </span>
+                  <span class="path-row__text">
+                    <span class="path-row__title">
+                      <span class="visually-hidden">Lesson {n}: </span>
+                      {row.title}
+                    </span>
+                    <span class="path-row__desc">{row.figure.title}</span>
+                  </span>
+                  {row.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+                  <span class="visually-hidden" data-lesson-done={row.id} hidden>, done</span>
+                  <span class="path-row__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .path,
+  .path-lessons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .path:has(> .path-part:only-child .path-lessons:only-child) {
+    max-width: 48rem;
+  }
+  .path-part {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+  .path-part:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .path-part__head > * {
+    margin: 0;
+  }
+  .path-part__kicker {
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--accent);
+  }
+  .path-part__name {
+    font-size: var(--step-2);
+    line-height: var(--leading-tight);
+    margin-block: var(--space-1) !important;
+  }
+  .path-part__name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .path-part__name a:hover {
+    text-decoration: underline;
+  }
+  .path-part__question {
+    color: var(--ink-muted);
+  }
+  .path-part__count {
+    margin-top: var(--space-2) !important;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .path-lessons > li + li {
+    border-top: 1px solid var(--rule);
+  }
+  .path-row {
+    display: grid;
+    grid-template-columns: 2rem 1fr auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 3.5rem;
+    padding: var(--space-3) var(--space-2);
+    margin-inline: calc(-1 * var(--space-2));
+    border-radius: var(--radius-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .path-row:hover {
+    background: var(--paper-sunk);
+  }
+  .path-row:hover .path-row__arrow {
+    color: var(--accent);
+    transform: translateX(2px);
+  }
+  .path-row__marker {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--control);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .path-row__marker:has(.path-row__check:not([hidden])) {
+    border-color: var(--ok);
+    background: var(--ok-wash);
+  }
+  .path-row__check {
+    color: var(--ok);
+    font-weight: 800;
+  }
+  .path-row__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .path-row__title {
+    font-weight: 650;
+    line-height: var(--leading-tight);
+  }
+  .path-row__desc {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .path-row .status {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .path-row__arrow {
+    color: var(--ink-muted);
+    transition: transform var(--duration-1) var(--ease);
+  }
+  @media (min-width: 900px) {
+    .path-part:has(.path-part__head) {
+      grid-template-columns: minmax(14rem, 1fr) 2fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+    .path-part:has(.path-part__head) .path-lessons {
+      margin-top: calc(-1 * var(--space-3));
+    }
+  }
+</style>

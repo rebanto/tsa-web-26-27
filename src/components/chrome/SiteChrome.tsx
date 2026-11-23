@@ -169,7 +169,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                   })}
                 </span>
                 <span className="mobile-meter__label" aria-hidden="true">
-                  Sections
+                  {totalDone}/{totalAll}
                 </span>
               </summary>
               <div className="mobile-meter__panel">
@@ -210,7 +210,10 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
               <strong>Viewing a sample student.</strong> These numbers are sample data. Your own answers are kept
               separately.
             </span>
-            <button type="button" className="button button--small" onClick={() => store.setActive("mine")}>
+            <button type="button" className="button button--small" onClick={() => {
+              store.setActive("mine");
+              document.getElementById("main")?.focus();
+            }}>
               Back to my progress
             </button>
           </div>

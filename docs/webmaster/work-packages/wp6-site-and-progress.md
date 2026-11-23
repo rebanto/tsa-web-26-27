@@ -17,24 +17,29 @@
 ## Milestones
 
 ### 6.1 Home, final · Fri Nov 27
-- [ ] One plain sentence saying what the site is; three sections with their sub-questions (*How does it actually work? · How do you use it well? · What does it change for people?*).
+- [x] One plain sentence saying what the site is; three sections with their sub-questions (*How does it actually work? · How do you use it well? · What does it change for people?*).
 - [ ] **15-second warm-up**: 4 cards with the dial, then the one-line readout ("You said Certain 3 times and were right 2"). Finishing it ticks Fundamentals progress and offers the rest of F1, Tools or Ethics.
 - [ ] **Foldout syllabus**: every **shipped** lesson with a one-line sample of its activity and live `0 of N` counts; three sections above the fold at `1366×768`.
 - [ ] **Phone order** ([mobile.md](../mobile.md#home-on-a-phone)): sentence → three-section strip → warm-up → syllabus → Preview Sample Student Profile.
 
 ### 6.2 Progress and Sample Profile · Sat Nov 28
-- [ ] **Completion + XP** per section (`done of shipped`), with `How this works` for correctness/flat-completion rewards; explain the separate confidence score alongside calibration.
+- [x] **Course completion + XP:** shared course rows with lesson completion marks and counts per Part, followed by XP. Explain the reward math and the separate confidence score.
+- [x] Show first-answer calibration in one square, responsive chart with an exact-numbers disclosure.
 - [ ] **Confidence Calibration**: your accuracy at 25% / about 33% / 50% / 75% / 95% **with the recorded model on the same axes** (dry-run data from WP4.4 until the final run in WP8.1; model, date and `n` labeled), a plain-language reading, `How this works`, and a table fallback. Square and full width on phones.
-- [ ] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). Changing your mind for a good reason reads as a strength.
+- [x] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). It shows which lenses were chosen and whether new evidence changed the learner's call.
 - [ ] **Skill Badges** slot and earn logic: 8–10 badges rewarding understanding, not volume, each stating its criteria in plain words. Hidden until the art is in (WP8.1); never shown as placeholders.
-- [ ] Empty state: "Start here" + Preview Sample Student Profile. Export/import UI.
-- [ ] **Sample Student Profile**: a realistic, clearly labeled dataset covering every widget, in the `sample` profile; persistent ribbon `Viewing Sample Progress · Switch back to yours`; switching back leaves the judge's progress untouched.
+- [x] Empty state: "Start lesson 1" and labeled sample preview. Backup and restore controls.
+- [x] Sample completion uses published lesson IDs and the persistent Sample Student Profile ribbon.
+- [x] **Sample Student Profile:** labeled sample data for course completion, XP, confidence and Ethics Profile. Its persistent ribbon offers **Switch back to yours** and leaves the visitor's own progress intact.
 
 ### 6.3 Cheat Sheet, About, References, 404 · Sat Nov 28
+- [x] Put shipped takeaways in course order before the glossary. Put the mechanism map behind a disclosure.
+- [x] Give the About page scannable headings and keep the site's provenance and source practices visible.
+- [x] Group the complete source registry with anchor links. Serve the Plan of Work Log directly from References.
 - [ ] **Cheat Sheet / Glossary:** opens with every shipped lesson's takeaway in order (generated from lesson files), then core terms (Token, Hallucination, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI-disclosure format) and the terms each lesson marked.
 - [ ] **About:** who we are, how we built it, design process, the one idea in two sentences, and **"How this site works"** (provenance, Highlight AI Examples, one source registry, measured numbers only, `checked on` dates, no live AI and why). Playtest notes are added in WP7.
 - [ ] **References:** filterable bibliography (MLA/APA) from all `sources/*`, filter by section, tagged with where each source is used; every framework/library; slots for the Copyright Checklist PDF, Plan of Work Log, permissions and AI reflection (filled in WP8.2). Linked from header and footer.
-- [ ] **404:** "This page doesn't exist" + the way back, then a clearly marked confident AI answer about the missing page with fact-check strikethroughs (`← F3`).
+- [x] **404:** "This page doesn't exist" with Back to the course and a progress-aware Continue link. The marked-up example links back to F3.
 
 ### 6.4 Brand and mechanism audit · Sat Nov 28
 - [ ] Wordmark, favicon and social preview image for the locked name. No robots, brains, sparkles, circuits or purple-blue gradients.
@@ -45,7 +50,7 @@
 
 ## Exit test (feature complete)
 - [ ] WP3, WP4 and WP5 are closed: all 11 P0 lessons shipped.
-- [ ] Every page in the [spec site map](../spec.md#site-map-sorted-by-priority) marked P0 is live with real content.
+- [x] Every [P0 page](../spec.md#site-map-sorted-by-priority) is live. The References submission PDFs are tracked in WP8.2.
 - [ ] Home → warm-up → visible progress change in under 30 seconds, on a phone and a Chromebook.
 - [ ] No page anywhere without the AI theme, including 404. No number on any page that we didn't measure.
 
@@ -56,3 +61,5 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | waits on WP2 |
+| 2026-11-23 | B, C and T1 figure | Codex (agent) | Course-path Progress, task-only tool browser and calm supporting pages. Independent F2 philosophy review and copy corrections. | Add the recorded calibration series when data is available, complete the remaining Glossary and About content, supply the TSA PDFs, and run the physical-device pass. |
+| 2026-11-23 | 6.1–6.4 | Codex (agent) | All 11 lessons and supporting pages are live. Verified Continue, completion, XP, calibration and profile isolation. The release branch adds a sample Ethics case and explicit References paperwork statuses. | Confirm both spine walks and the warm-up on real devices. Complete badge art, the WP7-locked model comparison, the About playtest note and the approved PDFs and permissions. |

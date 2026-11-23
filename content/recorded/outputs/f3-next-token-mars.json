@@ -1,0 +1,334 @@
+[
+  {
+    "id": "f3-next-token-mars",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Continue this sentence with one word only, with no introduction: The first person to walk on Mars was",
+    "output": "Yuri Gagarin",
+    "edits": [],
+    "logprobs": [
+      {
+        "token": "Y",
+        "bytes": [
+          89
+        ],
+        "logprob": -0.16392485856286576,
+        "top": [
+          {
+            "token": "Y",
+            "p": 0.8488057999716457,
+            "bytes": [
+              89
+            ],
+            "logprob": -0.16392485856286576
+          },
+          {
+            "token": "Neil",
+            "p": 0.07615059301031844,
+            "bytes": [
+              78,
+              101,
+              105,
+              108
+            ],
+            "logprob": -2.5750424122738034
+          },
+          {
+            "token": "Albert",
+            "p": 0.007211096087843899,
+            "bytes": [
+              65,
+              108,
+              98,
+              101,
+              114,
+              116
+            ],
+            "logprob": -4.932134315960327
+          },
+          {
+            "token": "Alan",
+            "p": 0.004813237161932325,
+            "bytes": [
+              65,
+              108,
+              97,
+              110
+            ],
+            "logprob": -5.336385414593139
+          },
+          {
+            "token": "Cur",
+            "p": 0.0034208062120861674,
+            "bytes": [
+              67,
+              117,
+              114
+            ],
+            "logprob": -5.677879021160522
+          }
+        ]
+      },
+      {
+        "token": "uri",
+        "bytes": [
+          117,
+          114,
+          105
+        ],
+        "logprob": -0.0036772050437987934,
+        "top": [
+          {
+            "token": "uri",
+            "p": 0.9963295475951865,
+            "bytes": [
+              117,
+              114,
+              105
+            ],
+            "logprob": -0.0036772050437987934
+          },
+          {
+            "token": "osh",
+            "p": 0.0008470011488618712,
+            "bytes": [
+              111,
+              115,
+              104
+            ],
+            "logprob": -7.073808506923681
+          },
+          {
+            "token": "asser",
+            "p": 0.0007471067259944678,
+            "bytes": [
+              97,
+              115,
+              115,
+              101,
+              114
+            ],
+            "logprob": -7.19930251021958
+          },
+          {
+            "token": "ury",
+            "p": 0.0006336936994252504,
+            "bytes": [
+              117,
+              114,
+              121
+            ],
+            "logprob": -7.363944844203955
+          },
+          {
+            "token": "akov",
+            "p": 0.00042790197059295535,
+            "bytes": [
+              97,
+              107,
+              111,
+              118
+            ],
+            "logprob": -7.756616429286963
+          }
+        ]
+      },
+      {
+        "token": " G",
+        "bytes": [
+          32,
+          71
+        ],
+        "logprob": -0.06264521107018607,
+        "top": [
+          {
+            "token": " G",
+            "p": 0.9392766595411501,
+            "bytes": [
+              32,
+              71
+            ],
+            "logprob": -0.06264521107018607
+          },
+          {
+            "token": ".G",
+            "p": 0.051941456070437465,
+            "bytes": [
+              46,
+              71
+            ],
+            "logprob": -2.9576380394393267
+          },
+          {
+            "token": ".",
+            "p": 0.0033052620561133355,
+            "bytes": [
+              46
+            ],
+            "logprob": -5.712239518015987
+          },
+          {
+            "token": "_G",
+            "p": 0.0006301204320143408,
+            "bytes": [
+              95,
+              71
+            ],
+            "logprob": -7.369599594920284
+          },
+          {
+            "token": " Ale",
+            "p": 0.0006033657419082164,
+            "bytes": [
+              32,
+              65,
+              108,
+              101
+            ],
+            "logprob": -7.412987007945186
+          }
+        ]
+      },
+      {
+        "token": "agar",
+        "bytes": [
+          97,
+          103,
+          97,
+          114
+        ],
+        "logprob": -0.0038667404741571268,
+        "top": [
+          {
+            "token": "agar",
+            "p": 0.9961407257403854,
+            "bytes": [
+              97,
+              103,
+              97,
+              114
+            ],
+            "logprob": -0.0038667404741571268
+          },
+          {
+            "token": "og",
+            "p": 0.002308974005475907,
+            "bytes": [
+              111,
+              103
+            ],
+            "logprob": -6.070952006587438
+          },
+          {
+            "token": "argar",
+            "p": 0.0005562335110854903,
+            "bytes": [
+              97,
+              114,
+              103,
+              97,
+              114
+            ],
+            "logprob": -7.494322367915563
+          },
+          {
+            "token": "ag",
+            "p": 0.00040614501251655177,
+            "bytes": [
+              97,
+              103
+            ],
+            "logprob": -7.80880028844779
+          },
+          {
+            "token": "аг",
+            "p": 0.00035137593057253723,
+            "bytes": [
+              208,
+              176,
+              208,
+              179
+            ],
+            "logprob": -7.953653880366735
+          }
+        ]
+      },
+      {
+        "token": "in",
+        "bytes": [
+          105,
+          110
+        ],
+        "logprob": -0.00015250661683719762,
+        "top": [
+          {
+            "token": "in",
+            "p": 0.9998475050117057,
+            "bytes": [
+              105,
+              110
+            ],
+            "logprob": -0.00015250661683719762
+          },
+          {
+            "token": "ine",
+            "p": 0.00014372586860328618,
+            "bytes": [
+              105,
+              110,
+              101
+            ],
+            "logprob": -8.847602762964494
+          },
+          {
+            "token": "ин",
+            "p": 0.0000024973892825530688,
+            "bytes": [
+              208,
+              184,
+              208,
+              189
+            ],
+            "logprob": -12.900264658716447
+          },
+          {
+            "token": "ina",
+            "p": 0.0000021980945467384117,
+            "bytes": [
+              105,
+              110,
+              97
+            ],
+            "logprob": -13.027919688013322
+          },
+          {
+            "token": "ín",
+            "p": 0.0000010053288645450122,
+            "bytes": [
+              195,
+              173,
+              110
+            ],
+            "logprob": -13.810195841577775
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · float32 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-948522985cff41157bcc3100",
+      "requestedModel": "Qwen/Qwen2.5-1.5B-Instruct",
+      "recordedAt": "2026-11-23T13:24:47.430Z",
+      "requestSha256": "eade06efff3cf5db52553be7ee10211587bd7c60f12c28671006416cc10d8de4",
+      "rawResponseSha256": "efa385fa8f1dbd1dad7b3a7646599e9101da5fb4c5eb8714457ff80c41fabeb9",
+      "sourceOutputSha256": "dfbf946d3c2099d1572ad7936ea0d7cb82cc839bda0a27d15d2fb202a4f38a05",
+      "outputSha256": "dfbf946d3c2099d1572ad7936ea0d7cb82cc839bda0a27d15d2fb202a4f38a05",
+      "maxOutputTokens": 64,
+      "topLogprobs": 5,
+      "temperature": 0
+    }
+  }
+]

@@ -117,7 +117,7 @@ body {
   width: 0.75rem;
   height: 4px;
   border-radius: 2px;
-  background: var(--rule-strong);
+  background: var(--control);
   overflow: hidden;
 }
 .meter-segment__fill {
@@ -144,7 +144,7 @@ body {
   flex: none;
 }
 
-/* The narrowest phones (360px): pack the bar so nothing passes the edge. */
+/* Narrow phones: pack the bar so nothing passes the edge. */
 @media (max-width: 379px) {
   .wordmark__name {
     font-size: 1rem;

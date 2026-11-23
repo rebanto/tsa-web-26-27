@@ -3,9 +3,9 @@ id: t1-tool-guide
 section: tools
 order: 1
 title: "Tool Guide & Model Matchmaker"
-status: draft
+status: shipped
 takeaway:
-  howItWorks: "A language model predicts text, a search tool gives the model sources to read and cite, and a solver calculates an answer."
+  howItWorks: "A chat model generates text from learned patterns. Cited answers bring in source material, and an algebra solver applies math procedures."
   so: "Decide what you need to check: the wording, a source, or the math. Then pick the method that lets you check it, or do the work yourself."
   sources: [tool-chatgpt-2026, tool-perplexity-2026, wolfram-algebra-examples]
 because: [rules-vs-learned]
@@ -20,11 +20,12 @@ figure:
       - name: "Gemini Notebook (Google)"
         taskGroup: "study-from-notes"
         answerMethod: "looks-up-with-citations"
-        bestForSchool: "Study from class PDFs or notes. Personal access requires being above your local age of consent, and some features are 18+. School accounts can be used at any age when a Workspace for Education admin enables access."
-        freeTier: "Check your account for plan limits."
-        citations: "Links to your sources inline."
-        privacyNote: "On personal accounts, Google uses notebook content to directly train its foundational models only if you give feedback. People review feedback, which Google keeps for up to 3 years. For Workspace and Education accounts covered by Google's Workspace protections, uploads, chats and outputs are excluded from human review and model improvement."
-        checkedOn: "2026-11-22"
+        bestForSchool: "Study from class PDFs or notes. Personal access depends on your country's age of consent, and some features are 18+. A school admin can enable access for Workspace for Education users of any age."
+        freeTier: "Up to 50 sources per notebook on Free."
+        citations: "Links back to your source material."
+        privacyNote: "Google excludes personal notebook content from direct training unless you send feedback. People may review feedback and keep it for up to 3 years. Covered work and school accounts exclude uploads, chats and outputs from human review and model improvement."
+        checkedOn: "2026-11-23"
+        sources: { "Access": tool-notebooklm-2026, "School controls": gemini-notebook-admin, "Limits": gemini-notebook-limits, "Personal privacy": gemini-notebook-privacy, "School privacy": gemini-notebook-workspace }
       - name: "Perplexity"
         taskGroup: "cited-search"
         answerMethod: "looks-up-with-citations"
@@ -32,7 +33,8 @@ figure:
         freeTier: "Basic searches, 3 Pro Searches per day, and 1 Research query per month."
         citations: "Searches the web and links to sources inline."
         privacyNote: "Free, Pro and Max have AI Data Retention on by default. Turn it off in Settings under Preferences to opt out of training on new activity."
-        checkedOn: "2026-11-22"
+        checkedOn: "2026-11-23"
+        sources: { "Search and citations": tool-perplexity-2026, "Age": perplexity-terms, "Plans": perplexity-plans, "Privacy": perplexity-data-collection }
       - name: "ChatGPT (OpenAI)"
         taskGroup: "general-chat"
         answerMethod: "generates"
@@ -40,23 +42,26 @@ figure:
         freeTier: "ChatGPT Free is a personal plan."
         citations: "Check factual claims against the original source."
         privacyNote: "Training data sharing is on by default in personal Free, Plus and Pro workspaces. Turn off “Improve the model for everyone” in Data Controls."
-        checkedOn: "2026-11-22"
+        checkedOn: "2026-11-23"
+        sources: { "How it writes": tool-chatgpt-2026, "Age": openai-terms, "Plans": chatgpt-pricing, "Privacy": openai-data-controls }
       - name: "Claude (Anthropic)"
         taskGroup: "general-chat"
         answerMethod: "generates"
-        bestForSchool: "Generate ideas for an outline if you can use a personal account. The minimum age is 18, or higher if local rules require it, so most high-school students can't use one."
-        freeTier: "Check Anthropic for plan limits."
+        bestForSchool: "Generate ideas for an outline. Personal accounts require age 18 or your local minimum age, whichever is higher."
+        freeTier: "Free plan with usage limits."
         citations: "Check factual claims against the original source."
         privacyNote: "Anthropic may train on personal chats unless you opt out in account settings. Feedback and material flagged for safety review are exceptions."
-        checkedOn: "2026-11-22"
+        checkedOn: "2026-11-23"
+        sources: { "Age and privacy": tool-claude-2026, "Plans": claude-pricing }
       - name: "Wolfram|Alpha"
         taskGroup: "math-verification"
         answerMethod: "calculates"
         bestForSchool: "Check solutions to algebra equations with one or more variables."
         freeTier: "Step-by-step solutions require Pro, starting at $5.00 per month."
         citations: "Check a solution by plugging it back into the equation."
-        privacyNote: "—"
-        checkedOn: "2026-11-22"
+        privacyNote: "Wolfram collects information about the query you enter."
+        checkedOn: "2026-11-23"
+        sources: { "Examples": wolfram-algebra-examples, "Step-by-step pricing": tool-wolframalpha-2026, "Privacy": wolfram-privacy }
 checks:
   - id: t1-check-biology
     type: multiple-choice
@@ -105,6 +110,7 @@ sources:
   - gemini-notebook-privacy
   - gemini-notebook-workspace
   - gemini-notebook-admin
+  - gemini-notebook-limits
   - tool-perplexity-2026
   - perplexity-terms
   - perplexity-data-collection
@@ -112,21 +118,22 @@ sources:
   - tool-chatgpt-2026
   - openai-terms
   - openai-data-controls
+  - chatgpt-pricing
   - tool-claude-2026
+  - claude-pricing
   - tool-wolframalpha-2026
   - wolfram-algebra-examples
+  - wolfram-privacy
   - bloomfield-hills-ai-guidance
 terms: ["Rule-based system", "Confidence calibration"]
 ---
 
-<!-- agent draft (Codex), 2026-11-22: a teammate reviews and edits before shipping -->
+You have ten minutes before class. Do you need a practice question, a page you can cite, or a way to check the value of *x*? Decide what you'll use to check the answer before you pick a tool.
 
-You have ten minutes before class. Do you need ideas for a study question, a page you can cite, or a way to check the value of *x*? Write down what you'd accept as proof before you pick a tool.
+Say you're making practice cards on cell division. A [chat model](/references/#tool-chatgpt-2026) can write sample questions by predicting text that fits your request. [Rules, learned & 3 eras](/fundamentals/f1-rules-learned-eras/) shows how learned patterns shape a reply. Compare the questions with your class notes before you study from them.
 
-Say you're making practice cards on cell division. A [chat model](https://openai.com/index/how-should-ai-systems-behave/) can write sample questions by predicting what text fits your request. In [Rules, learned & three eras](/fundamentals/f1-rules-learned-eras/), you saw how learned patterns can shape a reply. A question can sound like something your teacher would ask and still miss what the class covered.
+If you need to point to a page, start with a tool that cites sources. [Gemini Notebook](/references/#tool-notebooklm-2026), formerly [NotebookLM](/references/#gemini-notebook-rename), can cite the notes you add. [Perplexity](/references/#tool-perplexity-2026) searches the web and cites pages in its answer. Open a citation and look for the passage that supports the claim.
 
-If you need to point to a page, give the model something to read. [Gemini Notebook](https://support.google.com/gemininotebook/answer/16164461), the tool once called [NotebookLM](https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/), can cite the notes you add. A web search tool such as [Perplexity](https://www.perplexity.ai/hub) finds web pages for the model to read and cite. Open a citation and see whether the page actually says what the answer says.
+For algebra, a solver such as [Wolfram|Alpha](/references/#wolfram-algebra-examples) can solve `3(x − 2) = 12` by applying math procedures. That's the [rules side](/cheat-sheet/#term-rule-based-system) of F1. Plug the result back in to check whether both sides equal 12.
 
-For algebra, you can check `3(x − 2) = 12` a different way. [Wolfram|Alpha](https://www.wolframalpha.com/examples/mathematics/algebra) calculates a solution. Try plugging that value back into the equation. If both sides come out to 12, you can see why it works. That's the rules side of the idea from F1.
-
-If the assignment asks for your own reaction to a chapter without AI, start with the chapter. Pick a line that made you pause and write down why. Before you choose a tool in the Matchmaker, check what the assignment allows and what you'd use to verify the answer.
+If the assignment asks for your own reaction to a chapter without AI, start with the chapter. Pick a line that made you pause and write down why. In the Matchmaker, choose a tool only if it fits the assignment. Report how sure you are, then use [confidence calibration](/cheat-sheet/#term-confidence-calibration) on Progress to compare your guesses with your results.

@@ -8,7 +8,7 @@ import { useState } from "react";
 import type { Check } from "../../core/contracts/checks";
 import type { Confidence } from "../../core/contracts/vocab";
 import { scoreFactual } from "../../core/scoring";
-import { CheckBar } from "./CheckBar";
+import { CheckAnswerButton, CheckBar } from "./CheckBar";
 import { ConfidenceDial } from "./ConfidenceDial";
 
 export interface CheckStubProps {
@@ -47,11 +47,9 @@ export function CheckStub({ check, grading }: CheckStubProps) {
       )}
       {!revealed && (
         <div className="check-actions-boundary">
-          <CheckBar active docked={choice !== null} hint={options && !canAnswer ? (choice === null ? "Pick an answer first" : "Choose how sure you are") : undefined}>
+          <CheckBar active docked={choice !== null}>
             {grading === "factual" && check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} />}
-            <button type="button" className="button" data-variant="primary" disabled={!options || !canAnswer} onClick={() => setRevealed(true)}>
-              Check answer
-            </button>
+            <CheckAnswerButton hint={!options || !canAnswer ? (choice === null ? "Pick an answer first" : "Choose how sure you are") : undefined} onClick={() => setRevealed(true)} />
           </CheckBar>
         </div>
       )}

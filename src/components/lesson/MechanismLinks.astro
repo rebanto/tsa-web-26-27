@@ -7,6 +7,7 @@
 import { whereThisShowsUp, whyItHappens, MECHANISM_LABELS } from "../../core/mechanisms";
 import { SECTION_INFO } from "../../core/contracts/vocab";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { SHOW_DRAFTS } from "../../config/build";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -15,8 +16,8 @@ interface Props {
   all: Ref[];
 }
 const { lesson, all } = Astro.props;
-const back = lesson.section === "fundamentals" ? [] : whyItHappens(lesson, all);
-const forward = lesson.section === "fundamentals" ? whereThisShowsUp(lesson, all) : [];
+const back = lesson.section === "fundamentals" ? [] : whyItHappens(lesson, all, { drafts: SHOW_DRAFTS });
+const forward = lesson.section === "fundamentals" ? whereThisShowsUp(lesson, all, { drafts: SHOW_DRAFTS }) : [];
 ---
 
 {
@@ -30,6 +31,7 @@ const forward = lesson.section === "fundamentals" ? whereThisShowsUp(lesson, all
               <span class="mech__mechanism">{MECHANISM_LABELS[mechanism]}</span>
               <span class="mech__where">
                 {SECTION_INFO[teacher.section].name} · {teacher.title}
+                {teacher.status === "draft" && " (draft)"}
               </span>
             </a>
           </li>
@@ -47,7 +49,10 @@ const forward = lesson.section === "fundamentals" ? whereThisShowsUp(lesson, all
           <li>
             <a href={l.url}>
               <span class="mech__mechanism">{l.title}</span>
-              <span class="mech__where">{SECTION_INFO[l.section].name}</span>
+              <span class="mech__where">
+                {SECTION_INFO[l.section].name}
+                {l.status === "draft" && " (draft)"}
+              </span>
             </a>
           </li>
         ))}

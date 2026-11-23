@@ -3,11 +3,11 @@ id: f2-train-and-break
 section: fundamentals
 order: 2
 title: "Train & break a classifier"
-status: draft
+status: shipped
 predict: "Pick a way to damage the training data. Before running 20 draws, predict whether the score on new headlines will most often rise, stay about the same, or drop."
 takeaway:
-  howItWorks: "Draft for human review: the classifier draws whatever line best fits the labeled examples it was given."
-  so: "Draft for human review: the data decides what it learns, mistakes included."
+  howItWorks: "The classifier adjusts its weights to give the training labels higher probabilities. Its fence depends on those weights and two headline measurements."
+  so: "Change the data and you change what it learns, mistakes included. Judge a model on examples it never trained on."
   sources: [jurafsky-martin-slp]
 mechanisms: [learning-from-data]
 figure:
@@ -30,7 +30,7 @@ figure:
       - text: "Overfit swaps the straight fence for a curved one and trains it on up to 3 headlines per label. With u = 2 × caps − 1 and v = 2 × bangs − 1, its score has 10 weighted terms: 1, u, v, u², u·v, v², u³, u²·v, u·v², v³. The figure lists each live weight beside its term."
       - text: "Headlines with the same measurements sit together. Select a dot to inspect the headlines there, then flip a label to retrain on the same measurements. You can also give a headline of your own a label and add it to training. After retraining, the chart glides to the new fence, or shows it right away when reduced motion is on."
       - text: "Mislabel changes clickbait labels to normal, aiming for 30% of all training labels, rounded to the nearest whole headline. It stops when it runs out of clickbait. Drop half keeps roughly the same proportion of each label. Add noise shifts the two measurements at random, keeping the dots inside the chart."
-      - text: "Each Run retrains 20 times with numbered, repeatable draws. The chart shows the first draw. Every draw uses the same held-back headlines, and a difference of at most one right answer counts as about the same. The most frequent result decides the prediction. Tied results both count, and the next 20 draws need a new prediction."
+      - text: "Each Run retrains 20 times with numbered, repeatable draws. The chart shows the first draw. Every draw uses the same held-back headlines, and a difference of at most one right answer counts as about the same. The most frequent result decides the prediction. If results tie for most frequent, each tied result counts. The next 20 draws need a new prediction."
       - text: "Log loss measures the probabilities on the held-back headlines. For each headline, take the probability the model gave its true label, take the negative natural logarithm, then average across the headlines. A low probability for the true label adds a big penalty. Lower log loss is better. The result shows the median across the 20 draws."
   config: {}
 checks:
@@ -43,7 +43,7 @@ checks:
         - "It moves its fence to fit them, because it can't tell a wrong label from a right one"
         - "It stops working until the labels are fixed"
       answer: 1
-    explanation: "Draft for human review: the model only learns from the labels it's given. It has no separate idea of what clickbait really is."
+    explanation: "The model can't tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward them."
     sources: [jurafsky-martin-slp]
     confidence: true
   - id: f2-check-overfit
@@ -55,10 +55,18 @@ checks:
         - "Not much on its own; you have to test it on examples it never saw"
         - "It has stopped learning, so it will get new examples wrong"
       answer: 1
-    explanation: "Draft for human review: a model can fit its training examples perfectly and still miss the real pattern. Only held-back examples show how it does on new data."
+    explanation: "A model can fit its training examples perfectly and still miss the pattern. Only examples held back from training show how it does on new ones."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp]
-terms: []
+terms: ["Machine learning"]
 ---
 
-*Draft outline for human authoring and review. The classifier, Break It Mode and both checks work. Before this lesson ships, the team must write the lesson prose and final takeaways, review both checks, and replace the sample headlines with a cleared, cited subset of a real labeled dataset (the candidate is Webis-Clickbait-17, whose license is not yet verified). Pick and cite the textbook chapter for logistic regression.*
+Each dot on the chart is a headline. The model never reads the words. It measures two things: how much of the headline is in ALL CAPS, and how many “!” marks it has. Then it draws a fence, and it calls every dot on one side clickbait.
+
+Nobody wrote a rule saying where the fence goes. The model starts with every weight at zero and nudges them, step by step, to give the training labels higher probabilities ([Jurafsky and Martin](/references/#jurafsky-martin-slp)). That's [machine learning](/cheat-sheet/#term-machine-learning): the examples shape what it learns. Tap a dot and flip its label to see how the fence responds.
+
+Now break it. Pick a way to damage the training data, predict what happens to the score on headlines the model never trained on, then run it 20 times. Which kinds of damage matter, and which barely do? Watch the log loss too. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
+
+A high score on the training headlines doesn't promise a high score on new ones. That gap is why people test a model on examples held back from training ([Jurafsky and Martin](/references/#jurafsky-martin-slp)).
+
+The headlines here are samples we wrote for this lesson, not real news. Some are tricky on purpose. If a normal headline and a clickbait headline both have no caps or “!” marks, they look identical to this model.

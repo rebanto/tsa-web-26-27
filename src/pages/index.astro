@@ -13,14 +13,18 @@ import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
+import LiveProgress from "../components/progress/LiveProgress.astro";
 import { recordedOutput } from "../core/recorded";
 import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
 import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSections";
 import DetectorCrowd from "../components/home/DetectorCrowd.astro";
-import { percent, showToken } from "../figures/NextTokenFan";
+import { percent, showToken } from "../figures/NextTokenFanFormat";
 
 // --- The three sections, out of the lessons on this build. ---------------
+const path = coursePath(lessons().map(({ data, url }) => ({ ...data, url })));
+const continuePath = JSON.stringify(path.map(({ id, url, title }) => ({ id, url, label: title })));
 const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   section,
   name: SECTION_INFO[section].name,
@@ -40,25 +44,24 @@ const modelName = capture.model.split("/").at(-1);
 ---
 
 <Base>
+  <LiveProgress />
   <section class="intro" aria-labelledby="intro-title">
     <div class="intro__title-block">
       <h1 id="intro-title" class="intro__title">
         Short, hands-on lessons on how AI works, how to use it well, and what it changes for people.
       </h1>
-      <p class="intro__note">No account needed. Your progress saves in this browser as you go.</p>
+      <p class="intro__note">No account needed. Start with a warm-up, then choose a lesson.</p>
     </div>
 
     <div class="intro__sections" id="sections">
       <HomeSections client:idle entries={entries} />
-      <p class="intro__sample">
-        <span class="intro__sample-note">Curious where this goes after a few lessons?</span>
-        <SampleProfileLink client:idle />
-      </p>
+    </div>
+    <div class="intro__warmup"><HomeWarmup client:idle /></div>
+    <div class="intro__sample">
+      {path[0] && <a class="button button--primary" href={path[0].url} data-continue data-path={continuePath}>Start lesson 1</a>}
+      <SampleProfileLink client:idle />
     </div>
 
-    <div class="intro__warmup" id="warm-up">
-      <HomeWarmup client:idle />
-    </div>
   </section>
 
   <section class="working" aria-labelledby="working-title">
@@ -70,8 +73,7 @@ const modelName = capture.model.split("/").at(-1);
         of a small open model finishing one sentence.
       </p>
       <p>
-        Its second choice is <span lang="zh">巴黎</span>, "Paris" in Chinese. Likely isn't the same as true, and that gap
-        is where AI mistakes come from.
+        The first two choices both mean Paris. The second, <span lang="zh">巴黎</span>, is the same answer written in Chinese. The graph shows what the model expected to write.
       </p>
       <a class="working__link" href="/fundamentals/">How tokens and next-word scores work</a>
     </div>
@@ -97,33 +99,34 @@ const modelName = capture.model.split("/").at(-1);
           Each tile is one token with its ID. <span class="mono">␣</span> marks a space that belongs to the token.
         </p>
 
-        <p class="specimen__label">2 · Probability of each next token</p>
-        <ul class="specimen__bars" aria-label="Probability of each candidate next token">
-          {
-            shown.map((c, i) => (
-              <li class="specimen__bar" data-top={i === 0 || undefined}>
-                <span class="specimen__token">{showToken(c.token)}</span>
-                <span class="specimen__track" aria-hidden="true">
-                  <span class="specimen__fill" style={`width:${Math.max(c.p * 100, 0.6)}%`} />
-                </span>
-                <span class="specimen__p">{percent(c.p)}</span>
-              </li>
-            ))
-          }
-          <li class="specimen__bar specimen__bar--rest">
-            <span class="specimen__token">all others</span>
-            <span class="specimen__track" aria-hidden="true">
-              <span class="specimen__fill" style={`width:${Math.max(rest * 100, 0.6)}%`} />
-            </span>
-            <span class="specimen__p">{percent(rest)}</span>
-          </li>
-        </ul>
-        <p class="specimen__axis" aria-hidden="true"><span>0%</span><span>100%</span></p>
+        <div class="specimen__recording" data-ai-example>
+          <p class="specimen__label">2 · Probability of each next token</p>
+          <ul class="specimen__bars" aria-label="Probability of each candidate next token">
+            {
+              shown.map((c, i) => (
+                <li class="specimen__bar" data-top={i === 0 || undefined}>
+                  <span class="specimen__token">{showToken(c.token)}</span>
+                  <span class="specimen__track" aria-hidden="true">
+                    <span class="specimen__fill" style={`width:${c.p * 100}%`} />
+                  </span>
+                  <span class="specimen__p">{percent(c.p)}</span>
+                </li>
+              ))
+            }
+            <li class="specimen__bar specimen__bar--rest">
+              <span class="specimen__token">all others</span>
+              <span class="specimen__track" aria-hidden="true">
+                <span class="specimen__fill" style={`width:${rest * 100}%`} />
+              </span>
+              <span class="specimen__p">{percent(rest)}</span>
+            </li>
+          </ul>
+          <p class="specimen__axis" aria-hidden="true"><span>0%</span><span>100%</span></p>
+          <ProvenanceCard output={capture} hideOutput />
+        </div>
       </div>
       <figcaption id="working-caption" class="caption">
-What {modelName} put after "{sentence}". Top three of every token in
-        its vocabulary.
-        <ProvenanceCard output={capture} hideOutput />
+        Token tiles use the cl100k_base tokenizer. Probabilities come from {modelName}, which uses its own tokenizer.
       </figcaption>
     </figure>
   </section>
@@ -132,11 +135,13 @@ What {modelName} put after "{sentence}". Top three of every token in
 </Base>
 
 <style>
+  :global([data-highlight-ai]) .specimen__recording { outline: 2px dashed var(--accent); outline-offset: 4px; }
+
   /* ---------- First screen ---------- */
   .intro {
     display: grid;
-    grid-template-areas: "title" "sections" "warmup";
-    gap: var(--space-5);
+    grid-template-areas: "title" "sections" "warmup" "sample";
+    gap: var(--space-3);
     padding-top: var(--space-2);
   }
   .intro__title-block {
@@ -170,16 +175,14 @@ What {modelName} put after "{sentence}". Top three of every token in
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-2);
-    margin: var(--space-3) 0 0;
+    grid-area: sample;
+    margin: 0;
     max-width: none;
     font-size: var(--step--1);
   }
   .intro__sample :global(.sample-link) {
     padding-inline: 0;
     font-size: var(--step--1);
-  }
-  .intro__sample-note {
-    color: var(--ink-muted);
   }
 
   /* The three sections (HomeSections). Phone: one tap target per section. */
@@ -489,8 +492,9 @@ What {modelName} put after "{sentence}". Top three of every token in
       grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
       grid-template-areas:
         "title warmup"
-        "sections warmup";
-      grid-template-rows: auto 1fr;
+        "sections warmup"
+        "sample warmup";
+      grid-template-rows: auto auto 1fr;
       column-gap: var(--space-7);
       row-gap: var(--space-5);
       padding-top: var(--space-4);

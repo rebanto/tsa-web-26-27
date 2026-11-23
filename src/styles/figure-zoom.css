@@ -1,0 +1,14 @@
+.figure-zoom { box-sizing: border-box; min-width: 0; color: inherit; }
+.figure-zoom:not(:modal) { position: static; width: auto; max-width: none; margin-block: var(--space-5); padding: 0; border: 0; overflow: visible; background: transparent; }
+.figure-zoom__toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; align-items: center; padding-top: var(--space-2); }
+.figure-zoom__toolbar > span { font-family: var(--font-mono); font-size: var(--step--1); font-weight: 650; color: var(--ink); }
+.figure-zoom:modal { position: fixed; inset: var(--space-2); width: auto; max-width: none; height: auto; max-height: none; margin: 0; padding: var(--space-4); overflow: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-3); }
+.figure-zoom::backdrop { background: rgb(21 23 28 / .6); }
+:root:has(.figure-zoom:modal) { overflow: hidden; }
+.figure-zoom:modal .figure-zoom__toolbar { position: sticky; top: calc(-1 * var(--space-4)); z-index: 1; background: var(--paper); padding: var(--space-3) 0; border-top: 0; border-bottom: 1px solid var(--rule); }
+.figure-zoom:modal .lesson__figure { margin-inline: 0; }
+@media (min-width: 900px) { .figure-zoom:modal { inset: var(--space-5); padding: var(--space-6); } .figure-zoom:modal .figure-zoom__toolbar { top: calc(-1 * var(--space-6)); } }
+
+.figure-zoom:not(:modal) .figure-zoom__toolbar { justify-content: flex-end; }
+.figure-zoom:not(:modal) .figure-zoom__toolbar > span { display: none; }
+.figure-zoom:modal .lesson__figure .stage { margin-inline: 0; }
