@@ -22,6 +22,18 @@ Total across both batches is **20 requests**, with an upper limit of **7,424 out
 - **T4:** the proposed ten-probe set is a draft, not a hidden-flaw generator. Product oracle: 173 x 247 = 42,731; linear-equation oracle: x = 8. Verify the actual telescope launch date against an official mission record before grading that probe. Future scores and private grades should be treated as unavailable, not factual-answer guessing. Fictional dated notes test use of supplied context, not a real-world training cutoff. A correct answer must not be scored as a failure just to fit a category. Human owner chooses the final mystery-model design.
 - **E1:** preserve generated-origin labels in provenance and the reveal. No request imitates a real student or a language background. These three captures do not supply the three human specimens, permission or a validated AI detector. Human participants' accuracy cannot be invented from outputs.
 
+## Batch 2 results (2026-11-23)
+
+### T2 · Prompts and studying
+
+Both algebra prompts produce the correct solution and show the subtraction and division steps. The strong prompt gets explanations of why the equation stays balanced and a substitution check. The Coach reply asks a single question and withholds the solution. Its two options overlap because handling the constant is how to isolate the variable term. The Shortcut reply gives the answer and checks it. The pair records the first turn only.
+
+### T3 · Hallucination autopsy
+
+The reply describes the 1846 discovery and the 1989 Voyager 2 flyby. The discovery account credits Le Verrier and Galle and omits Adams' independent prediction. Its flyby account includes close-up images, methane, the Great Dark Spot, rings and data on the atmosphere and magnetic field. Its claim of **ten newly discovered moons** conflicts with the imaging team's count of **six**. NASA's discovery history counts five additional moons, distinguishing a moon first seen in 1981. Use the imaging team's count when citing the flyby paper. [NASA discovery history](https://www.nasa.gov/history/175-years-ago-astronomers-discover-neptune-the-eighth-planet/), [Voyager 2 mission record](https://science.nasa.gov/mission/voyager/voyager-2/), [Voyager imaging team's paper](https://ntrs.nasa.gov/citations/19900031372).
+
+The four bibliography entries are part of the recorded answer. On 2026-11-23, the RASC link returned 404. Both old NASA links redirected to the general planets index, which does not resolve either citation as given. The National Academy of Sciences PDF returned 403, leaving its citation unverified. Use the unreachable links as evidence of a lookup problem. The imaging paper independently supports a factual correction to the moon count.
+
 ## Multi-turn work deliberately not faked
 
 The current pipeline stores a prompt and one text response. Only the first Coach/Shortcut turns are specified as runnable jobs. For turns 2 and 3, a teammate must review the actual reply and write the next learner response; then preserve the exact preceding dialogue in the next capture's prompt. Give each turn a new ID and retain the full transcript and links to its preceding captures. Do not prewrite assistant replies, call unrelated requests one conversation, or claim a native multi-turn session is implemented.
