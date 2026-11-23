@@ -133,7 +133,9 @@ def capture(request):
             "dtype": dtype,
             "device": "cpu",
             "decoding": "greedy",
-            "chat_template": "model default, including its default system message",
+            "chat_template": "model default, with the manifest's system message"
+            if any(message["role"] == "system" for message in request["messages"])
+            else "model default, including its default system message",
         },
         "output_text": text,
         "logprobs": positions,
