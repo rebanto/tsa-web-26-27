@@ -90,9 +90,9 @@ describe("Token Tax before the vocabulary loads", () => {
     expect(html).not.toContain("~ Sample");
   });
 
-  it("asks for a prediction and a confidence before revealing any count", () => {
+  it("asks for a prediction before revealing any count", () => {
     expect(html).toContain("Which version will take the most tokens?");
-    expect(html).toContain("How sure are you?");
+    expect(html).not.toContain("How sure are you?");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reveal the token counts/);
     expect(html).not.toContain("Tokens for this sentence");
     expect(html).not.toContain("tax__bar");

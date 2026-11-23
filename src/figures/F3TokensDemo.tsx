@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import worked from "../fixtures/tokenizer-worked.json";
 import { F3TokenTax } from "./F3TokenTax";
 import {
@@ -7,8 +7,14 @@ import {
 } from "./tokenizer-model";
 
 const DISPLAY_LIMIT = 160;
+const ACTIVITIES = [
+  { id: "split", label: "Split text" },
+  { id: "compare", label: "Compare languages" },
+  { id: "predict", label: "Predict a token" },
+] as const;
 
-export function F3TokensDemo() {
+export function F3TokensDemo({ children, workings }: { children?: ReactNode; workings?: ReactNode }) {
+  const [activity, setActivity] = useState<(typeof ACTIVITIES)[number]["id"]>("split");
   const [engine, setEngine] = useState<TokenizerEngine | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -80,85 +86,103 @@ export function F3TokensDemo() {
 
   return (
     <div className="tokens-demo">
-      <p className="mono">Encoding: {TOKEN_ENCODING} · plain text only</p>
-      {loadFailed && (
-        <div role="status">
-          <p>Text controls could not load. You can still inspect the worked example.</p>
-          <button type="button" className="button" onClick={() => { setLoadFailed(false); setLoadAttempt((n) => n + 1); }}>
-            Retry text controls
+      <div className="comp-row" role="group" aria-label="Figure activities">
+        {ACTIVITIES.filter(({ id }) => id !== "predict" || children).map(({ id, label }) => (
+          <button key={id} type="button" className="button" aria-pressed={activity === id} onClick={() => setActivity(id)}>
+            {label}
           </button>
-        </div>
-      )}
-      <label className="tokens-label" htmlFor="token-text">Change the text</label>
-      <textarea
-        ref={input} id="token-text" rows={3} value={text} disabled={!engine}
-        aria-describedby="token-input-note"
-        onChange={(event) => { setText(limitTokenText(event.target.value)); setSelectedIndex(0); }}
-      />
-      {result.error && <p role="alert">{result.error}</p>}
-      <p role="status"><strong>{snapshot.ids.length} tokens</strong></p>
-      <label className="toggle">
-        <input type="checkbox" checked={showIds} onChange={(event) => setShowIds(event.target.checked)} />
-        Show token IDs
-      </label>
-      <ol ref={tiles} className="token-tiles" aria-label="Tokens in order">
-        {snapshot.tiles.slice(0, DISPLAY_LIMIT).map((tile, index) => (
-          <li key={`${index}-${tile.id}`}>
-            <button
-              type="button" className="token-tile" aria-pressed={tile === selected}
-              aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
-              onClick={() => setSelectedIndex(index)}
-            >
-              <span>{showTokenText(tile.text)}</span>
-              {showIds && <small>{tile.id}</small>}
-            </button>
-          </li>
         ))}
-      </ol>
-      <p id="token-input-note" className="tokens-note">
-        Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
-        This count does not include chat formatting or other API request content.
-      </p>
-      {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
-      {selected && (
-        <p className="token-detail">
-          Selected token ID <code>{selected.id}</code> · bytes in hexadecimal: <code>{hexBytes(selected.bytes)}</code>
-        </p>
-      )}
-      <p className="tokens-note">
-        ␠ marks a space; ↵ marks a new line. A token can hold only part of a character.
-        Those tiles say “UTF-8 fragment”; their bytes join with nearby tokens to recover the text.
-      </p>
-      <details>
-        <summary>Reconstruct the text from the token IDs</summary>
-        <pre className="tokens-reconstructed">{snapshot.decoded || "(empty text)"}</pre>
-      </details>
-      <details className="tokens-trace">
-        <summary>Follow the byte-pair merges for one word</summary>
-        <label className="tokens-label" htmlFor="merge-word">One word, using English letters</label>
-        <input id="merge-word" type="text" maxLength={24} value={word} disabled={!engine}
-          onChange={(event) => { setWord(event.target.value); setStepIndex(0); }} />
-        <p className="tokens-note">
-          This trace is limited to 1–24 English letters. It uses the same vocabulary ranks as the
-          tokenizer above. A smaller rank takes priority; a rank is not a probability.
-        </p>
-        {traced.error && <p role="status">{traced.error}</p>}
-        {trace && step && (
-          <>
-            <p>Step {visibleStep} of {trace.steps.length - 1}</p>
-            <ul className="token-tiles" aria-label="Word pieces at this step">
-              {step.pieces.map((piece, index) => <li className="merge-piece mono" key={index}>{piece}</li>)}
-            </ul>
-            <p>{step.pair === null ? "Start with one byte per letter." : <>Merged <code>{step.pair}</code> at rank {step.rank}.</>}</p>
-            <div className="comp-row">
-              <button type="button" className="button" disabled={visibleStep === 0} onClick={() => setStepIndex(visibleStep - 1)}>Previous merge</button>
-              <button type="button" className="button" disabled={visibleStep >= trace.steps.length - 1} onClick={() => setStepIndex(visibleStep + 1)}>Next merge</button>
-            </div>
-            <p className="tokens-note">These are encoding steps using an existing vocabulary. This does not train a language model.</p>
-          </>
+      </div>
+
+      <div hidden={activity !== "split"}>
+        {loadFailed && (
+          <div role="status">
+            <p>Text controls could not load. You can still inspect the worked example.</p>
+            <button type="button" className="button" onClick={() => { setLoadFailed(false); setLoadAttempt((n) => n + 1); }}>
+              Retry text controls
+            </button>
+          </div>
         )}
+        <label className="tokens-label" htmlFor="token-text">Change the text</label>
+        <textarea
+          ref={input} id="token-text" rows={3} value={text} disabled={!engine}
+          aria-describedby="token-input-note"
+          onChange={(event) => { setText(limitTokenText(event.target.value)); setSelectedIndex(0); }}
+        />
+        {result.error && <p role="alert">{result.error}</p>}
+        <p role="status"><strong>{snapshot.ids.length} tokens</strong></p>
+        <label className="toggle">
+          <input type="checkbox" checked={showIds} onChange={(event) => setShowIds(event.target.checked)} />
+          Show token IDs
+        </label>
+        <ol ref={tiles} className="token-tiles" aria-label="Tokens in order">
+          {snapshot.tiles.slice(0, DISPLAY_LIMIT).map((tile, index) => (
+            <li key={`${index}-${tile.id}`}>
+              <button
+                type="button" className="token-tile" aria-pressed={tile === selected}
+                aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
+                onClick={() => setSelectedIndex(index)}
+              >
+                <span>{showTokenText(tile.text)}</span>
+                {showIds && <small>{tile.id}</small>}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p id="token-input-note" className="tokens-note">
+          Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
+          This count does not include chat formatting or other API request content.
+        </p>
+        {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
+      </div>
+      <div hidden={activity !== "compare"}>
+        <F3TokenTax engine={engine} />
+      </div>
+      {children && <div hidden={activity !== "predict"}>{children}</div>}
+
+      <details className="disclosure tokens-disclosure">
+        <summary>How this works</summary>
+        <div hidden={activity !== "split"}>
+          <p className="mono">Encoding: {TOKEN_ENCODING} (plain text only)</p>
+          {selected && (
+            <p className="token-detail">
+              Selected token ID <code>{selected.id}</code> · bytes in hexadecimal: <code>{hexBytes(selected.bytes)}</code>
+            </p>
+          )}
+          <p className="tokens-note">
+            ␠ marks a space; ↵ marks a new line. A token can hold only part of a character.
+            Those tiles say “UTF-8 fragment”; their bytes join with nearby tokens to recover the text.
+          </p>
+          <p><strong>Text rebuilt from the token IDs</strong></p>
+          <pre className="tokens-reconstructed">{snapshot.decoded || "(empty text)"}</pre>
+          <div className="tokens-trace">
+            <p><strong>Follow the byte-pair merges for one word</strong></p>
+            <label className="tokens-label" htmlFor="merge-word">One word, using English letters</label>
+            <input id="merge-word" type="text" maxLength={24} value={word} disabled={!engine}
+              onChange={(event) => { setWord(event.target.value); setStepIndex(0); }} />
+            <p className="tokens-note">
+              This trace is limited to 1–24 English letters. It uses the same vocabulary ranks as the
+              tokenizer above. A smaller rank takes priority; a rank is not a probability.
+            </p>
+            {traced.error && <p role="status">{traced.error}</p>}
+            {trace && step && (
+              <>
+                <p>Step {visibleStep} of {trace.steps.length - 1}</p>
+                <ul className="token-tiles" aria-label="Word pieces at this step">
+                  {step.pieces.map((piece, index) => <li className="merge-piece mono" key={index}>{piece}</li>)}
+                </ul>
+                <p>{step.pair === null ? "Start with one byte per letter." : <>Merged <code>{step.pair}</code> at rank {step.rank}.</>}</p>
+                <div className="comp-row">
+                  <button type="button" className="button" disabled={visibleStep === 0} onClick={() => setStepIndex(visibleStep - 1)}>Previous merge</button>
+                  <button type="button" className="button" disabled={visibleStep >= trace.steps.length - 1} onClick={() => setStepIndex(visibleStep + 1)}>Next merge</button>
+                </div>
+                <p className="tokens-note">These are encoding steps using an existing vocabulary. This does not train a language model.</p>
+              </>
+            )}
+          </div>
+        </div>
+        {workings}
       </details>
-      <F3TokenTax engine={engine} />
     </div>
   );
 }

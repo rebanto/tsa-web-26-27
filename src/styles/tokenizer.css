@@ -3,6 +3,9 @@
   gap: var(--space-4);
   margin-bottom: var(--space-4);
 }
+.tokens-demo > .comp-row {
+  margin-bottom: var(--space-4);
+}
 .tokens-label {
   display: block;
   margin-bottom: var(--space-2);
@@ -120,7 +123,6 @@
 }
 
 /* Token Tax (src/figures/F3TokenTax.tsx). Four stacked bars at 360px. */
-.tax { margin-block: var(--space-6) 0; padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .tax__title { font-size: var(--step-1); }
 .tax__label { display: block; font-size: var(--step--1); color: var(--ink-muted); }
 .tax__texts { list-style: none; padding: 0; margin-block: var(--space-4); display: grid; gap: var(--space-3); }
