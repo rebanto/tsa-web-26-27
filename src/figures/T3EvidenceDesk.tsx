@@ -12,21 +12,18 @@ const STAMPS = {
 
 const CARDS = {
   facts: {
-    label: "Fact sheet",
     title: "When was Neptune found?",
     body: "NASA's discovery section says Le Verrier sent his prediction to Galle, who found Neptune in 1846 on his first night of searching.",
     source: "nasa-neptune-facts",
     sourceLabel: "NASA · Discovery and Namesake",
   },
   paper: {
-    label: "Imaging paper",
     title: "Count the flyby discoveries",
     body: "The imaging team's 1989 paper reports six new moons. NASA's detailed Neptune section names them: Proteus, Larissa, Despina, Galatea, Thalassa and Naiad.",
     source: "voyager-neptune-imaging",
     sourceLabel: "Smith et al. · Abstract, p. 1422",
   },
   lookup: {
-    label: "Link audit",
     title: "Follow the four addresses",
   },
 } as const;
@@ -44,18 +41,46 @@ export interface Claim {
 
 type Decision = { stamp?: Stamp; confidence?: Confidence; submitted?: boolean };
 
+function EvidenceCard({ card }: { card: Card }) {
+  const evidence = CARDS[card];
+  return (
+    <div className="investigation__record">
+      <h3>{evidence.title}</h3>
+      {"body" in evidence ? (
+        <>
+          <p>{evidence.body}</p>
+          <a className="investigation__link" href={`/references/#${evidence.source}`}>{evidence.sourceLabel}</a>
+          {card === "paper" && (
+            <>
+              <p>NASA’s short summary says five. Its detailed section lists six, so compare that section with the paper.</p>
+              <a className="investigation__link" href="/references/#nasa-voyager-2">NASA · Voyager 2 at Neptune</a>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <ul>
+            <li>1 · Royal Astronomical Society of Canada: page missing (404).</li>
+            <li>2 and 3 · NASA: both redirect to a general planets index.</li>
+            <li>4 · National Academy of Sciences: access denied (403).</li>
+          </ul>
+          <p>Checked November 23, 2026. These results cover the addresses supplied in the reply.</p>
+          <a className="investigation__link" href="/references/#nasa-planets-index">NASA · Redirect destination</a>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[]]; children: ReactNode }) {
-  const [claim, setClaim] = useState(claims[0]);
-  const [card, setCard] = useState<Card>(claims[0].card);
+  const [claim, setClaim] = useState<Claim>();
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const sheet = useRef<HTMLDialogElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
   const desktop = useRef<HTMLElement>(null);
   const group = useId();
-  const decision = decisions[claim.id];
+  const decision = claim && decisions[claim.id];
   const selectedStamp = decision?.stamp;
-  const correct = selectedStamp === claim.verdict;
-  const evidence = CARDS[card];
   const verdictCount = Object.values(decisions).filter((item) => item.submitted).length;
   const focusAfterStamp = useRef<"verdict" | "stamp" | null>(null);
 
@@ -81,67 +106,35 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
     annotated?.forEach((button) => {
       const target = claims.find((item) => item.id === button.dataset.annotation);
       if (!target) return;
-      button.setAttribute("aria-pressed", String(target.id === claim.id));
+      button.setAttribute("aria-pressed", String(target.id === claim?.id));
       button.addEventListener("click", () => {
         setClaim(target);
-        setCard(target.card);
         if (!window.matchMedia("(min-width: 900px)").matches) sheet.current?.showModal();
       }, { signal: controller.signal });
       button.disabled = false;
     });
     return () => controller.abort();
-  }, [claim.id, claims]);
-
-  function updateDecision(change: Decision) {
-    setDecisions((previous) => ({
-      ...previous,
-      [claim.id]: { ...previous[claim.id], ...change },
-    }));
-  }
+  }, [claim?.id, claims]);
 
   function desk(surface: "desktop" | "sheet") {
+    if (!claim) return null;
+    const { id, card, verdict } = claim;
+    function updateDecision(change: Decision) {
+      setDecisions((previous) => ({
+        ...previous,
+        [id]: { ...previous[id], ...change },
+      }));
+    }
+
     return (
       <>
         <p className="investigation__claim"><strong>Inspecting:</strong> {claim.text}</p>
-        <fieldset className="segmented investigation__choices">
-          <legend className="visually-hidden">Evidence cards</legend>
-          {Object.entries(CARDS).map(([id, item]) => (
-            <label key={id}>
-              <input type="radio" name={`${group}-${surface}-card`} checked={id === card} onChange={() => setCard(id as Card)} />
-              <span>{item.label}</span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="investigation__record">
-          <h3>{evidence.title}</h3>
-          {"body" in evidence ? (
-            <>
-              <p>{evidence.body}</p>
-              <a className="investigation__link" href={`/references/#${evidence.source}`}>{evidence.sourceLabel}</a>
-              {card === "paper" && (
-                <>
-                  <p>NASA’s short summary says five. Its detailed section lists six, so compare that section with the paper.</p>
-                  <a className="investigation__link" href="/references/#nasa-voyager-2">NASA · Voyager 2 at Neptune</a>
-                </>
-              )}
-            </>
-          ) : (
-            <>
-              <ul>
-                <li>1 · Royal Astronomical Society of Canada: page missing (404).</li>
-                <li>2 and 3 · NASA: both redirect to a general planets index.</li>
-                <li>4 · National Academy of Sciences: access denied (403).</li>
-              </ul>
-              <p>Checked November 23, 2026. These results cover the addresses supplied in the reply.</p>
-              <a className="investigation__link" href="/references/#nasa-planets-index">NASA · Redirect destination</a>
-            </>
-          )}
-        </div>
+        <EvidenceCard card={card} />
         {decision?.submitted && selectedStamp ? (
           <div className="investigation__record">
-            <span className="status" data-status={STAMPS[claim.verdict].status}>{STAMPS[claim.verdict].label}</span>
+            <span className="status" data-status={STAMPS[verdict].status}>{STAMPS[verdict].label}</span>
             <p tabIndex={-1} data-verdict>
-              {correct ? "Your stamp matches." : `Your stamp was ${STAMPS[selectedStamp].label}.`} {claim.explanation}
+              {selectedStamp === verdict ? "Your stamp matches." : `Your stamp was ${STAMPS[selectedStamp].label}.`} {claim.explanation}
             </p>
             <button type="button" className="button" onClick={() => {
               focusAfterStamp.current = "stamp";
@@ -167,12 +160,17 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
               disabled={!selectedStamp || decision?.confidence === undefined}
               onClick={() => {
                 focusAfterStamp.current = "verdict";
-                setCard(claim.card);
                 updateDecision({ submitted: true });
               }}
             >Reveal verdict</button>
           </div>
         )}
+        <details className="disclosure" key={id}>
+          <summary>Other evidence</summary>
+          {(Object.keys(CARDS) as Card[]).filter((other) => other !== card).map((other) => (
+            <EvidenceCard key={other} card={other} />
+          ))}
+        </details>
       </>
     );
   }
@@ -184,7 +182,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
         <p className="investigation__note" role="status">{verdictCount} of {claims.length} verdicts checked</p>
         {children}
       </div>
-      <section ref={desktop} className="investigation__desktop-desk" aria-label="Evidence desk">
+      <section ref={desktop} className="investigation__desktop-desk" aria-label="Evidence desk" hidden={!claim}>
         <h2>Evidence desk</h2>
         {desk("desktop")}
       </section>

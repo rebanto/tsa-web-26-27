@@ -43,7 +43,6 @@ const study = [
         </div>
       ))}
     </div>
-    <p class="t2__guess">Which reply do you think will help you explain the first step?</p>
     <details class="t2__replies">
       <summary class="button">
         <span class="t2__show">Show recorded replies</span>
@@ -62,8 +61,8 @@ const study = [
     </details>
   </section>
 
-  <section class="t2__study" aria-labelledby="t2-study-title" data-study-comparison>
-    <h2 id="t2-study-title">Ask for help studying</h2>
+  <details class="t2__study disclosure" data-study-comparison>
+    <summary>Compare Coach and Shortcut</summary>
     <p class="t2__note">Same equation, two separate chats. Each stops after the first recorded reply.</p>
     <div class="t2__tabs" role="tablist" aria-label="Study approach" hidden>
       {study.map(({ id, name }, index) => (
@@ -82,7 +81,7 @@ const study = [
         </section>
       ))}
     </div>
-  </section>
+  </details>
 </div>
 
 <script>
@@ -214,9 +213,6 @@ const study = [
     margin: 0 0 var(--space-3);
     color: var(--ink-muted);
   }
-  .t2__guess {
-    margin-block: var(--space-3);
-  }
   .t2__replies > summary {
     width: fit-content;
   }
@@ -230,7 +226,6 @@ const study = [
   }
   .t2__study {
     margin-top: var(--space-5);
-    padding-top: var(--space-5);
     border-top: 1px solid var(--rule);
   }
   @media (width < 900px) {
