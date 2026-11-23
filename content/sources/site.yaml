@@ -24,7 +24,7 @@
 
 - id: react
   kind: software
-  title: React
+  title: React, React DOM and the React Hooks ESLint plugin
   authors: [Meta Platforms, Inc. and affiliates]
   url: https://react.dev
   license: MIT
@@ -60,7 +60,7 @@
   license: SIL Open Font License 1.1
   usedIn: [site]
   verified: false
-  note: Text face for headings and body. PROPOSED in docs/webmaster/decisions.md.
+  note: Text face for headings and body.
 
 - id: atkinson-hyperlegible-mono
   kind: font
@@ -70,7 +70,7 @@
   license: SIL Open Font License 1.1
   usedIn: [site]
   verified: false
-  note: Mono face for code, model output, token IDs and data labels. PROPOSED.
+  note: Mono face for code, model output, token IDs and data labels.
 
 - id: fontsource
   kind: software
@@ -173,3 +173,150 @@
   usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, e1-false-accusations]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the pinned Qwen model repository and its LICENSE confirm the model and Apache-2.0 terms. All four T2 recording receipts report this revision, bfloat16 on CPU and greedy decoding. Also verified for T3/T4: the pinned Qwen repository identifies the model and Apache-2.0 license. The saved T3 and T4 provenance and recording specifications identify the matching revision and offline CPU capture."
+
+- id: tsa-webmaster-challenge
+  kind: web
+  title: High School Webmaster challenge and event guide information
+  authors: [Technology Student Association]
+  url: https://tsaweb.org/competitions/themes-and-problems?authuser=0&hspage=4&mspage=4
+  accessed: "2026-11-23"
+  usedIn: [site]
+  verified: true
+  note: "Codex (agent), 2026-11-23: matched the AI-learning-portal theme on the official site and read the repository's 2027 and 2028 Webmaster event extract, printed pages 397–402. State and General Rules confirmation is pending."
+
+- id: astro-react-integration
+  kind: software
+  title: Astro React integration
+  authors: [Astro contributors]
+  url: https://docs.astro.build/en/guides/integrations-guide/react/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: astro-check
+  kind: software
+  title: Astro Check
+  authors: [Astro contributors]
+  url: https://github.com/withastro/language-tools
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: typescript
+  kind: software
+  title: TypeScript
+  authors: [Microsoft and contributors]
+  url: https://www.typescriptlang.org/
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+
+- id: definitelytyped
+  kind: software
+  title: DefinitelyTyped (Node, React and React DOM type declarations)
+  authors: [DefinitelyTyped contributors]
+  url: https://github.com/DefinitelyTyped/DefinitelyTyped
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: eslint
+  kind: software
+  title: ESLint and its JavaScript rule configurations
+  authors: [ESLint contributors]
+  url: https://eslint.org/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: eslint-plugin-astro
+  kind: software
+  title: ESLint Plugin Astro
+  authors: [Yosuke Ota and contributors]
+  url: https://github.com/ota-meshi/eslint-plugin-astro
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: eslint-plugin-jsx-a11y-x
+  kind: software
+  title: ESLint Plugin JSX Accessibility
+  authors: [ES Tooling authors]
+  url: https://github.com/es-tooling/eslint-plugin-jsx-a11y-x
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: typescript-eslint
+  kind: software
+  title: typescript-eslint
+  authors: [typescript-eslint contributors]
+  url: https://typescript-eslint.io/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: globals-library
+  kind: software
+  title: globals
+  authors: [Sindre Sorhus and contributors]
+  url: https://github.com/sindresorhus/globals
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: gray-matter
+  kind: software
+  title: gray-matter
+  authors: [Jon Schlinkert and contributors]
+  url: https://github.com/jonschlinkert/gray-matter
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: cspell
+  kind: software
+  title: CSpell
+  authors: [Jason Dent and contributors]
+  url: https://cspell.org/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: tsx
+  kind: software
+  title: tsx
+  authors: [Hiroki Osame and contributors]
+  url: https://tsx.hirok.io/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: vitest
+  kind: software
+  title: Vitest
+  authors: [Vitest contributors]
+  url: https://vitest.dev/
+  license: MIT
+  usedIn: [site]
+  verified: false
+
+- id: playwright
+  kind: software
+  title: Playwright
+  authors: [Microsoft and contributors]
+  url: https://playwright.dev/
+  license: Apache-2.0
+  usedIn: [site]
+  verified: false
+  note: Browser testing tool. Runs outside the site.
+
+- id: axe-core
+  kind: software
+  title: axe-core
+  authors: [Deque Systems and contributors]
+  url: https://github.com/dequelabs/axe-core
+  license: Mozilla Public License 2.0
+  usedIn: [site]
+  verified: false
+  note: Accessibility testing tool. Runs outside the site.
