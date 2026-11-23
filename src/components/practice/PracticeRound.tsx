@@ -1,4 +1,5 @@
 /**
+ * cspell:ignore noninteractive
  * Mixed Practice (WP9): short rounds of factual checks you've already answered
  * in lessons, mixed across sections, to practice saying how sure you are.
  * Rules (learning-rules.md, "Mixed Practice"):
@@ -296,6 +297,8 @@ function RoundSummary({
       {levels.length > 0 && (
         <>
           <h3 className="practice-h3">How sure you were vs. how often you were right</h3>
+          {/* Keyboard users need to reach the horizontal scroll area at narrow widths. */}
+          {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
           <div className="pv-table-scroll" tabIndex={0} role="region" aria-label="Practice calibration table">
             <table className="table practice-table">
               <thead>
