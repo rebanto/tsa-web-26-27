@@ -48,3 +48,4 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | recruit playtesters early (December) |
+| 2026-11-23 | 7.1–7.3 | Codex (agent) | WP8 browser QA and paperwork drafts are ready for use in the playtest. | Recruit and observe students, record actual results, fix and retest, then lock the eligible confidence check list for WP8.1. |

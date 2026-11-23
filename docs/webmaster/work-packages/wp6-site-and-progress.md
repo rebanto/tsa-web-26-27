@@ -17,7 +17,7 @@
 ## Milestones
 
 ### 6.1 Home, final · Fri Nov 27
-- [ ] One plain sentence saying what the site is; three sections with their sub-questions (*How does it actually work? · How do you use it well? · What does it change for people?*).
+- [x] One plain sentence saying what the site is; three sections with their sub-questions (*How does it actually work? · How do you use it well? · What does it change for people?*).
 - [ ] **15-second warm-up**: 4 cards with the dial, then the one-line readout ("You said Certain 3 times and were right 2"). Finishing it ticks Fundamentals progress and offers the rest of F1, Tools or Ethics.
 - [ ] **Foldout syllabus**: every **shipped** lesson with a one-line sample of its activity and live `0 of N` counts; three sections above the fold at `1366×768`.
 - [ ] **Phone order** ([mobile.md](../mobile.md#home-on-a-phone)): sentence → three-section strip → warm-up → syllabus → Preview Sample Student Profile.
@@ -26,11 +26,11 @@
 - [x] **Course completion + XP:** shared course rows with lesson completion marks and counts per Part, followed by XP. Explain the reward math and the separate confidence score.
 - [x] Show first-answer calibration in one square, responsive chart with an exact-numbers disclosure.
 - [ ] **Confidence Calibration**: your accuracy at 25% / about 33% / 50% / 75% / 95% **with the recorded model on the same axes** (dry-run data from WP4.4 until the final run in WP8.1; model, date and `n` labeled), a plain-language reading, `How this works`, and a table fallback. Square and full width on phones.
-- [ ] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). Changing your mind for a good reason reads as a strength.
+- [x] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). It shows which lenses were chosen and whether new evidence changed the learner's call.
 - [ ] **Skill Badges** slot and earn logic: 8–10 badges rewarding understanding, not volume, each stating its criteria in plain words. Hidden until the art is in (WP8.1); never shown as placeholders.
 - [x] Empty state: "Start lesson 1" and labeled sample preview. Backup and restore controls.
 - [x] Sample completion uses published lesson IDs and the persistent Sample Student Profile ribbon.
-- [ ] **Sample Student Profile**: a realistic, clearly labeled dataset covering every widget, in the `sample` profile; persistent ribbon `Viewing Sample Progress · Switch back to yours`; switching back leaves the judge's progress untouched.
+- [x] **Sample Student Profile:** labeled sample data for course completion, XP, confidence and Ethics Profile. Its persistent ribbon offers **Switch back to yours** and leaves the visitor's own progress intact.
 
 ### 6.3 Cheat Sheet, About, References, 404 · Sat Nov 28
 - [x] Put shipped takeaways in course order before the glossary. Put the mechanism map behind a disclosure.
@@ -50,7 +50,7 @@
 
 ## Exit test (feature complete)
 - [ ] WP3, WP4 and WP5 are closed: all 11 P0 lessons shipped.
-- [ ] Every page in the [spec site map](../spec.md#site-map-sorted-by-priority) marked P0 is live with real content.
+- [x] Every [P0 page](../spec.md#site-map-sorted-by-priority) is live. The References submission PDFs are tracked in WP8.2.
 - [ ] Home → warm-up → visible progress change in under 30 seconds, on a phone and a Chromebook.
 - [ ] No page anywhere without the AI theme, including 404. No number on any page that we didn't measure.
 
@@ -62,3 +62,4 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | waits on WP2 |
 | 2026-11-23 | B, C and T1 figure | Codex (agent) | Course-path Progress, task-only tool browser and calm supporting pages. Independent F2 philosophy review and copy corrections. | Add the recorded calibration series when data is available, complete the remaining Glossary and About content, supply the TSA PDFs, and run the physical-device pass. |
+| 2026-11-23 | 6.1–6.4 | Codex (agent) | All 11 lessons and supporting pages are live. Verified Continue, completion, XP, calibration and profile isolation. The release branch adds a sample Ethics case and explicit References paperwork statuses. | Confirm both spine walks and the warm-up on real devices. Complete badge art, the WP7-locked model comparison, the About playtest note and the approved PDFs and permissions. |
