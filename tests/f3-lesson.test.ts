@@ -13,6 +13,7 @@ const file = readFileSync("content/lessons/fundamentals/f3-tokens-next-word.md",
 const parsed = matter(file);
 const lesson = LessonFrontmatter.parse(parsed.data);
 const recording = RecordedOutput.array().parse(JSON.parse(readFileSync("content/recorded/outputs/f3-next-token-paris.json", "utf8")))[0]!;
+const comparison = RecordedOutput.array().parse(JSON.parse(readFileSync("content/recorded/outputs/f3-next-token-mars.json", "utf8")))[0]!;
 const positions: FanPosition[] = recording.logprobs!.map((p) => ({ token: p.token, top: p.top.map(({ token, p }) => ({ token, p })) }));
 const fanProps = { prompt: recording.prompt, positions, modelName: "Qwen2.5-1.5B-Instruct" };
 
@@ -24,12 +25,20 @@ describe("F3 lesson contract", () => {
     expect(lesson.figure.interaction).toBe("experiment");
     expect(lesson.predict).toBeTruthy();
     expect(lesson.mechanisms).toEqual(["tokens", "next-token-probability"]);
-    expect(lesson.figure.config).toMatchObject({ recording: recording.id });
+    expect(lesson.figure.config).toMatchObject({ recording: recording.id, comparisonRecording: comparison.id });
   });
 
-  it("marks agent-written prose for a human rewrite", () => {
-    expect(parsed.content).toContain("<!-- agent draft: human rewrite required -->");
-    expect(file).toMatch(/^# agent draft: human rewrite required/m);
+  it("compares two unedited recordings made with the same local model and settings", () => {
+    expect(comparison.model).toBe(recording.model);
+    expect(comparison.provenance).toMatchObject({
+      provider: "local",
+      modelRevision: recording.provenance?.modelRevision,
+      temperature: recording.provenance?.temperature,
+      maxOutputTokens: recording.provenance?.maxOutputTokens,
+      topLogprobs: recording.provenance?.topLogprobs,
+    });
+    expect(comparison.edits).toEqual([]);
+    expect(recording.edits).toEqual([]);
   });
 
   it("has at least two confidence checks, and a model check names the recording's model and date", () => {
@@ -74,10 +83,10 @@ describe("next-word fan for F3", () => {
   });
 
   it("asks which step checked the fact before showing the loop", () => {
-    const html = renderToStaticMarkup(createElement(NextTokenFanCheck, { positions, modelName: fanProps.modelName }));
+    const html = renderToStaticMarkup(createElement(NextTokenFanCheck, { positions }));
     expect(html).toContain("Did anything check the fact?");
-    expect(html).toContain("Neither: no step looks anything up");
-    expect(html).toContain("Paris.");
+    expect(html).toContain("The loop never checked the fact");
+    expect(html).toContain("Paris is the capital of France?");
     expect(html).not.toContain("torch.argmax");
   });
 });

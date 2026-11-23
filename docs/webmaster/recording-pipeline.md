@@ -43,6 +43,10 @@ The local provider refuses sampling (any temperature other than 0) and any revis
 
 Both illustrate the spec's warning: "one word only" still produced several tokens. The first attempt at `f1-next-token-school` stopped before the model ran (the offline bug above). Its receipt was reviewed and archived in `.recordings/receipts-reviewed/` with a note, not deleted silently.
 
+### F3 false-premise comparison (2026-11-23)
+
+The team lead requested one additional F3 capture using the same prompt format and settings as the Paris run. The manifest is [f3-next-token-mars.json](../../scripts/recordings/f3-next-token-mars.json). Codex waited for 13.6 GiB of available physical memory, reused the local recorder environment, and executed the manifest once offline. The model supplied a name for a person walking on Mars. The completed capture is displayed unchanged through ProvenanceCard, with NASA's independent evidence next to it.
+
 ## OpenAI provider (paid, unused)
 
 ## Commands

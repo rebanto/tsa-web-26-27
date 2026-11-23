@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import worked from "../fixtures/tokenizer-worked.json";
 import { F3TokenTax } from "./F3TokenTax";
 import {
@@ -17,6 +17,30 @@ export function F3TokensDemo() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [word, setWord] = useState(worked.trace.word);
   const [stepIndex, setStepIndex] = useState(0);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const tiles = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    function keepFirstTileVisible() {
+      const field = input.current;
+      const firstTile = tiles.current?.firstElementChild;
+      if (!viewport || !field || !firstTile || document.activeElement !== field || viewport.scale !== 1) return;
+      if (window.innerHeight - viewport.height < 100) return;
+
+      const margin = 12;
+      const firstTileBottom = firstTile.getBoundingClientRect().bottom;
+      const visibleBottom = viewport.offsetTop + viewport.height - margin;
+      const inputRoom = field.getBoundingClientRect().top - viewport.offsetTop - margin;
+      const offset = Math.min(firstTileBottom - visibleBottom, inputRoom);
+      if (offset > 0) window.scrollBy({ top: offset, behavior: "instant" });
+    }
+
+    viewport.addEventListener("resize", keepFirstTileVisible);
+    return () => viewport.removeEventListener("resize", keepFirstTileVisible);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -67,21 +91,17 @@ export function F3TokensDemo() {
       )}
       <label className="tokens-label" htmlFor="token-text">Change the text</label>
       <textarea
-        id="token-text" rows={3} value={text} disabled={!engine}
+        ref={input} id="token-text" rows={3} value={text} disabled={!engine}
         aria-describedby="token-input-note"
         onChange={(event) => { setText(limitTokenText(event.target.value)); setSelectedIndex(0); }}
       />
-      <p id="token-input-note" className="tokens-note">
-        Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
-        This count does not include chat formatting or other API request content.
-      </p>
       {result.error && <p role="alert">{result.error}</p>}
       <p role="status"><strong>{snapshot.ids.length} tokens</strong></p>
       <label className="toggle">
         <input type="checkbox" checked={showIds} onChange={(event) => setShowIds(event.target.checked)} />
         Show token IDs
       </label>
-      <ol className="token-tiles" aria-label="Tokens in order">
+      <ol ref={tiles} className="token-tiles" aria-label="Tokens in order">
         {snapshot.tiles.slice(0, DISPLAY_LIMIT).map((tile, index) => (
           <li key={`${index}-${tile.id}`}>
             <button
@@ -95,6 +115,10 @@ export function F3TokensDemo() {
           </li>
         ))}
       </ol>
+      <p id="token-input-note" className="tokens-note">
+        Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
+        This count does not include chat formatting or other API request content.
+      </p>
       {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
       {selected && (
         <p className="token-detail">

@@ -39,10 +39,12 @@ const cfg = figure.config as {
   corpusLabel?: string;
   /** id of a recorded output (with token probabilities) to show as a next-token fan. */
   recording?: string;
+  comparisonRecording?: string;
 };
 const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
+const comparison = cfg.comparisonRecording ? recordedOutput(cfg.comparisonRecording) : undefined;
 if (recording && !recording.logprobs) throw new Error(`${cfg.recording}: a next-token fan needs a recording with token probabilities.`);
-const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs && {
+const fan: Omit<NextTokenFanProps, "children" | "comparison"> | undefined = recording?.logprobs && {
   prompt: recording.prompt,
   modelName: recording.model.split("/").at(-1) ?? recording.model,
   positions: recording.logprobs.map((position) => ({
@@ -87,6 +89,7 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
                 </p>
                 <NextTokenFan client:visible {...fan} confidence checkStep>
                   <ProvenanceCard output={recording} />
+                  {comparison && <div slot="comparison"><ProvenanceCard output={comparison} showPrompt /></div>}
                 </NextTokenFan>
               </section>
             )}

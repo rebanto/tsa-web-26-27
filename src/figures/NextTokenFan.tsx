@@ -7,7 +7,7 @@
  * always on screen with the numbers. Probabilities are shown exactly as
  * recorded: never re-scaled, and the unlisted remainder is always shown.
  */
-import { useId, useState, type ReactNode } from "react";
+import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { ConfidenceDial } from "../components/checks/ConfidenceDial";
 import { CONFIDENCE_LABELS, type Confidence } from "../core/contracts/vocab";
 import { NextTokenFanCheck } from "./NextTokenFanCheck";
@@ -26,16 +26,22 @@ export interface NextTokenFanProps {
   checkStep?: boolean;
   /** The provenance card, rendered on the server. */
   children?: ReactNode;
+  /** Optional second provenance card for the fact-check step. */
+  comparison?: ReactNode;
 }
 
 export function NextTokenFan({
-  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children,
+  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children, comparison,
 }: NextTokenFanProps) {
   const name = useId();
+  const promptDisplay = useRef<HTMLParagraphElement>(null);
   const [guess, setGuess] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState(0);
+  const focusFinished = useCallback((element: HTMLParagraphElement | null) => {
+    if (checkStep) element?.focus();
+  }, [checkStep]);
   const first = positions[0];
   if (!first) return null;
 
@@ -51,7 +57,7 @@ export function NextTokenFan({
 
   return (
     <div className="fan">
-      <p className="fan__prompt">
+      <p className="fan__prompt" tabIndex={checkStep ? -1 : undefined} ref={promptDisplay}>
         <span className="fan__label">Prompt sent to the model</span>
         <span className="mono">{prompt}</span>
       </p>
@@ -137,7 +143,7 @@ export function NextTokenFan({
                 Write <span className="mono">{showToken(position.token)}</span>, then show the next token
               </button>
             ) : (
-              <p className="fan__done">
+              <p className="fan__done" tabIndex={checkStep ? -1 : undefined} ref={focusFinished}>
                 Finished: <span className="mono">{showToken(positions.map((p) => p.token).join(""))}</span>. The model stopped
                 when <span className="mono">[end of reply]</span> became its top choice.
               </p>
@@ -146,6 +152,7 @@ export function NextTokenFan({
               type="button"
               className="button"
               onClick={() => {
+                if (checkStep) promptDisplay.current?.focus();
                 setStep(0);
                 setRevealed(false);
                 setGuess(null);
@@ -155,7 +162,7 @@ export function NextTokenFan({
               Start over
             </button>
           </div>
-          {checkStep && isLast && <NextTokenFanCheck positions={positions} modelName={modelName} />}
+          {checkStep && isLast && <NextTokenFanCheck positions={positions}>{comparison}</NextTokenFanCheck>}
         </>
       )}
       {children}

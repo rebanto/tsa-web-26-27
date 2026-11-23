@@ -5,12 +5,12 @@
 - id: gpt-tokenizer
   kind: software
   title: gpt-tokenizer
-  authors: [gpt-tokenizer contributors]
+  authors: [Bazyli Brzoska and contributors]
   url: https://github.com/niieani/gpt-tokenizer
   license: MIT
   usedIn: [f3-tokens-next-word]
-  verified: false
-  note: "Pinned 4.1.2. Agent inspected the package source and exports for cl100k_base on 2026-11-21; teammate source review remains pending."
+  verified: true
+  note: "Pinned 4.1.2. Verified by Codex (agent) 2026-11-23 at the team lead's request: checked the upstream README and the installed 4.1.2 package metadata, MIT LICENSE, and cl100k_base encoding and vocabulary exports used by the browser."
 
 - id: astro
   kind: software

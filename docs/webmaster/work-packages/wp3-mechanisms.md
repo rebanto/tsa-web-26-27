@@ -42,19 +42,21 @@ Flipping a label is the primary chart interaction. The headline and its position
 
 ### 3.2 F3 part 1: tokenizer + Token Tax · Tue Nov 24 · figure `4.3`
 - [x] A real JS tokenizer (a maintained port of a production tokenizer; cited): type anything, see tiles + IDs live.
-- [x] **Token Tax** for English, Spanish, Hindi and Korean on one cited parallel passage (Petrov et al., 2023). Numbers computed by the shipped tokenizer, never typed in. *(FLORES-200 dev sentence 352, registry `flores-200-dev-352`; language and source review still pending.)*
-- [ ] Predict the token counts with the dial before revealing. *(Built: predict which version needs the most tokens, with the dial, before the bars appear. Not per-language counts; the steward decides whether that is enough.)*
+- [x] **Token Tax** for English, Spanish, Hindi and Korean on one cited parallel passage (Petrov et al., 2023). Numbers computed by the shipped tokenizer, never typed in. *(FLORES-200 dev sentence 352, registry `flores-200-dev-352`; official archive, exact texts and rights checked by Codex.)*
+- [x] Predict which version needs the most tokens with the dial before revealing all four measured counts.
 - [x] `How this works`: the merge steps for the typed word.
 - [ ] Vocabulary lazy-loaded; precomputed tiles for the worked example render first. Phone: IDs behind a toggle; tiles stay visible above the on-screen keyboard. *(Lazy vocabulary, precomputed tiles and the ID toggle are done; tiles above the on-screen keyboard are untested on a real phone.)*
+
+**Design decision, PR #9:** A single guess asks learners to notice that one tokenizer can use very different numbers of pieces for translations of the same sentence. Four numeric guesses would ask for precision before students have seen how the tokenizer splits any of the translations. The four measured bars and tiles show the size and cause of the difference after one prediction and one confidence choice.
 
 **Done when:** playable on a real phone with no network calls after load.
 
 ### 3.3 F3 part 2: next-word fan, and F3 shipped · Tue Nov 24 (E3 depends on it)
 - [x] Recorded next-word probabilities (from the pipeline, model + date) as a clickable fan; vertical ranked bars on phones.
 - [x] Predict the likeliest next word with the dial before the fan opens.
-- [x] Why "likely" isn't "true": the hallucination setup that T3, E1 and E3 link back to. *(Built from the one existing recording, which is correct; it shows the recorder's real decision lines and that none of them looks anything up.)*
-- [x] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*. *(Cites `jurafsky-martin-slp`; a teammate still picks the chapter.)*
-- [x] 2 checks with the dial; takeaway card. `mechanisms: [tokens, next-token-probability]`. *(Agent-drafted wording; human rewrite required.)*
+- [x] Why "likely" isn't "true": the hallucination setup that T3, E1 and E3 link back to. *(Compares the Paris recording with a single false-premise Mars recording. Both use the same fixed recorder loop.)*
+- [x] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*. *(Cites Jurafsky and Martin chapter 7, sections 7.6–7.7.)*
+- [x] 4 checks, 2 with the dial, and a takeaway card. `mechanisms: [tokens, next-token-probability]`. Codex finalized the wording at the team lead’s request and logged it for the AI Reflection.
 
 **Done when:** F3 is shipped, with a teammate's philosophy check.
 

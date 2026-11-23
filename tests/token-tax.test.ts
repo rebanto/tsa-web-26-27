@@ -33,7 +33,7 @@ describe("the Token Tax passage", () => {
 
   it("matches its source registry entry: revision, row, license and exact text", () => {
     expect(registry).toBeDefined();
-    expect(registry.verified).toBe(false);
+    expect(registry.verified).toBe(true);
     expect(registry.license).toBe(TOKEN_TAX_PASSAGE.license);
     expect(registry.url).toBe(TOKEN_TAX_PASSAGE.archive);
     const note = String(registry.note);
@@ -91,7 +91,7 @@ describe("Token Tax before the vocabulary loads", () => {
   });
 
   it("asks for a prediction and a confidence before revealing any count", () => {
-    expect(html).toContain("Which version will this tokenizer split into the most tokens?");
+    expect(html).toContain("Which version will take the most tokens?");
     expect(html).toContain("How sure are you?");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reveal the token counts/);
     expect(html).not.toContain("Tokens for this sentence");

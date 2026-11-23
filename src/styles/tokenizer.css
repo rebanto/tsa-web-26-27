@@ -30,6 +30,7 @@
 .token-tile small { color: var(--ink-muted); }
 .token-detail code { overflow-wrap: anywhere; }
 .tokens-reconstructed { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tokens-demo details > summary { min-height: var(--tap); align-content: center; }
 .tokens-trace { margin-block: var(--space-5); }
 
 /* Token Tax (src/figures/F3TokenTax.tsx). Four stacked bars at 360px. */

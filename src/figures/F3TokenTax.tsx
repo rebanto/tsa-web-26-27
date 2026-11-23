@@ -5,7 +5,7 @@
  * reveal four bars. Counts come from the real encoder: the precomputed fixture
  * before the vocabulary loads, the live engine after. Nothing is typed in.
  */
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import tax from "../fixtures/token-tax.json";
 import { ConfidenceDial } from "../components/checks/ConfidenceDial";
 import { CONFIDENCE_LABELS, type Confidence } from "../core/contracts/vocab";
@@ -29,10 +29,10 @@ function TaxDetail({ row, snapshot }: { row: TokenTaxRow; snapshot: TokenSnapsho
   return (
     <div className="tax__detail">
       <p>
-        <strong>{row.name}:</strong> {row.tokens} tokens for {row.characters} characters ({row.bytes} bytes of UTF-8).{" "}
+        <strong>{row.name}:</strong> {row.tokens} tokens · {row.characters} Unicode code points · {row.bytes} bytes.{" "}
         {fragments > 0
-          ? `${fragments} of its tokens hold only part of a character; their dashed tiles show those bytes in hexadecimal.`
-          : "Every token holds whole characters."}
+          ? `${fragments} tiles hold bytes that form only part of a character. The dashed tiles show those bytes as hex numbers.`
+          : "All tiles show complete characters."}
       </p>
       <ol className="token-tiles" aria-label={`${row.name} tokens in order`}>
         {snapshot.tiles.map((tile, index) =>
@@ -51,6 +51,7 @@ function TaxDetail({ row, snapshot }: { row: TokenTaxRow; snapshot: TokenSnapsho
 
 export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
   const name = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
   const [guess, setGuess] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -63,14 +64,14 @@ export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
   const max = top[0]!.tokens;
   const guessed = rows.find((row) => row.code === guess);
   const shown = rows.findIndex((row) => row.code === selected);
-  const lengths = rows.map((row) => row.characters);
+  const focusResult = useCallback((element: HTMLParagraphElement | null) => element?.focus(), []);
 
   return (
     <section className="tax" aria-labelledby={`${name}-title`}>
-      <h2 className="tax__title" id={`${name}-title`}>Token Tax: one sentence, four languages</h2>
+      <h2 className="tax__title" id={`${name}-title`} tabIndex={-1} ref={heading}>Token Tax: four versions of a sentence</h2>
       <p>
-        The same sentence from a translation test set, in four languages, counted by the same tokenizer
-        as above (<span className="mono">{TOKEN_ENCODING}</span>).
+        Read the English sentence and its three translations. All four describe a needle floating
+        on water. The tokenizer above (<span className="mono">{TOKEN_ENCODING}</span>) counts the pieces in each version.
       </p>
       <ul className="tax__texts">
         {PASSAGE.versions.map((version) => (
@@ -84,7 +85,7 @@ export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
       {!revealed ? (
         <fieldset className="tax__predict">
           <legend>
-            <strong>Predict.</strong> Which version will this tokenizer split into the most tokens?
+            Which version will take the most tokens?
           </legend>
           <div className="mc-list">
             {rows.map((row) => (
@@ -102,19 +103,18 @@ export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
           >
             Reveal the token counts
           </button>
-          <p className="tokens-note">Your guess stays on this page. It is not saved or scored.</p>
+          <p className="tokens-note">This guess is just for practice.</p>
         </fieldset>
       ) : (
         <>
           {guessed && confidence !== null && (
-            <p className="tax__verdict" role="status">
-              You picked {guessed.name}, {CONFIDENCE_LABELS[confidence]} sure.{" "}
-              {top.some((row) => row.code === guessed.code) ? "That was the most here: " : "The most here: "}
-              {top.map((row) => row.name).join(" and ")}, with {max} tokens
-              {top[0]!.code !== english.code && <> ({timesEnglish(top[0]!, english)} the English {english.tokens})</>}.
+            <p className="tax__verdict" tabIndex={-1} ref={focusResult}>
+              You picked {guessed.name} and rated your confidence “{CONFIDENCE_LABELS[confidence]}.”{" "}
+              {top.map((row) => row.name).join(" and ")} came out on top with {max} tokens
+              {top[0]!.code !== english.code && <> ({timesEnglish(top[0]!, english)} as many as English)</>}.
             </p>
           )}
-          <p className="tax__label" id={`${name}-bars`}>Tokens for this sentence ({TOKEN_ENCODING}). Tap a bar to see its tokens.</p>
+          <p className="tax__label" id={`${name}-bars`}>Select a bar to see how the tokenizer split that version.</p>
           <ul className="tax__bars" aria-labelledby={`${name}-bars`}>
             {rows.map((row) => (
               <li key={row.code}>
@@ -133,19 +133,18 @@ export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
             ))}
           </ul>
           <p className="tax__axis mono" aria-hidden="true"><span>0</span><span>{max} tokens</span></p>
-          <p className="tokens-note">Bars start at zero. n = 1 sentence per language, one tokenizer.</p>
 
           {shown >= 0 && <TaxDetail row={rows[shown]!} snapshot={snapshots[shown]!} />}
 
           <p>
-            These are counts for one sentence and one tokenizer, not a ranking of languages. Translations differ in
-            wording and length (here, {Math.min(...lengths)} to {Math.max(...lengths)} characters), and other tokenizers
-            split the same text differently (Petrov et al., 2023). Where a tokenizer needs more tokens for the same
-            meaning, that text uses more of a model&apos;s limited context and costs more on services that charge per token.
+            The translations express the same idea in different words. Spanish leaves out what the needle is made of.
+            Another tokenizer could split these texts differently. More tokens take up more room in a model&apos;s
+            prompt and can cost more on services that charge by the token.
+            {" "}<a href="https://arxiv.org/abs/2305.15425">Read the study by Petrov and colleagues</a>.
           </p>
           <button
             type="button" className="button"
-            onClick={() => { setRevealed(false); setGuess(null); setConfidence(null); setSelected(null); }}
+            onClick={() => { heading.current?.focus(); setRevealed(false); setGuess(null); setConfidence(null); setSelected(null); }}
           >
             Guess again
           </button>
@@ -153,9 +152,8 @@ export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
       )}
 
       <p className="tax__credit">
-        Text: {PASSAGE.dataset} {PASSAGE.split} set, sentence {PASSAGE.row}, {PASSAGE.credit},{" "}
-        <a href={PASSAGE.licenseUrl}>{PASSAGE.license}</a>. Shown exactly as published (archive dated{" "}
-        {PASSAGE.archiveLastModified}). The English comes from{" "}
+        From {PASSAGE.dataset} {PASSAGE.split} set, sentence {PASSAGE.row}, {PASSAGE.credit},{" "}
+        <a href={PASSAGE.licenseUrl}>{PASSAGE.license}</a>. The sentences are unchanged from the {PASSAGE.archiveLastModified} archive. The English comes from{" "}
         <a href={PASSAGE.originUrl}>{PASSAGE.origin}</a>. <a href={PASSAGE.datasetUrl}>About {PASSAGE.dataset}</a>.
       </p>
     </section>
