@@ -1,4 +1,6 @@
-/* Base styles. Written for the 360px phone first; breakpoints only add. */
+/* Base styles and page-level primitives. Written for the 360px phone first;
+ * breakpoints only add. Shared classes are listed in docs at the end of
+ * controls.css; the ones here are typographic and structural. */
 @import "./fonts.css";
 @import "./tokens.css";
 
@@ -11,6 +13,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--paper);
 }
 
 body {
@@ -22,71 +25,130 @@ body {
   font-size: var(--step-0);
   line-height: var(--leading-body);
   overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- Headings ---------- */
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-text);
-  line-height: var(--leading-tight);
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
   margin: 0 0 var(--space-3);
   text-wrap: balance;
+  color: var(--ink);
 }
 h1 {
   font-size: var(--step-4);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.1;
+  margin-bottom: var(--space-4);
 }
 h2 {
   font-size: var(--step-3);
-  font-weight: 750;
-  letter-spacing: -0.02em;
 }
 h3 {
   font-size: var(--step-2);
-  font-weight: 650;
+  line-height: var(--leading-tight);
 }
 h4 {
   font-size: var(--step-1);
-  font-weight: 650;
+  line-height: var(--leading-tight);
+  letter-spacing: 0;
 }
 
 p,
 ul,
-ol {
+ol,
+dl {
   margin: 0 0 var(--space-4);
+}
+p,
+ul,
+ol {
   max-width: var(--measure);
+}
+p {
+  text-wrap: pretty;
+}
+ul,
+ol {
+  padding-left: 1.25em;
+}
+
+strong,
+b {
+  font-weight: var(--weight-strong);
 }
 
 ::selection {
   background: var(--accent-wash);
+  color: var(--ink);
 }
 
+/* ---------- Links ---------- */
 a {
   color: var(--accent);
-  text-underline-offset: 0.18em;
+  text-decoration-line: underline;
   text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--duration-1) var(--ease);
 }
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
 }
 
+/* ---------- Mono: code, model output, token IDs, data numbers ---------- */
 code,
 kbd,
 samp,
 pre,
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.9375em;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
 }
-
+code {
+  padding: 0.05em 0.3em;
+  border-radius: var(--radius-1);
+  background: var(--paper-sunk);
+}
 pre {
   overflow-x: auto;
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background: var(--paper-sunk);
   border-radius: var(--radius-2);
+  line-height: 1.5;
+}
+pre code {
+  padding: 0;
+  background: none;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.3em;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-1);
+  background: var(--paper-raised);
+  color: var(--ink-muted);
+  font-size: 0.75em;
+  line-height: 1;
+}
+
+hr {
+  border: 0;
+  border-top: var(--hairline);
+  margin: var(--space-6) 0;
 }
 
 img,
@@ -105,10 +167,22 @@ button {
   font-size: max(1rem, 1em);
   color: inherit;
 }
+button {
+  -webkit-tap-highlight-color: transparent;
+}
 
+fieldset {
+  min-width: 0;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Focus: one ring everywhere ---------- */
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
   border-radius: var(--radius-1);
 }
 
@@ -124,18 +198,156 @@ button {
   border: 0;
 }
 
+/* ---------- Layout ---------- */
+/* The page container. Every top-level band uses it so left edges line up. */
 .page {
   width: 100%;
-  max-width: 72rem;
+  max-width: calc(var(--page) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
 }
+/* The reading column (~680px). Put prose, checks and the takeaway in it. */
+.column {
+  max-width: var(--column);
+}
+/* A figure that breaks out of the column, up to ~1040px. */
+.wide {
+  max-width: var(--wide);
+}
 
-@media (min-width: 900px) {
-  :root {
-    --step-3: 2.125rem;
-    --step-4: 3.25rem;
+/* ---------- Typographic primitives ---------- */
+/* Micro label: small caps-style, letter-spaced, muted. Use sparingly. */
+.eyebrow {
+  display: block;
+  margin: 0 0 var(--space-2);
+  font-size: var(--step--2);
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+/* The paragraph after a page title. */
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-muted);
+  max-width: 36rem;
+}
+.muted {
+  color: var(--ink-muted);
+}
+.small {
+  font-size: var(--step--1);
+}
+/* Numbers that line up: counts, XP, prices. */
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Hairline rule as a block divider (instead of a border on a box). */
+.rule {
+  border: 0;
+  border-top: var(--hairline);
+  margin: var(--space-6) 0;
+}
+
+/* Callout: a left rule, no box. For the predict prompt and short asides.
+   <p class="callout"><strong class="callout__label">Predict first.</strong> …</p> */
+.callout {
+  margin: var(--space-5) 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  border-left: 2px solid var(--accent);
+  max-width: var(--measure);
+}
+.callout > :last-child {
+  margin-bottom: 0;
+}
+.callout__label {
+  color: var(--ink);
+  font-weight: 700;
+}
+.callout--quiet {
+  border-left-color: var(--rule-strong);
+}
+
+/* Panel: the one emphasized block on a page (the takeaway). Hairline, no shadow. */
+.panel {
+  padding: var(--space-5);
+  border: var(--hairline);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+}
+
+/* ---------- Figures ---------- */
+/* A figure: stage + caption.
+   <figure class="figure">
+     <div class="stage">…the interactive…</div>
+     <figcaption class="caption"><span class="caption__num">Fig. 4.2</span> Title</figcaption>
+   </figure> */
+.figure {
+  margin: var(--space-6) 0;
+}
+/* The stage: a sunk surface, no border, no shadow. Only things the learner
+   manipulates (figures, the warm-up) get one. Full-bleed on phones. */
+.stage {
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--stage-pad);
+  background: var(--paper-sunk);
+  --bar-pad: var(--stage-pad);
+  --bar-bg: var(--paper-sunk);
+}
+@media (min-width: 600px) {
+  .stage {
+    margin-inline: 0;
+    border-radius: var(--radius-3);
   }
+}
+/* Caption: text face, muted, small. Only the figure number is mono. */
+.caption {
+  margin-top: var(--space-3);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  color: var(--ink-muted);
+  max-width: var(--measure);
+}
+.caption__num {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--ink);
+  margin-right: 0.4em;
+}
+
+/* ---------- Tables ---------- */
+/* Hairline rows, no vertical lines, tabular numbers.
+   Add .num to numeric cells to right-align them. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+.table thead th {
+  font-size: var(--step--2);
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border-bottom-color: var(--rule-strong);
+}
+.table .num {
+  text-align: right;
 }
 
 @media (prefers-reduced-motion: reduce) {

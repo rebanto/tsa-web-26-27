@@ -1,0 +1,61 @@
+/* F1 "Rules, learned & 3 eras" figure: the sort prompt, ELIZA chat and
+ * Markov chain demos. Imported by LessonView (where F1ErasDemo renders).
+ * Moved out of components.css as-is; restyle with the shared tokens. */
+
+.f1-card-prompt {
+  font-size: var(--step-1);
+  padding: var(--space-3);
+  background: var(--paper-raised);
+  border-radius: var(--radius-2);
+}
+
+.eliza-log {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.eliza-turn {
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper-raised);
+  border-radius: var(--radius-2);
+  border: var(--hairline);
+}
+
+.eliza-turn p {
+  margin-bottom: var(--space-1);
+}
+
+.eliza-rule-tag {
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.eliza-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tap-gap);
+}
+
+.eliza-input-row input {
+  flex: 1 1 14rem;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+}
+
+.markov-output {
+  margin: var(--space-3) 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  border-left: 2px solid var(--accent);
+}
+
+.markov-trace {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  margin: 0;
+}

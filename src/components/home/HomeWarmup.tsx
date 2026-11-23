@@ -1,6 +1,7 @@
 /**
  * WP2.4 Home 15-second warm-up ("Rules or Learned?"):
- * 4 cards with the Confidence Dial + one-line calibration readout after card 4.
+ * 4 cards, one at a time, with the Confidence Dial in the check bar, and a
+ * one-line calibration readout after card 4. Answers count toward progress.
  * Also supports 1-click Sample Student Profile preview.
  */
 import { useState } from "react";
@@ -81,15 +82,27 @@ export function HomeWarmup() {
   const totalRight = history.filter((h) => h.correct).length;
 
   return (
-    <section className="comp-box" aria-label="15-second warm-up">
-      <p className="check-card__kicker mono">
-        15-second warm-up · {!finished ? `Card ${index + 1} of ${WARMUP_CARDS.length}` : "Complete"}
-      </p>
+    <section className="comp-box warmup" aria-labelledby="warmup-title">
+      <div className="warmup__head">
+        <h2 id="warmup-title" className="warmup__title">
+          Try one in 15 seconds
+        </h2>
+        <span className="warmup__steps" aria-label={!finished ? `Card ${index + 1} of ${WARMUP_CARDS.length}` : "Done"}>
+          {WARMUP_CARDS.map((c, i) => (
+            <span
+              key={c.id}
+              className="warmup__step"
+              data-state={i < index || finished ? "done" : i === index ? "current" : undefined}
+            />
+          ))}
+        </span>
+      </div>
 
       {!finished && card ? (
         <>
-          <p className="check-card__prompt">Rules or learned? {card.label}</p>
-          <div className="comp-row" role="group" aria-label="Pick rules or learned">
+          <p className="warmup__ask">Does it follow rules a person wrote, or patterns it learned from examples?</p>
+          <p className="warmup__item">{card.label}</p>
+          <div className="choice-group" role="group" aria-label="Pick rules or learned">
             <button
               type="button"
               className="button"
@@ -119,46 +132,43 @@ export function HomeWarmup() {
                 disabled={pick === null || confidence === null}
                 onClick={submitCard}
               >
-                Check
+                Check answer
               </button>
             ) : (
               <button type="button" className="button" data-variant="primary" onClick={nextCard}>
-                {index + 1 < WARMUP_CARDS.length ? "Next card" : "See readout"}
+                {index + 1 < WARMUP_CARDS.length ? "Next card" : "See how you did"}
               </button>
             )}
           </CheckBar>
           {revealed && confidence !== null && (
             <div className="check-reveal" role="status">
               <p>
-                <span
-                  className="status"
-                  data-status={pick === card.answer ? "ok" : "bad"}
-                >
+                <span className="status" data-status={pick === card.answer ? "ok" : "bad"}>
                   {pick === card.answer ? "✓ Right" : "✗ Not quite"}
                 </span>{" "}
-                {card.why}{" "}
-                <span className="mono">({scoreFactual(pick === card.answer)} XP)</span>
+                {card.why} <span className="mono">+{scoreFactual(pick === card.answer)} XP</span>
               </p>
             </div>
           )}
         </>
       ) : (
-        <div role="status">
-          <p className="check-card__prompt">
+        <div className="warmup__done" role="status">
+          <p className="warmup__readout">
             {certainCalls.length > 0
-              ? `You said Certain ${certainCalls.length} ${certainCalls.length === 1 ? "time" : "times"} and were right ${certainRight}.`
-              : `You got ${totalRight} of ${history.length} right without calling Certain once.`}
+              ? `You said 95% sure ${certainCalls.length} ${certainCalls.length === 1 ? "time" : "times"} and were right ${certainRight}.`
+              : `You got ${totalRight} of ${history.length} right without saying 95% sure once.`}
           </p>
+          <p className="warmup__next">Your four answers are saved in your progress, in this browser.</p>
           <div className="comp-row">
             <a className="button" data-variant="primary" href="/fundamentals/">
-              Explore Fundamentals
+              Go to Fundamentals
             </a>
             <a className="button" href="/progress/">
-              Open Progress
+              See your progress
             </a>
             <button
               type="button"
-              className="button"
+              className="button button--quiet"
               onClick={() => {
                 setIndex(0);
                 setHistory([]);
@@ -179,13 +189,13 @@ export function HomeWarmup() {
 export function SampleProfileLink() {
   return (
     <a
-      className="button"
+      className="button button--quiet sample-link"
       href="/progress/"
       onClick={() => {
         getClientStore().setActive("sample");
       }}
     >
-      Preview Sample Student Profile
+      Preview the Sample Student Profile
     </a>
   );
 }

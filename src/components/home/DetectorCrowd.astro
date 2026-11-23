@@ -33,16 +33,17 @@ const layouts = [
 ---
 
 <section class="crowd" aria-labelledby="crowd-title">
-  <div>
-    <div class="crowd__intro">
-      <h2 id="crowd-title" class="crowd__title">A person wrote every one of these 91 essays.</h2>
-      <p class="crowd__lede">
-        Researchers gave them to seven popular AI detectors. The writers were students learning English. Here's how
-        the detectors judged their work.
-      </p>
-    </div>
+  <div class="crowd__intro">
+    <p class="eyebrow">Why the working matters</p>
+    <h2 id="crowd-title" class="crowd__title">A person wrote every one of these 91 essays.</h2>
+    <p class="crowd__lede">
+      Researchers gave them to seven popular AI detectors. The writers were students learning English. Here's how the
+      detectors judged their work.
+    </p>
+  </div>
 
-    <figure class="crowd__figure">
+  <figure class="figure crowd__figure">
+    <div class="stage crowd__stage">
       {
         layouts.map((layout) => (
           <svg
@@ -79,53 +80,42 @@ const layouts = [
           </svg>
         ))
       }
-
-      <figcaption class="crowd__legend">
-        <ul>
-          <li><span class="key key--all" aria-hidden="true">✗</span> <strong>18</strong> flagged as AI by all seven detectors</li>
-          <li><span class="key key--some" aria-hidden="true"></span> <strong>71</strong> flagged by some of them</li>
-          <li><span class="key key--none" aria-hidden="true"></span> <strong>2</strong> never flagged</li>
-        </ul>
-        <p class="crowd__compare">
-          The same detectors were "near-perfect" on essays by US 8th graders. Same task, different writers. Liang et
-          al., <cite>Patterns</cite>, 2023.
-        </p>
-        <a class="crowd__link" href="/ethics/">Explore the casebook</a>
-      </figcaption>
-    </figure>
-  </div>
+      <ul class="crowd__legend">
+        <li><span class="key key--all" aria-hidden="true">✗</span><strong>18</strong> flagged as AI by all seven detectors</li>
+        <li><span class="key key--some" aria-hidden="true"></span><strong>71</strong> flagged by some of them</li>
+        <li><span class="key key--none" aria-hidden="true"></span><strong>2</strong> never flagged</li>
+      </ul>
+    </div>
+    <figcaption class="caption crowd__caption">
+      The same detectors were "near-perfect" on essays by US 8th graders. Same task, different writers. Source: Liang et
+      al., <cite>Patterns</cite>, 2023.
+      <a class="crowd__link" href="/ethics/">Read the Ethics cases</a>
+    </figcaption>
+  </figure>
 </section>
 
 <style>
-  /* An ink-dark band: the one place the page turns over. */
   .crowd {
-    --band-ink: var(--paper);
-    --band-muted: #b9bcc4;
-    --flag: #ff7a6b;
-    background: var(--ink);
-    color: var(--band-ink);
-    padding-block: var(--space-8);
-    margin-block: var(--space-7);
-    /* Full-bleed band without horizontal overflow. */
-    box-shadow: 0 0 0 100vmax var(--ink);
-    clip-path: inset(0 -100vmax);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: var(--hairline);
   }
   .crowd__title {
-    font-size: var(--step-display);
-    letter-spacing: var(--tracking-display);
-    line-height: 1;
-    max-width: 14ch;
-    color: var(--band-ink);
+    font-size: var(--step-2);
+    max-width: 22ch;
   }
   .crowd__lede {
-    color: var(--band-muted);
-    font-size: var(--step-1);
+    color: var(--ink-muted);
     max-width: 36rem;
   }
   .crowd__figure {
-    margin: var(--space-6) 0 0;
+    margin: var(--space-5) 0 0;
+  }
+  .crowd__stage {
+    padding-block: var(--space-5);
   }
   .crowd__people {
+    display: block;
     width: 100%;
     height: auto;
     overflow: visible;
@@ -142,86 +132,79 @@ const layouts = [
     }
   }
   .person {
-    fill: #5b606b;
+    fill: var(--control);
+  }
+  .person--none {
+    fill: var(--ink);
   }
   .person--some {
-    fill: none;
-    stroke: var(--flag);
-    stroke-width: 2.2;
+    fill: var(--paper-raised);
+    stroke: var(--bad);
+    stroke-width: 2;
   }
   .person--all {
-    fill: var(--flag);
+    fill: var(--bad);
   }
   .person__badge circle {
-    fill: var(--paper);
-    stroke: none;
+    fill: var(--paper-raised);
+    stroke: var(--bad);
+    stroke-width: 1.5;
   }
   .person__badge path {
-    stroke: var(--ink);
+    stroke: var(--bad);
     stroke-width: 2.4;
     stroke-linecap: round;
     fill: none;
   }
   .crowd__legend {
-    display: grid;
-    gap: var(--space-4);
-    margin-top: var(--space-5);
-  }
-  .crowd__legend ul {
     list-style: none;
-    padding: 0;
-    margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3) var(--space-6);
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4) 0 0;
+    border-top: 1px solid var(--rule-strong);
     max-width: none;
+    font-size: var(--step--1);
   }
   .crowd__legend li {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
+  .crowd__legend strong {
+    font-variant-numeric: tabular-nums;
+  }
   .key {
+    flex: none;
     display: inline-grid;
     place-items: center;
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1rem;
+    height: 1rem;
     border-radius: 50%;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 800;
+    line-height: 1;
   }
   .key--all {
-    background: var(--flag);
-    color: var(--ink);
+    background: var(--bad);
+    color: var(--paper-raised);
   }
   .key--some {
-    border: 2px solid var(--flag);
+    border: 2px solid var(--bad);
+    background: var(--paper-raised);
   }
   .key--none {
-    background: #5b606b;
+    background: var(--ink);
   }
-  .crowd__compare {
-    color: var(--band-muted);
-    margin: 0;
+  .crowd__caption {
+    max-width: 44rem;
   }
   .crowd__link {
-    color: var(--band-ink);
-    font-weight: 700;
-    justify-self: start;
-    text-decoration-thickness: 2px;
-  }
-  .crowd__link:focus-visible {
-    outline-color: var(--paper);
-  }
-
-
-  @media (min-width: 900px) {
-    .crowd__legend {
-      grid-template-columns: 1fr auto;
-      align-items: end;
-    }
-    .crowd__legend ul {
-      grid-column: 1 / -1;
-    }
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-left: var(--space-2);
+    font-weight: 600;
   }
 </style>

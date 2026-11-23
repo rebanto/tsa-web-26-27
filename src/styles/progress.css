@@ -1,0 +1,62 @@
+/* Progress page widgets. Imported by src/pages/progress.astro.
+ * Moved out of components.css as-is; restyle with the shared tokens. */
+
+.progress-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
+
+.widget-card {
+  padding: var(--space-4);
+  border: var(--hairline);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+}
+
+.prog-bars {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.prog-bar__row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-1);
+}
+
+.prog-bar__track {
+  height: 0.5rem;
+  background: var(--paper-sunk);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.prog-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-3);
+}
+
+.data-table th,
+.data-table td {
+  padding: var(--space-2);
+  border-bottom: var(--hairline);
+  text-align: left;
+}
+
+@media (min-width: 900px) {
+  .progress-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}

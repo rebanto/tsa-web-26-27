@@ -1,7 +1,8 @@
 ---
 /**
- * WP2.1 Page Shell: real phone + desktop header, live section progress meter,
- * bottom tab bar, Sample Profile ribbon, running head, and Highlight AI Examples footer switch.
+ * WP2.1 Page Shell: quiet draft strip (preview builds), phone + desktop header
+ * with live section progress, running head (breadcrumb line), Sample Profile
+ * ribbon, footer with the Highlight AI Examples switch, and the phone tab bar.
  */
 import "../styles/base.css";
 import textFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
@@ -11,9 +12,10 @@ import "../styles/checks.css";
 import "../styles/chrome.css";
 import "../styles/components.css";
 import { SITE } from "../config/site";
-import { shippedLessons } from "../core/content";
+import { lessons } from "../core/content";
 import { IS_PREVIEW_BUILD } from "../config/build";
-import { MobileTabBar, SiteFooterControls, SiteHeader } from "../components/chrome/SiteChrome";
+import { MobileTabBar, SiteFooterControls, SiteHeader, Wordmark } from "../components/chrome/SiteChrome";
+import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 
 interface Props {
   title?: string;
@@ -28,7 +30,9 @@ interface Props {
 
 const { title, description = SITE.description, runningHead, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
-const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.section }));
+// Completion counts out of the lessons that exist on this build: shipped
+// lessons in production; drafts too on previews, where they're playable.
+const shipped = lessons().map((l) => ({ id: l.data.id, section: l.data.section }));
 const currentPath = Astro.url.pathname;
 ---
 
@@ -41,13 +45,12 @@ const currentPath = Astro.url.pathname;
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#fbfaf7" />
+    <meta name="theme-color" content="#faf9f6" />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader client:idle shipped={shipped} currentPath={currentPath} runningHead={runningHead} />
     {IS_PREVIEW_BUILD && (
       <div class="draft-ribbon" role="note">
         <div class="page">
@@ -56,17 +59,37 @@ const currentPath = Astro.url.pathname;
         </div>
       </div>
     )}
+    <SiteHeader client:idle shipped={shipped} currentPath={currentPath} runningHead={runningHead} />
     <slot name="masthead" />
     <main id="main" class="page">
       <slot />
     </main>
     <footer class="site-footer">
       <div class="page site-footer__inner">
-        <ul class="site-footer__links">
-          <li><a href="/about/">About</a></li>
-          <li><a href="/cheat-sheet/">Cheat Sheet</a></li>
-          <li><a href="/references/">References</a></li>
-        </ul>
+        <div class="site-footer__about">
+          <Wordmark />
+          <p>
+            Lesson text is written by students. Every model output on the site is a labeled recording, and nothing here
+            runs a live AI.
+          </p>
+        </div>
+        <nav class="site-footer__nav" aria-label="Footer">
+          <div>
+            <p class="site-footer__heading">Learn</p>
+            <ul class="site-footer__links">
+              {SECTIONS.map((section) => <li><a href={`/${section}/`}>{SECTION_INFO[section].name}</a></li>)}
+            </ul>
+          </div>
+          <div>
+            <p class="site-footer__heading">Site</p>
+            <ul class="site-footer__links">
+              <li><a href="/progress/">Progress</a></li>
+              <li><a href="/cheat-sheet/">Cheat Sheet</a></li>
+              <li><a href="/references/">References and sources</a></li>
+              <li><a href="/about/">About</a></li>
+            </ul>
+          </div>
+        </nav>
         <SiteFooterControls client:idle />
       </div>
       <div class="page">
@@ -85,26 +108,18 @@ const currentPath = Astro.url.pathname;
     padding: var(--space-2) var(--space-3);
     background: var(--ink);
     color: var(--paper);
-    border-radius: var(--radius-1);
+    border-radius: var(--radius-2);
     z-index: 30;
   }
   .skip-link:focus {
     top: var(--space-2);
   }
   main {
-    padding-block: var(--space-6) var(--space-8);
+    padding-block: var(--space-5) var(--space-8);
   }
-  .draft-ribbon {
-    background: var(--unsure-wash);
-    border-bottom: 1px solid var(--unsure);
-    color: var(--ink);
-    font-size: var(--step--1);
-    padding-block: var(--space-2);
-  }
-  .site-footer {
-    border-top: var(--border);
-    padding-block: var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
-    color: var(--ink-muted);
-    font-size: var(--step--1);
+  @media (min-width: 900px) {
+    main {
+      padding-block: var(--space-6) var(--space-9);
+    }
   }
 </style>

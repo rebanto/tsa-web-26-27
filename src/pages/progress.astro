@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { ProgressView } from "../components/progress/ProgressView";
 import { shippedLessons } from "../core/content";
+import "../styles/progress.css";
 
 const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.section }));
 ---

@@ -1,42 +1,101 @@
-/* Check bar, dial and stub styles. Phone first. */
+/* Check bar, confidence dial and stub styles. Phone first.
+ *
+ * The check bar holds the dial (on confidence checks) and the answer button.
+ * It wraps: dial and button sit side by side when there's room, stacked when
+ * there isn't. While a check is active on a phone it sticks to the bottom of
+ * the screen, just above the tab bar, in thumb reach. Its side padding follows
+ * --bar-pad and its resting surface --bar-bg (the gutter and paper by
+ * default; a .stage or .comp-box sets its own). Markup (CheckBar.tsx):
+ *   .check-bar[data-active] > .check-bar__inner > (dial, button) */
 .check-bar {
-  display: grid;
-  gap: var(--space-3);
-  margin-block: var(--space-4);
+  margin-block: var(--space-4) 0;
 }
-/* On phones the active check bar sticks in thumb reach. */
+.check-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+}
+.check-bar__inner > .confidence-dial,
+.check-bar__inner > fieldset {
+  flex: 1 1 20rem;
+}
+.check-bar__inner > .button {
+  flex: 0 0 auto;
+  min-width: 8rem;
+}
+/* With no dial, the button keeps its natural width at the start. */
+.check-bar__inner > .button:only-child {
+  min-width: 9rem;
+}
+
+/* Active on a phone: sticky above the tab bar. The bar takes the surface
+   it sits on (--bar-bg; a stage sets its own), so at rest it blends in. */
 .check-bar[data-active] {
   position: sticky;
-  bottom: 0;
+  bottom: var(--tab-bar-h);
   z-index: 5;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
-  background: var(--paper-raised);
-  border-top: 1px solid var(--control);
-  box-shadow: 0 -4px 12px rgb(28 26 22 / 0.08);
+  margin-inline: calc(-1 * var(--bar-pad, var(--gutter)));
+  container-type: scroll-state;
+}
+.check-bar[data-active] > .check-bar__inner {
+  padding: var(--space-3) var(--bar-pad, var(--gutter));
+  background: var(--bar-bg, var(--paper));
+  border-top: 1px solid var(--rule);
+  transition:
+    box-shadow var(--duration-2) var(--ease),
+    border-color var(--duration-2) var(--ease);
+}
+@supports (container-type: scroll-state) {
+  .check-bar[data-active] > .check-bar__inner {
+    border-top-color: transparent;
+  }
+  @container scroll-state(stuck: bottom) {
+    .check-bar[data-active] > .check-bar__inner {
+      background: var(--paper-raised);
+      border-top-color: var(--rule);
+      box-shadow: var(--shadow-float);
+    }
+  }
+}
+/* On phones the button spans the bar so it's easy to hit one-handed. */
+.check-bar[data-active] .check-bar__inner > .button {
+  flex: 1 1 100%;
 }
 @media (min-width: 900px) {
   .check-bar[data-active] {
     position: static;
     margin-inline: 0;
+    container-type: normal;
+  }
+  .check-bar[data-active] > .check-bar__inner {
     padding: 0;
     background: none;
     border: 0;
     box-shadow: none;
   }
-  .check-bar {
-    grid-template-columns: 1fr auto;
-    align-items: end;
+  .check-bar[data-active] .check-bar__inner > .button {
+    flex: 0 0 auto;
   }
+}
+
+/* Five segments never stretch wider than they need to. */
+.confidence-dial {
+  max-width: 34rem;
+}
+/* The dial's legend reads as a question, not a form label. */
+.confidence-dial > legend:not(.visually-hidden) {
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
 .check-stub,
 .composition-stub {
   margin-block: var(--space-5);
   padding: var(--space-4);
-  border: 1px dashed var(--control);
-  border-radius: var(--radius-2);
-  background: var(--paper-raised);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper-sunk);
 }
 .check-stub__type {
   margin: 0 0 var(--space-2);
