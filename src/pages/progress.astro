@@ -16,7 +16,7 @@ const path = coursePath(visibleLessons.map(({ data, url }) => ({ ...data, url })
   <div class="progress-page">
     <h1>Progress</h1>
     <p class="lede">Your place in the course, saved in this browser.</p>
-    <ProgressView client:idle startUrl={path[0]?.url ?? "/fundamentals/"}>
+    <ProgressView client:idle startUrl={path[0]?.url ?? "/fundamentals/"} lessonIds={path.map((l) => l.id)}>
       <CoursePath lessons={visibleLessons} showEmptyParts />
     </ProgressView>
   </div>
