@@ -17,7 +17,7 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 | B. Compositions & lesson pieces | the 6 compositions (usable), `How this works`, mechanism links, takeaway card | 2.1 | DL (open to share) |
 | C. Recording pipeline | the script, first batch | 2.2 | |
 | D. Fundamentals frame + F1 | Manual index, F1 sort + ELIZA/Markov/Transformer, warm-up cards | 2.3 | DL (open to share) |
-| E. Tools frame + T1 | Workbench index, T1 Tool Guide + Matchmaker | 2.3 | DL (open to share) |
+| E. Tools frame + T1 | Workbench index, T1 Tool Guide + Matchmaker | 2.3 | Codex (agent), T1 lesson, 2026-11-22 |
 | F. Ethics frame + E3 | Casebook index, Case Folder frame, E3 Air Canada | 2.3 | DL (open to share) |
 | G. Site pages v1 | Home v1, Progress v1, Glossary, About, References, 404 | 2.4 | DL (open to share) |
 
