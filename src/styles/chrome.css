@@ -231,7 +231,8 @@ html {
   }
 }
 
-@media (min-width: 900px) {
+/* Keep the single-row navigation and every label readable when References fits. */
+@media (min-width: 62rem) {
   html {
     scroll-padding-block-end: 0;
   }
