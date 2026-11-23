@@ -29,7 +29,18 @@ Read these first: [docs/webmaster/philosophy.md](docs/webmaster/philosophy.md) (
 | `npm run performance:summary` | summarize the raw Lighthouse reports; full reports are Actions artifacts |
 | `npm run ci` | everything above, in CI order |
 
-The validation workflow runs `npm run ci` on every PR and every push to `main`; the separate mobile workflow builds and runs Lighthouse. See [performance checks](docs/webmaster/performance-checks.md) for deployment triggers and measurement limits. Require these checks in GitHub branch protection before claiming a red check blocks merging.
+The validation workflow runs `npm run ci` on every PR and every push to `main`; the deploy workflow publishes it to Vercel and runs mobile Lighthouse on the live deploy. See [performance checks](docs/webmaster/performance-checks.md) for deployment triggers and measurement limits. Require these checks in GitHub branch protection before claiming a red check blocks merging.
+
+## Deploys
+
+Hosting is Vercel (project `tsa-web-26-27`, production at https://tsa-web-26-27.vercel.app). `.github/workflows/deploy.yml` deploys with the Vercel CLI, not Vercel's GitHub app:
+
+- **Every PR from this repo** gets a preview deploy. A comment on the PR gives the preview link and its mobile Lighthouse results, and it updates on every push. Open the link on your phone.
+- **Every push to `main`** deploys production.
+- PRs from forks get CI but no deploy, because they can't see the token.
+
+The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the "Rebanto's projects" team; it expires every 90 days, so replace it in Settings → Secrets and variables → Actions) and the repo variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. You never need a Vercel account to open a preview. Deploy from your own machine only if the workflow is down: `npx vercel deploy` (needs access to the Vercel team).
+
 
 ## Where things live
 
