@@ -35,7 +35,7 @@ export function Wordmark() {
     <span className="wordmark" aria-hidden="true">
       {SITE.name.split(/(?= )/).map((piece, i) => (
         <span key={i} className="wordmark__tile">
-          {piece.trim()}
+          {piece}
         </span>
       ))}
     </span>
@@ -67,20 +67,17 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
                 <a
                   key={section}
                   className="desktop-nav__link"
+                  data-section={section}
                   href={`/${section}/`}
                   aria-current={isSectionActive(section) ? "page" : undefined}
                   title={info.question}
                 >
-                  <span className="desktop-nav__section">
-                    <span className="desktop-nav__name">
-                      {info.name}
-                      <span className="desktop-nav__count">
-                        {c.done}/{c.total}
-                        <span className="visually-hidden"> done</span>
-                      </span>
-                    </span>
-                    <span className="desktop-nav__question">{info.question}</span>
+                  <span>{info.name}</span>
+                  <span className="desktop-nav__count">
+                    {c.done}/{c.total}
+                    <span className="visually-hidden"> done</span>
                   </span>
+                  <span className="desktop-nav__question">{info.question}</span>
                 </a>
               );
             })}

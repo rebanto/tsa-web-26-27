@@ -20,12 +20,13 @@ export interface NoteSource {
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!);
 
-const ORGANISATION =
-  /\b(Inc|LLC|Ltd|Company|Corporation|Tribunal|Court|Commission|Institute|Association|Agency|Department|Foundation|Organi[sz]ation|University|contributors|affiliates)\b/i;
+// cspell:ignore Organisation
+const ORGANIZATION =
+  /\b(Inc|LLC|Ltd|Company|Corporation|Tribunal|Court|Commission|Institute|Association|Agency|Department|Foundation|Organisation|Organization|University|contributors|affiliates)\b/i;
 
-/** An author's surname; organisations ("Federal Communications Commission") keep their whole name. */
+/** An author's surname; organizations ("Federal Communications Commission") keep their whole name. */
 function surname(author: string): string {
-  return ORGANISATION.test(author) || !author.includes(" ") ? author : author.split(" ").at(-1)!;
+  return ORGANIZATION.test(author) || !author.includes(" ") ? author : author.split(" ").at(-1)!;
 }
 
 /** `Weizenbaum, 1976`, `Jurafsky & Martin` or `Liang et al., 2023` (APA-style short form). */

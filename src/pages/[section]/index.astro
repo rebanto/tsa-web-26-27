@@ -53,13 +53,13 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
 >
   <header class="section-head" data-section={section} slot="masthead">
     <div class="page">
-    <p class="section-head__register">{register}</p>
-    <h1 class="section-head__title">{info.name}</h1>
-    <p class="section-head__question">{info.question}</p>
-    <p class="section-head__blurb">{blurb[section]}</p>
-    <p class="section-head__progress mono">
-      <span data-live-done data-lessons={shippedIds}>0</span> of {shippedCount} done
-    </p>
+      <p class="section-head__register">{register}</p>
+      <h1 class="section-head__title">{info.name}</h1>
+      <p class="section-head__question">{info.question}</p>
+      <p class="section-head__blurb">{blurb[section]}</p>
+      <p class="section-head__progress mono">
+        <span data-live-done data-lessons={shippedIds}>0</span> of {shippedCount} done
+      </p>
     </div>
   </header>
   <LiveProgress />
@@ -87,11 +87,12 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
                 <p>{l.data.figure.title}</p>
               </div>
               {l.data.status === "draft" && <span class="status manual-item__status" data-status="unsure">~ Draft</span>}
-              {downstream.length > 0 && (
-                <p class="mono manual-item__links">
-                  Where this shows up → {downstream.map((d) => d.title).join(", ")}
-                </p>
-              )}
+              <p class="mono manual-item__links">
+                Where this shows up →{" "}
+                {downstream.length === 0 ? "No linked lessons yet" : downstream.map((target, i) => (
+                  <>{i > 0 && ", "}<a href={target.url}>{target.title}{target.status === "draft" && " (draft)"}</a></>
+                ))}
+              </p>
             </li>
           );
         })}
@@ -110,11 +111,13 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
                   <span class="mono">{figureLabel(l.data, numbered)}</span>
                 </div>
                 <p>{l.data.figure.title}</p>
-                {origins.length > 0 && (
-                  <p class="mono">
-                    Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
-                  </p>
-                )}
+                {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+                <p class="mono">
+                  Why it happens ←{" "}
+                  {origins.length ? origins.map(({ mechanism, lesson }, i) => (
+                    <>{i > 0 && ", "}<a href={lesson.url}>{MECHANISM_LABELS[mechanism]}{lesson.status === "draft" && " (draft)"}</a></>
+                  )) : "No linked lesson yet"}
+                </p>
               </li>
             );
           })}
@@ -168,7 +171,10 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
               <p>{l.data.figure.title}</p>
               {origins.length > 0 && (
                 <p class="mono docket-item__links">
-                  Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
+                  Why it happens ←{" "}
+                  {origins.map(({ mechanism, lesson }, i) => (
+                    <>{i > 0 && ", "}<a href={lesson.url}>{MECHANISM_LABELS[mechanism]}{lesson.status === "draft" && " (draft)"}</a></>
+                  ))}
                 </p>
               )}
             </li>

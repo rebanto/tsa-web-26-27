@@ -9,13 +9,13 @@
  */
 import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
+import LiveProgress from "../components/progress/LiveProgress.astro";
+import { figureLabel } from "../core/lesson-numbers";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
 import { recordedOutput } from "../core/recorded";
 import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
-import LiveProgress from "../components/progress/LiveProgress.astro";
-import { figureLabel } from "../core/lesson-numbers";
 import LessonFan from "../components/home/LessonFan.astro";
 import DetectorCrowd from "../components/home/DetectorCrowd.astro";
 import { percent, showToken } from "../figures/NextTokenFan";
@@ -37,7 +37,6 @@ const register: Record<Section, { label: string; doing: string }> = {
   ethics: { label: "The casebook", doing: "Weigh the evidence in real cases, then make the call yourself." },
 };
 const numbered = lessons().map(({ data }) => data);
-const shippedIn = (section: Section) => lessons(section).filter(({ data }) => data.status === "shipped");
 ---
 
 <Base>
@@ -137,7 +136,7 @@ const shippedIn = (section: Section) => lessons(section).filter(({ data }) => da
         SECTIONS.map((section, index) => {
           const info = SECTION_INFO[section];
           const list = lessons(section);
-          const shipped = shippedIn(section);
+          const shipped = list.filter(({ data }) => data.status === "shipped");
           return (
             <li class="band" data-section={section}>
               <a class="band__link" href={`/${section}/`}>
@@ -164,7 +163,7 @@ const shippedIn = (section: Section) => lessons(section).filter(({ data }) => da
                       <div>
                         <a href={url}>{data.title}</a>
                         {data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
-                        <span class="status" data-status="ok" data-lesson-done={data.id} hidden>? Done</span>
+                        <span class="status" data-status="ok" data-lesson-done={data.id} hidden>✓ Done</span>
                         <div>{data.figure.title}</div>
                       </div>
                     </li>

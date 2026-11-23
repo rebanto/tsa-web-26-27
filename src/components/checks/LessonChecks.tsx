@@ -86,8 +86,8 @@ export function LessonChecks({ lessonId, section, checks, sources = {} }: Lesson
 
   // The takeaway is the last step; it stays dimmed until every check is answered.
   useEffect(() => {
-    document.getElementById(`takeaway-${lessonId}`)?.toggleAttribute("data-upcoming", !allDone);
-  }, [allDone, lessonId]);
+    document.getElementById(`takeaway-${lessonId}`)?.toggleAttribute("data-upcoming", checks.length > 0 && !allDone);
+  }, [allDone, checks.length, lessonId]);
 
   const markDone = (checkId: string) => setCompletedLocally((prev) => ({ ...prev, [checkId]: true }));
 

@@ -682,6 +682,9 @@ html:has(.sheet[open]) {
 }
 
 @media (min-width: 900px) {
+  .source-note__toggle {
+    display: none;
+  }
   .source-note__marker {
     cursor: default;
     pointer-events: none;
@@ -700,8 +703,9 @@ html:has(.sheet[open]) {
     border-left: 1px solid var(--rule);
     background: none;
   }
-  .lesson__prose,
+  .lesson__prose:has(.source-note),
   .has-margin-notes {
+    display: flow-root;
     max-width: calc(var(--measure) + 15rem);
     padding-right: 15rem;
   }

@@ -122,7 +122,7 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
   <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
 
   <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-  <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} tabindex="-1">
+  <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">
     <TakeawayCard takeaway={lesson.takeaway} />
   </div>
 </article>
