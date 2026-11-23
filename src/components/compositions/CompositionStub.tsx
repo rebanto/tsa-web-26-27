@@ -25,7 +25,7 @@ export function CompositionStub({ composition, config }: CompositionStubProps) {
   return (
     <div className="composition-stub" data-composition={composition}>
       <p className="composition-stub__name">
-        <strong>{info.name}</strong> <span className="mono">(stub)</span>
+        <strong>{info.name}</strong> <span className="muted">(stub)</span>
       </p>
       <p>{info.does}</p>
       <pre>{JSON.stringify(config, null, 2)}</pre>

@@ -8,3 +8,7 @@
 .figure-zoom:modal .figure-zoom__toolbar { position: sticky; top: calc(-1 * var(--space-4)); z-index: 1; background: var(--paper); padding: var(--space-3) 0; border-top: 0; border-bottom: 1px solid var(--rule); }
 .figure-zoom:modal .lesson__figure { margin-inline: 0; }
 @media (min-width: 900px) { .figure-zoom:modal { inset: var(--space-5); padding: var(--space-6); } .figure-zoom:modal .figure-zoom__toolbar { top: calc(-1 * var(--space-6)); } }
+
+.figure-zoom:not(:modal) .figure-zoom__toolbar { justify-content: flex-end; }
+.figure-zoom:not(:modal) .figure-zoom__toolbar > span { display: none; }
+.figure-zoom:modal .lesson__figure .stage { margin-inline: 0; }

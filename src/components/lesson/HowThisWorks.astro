@@ -8,12 +8,14 @@ import type { HowItWorks } from "../../core/contracts/lesson";
 
 interface Props {
   panel: HowItWorks;
+  bodyOnly?: boolean;
 }
-const { panel } = Astro.props;
+const { panel, bodyOnly = false } = Astro.props;
+const Wrapper = bodyOnly ? Fragment : "details";
 ---
 
-<details class="how">
-  <summary class="how__summary">How this works</summary>
+<Wrapper class="how disclosure">
+  {!bodyOnly && <summary class="how__summary">How this works</summary>}
   <div class="how__body">
     <p>{panel.summary}</p>
     {
@@ -29,28 +31,25 @@ const { panel } = Astro.props;
       )
     }
   </div>
-</details>
+</Wrapper>
 
 <style>
   .how {
-    margin-block: var(--space-4);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-2);
-    background: var(--paper-raised);
-  }
-  .how__summary {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
-    padding-inline: var(--space-4);
-    font-weight: 700;
-    cursor: pointer;
+    margin-top: var(--space-4);
+    border-top: 1px solid var(--rule-strong);
   }
   .how__body {
-    padding: 0 var(--space-4) var(--space-4);
+    padding-top: var(--space-2);
   }
   .how__code {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-3);
+  }
+  .how__code pre {
+    margin-block: 0;
+    background: var(--paper-raised);
+  }
+  .how__body > :last-child {
+    margin-bottom: 0;
   }
   .how__code figcaption {
     margin-top: var(--space-1);

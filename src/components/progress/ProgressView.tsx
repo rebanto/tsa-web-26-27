@@ -1,174 +1,498 @@
-import { useState, type ReactNode, type SubmitEvent } from "react";
-import { CONFIDENCE_LABELS, LENS_LABELS } from "../../core/contracts/vocab";
+/**
+ * cspell:ignore noninteractive
+ * Progress (WP2.4), computed entirely from saved events by src/core/selectors:
+ * - Totals: XP, lessons finished, checks answered (out of the checks on this
+ *   build plus the Home warm-up), with the XP working shown underneath
+ * - Completion per section, one segment per lesson that exists on this build
+ * - Calibration as a chart (HTML labels, so text stays 12–13px at any width)
+ *   with a chart/table switch beside the heading
+ * - Empty state: one message, the warm-up, and the sample student. The one way
+ *   into the sample is the button here; the way back is the ribbon's button.
+ * - Skill badges (src/core/badges.ts): each rule in plain words, muted until earned
+ * - Backup codes as a quiet utility at the bottom
+ */
+import { useState } from "react";
+import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, ethicsProfile, firstAnswers, xpBreakdown } from "../../core/selectors";
-import { useProgressEvents } from "../../core/client-store";
-import { CalibrationChart } from "./CalibrationChart";
-import { BadgeArt } from "./BadgeArt";
+import { calibration, completion, ethicsProfile, firstAnswers, totalXp, type CalibrationBucket } from "../../core/selectors";
+import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
+import type { ProgressEvent } from "../../core/contracts/events";
+import { WARMUP_CARDS } from "../home/warmup-cards";
 import { badges as computeBadges } from "../../core/badges";
+import { BadgeArt } from "./BadgeArt";
 
-export function ProgressView({ startUrl, lessonIds, children }: { startUrl: string; lessonIds: readonly string[]; children: ReactNode }) {
+export interface ProgressLesson {
+  id: string;
+  section: Section;
+  title: string;
+  url: string;
+  checkIds: string[];
+}
+
+export interface ProgressViewProps {
+  /** The lessons that count on this build: the same list the header counts. */
+  lessons: ProgressLesson[];
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function rulingCount(events: readonly ProgressEvent[]): number {
+  return new Set(events.filter((e) => e.type === "ethics.ruling").map((e) => e.checkId)).size;
+}
+
+function completedIds(events: readonly ProgressEvent[]): Set<string> {
+  return new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
+}
+
+export function ProgressView({ lessons }: ProgressViewProps) {
   const { events, activeProfile, store } = useProgressEvents();
-  const [exportOut, setExportOut] = useState("");
-  const [importIn, setImportIn] = useState("");
-  const [importMsg, setImportMsg] = useState("");
-  const xp = xpBreakdown(events);
-  const buckets = calibration(firstAnswers(events));
-  const ethics = ethicsProfile(events);
-  const sample = activeProfile === "sample";
-  const badgeList = computeBadges(events, { lessonIds });
-  const earnedCount = badgeList.filter((b) => b.earned).length;
+  const canSave = useCanSaveProgress();
+  const isSample = activeProfile === "sample";
 
-  function handleImport(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    try {
-      store.importCode(importIn);
-      setImportIn("");
-      setExportOut("");
-      setImportMsg("Progress restored from code.");
-    } catch {
-      setImportMsg("That backup code is invalid or incomplete.");
-    }
-  }
+  const counts = completion(events, lessons);
+  const done = completedIds(events);
+  const next = lessons.find((lesson) => !done.has(lesson.id));
+  const profile = ethicsProfile(events);
+  const xp = totalXp(events);
+  const answers = firstAnswers(events);
+  const rightFirst = answers.filter((a) => a.correct).length;
+  const rulings = rulingCount(events);
+  const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
+  const checksAnswered = new Set(events.flatMap((event) =>
+    (event.type === "check.answered" || event.type === "ethics.ruling") && availableChecks.has(event.checkId)
+      ? [event.checkId]
+      : [],
+  )).size;
+  const lessonsDone = SECTIONS.reduce((sum, s) => sum + counts[s].done, 0);
+  const lessonsTotal = SECTIONS.reduce((sum, s) => sum + counts[s].total, 0);
+  const isEmpty = events.length === 0 && !isSample;
 
   return (
-    <div>
-      {!sample && (
-        <div className="progress-actions">
-          {events.length === 0 && (
-            <a className="button" data-variant="primary" href={startUrl}>Start lesson 1</a>
-          )}
-          <button type="button" className="button" onClick={() => store.setActive("sample")}>
-            Preview Sample Student Profile
-          </button>
+    <div className="pv">
+      {!isSample && !canSave && (
+        <p className="pv-storage-note">Progress can’t be saved in this browser. <a href="#backup">Use a backup code</a> before leaving.</p>
+      )}
+      {isEmpty ? (
+        <div className="pv-empty">
+          <p className="pv-empty__title">Your course progress starts here.</p>
+          <p className="pv-empty__text">Answer one check and this page starts filling in.</p>
+          <div className="pv-actions">
+            <a className="button button--primary" href="/#warm-up">
+              Try the warm-up
+            </a>
+            <button type="button" className="button" onClick={() => store.setActive("sample")}>
+              See a sample student’s progress
+            </button>
+          </div>
         </div>
+      ) : (
+        !isSample && (
+          <button type="button" className="button button--quiet pv-profile" onClick={() => store.setActive("sample")}>
+            See a sample student’s progress
+          </button>
+        )
       )}
 
-      <section className="progress-section" aria-labelledby="progress-course-title">
-        <h2 id="progress-course-title">Course completion</h2>
-        {children}
-      </section>
+      {!isEmpty && (
+        <>
+          <section className="pv-summary" aria-label="Totals">
+            <div className="pv-stat pv-stat--xp">
+              <p className="pv-stat__label">{isSample ? "Sample student’s XP" : "Total XP"}</p>
+              <p className="pv-stat__value">
+                {xp}
+                <span className="pv-stat__unit"> XP</span>
+              </p>
+            </div>
+            <div className="pv-stat">
+              <p className="pv-stat__label">Lessons finished</p>
+              <p className="pv-stat__value">
+                {lessonsDone}
+                <span className="pv-stat__unit"> of {lessonsTotal}</span>
+              </p>
+            </div>
+            <div className="pv-stat">
+              <p className="pv-stat__label">Checks answered</p>
+              <p className="pv-stat__value">
+                {checksAnswered}
+                <span className="pv-stat__unit"> of {availableChecks.size}</span>
+              </p>
+            </div>
+            <div className="pv-how">
+              <p className="pv-how__working">
+                {rightFirst} first {rightFirst === 1 ? "answer" : "answers"} right × {FACTUAL_CORRECT_XP} XP
+                {rulings > 0 && (
+                  <>
+                    {" "}
+                    + {rulings} Ethics {rulings === 1 ? "ruling" : "rulings"} × {ETHICS_STEP_XP} XP
+                  </>
+                )}
+              </p>
+              <details className="pv-details">
+                <summary>How XP is counted</summary>
+                <dl className="pv-rules">
+                  <dt>Factual checks</dt>
+                  <dd>
+                    {FACTUAL_CORRECT_XP} XP when your first answer is right, none when it’s wrong. Answering again
+                    adds nothing.
+                  </dd>
+                  <dt>Ethics rulings</dt>
+                  <dd>
+                    {ETHICS_STEP_XP} XP for each ruling you make, whatever you decide. Rulings aren’t graded right or
+                    wrong.
+                  </dd>
+                  <dt>How sure you said you were</dt>
+                  <dd>Never changes XP. It only feeds the calibration chart below.</dd>
+                </dl>
+              </details>
+            </div>
+          </section>
+          {next && <p className="pv-next"><strong>Next up</strong> <a href={next.url}>{next.title} →</a></p>}
 
-      <section className="progress-section" aria-labelledby="progress-xp-title">
-        <h2 className="visually-hidden" id="progress-xp-title">Experience points</h2>
-        <p className="progress-xp mono">{xp.total} XP</p>
-        <details>
-          <summary>How this works</summary>
-          <p>
-            Each correct first answer earns {FACTUAL_CORRECT_XP} XP. An Ethics ruling earns {ETHICS_STEP_XP} XP
-            for taking part. Confidence does not affect XP.
-          </p>
-          <p className="mono">
-            {xp.factualRight} × {FACTUAL_CORRECT_XP} + {xp.rulings} × {ETHICS_STEP_XP} = {xp.total} XP
-          </p>
-          <p>A lesson counts as done once you finish its required checks, whatever your answers.</p>
-        </details>
-      </section>
+          <section className="pv-section" aria-labelledby="pv-sections-title">
+            <h2 id="pv-sections-title" className="pv-h2">
+              By section
+            </h2>
+            <ul className="pv-sections">
+              {SECTIONS.map((sec) => {
+                const c = counts[sec];
+                const list = lessons.filter((l) => l.section === sec);
+                return (
+                  <li key={sec} className="pv-sec">
+                    <div className="pv-sec__head">
+                      <a className="pv-sec__name" href={`/${sec}/`}>
+                        {SECTION_INFO[sec].name}
+                      </a>
+                      <span className="pv-sec__count">
+                        {c.done} of {c.total}
+                      </span>
+                    </div>
+                    {list.length > 0 ? (
+                      <>
+                        <span className="pv-meter" aria-hidden="true">
+                          {list.map((l) => (
+                            <span key={l.id} className="pv-meter__seg" data-done={done.has(l.id) || undefined} />
+                          ))}
+                        </span>
+                        <ul className="pv-lessons">
+                          {list.map((l) => {
+                            const isDone = done.has(l.id);
+                            return (
+                              <li key={l.id} data-done={isDone || undefined}>
+                                <span className="pv-lessons__mark" aria-hidden="true">
+                                  {isDone ? "✓" : ""}
+                                </span>
+                                <a href={l.url}>{l.title}</a>
+                                <span className="visually-hidden">{isDone ? ", done" : ", not done yet"}</span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </>
+                    ) : (
+                      <p className="pv-sec__none">No lessons on this build yet.</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
 
-      <section className="progress-section" aria-labelledby="progress-calibration-title">
-        <h2 id="progress-calibration-title">Confidence calibration</h2>
-        <p>Compare how sure {sample ? "the sample learner was" : "you were"} with how often the first answers were right.</p>
-        <CalibrationChart buckets={buckets} label={sample ? "Sample" : "You"} />
-        <details>
-          <summary>Show the exact numbers</summary>
-          <table className="data-table">
-            <caption className="visually-hidden">Confidence buckets for {sample ? "the sample profile" : "your profile"}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Confidence</th>
-                <th scope="col">Right</th>
-                <th scope="col">Accuracy</th>
-                <th scope="col">Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {buckets.map((b) => (
-                <tr key={b.confidence}>
-                  <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
-                  <td>{b.correct} of {b.n}</td>
-                  <td>{b.accuracy === null ? "—" : `${Math.round(b.accuracy * 100)}%`}</td>
-                  <td>{b.meanScore === null ? "—" : b.meanScore.toFixed(1)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p>
-            Confidence scores average the rounded value of <code>100 × (1 + log₂₀ p)</code> for each answer.
-            Here <var>p</var> is your reported confidence for a right answer, or 1 minus that confidence
-            for a wrong answer. Confident mistakes cost more. A dash means there were no answers at that level.
-          </p>
-        </details>
-      </section>
-
-      <section className="progress-section" aria-labelledby="progress-ethics-title">
-        <h2 id="progress-ethics-title">Ethics Profile</h2>
-        {ethics.rulings === 0 ? (
-          <p>Finish an Ethics ruling to see which lenses you chose.</p>
-        ) : (
-          <>
-            <p>New evidence changed your call in {ethics.shifted} of {ethics.rulings} rulings.</p>
-            <table className="data-table">
-              <thead>
-                <tr><th scope="col">Lens</th><th scope="col">Times chosen</th></tr>
-              </thead>
-              <tbody>
-                {ethics.lenses.map(({ lens, count }) => (
-                  <tr key={lens}><th scope="row">{LENS_LABELS[lens]}</th><td>{count}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </>
-        )}
-      </section>
-
-      <section className="progress-section" aria-labelledby="progress-badges-title">
-        <h2 id="progress-badges-title">Skill badges</h2>
-        <p>
-          {earnedCount} of {badgeList.length} earned. Badges reward understanding, not how much you click:
-          right first answers, honest confidence, and changing your mind when the evidence changes.
-        </p>
-        <ul className="badge-grid">
-          {badgeList.map((b) => (
-            <li key={b.id} className="badge" data-earned={b.earned ? "" : undefined}>
-              <BadgeArt id={b.id} />
-              <div className="badge__text">
-                <p className="badge__name">
-                  {b.name}
-                  <span className="badge__state">{b.earned ? <><span aria-hidden="true">✓ </span>Earned</> : "Not yet"}</span>
-                </p>
-                <p className="badge__criteria">{b.criteria}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="progress-section" aria-labelledby="progress-backup-title">
-        <h2 id="progress-backup-title">Backup and restore</h2>
-        <details>
-          <summary>Move progress between devices</summary>
-          <p>Copy a backup code to move your own progress. Restoring a code replaces the progress saved in this browser.</p>
-          <div className="progress-backup">
-            <button type="button" className="button" onClick={() => setExportOut(store.exportCode())}>
-              Generate backup code
-            </button>
-            {exportOut && (
-              <label>
-                Your backup code
-                <textarea readOnly rows={2} value={exportOut} onFocus={(event) => event.currentTarget.select()} />
-              </label>
+          <Calibration buckets={calibration(answers)} />
+          <section className="pv-section" aria-labelledby="progress-ethics-title">
+            <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
+            {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
+              <>
+                <p>New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
+                <ul className="pv-lenses">
+                  {profile.lenses.map(({ lens, count }) => <li key={lens}>{LENS_LABELS[lens]} <strong>{count}</strong></li>)}
+                </ul>
+              </>
             )}
-            <form className="progress-backup" onSubmit={handleImport}>
-              <label>
-                Paste a backup code
-                <input type="text" value={importIn} onChange={(event) => setImportIn(event.target.value)} />
-              </label>
-              <button type="submit" className="button" disabled={!importIn.trim()}>Restore code</button>
-              <p role="status">{importMsg}</p>
-            </form>
-          </div>
-        </details>
-      </section>
+          </section>
+          <Badges events={events} lessonIds={lessons.map((l) => l.id)} />
+        </>
+      )}
+
+      <Backup collapsed={isEmpty && canSave} />
     </div>
+  );
+}
+
+function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lessonIds: readonly string[] }) {
+  const list = computeBadges(events, { lessonIds });
+  const earned = list.filter((b) => b.earned).length;
+  return (
+    <section className="pv-section" aria-labelledby="pv-badges-title">
+      <h2 id="pv-badges-title" className="pv-h2">Skill badges</h2>
+      <p className="muted">
+        {earned} of {list.length} earned. Badges reward understanding, not clicks: right first answers, honest confidence,
+        and changing your mind when the evidence changes.
+      </p>
+      <ul className="badge-grid">
+        {list.map((b) => (
+          <li key={b.id} className="badge" data-earned={b.earned ? "" : undefined}>
+            <BadgeArt id={b.id} />
+            <div className="badge__text">
+              <p className="badge__name">
+                {b.name}
+                <span className="badge__state">{b.earned ? <><span aria-hidden="true">✓ </span>Earned</> : "Not yet"}</span>
+              </p>
+              <p className="badge__criteria">{b.criteria}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Calibration({ buckets }: { buckets: CalibrationBucket[] }) {
+  const [table, setTable] = useState(false);
+  const total = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
+
+  return (
+    <section className="pv-section pv-cal" aria-labelledby="pv-cal-title">
+      <div className="pv-cal__head">
+        <h2 id="pv-cal-title" className="pv-h2">Calibration</h2>
+        {total > 0 && (
+          <button
+            type="button"
+            className="button button--quiet button--small"
+            onClick={() => setTable(!table)}
+            aria-controls="pv-cal-view"
+          >
+            {table ? "Show as a chart" : "Show as a table"}
+          </button>
+        )}
+      </div>
+      {total > 0 ? (
+        <div className="pv-cal__body">
+          <div>
+            <p>When you say you’re 75% sure, are you right about 75% of the time?</p>
+            <p className="small muted">{total < 5 ? `Too early to see a pattern (${plural(total, "answer")}).` : `Based on ${plural(total, "first answer")} with a confidence rating.`}</p>
+          </div>
+          <div id="pv-cal-view" className="pv-cal__view">
+            {table ? <CalibrationTable buckets={buckets} /> : <CalibrationChart buckets={buckets} provisional={total < 5} />}
+          </div>
+        </div>
+      ) : (
+        <p className="muted">Answer a check that asks how sure you are to see your calibration.</p>
+      )}
+    </section>
+  );
+}
+
+function CalibrationTable({ buckets }: { buckets: CalibrationBucket[] }) {
+  return (
+    <>
+      {/* Keyboard users need to reach the horizontal scroll area at narrow widths. */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
+      <div className="pv-table-scroll" tabIndex={0} role="region" aria-label="Calibration table">
+        <table className="table pv-table" aria-label="Calibration by confidence level">
+          <thead>
+            <tr>
+              <th scope="col">You said</th>
+              <th scope="col" className="num">Answers</th>
+              <th scope="col" className="num">Right</th>
+              <th scope="col" className="num">Right %</th>
+              <th scope="col" className="num">Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {buckets.map((b) => (
+              <tr key={b.confidence}>
+                <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
+                <td className="num">{b.n}</td>
+                <td className="num">{b.correct}</td>
+                <td className="num">{b.accuracy === null ? "–" : `${Math.round(b.accuracy * 100)}%`}</td>
+                <td className="num">{b.meanScore === null ? "–" : b.meanScore.toFixed(1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="small muted">
+        The score averages <code>100 × (1 + log₂₀ p)</code> for each confidence level, where p is the chance
+        you gave to what actually happened. Confident mistakes score lowest.
+      </p>
+    </>
+  );
+}
+
+const TICKS = [0, 25, 50, 75, 100];
+
+function CalibrationChart({ buckets, provisional }: { buckets: CalibrationBucket[]; provisional: boolean }) {
+  const points = buckets.filter((b) => b.accuracy !== null);
+  const maxN = Math.max(1, ...points.map((b) => b.n));
+  const label = `Calibration chart. ${points
+    .map((b) => `Said ${CONFIDENCE_LABELS[b.confidence]} and got ${b.correct} of ${b.n} right.`)
+    .join(" ")}`;
+
+  return (
+    <figure className="pv-chart" data-provisional={provisional || undefined}>
+      <div role="img" aria-label={label}>
+        <div aria-hidden="true">
+          <p className="pv-chart__axis">How often you were right</p>
+          <div className="pv-chart__plot">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+              <line className="pv-chart__ideal" x1="0" y1="100" x2="100" y2="0" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {TICKS.map((tick) => (
+              <div className="pv-chart__grid" key={tick} style={{ bottom: `${tick}%` }} data-minor={tick % 50 > 0 || undefined}>
+                <span className="pv-chart__tick-y">{tick}%</span>
+              </div>
+            ))}
+            {TICKS.map((tick) => (
+              <span className="pv-chart__tick-x" key={tick} style={{ left: `${tick}%` }} data-minor={tick % 50 > 0 || undefined}>
+                {tick}%
+              </span>
+            ))}
+            {points.map((b) => (
+              <span
+                key={b.confidence}
+                className="pv-chart__point"
+                data-flip={b.confidence > 0.8 || undefined}
+                data-upper={(b.accuracy ?? 0) >= 0.9 || undefined}
+                style={{ left: `${b.confidence * 100}%`, bottom: `${(b.accuracy ?? 0) * 100}%` }}
+              >
+                <span className="pv-chart__dot" style={{ width: `${10 + 10 * Math.sqrt(b.n / maxN)}px` }} />
+                <span className="pv-chart__n">
+                  {b.correct}/{b.n}
+                </span>
+              </span>
+            ))}
+          </div>
+          <p className="pv-chart__axis pv-chart__axis--x">How sure you said you were</p>
+        </div>
+      </div>
+      <figcaption className="small muted">
+        Each dot is one confidence level, labeled right/answered. On the dashed line you were right as often as
+        you said; below it, you were overconfident. Bigger dots hold more answers.
+      </figcaption>
+    </figure>
+  );
+}
+
+/* ---------- Backup and restore ---------- */
+
+function Backup({ collapsed }: { collapsed: boolean }) {
+  const store = getClientStore();
+  const [code, setCode] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [input, setInput] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const make = () => {
+    setCode(store.exportCode());
+    setCopied(false);
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      const field = document.getElementById("backup-code") as HTMLTextAreaElement | null;
+      field?.select();
+    }
+  };
+
+  const mine = useMineProgressEvents();
+  const mineAnswers = firstAnswers(mine).length + rulingCount(mine);
+  const mineLessons = completedIds(mine).size;
+
+  const restore = () => {
+    try {
+      store.importCode(input);
+      setInput("");
+      setConfirming(false);
+      setMessage({ ok: true, text: "✓ Progress restored from the code." });
+    } catch (e) {
+      setConfirming(false);
+      setMessage({ ok: false, text: `✗ ${e instanceof Error ? e.message : "That code didn’t work."}` });
+    }
+  };
+  const askRestore = () => {
+    setMessage(null);
+    if (mine.length > 0) setConfirming(true);
+    else restore();
+  };
+
+  return (
+    <details id="backup" className="disclosure pv-backup" open={!collapsed || undefined}>
+      <summary className="pv-backup__title">Back up or move your progress</summary>
+      <p className="pv-backup__intro">
+        To keep your progress or carry it to another device, make a backup code
+        and paste it there. The code holds your own answers, never the sample.
+      </p>
+      <div className="pv-backup__grid">
+        <div className="pv-backup__part">
+          <h3 className="pv-backup__h3">Make a code</h3>
+          {code ? (
+            <>
+              <label htmlFor="backup-code" className="visually-hidden">
+                Your backup code
+              </label>
+              <textarea id="backup-code" className="pv-code" readOnly rows={3} value={code} onFocus={(e) => e.target.select()} />
+              <div className="pv-actions">
+                <button type="button" className="button" onClick={copy}>
+                  Copy code
+                </button>
+                <span className="small pv-copied" role="status">
+                  {copied ? "✓ Copied" : ""}
+                </span>
+              </div>
+            </>
+          ) : (
+            <button type="button" className="button" onClick={make}>
+              Make a backup code
+            </button>
+          )}
+        </div>
+        <div className="pv-backup__part">
+          <label htmlFor="import-code" className="pv-backup__h3">
+            Restore from a code
+          </label>
+          <div className="pv-restore">
+            <input
+              id="import-code"
+              type="text"
+              className="input pv-restore__input"
+              autoComplete="off"
+              spellCheck={false}
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                setConfirming(false);
+              }}
+            />
+            <button type="button" className="button" onClick={askRestore} disabled={!input.trim() || confirming}>
+              Restore
+            </button>
+          </div>
+          {confirming && (
+            <div className="pv-confirm" role="alert">
+              <p>
+                This replaces the progress saved in this browser ({plural(mineAnswers, "check")} answered,{" "}
+                {plural(mineLessons, "lesson")} finished) with the progress in the code.
+              </p>
+              <div className="pv-actions">
+                <button type="button" className="button" onClick={restore}>
+                  Replace my progress
+                </button>
+                <button type="button" className="button button--quiet" onClick={() => setConfirming(false)}>
+                  Keep what I have
+                </button>
+              </div>
+            </div>
+          )}
+          {message && (
+            <p className="pv-message" role="status" data-ok={message.ok}>
+              {message.text}
+            </p>
+          )}
+        </div>
+      </div>
+    </details>
   );
 }

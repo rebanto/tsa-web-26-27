@@ -1,207 +1,405 @@
 ---
 /**
- * Home. One memorable thing: a real model showing its work (the hero
- * specimen, from a recorded capture, with its provenance card). Everything
- * else stays quiet: the course path (one ordered list of every lesson, in
- * three parts), the warm-up, and one featured story.
+ * Home. The first screen (1366×768 and phones alike) answers "what is this?"
+ * and "where do I start?": one plain sentence, the three sections with their
+ * sub-questions, lessons and progress, and the 15-second warm-up beside them.
+ * Below, the working shown: a real recorded next-token figure (through its
+ * provenance card) and the 91-essays detector figure from Liang et al.
  *
- * Phone (360px) first: hero text → specimen → warm-up → course map → story, stacked.
+ * Phone order: sentence → three-section strip → warm-up → sample profile →
+ * the figures.
  */
 import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
-import LiveProgress from "../components/progress/LiveProgress.astro";
-import CourseOverview from "../components/path/CourseOverview.astro";
-import { coursePath } from "../core/lesson-numbers";
+import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
+import LiveProgress from "../components/progress/LiveProgress.astro";
 import { recordedOutput } from "../core/recorded";
 import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
+import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSections";
 import DetectorCrowd from "../components/home/DetectorCrowd.astro";
-import { percent, showToken } from "../figures/NextTokenFan";
+import { percent, showToken } from "../figures/NextTokenFanFormat";
 
-// --- Hero specimen: real data only. -------------------------------------
+// --- The three sections, out of the lessons on this build. ---------------
+const path = coursePath(lessons().map(({ data, url }) => ({ ...data, url })));
+const continuePath = JSON.stringify(path.map(({ id, url, title }) => ({ id, url, label: title })));
+const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
+  section,
+  name: SECTION_INFO[section].name,
+  question: SECTION_INFO[section].question,
+  lessons: lessons(section).map((l) => ({ id: l.data.id, title: l.data.title, url: l.url })),
+}));
+
+// --- Next-token figure: real data only. ---------------------------------
 const capture = recordedOutput("f3-next-token-paris");
 const sentence = "The capital of France is";
-if (!capture.prompt.endsWith(sentence)) throw new Error("Hero sentence must match the recorded prompt.");
+if (!capture.prompt.endsWith(sentence)) throw new Error("Home figure sentence must match the recorded prompt.");
 const tiles = encode(sentence).map((id) => ({ id, text: decode([id]) }));
 const first = capture.logprobs![0]!;
 const shown = first.top.slice(0, 3);
 const rest = Math.max(0, 1 - shown.reduce((sum, c) => sum + c.p, 0));
 const modelName = capture.model.split("/").at(-1);
-
-// --- The course path. -----------------------------------------------------
-const allLessons = lessons();
-const pathLessons = coursePath(allLessons.map((l) => ({ ...l.data, url: l.url })));
-const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: l.url, label: `Lesson ${i + 1} · ${l.title}` })));
 ---
 
 <Base>
   <LiveProgress />
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__text">
-      <h1 id="hero-title" class="hero__title">AI, with the working shown.</h1>
-      <p class="hero__lede">
-        Short, hands-on lessons on how AI really works, how to use it well at school, and what it changes for
-        people.
-      </p>
-      <div class="hero__actions">
-        <a class="button" data-variant="primary" href={pathLessons[0]?.url ?? "/fundamentals/"} data-continue data-path={continuePath}>Start lesson 1</a>
-        <SampleProfileLink client:idle />
-      </div>
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="intro__title-block">
+      <h1 id="intro-title" class="intro__title">
+        Short, hands-on lessons on how AI works, how to use it well, and what it changes for people.
+      </h1>
+      <p class="intro__note">No account needed. Start with a warm-up, then choose a lesson.</p>
     </div>
 
-    <figure class="specimen" aria-labelledby="specimen-caption">
-      <div class="specimen__sheet">
-        <p class="specimen__step"><span class="specimen__num">1</span> The model reads tokens, not words</p>
-        <ol class="specimen__tiles" aria-label="The sentence split into tokens">
+    <div class="intro__sections" id="sections">
+      <HomeSections client:idle entries={entries} />
+    </div>
+    <div class="intro__warmup"><HomeWarmup client:idle /></div>
+    <div class="intro__sample">
+      {path[0] && <a class="button button--primary" href={path[0].url} data-continue data-path={continuePath}>Start lesson 1</a>}
+      <SampleProfileLink client:idle />
+    </div>
+
+  </section>
+
+  <section class="working" aria-labelledby="working-title">
+    <div class="working__text">
+      <p class="eyebrow">The working, shown</p>
+      <h2 id="working-title" class="working__title">A language model doesn't look up answers. It scores what comes next.</h2>
+      <p>
+        It splits your words into tokens, then gives every possible next token a probability. This is a real recording
+        of a small open model finishing one sentence.
+      </p>
+      <p>
+        The first two choices both mean Paris. The second, <span lang="zh">巴黎</span>, is the same answer written in Chinese. The graph shows what the model expected to write.
+      </p>
+      <a class="working__link" href="/fundamentals/">How tokens and next-word scores work</a>
+    </div>
+
+    <figure class="figure working__figure" aria-labelledby="working-caption">
+      <div class="stage specimen">
+        <p class="specimen__label">1 · The sentence, as tokens</p>
+        <ol class="specimen__tiles" aria-label="The sentence split into tokens, with token IDs">
           {
-            tiles.map((tile, i) => (
-              <li class="specimen__tile" style={`--i:${i}`}>
-                <span class="mono">{showToken(tile.text)}</span>
-                <small class="mono">{tile.id}</small>
+            tiles.map((tile) => (
+              <li class="specimen__tile">
+                <span class="specimen__text">{showToken(tile.text)}</span>
+                <span class="specimen__id">{tile.id}</span>
               </li>
             ))
           }
-          <li class="specimen__tile specimen__tile--next" style={`--i:${tiles.length}`} aria-label="next token">
-            <span class="mono">?</span>
+          <li class="specimen__tile specimen__tile--next">
+            <span class="specimen__text">?</span>
+            <span class="specimen__id">next</span>
           </li>
         </ol>
+        <p class="specimen__note">
+          Each tile is one token with its ID. <span class="mono">␣</span> marks a space that belongs to the token.
+        </p>
 
-        <p class="annot"><svg class="annot__arrow" viewBox="0 0 40 28" aria-hidden="true"><path d="M36 26 C 30 10, 18 6, 6 6" /><path d="M12 1 L5 6 L12 11" /></svg><span>Each tile is one token, with its ID underneath. <span class="mono">␣</span> is a space that belongs to the token.</span></p>
-
-        <p class="specimen__step"><span class="specimen__num">2</span> It scores every possible next token</p>
-        <ul class="specimen__bars" aria-label="Probability of each candidate next token">
-          {
-            shown.map((c, i) => (
-              <li class="specimen__bar" data-top={i === 0 || undefined} style={`--i:${i};--p:${Math.max(c.p, 0.012)}`}>
-                <span class="specimen__token mono">{showToken(c.token)}</span>
-                <span class="specimen__track" aria-hidden="true"><span class="specimen__fill" /></span>
-                <span class="specimen__p mono">{percent(c.p)}</span>
-              </li>
-            ))
-          }
-          <li class="specimen__bar specimen__bar--rest" style={`--i:${shown.length};--p:${Math.max(rest, 0.012)}`}>
-            <span class="specimen__token">every other token</span>
-            <span class="specimen__track" aria-hidden="true"><span class="specimen__fill" /></span>
-            <span class="specimen__p mono">{percent(rest)}</span>
-          </li>
-        </ul>
-        <p class="annot"><svg class="annot__arrow" viewBox="0 0 40 28" aria-hidden="true"><path d="M36 26 C 30 10, 18 6, 6 6" /><path d="M12 1 L5 6 L12 11" /></svg><span>The runner-up is <span class="mono">巴黎</span>, "Paris" in Chinese. Likely isn't the
-          same as true, and that gap is where AI mistakes come from.</span></p>
+        <div class="specimen__recording" data-ai-example>
+          <p class="specimen__label">2 · Probability of each next token</p>
+          <ul class="specimen__bars" aria-label="Probability of each candidate next token">
+            {
+              shown.map((c, i) => (
+                <li class="specimen__bar" data-top={i === 0 || undefined}>
+                  <span class="specimen__token">{showToken(c.token)}</span>
+                  <span class="specimen__track" aria-hidden="true">
+                    <span class="specimen__fill" style={`width:${c.p * 100}%`} />
+                  </span>
+                  <span class="specimen__p">{percent(c.p)}</span>
+                </li>
+              ))
+            }
+            <li class="specimen__bar specimen__bar--rest">
+              <span class="specimen__token">all others</span>
+              <span class="specimen__track" aria-hidden="true">
+                <span class="specimen__fill" style={`width:${rest * 100}%`} />
+              </span>
+              <span class="specimen__p">{percent(rest)}</span>
+            </li>
+          </ul>
+          <p class="specimen__axis" aria-hidden="true"><span>0%</span><span>100%</span></p>
+          <ProvenanceCard output={capture} hideOutput />
+        </div>
       </div>
-      <figcaption id="specimen-caption" class="specimen__caption">
-        <span>Fig. 0 · What {modelName} said comes after "{sentence}"</span>
-        <ProvenanceCard output={capture} hideOutput />
+      <figcaption id="working-caption" class="caption">
+        Token tiles use the cl100k_base tokenizer. Probabilities come from {modelName}, which uses its own tokenizer.
       </figcaption>
     </figure>
   </section>
 
-  <section class="try" aria-labelledby="try-title">
-    <div class="try__intro">
-      <h2 id="try-title">Try one in 15 seconds</h2>
-      <p>
-        Rules a person wrote, or patterns learned from examples? Make the call, say how sure you are, then see why.
-      </p>
-    </div>
-    <div class="try__card">
-      <HomeWarmup client:idle />
-    </div>
-  </section>
-
-  <section class="course" aria-labelledby="course-title">
-    <div class="course__intro">
-      <h2 id="course-title" class="course__title">The course</h2>
-      <p class="course__lede">
-        {pathLessons.length} short lessons in three parts, in order: how AI works, how to use it well, then what it changes
-        for people.
-      </p>
-    </div>
-    <CourseOverview lessons={allLessons} />
-  </section>
-
   <DetectorCrowd />
-
 </Base>
 
 <style>
-  /* ---------- Hero ---------- */
-  .hero {
+  :global([data-highlight-ai]) .specimen__recording { outline: 2px dashed var(--accent); outline-offset: 4px; }
+
+  /* ---------- First screen ---------- */
+  .intro {
     display: grid;
-    gap: var(--space-6);
-    padding-block: var(--space-4) var(--space-7);
+    grid-template-areas: "title" "sections" "warmup" "sample";
+    gap: var(--space-3);
+    padding-top: var(--space-2);
   }
-  .hero__title {
-    font-size: var(--step-display);
-    letter-spacing: var(--tracking-display);
-    line-height: 0.98;
-    font-weight: 800;
-    max-width: 11ch;
-    margin-bottom: var(--space-5);
+  .intro__title-block {
+    grid-area: title;
   }
-  .hero__lede {
-    font-size: var(--step-1);
+  .intro__sections {
+    grid-area: sections;
+  }
+  .intro__warmup {
+    grid-area: warmup;
+  }
+  .intro__title {
+    max-width: 30ch;
+    margin: 0 0 var(--space-3);
+    font-size: 1.5rem;
+    font-weight: 650;
+    line-height: 1.18;
+    letter-spacing: -0.022em;
+  }
+  .intro__note {
+    margin: 0;
     color: var(--ink-muted);
-    max-width: 34rem;
-    margin-bottom: var(--space-5);
+    font-size: var(--step--1);
   }
-  .hero__actions {
+  .intro__warmup :global(.comp-box) {
+    margin: 0;
+  }
+  /* One quiet line under the sections, part of the same column. */
+  .intro__sample {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--tap-gap);
+    align-items: center;
+    gap: 0 var(--space-2);
+    grid-area: sample;
+    margin: 0;
+    max-width: none;
+    font-size: var(--step--1);
+  }
+  .intro__sample :global(.sample-link) {
+    padding-inline: 0;
+    font-size: var(--step--1);
   }
 
-  /* The specimen: a sheet of graph paper with the model's working on it. */
-  .specimen {
+  /* The three sections (HomeSections). Phone: one tap target per section. */
+  .intro :global(.syllabus) {
+    list-style: none;
     margin: 0;
-    align-self: start;
+    padding: 0;
+    max-width: none;
+    border-top: var(--hairline);
   }
-  .specimen__sheet {
+  .intro :global(.syllabus__item) {
     position: relative;
-    padding: var(--space-5) var(--space-4);
-    background: var(--graph), var(--paper-raised);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-3);
+    display: grid;
+    grid-template-columns: 1.25rem 1fr auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: var(--hairline);
   }
-  .specimen__step {
+  .intro :global(.syllabus__num) {
+    align-self: start;
+    padding-top: 0.15rem;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .intro :global(.syllabus__name) {
+    margin: 0;
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .intro :global(.syllabus__link) {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* The whole row is the link's tap target on phones. */
+  .intro :global(.syllabus__link::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .intro :global(.syllabus__link:focus-visible) {
+    outline: none;
+  }
+  .intro :global(.syllabus__link:focus-visible::after) {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--radius-2);
+  }
+  .intro :global(.syllabus__item:hover .syllabus__link) {
+    color: var(--accent);
+  }
+  .intro :global(.syllabus__question) {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  .intro :global(.syllabus__lessons) {
+    display: none;
+  }
+  .intro :global(.syllabus__progress) {
+    display: grid;
+    justify-items: end;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .intro :global(.syllabus__bar) {
+    display: block;
+    width: 4rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--rule-strong);
+    overflow: hidden;
+  }
+  .intro :global(.syllabus__bar > span) {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  /* The warm-up on its stage. */
+  .intro :global(.warmup__head) {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    font-weight: 700;
-    margin: 0 0 var(--space-3);
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
   }
-  .specimen__step:not(:first-child) {
-    margin-top: var(--space-5);
+  .intro :global(.warmup__title) {
+    margin: 0;
+    font-size: var(--step-0);
+    font-weight: 650;
+    letter-spacing: 0;
   }
-  .specimen__num {
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent);
-    color: var(--accent);
+  .intro :global(.warmup__count) {
+    color: var(--ink-muted);
     font-size: var(--step--1);
-    flex: none;
+    white-space: nowrap;
+  }
+  .intro :global(.warmup__ask) {
+    margin: 0 0 var(--space-3);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .intro :global(.warmup__item) {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-2);
+    background: var(--paper-raised);
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+  .intro :global(.warmup .check-bar__inner > .button) {
+    flex: 1 1 auto;
+  }
+  .intro :global(.warmup .check-hint) {
+    flex: 1 1 100%;
+    margin-top: calc(-1 * var(--space-2));
+    text-align: center;
+  }
+  .intro :global(.warmup__next-row) {
+    display: flex;
+    margin-top: var(--space-4);
+  }
+  .intro :global(.warmup__next-row > .button) {
+    flex: 1 1 auto;
+  }
+  .intro :global(.warmup__item) {
+    text-wrap: balance;
+  }
+  .intro :global(.warmup .check-reveal) {
+    font-size: var(--step--1);
+  }
+  .intro :global(.warmup__readout) {
+    margin: 0 0 var(--space-2);
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .intro :global(.warmup__next) {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  /* ---------- The working, shown ---------- */
+  .working {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+    padding-top: var(--space-6);
+    border-top: var(--hairline);
+  }
+  .working__title {
+    font-size: var(--step-2);
+    max-width: 24ch;
+  }
+  .working__text p:not(.eyebrow) {
+    color: var(--ink-muted);
+  }
+  .working__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 600;
+  }
+  .working__figure {
+    margin: 0;
+  }
+  .working__figure :global(.prov) {
+    margin: var(--space-2) 0 0;
+  }
+
+  .specimen__label {
+    margin: 0 0 var(--space-3);
+    font-size: var(--step--1);
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .specimen__label:not(:first-child) {
+    margin-top: var(--space-6);
   }
   .specimen__tiles {
     list-style: none;
-    padding: 0;
-    margin: 0;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    margin: 0;
+    padding: 0;
     max-width: none;
   }
   .specimen__tile {
     display: grid;
-    padding: 0.35rem 0.55rem;
-    background: var(--paper-raised);
-    border: 1px solid var(--control);
+    gap: 2px;
+    padding: 0.4rem 0.6rem 0.35rem;
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius-1);
-    font-size: var(--step-1);
-    line-height: 1.2;
+    background: var(--paper-raised);
+    line-height: 1.15;
   }
-  .specimen__tile small {
+  .specimen__text {
+    font-family: var(--font-mono);
+    font-size: var(--step-0);
+    white-space: pre;
+  }
+  .specimen__id {
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
     color: var(--ink-muted);
   }
@@ -209,193 +407,166 @@ const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: 
     border-style: dashed;
     border-color: var(--accent);
     color: var(--accent);
-    place-items: center;
-    min-width: 2.6rem;
+    background: transparent;
   }
-  /* Margin notes in the style of a teacher's annotation. */
-  .annot {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
+  .specimen__tile--next .specimen__id {
+    color: var(--accent);
+    font-family: var(--font-text);
+  }
+  .specimen__note {
     margin: var(--space-3) 0 0;
     font-size: var(--step--1);
-    font-style: italic;
     color: var(--ink-muted);
-    line-height: 1.4;
-  }
-  .annot__arrow {
-    flex: none;
-    width: 2.25rem;
-    height: auto;
-    margin-top: -0.35rem;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .specimen__bars {
     list-style: none;
-    padding: 0;
-    margin: 0;
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
     max-width: none;
   }
   .specimen__bar {
     display: grid;
-    grid-template-columns: 6.5rem 1fr 3.5rem;
+    grid-template-columns: 5.5rem 1fr 3.25rem;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
   }
   .specimen__token {
-    font-size: var(--step-0);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
     overflow-wrap: anywhere;
   }
   .specimen__bar[data-top] .specimen__token {
-    font-weight: 800;
     color: var(--accent);
+    font-weight: 700;
   }
   .specimen__bar--rest .specimen__token {
-    font-size: var(--step--1);
+    font-family: var(--font-text);
     color: var(--ink-muted);
-    font-style: italic;
   }
   .specimen__track {
-    height: 1.1rem;
-    border: 1px solid var(--control);
-    border-radius: 3px;
+    height: 0.625rem;
+    border-radius: 2px;
     background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--rule);
     overflow: hidden;
   }
   .specimen__fill {
     display: block;
     height: 100%;
-    width: calc(var(--p) * 100%);
     background: var(--ink-muted);
-    transform-origin: left;
   }
   .specimen__bar[data-top] .specimen__fill {
     background: var(--accent);
   }
   .specimen__bar--rest .specimen__fill {
-    background: repeating-linear-gradient(45deg, var(--control) 0 2px, transparent 2px 6px);
+    background: var(--control);
   }
   .specimen__p {
-    text-align: right;
-    font-size: var(--step--1);
-  }
-  .specimen__note {
-    margin: var(--space-4) 0 0;
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  .specimen__caption {
-    margin-top: var(--space-4);
     font-family: var(--font-mono);
     font-size: var(--step--1);
+    text-align: right;
+  }
+  .specimen__axis {
+    display: flex;
+    justify-content: space-between;
+    margin: var(--space-2) calc(3.25rem + var(--space-3)) 0 calc(5.5rem + var(--space-3));
+    max-width: none;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
     color: var(--ink-muted);
-  }
-  .specimen__caption :global(.prov) {
-    margin: var(--space-1) 0 0;
-    padding-left: var(--space-3);
-  }
-
-  /* One orchestrated moment: the tokens arrive, then the bars are scored. */
-  @media (prefers-reduced-motion: no-preference) {
-    .specimen__tile {
-      animation: tile-in 360ms var(--ease) both;
-      animation-delay: calc(var(--i) * 110ms + 150ms);
-    }
-    .specimen__fill {
-      animation: bar-grow 800ms var(--ease) both;
-      animation-delay: calc(var(--i) * 120ms + 1000ms);
-    }
-    .specimen__tile--next span {
-      animation: blink 1s steps(2, start) 3 1.0s;
-    }
-  }
-  @keyframes tile-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-  @keyframes bar-grow {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @keyframes blink {
-    to {
-      visibility: hidden;
-    }
-  }
-
-  /* ---------- Try it ---------- */
-  .try {
-    display: grid;
-    gap: var(--space-5);
-    padding-block: var(--space-6) var(--space-4);
-  }
-  .try__intro p {
-    color: var(--ink-muted);
-  }
-  .try__card :global(.comp-box) {
-    background: var(--paper-raised);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-3);
-  }
-
-  /* ---------- Sections ---------- */
-  .course {
-    padding-block: var(--space-6);
-  }
-  .course__intro {
-    margin-bottom: var(--space-5);
-  }
-  .course__title {
-    margin-bottom: var(--space-2);
-  }
-  .course__lede {
-    color: var(--ink-muted);
-    max-width: 38rem;
-  }
-
-  .mark {
-    font-weight: 800;
-  }
-  .mark--ok {
-    color: var(--ok);
-  }
-  .mark--bad {
-    color: var(--bad);
-  }
-  .mark--unsure {
-    color: var(--unsure);
   }
 
   /* ---------- Wider screens ---------- */
   @media (min-width: 600px) {
-    .specimen__sheet {
-      padding: var(--space-6);
-    }
     .specimen__bar {
-      grid-template-columns: 7.5rem 1fr 4rem;
+      grid-template-columns: 7rem 1fr 3.5rem;
+    }
+    .specimen__axis {
+      margin-inline: calc(7rem + var(--space-3)) calc(3.5rem + var(--space-3));
     }
   }
   @media (min-width: 900px) {
-    .hero {
-      grid-template-columns: 1.05fr 1fr;
-      align-items: center;
-      gap: var(--space-7);
-      padding-block: var(--space-6) var(--space-8);
-      min-height: min(40rem, calc(100dvh - 4rem));
+    .intro {
+      grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
+      grid-template-areas:
+        "title warmup"
+        "sections warmup"
+        "sample warmup";
+      grid-template-rows: auto auto 1fr;
+      column-gap: var(--space-7);
+      row-gap: var(--space-5);
+      padding-top: var(--space-4);
     }
-    .try {
-      grid-template-columns: 1fr minmax(20rem, 26rem);
+    .intro__title {
+      font-size: 2rem;
+    }
+    .intro :global(.syllabus__item) {
+      grid-template-columns: 1.5rem minmax(0, 1fr) minmax(5.5rem, auto);
       align-items: start;
-      gap: var(--space-7);
+      column-gap: var(--space-4);
+      padding-block: var(--space-4);
+    }
+    .intro :global(.syllabus__lessons) {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .intro :global(.syllabus__num) {
+      padding-top: 0.3rem;
+    }
+    .intro :global(.syllabus__lessons) {
+      display: grid;
+      gap: var(--space-1);
+      margin: var(--space-2) 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--step--1);
+      line-height: 1.4;
+    }
+    .intro :global(.syllabus__lessons li) {
+      margin: 0;
+    }
+    /* Lesson links sit above the row's stretched link. */
+    .intro :global(.syllabus__lessons a) {
+      position: relative;
+      z-index: 1;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .intro :global(.syllabus__lessons a:hover) {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .intro :global(.syllabus__progress) {
+      grid-column: -2 / -1;
+      grid-row: 1;
+      padding-top: 0.3rem;
+    }
+    .intro :global(.syllabus__bar) {
+      width: 100%;
+    }
+
+    .working {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--space-8);
+      align-items: start;
+      margin-top: var(--space-7);
+    }
+  }
+  @media (min-width: 1200px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr) 26rem;
+      column-gap: var(--space-8);
+    }
+    .intro :global(.syllabus__item) {
+      grid-template-columns: 1.5rem minmax(11rem, 14rem) minmax(0, 1fr) minmax(5.5rem, auto);
+    }
+    .intro :global(.syllabus__lessons) {
+      grid-column: auto;
+      grid-row: auto;
+      margin-top: 0;
+      padding-top: 0.2rem;
     }
   }
 </style>

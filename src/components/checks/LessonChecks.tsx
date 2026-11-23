@@ -26,8 +26,8 @@ import type { Check } from "../../core/contracts/checks";
 import { CONFIDENCE_LABELS, LENS_LABELS, type Confidence, type Lens, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP } from "../../core/scoring";
 import { ethicsProfile, factualRevealSummary, firstRulings } from "../../core/selectors";
-import { getClientStore, useProgressEvents } from "../../core/client-store";
-import { CheckBar } from "./CheckBar";
+import { getClientStore, useMineProgressEvents } from "../../core/client-store";
+import { CheckAnswerButton, CheckBar } from "./CheckBar";
 import { ConfidenceDial } from "./ConfidenceDial";
 import { answerKey } from "./answer-keys";
 
@@ -60,8 +60,7 @@ const FOCUSABLE = "input:not(:disabled), button:not(:disabled), a[href]";
 export function LessonChecks({ lessonId, section, checks, sources = {} }: LessonChecksProps) {
   // Answers always go into the learner's own profile, so completion is judged
   // there too, even while the labeled sample profile is on screen.
-  const { store } = useProgressEvents();
-  const events = store.mineEvents();
+  const events = useMineProgressEvents();
   const [completedLocally, setCompletedLocally] = useState<Record<string, boolean>>({});
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -107,7 +106,9 @@ export function LessonChecks({ lessonId, section, checks, sources = {} }: Lesson
   };
 
   return (
-    <section ref={sectionRef} aria-label="Checks" className="lesson-checks" data-complete={allDone || undefined}>
+    <section ref={sectionRef} aria-label="Checks" id={lessonId === "t1-tool-guide" ? "matchmaker" : undefined} tabIndex={-1} className="lesson-checks" data-complete={allDone || undefined}>
+      {lessonId === "t1-tool-guide" && <h2>Matchmaker</h2>}
+      {lessonId === "e3-air-canada" && <h2>Your ruling on the Air Canada case</h2>}
       {checks.map((check, idx) => (
         <CheckCard
           key={check.id}
@@ -134,8 +135,8 @@ function CheckCard({
 }: Omit<SingleCheckProps, "cardRef"> & { index: number; total: number; state: StepState }) {
   const cardRef = useRef<HTMLDivElement>(null);
   return (
-    <div ref={cardRef} className="check-card lesson-step" data-step={state} aria-current={state === "current" ? "step" : undefined} tabIndex={-1}>
-      <p className="check-card__kicker mono">
+    <div ref={cardRef} id={props.check.id} className="check-card lesson-step" data-step={state} aria-current={state === "current" ? "step" : undefined} tabIndex={-1}>
+      <p className="check-card__kicker">
         Check {index + 1} of {total}
         {state === "done" && " · Answered"}
       </p>
@@ -232,22 +233,21 @@ function SubmitBar({
   confidence,
   setConfidence,
   revealed,
-  canAnswer,
+  answerReady,
   submit,
 }: {
   check: Check;
   confidence: Confidence | null;
   setConfidence: (c: Confidence) => void;
   revealed: boolean;
-  canAnswer: boolean;
+  answerReady: boolean;
   submit: () => void;
 }) {
+  if (revealed) return null;
   return (
-    <CheckBar active={!revealed}>
+    <CheckBar active>
       {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-      <button type="button" className="button" data-variant="primary" disabled={!canAnswer || revealed} onClick={submit}>
-        Check answer
-      </button>
+      <CheckAnswerButton onClick={submit} hint={!answerReady ? "Finish choosing your answer first" : check.confidence && confidence === null ? "Choose how sure you are" : undefined} />
     </CheckBar>
   );
 }
@@ -287,18 +287,18 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
       <fieldset className="mc-list" disabled={revealed}>
         <legend className="visually-hidden">Your answer</legend>
         {payload.options.map((option, i) => (
-          <label key={option} className="mc-option" data-result={revealed ? (i === payload.answer && full ? "ok" : i === choice && i !== payload.answer ? "bad" : undefined) : undefined}>
+          <label key={option} className="mc-option" data-result={revealed ? (i === payload.answer && full ? "correct" : i === choice && i !== payload.answer ? "wrong" : undefined) : undefined}>
             <input type="radio" name={`mc-${check.id}`} checked={choice === i} onChange={() => setChoice(i)} />
             <span className="mc-option__key mono" aria-hidden="true">
               {i + 1}
             </span>
             <span>{option}</span>
-            {revealed && full && i === payload.answer && <span className="status" data-status="ok">✓ Answer</span>}
-            {revealed && i === choice && i !== payload.answer && <span className="status" data-status="bad">✗ Your pick</span>}
+            {revealed && full && i === payload.answer && <span className="status" data-status="ok">Answer</span>}
+            {revealed && i === choice && i !== payload.answer && <span className="status" data-status="bad">Your pick</span>}
           </label>
         ))}
       </fieldset>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} canAnswer={canAnswer} submit={submit} />
+      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={choice !== null} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -387,7 +387,7 @@ function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRe
           </button>
         ))}
       </div>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} canAnswer={canAnswer} submit={submit} />
+      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={allPlaced} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -444,7 +444,7 @@ function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, c
           </button>
         ))}
       </div>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} canAnswer={canAnswer} submit={submit} />
+      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={selected.length > 0} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -488,7 +488,7 @@ function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, next
           </button>
         ))}
       </div>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} canAnswer={canAnswer} submit={submit} />
+      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={picked !== null} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -707,8 +707,8 @@ export function FactualReveal({
   onNext: () => void;
   nextLabel: string;
 }) {
-  const { store } = useProgressEvents();
-  const summary = factualRevealSummary(store.mineEvents(), check.id, answeredAt);
+  const events = useMineProgressEvents();
+  const summary = factualRevealSummary(events, check.id, answeredAt);
   const ref = useFocusOnMount();
   const cal = summary.calibration;
 
@@ -780,8 +780,7 @@ export function EthicsReveal({
   onNext: () => void;
   nextLabel: string;
 }) {
-  const { store } = useProgressEvents();
-  const mine = store.mineEvents();
+  const mine = useMineProgressEvents();
   const first = firstRulings(mine).find((r) => r.checkId === check.id);
   const isFirst = first?.at === ruledAt;
   const profile = ethicsProfile(mine);
