@@ -47,6 +47,15 @@
   font-size: var(--step--1);
 }
 
+.investigation__choices label:has(input:checked) {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.investigation__choices input:checked + span {
+  color: inherit;
+}
+
 .investigation__stamp {
   display: grid;
   gap: var(--tap-gap);
@@ -59,7 +68,7 @@
   display: none;
 }
 
-.investigation .prov {
+.investigation .prov[data-ai-example] {
   border-inline-start: 1px solid var(--rule);
 }
 
@@ -121,12 +130,11 @@ html:has(.investigation__sheet[open]) {
 
 .investigation__meter {
   position: sticky;
-  top: calc(4rem + env(safe-area-inset-top));
+  top: calc(3.5rem + env(safe-area-inset-top));
   z-index: 1;
-  width: fit-content;
-  padding: var(--space-2) var(--space-3);
-  background: var(--paper-sunk);
-  border-radius: var(--radius-1);
+  padding-block: var(--space-2);
+  background: var(--paper-raised);
+  border-bottom: 1px solid var(--rule);
   color: var(--ink);
 }
 
@@ -151,7 +159,7 @@ html:has(.investigation__sheet[open]) {
   display: none;
 }
 
-.investigation__transcript h3:focus {
+.investigation__transcript h3 {
   scroll-margin-top: 8rem;
 }
 
@@ -172,6 +180,7 @@ html:has(.investigation__sheet[open]) {
 
   .investigation__meter {
     grid-column: 1 / -1;
+    position: static;
   }
 
   .investigation__transcript {

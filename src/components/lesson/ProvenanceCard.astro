@@ -31,7 +31,7 @@ const annotated = annotations.map(({ id, text }) => {
 <figure class="prov" data-ai-example>
   {showPrompt && <p class="prov__prompt"><strong>Prompt sent to the model</strong><br /><span class="mono">{output.prompt}</span></p>}
   {!hideOutput && <blockquote class="prov__output">{annotated.map(({ id, text, before }) => (
-    <Fragment>{before}<button type="button" class="prov__annotation" data-annotation={id}>{text}</button></Fragment>
+    <Fragment>{before}<button type="button" class="prov__annotation" data-annotation={id} disabled>{text}</button></Fragment>
   ))}{output.output.slice(offset)}</blockquote>}
 
   <slot />
@@ -107,6 +107,7 @@ const annotated = annotations.map(({ id, text }) => {
     cursor: pointer;
   }
   .prov__annotation[aria-pressed="true"] { border-color: var(--accent); text-decoration-thickness: 2px; }
+  .prov__annotation:disabled { cursor: default; }
   .prov__label {
     min-height: var(--tap);
     display: flex;

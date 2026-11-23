@@ -87,6 +87,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
         setCard(target.card);
         if (!window.matchMedia("(min-width: 900px)").matches) sheet.current?.showModal();
       }, { signal: controller.signal });
+      button.disabled = false;
     });
     return () => controller.abort();
   }, [claim.id, claims]);

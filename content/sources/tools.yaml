@@ -192,7 +192,7 @@
   kind: web
   title: "Voyager 2: First To Visit All Four Giants"
   authors: [NASA]
-  url: https://science.nasa.gov/mission/voyager/voyager-2/
+  url: https://science.nasa.gov/mission/voyager/voyager-2/#h-voyager-2-at-neptune
   accessed: "2026-11-23"
   usedIn: [t3-hallucination-autopsy]
   verified: true
