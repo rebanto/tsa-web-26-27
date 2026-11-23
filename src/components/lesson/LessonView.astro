@@ -41,10 +41,12 @@ const cfg = figure.config as {
   corpusLabel?: string;
   /** id of a recorded output (with token probabilities) to show as a next-token fan. */
   recording?: string;
+  comparisonRecording?: string;
 };
 const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
+const comparison = cfg.comparisonRecording ? recordedOutput(cfg.comparisonRecording) : undefined;
 if (recording && !recording.logprobs) throw new Error(`${cfg.recording}: a next-token fan needs a recording with token probabilities.`);
-const fan: NextTokenFanProps | undefined = recording?.logprobs && {
+const fan: Omit<NextTokenFanProps, "children" | "comparison"> | undefined = recording?.logprobs && {
   prompt: recording.prompt,
   modelName: recording.model.split("/").at(-1) ?? recording.model,
   positions: recording.logprobs.map((position) => ({
@@ -92,9 +94,10 @@ const fan: NextTokenFanProps | undefined = recording?.logprobs && {
                   A language model reads the tokens and gives every token in its vocabulary a probability of coming next.
                   This model uses its own tokenizer, not the cl100k_base one above, so its pieces can differ.
                 </p>
-                <ProvenanceCard output={recording} hideOutput>
-                  <NextTokenFan client:visible {...fan} />
-                </ProvenanceCard>
+                <NextTokenFan client:visible {...fan} confidence checkStep>
+                  <ProvenanceCard output={recording} />
+                  {comparison && <div slot="comparison"><ProvenanceCard output={comparison} showPrompt /></div>}
+                </NextTokenFan>
               </section>
             )}
           </>
