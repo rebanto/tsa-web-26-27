@@ -17,6 +17,7 @@ import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
+import T2PromptPairs from "../../figures/T2PromptPairs.astro";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
 import { figureLabel, nextOnPath, pathPosition, partNumber } from "../../core/lesson-numbers";
@@ -120,6 +121,8 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
               </section>
             )}
           </>
+        ) : figure.component === "T2PromptPairs" ? (
+          <T2PromptPairs />
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )
