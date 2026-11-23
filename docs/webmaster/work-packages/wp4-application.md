@@ -20,7 +20,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 | --- | --- | --- | --- |
 | A. T3 Hallucination Autopsy (flagship) | claims, evidence cards, stamps | 4.1 | |
 | B. T4 Model Detective | probe-deck check type, mystery model, redaction | 4.2 | |
-| C. T2 Prompts & studying | prompt pairs, Coach vs. Shortcut | 4.3 | |
+| C. T2 Prompts & studying | prompt pairs, Coach vs. Shortcut | 4.3 | Codex (agent) |
 | D. Recordings + tool facts | batch 2, calibration dry run, tool re-check | 4.4 | |
 
 ## Milestones
@@ -42,7 +42,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 
 ### 4.3 T2 Prompts & studying with AI · Fri Nov 27 · figure `4.7`
 - [ ] Matched weak vs. strong prompt pairs with recorded outputs. Predict which gets the more useful answer before seeing it.
-- [ ] 3-turn recorded **Coach ("quiz me with hints")** vs. **Shortcut ("write my summary")** on AP Bio / Algebra, ending in a 1-question recall check.
+- [ ] Compare the first recorded **Coach** and **Shortcut** replies to the same algebra problem, ending in a one-question recall check. The recording batch captured one turn per prompt.
 - [ ] Phone: `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs.
 - [ ] 2 checks; takeaway card.
 
