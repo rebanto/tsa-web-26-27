@@ -1,9 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { CheckBar } from "../components/checks/CheckBar";
 import { ConfidenceDial } from "../components/checks/ConfidenceDial";
-import { LessonChecks } from "../components/checks/LessonChecks";
 import { getClientStore } from "../core/client-store";
-import type { Check } from "../core/contracts/checks";
 import type { Confidence } from "../core/contracts/vocab";
 
 export type AuthorshipSample =
@@ -13,17 +11,15 @@ export type AuthorshipSample =
 interface Props {
   lessonId: string;
   samples: { id: string; synthetic: boolean }[];
-  checks: Check[];
   caseEvidence: { heading: string; fact: string; source?: string }[];
   children?: ReactNode;
 }
 
 interface Guess {
   correct: boolean;
-  confidence: Confidence;
 }
 
-export function E1Authorship({ lessonId, samples, checks, caseEvidence, children }: Props) {
+export function E1Authorship({ lessonId, samples, caseEvidence, children }: Props) {
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [index, setIndex] = useState(0);
   const [synthetic, setSynthetic] = useState<boolean | null>(null);
@@ -39,7 +35,7 @@ export function E1Authorship({ lessonId, samples, checks, caseEvidence, children
     getClientStore().record({
       type: "check.answered", at: Date.now(), lessonId, checkId: sample.id, confidence, correct,
     });
-    setGuesses([...guesses, { correct, confidence }]);
+    setGuesses([...guesses, { correct }]);
   }
 
   function next() {
@@ -53,7 +49,7 @@ export function E1Authorship({ lessonId, samples, checks, caseEvidence, children
     <div>
       <h2 ref={heading} tabIndex={-1}>{finished ? "Case file · A detector flag" : `Excerpt ${index + 1} of ${samples.length}`}</h2>
       {!finished && (
-        <>
+        <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
           <div className="authorship" data-current={index} data-revealed={Boolean(currentGuess)}>
             {children}
           </div>
@@ -80,13 +76,13 @@ export function E1Authorship({ lessonId, samples, checks, caseEvidence, children
           ) : (
             <CheckBar active>
               <ConfidenceDial value={confidence} onChange={setConfidence} />
-              <button type="button" className="button" data-variant="primary"
-                disabled={confidence === null || synthetic === null} onClick={submit}>
+              <button type="submit" className="button" data-variant="primary"
+                disabled={confidence === null || synthetic === null}>
                 Reveal origin
               </button>
             </CheckBar>
           )}
-        </>
+        </form>
       )}
       {finished && (
         <>
@@ -104,7 +100,6 @@ export function E1Authorship({ lessonId, samples, checks, caseEvidence, children
               </li>
             ))}
           </ol>
-          <LessonChecks lessonId={lessonId} section="ethics" checks={checks} />
         </>
       )}
     </div>

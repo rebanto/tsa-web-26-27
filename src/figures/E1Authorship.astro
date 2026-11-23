@@ -1,5 +1,4 @@
 ---
-import type { Check } from "../core/contracts/checks";
 import { recordedOutput } from "../core/recorded";
 import { sources } from "../core/content";
 import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
@@ -8,17 +7,16 @@ import "../styles/ethics.css";
 
 interface Props {
   lessonId: string;
-  checks: Check[];
   config: Record<string, unknown>;
 }
 
-const { lessonId, checks, config } = Astro.props;
+const { lessonId, config } = Astro.props;
 const samples = config.samples as AuthorshipSample[];
 const caseEvidence = config.caseEvidence as { heading: string; fact: string; source?: string }[];
 const registry = sources();
 ---
 
-<E1Authorship client:visible lessonId={lessonId} checks={checks} caseEvidence={caseEvidence}
+<E1Authorship client:visible lessonId={lessonId} caseEvidence={caseEvidence}
   samples={samples.map((sample) => ({ id: sample.id, synthetic: "recording" in sample }))}>
   {samples.map((sample, index) => (
     <div class="authorship__sample" data-sample={index}>

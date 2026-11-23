@@ -16,6 +16,7 @@ import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
+import { ClassPolicy } from "../../figures/ClassPolicy";
 import E1Authorship from "../../figures/E1Authorship.astro";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import { recordedOutput } from "../../core/recorded";
@@ -122,7 +123,9 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
             )}
           </>
         ) : figure.component === "E1Authorship" ? (
-          <E1Authorship lessonId={lesson.id} checks={lesson.checks} config={figure.config} />
+          <E1Authorship lessonId={lesson.id} config={figure.config} />
+        ) : figure.component === "ClassPolicy" ? (
+          <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )
@@ -134,9 +137,7 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
   </figure>
   </FigureZoom>
 
-  {figure.component !== "E1Authorship" && (
-    <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
-  )}
+  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
 
   <MechanismLinks lesson={{ ...lesson, url }} all={all} />
   <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">

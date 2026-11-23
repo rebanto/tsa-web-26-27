@@ -35,7 +35,7 @@ figure:
       - id: e1-guess-teamwork-book
         excerpt: "I propos’d that we should all of us bring our Books to that Room, where they would not only be ready to consult …"
         source: franklin-autobiography-library
-        location: "The Autobiography of Benjamin Franklin, section 34 (1909 edition)"
+        location: "The Autobiography of Benjamin Franklin, section 34, manuscript transcription"
     caseEvidence:
       - heading: "What the researchers tested"
         fact: "Liang and colleagues ran seven GPT detectors on 91 human-written English TOEFL essays and 88 human-written U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% false positives. They seldom flagged the eighth-grade essays."
@@ -52,10 +52,10 @@ checks:
     prompt: "A detector flags a classmate’s essay. What should the teacher do with the flag?"
     payload:
       options: ["Open a private review and ask about the writing process", "Ignore the flag and check the class’s usual process evidence", "Delay the grade until an independent reviewer looks at the work"]
-      newEvidence: "Al Ali and colleagues found no systematic bias against non-native writers in their tested Czech detectors and datasets. At the same time, some of the detectors lost accuracy on text from an unfamiliar generator."
+      newEvidence: "Al Ali and colleagues found no systematic bias against non-native writers in their tested Czech detectors and datasets. The tested detectors included models that worked without scoring next-token predictability."
     explanation: "Weigh how urgently teachers need to review concerns, what a flag costs the writer, and what evidence would justify action. Would you treat this score differently if you knew the detector had been tested on your assignment type?"
     sources: [liang-2023, al-ali-2026]
-    outcome: "The studies found different results in different settings. They tested detector behavior. The researchers made no ruling about this fictional student."
+    outcome: "The studies found different results in different settings. In the English study, all seven detectors flagged 18 of the 91 human-written TOEFL essays. The Czech study found no consistent disadvantage for its non-native Czech writers. Neither study establishes who wrote this essay."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "Ignoring every flag could mean skipping a useful lead in a large class with little time for individual review. A private review with consistent standards can act on a lead while preserving the student’s chance to respond."
   - id: e1-ruling-review
@@ -76,6 +76,8 @@ terms: ["Five Ethical Lenses"]
 
 Your teacher’s screen says “likely AI.” You wrote every sentence. What evidence would let you make your case?
 
-Try six short passages with known origins. For each, make a guess and say how sure you are. Then read a real case where detectors had the answer key and still got human writing wrong.
+Try six short passages with known origins. For each, make a guess and say how sure you are. Then read a real case where researchers knew who wrote the essays and detectors still got human writing wrong.
 
-For the ruling, choose the [Five Ethical Lenses](/cheat-sheet/) that guide your call. Ask who gets the benefit and who bears the cost, who agreed, what should be disclosed, whether AI would replace the skill being assessed, and how anyone could verify what happened.
+In one English study, texts a language model found more predictable were more often flagged. A later Czech study found different results, including detectors that worked without using that signal.[@liang-2023][@al-ali-2026]
+
+For the ruling, choose the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) that guide your call. Ask who gets the benefit and who bears the cost, who agreed, what should be disclosed, whether AI would replace the skill being assessed, and how anyone could verify what happened.
