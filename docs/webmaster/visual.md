@@ -203,3 +203,14 @@ The site is one course, not a set of pages. Every lesson has a place on a single
 - **Every lesson says where it is** ("Lesson 4 of 11 · Part 2: Tools & Techniques" in the running head) and **ends with one "Up next" link** to the next lesson on the path; the last lesson points to Progress.
 - **Home's main button follows the learner:** "Start lesson 1" for a new visitor, "Continue: Lesson N · Title" once they've started.
 - Design constraints used: one dominant element per component (visual hierarchy), group by proximity and hairlines rather than boxes (Gestalt), one primary action per view and fewer choices at each step (Hick's law), large whole-row targets (Fitts's law), and the same pattern for the same job everywhere (consistency).
+
+## Guided lessons (2026-11-23)
+
+Team lead feedback: lessons read as a wall of text, then one big dashboard, then a quiz. Course sites that teach by doing, such as [Brilliant](https://brilliant.org/resources/choosing-brilliant/how-brilliant-teaches-math/), put one idea and one action on screen at a time and give feedback while the reasoning is fresh. [Explorable explanations](https://blog.ncase.me/explorable-explanations-4-more-design-patterns/) let the learner rebuild the idea themselves. [Branching scenarios](https://www.td.org/content/atd-blog/branching-scenarios-5-principles-for-building-decision-making-skills) make every choice lead somewhere.
+
+- **One step at a time.** A lesson is a short run of steps: Predict, two to four prose steps, Check yourself, Recap. Each step is a heading, two or three short paragraphs at most, and one action. A **Continue** button opens the next step. The step list at the top jumps anywhere, and **Show all steps** opens the whole lesson, so nothing is locked for a judge. Without JavaScript every step shows.
+- **Authors mark steps** in the Markdown with `<!-- step: Heading -->`, and place the figure with `<!-- figure -->`. Instructions go right above the figure as a numbered list of what to try, not paragraphs. Explanation goes in a later step, after the learner has tried it.
+- **Predict is a choice.** `predictChoices` turns the opening question into two to four tap targets. Each choice branches to its own one-line reply that sends the learner to the test, without giving the result away. Never graded. The recap repeats the guess and asks if the figure agreed.
+- **Wrong answers branch.** A wrong multiple-choice answer shows "Not quite" with **Try again** or **Show the answer**. The answer and why stay hidden until one of them. Only the first answer earns XP or counts for calibration.
+- **Motion marks progress, quietly.** A small pop on the right answer, the reveal sliding in, XP rising. A wrong pick only fades in its ✗ mark: still no shake or buzzer. All of it is off under `prefers-reduced-motion`.
+- **Recap ends in a choice:** the takeaway, then "Where to next?" with Up next first and the mechanism links as other paths.

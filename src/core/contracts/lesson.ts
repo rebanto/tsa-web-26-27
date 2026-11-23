@@ -96,6 +96,15 @@ export const LessonFrontmatter = z
     status: z.enum(["draft", "shipped"]),
     /** An experiment's opening prediction; optional elsewhere. */
     predict: z.string().min(1).optional(),
+    /**
+     * Tap-to-choose answers for `predict`. Each choice branches to its own
+     * short reply (never graded; the figure is how you find out).
+     */
+    predictChoices: z
+      .array(z.strictObject({ label: z.string().min(1), reply: z.string().min(1) }))
+      .min(2)
+      .max(4)
+      .optional(),
     takeaway: Takeaway,
     /** Fundamentals only: mechanism ids this lesson teaches. */
     mechanisms: z.array(MechanismId).optional(),
@@ -108,6 +117,9 @@ export const LessonFrontmatter = z
     terms: z.array(z.string()).default([]),
   })
   .superRefine((lesson, ctx) => {
+    if (lesson.predictChoices && !lesson.predict) {
+      ctx.addIssue({ code: "custom", path: ["predictChoices"], message: "`predictChoices` needs a `predict` question." });
+    }
     if (lesson.figure.interaction === "experiment" && !lesson.predict) {
       ctx.addIssue({ code: "custom", path: ["predict"], message: "An experiment needs a `predict` prompt before it runs." });
     }

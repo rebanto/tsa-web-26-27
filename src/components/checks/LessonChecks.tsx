@@ -13,7 +13,10 @@
  *     only when this answer reported a confidence
  *   - ethics: the real outcome, the strongest counter-argument, and the
  *     learner's Ethics Profile update
- * Reveals are instant and quiet: no motion, vibration or sound on a wrong answer.
+ * Reveals move a little (a pop on a right answer, the reveal sliding in; a wrong
+ * pick stays quiet), all off under prefers-reduced-motion. No sound or
+ * vibration. A wrong multiple-choice answer branches to "Try again" (no XP:
+ * only the first answer counts).
  *
  * Keyboard (one-key answers): `1`–`9` choose, `Enter` checks, and after the
  * reveal `Enter` or `Space` moves to the next step. Touch never needs keys.
@@ -87,6 +90,8 @@ export function LessonChecks({ lessonId, section, checks, sources = {} }: Lesson
   // The takeaway is the last step; it stays dimmed until every check is answered.
   useEffect(() => {
     document.getElementById(`takeaway-${lessonId}`)?.toggleAttribute("data-upcoming", checks.length > 0 && !allDone);
+    // Guided lessons open the recap step once every check is answered.
+    if (allDone) document.dispatchEvent(new CustomEvent("syw:checks-done", { detail: { lessonId } }));
   }, [allDone, checks.length, lessonId]);
 
   const markDone = (checkId: string) => setCompletedLocally((prev) => ({ ...prev, [checkId]: true }));
@@ -257,27 +262,38 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
   const canAnswer = choice !== null && (check.confidence !== true || confidence !== null);
   const correct = choice === payload.answer;
 
+  const [tries, setTries] = useState(0);
+  const [gaveUp, setGaveUp] = useState(false);
+  // A wrong answer branches: try again or see the answer. Everything shows once it's right or shown.
+  const full = correct || gaveUp;
   const submit = () => {
     if (!canAnswer || revealed) return;
     setAnsweredAt(recordFactual(check, lessonId, correct, confidence));
     onDone();
+  };
+  const retry = () => {
+    setChoice(null);
+    setConfidence(null);
+    setAnsweredAt(null);
+    setTries((n) => n + 1);
   };
   useAnswerKeys(cardRef, { options: payload.options.length, revealed, onPick: (i) => !revealed && setChoice(i), onSubmit: submit, onNext });
 
   return (
     <div>
       <p className="check-card__prompt">{check.prompt}</p>
+      {tries > 0 && !revealed && <p className="check-card__retry">Second try: pick again. Only your first answer earns XP.</p>}
       <KeyHint options={payload.options.length} />
       <fieldset className="mc-list" disabled={revealed}>
         <legend className="visually-hidden">Your answer</legend>
         {payload.options.map((option, i) => (
-          <label key={option} className="mc-option" data-result={revealed ? (i === payload.answer ? "ok" : i === choice ? "bad" : undefined) : undefined}>
+          <label key={option} className="mc-option" data-result={revealed ? (i === payload.answer && full ? "ok" : i === choice && i !== payload.answer ? "bad" : undefined) : undefined}>
             <input type="radio" name={`mc-${check.id}`} checked={choice === i} onChange={() => setChoice(i)} />
             <span className="mc-option__key mono" aria-hidden="true">
               {i + 1}
             </span>
             <span>{option}</span>
-            {revealed && i === payload.answer && <span className="status" data-status="ok">✓ Answer</span>}
+            {revealed && full && i === payload.answer && <span className="status" data-status="ok">✓ Answer</span>}
             {revealed && i === choice && i !== payload.answer && <span className="status" data-status="bad">✗ Your pick</span>}
           </label>
         ))}
@@ -292,6 +308,9 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
           answeredAt={answeredAt}
           onNext={onNext}
           nextLabel={nextLabel}
+          onRetry={correct || gaveUp ? undefined : retry}
+          onShowAnswer={full ? undefined : () => setGaveUp(true)}
+          retried={tries > 0}
         />
       )}
     </div>
@@ -669,7 +688,16 @@ export function FactualReveal({
   answeredAt,
   onNext,
   nextLabel,
+  onRetry,
+  onShowAnswer,
+  retried = false,
 }: {
+  /** Offered after a wrong answer: answer again without XP. */
+  onRetry?: () => void;
+  /** With onRetry: the answer and why stay hidden until the learner asks. */
+  onShowAnswer?: () => void;
+  /** This reveal follows a second try. */
+  retried?: boolean;
   check: Check;
   correct: boolean;
   /** The right answer, shown whether or not the learner got it. */
@@ -686,18 +714,26 @@ export function FactualReveal({
 
   return (
     <div className="check-reveal" role="status" tabIndex={-1} ref={ref}>
-      <p>
-        <span className="status" data-status={correct ? "ok" : "bad"}>
-          {correct ? "✓ Right" : "✗ Not quite"}
-        </span>{" "}
-        <strong>Answer:</strong> {answer}
-      </p>
-      <p>
-        <strong>Why:</strong> {check.explanation}
-      </p>
-      <SourceLine sources={sources} />
+      {onShowAnswer ? (
+        <p>
+          <span className="status" data-status="bad">✗ Not quite</span> Try again, or see the answer and why.
+        </p>
+      ) : (
+        <>
+          <p>
+            <span className="status" data-status={correct ? "ok" : "bad"}>
+              {correct ? (retried ? "✓ Right on the second try" : "✓ Right") : "✗ Not quite"}
+            </span>{" "}
+            <strong>Answer:</strong> {answer}
+          </p>
+          <p>
+            <strong>Why:</strong> {check.explanation}
+          </p>
+          <SourceLine sources={sources} />
+        </>
+      )}
       <p className="check-reveal__meta mono">
-        {summary.first ? `+${summary.xp} XP` : "No XP this time: only your first answer to a check counts."}
+        {summary.first ? <span className="check-reveal__xp">+{summary.xp} XP</span> : "No XP this time: only your first answer to a check counts."}
       </p>
       {cal && (
         <p className="check-reveal__calibration">
@@ -709,7 +745,20 @@ export function FactualReveal({
           right{cal.n < 5 ? " (too few to show a pattern yet)" : ""}. <a href="/progress/">See your calibration</a>
         </p>
       )}
-      <NextButton onNext={onNext} label={nextLabel} />
+      <div className="check-reveal__actions">
+        {onRetry && (
+          <button type="button" className="button" data-variant="primary" onClick={onRetry}>
+            Try again
+          </button>
+        )}
+        {onShowAnswer ? (
+          <button type="button" className="button" onClick={onShowAnswer}>
+            Show the answer
+          </button>
+        ) : (
+          <NextButton onNext={onNext} label={nextLabel} />
+        )}
+      </div>
     </div>
   );
 }
