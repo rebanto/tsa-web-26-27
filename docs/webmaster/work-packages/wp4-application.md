@@ -1,7 +1,7 @@
 # WP4: Application complete (Tools & Techniques)
 
 **Stage reached when it closes:** all of Tools & Techniques is shipped (T1 from WP2, plus T2–T4). Each lesson applies a Fundamentals mechanism and links back to it. Every tool fact is sourced and dated. All recordings the site needs are in.
-**Window:** Mon Dec 14, 2026 – Fri Jan 8, 2027 · **Closes:** Fri Jan 8
+**Window:** Tue Nov 24 – Fri Nov 27, 2026 · **Closes:** Fri Nov 27
 **Entry conditions:** WP2 closed. To *ship* a lesson, the mechanism it points to must be shipped (WP3). Building can start before that.
 **Rating lines served:** Theme Challenges (×3; "showcasing practical tools" is in the prompt), Content (×2), Graphics and Color (×2).
 
@@ -25,7 +25,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 
 ## Milestones
 
-### 4.1 T3 Hallucination Autopsy & Citation Sleuth · Fri Dec 23 (playable) / Fri Jan 8 (shipped) · figure `4.8`
+### 4.1 T3 Hallucination Autopsy & Citation Sleuth · Wed Nov 25 (playable) / Fri Nov 27 (shipped) · figure `4.8`
 - [ ] A recorded AI answer with underlined claims + a 4-source bibliography.
 - [ ] **3 clickable evidence cards** (encyclopedia excerpt, journal lookup showing a paper doesn't exist, math scratchpad).
 - [ ] Stamp each claim `✓ Verified`, `✗ Made up` or `~ Unsupported`. Each stamp is a prediction with the dial, and the evidence card shows the verdict.
@@ -33,20 +33,20 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [ ] Phone: tap a claim to open a bottom sheet with the 3 cards as tabs and stamps at the bottom; desktop: side by side.
 - [ ] 2 checks with the dial; takeaway card.
 
-### 4.2 T4 Model Detective & safe prompting · Fri Jan 8 · figure `4.9`
+### 4.2 T4 Model Detective & safe prompting · Fri Nov 27 · figure `4.9`
 - [ ] **Probe-deck check type**, registered without editing engine code: spend 4 of 10 structured probes on a mystery flawed model (sycophancy, fake citations, arithmetic failure, recency bias). All responses recorded.
 - [ ] Predict the hidden flaw with the dial before the reveal. The reveal explains each flaw's mechanism, sourced (e.g. Sharma et al., 2023 for sycophancy).
 - [ ] Tap-to-redact privacy check (classmate names, grades, unreleased exam).
 - [ ] Phone: probes as chips, sticky "probes left: 4", responses append below.
 - [ ] 2 checks; takeaway card.
 
-### 4.3 T2 Prompts & studying with AI · Fri Jan 8 · figure `4.7`
+### 4.3 T2 Prompts & studying with AI · Fri Nov 27 · figure `4.7`
 - [ ] Matched weak vs. strong prompt pairs with recorded outputs. Predict which gets the more useful answer before seeing it.
 - [ ] 3-turn recorded **Coach ("quiz me with hints")** vs. **Shortcut ("write my summary")** on AP Bio / Algebra, ending in a 1-question recall check.
 - [ ] Phone: `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs.
 - [ ] 2 checks; takeaway card.
 
-### 4.4 Recordings and tool facts · Fri Jan 8
+### 4.4 Recordings and tool facts · Wed Nov 25
 - [ ] Batch 2: everything T2–T4 and Ethics need (E1 excerpts if any are model-written, E2 specimens if recorded).
 - [ ] **Calibration overlay dry run:** ask a named model every factual check that exists so far, on eligible confidence checks, with the same five reports; save model check answers. The final run happens in WP8.1, after content lock.
 - [ ] Every tool on T1 re-checked; `checked on` dates current; sources in the registry.

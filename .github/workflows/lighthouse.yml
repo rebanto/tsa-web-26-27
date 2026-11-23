@@ -1,10 +1,9 @@
 name: Mobile Lighthouse
 
+# PRs and main are audited on their real Vercel deploy by deploy.yml.
+# This workflow is for manual runs only: any preview URL, or the local build.
+# (No deployment_status trigger: deploy.yml's own GitHub deployments would fire it twice.)
 on:
-  pull_request:
-  push:
-    branches: [main]
-  deployment_status:
   workflow_dispatch:
     inputs:
       preview_url:

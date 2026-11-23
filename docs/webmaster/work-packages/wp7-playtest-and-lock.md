@@ -1,7 +1,7 @@
 # WP7: Playtested and content locked
 
 **Stage reached when it closes:** real students have used the feature-complete site, what they struggled with is fixed, and every word on the site is final: written, reviewed twice, spell-checked and sourced. After this, words don't change except to fix an error.
-**Window:** Mon Jan 18 – Fri Jan 29, 2027 · **Closes:** Fri Jan 29
+**Window:** Sat Nov 28 – Mon Nov 30, 2026 · **Closes:** Mon Nov 30
 **Entry conditions:** WP6 closed (feature complete).
 **Rating lines served:** Content (×2), Spelling and Grammar (10), Layout and Navigation (×2), and the interview (playtest stories are what turns answers into "a conversation about the topic").
 
@@ -17,19 +17,19 @@
 
 ## Milestones
 
-### 7.1 Chapter playtest · Fri Jan 22
+### 7.1 Chapter playtest · Sun Nov 29 (book the students now; see the schedule risks in the README)
 - [ ] At least 8 students who didn't build the site, at least half on phones, each alone with a short task list ("finish one lesson per section, then open Progress") and no help.
 - [ ] Record what they did, where they hesitated, what they misread, and their honest one-line answer to "what is this site about?"
 - [ ] Notes kept as real numbers ("5 of 9 testers…"), dated. These feed About, the interview, and any tester splits (shown only for items with ≥ 10 real testers).
 - [ ] Findings filed as issues, tagged by section and severity.
 
-### 7.2 Findings fixed · Wed Jan 27
+### 7.2 Findings fixed · Mon Nov 30, noon
 - [ ] Every high-severity finding fixed or explicitly deferred with a reason.
 - [ ] Anything a tester couldn't do on a phone is fixed (phone findings are always high severity).
 - [ ] If testers can't say what the site is about, Home copy and section subtitles are revised and re-tested with two new people.
 - [ ] The philosophy steward re-reviews every lesson whose interaction changed.
 
-### 7.3 Content lock · Fri Jan 29
+### 7.3 Content lock · Mon Nov 30
 - [ ] Every lesson's prose, checks and takeaway final, reviewed by a second teammate, and read once aloud for a ninth-grade reading level.
 - [ ] Spelling and grammar pass on every page by two readers.
 - [ ] Every claim sourced; every source in the registry with a complete citation; every `checked on` date re-verified.
