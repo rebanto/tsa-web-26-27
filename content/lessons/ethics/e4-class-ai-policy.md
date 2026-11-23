@@ -3,7 +3,7 @@ id: e4-class-ai-policy
 section: ethics
 order: 4
 title: "Write your class’s AI policy"
-status: draft
+status: shipped
 because: [learning-from-data, next-token-probability]
 takeaway:
   howItWorks: "A model can offer useful hints or generate the work a student is supposed to practice. Classifiers and generated sources both need independent checks."

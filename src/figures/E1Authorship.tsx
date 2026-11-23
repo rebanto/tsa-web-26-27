@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckBar } from "../components/checks/CheckBar";
 import { ConfidenceDial } from "../components/checks/ConfidenceDial";
 import { getClientStore } from "../core/client-store";
@@ -25,9 +25,14 @@ export function E1Authorship({ lessonId, samples, caseEvidence, children }: Prop
   const [synthetic, setSynthetic] = useState<boolean | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const advance = useRef<HTMLButtonElement>(null);
   const currentGuess = guesses[index];
   const sample = samples[index];
   const finished = index === samples.length;
+
+  useEffect(() => {
+    if (currentGuess) advance.current?.focus({ preventScroll: true });
+  }, [currentGuess]);
 
   function submit() {
     if (!sample || currentGuess || synthetic === null || confidence === null) return;
@@ -58,7 +63,14 @@ export function E1Authorship({ lessonId, samples, caseEvidence, children }: Prop
             {[{ label: "A person", value: false }, { label: "An AI model", value: true }].map(({ label, value }) => (
               <label className="mc-option" key={label}>
                 <input type="radio" name="authorship-guess" checked={synthetic === value}
-                  onChange={() => setSynthetic(value)} />
+                  onChange={() => setSynthetic(value)}
+                  onKeyDown={(event) => {
+                    if (event.altKey || event.ctrlKey || event.metaKey) return;
+                    if (event.key === "1" || event.key === "2") {
+                      event.preventDefault();
+                      setSynthetic(event.key === "2");
+                    }
+                  }} />
                 <span>{label}</span>
               </label>
             ))}
@@ -69,7 +81,7 @@ export function E1Authorship({ lessonId, samples, caseEvidence, children }: Prop
                 {sample?.synthetic ? "This excerpt came from a model recording." : "This excerpt came from a published human author."}
                 {" "}{currentGuess.correct ? "Your guess matched its origin." : "Your guess differed from its origin."}
               </p>
-              <button type="button" className="button" data-variant="primary" onClick={next}>
+              <button ref={advance} type="button" className="button" data-variant="primary" onClick={next}>
                 {index + 1 === samples.length ? "Open the case file" : "Next excerpt"}
               </button>
             </div>

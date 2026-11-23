@@ -85,6 +85,8 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
   const disclosure = disclosures[style];
   const policyLines = rules.map((rule) => enabled[rule.id] ? rule.on : rule.off);
 
+  const policyText = ["Class AI policy draft", ...policyLines, "", disclosure].join("\n");
+
   function goTo(next: number) {
     setIndex(next);
     stageHeading.current?.focus();
@@ -165,7 +167,7 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
         <p>Fill in the brackets with your actual use. Check the <a href="/references/#mla-ai-disclosure">MLA</a> or <a href="/references/#apa-ai-disclosure">APA</a> guidance for a full citation when needed.</p>
         <div className="class-policy__actions">
           <button type="button" className="button" onClick={() => void copy(disclosure, "Disclosure")}>Copy disclosure</button>
-          <button type="button" className="button" onClick={() => void copy(["Class AI policy draft", ...policyLines, "", disclosure].join("\n"), "Policy")}>Copy policy</button>
+          <button type="button" className="button" onClick={() => void copy(policyText, "Policy")}>Copy policy</button>
           <button type="button" className="button" onClick={() => window.print()}>Print policy</button>
         </div>
         <p role="status">{copyMessage}</p>

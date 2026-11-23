@@ -3,7 +3,7 @@ id: e1-false-accusations
 section: ethics
 order: 1
 title: "False accusations: Human or AI?"
-status: draft
+status: shipped
 because: [learning-from-data, next-token-probability]
 takeaway:
   howItWorks: "A classifier uses signals from the text. Predictability is one possible signal, and human and generated writing can overlap."

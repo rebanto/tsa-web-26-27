@@ -261,7 +261,7 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
   const [visibleCount, setVisibleCount] = useState(1);
 
   return (
-    <div className="comp-box">
+    <div>
       <ol className="case-timeline">
         {steps.slice(0, visibleCount).map((s, idx) => (
           <li key={s.heading} className="case-timeline__item">

@@ -67,10 +67,39 @@
 }
 
 .class-policy__rule input {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+  appearance: none;
+  display: grid;
+  align-items: center;
+  inline-size: 2.5rem;
+  block-size: 1.5rem;
   margin: 0;
-  accent-color: var(--accent);
+  padding-inline: 0.2rem;
+  border: 1px solid var(--control);
+  border-radius: 2rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.class-policy__rule input::after {
+  content: "";
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.class-policy__rule input:checked {
+  justify-items: end;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+
+@media (forced-colors: active) {
+  .class-policy__rule input::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
 }
 
 .class-policy__test,

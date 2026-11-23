@@ -3,7 +3,7 @@ id: e2-fakes-consent
 section: ethics
 order: 2
 title: "Fakes, consent and synthetic media"
-status: draft
+status: shipped
 because: [learning-from-data]
 takeaway:
   howItWorks: "A voice model can reuse patterns learned from recordings to generate new speech that resembles a speaker. Caller ID is a separate signal about a phone number."

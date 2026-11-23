@@ -83,8 +83,8 @@ Whoever builds a figure builds its phone layout first. The desktop layout is the
 | `4.7` Prompt pairs + Coach/Shortcut | `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs of chat bubbles | matched pair side by side |
 | `4.8` Hallucination Autopsy | answer full width; tap a claim to open a bottom sheet with the 3 evidence cards as tabs and `✓ ✗ ~` stamps at the bottom | answer and evidence side by side |
 | `4.9` Model Detective + Redact | probes as a list of chips, sticky "probes left: 4", responses append below; redact by tapping words | probe deck beside the transcript |
-| `4.11` Human or AI? + case | one excerpt per card, dial in check bar; case fold as a vertical timeline | excerpt grid; timeline with margin evidence |
-| `4.12` Fakes & consent | specimens full width, tap numbered cue markers; native audio controls | specimens with cues annotated in the margin |
+| `4.11` Human or AI? + case | one excerpt at a time, dial in check bar; case fold as a vertical timeline | same sequence with the dial and action inline |
+| `4.12` Fakes & consent | fictional text-only consent decision and FCC case, evidence revealed one fact at a time | same sequence with room for longer evidence |
 | `4.13` Air Canada | case fold as a vertical timeline; lenses as chips | same, with facts and lenses side by side |
 | `4.14` Class AI Policy | rules as stacked switches with one-line descriptions; stress tests one at a time, then a summary; copy-to-clipboard disclosure; print/share the policy | rules and stress-test results side by side |
 | Progress | widgets stacked; calibration chart square with a `Table` toggle; badges in a 3-column grid | 2×2 widget grid |
