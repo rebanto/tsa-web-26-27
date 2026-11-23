@@ -20,8 +20,8 @@ const fanProps = { prompt: recording.prompt, positions, modelName: "Qwen2.5-1.5B
 const lines = (code: string) => code.split("\n").map((line) => line.trim()).filter(Boolean);
 
 describe("F3 lesson contract", () => {
-  it("is an experiment that teaches both F3 mechanisms and stays a draft", () => {
-    expect(lesson.status).toBe("draft");
+  it("is a shipped experiment that teaches both F3 mechanisms", () => {
+    expect(lesson.status).toBe("shipped");
     expect(lesson.figure.interaction).toBe("experiment");
     expect(lesson.predict).toBeTruthy();
     expect(lesson.mechanisms).toEqual(["tokens", "next-token-probability"]);
@@ -41,8 +41,9 @@ describe("F3 lesson contract", () => {
     expect(recording.edits).toEqual([]);
   });
 
-  it("has at least two confidence checks, and a model check names the recording's model and date", () => {
-    expect(lesson.checks.filter((check) => check.confidence === true).length).toBeGreaterThanOrEqual(2);
+  it("has exactly two confidence checks, and a model check names the recording's model and date", () => {
+    expect(lesson.checks).toHaveLength(2);
+    expect(lesson.checks.filter((check) => check.confidence === true)).toHaveLength(2);
     const modelChecks = lesson.checks.filter((check) => check.model);
     expect(modelChecks.length).toBeGreaterThan(0);
     for (const check of modelChecks) {
@@ -70,10 +71,16 @@ describe("F3 lesson contract", () => {
 
 describe("next-word fan for F3", () => {
   it("asks for the dial before the fan opens when F3 turns it on", () => {
-    const html = renderToStaticMarkup(createElement(NextTokenFan, { ...fanProps, confidence: true, checkStep: true }));
+    const html = renderToStaticMarkup(createElement(NextTokenFan, {
+      ...fanProps,
+      confidence: true,
+      checkStep: true,
+      children: createElement("blockquote", null, recording.output),
+    }));
     expect(html).toContain("How sure are you?");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reveal the probabilities/);
     expect(html).not.toContain("Did anything check the fact?");
+    expect(html).not.toContain("<blockquote>");
   });
 
   it("keeps the shared fan unchanged for other lessons (F1)", () => {

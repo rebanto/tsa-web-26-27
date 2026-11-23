@@ -75,7 +75,7 @@ export function NextTokenFanCheck({ positions, children }: { positions: FanPosit
               {children}
               <p>
                 The model supplied a name for an event that never happened.{" "}
-                <a href="https://science.nasa.gov/mars/">NASA documents the robotic missions that have explored Mars</a>.
+                <a href="https://science.nasa.gov/mars/">NASA’s Mars overview documents robotic exploration of the planet</a>.
                 The same token-picking loop wrote both replies.
               </p>
             </>

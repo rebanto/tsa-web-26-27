@@ -4,7 +4,7 @@ id: f3-tokens-next-word
 section: fundamentals
 order: 3
 title: "Tokens, next word & hallucinations"
-status: draft
+status: shipped
 predict: "If you ask a model to finish a sentence that starts with a false assumption, what do you think it will write?"
 mechanisms: [tokens, next-token-probability]
 takeaway:
@@ -51,22 +51,6 @@ figure:
     recording: f3-next-token-paris
     comparisonRecording: f3-next-token-mars
 checks:
-  - id: f3-check-token-word
-    type: multiple-choice
-    prompt: "Could one word in the text box show up as several tiles?"
-    payload:
-      options: ["Each whole word always gets one tile.", "A word can be split across several tiles."]
-      answer: 1
-    explanation: "Each tile holds one token. A token can hold a whole word, part of a word, punctuation or even part of a character."
-    sources: [openai-key-concepts, openai-tiktoken]
-  - id: f3-check-token-id
-    type: multiple-choice
-    prompt: "You turn on Show token IDs. What does the number on a tile identify?"
-    payload:
-      options: ["An entry in this tokenizer’s vocabulary", "The tile’s chance of coming next", "Where the tile appears in this sentence"]
-      answer: 0
-    explanation: "The ID points to the same vocabulary entry every time you see that tile. The next-token probability depends on the text the model has seen so far."
-    sources: [openai-tiktoken, jurafsky-martin-slp]
   - id: f3-check-token-tax
     type: multiple-choice
     prompt: "This tokenizer used the most tokens for the Hindi version. Which conclusion can you draw?"
@@ -101,6 +85,6 @@ Type a word, add a space, and watch the tiles change. Each tile is a [token](/ch
 
 Now look at the four versions of a sentence about a floating needle. Guess which version will take the most tiles, then reveal the counts and tap a bar to see how its text was split. Extra tokens take up more room in the text a model can work with at once. They can also raise the price when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
 
-In the next part, predict the first tile of the reply. The model gives each possible next token a probability based on the text so far. Our recorder picks the one with the highest probability, adds it to the reply, then repeats with that longer text. ([Transformers and Pretraining, chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf), [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct))
+In the next part, predict which tile the model will add at each step. The model gives each possible next token a probability based on the text so far. Our recorder picks the one with the highest probability, adds it to the reply, then repeats with that longer text. ([Transformers and Pretraining, chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf), [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct))
 
-Compare the reply about France with the one about Mars. [Paris really is France’s capital](https://mairie06.paris.fr/pages/evolution-historique-9527). [Nobody has walked on Mars](https://science.nasa.gov/mars/). The same steps wrote both replies. A model can produce a made-up detail that sounds right, called a [hallucination](/cheat-sheet/#term-hallucination). When a detail matters, check it against a reliable source.
+Compare two replies written using the same steps. A model can produce a made-up detail that sounds right, called a [hallucination](/cheat-sheet/#term-hallucination). When a detail matters, check it against a reliable source.
