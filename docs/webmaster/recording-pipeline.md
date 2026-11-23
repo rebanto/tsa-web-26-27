@@ -1,21 +1,36 @@
 # Model recording pipeline (WP2.2)
 
-The pipeline has two providers. **`local` is free:** it runs an open-weights model on our own computer, with no account, key or bill. **`openai` is paid** and has never been called. The first real batch (F1/F3, two captures) was recorded with the local provider on 2026-11-22. F1's Transformer tab and F3 show it through the next-token fan (`src/figures/NextTokenFan.tsx`). No synthetic response is in site content.
+The pipeline has two providers. **`local` is free:** it runs an open-weights model on our own computer, with no account, key or bill. **`openai` is paid** and has never been called. The first real batch (F1/F3, two captures) was recorded with the local provider on 2026-11-22, and batch 2 (T2, T3, T4 and E1, 18 captures) on the same day with a larger local model. F1's Transformer tab and F3 show it through the next-token fan (`src/figures/NextTokenFan.tsx`). No synthetic response is in site content.
 
 ## Free local provider (decision, 2026-11-22)
 
-**Model:** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), Apache-2.0, pinned to commit `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. It runs in float32 on the CPU with greedy decoding (always the top token), through the model's default chat template. That template adds the model's own default system message, which the raw archive records in `chat_template_prompt`.
+Two pinned Apache-2.0 models, each chosen by its manifest:
+
+| Used for | Model and commit | Number format | Manifest |
+| --- | --- | --- | --- |
+| F1/F3 next-token fans | Qwen2.5-1.5B-Instruct `989aa7980e4cf806f80c7fef2b1adb7bc71aa306` | float32 | `first-batch.json` (bare list; flags name the model) |
+| T2, T3, T4, E1 | [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) `a09a35458c702b33eeacc393d103063234e8bc28` | bfloat16 | the other four (`target` pins everything) |
+
+**First model:** [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), Apache-2.0, pinned to commit `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. It runs in float32 on the CPU with greedy decoding (always the top token), through the model's default chat template. That template adds the model's own default system message, which the raw archive records in `chat_template_prompt`.
 
 **Why this, not a paid API:**
 - **Cost:** zero. The team rule is not to spend money on outside services.
 - **Exact and complete:** we compute the softmax over the whole vocabulary ourselves. APIs return at most 20 candidates, and the model behind a name can change.
 - **Reproducible:** re-running a capture on 2026-11-22 gave the same text and candidates with a log-probability difference of exactly 0.0. Judges and teammates can re-check any number.
 - **Licensing:** Apache-2.0 allows showing outputs publicly. The weights are never shipped to visitors; only recorded numbers are.
-- **Honest scope:** a 1.5B model is small. That's fine for "what comes next" fans. It is **not** used for Tools-section demos about frontier assistants (T2–T4, E1). Those manifests still need a separate decision; see [recording specifications](recording-specifications.md).
+- **Honest scope:** a 1.5B model is small. That's fine for "what comes next" fans, but too weak for the Tools and Ethics demos (T2–T4, E1).
 
-Larger Apache-2.0 models (Qwen2.5-3B is *not* Apache-2.0) would need about 4× the memory for little teaching benefit here.
+### Larger model for T2–T4 and E1 (decision, 2026-11-22)
 
-**One-time setup** (about 4 GB of downloads, free):
+The team lead chose to record T2, T3, T4 and E1 with a bigger free open-weights model instead of a paid API or teammate screenshots. **Model:** Qwen2.5-7B-Instruct, Apache-2.0, pinned to commit `a09a35458c702b33eeacc393d103063234e8bc28`, in **bfloat16**. Float32 would need about 30 GB for the weights alone and doesn't fit in the recording computer's 34 GB of RAM. bfloat16 is the format the weights are published in (`torch_dtype` in the pinned `config.json`), so no precision is lost on loading. Decoding is still greedy, and probabilities are still the full softmax, computed in float64 from the model's logits. These four manifests request no probabilities, though.
+
+- **Speed (CPU only, Intel i7-13700F, 16 threads):** about 1.1 s per generated token. The first forward pass after a cold start takes about 90 s while the 15 GB of weights are read from disk.
+- **Why not 3B:** Qwen2.5-3B-Instruct is under the Qwen Research License, not Apache-2.0. It was the planned fallback if 7B was too slow; it wasn't needed.
+- **Honest scope:** a 7B model is still much smaller than the assistants students use. Its outputs show one real, pinned model's behavior, never a named product's. Lesson copy must say so.
+
+The browser never runs either model; only recorded text and numbers are shipped.
+
+**One-time setup** (about 4 GB of software, plus 3 GB of weights for 1.5B and 15 GB for 7B, all free):
 
 ```sh
 python -m venv .recordings/venv
@@ -27,10 +42,15 @@ On macOS/Linux use `.recordings/venv/bin/python`. Weights download into `.record
 **Capture:**
 
 ```sh
+# A manifest with a target pins its own model, commit and number format:
+npm run record -- --manifest scripts/recordings/t4-probes.json --execute
+# first-batch.json is a bare list, so the model comes from flags (float32 by default):
 npm run record -- --provider local --model Qwen/Qwen2.5-1.5B-Instruct --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 --manifest scripts/recordings/first-batch.json --execute
 ```
 
-The local provider refuses sampling (any temperature other than 0) and any revision that isn't a full 40-character commit. It also refuses a runner that reports different weights than requested. Provenance records `provider: local`, `endpoint: transformers`, the commit and the runtime, and the provenance card shows them. Only local-runner errors are printed in full, because they can't contain a key.
+A manifest can be a bare list of jobs or `{ "target": { "provider": "local", "model", "revision", "dtype" }, "jobs": [...] }`. With a target, a flag may repeat a value but not change it, so a typo can't silently swap models. `dtype` is `float32` or `bfloat16`. When a manifest names it, it becomes part of the request (so it is covered by `requestSha256`) and is stored as `provenance.modelDtype`. The first F1/F3 captures predate this field. Their requests have no `dtype` and the runner's default (float32) applies, so their hashes and integrity checks are unchanged.
+
+The local provider refuses sampling (any temperature other than 0) and any revision that isn't a full 40-character commit. It also refuses a runner that reports different weights or a different number format than requested. Provenance records `provider: local`, `endpoint: transformers`, the commit, the number format and the runtime, and the provenance card shows them. Only local-runner errors are printed in full, because they can't contain a key.
 
 **Windows note:** transformers 4.57.3 fails to load a tokenizer by name when `HF_HUB_OFFLINE=1`. The runner avoids this by resolving the pinned commit to its snapshot folder and loading only from that folder.
 

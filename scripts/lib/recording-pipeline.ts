@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { z } from "zod";
 import { RecordedOutput } from "../../src/core/contracts/registry";
 import { Id } from "../../src/core/contracts/vocab";
-import { buildRecordingRequest, recordingIntegrityErrors, sha256, type RecordingTarget } from "./recording-integrity";
+import { LOCAL_DTYPES, buildRecordingRequest, recordingIntegrityErrors, sha256, type RecordingTarget } from "./recording-integrity";
 
-export type { RecordingTarget } from "./recording-integrity";
+export type { LocalDtype, RecordingTarget } from "./recording-integrity";
 
 export const RecordingJob = z.strictObject({
   id: Id,
@@ -23,6 +23,27 @@ export const RecordingPlan = z.array(RecordingJob).min(1).max(20).superRefine((j
     seen.add(job.id);
   });
 });
+
+/**
+ * A manifest is either a bare list of jobs (the provider and model come from the
+ * command line) or `{ target, jobs }`, where the manifest itself pins the
+ * provider, model and, for local captures, the weights commit and number format.
+ */
+const Revision = z.string().regex(/^[a-f0-9]{40}$/, "Use the model's full 40-character Hugging Face commit.");
+export const ManifestTarget = z.discriminatedUnion("provider", [
+  z.strictObject({ provider: z.literal("local"), model: z.string().min(1), revision: Revision, dtype: z.enum(LOCAL_DTYPES) }),
+  z.strictObject({ provider: z.literal("openai"), model: z.string().min(1) }),
+]);
+export type ManifestTarget = z.infer<typeof ManifestTarget>;
+export const RecordingManifest = z.union([
+  RecordingPlan.transform((jobs) => ({ jobs, target: undefined as ManifestTarget | undefined })),
+  z.strictObject({ target: ManifestTarget, jobs: RecordingPlan }),
+]);
+
+/** The provider settings a manifest target implies. */
+export function targetFor(target: ManifestTarget): RecordingTarget {
+  return target.provider === "local" ? { provider: "local", revision: target.revision, dtype: target.dtype } : { provider: "openai" };
+}
 
 export function requestFor(job: RecordingJob, model: string, target: RecordingTarget = { provider: "openai" }) {
   if (!model.trim()) throw new Error("Choose an explicit model ID before recording.");
@@ -53,7 +74,7 @@ const LocalResponse = z.strictObject({
   revision: z.string().regex(/^[a-f0-9]{40}$/), created_at: z.number().int().nonnegative(),
   status: z.literal("completed"), finish_reason: z.enum(["stop", "length"]), chat_template_prompt: z.string(),
   runtime: z.strictObject({
-    transformers: z.string(), torch: z.string(), dtype: z.string(), device: z.string(), decoding: z.literal("greedy"),
+    transformers: z.string(), torch: z.string(), dtype: z.enum(LOCAL_DTYPES), device: z.string(), decoding: z.literal("greedy"),
     chat_template: z.string(),
   }),
   output_text: z.string(),
@@ -65,6 +86,9 @@ function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unk
   const response = LocalResponse.parse(raw);
   if (response.model !== request.model || response.revision !== request.revision) {
     throw new Error("The local runner loaded a different model or revision than requested.");
+  }
+  if (response.runtime.dtype !== (request.dtype ?? "float32")) {
+    throw new Error("The local runner used a different number format than requested.");
   }
   if (!response.output_text.length) throw new Error("The local model returned empty output text.");
   if (job.topLogprobs > 0 && response.logprobs.some((position) => !position.top_logprobs?.length)) {
@@ -82,6 +106,7 @@ function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unk
     provenance: {
       provider: "local", endpoint: "transformers", responseId: response.id,
       requestedModel: request.model, modelRevision: request.revision,
+      ...(request.dtype === undefined ? {} : { modelDtype: request.dtype }),
       runtime: `transformers ${runtime.transformers} · torch ${runtime.torch} · ${runtime.dtype} on ${runtime.device} · ${runtime.decoding} decoding · chat template: ${runtime.chat_template}`,
       recordedAt: recordedAt.toISOString(),
       requestSha256: sha256(JSON.stringify(request)), rawResponseSha256: sha256(JSON.stringify(raw)),
@@ -92,7 +117,7 @@ function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unk
 }
 
 export function convertResponse(job: RecordingJob, request: RecordingRequest, raw: unknown, recordedAt: Date): RecordedOutput {
-  if (request.provider === "local") return convertLocalResponse(job, request, raw, recordedAt);
+  if ("provider" in request && request.provider === "local") return convertLocalResponse(job, request, raw, recordedAt);
   const response = ApiResponse.parse(raw);
   const parts: z.infer<typeof ApiText>[] = [];
   for (const item of response.output) {

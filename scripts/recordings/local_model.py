@@ -4,10 +4,13 @@ Reads one request (JSON) on stdin and writes one raw response (JSON) on stdout.
 Called by `npm run record -- --provider local ...`; not meant to be run by hand.
 
 - Runs an open-weights model on this computer. No API, no account, no cost.
-- Greedy decoding (always the most likely next token), float32 on CPU, so a
-  capture is reproducible on any machine with the same pinned versions.
+- Greedy decoding (always the most likely next token) on CPU, so a capture is
+  reproducible on any machine with the same pinned versions.
+- The manifest picks the weights' number format: float32 (the default, used by
+  the first 1.5B captures) or bfloat16 (half the memory; used for the 7B model,
+  whose float32 weights would not fit in RAM).
 - Probabilities are the model's own softmax over its whole vocabulary at each
-  step. The top-k list is reported as-is and never re-scaled to 100%.
+  step, computed in float64 from the model's logits. The top-k list is reported as-is and never re-scaled to 100%.
 - Token bytes are the tokenizer's exact byte-level pieces, so the pipeline can
   check that they reconstruct the displayed output.
 """
@@ -27,6 +30,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.models.gpt2.tokenization_gpt2 import bytes_to_unicode
 
 BYTE_DECODER = {char: byte for byte, char in bytes_to_unicode().items()}
+DTYPES = {"float32": torch.float32, "bfloat16": torch.bfloat16}
 
 
 def token_bytes(tokenizer, token_id: int):
@@ -59,13 +63,16 @@ def main() -> None:
     torch.use_deterministic_algorithms(True)
 
     model_id, revision = request["model"], request["revision"]
+    dtype = request.get("dtype", "float32")
+    if dtype not in DTYPES:
+        raise SystemExit(f"Unsupported dtype {dtype!r}; use one of {sorted(DTYPES)}.")
     # Resolve the exact pinned commit to a folder (downloading it once if needed),
     # then load only from that folder, so nothing else can be substituted.
     folder = snapshot_download(model_id, revision=revision)
     if Path(folder).name != revision:
         raise SystemExit(f"Resolved {folder}, not the pinned revision {revision}.")
     tokenizer = AutoTokenizer.from_pretrained(folder)
-    model = AutoModelForCausalLM.from_pretrained(folder, dtype=torch.float32)
+    model = AutoModelForCausalLM.from_pretrained(folder, dtype=DTYPES[dtype])
     model.eval()
 
     ids = tokenizer.apply_chat_template(request["messages"], add_generation_prompt=True, return_tensors="pt")
@@ -113,7 +120,7 @@ def main() -> None:
         "runtime": {
             "transformers": transformers.__version__,
             "torch": torch.__version__,
-            "dtype": "float32",
+            "dtype": dtype,
             "device": "cpu",
             "decoding": "greedy",
             "chat_template": "model default, including its default system message",

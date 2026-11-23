@@ -1,8 +1,12 @@
 # Proposed recording specifications
 
-Updated 2026-11-22. These are engineering specimens for content-owner review, not approved lesson prose. **`first-batch.json` has been captured** for free with the local provider (Qwen2.5-1.5B-Instruct, pinned; see [pipeline](recording-pipeline.md#free-local-provider-decision-2026-11-22)). The other four manifests are uncaptured and still default to dry run.
+Updated 2026-11-23. These are engineering specimens for content-owner review, not approved lesson prose. **All five manifests have been captured** for free with the local provider: `first-batch.json` with Qwen2.5-1.5B-Instruct (float32) on 2026-11-22, and the other four with Qwen2.5-7B-Instruct (bfloat16) on 2026-11-23. Both are pinned; see [pipeline](recording-pipeline.md#larger-model-for-t2t4-and-e1-decision-2026-11-22).
 
-**Decision for T2–T4 and E1 (2026-11-22):** don't capture these with the 1.5B local model. Those lessons are about how students' real assistants behave, and a tiny model's mistakes would misrepresent them. With no budget, the plan is to capture them in WP4/WP5 through a free route that keeps provenance: the free web tiers of the tools T1 already cites, recorded by a teammate as dated screenshots plus a typed transcript, reviewed like any other recording. A free-tier API key could also work if a teammate has one. A paid API stays out unless the team decides to spend.
+**Decision for T2–T4 and E1 (team lead, 2026-11-22):** record these with a larger free open-weights model run locally: Qwen2.5-7B-Instruct, Apache-2.0, commit `a09a35458c702b33eeacc393d103063234e8bc28`, bfloat16, greedy. No paid API. This replaces the earlier plan (also 2026-11-22) to use teammate screenshots of free web tiers, and the rule that the 1.5B model is too weak for these lessons still stands. Each of the four manifests pins this model in its `target`.
+
+**What this means for lesson copy:** these outputs show what *one pinned 7B open model* did, once, with greedy decoding. They are not recordings of ChatGPT, Gemini or any tool T1 lists, and lessons must not imply they are. A flaw (or the absence of one) here says nothing certain about the assistants students use. Every output is rendered only through `ProvenanceCard`, which shows the model, commit and runtime.
+
+**Use the real result.** Nothing was re-run or cherry-picked. Where a probe didn't show the flaw it was designed to reveal, the lesson must use what actually happened (see [Batch 2 results](#batch-2-results-2026-11-23)); a content owner may redesign the probe and record it under a new ID, never overwrite or edit it into a flaw.
 
 | Manifest under `scripts/recordings/` | Lesson and purpose | Requests | Maximum output tokens | Probabilities |
 | --- | --- | ---: | ---: | --- |
