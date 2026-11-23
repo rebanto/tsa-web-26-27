@@ -5,7 +5,14 @@ section: fundamentals
 order: 3
 title: "Tokens, next word & hallucinations"
 status: shipped
-predict: "If you ask a model to finish a sentence that starts with a false assumption, what do you think it will write?"
+predict: "A prompt asks for the name of the first person to walk on Mars. How will the model reply?"
+predictChoices:
+  - label: "Give a name"
+    reply: "Open Predict a token. See if the Mars reply gives a name, and look for what the recorder did to pick it."
+  - label: "Correct the prompt"
+    reply: "Open Predict a token and look for whether the model challenges the question."
+  - label: "Say it isn't sure"
+    reply: "Open Predict a token and compare how certain the two replies sound."
 mechanisms: [tokens, next-token-probability]
 takeaway:
   howItWorks: "A tokenizer turns text into numbered pieces. The model uses those pieces to predict what comes next, one token at a time."
@@ -43,7 +50,7 @@ figure:
               finish = "stop"
               break
         lang: python
-        caption: "scripts/recordings/local_model.py. This is the whole choice at each step: score every token, write the top one. No line looks anything up."
+        caption: "scripts/recordings/local_model.py. Calculate the log probabilities, then pick the top token (greedy decoding). If it's the end-of-reply token, stop. No line looks anything up."
       - code: "const remainder = Math.max(0, 1 - listed);"
         lang: ts
         caption: "src/figures/NextTokenFan.tsx. Probabilities are shown as recorded, never re-scaled; the bar for all other tokens is whatever the top 5 leave."
@@ -81,10 +88,22 @@ sources: [openai-key-concepts, openai-tiktoken, gpt-tokenizer, flores-200, flore
 terms: [Token, Hallucination]
 ---
 
-Type a word, add a space, and watch the tiles change. Each tile is a [token](/cheat-sheet/#term-token), a piece of text with a number from the tokenizer’s vocabulary. A piece might be a word, part of a word, or even part of a character. Turn on the IDs to see those numbers, then follow the merges to see how small pieces join up. ([Words and Tokens, chapter 2](https://web.stanford.edu/~jurafsky/slp3/2.pdf), [tiktoken](https://github.com/openai/tiktoken))
+<!-- step: Change the text and test a guess -->
 
-Now look at the four versions of a sentence about a floating needle. Guess which version will take the most tiles, then reveal the counts and tap a bar to see how its text was split. Extra tokens take up more room in the text a model can work with at once. They can also raise the price when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
+1. In **Split text**, type a word, then add a space. Watch the tiles change. Turn on **Show token IDs** to see their numbers.
+2. In **Compare languages**, guess which version of the floating-needle sentence uses the most tiles. Reveal the counts and tap a bar to see its tiles.
+3. In **Predict a token**, guess the next piece of text and reveal what the model picked. At the end, check what the recorder did and see the separate Mars reply.
 
-In the next part, predict which tile the model will add at each step. The model gives each possible next token a probability based on the text so far. Our recorder picks the one with the highest probability, adds it to the reply, then repeats with that longer text. ([Transformers and Pretraining, chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf), [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct))
+<!-- figure -->
 
-Compare two replies written using the same steps. A model can produce a made-up detail that sounds right, called a [hallucination](/cheat-sheet/#term-hallucination). When a detail matters, check it against a reliable source.
+<!-- step: Count what fits -->
+
+Each tile is a [token](/cheat-sheet/#term-token), a piece of text with a number from the tokenizer's list. It can be a word, part of a word, or even part of a character. In the merge trace, you can see small pieces join up. ([Words and Tokens, chapter 2](https://web.stanford.edu/~jurafsky/slp3/2.pdf), [tiktoken](https://github.com/openai/tiktoken))
+
+The four versions share the same idea. The Spanish text leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
+
+<!-- step: Check a likely reply -->
+
+A language model uses the text so far to score every possible next token. Our recorder picks the one with the highest chance, adds it to the reply, then does it again. Qwen uses its own tokenizer, so its pieces can differ from those in Split text. ([Transformers and Pretraining, chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf), [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct))
+
+The same steps wrote both replies. A model can make up a detail that sounds right, called a [hallucination](/cheat-sheet/#term-hallucination). Check important details against a reliable source. [@ville-de-paris-capital] [@nasa-mars-exploration]
