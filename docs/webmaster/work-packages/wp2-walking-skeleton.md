@@ -40,12 +40,12 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 
 ### 2.2 Recording pipeline and first batch · Mon Nov 23
 
-See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first real batch was recorded for free with a pinned open-weights model run locally, and F1/F3 render it. Remaining: a teammate reviews the two captures.
+See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first real batch was recorded for free with a pinned open-weights model run locally, and F1/F3 render it. **2026-11-23:** Codex reviewed both captures at the team lead's request and revised the fan's wording in PR #12.
 - [x] A script in the repo sends listed prompts to named models **once** and writes recorded-output files in the contract format. API keys only in local env; never committed, never in the deployed bundle. (The free `local` provider needs no key at all.)
 - [x] Supports at least one model that returns token probabilities: Qwen2.5-1.5B-Instruct at a pinned commit, full-vocabulary softmax, reproduces bit-for-bit.
 - [x] Manual edits recorded in `edits` and shown by the provenance card.
 - [x] First batch: F1 (`f1-next-token-school`) and a first pass of F3 (`f3-next-token-paris`). T1 needs no recording: it cites dated primary tool sources instead (see [recording specifications](../recording-specifications.md)).
-- [ ] A teammate reviews both captures and the fan's wording.
+- [x] A teammate reviews both captures and the fan's wording.
 
 **Done when:** F1's Transformer fan renders from recorded data with model + date shown.
 
@@ -84,3 +84,5 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 | 2026-11-21 | C | Codex (agent) | Recording script, strict response/probability validation, durable local receipts, raw archives, request/output hashes, provenance details and documented manual edits implemented with offline tests. Default command is a dry run; no live recordings created. | Complete secure key setup; choose/verify a compatible model; review prompts and make the first real captures; connect F1/F3 views. WP2.2 stays open. |
 | 2026-11-22 | C | Claude (agent) | Added a free `local` provider (Qwen2.5-1.5B-Instruct, Apache-2.0, pinned commit, float32 CPU, greedy) instead of a paid API. Captured `f1-next-token-school` and `f3-next-token-paris`; a re-run matched exactly. New `NextTokenFan` (predict → reveal → step through, remainder always shown) in F1's Transformer tab and under F3's tokenizer, each with its provenance card. | **Open:** content owner reviews the two captures and the fan copy; real-phone check of the fan at 360px. T2–T4/E1 captures are WP4/WP5 and are deliberately *not* made with this small model; see the decision in recording-specifications.md. |
 | 2026-11-23 | A, B, D–G | Codex (agent) | Integrated the shared WP2 code with the redesign and F2, kept the three section layouts, and restored live shipped-only counts and mechanism links. Local CI and both JS budgets pass. | Review the PR, play the fixture on a real phone, verify uptime after merge, and complete lesson and recording reviews before the production exit test. PR #8 supplies the calibration chart and Tools browser. |
+| 2026-11-23 | C–F | Codex (agent) | Claimed F1, T1 and E3 final prose, source verification and shipping checks (WP2.2–2.3). | E3 depends on F3 shipping. |
+| 2026-11-23 | C–F | Codex (agent) | Finalized lesson copy and checked the sources for F1, T1 and E3 in [PR #12](https://github.com/rebanto/tsa-web-26-27/pull/12). Reviewed the school and Paris recordings against their saved token probabilities and corrected the shared fan's wording. | E3 can ship once F3 ships on main and E3's own shipping checks pass. |

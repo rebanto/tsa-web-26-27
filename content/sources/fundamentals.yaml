@@ -30,8 +30,9 @@
   container: Communications of the ACM, vol. 9, no. 1, pp. 36–45
   url: https://dl.acm.org/doi/10.1145/365153.365168
   usedIn: [f1-rules-learned-eras]
-  verified: false
-  note: Planned for F1 (ELIZA rule-based demo).
+  accessed: "2026-11-23"
+  verified: true
+  note: "Planned for F1 (ELIZA rule-based demo). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the original paper (Purdue scan), confirming the January 1966 issue, pages 36–45, keyword-triggered decomposition and templates that reassemble replies."
 
 - id: weizenbaum-1976
   kind: book
@@ -40,20 +41,23 @@
   year: 1976
   container: W. H. Freeman
   usedIn: [f1-rules-learned-eras]
-  verified: false
-  note: "Planned for F1 (the ELIZA effect). Verify the passage before quoting."
+  url: "https://cyborgdigitalculture.wordpress.com/wp-content/uploads/2013/09/24-weizenbaum-03.pdf"
+  accessed: "2026-11-23"
+  verified: true
+  note: "Planned for F1 (the ELIZA effect). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the 1976 introduction in the excerpted facsimile. Weizenbaum recounts that his secretary asked him to leave after a few exchanges with DOCTOR."
 
 - id: carroll-1865
   kind: book
-  title: "Alice's Adventures in Wonderland (Public Domain Corpus Excerpt)"
+  title: "Alice's Adventures in Wonderland"
   authors: [Lewis Carroll]
   year: 1865
-  container: Macmillan / Project Gutenberg
-  url: https://www.gutenberg.org/ebooks/11
+  container: "Macmillan (1865); Project Gutenberg eBook 11, Millennium Fulcrum Edition 3.0"
+  url: "https://ftp.gwdg.de/pub/misc/gutenberg/1/11/11-pdf.pdf"
   usedIn: [f1-rules-learned-eras]
-  license: Public domain
-  verified: false
-  note: Opening paragraph used for F1's Markov chain count table.
+  license: "Public domain in the United States"
+  accessed: "2026-11-23"
+  verified: true
+  note: "Opening paragraph used for F1's Markov chain count table. Verified by Codex (agent) 2026-11-23 at the team lead's request: Compared the demo corpus with Chapter I of Project Gutenberg eBook #11 (Millennium Fulcrum Edition 3.0, German academic mirror). The demo preserves the opening paragraph's words and omits the dialogue quotation marks."
 
 - id: petrov-2023
   kind: paper
@@ -118,9 +122,9 @@
   title: Qwen2.5-1.5B-Instruct
   authors: [Qwen Team, Alibaba Cloud]
   year: 2024
-  url: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+  url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
   license: Apache-2.0
-  accessed: "2026-11-22"
+  accessed: "2026-11-23"
   usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
   verified: true
   note: "The local recorder uses commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306. Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the model card and Apache-2.0 LICENSE at the pinned commit. Checked the float32 CPU greedy recorder and recording provenance."

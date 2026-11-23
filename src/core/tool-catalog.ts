@@ -8,6 +8,8 @@ export interface ToolSpec {
   citations: string;
   privacyNote: string;
   checkedOn: string;
+  /** Per-fact source ids, e.g. { "Age": "perplexity-terms" }. */
+  sources?: Record<string, string>;
 }
 
 export const TOOL_TASKS: Record<string, { label: string; description: string }> = {

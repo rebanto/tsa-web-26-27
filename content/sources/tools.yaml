@@ -6,153 +6,153 @@
   title: Learn about Gemini Notebook
   authors: [Google]
   url: https://support.google.com/gemininotebook/answer/16164461
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Supports cited answers from sources, PDF uploads, study guides, and age rules for personal and Education accounts."
+  verified: true
+  note: "Supports cited answers from sources, PDF uploads, study guides, and age rules for personal and Education accounts. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's overview and chat guide confirm PDF sources, inline citations, study aids and personal and school age eligibility."
 
 - id: gemini-notebook-rename
   kind: web
   title: NotebookLM is now Gemini Notebook
   authors: [Google]
   url: https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Google's July 16, 2026 announcement confirms the product rename."
+  verified: true
+  note: "Google's July 16, 2026 announcement confirms the product rename. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's July 16 announcement confirms the rename."
 
 - id: gemini-notebook-privacy
   kind: web
   title: Privacy and Terms of Use in Gemini Notebook
   authors: [Google]
   url: https://support.google.com/gemininotebook/answer/17004255
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Personal notebook content is excluded from direct training of foundational models unless the user gives feedback. Feedback and associated content are reviewed by people and kept for up to three years."
+  verified: true
+  note: "Personal notebook content is excluded from direct training of foundational models unless the user gives feedback. Feedback and associated content are reviewed by people and kept for up to three years. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's help page describes direct training, feedback review and retention."
 
 - id: gemini-notebook-workspace
   kind: web
   title: Use Gemini Notebook with a work or school Google account
   authors: [Google]
   url: https://support.google.com/gemininotebook/answer/16337734
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "For editions covered by Workspace data protections, Google excludes uploads, chats and model outputs from human review and model improvement. The article distinguishes core service access from its additional-service editions."
+  verified: true
+  note: "For editions covered by Workspace data protections, Google excludes uploads, chats and model outputs from human review and model improvement. The article distinguishes core service access from its additional-service editions. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's work and school help page describes Workspace data protections and eligible editions."
 
 - id: gemini-notebook-admin
   kind: web
   title: Turn Gemini Notebook on or off for users
   authors: [Google]
   url: https://knowledge.workspace.google.com/admin/generative-ai/gemini-notebook/turn-gemini-notebook-on-or-off-for-users
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Workspace administrators control who has access to the service."
+  verified: true
+  note: "Workspace administrators control who has access to the service. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's admin guide confirms that administrators control access."
 
 - id: tool-perplexity-2026
   kind: web
   title: Perplexity product overview
   authors: [Perplexity AI]
   url: https://www.perplexity.ai/hub
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: 'The product FAQ describes answers grounded in “real-time web sources” with “inline citations.”'
+  verified: true
+  note: "The product FAQ describes answers grounded in “real-time web sources” with “inline citations.” Verified by Codex (agent) 2026-11-23 at the team lead's request: The product FAQ confirms web retrieval and inline links."
 
 - id: perplexity-terms
   kind: web
   title: Perplexity Terms of Service
   authors: [Perplexity AI]
   url: https://www.perplexity.ai/en-GB/hub/legal/terms-of-service
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Section 1.2 requires users to be at least 13. A parent or guardian must accept the terms for users below the age of majority in their jurisdiction. The English (UK) page was accessible."
+  verified: true
+  note: "Section 1.2 requires users to be at least 13. A parent or guardian must accept the terms for users below the age of majority in their jurisdiction. The English (UK) page was accessible. Verified by Codex (agent) 2026-11-23 at the team lead's request: Section 1.2 confirms eligibility from age 13 and parental acceptance for minors."
 
 - id: perplexity-data-collection
   kind: web
   title: Data Collection at Perplexity
   authors: [Perplexity AI]
   url: https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: '“For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default.” Turning it off applies to activity collected after the opt-out.'
+  verified: true
+  note: "“For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default.” Turning it off applies to activity collected after the opt-out. Verified by Codex (agent) 2026-11-23 at the team lead's request: Perplexity's help page confirms defaults and the opt-out path for future activity."
 
 - id: perplexity-plans
   kind: web
   title: Which Perplexity Subscription Plan is right for you?
   authors: [Perplexity AI]
   url: https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: 'Standard includes “Practically unlimited basic searches.” The Free column lists Pro Searches “3/day” and Research Queries “1/month.”'
+  verified: true
+  note: "Standard includes “Practically unlimited basic searches.” The Free column lists Pro Searches “3/day” and Research Queries “1/month.” Verified by Codex (agent) 2026-11-23 at the team lead's request: The vendor's Free plan table confirms basic searches, 3 Pro Searches per day and 1 Research query per month."
 
 - id: tool-chatgpt-2026
   kind: web
   title: "How should AI systems behave, and who should decide?"
   authors: [OpenAI]
   url: https://openai.com/index/how-should-ai-systems-behave/
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Describes ChatGPT learning to predict the next word from training data."
+  verified: true
+  note: "Describes ChatGPT learning to predict the next word from training data. Verified by Codex (agent) 2026-11-23 at the team lead's request: The OpenAI article describes training a model to generate text by predicting what comes next."
 
 - id: openai-terms
   kind: web
   title: OpenAI Terms of Use
   authors: [OpenAI]
   url: https://openai.com/policies/terms-of-use/
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Registration and access gives the minimum age and requires permission from a parent or legal guardian for users under 18."
+  verified: true
+  note: "Registration and access gives the minimum age and requires permission from a parent or legal guardian for users under 18. Verified by Codex (agent) 2026-11-23 at the team lead's request: Registration and access confirms the minimum age and parental permission for users under 18."
 
 - id: tool-claude-2026
   kind: web
   title: Anthropic Consumer Terms of Service
   authors: [Anthropic]
   url: https://www.anthropic.com/legal/consumer-terms
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Covers generated responses, the personal account minimum age, and the model training opt-out with exceptions for feedback and material flagged for safety review."
+  verified: true
+  note: "Covers generated responses, the personal account minimum age, and the model training opt-out with exceptions for feedback and material flagged for safety review. Verified by Codex (agent) 2026-11-23 at the team lead's request: The consumer terms confirm the age requirement, generated responses and training opt-out with safety and feedback exceptions."
 
 - id: tool-wolframalpha-2026
   kind: web
   title: "Wolfram|Alpha Step-by-Step Solutions"
   authors: [Wolfram Research]
   url: https://www.wolframalpha.com/pro/step-by-step-math-solver
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Lists step-by-step solutions as a Pro feature and gives the starting price of $5.00 per month."
+  verified: true
+  note: "Lists step-by-step solutions as a Pro feature and gives the starting price of $5.00 per month. Verified by Codex (agent) 2026-11-23 at the team lead's request: The vendor page confirms that Pro step-by-step solutions start at $5.00 per month."
 
 - id: bloomfield-hills-ai-guidance
   kind: web
   title: Technology Services (AI Guidelines and Expectations)
   authors: [Bloomfield Hills Schools]
   url: https://www.bloomfield.org/academics/instructional-technology
-  accessed: "2026-11-22"
+  accessed: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "The district's student guidance leaves assignment-specific AI permission to the teacher."
+  verified: true
+  note: "The district's student guidance leaves assignment-specific AI permission to the teacher. Verified by Codex (agent) 2026-11-23 at the team lead's request: The district's Student Acceptable Use section gives teachers discretion over assignment-specific AI use."
 
 - id: sharma-2023
   kind: paper
@@ -212,22 +212,66 @@
 
 - id: openai-data-controls
   kind: web
-  title: Data controls in ChatGPT
+  title: "Data controls in ChatGPT"
   authors: [OpenAI]
-  url: https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  url: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide, t4-model-detective]
-  verified: false
-  note: "Personal ChatGPT Free, Plus and Pro workspaces share data by default. Data Controls lets users turn off Improve the model for everyone."
+  verified: true
+  note: "Personal ChatGPT Free, Plus and Pro workspaces share data by default. Data Controls lets users turn off Improve the model for everyone. Verified by Codex (agent) 2026-11-23 at the team lead's request: The Data Controls help page confirms personal workspace defaults and the setting for model improvement."
 
 - id: wolfram-algebra-examples
   kind: web
   title: "Wolfram|Alpha Examples: Algebra"
   authors: [Wolfram Research]
   url: https://www.wolframalpha.com/examples/mathematics/algebra
-  accessed: "2026-11-22"
-  checkedOn: "2026-11-22"
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
   usedIn: [t1-tool-guide]
-  verified: false
-  note: "Shows symbolic and numerical solutions to equations in one or more variables."
+  verified: true
+  note: "Shows symbolic and numerical solutions to equations in one or more variables. Verified by Codex (agent) 2026-11-23 at the team lead's request: Wolfram's algebra examples show symbolic and numerical equation solving."
+
+- id: gemini-notebook-limits
+  kind: web
+  title: "Add or discover new sources for your notebook"
+  authors: [Google]
+  url: https://support.google.com/gemininotebook/answer/16215270
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t1-tool-guide]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Google confirms Free users can add up to 50 sources per notebook."
+
+- id: chatgpt-pricing
+  kind: web
+  title: "ChatGPT Pricing"
+  authors: [OpenAI]
+  url: https://chatgpt.com/pricing/
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t1-tool-guide]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: OpenAI lists the Free individual plan."
+
+- id: claude-pricing
+  kind: web
+  title: "Claude Plans & Pricing"
+  authors: [Anthropic]
+  url: https://claude.com/pricing
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t1-tool-guide]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Anthropic lists the $0 tier and its usage limits."
+
+- id: wolfram-privacy
+  kind: web
+  title: "Wolfram Privacy Policy"
+  authors: [Wolfram Research]
+  url: https://legal.wolfram.com/privacy/wolfram-privacy-policy/
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t1-tool-guide]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Wolfram says using Wolfram|Alpha triggers collection of information about the query."
