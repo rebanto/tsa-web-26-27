@@ -727,8 +727,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  /* Shown only while a keyboard user is inside the check, so the page stays quiet. */
-  .check-card:has(:focus-visible) .check-card__keys {
+  /* Keep rows in place when switching between keyboard and pointer. */
+  .check-card__keys {
     display: block;
   }
 }
