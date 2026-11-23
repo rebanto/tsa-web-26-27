@@ -3,7 +3,7 @@
  * Home. One memorable thing: a real model showing its work (the hero
  * specimen, from a recorded capture, with its provenance card). Everything
  * else stays quiet: the course path (one ordered list of every lesson, in
- * three parts), the 15-second warm-up, and one featured story.
+ * three parts), the warm-up, and one featured story.
  *
  * Phone (360px) first: hero text → specimen → course → warm-up → story, stacked.
  */
@@ -42,7 +42,7 @@ const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: 
       <h1 id="hero-title" class="hero__title">AI, with the working shown.</h1>
       <p class="hero__lede">
         Short, hands-on lessons on how AI really works, how to use it well at school, and what it changes for
-        people. Every answer an AI gives here comes with its probabilities, its sources and its model.
+        people. Recorded examples show the model and prompt, with probabilities where we captured them.
       </p>
       <div class="hero__actions">
         <a class="button" data-variant="primary" href={pathLessons[0]?.url ?? "/fundamentals/"} data-continue data-path={continuePath}>Start lesson 1</a>
@@ -101,7 +101,7 @@ const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: 
       <h2 id="course-title" class="course__title">The course</h2>
       <p class="course__lede">
         {pathLessons.length} short lessons in three parts. Learn how AI works first, then how to use it well, then what it
-        changes for people. Each lesson takes about ten minutes and ends with the next one.
+        changes for people. Each lesson ends with a link to the next one.
       </p>
     </div>
     <CoursePath lessons={allLessons} />
@@ -110,7 +110,7 @@ const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: 
 
   <section class="try" aria-labelledby="try-title">
     <div class="try__intro">
-      <h2 id="try-title">Try one in 15 seconds</h2>
+      <h2 id="try-title">Try a warm-up</h2>
       <p>
         Is it following rules a person wrote, or patterns it learned from examples? Make the call, say how sure you are,
         then see why.

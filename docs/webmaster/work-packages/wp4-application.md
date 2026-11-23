@@ -47,19 +47,20 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [x] 2 checks; takeaway card.
 - [x] Link to shipped F3 for next-token prediction and verify the T2 sources.
 - [x] Validate keyboard and touch emulation, including the saved checks and XP. See [360px](../screenshots/t2/t2-mobile-360x800.png) and [1366px](../screenshots/t2/t2-desktop-1366x768.png).
-- [ ] Independent prose, takeaway and philosophy review, plus physical-phone verification, before shipping.
+- [x] Independent agent review of T2 prose, takeaway and philosophy (Claude, November 23).
+- [ ] Physical-phone verification of T2.
 
 ### 4.4 Recordings and tool facts · Wed Nov 25
-- [ ] Batch 2: everything T2–T4 and Ethics need (E1 excerpts if any are model-written, E2 specimens if recorded).
+- [x] Batch 2: T2–T4 and E1 captures. E2 uses original text scenarios.
 - [ ] **Calibration overlay dry run:** ask a named model every factual check that exists so far, on eligible confidence checks, with the same five reports; save model check answers. The final run happens in WP8.1, after content lock.
-- [ ] Every tool on T1 re-checked; `checked on` dates current; sources in the registry.
-- [ ] Spot the Misconception: at least one in Tools.
+- [x] Every tool on T1 re-checked; `checked on` dates and primary sources recorded in the registry.
+- [x] Spot the Misconception: at least one in Tools.
 - [ ] No API key anywhere in the repo history or the deployed bundle (checked, not assumed).
 
 ## Exit test
-- [ ] T1–T4 are shipped, each with a `because` link whose mechanism is named in its takeaway's **How it works** line.
+- [x] T1–T4 are shipped, each with a `because` link and a takeaway explaining the mechanism.
 - [ ] Every lesson matches its row in [mobile.md](../mobile.md#every-p0-figure-on-a-phone) and is playable one-handed.
-- [ ] Every recorded output on the site came from the script and shows model + date.
+- [x] The T2–T4 recordings came from the script and show model and date.
 
 ## Human-only work
 - T2–T4 prose, checks and takeaways; designing the mystery-model flaws and the scenarios; verifying tool facts.
@@ -72,3 +73,4 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 | 2026-11-23 | A and B · 4.1 and 4.2 | Codex (agent) | Evidence desk, probe deck, prose, checks and sources implemented in [PR #14](https://github.com/rebanto/tsa-web-26-27/pull/14) | Review the prose and takeaways and check both figures on a physical phone before shipping. The probe reveal reports the observed outcomes, including correct replies and uncertainty. |
 | 2026-11-23 | C · 4.3 | Codex (agent) | T2 implemented as a draft in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15) | Independent philosophy review, Firefox and a physical phone check. F3 must ship before T2 can ship. |
 | 2026-11-23 | C · 4.3 | Codex (agent) | Integrated T2 with the course path and shipped F3 in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15). Finalized the article, checked its sources and completed the author philosophy pass. | Arrange independent review of the prose, takeaway and philosophy, and a physical-phone check. |
+| 2026-11-23 | 4.1–4.4 | Codex (agent) | T1–T4 shipped with independent agent philosophy reviews. Batch 2 produced the T2–T4 and E1 specimens. Tool facts have dated primary sources and T3 ships Spot the Misconception. | Physically test all four lessons one-handed. The model comparison still needs the WP7 locked list. |

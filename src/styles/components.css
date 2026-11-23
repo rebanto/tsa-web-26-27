@@ -394,7 +394,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   /* Shown only while a keyboard user is inside the check, so the page stays quiet. */
-  .check-card:focus-within .check-card__keys {
+  .check-card:has(:focus-visible) .check-card__keys {
     display: block;
   }
 }

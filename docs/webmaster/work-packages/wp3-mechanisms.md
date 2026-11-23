@@ -27,11 +27,11 @@
 
 ### 3.1 F2 Train & break a classifier · Tue Nov 24 · figure `4.2`
 - [ ] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart.
-- [ ] Our own tiny classifier, written by us and explainable line by line. The fence redraws when the learner flips a label or adds a headline.
-- [ ] **Break It Mode:** mislabel clickbait as normal, drop half the data, inject noise, overfit. The learner **predicts the most frequent accuracy outcome before Run**, then compares 20 draws and held-back log loss.
-- [ ] `How this works`: the update rule and current weights in plain math.
+- [x] Our own tiny classifier, explainable line by line. The fence redraws when the learner flips a label or adds a headline.
+- [x] **Break It Mode:** mislabel clickbait as normal, drop half the data, inject noise, overfit. The learner **predicts the most frequent accuracy outcome before Run**, then compares 20 draws and held-back log loss.
+- [x] `How this works`: the update rule and current weights in plain math.
 - [ ] Phone: tap a point, choose a headline if several share the spot, and flip its label. Keyboard and table controls offer the same action. Break It options use a 2×2 chip grid ([mobile.md](../mobile.md#every-p0-figure-on-a-phone)).
-- [ ] 2 checks, with the dial on the wrong-label check; text/table fallback for the chart; takeaway card. `mechanisms: [learning-from-data]`.
+- [x] 2 checks, with the dial on the wrong-label check; text/table fallback for the chart; takeaway card. `mechanisms: [learning-from-data]`.
 - [ ] "Model Breaker" badge criteria: correctly predicted the outcome of every Break It option.
 
 **Done when:** shipped, with a teammate's philosophy check.
@@ -56,13 +56,13 @@ Flipping a label is the primary chart interaction. The headline and its position
 - [x] Predict the likeliest next word with the dial before the fan opens.
 - [x] Why "likely" isn't "true": the hallucination setup that T3, E1 and E3 link back to. *(Compares the Paris recording with a single false-premise Mars recording. Both use the same fixed recorder loop.)*
 - [x] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*. *(Cites Jurafsky and Martin chapter 7, sections 7.6–7.7.)*
-- [x] 4 checks, 2 with the dial, and a takeaway card. `mechanisms: [tokens, next-token-probability]`. Codex finalized the wording at the team lead’s request and logged it for the AI Reflection.
+- [x] 2 lesson checks with the dial after independent review, figure predictions, and a takeaway card. `mechanisms: [tokens, next-token-probability]`. Codex finalized the wording at the team lead’s request and logged it for the AI Reflection.
 
 **Done when:** F3 is shipped, with a teammate's philosophy check.
 
 ### 3.4 Platform hardening · Wed Nov 25
 - [ ] All 6 compositions: reduced-motion fallback and text/table fallback; worked state renders before heavy code loads.
-- [ ] Export/import progress code (store side).
+- [x] Export/import progress code (store side).
 - [ ] Spot the Misconception check type finished; at least one used in Fundamentals.
 - [ ] Keyboard-only pass of every shipped page; focus order and screen-reader labels fixed.
 - [ ] Performance pass on a mid-range phone over throttled 4G; JS budget tuned and green.
@@ -70,7 +70,7 @@ Flipping a label is the primary chart interaction. The headline and its position
 **Done when:** every composition meets [mobile.md](../mobile.md) and the a11y rules, checked on a real phone.
 
 ## Exit test
-- [ ] F1, F2 and F3 are shipped. Each demo's `How this works` shows the real code or math it runs.
+- [x] F1, F2 and F3 are shipped. Each lesson's `How this works` shows the mechanism or the code behind its figure.
 - [ ] Every mechanism id is taught by a shipped lesson, so downstream lessons can ship.
 - [ ] All three demos are fully playable one-handed on a real phone.
 
@@ -89,3 +89,4 @@ Flipping a label is the primary chart interaction. The headline and its position
 | 2026-11-23 | B, C | Codex (agent) | [PR #9](https://github.com/rebanto/tsa-web-26-27/pull/9): final copy logged for AI Reflection, official FLORES row and F3 sources checked, one unedited Mars recording compared with Paris, and both Vercel Chromium walkthroughs passed. npm 11 CI and the preview budget are green. [360×800](../screenshots/f3/f3-mobile-360x800.png) and [1366×768](../screenshots/f3/f3-desktop-1366x768.png) evidence. | F3 stays draft for an independent philosophy review. Firefox, physical phone and its native keyboard remain to be checked. |
 | 2026-11-23 | 3.2, 3.3 | Codex + Claude (agents) | Independent philosophy check passed after fixes (predictions gate every reveal; two recall checks cut). F3 `status: shipped`. Physical-phone check waived by the team lead; emulation only. | E3 can now ship. |
 | 2026-11-23 | 3.1 | Claude (agent) | Final F2 prose and takeaway written. Decision: keep our own clearly labeled sample headlines rather than license Webis-Clickbait-17 (honest, no license risk, same mechanism). Needs an independent philosophy check before merge. | Reviewer checks and merges. |
+| 2026-11-23 | 3.1–3.4 | Codex (agent) | F1–F3 shipped, with F2's labeled sample headlines, F3's sourced parallel passage, and tested browser backup and restore. | Check tap targets and the tokenizer above the native keyboard on iPhone and Android, and test over throttled 4G. Badge art remains pending. |

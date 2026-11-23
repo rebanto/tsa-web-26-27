@@ -5,6 +5,10 @@ body {
   padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
+html {
+  scroll-padding-block: calc(3.5rem + env(safe-area-inset-top)) calc(var(--tab-bar-height) + env(safe-area-inset-bottom));
+}
+
 .site-header {
   position: sticky;
   top: 0;
@@ -227,7 +231,12 @@ body {
   }
 }
 
-@media (min-width: 900px) {
+/* Keep the single-row navigation and every label readable when References fits. */
+@media (min-width: 62rem) {
+  html {
+    scroll-padding-block-end: 0;
+  }
+
   body {
     padding-bottom: 0;
   }
