@@ -45,7 +45,10 @@ const study = [
     </div>
     <p class="t2__guess">Which reply do you think will help you explain the first step?</p>
     <details class="t2__replies">
-      <summary class="button">Show recorded replies</summary>
+      <summary class="button">
+        <span class="t2__show">Show recorded replies</span>
+        <span class="t2__hide">Hide recorded replies</span>
+      </summary>
       <div class="t2__pair">
         {algebra.map(({ name, capture, observation }) => (
           <div class="t2__example" data-version={name}>
@@ -216,6 +219,10 @@ const study = [
   }
   .t2__replies > summary {
     width: fit-content;
+  }
+  .t2__replies[open] .t2__show,
+  .t2__replies:not([open]) .t2__hide {
+    display: none;
   }
   .t2__replies > .t2__pair,
   .t2__replies > .t2__note {

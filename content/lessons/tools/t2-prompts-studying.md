@@ -21,7 +21,7 @@ figure:
     summary: The page displays four saved prompts and replies. There is no live model behind the controls.
     blocks:
       - text: On a phone, Weak and Strong switch the visible prompt and its reply together. Open the reply disclosure to see the recording. Coach and Shortcut switch between the first turns of two separate chats. Both examples in each pair sit side by side on larger screens.
-      - text: We used the same local Qwen model and decoding settings for all four prompts. Open a recording label to see the exact prompt, model revision, and capture settings.
+      - text: We used the same local Qwen model and decoding settings for all four prompts. Open a recording label to see the exact prompt, model revision, capture settings, and any formatting edits.
 checks:
   - id: t2-check-prompt-context
     type: multiple-choice
