@@ -1,9 +1,9 @@
 /**
- * WP2.4 Home 15-second warm-up ("Rules or Learned?"):
+ * WP2.4 Home warm-up ("Rules or Learned?"):
  * 4 cards with the Confidence Dial + one-line calibration readout after card 4.
  * Also supports 1-click Sample Student Profile preview.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Confidence } from "../../core/contracts/vocab";
 import { scoreFactual } from "../../core/scoring";
 import { getClientStore } from "../../core/client-store";
@@ -19,13 +19,22 @@ export function HomeWarmup() {
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [history, setHistory] = useState<Array<{ confidence: Confidence; correct: boolean }>>([]);
+  const focusAfterUpdate = useRef(false);
+  const nextFocus = useRef<HTMLElement | null>(null);
 
   const finished = index >= WARMUP_CARDS.length;
   const card = WARMUP_CARDS[index];
 
+  useEffect(() => {
+    if (!focusAfterUpdate.current) return;
+    focusAfterUpdate.current = false;
+    nextFocus.current?.focus();
+  }, [index, revealed]);
+
   const submitCard = () => {
     if (!card || pick === null || confidence === null || revealed) return;
     const correct = pick === card.category;
+    focusAfterUpdate.current = true;
     setRevealed(true);
     setHistory((prev) => [...prev, { confidence, correct }]);
     getClientStore().record({
@@ -39,6 +48,7 @@ export function HomeWarmup() {
   };
 
   const nextCard = () => {
+    focusAfterUpdate.current = true;
     setIndex((i) => i + 1);
     setPick(null);
     setConfidence(null);
@@ -50,9 +60,9 @@ export function HomeWarmup() {
   const totalRight = history.filter((h) => h.correct).length;
 
   return (
-    <section className="comp-box" aria-label="15-second warm-up">
+    <section className="comp-box" aria-label="Rules or learned warm-up">
       <p className="check-card__kicker mono">
-        15-second warm-up · {!finished ? `Card ${index + 1} of ${WARMUP_CARDS.length}` : "Complete"}
+        {!finished ? `Card ${index + 1} of ${WARMUP_CARDS.length}` : "Warm-up complete"}
       </p>
 
       {!finished && card ? (
@@ -60,6 +70,7 @@ export function HomeWarmup() {
           <p className="check-card__prompt">Rules or learned? {card.label}</p>
           <div className="comp-row" role="group" aria-label="Pick rules or learned">
             <button
+              ref={(node) => { if (!revealed) nextFocus.current = node; }}
               type="button"
               className="button"
               aria-pressed={pick === "rules"}
@@ -91,7 +102,7 @@ export function HomeWarmup() {
                 Check
               </button>
             ) : (
-              <button type="button" className="button" data-variant="primary" onClick={nextCard}>
+              <button ref={(node) => { nextFocus.current = node; }} type="button" className="button" data-variant="primary" onClick={nextCard}>
                 {index + 1 < WARMUP_CARDS.length ? "Next card" : "See readout"}
               </button>
             )}
@@ -113,7 +124,7 @@ export function HomeWarmup() {
         </>
       ) : (
         <div role="status">
-          <p className="check-card__prompt">
+          <p ref={(node) => { nextFocus.current = node; }} className="check-card__prompt" tabIndex={-1}>
             {certainCalls.length > 0
               ? `You said Certain ${certainCalls.length} ${certainCalls.length === 1 ? "time" : "times"} and were right ${certainRight}.`
               : `You got ${totalRight} of ${history.length} right without calling Certain once.`}
@@ -129,6 +140,7 @@ export function HomeWarmup() {
               type="button"
               className="button"
               onClick={() => {
+                focusAfterUpdate.current = true;
                 setIndex(0);
                 setHistory([]);
                 setPick(null);

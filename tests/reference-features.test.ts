@@ -5,7 +5,7 @@ import { buildLessonGraph, graphNeighbors, type GraphLesson } from "../src/core/
 import { filterTools, type ToolSpec } from "../src/core/tool-catalog";
 import { ToolBrowser } from "../src/components/tools/ToolBrowser";
 import { CalibrationChart } from "../src/components/progress/CalibrationChart";
-import { calibration, completion } from "../src/core/selectors";
+import { calibration, completion, ethicsProfile } from "../src/core/selectors";
 import { sampleStudentEvents } from "../src/fixtures/sample-progress";
 
 describe("reference-based features use actual content and progress", () => {
@@ -29,6 +29,12 @@ describe("reference-based features use actual content and progress", () => {
       { id: "f3-tokens-next-word", section: "fundamentals" },
     ]);
     expect(counts.fundamentals).toEqual({ done: 2, total: 3 });
+  });
+
+  it("shows how evidence and lenses affect the sample Ethics Profile", () => {
+    const profile = ethicsProfile(sampleStudentEvents);
+    expect(profile).toMatchObject({ shifted: 1, rulings: 2 });
+    expect(profile.lenses).toContainEqual({ lens: "verification", count: 2 });
   });
 
   it("leaves unobserved confidence buckets empty, including ordinary answers", () => {
