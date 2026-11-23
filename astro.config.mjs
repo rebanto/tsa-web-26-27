@@ -6,6 +6,8 @@ import react from "@astrojs/react";
 // script loads. Interactive figures are React islands that hydrate on their own.
 export default defineConfig({
   output: "static",
+  // Production address, for absolute link-preview URLs (og:image needs one).
+  site: "https://tsa-web-26-27.vercel.app",
   integrations: [react()],
   build: {
     format: "directory",

@@ -140,7 +140,7 @@ Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags 
 - **Completion + XP (P0):** plain counts and bars by section in the header and Progress.
 - **Confidence Calibration chart (P0):** pick 25% / about 33% / 50% / 75% / 95% on marked confidence checks; Progress plots accuracy vs. confidence.
 - **Ethics Profile (P0):** shows which of the **Five Ethical Lenses** you emphasize most and how often new evidence shifted your call.
-- **Skill Badges (P1):** 8–10 flat, hand-drawn badges ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete").
+- **Skill Badges (P1):** 8–10 flat, hand-drawn badges ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). **Shipped 2026-11-23** as ten line-drawn marks (one ring, one pictogram, ink and the accent; muted until earned): Time Traveler, Model Breaker, Token Counter, Matchmaker, Citation Sleuth, Model Detective, Calibrated Thinker, Open Mind, Policy Architect, Course Complete. Rules live in `src/core/badges.ts`. Model Breaker uses F2's two checks, because Break It predictions aren't saved as progress events.
 - **Spot the Misconception (P0/P1):** offline Feynman check at the end of key lessons (tap the wrong assumption in a classmate's 2-sentence explanation).
 - **Answer reveal (P0):** factual checks show right answer + one sentence of why + source + Calibration update; Ethics shows real outcome + strongest counter-argument + Ethics Profile update. Optional tester splits show only after ≥10 real testers.
 

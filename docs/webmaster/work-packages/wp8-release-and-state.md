@@ -19,7 +19,7 @@
 
 ### 8.1 Release candidate · Mon Nov 30, morning
 - [ ] **Final calibration overlay run:** the named model answers every eligible marked confidence check on the locked list (WP7.3) with the same five reports. Disclose checks omitted because their live figure state is inaccessible. No eligible questions dropped and no model swapped to change the result. The chart is labeled with model, date and `n`.
-- [ ] **Badge art** drawn by a teammate, integrated, badges switched on.
+- [x] **Badge art** drawn by a teammate, integrated, badges switched on. *2026-11-23: line-drawn marks by Claude (agent), integrated and switched on; disclosed in the Plan of Work Log.*
 - [ ] Remaining bug fixes merged; release candidate tagged.
 
 ### 8.2 QA and blind judges passed · Mon Nov 30
