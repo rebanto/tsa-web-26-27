@@ -48,7 +48,7 @@ checks:
     explanation: A working link and relevant evidence are two different checks.
     sources: [nasa-voyager-2]
     confidence: true
-sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging]
+sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging, nasa-planets-index]
 ---
 
 Imagine adding a paragraph about Neptune to a science presentation. The answer below gives you a date, a moon count and four references. Before you put any of those on a slide, find the evidence you could show if someone asked where the detail came from.

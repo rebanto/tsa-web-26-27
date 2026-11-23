@@ -13,6 +13,8 @@ import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
+import T3HallucinationAutopsy from "../../figures/T3HallucinationAutopsy.astro";
+import T4ModelDetective from "../../figures/T4ModelDetective.astro";
 import { recordedOutput } from "../../core/recorded";
 import "../../styles/classifier.css";
 import "../../styles/tokenizer.css";
@@ -91,6 +93,10 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
               </section>
             )}
           </>
+        ) : figure.component === "T3HallucinationAutopsy" ? (
+          <T3HallucinationAutopsy />
+        ) : figure.component === "T4ModelDetective" ? (
+          <T4ModelDetective />
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )

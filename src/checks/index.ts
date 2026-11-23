@@ -6,5 +6,6 @@
  * to this one that calls `registerCheckType`, and add one import line below.
  */
 import "./generic";
+import "./probe-deck";
 
 export { getCheckType, listCheckTypes } from "../core/contracts/checks";

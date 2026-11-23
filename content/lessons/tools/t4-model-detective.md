@@ -20,8 +20,12 @@ figure:
     summary: Each probe opens one saved reply and adds it to your transcript in the order you picked it.
     blocks:
       - text: You get four distinct probes. Choose an observation for each, then compare your notes with the evidence for those replies. The browser replays saved text and never sends a prompt or generates a new reply.
-      - code: "setPlayed((played) => played.includes(id) || played.length >= PROBE_LIMIT ? played : [...played, id])"
-        lang: text
+      - code: |
+          if (button.disabled || transcript.children.length >= PROBE_LIMIT) return;
+          const recording = recordings.get(button.dataset.probe);
+          const reply = recording.content.cloneNode(true);
+          transcript.append(reply);
+        lang: js
 checks:
   - id: t4-check-evidence
     type: probe-deck

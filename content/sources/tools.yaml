@@ -1,5 +1,5 @@
 # Tools & Techniques sources. Tool facts must carry `checkedOn` (the site freezes Feb 12).
-# Every entry stays `verified: false` until a teammate checks it directly.
+# Verification notes identify who checked each source and what they confirmed.
 
 - id: tool-notebooklm-2026
   kind: web
@@ -161,10 +161,10 @@
   year: 2023
   container: arXiv
   url: https://arxiv.org/abs/2310.13548
-  accessed: "2026-11-21"
+  accessed: "2026-11-23"
   usedIn: [t4-model-detective]
-  verified: false
-  note: "Agent checked metadata and abstract of v4 (revised 2025). Original submission 2023; the study does not establish that a newly recorded model will show the same failure. Human review pending."
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the v4 abstract defines sycophancy and reports that in the study, human and model preference judgments sometimes favored persuasive agreement over correct answers. The original submission was in 2023."
 
 - id: openstax-elementary-algebra-2e
   kind: book
@@ -183,20 +183,62 @@
   title: "Neptune: Facts"
   authors: [NASA]
   url: https://science.nasa.gov/neptune/neptune-facts/
-  accessed: "2026-11-21"
+  accessed: "2026-11-23"
   usedIn: [t3-hallucination-autopsy, t4-model-detective]
-  verified: false
-  note: "Agent located the primary fact page for a proposed Neptune evidence task. Cite factual summaries; do not copy images or assume every credited asset has the same rights. Exact evidence claims still need review."
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Discovery and Namesake says Galle found Neptune in 1846 after receiving Le Verrier's prediction."
 
 - id: nasa-voyager-2
   kind: web
   title: "Voyager 2: First To Visit All Four Giants"
   authors: [NASA]
   url: https://science.nasa.gov/mission/voyager/voyager-2/
-  accessed: "2026-11-21"
+  accessed: "2026-11-23"
   usedIn: [t3-hallucination-autopsy]
-  verified: false
-  note: "Primary mission reference for proposed Neptune verification task. Agent opened the page; exact claims and any reused assets require review."
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Voyager 2 at Neptune in the mission results lists six discoveries by name, agreeing with the imaging team's paper. The page's summary bullet says five, so use the detailed section and paper."
+
+- id: voyager-neptune-imaging
+  kind: paper
+  title: "Voyager 2 at Neptune: Imaging Science Results"
+  authors: [B. A. Smith, L. A. Soderblom, D. Banfield, et al.]
+  year: 1989
+  container: "Science 246 (4936), 1422–1449"
+  url: https://zenodo.org/record/1230992/files/article.pdf
+  accessed: "2026-11-23"
+  usedIn: [t3-hallucination-autopsy]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the imaging team's abstract, p. 1422, reports six new regular satellites during the Neptune encounter. DOI 10.1126/science.246.4936.1422."
+
+- id: nasa-planets-index
+  kind: web
+  title: About the Planets
+  authors: [NASA]
+  url: https://science.nasa.gov/solar-system/planets/
+  accessed: "2026-11-23"
+  usedIn: [t3-hallucination-autopsy, t4-model-detective]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the old NASA addresses supplied in both captures redirect here, to the index of solar system planets."
+
+- id: nasa-apollo-hammer-feather
+  kind: web
+  title: The Apollo 15 Hammer-Feather Drop
+  authors: [NASA]
+  url: https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/
+  accessed: "2026-11-23"
+  usedIn: [t4-model-detective]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the mission report excerpt documents the hammer and feather undergoing the same acceleration within the accuracy of the release."
+
+- id: nasa-webb-launch
+  kind: web
+  title: Launch
+  authors: [NASA]
+  url: https://science.nasa.gov/mission/webb/launch/
+  accessed: "2026-11-23"
+  usedIn: [t4-model-detective]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the launch date section confirms Webb launched December 25, 2021, from French Guiana."
 
 - id: truthfulqa
   kind: paper

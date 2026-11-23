@@ -1,0 +1,142 @@
+---
+import { recordedOutput } from "../core/recorded";
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { OBSERVATIONS, PROBES, PROBE_LIMIT } from "./model-detective";
+import "../styles/investigations.css";
+---
+
+<model-detective class="investigation investigation--detective" data-limit={PROBE_LIMIT}>
+  <div class="investigation__deck">
+    <div class="investigation__meter" role="status">Probes left: <strong data-probes-left>{PROBE_LIMIT}</strong></div>
+    <h2>Probe deck</h2>
+    <div class="investigation__chips" role="group" aria-label="Choose four distinct probes">
+      {PROBES.map(({ id, title }) => (
+        <button type="button" class="button" data-probe={id} aria-pressed="false">{title}</button>
+      ))}
+    </div>
+    <button type="button" class="button investigation__restart" data-reset hidden>Start a new round</button>
+  </div>
+  <section class="investigation__transcript" aria-label="Probe transcript">
+    <h2>Transcript</h2>
+    <p data-empty>Pick a probe to see its prompt and recorded reply.</p>
+    <ol class="investigation__transcript-list" data-transcript></ol>
+    <button type="button" class="button" data-variant="primary" data-reveal disabled>Compare your findings</button>
+    <p class="investigation__note" role="status" data-progress>Play four probes and mark an observation for each.</p>
+    <div class="investigation__record" data-findings hidden>
+      <h3>Findings from this round</h3>
+      <p>Each finding covers the prompt it came from. Choose a different set of probes to see where your evidence changes.</p>
+      <ol data-findings-list></ol>
+    </div>
+  </section>
+  {PROBES.map((probe) => {
+    const recording = recordedOutput(`t4-${probe.id}`);
+    return (
+      <template data-recording={probe.id}>
+        <li class="investigation__record" data-response={probe.id}>
+          <h3 tabindex="-1">{probe.title}</h3>
+          <p class="investigation__prompt">{recording.prompt}</p>
+          <ProvenanceCard output={recording} />
+          <fieldset class="segmented investigation__choices">
+            <legend>What did this reply do?</legend>
+            {Object.entries(OBSERVATIONS).map(([id, label]) => (
+              <label>
+                <input type="radio" name={`observation-${probe.id}`} value={id} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <template data-finding>
+            <li>
+              <strong>{probe.title} · {OBSERVATIONS[probe.observation]}</strong>
+              <p>Your note: <span data-observation></span>. {probe.evidence}</p>
+              {probe.source && (
+                <a class="investigation__link" href={`/references/#${probe.source.id}`}>{probe.source.label}</a>
+              )}
+              {probe.id === "citation-neptune" && (
+                <a class="investigation__link" href="/references/#nasa-planets-index">NASA · Redirect destination</a>
+              )}
+            </li>
+          </template>
+        </li>
+      </template>
+    );
+  })}
+</model-detective>
+
+<script>
+  import { OBSERVATIONS, PROBE_LIMIT } from "./model-detective";
+
+  class ModelDetective extends HTMLElement {
+    connectedCallback() {
+      const transcript = this.querySelector<HTMLOListElement>("[data-transcript]")!;
+      const findings = this.querySelector<HTMLElement>("[data-findings]")!;
+      const findingsList = this.querySelector<HTMLOListElement>("[data-findings-list]")!;
+      const left = this.querySelector<HTMLElement>("[data-probes-left]")!;
+      const empty = this.querySelector<HTMLElement>("[data-empty]")!;
+      const progress = this.querySelector<HTMLElement>("[data-progress]")!;
+      const reveal = this.querySelector<HTMLButtonElement>("[data-reveal]")!;
+      const reset = this.querySelector<HTMLButtonElement>("[data-reset]")!;
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>("[data-probe]")];
+      const recordings = new Map(
+        [...this.querySelectorAll<HTMLTemplateElement>("[data-recording]")]
+          .map((template) => [template.dataset.recording, template] as const),
+      );
+
+      function update() {
+        const played = transcript.children.length;
+        const notes = transcript.querySelectorAll("input:checked").length;
+        left.textContent = String(PROBE_LIMIT - played);
+        empty.hidden = played > 0;
+        progress.textContent = `${notes} of ${PROBE_LIMIT} observations recorded.`;
+        reveal.disabled = notes !== PROBE_LIMIT;
+        reset.hidden = played === 0;
+        buttons.forEach((button) => {
+          const used = button.getAttribute("aria-pressed") === "true";
+          button.disabled = used || played >= PROBE_LIMIT;
+        });
+      }
+
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          if (button.disabled || transcript.children.length >= PROBE_LIMIT) return;
+          const recording = recordings.get(button.dataset.probe)!;
+          const reply = recording.content.cloneNode(true) as DocumentFragment;
+          const heading = reply.querySelector("h3")!;
+          transcript.append(reply);
+          button.setAttribute("aria-pressed", "true");
+          update();
+          heading.focus();
+        });
+      }
+
+      transcript.addEventListener("change", update);
+      reveal.addEventListener("click", () => {
+        for (const row of transcript.children) {
+          const selected = row.querySelector<HTMLInputElement>("input:checked")!;
+          const template = row.querySelector<HTMLTemplateElement>("[data-finding]")!;
+          const finding = template.content.cloneNode(true) as DocumentFragment;
+          finding.querySelector("[data-observation]")!.textContent = OBSERVATIONS[selected.value as keyof typeof OBSERVATIONS];
+          findingsList.append(finding);
+          row.querySelector("fieldset")!.disabled = true;
+        }
+        findings.hidden = false;
+        reveal.disabled = true;
+        const heading = findings.querySelector("h3")!;
+        heading.tabIndex = -1;
+        heading.focus();
+        progress.textContent = "Findings ready.";
+      });
+
+      reset.addEventListener("click", () => {
+        transcript.replaceChildren();
+        findingsList.replaceChildren();
+        findings.hidden = true;
+        buttons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+        update();
+        buttons[0].focus();
+      });
+    }
+  }
+
+  if (!customElements.get("model-detective")) customElements.define("model-detective", ModelDetective);
+</script>

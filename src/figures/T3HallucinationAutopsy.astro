@@ -1,0 +1,35 @@
+---
+import { recordedOutput } from "../core/recorded";
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { T3EvidenceDesk, type Claim } from "./T3EvidenceDesk";
+import "../styles/investigations.css";
+
+const claims: Claim[] = [
+  {
+    id: "discovery",
+    text: "Neptune was discovered in 1846",
+    verdict: "verified",
+    card: "facts",
+    explanation: "NASA's discovery history confirms the year. An accurate detail can sit next to a wrong one in the same answer.",
+  },
+  {
+    id: "moons",
+    text: "discovered 10 new moons",
+    verdict: "made-up",
+    card: "paper",
+    explanation: "The imaging team's paper reports six for the Neptune encounter. NASA's detailed Neptune section lists those six by name.",
+  },
+  {
+    id: "references",
+    text: "These resources provide detailed information",
+    verdict: "unsupported",
+    card: "lookup",
+    explanation: "The four supplied addresses did not lead to the cited works in our check. A failed lookup leaves their claimed support unresolved.",
+  },
+];
+const output = recordedOutput("t3-neptune-evidence-answer");
+---
+
+<T3EvidenceDesk client:load claims={claims}>
+  <ProvenanceCard output={output} annotations={claims} />
+</T3EvidenceDesk>
