@@ -16,8 +16,6 @@ import { lessons } from "../core/content";
 import { recordedOutput } from "../core/recorded";
 import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
-import "../styles/lesson-stepper.css";
-import LessonFan from "../components/home/LessonFan.astro";
 import DetectorCrowd from "../components/home/DetectorCrowd.astro";
 import { percent, showToken } from "../figures/NextTokenFan";
 
@@ -55,21 +53,8 @@ const course = SECTIONS.map((section) => {
         Short, hands-on lessons on how AI really works, how to use it well at school, and what it changes for
         people. Every answer an AI gives here comes with its probabilities, its sources and its model.
       </p>
-      <ul class="section-strip" aria-label="Course sections">
-        {course.map(({ section, info, ids, total }) => (
-          <li>
-            <a href={`/${section}/`}>
-              <strong>{info.name}</strong>
-              <span class="section-strip__count mono">
-                <span data-live-done data-lessons={ids}>0</span> of {total}<span class="visually-hidden"> done</span>
-              </span>
-              <span class="section-strip__question">{info.question}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
       <div class="hero__actions">
-        <a class="button" data-variant="primary" href="/fundamentals/">Start with how it works</a>
+        <a class="button" data-variant="primary" href="/fundamentals/f1-rules-learned-eras/">Start the first lesson</a>
         <SampleProfileLink client:idle />
       </div>
     </div>
@@ -120,31 +105,8 @@ const course = SECTIONS.map((section) => {
     </figure>
   </section>
 
-  <LessonFan />
-
-  <section class="try" aria-labelledby="try-title">
-    <div class="try__intro">
-      <h2 id="try-title">Try one in 15 seconds</h2>
-      <p>
-        Is it following rules a person wrote, or patterns it learned from examples? Make the call, say how sure you are,
-        then see why.
-      </p>
-      <ol class="loop" aria-label="How every lesson works">
-        <li><strong>Predict</strong> what will happen</li>
-        <li><strong>Run it</strong> on the real thing</li>
-        <li><strong>See the mechanism</strong> that caused it</li>
-        <li><strong>Update</strong> what you believe</li>
-      </ol>
-    </div>
-    <div class="try__card">
-      <HomeWarmup client:idle />
-    </div>
-  </section>
-
-  <DetectorCrowd />
-
   <section class="course" aria-labelledby="course-title">
-    <h2 id="course-title" class="course__title">Three sections. Each one answers a different question.</h2>
+    <h2 id="course-title" class="course__title">Three sections, three questions</h2>
 
     <ol class="bands">
       {
@@ -182,27 +144,29 @@ const course = SECTIONS.map((section) => {
                   ))}
                 </ul>
               )}
-              {section === "tools" && list.length === 0 && (
-                <dl class="mini mini--bench">
-                  <div><dt>Cost</dt><dd>from the tool's own pricing page</dd></div>
-                  <div><dt>Shows its sources?</dt><dd>tested, with an example</dd></div>
-                  <div><dt>What it does with your data</dt><dd>quoted from its privacy page</dd></div>
-                  <div><dt>Checked on</dt><dd class="mono">a real date, every row</dd></div>
-                </dl>
-              )}
-              {section === "ethics" && list.length === 0 && (
-                <div class="mini mini--case">
-                  <p class="mini__docket mono">Case · 2024 BCCRT 149</p>
-                  <p class="mini__case-title">Moffatt v. Air Canada</p>
-                  <p class="mini__case-q">An airline's chatbot gave a customer wrong advice. Who is responsible?</p>
-                </div>
-              )}
             </li>
           );
         })
       }
     </ol>
   </section>
+
+
+  <section class="try" aria-labelledby="try-title">
+    <div class="try__intro">
+      <h2 id="try-title">Try one in 15 seconds</h2>
+      <p>
+        Is it following rules a person wrote, or patterns it learned from examples? Make the call, say how sure you are,
+        then see why.
+      </p>
+    </div>
+    <div class="try__card">
+      <HomeWarmup client:idle />
+    </div>
+  </section>
+
+  <DetectorCrowd />
+
 </Base>
 
 <style>
@@ -232,44 +196,6 @@ const course = SECTIONS.map((section) => {
     gap: var(--tap-gap);
   }
 
-  .section-strip {
-    display: grid;
-    gap: var(--space-2);
-    list-style: none;
-    margin: 0 0 var(--space-4);
-    padding: 0;
-  }
-  .section-strip a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-2);
-    height: 100%;
-    align-content: start;
-    align-items: baseline;
-    min-height: var(--tap);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-1);
-    color: var(--ink);
-    font-size: var(--step--1);
-    line-height: var(--leading-tight);
-    text-decoration: none;
-    padding: var(--space-2);
-  }
-  .section-strip__count,
-  .section-strip__question {
-    color: var(--ink-muted);
-  }
-  .section-strip__question {
-    grid-column: 1 / -1;
-  }
-  .section-strip a:hover strong {
-    text-decoration: underline;
-  }
-  .section-strip a:hover {
-    color: var(--accent);
-    background: var(--accent-wash);
-  }
-
   /* The specimen: a sheet of graph paper with the model's working on it. */
   .specimen {
     margin: 0;
@@ -279,9 +205,8 @@ const course = SECTIONS.map((section) => {
     position: relative;
     padding: var(--space-5) var(--space-4);
     background: var(--graph), var(--paper-raised);
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-2);
-    box-shadow: 6px 6px 0 var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-3);
   }
   .specimen__step {
     display: flex;
@@ -317,7 +242,7 @@ const course = SECTIONS.map((section) => {
     display: grid;
     padding: 0.35rem 0.55rem;
     background: var(--paper-raised);
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--control);
     border-radius: var(--radius-1);
     font-size: var(--step-1);
     line-height: 1.2;
@@ -462,33 +387,10 @@ const course = SECTIONS.map((section) => {
   .try__intro p {
     color: var(--ink-muted);
   }
-  .loop {
-    list-style: none;
-    counter-reset: loop;
-    padding: 0;
-    margin: var(--space-5) 0 0;
-    display: grid;
-    gap: var(--space-2);
-  }
-  .loop li {
-    counter-increment: loop;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--rule);
-  }
-  .loop li::before {
-    content: counter(loop);
-    font-family: var(--font-mono);
-    color: var(--accent);
-    font-weight: 700;
-  }
   .try__card :global(.comp-box) {
     background: var(--paper-raised);
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-2);
-    box-shadow: 6px 6px 0 var(--accent);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-3);
   }
 
   /* ---------- Sections ---------- */
@@ -567,21 +469,18 @@ const course = SECTIONS.map((section) => {
   /* Each section previewed in its own register. */
   .mini {
     margin: 0;
-    background: var(--paper-raised);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-2);
     font-size: var(--step--1);
     max-width: none;
   }
   .mini--manual {
     list-style: none;
-    padding: var(--space-2) var(--space-3);
+    padding: 0;
   }
   .mini--manual li {
     display: flex;
     gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px dashed var(--rule);
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--rule);
   }
   .mini--manual a {
     display: inline-flex;
@@ -595,42 +494,6 @@ const course = SECTIONS.map((section) => {
     color: var(--accent);
     white-space: nowrap;
   }
-  .mini--bench {
-    padding: var(--space-1) var(--space-3);
-  }
-  .mini--bench div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--rule);
-  }
-  .mini--bench div:last-child {
-    border-bottom: 0;
-  }
-  .mini--bench dt {
-    font-weight: 700;
-  }
-  .mini--bench dd {
-    margin: 0;
-    color: var(--ink-muted);
-  }
-  .mini--bench th,
-  .mini--bench td {
-    padding: var(--space-2) var(--space-3);
-    text-align: left;
-    border-bottom: 1px solid var(--rule);
-  }
-  .mini--bench thead th {
-    background: var(--paper-sunk);
-    font-weight: 700;
-  }
-  .mini--bench tbody th {
-    font-weight: 400;
-  }
-  .mini--bench tr:last-child > * {
-    border-bottom: 0;
-  }
   .mark {
     font-weight: 800;
   }
@@ -642,21 +505,6 @@ const course = SECTIONS.map((section) => {
   }
   .mark--unsure {
     color: var(--unsure);
-  }
-  .mini--case {
-    padding: var(--space-3) var(--space-4);
-    border-left: 5px solid var(--ink);
-  }
-  .mini--case p {
-    margin: 0;
-  }
-  .mini__docket {
-    color: var(--ink-muted);
-  }
-  .mini__case-title {
-    font-weight: 800;
-    font-size: var(--step-1);
-    font-style: italic;
   }
 
   /* ---------- Wider screens ---------- */
@@ -691,9 +539,6 @@ const course = SECTIONS.map((section) => {
     }
   }
   @media (min-width: 1200px) {
-    .section-strip {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
     .band__link {
       grid-template-columns: 3rem 1fr 1fr;
       align-items: start;

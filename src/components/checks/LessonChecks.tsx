@@ -129,10 +129,9 @@ function CheckCard({
 }: Omit<SingleCheckProps, "cardRef"> & { index: number; total: number; state: StepState }) {
   const cardRef = useRef<HTMLDivElement>(null);
   return (
-    <div ref={cardRef} className="check-card lesson-step" data-step={state} tabIndex={-1}>
+    <div ref={cardRef} className="check-card lesson-step" data-step={state} aria-current={state === "current" ? "step" : undefined} tabIndex={-1}>
       <p className="check-card__kicker mono">
         Check {index + 1} of {total}
-        {state === "current" && <span className="check-card__now"> · You are here</span>}
         {state === "done" && " · Answered"}
       </p>
       <CheckBody {...props} cardRef={cardRef} />

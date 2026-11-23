@@ -5,15 +5,15 @@
 .lesson-graph__stats dt { color: var(--ink-muted); font-size: var(--step--1); }
 .lesson-graph__stats dd { font-family: var(--font-mono); font-size: var(--step-3); margin: 0; }
 .lesson-graph__hint { font-size: var(--step--1); color: var(--ink-muted); }
-.lesson-graph__scroll { overflow-x: auto; border: 1.5px solid var(--ink); border-radius: var(--radius-2); background: var(--graph), var(--paper-raised); }
+.lesson-graph__scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius-2); background: var(--graph), var(--paper-raised); }
 .lesson-graph__canvas { position: relative; }
 .lesson-graph__canvas > svg { position: absolute; inset: 0; pointer-events: none; }
 .lesson-graph__column { position: absolute; top: 16px; font-size: var(--step--1); font-weight: 700; margin: 0; }
 .lesson-graph__edge { fill: none; stroke: var(--control); stroke-width: 1.5; opacity: .2; }
 .lesson-graph__edge[data-active] { stroke: var(--accent); stroke-width: 2; opacity: .8; }
-.lesson-graph__node { position: absolute; display: flex; flex-direction: column; justify-content: center; min-height: 60px; padding: var(--space-2) var(--space-3); border: 1.5px solid var(--ink); border-radius: var(--radius-2); background: var(--paper-raised); color: var(--ink); font: inherit; font-weight: 650; text-align: left; cursor: pointer; line-height: 1.2; box-shadow: 3px 3px 0 var(--ink); }
+.lesson-graph__node { position: absolute; display: flex; flex-direction: column; justify-content: center; min-height: 60px; padding: var(--space-2) var(--space-3); border: 1px solid var(--control); border-radius: var(--radius-2); background: var(--paper-raised); color: var(--ink); font: inherit; font-weight: 650; text-align: left; cursor: pointer; line-height: 1.2; }
 .lesson-graph__node small { font-size: .75rem; font-weight: 400; margin-top: var(--space-1); }
-.lesson-graph__node[data-kind="mechanism"] { background: var(--accent-wash); color: var(--accent); border-color: var(--accent); box-shadow: 3px 3px 0 var(--accent); }
+.lesson-graph__node[data-kind="mechanism"] { background: var(--accent-wash); color: var(--accent); border-color: var(--accent); }
 .lesson-graph__node[data-muted] { border-color: var(--control); color: var(--ink-muted); background: var(--paper-sunk); box-shadow: none; }
 .lesson-graph__node[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 4px; }
 .lesson-graph__detail { padding: var(--space-5); border-bottom: 1px solid var(--rule); min-height: 8rem; }
