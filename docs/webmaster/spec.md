@@ -170,9 +170,11 @@ Accounts, Arena and social play, live-model tutoring, the teaching mascot, wider
 
 The detailed plan is [work-packages/](work-packages/README.md): nine stages of completion (WP1 Foundations → WP9 Nationals), each with dated milestones and claimable lanes. Summary, working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in `myGATSA`):
 
-1. **Week 1 setup (late Nov 2026):** lock working name, framework/stack, JSON lesson schema, and section owners.
-2. **The skeleton (early Dec 2026):** warm design system, check & Confidence Calibration engine, completion/XP, 1 lesson per section, 1-page Glossary, About, 404, References. Deployed with automated link checker.
-3. **All 11 P0 lessons + Flagships (mid Jan 2027):** 3 Fundamentals + 4 Tools + 4 Ethics lessons, Sample Profile preview. First chapter playtest.
-4. **Badges, polish, paperwork & blind judge test (late Jan – Feb 8, 2027):** 8–10 hand-drawn badges, `320`–`390px` phones on real devices + `1366×768` Chromebook + browser QA, spellcheck, advisor-signed Copyright Checklist PDF, Plan of Work Log, and a 5-minute blind judge test with 2–3 teachers/parents.
-5. **Georgia TSA State Freeze: Feb 12, 2027 (9:00 PM).** (State conference: **Mar 17–20, 2027**, Athens, GA.)
+Compressed on 2026-11-22: everything below through the freeze is done by **Mon Nov 30, 2026**; the work-package dates govern.
+
+1. **Setup (Nov 22–23, 2026):** lock working name, framework/stack, JSON lesson schema, and section owners.
+2. **The skeleton (by Nov 24):** warm design system, check & Confidence Calibration engine, completion/XP, 1 lesson per section, 1-page Glossary, About, 404, References. Deployed with automated link checker.
+3. **All 11 P0 lessons + Flagships (by Nov 28):** 3 Fundamentals + 4 Tools + 4 Ethics lessons, Sample Profile preview. First chapter playtest.
+4. **Badges, polish, paperwork & blind judge test (Nov 28–30):** 8–10 hand-drawn badges, `320`–`390px` phones on real devices + `1366×768` Chromebook + browser QA, spellcheck, advisor-signed Copyright Checklist PDF, Plan of Work Log, and a 5-minute blind judge test with 2–3 teachers/parents.
+5. **Site frozen Nov 30; submitted in `myGATSA` once it opens. Georgia TSA State deadline: Feb 12, 2027 (9:00 PM).** (State conference: **Mar 17–20, 2027**, Athens, GA.)
 6. **Nationals polish (Apr – mid-May 2027):** add P1 lessons, apply State feedback, freeze before mid-May Nationals deadline (Conference: **June 23–27, 2027**, Orlando, FL).

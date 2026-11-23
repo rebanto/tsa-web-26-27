@@ -94,4 +94,4 @@ Whoever builds a figure builds its phone layout first. The desktop layout is the
 
 - **Real devices, weekly:** at least one iPhone (Safari) and one mid-range Android (Chrome) on the team. Emulators don't replace them.
 - **Every PR that changes UI** includes a 360px screenshot and a `1366×768` screenshot (PR template).
-- **Final QA sweep** (WP8.2, Feb 1–8) covers 320 / 360 / 390 / 768 / 1366×768 / 1440 in Chrome, Firefox, Edge and Safari (iOS Safari included), plus a one-handed pass through every P0 lesson on a phone.
+- **Final QA sweep** (WP8.2, Nov 28–30) covers 320 / 360 / 390 / 768 / 1366×768 / 1440 in Chrome, Firefox, Edge and Safari (iOS Safari included), plus a one-handed pass through every P0 lesson on a phone.

@@ -36,6 +36,7 @@ The validation workflow runs `npm run ci` on every PR and every push to `main`; 
 Hosting is Vercel (project `tsa-web-26-27`, production at https://tsa-web-26-27.vercel.app). `.github/workflows/deploy.yml` deploys with the Vercel CLI, not Vercel's GitHub app:
 
 - **Every PR from this repo** gets a preview deploy. A comment on the PR gives the preview link and its mobile Lighthouse results, and it updates on every push. Open the link on your phone.
+- **Previews also build draft lessons** (marked "~ Draft", hidden from search engines) and the component page at `/dev/components/`, so you can check your work on a real phone. Production builds shipped lessons only.
 - **Every push to `main`** deploys production.
 - PRs from forks get CI but no deploy, because they can't see the token.
 

@@ -1,7 +1,7 @@
 # WP3: Mechanisms complete (Fundamentals)
 
 **Stage reached when it closes:** all of Fundamentals is shipped. Every mechanism the rest of the site links back to (`rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`) is taught by a shipped lesson with its real workings visible. The platform is hardened: fallbacks, export/import, performance.
-**Window:** Mon Dec 7 – Wed Dec 23, 2026 · **Closes:** Wed Dec 23
+**Window:** Mon Nov 23 – Wed Nov 25, 2026 · **Closes:** Wed Nov 25
 **Entry conditions:** WP2.1 done (engine, compositions, lesson pieces usable). Start F3 before WP2 closes so E3 can ship; this uses the existing permission for overlapping package work. Lanes A–C can start on their demos' pure logic before that; they don't depend on anything.
 **Rating lines served:** Theme Challenges (×3), Content (×2), Graphics and Color (×2).
 
@@ -25,7 +25,7 @@
 
 ## Milestones
 
-### 3.1 F2 Train & break a classifier · Fri Dec 18 · figure `4.2`
+### 3.1 F2 Train & break a classifier · Tue Nov 24 · figure `4.2`
 - [ ] Real Clickbait vs. Normal headlines (cited), two features (`ALL-CAPS` share vs. `!` count) on a 2D chart (drag-a-threshold).
 - [ ] Our own tiny classifier, written by us and explainable line by line; the fence redraws as points move.
 - [ ] **Break It Mode:** corrupt 30% of labels, drop half the data, inject noise, overfit. The learner **predicts what fails before Run**, with the dial.
@@ -36,7 +36,7 @@
 
 **Done when:** shipped, with the steward's sign-off.
 
-### 3.2 F3 part 1: tokenizer + Token Tax · Fri Dec 18 · figure `4.3`
+### 3.2 F3 part 1: tokenizer + Token Tax · Tue Nov 24 · figure `4.3`
 - [ ] A real JS tokenizer (a maintained port of a production tokenizer; cited): type anything, see tiles + IDs live.
 - [ ] **Token Tax** for English, Spanish, Hindi and Korean on one cited parallel passage (Petrov et al., 2023). Numbers computed by the shipped tokenizer, never typed in.
 - [ ] Predict the token counts with the dial before revealing.
@@ -45,7 +45,7 @@
 
 **Done when:** playable on a real phone with no network calls after load.
 
-### 3.3 F3 part 2: next-word fan, and F3 shipped · Wed Dec 23
+### 3.3 F3 part 2: next-word fan, and F3 shipped · Tue Nov 24 (E3 depends on it)
 - [ ] Recorded next-word probabilities (from the pipeline, model + date) as a clickable fan; vertical ranked bars on phones.
 - [ ] Predict the likeliest next word with the dial before the fan opens.
 - [ ] Why "likely" isn't "true": the hallucination setup that T3, E1 and E3 link back to.
@@ -54,7 +54,7 @@
 
 **Done when:** F3 is shipped, with the steward's sign-off.
 
-### 3.4 Platform hardening · Fri Dec 18
+### 3.4 Platform hardening · Wed Nov 25
 - [ ] All 6 compositions: reduced-motion fallback and text/table fallback; worked state renders before heavy code loads.
 - [ ] Export/import progress code (store side).
 - [ ] Spot the Misconception check type finished; at least one used in Fundamentals.

@@ -1,5 +1,5 @@
 ---
-/** One page per lesson. Production builds only shipped lessons; `astro dev` also shows drafts. */
+/** One page per lesson. Production builds only shipped lessons; `astro dev` and PR previews also show drafts. */
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
@@ -30,8 +30,24 @@ const runningHead = {
 const { Content } = lesson;
 ---
 
-<Base title={lesson.data.title} runningHead={runningHead}>
+<Base title={lesson.data.title} runningHead={runningHead} noindex={lesson.data.status === "draft"}>
+  {lesson.data.status === "draft" && (
+    <p class="draft-notice"><span class="status" data-status="unsure">~ Draft</span> Not shipped yet. Only previews and the dev server show this lesson.</p>
+  )}
   <LessonView lesson={lesson.data} all={all} url={lesson.url}>
     <Content />
   </LessonView>
 </Base>
+
+<style>
+  .draft-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2, 0.5rem);
+    max-width: 72ch;
+    margin: var(--space-3, 0.75rem) auto 0;
+    padding: 0 var(--space-4, 1rem);
+    color: var(--ink-muted);
+  }
+</style>

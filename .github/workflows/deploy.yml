@@ -83,7 +83,7 @@ jobs:
         run: npm run check:performance
       - name: Write report summary
         if: always()
-        run: npm run performance:summary | tee lighthouse-summary.md
+        run: npm run --silent performance:summary | tee lighthouse-summary.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
