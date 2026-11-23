@@ -1,9 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
 import { ProgressView } from "../components/progress/ProgressView";
-import { shippedLessons } from "../core/content";
+import { lessons as allLessons, shippedLessons } from "../core/content";
+import "../styles/progress.css";
 
 const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.section }));
+const lessons = allLessons()
+  .slice()
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((l) => ({
+    id: l.data.id,
+    section: l.data.section,
+    title: l.data.title,
+    url: l.url,
+    checkIds: l.data.checks.map((c) => c.id),
+    status: l.data.status,
+  }));
 ---
 
 <Base title="Progress" runningHead={{ full: "Progress · Completion, XP & Calibration", short: "Progress" }}>
@@ -12,5 +24,5 @@ const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.se
     Saved directly in your browser with no account required. Preview the Sample Student Profile to
     see how completion, correctness XP, and confidence calibration look after finishing modules.
   </p>
-  <ProgressView client:idle shipped={shipped} />
+  <ProgressView client:idle shipped={shipped} lessons={lessons} />
 </Base>

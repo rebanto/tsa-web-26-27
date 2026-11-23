@@ -1,5 +1,24 @@
 # 3D and interactive UI references
 
+## Selected interaction patterns, 2026-11-22
+
+The user asked to apply the supplied UI/feature references. This increment implements the patterns below in the existing Astro/React site; it does not copy another site's artwork, code or benchmark numbers. The older shortlist below remains research history.
+
+| Reference pattern | Applied feature | Data and review limits |
+| --- | --- | --- |
+| Khan Academy mastery squares | Progress: a square for each actual check, grouped by lesson | First factual attempts; ethics rulings are separate; draft lessons labeled. |
+| Artificial Analysis chart | Progress: dark calibration chart, counts and exact-number table | Actual confidence events only; missing buckets stay empty; sample profile stays labeled. |
+| Mechanical Watch playback | Next-token fan: play, pause, replay and position scrubber | Existing recording only; manual stepping pauses playback. |
+| Teenage Engineering navigation | Section line icons beside the existing text labels | Original small drawings, decorative to assistive technology. |
+| Supplied numbered-stepper/dotted-canvas screenshot | Home: a four-step working calculator example | Fixed arithmetic; no XP or invented learning results; the reference URL/creator was not supplied. |
+| Supplied whole-course graph screenshot | Cheat Sheet: selectable lesson/concept map and real counts | Only visible lesson files and declared `mechanisms`/`because` links; no invented prerequisite teacher. |
+| Artificial Analysis category browser | Tools section and T1 figure: task categories, search and dated tool cards | Reuses T1's existing rows, dates and source registry; no new claims about current plans. |
+| Distill figure inspection | Lesson figures: enlarge/close control | Same figure state, Escape handling and keyboard focus containment; mobile alternative to hover. |
+
+The supplied Human-or-AI pixel result and AI Quests mascot references remain mapped to their planned lesson/artwork. E1 specimens and permissions, community results and a teammate-drawn mascot are not invented to fill those spaces. The full roadmap retains those features.
+
+Team source review, real-phone testing and student playtesting remain open. This engineering work does not ship draft lessons or close a work package.
+
 **User review update (2026-11-21):** the first two recommendations below, Bycroft and TensorSpace, were rejected as visually weak for the intended direction. They are not approved design references. The user's benchmark is diagram-rich, visually striking interaction such as Transformer Explainer, plus the supplied GradVex/Slopalytics/Second Brain OS/AI Quests shortlist. Research should prioritize rendered visual quality and explanatory diagrams, rather than recommending a site because it happens to use 3D. Browser visual inspection was interrupted; no replacement shortlist is claimed as visually vetted. The original workbench/palette suggestion below remains a proposal, not a locked direction.
 
 Research shortlist, 2026-11-21. Sources below were read through public pages/documentation; this is not a phone, performance or accessibility audit. These are references for interaction patterns, not adopted dependencies, copied assets or a change to first-release scope.
