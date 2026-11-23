@@ -77,7 +77,7 @@ Whoever builds a figure builds its phone layout first. The desktop layout is the
 | --- | --- | --- |
 | Home warm-up | one card at a time, dial in check bar, readout after card 4 | 4 cards in a row beside the syllabus |
 | `4.1` Sort + 3 eras | tap a card, then tap `Rules` / `Learned`; eras as a 3-segment tab, chat input pinned above the keyboard | bins visible side by side; eras side by side |
-| `4.2` Classifier + Break It | square chart, full width; tap a point, then tap where it goes, or use nudge buttons; Break It options as a 2×2 chip grid; predict + Run in check bar | drag directly; controls beside the chart |
+| `4.2` Classifier + Break It | square chart, full width; tap a point to inspect and flip a label; table offers the same action; 2×2 Break It grid; predict then Run inline, with before-and-after scores repeated at the result | controls beside the chart; point buttons work with the keyboard |
 | `4.3` Tokens + Token Tax + fan | input on top, tiles wrap below, token IDs behind a toggle; Token Tax as 4 stacked bars; next-word "fan" as vertical ranked bars | IDs shown inline; fan drawn as a fan |
 | `4.6` Tool Guide + Matchmaker | one card per tool, sticky filter chips (task, cost, privacy); scenarios one at a time | full comparison table with filters |
 | `4.7` Prompt pairs + Coach/Shortcut | `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs of chat bubbles | matched pair side by side |
