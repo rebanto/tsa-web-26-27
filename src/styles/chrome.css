@@ -34,29 +34,21 @@ body {
   display: none;
 }
 
-/* Compact 3-segment meter on phones */
-.mobile-meter {
-  position: relative;
-}
-
+/* Compact 3-segment meter on phones; tapping it opens the per-section sheet. */
 .mobile-meter__summary {
-  list-style: none;
   min-height: var(--tap);
   min-width: var(--tap);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--control);
   border-radius: var(--radius-2);
   background: var(--paper);
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
   font-size: var(--step--1);
   font-family: var(--font-mono);
-}
-
-.mobile-meter__summary::-webkit-details-marker {
-  display: none;
 }
 
 .meter-segments {
@@ -81,19 +73,6 @@ body {
   background: var(--accent);
 }
 
-.mobile-meter__panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-2));
-  width: min(19rem, calc(100vw - 2 * var(--gutter)));
-  padding: var(--space-3);
-  background: var(--paper-raised);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
-  box-shadow: var(--shadow-raised);
-  z-index: 20;
-}
-
 .mobile-meter__list {
   list-style: none;
   padding: 0;
@@ -115,8 +94,13 @@ body {
   text-decoration: none;
   color: var(--ink);
   min-height: var(--tap);
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  align-content: center;
+}
+
+.mobile-meter__q {
+  font-weight: 400;
+  color: var(--ink-muted);
 }
 
 .sample-ribbon {
@@ -216,7 +200,7 @@ body {
   body {
     padding-bottom: 0;
   }
-  .mobile-meter,
+  .mobile-meter__summary,
   .tab-bar {
     display: none;
   }
@@ -245,6 +229,15 @@ body {
     background: var(--accent-wash);
     color: var(--accent);
   }
+  .desktop-nav__section {
+    display: grid;
+  }
+  .desktop-nav__question {
+    display: none;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
   .desktop-nav__count {
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -252,5 +245,11 @@ body {
     padding: 0.1rem 0.35rem;
     border-radius: var(--radius-1);
     background: var(--paper-sunk);
+  }
+}
+
+@media (min-width: 1200px) {
+  .desktop-nav__question {
+    display: block;
   }
 }

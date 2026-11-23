@@ -3,6 +3,11 @@
  * Renders one lesson from its content file, in the order every lesson uses:
  * optional prediction → prose → figure (+ How this works) → checks → mechanism links →
  * takeaway. Uses the real WP2 Check Engine, 6 Compositions, and custom F1 figure.
+ *
+ * Steps sit on one scrolling page. The checks mark the step you're on and dim
+ * the ones after it, and the takeaway stays dimmed until every check is
+ * answered, but nothing is ever locked: a judge can read ahead and answer in
+ * any order. Source notes in the prose (`[@id]`) sit in the margin from 900px.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
@@ -13,6 +18,9 @@ import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import { recordedOutput } from "../../core/recorded";
+import { source as findSource } from "../../core/content";
+import { figureLabel } from "../../core/lesson-numbers";
+import { citeSourcesInHtml, shortCitation } from "../../core/source-notes";
 import "../../styles/tokenizer.css";
 import "../../styles/next-token.css";
 import ProvenanceCard from "./ProvenanceCard.astro";
@@ -20,7 +28,7 @@ import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
 interface Props {
   lesson: LessonFrontmatter;
@@ -48,6 +56,16 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
     top: position.top.map(({ token, p }) => ({ token, p })),
   })),
 };
+// The answer reveal names each check's sources (registry entries, resolved here).
+const checkSources = Object.fromEntries(
+  lesson.checks.flatMap((check) => check.sources).flatMap((id) => {
+    const found = findSource(id);
+    return found ? [[id, { id, cite: shortCitation(found), title: found.title }]] : [];
+  }),
+);
+// `[@source-id]` in the prose becomes a numbered source note (margin note from 900px).
+const prose = citeSourcesInHtml(await Astro.slots.render("default"), findSource, `${lesson.section}/${lesson.id}.md`);
+const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) : `Fig. ${figure.number}`;
 ---
 
 <article class="lesson" data-section={lesson.section}>
@@ -55,10 +73,10 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
   <h1>{lesson.title}</h1>
   {lesson.predict && <p class="lesson__predict"><strong>Predict first.</strong> {lesson.predict}</p>}
 
-  <div class="lesson__prose"><slot /></div>
+  <div class="lesson__prose" set:html={prose} />
 
   <figure class="lesson__figure">
-    <figcaption class="lesson__figcaption">Fig. {figure.number} · {figure.title}</figcaption>
+    <figcaption class="lesson__figcaption">{figLabel} · {figure.title}</figcaption>
     {
       figure.composition === "custom" ? (
         figure.component === "F1ErasDemo" ? (
@@ -97,10 +115,12 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
     {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
   </figure>
 
-  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />
+  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
 
   <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-  <TakeawayCard takeaway={lesson.takeaway} />
+  <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} tabindex="-1">
+    <TakeawayCard takeaway={lesson.takeaway} />
+  </div>
 </article>
 
 <style>

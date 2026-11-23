@@ -8,7 +8,7 @@
 import { useState } from "react";
 import { CONFIDENCE_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, completion, firstAnswers, totalXp } from "../../core/selectors";
+import { calibration, completion, firstAnswers, xpBreakdown } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
 
 export interface ProgressViewProps {
@@ -22,7 +22,7 @@ export function ProgressView({ shipped }: ProgressViewProps) {
   const [importMsg, setImportMsg] = useState<string | null>(null);
 
   const counts = completion(events, shipped);
-  const xp = totalXp(events);
+  const xp = xpBreakdown(events);
   const answers = firstAnswers(events);
   const buckets = calibration(answers);
 
@@ -74,7 +74,7 @@ export function ProgressView({ shipped }: ProgressViewProps) {
         <section className="widget-card" aria-label="Section completion and XP">
           <h2>Completion &amp; XP</h2>
           <p>
-            Total XP: <strong className="mono">{xp} XP</strong>
+            Total XP: <strong className="mono">{xp.total} XP</strong>
           </p>
           <ul className="prog-bars">
             {SECTIONS.map((sec) => {
@@ -88,7 +88,15 @@ export function ProgressView({ shipped }: ProgressViewProps) {
                       {c.done} of {c.total}
                     </span>
                   </div>
-                  <div className="prog-bar__track" aria-hidden="true">
+                  <div
+                    className="prog-bar__track"
+                    role="progressbar"
+                    aria-label={`${SECTION_INFO[sec].name} completion`}
+                    aria-valuemin={0}
+                    aria-valuemax={Math.max(c.total, 1)}
+                    aria-valuetext={`${c.done} of ${c.total}`}
+                    aria-valuenow={c.done}
+                  >
                     <span className="prog-bar__fill" style={{ width: `${pct}%` }} />
                   </div>
                 </li>
@@ -96,13 +104,31 @@ export function ProgressView({ shipped }: ProgressViewProps) {
             })}
           </ul>
           <details className="how" style={{ marginTop: "var(--space-4)" }}>
-            <summary className="how__summary">How XP works</summary>
+            <summary className="how__summary">How this works</summary>
             <div className="how__body">
               <p>
-                The first answer to a factual check earns {FACTUAL_CORRECT_XP} XP when right and 0
-                when wrong. Reporting confidence never changes XP. Each completed Ethics ruling
-                earns {ETHICS_STEP_XP} XP regardless of your position. Repeating a check adds no XP.
+                XP is computed from your saved answers every time, by one function. Only the first answer to each
+                check counts, and confidence never changes it.
               </p>
+              <pre className="xp-formula">
+                <code>
+                  {`XP = ${FACTUAL_CORRECT_XP} × first answers right
+   + ${ETHICS_STEP_XP} × Ethics rulings`}
+                </code>
+              </pre>
+              <p>With {activeProfile === "sample" ? "the sample profile" : "your answers"} so far:</p>
+              <pre className="xp-formula">
+                <code>
+                  {`${xp.total} = ${FACTUAL_CORRECT_XP} × ${xp.factualRight} + ${ETHICS_STEP_XP} × ${xp.rulings}`}
+                </code>
+              </pre>
+              <p>
+                {xp.factualRight} of {xp.factualAnswered} first answers to factual checks were right. An Ethics
+                ruling earns the same {ETHICS_STEP_XP} XP whatever position you take, because there is no right
+                answer to a value judgment. Completion is separate again: a lesson is done once every check in it is
+                answered, right or wrong. The amounts are product settings, not a measure of mastery.
+              </p>
+              <p className="mono">src/core/scoring.ts · src/core/selectors.ts</p>
             </div>
           </details>
         </section>

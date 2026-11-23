@@ -3,23 +3,24 @@
  * WP2.4 Home v1:
  * - Phone (360px): sentence → compact 3-section strip → 15s warm-up → foldout syllabus → Sample Profile button
  * - Chromebook / Desktop (1200px+): warm-up sits beside the 3-column syllabus above the fold
+ * Counts are `done of shipped`, filled in live from saved progress (src/scripts/live-progress.ts).
  */
 import Base from "../layouts/Base.astro";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { lessons, shippedLessons } from "../core/content";
 import { SITE } from "../config/site";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
+import LiveProgress from "../components/progress/LiveProgress.astro";
 
 const shipped = shippedLessons();
+const shippedIn = (section: (typeof SECTIONS)[number]) => shipped.filter((l) => l.data.section === section);
 ---
 
 <Base>
+  <LiveProgress />
   <section class="home-hero">
     <h1>{SITE.name}</h1>
     <p class="lede">{SITE.description}</p>
-    <div class="home-actions">
-      <SampleProfileLink client:idle />
-    </div>
   </section>
 
   <!-- Compact 3-section strip for 360px phones (visible immediately) -->
@@ -27,13 +28,16 @@ const shipped = shippedLessons();
     {
       SECTIONS.map((section) => {
         const info = SECTION_INFO[section];
-        const count = shipped.filter((l) => l.data.section === section).length;
+        const list = shippedIn(section);
         return (
           <li class="section-strip__item">
             <a href={`/${section}/`} class="section-strip__link">
               <span class="section-strip__top">
                 <strong>{info.name}</strong>
-                <span class="mono">0 of {count}</span>
+                <span class="mono count">
+                  <span data-live-done data-lessons={list.map((l) => l.data.id).join(" ")}>0</span> of {list.length}
+                  <span class="visually-hidden"> done</span>
+                </span>
               </span>
               <span class="section-strip__q">{info.question}</span>
             </a>
@@ -55,14 +59,17 @@ const shipped = shippedLessons();
           SECTIONS.map((section) => {
             const list = lessons(section);
             const info = SECTION_INFO[section];
-            const shippedCount = shipped.filter((l) => l.data.section === section).length;
+            const sectionShipped = shippedIn(section);
             return (
               <li class="sections__item">
                 <div class="sections__head">
                   <h3 class="sections__name">
                     <a href={`/${section}/`}>{info.name}</a>
                   </h3>
-                  <span class="mono sections__count">0 of {shippedCount}</span>
+                  <span class="mono sections__count count">
+                    <span data-live-done data-lessons={sectionShipped.map((l) => l.data.id).join(" ")}>0</span> of{" "}
+                    {sectionShipped.length} done
+                  </span>
                 </div>
                 <p class="sections__question">{info.question}</p>
                 {list.length > 0 ? (
@@ -70,9 +77,10 @@ const shipped = shippedLessons();
                     {list.map((l) => (
                       <li>
                         <a href={l.url}>{l.data.title}</a>
-                        {l.data.status === "draft" && (
-                          <span class="mono"> (draft)</span>
-                        )}
+                        {l.data.status === "draft" && <span class="mono"> (draft)</span>}{" "}
+                        <span class="status" data-status="ok" data-lesson-done={l.data.id} hidden>
+                          ✓ Done
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -88,6 +96,10 @@ const shipped = shippedLessons();
       </ol>
     </section>
   </div>
+
+  <div class="home-actions">
+    <SampleProfileLink client:idle />
+  </div>
 </Base>
 
 <style>
@@ -98,7 +110,11 @@ const shipped = shippedLessons();
     font-size: var(--step-1);
     margin-bottom: var(--space-3);
   }
+  .count {
+    font-variant-numeric: tabular-nums;
+  }
   .home-actions {
+    margin-top: var(--space-5);
     display: flex;
     flex-wrap: wrap;
     gap: var(--tap-gap);

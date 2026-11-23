@@ -1,13 +1,17 @@
 /**
  * WP2.1 Real Site Chrome:
- * - Phone: compact top meter + fixed bottom tab bar (Learn, Progress, Cheat Sheet, References)
- * - Desktop (>=900px): full nav with shipped-only section completion counts
+ * - Phone: compact top meter (tap: per-section counts in a bottom sheet) + fixed bottom tab bar
+ *   (Learn, Progress, Cheat Sheet, References)
+ * - Desktop (>=900px): full nav with shipped-only section completion counts; each section's
+ *   sub-question shows under its name from 1200px (a tooltip below that)
  * - Sample Profile ribbon + Footer with Highlight AI Examples switch
  */
+import { useState } from "react";
 import { SITE } from "../../config/site";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { completion } from "../../core/selectors";
 import { useHighlightAi, useProgressEvents } from "../../core/client-store";
+import { Sheet } from "../ui/Sheet";
 
 export interface ShippedLessonRef {
   id: string;
@@ -26,6 +30,9 @@ export interface SiteHeaderProps {
 export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProps) {
   const { events, activeProfile, store } = useProgressEvents();
   const counts = completion(events, shipped);
+  const done = SECTIONS.reduce((sum, s) => sum + counts[s].done, 0);
+  const total = SECTIONS.reduce((sum, s) => sum + counts[s].total, 0);
+  const [meterOpen, setMeterOpen] = useState(false);
 
   const isSectionActive = (section: Section) => currentPath.startsWith(`/${section}/`);
 
@@ -49,9 +56,13 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
                   aria-current={isSectionActive(section) ? "page" : undefined}
                   title={info.question}
                 >
-                  <span>{info.name}</span>
+                  <span className="desktop-nav__section">
+                    <span>{info.name}</span>
+                    <span className="desktop-nav__question">{info.question}</span>
+                  </span>
                   <span className="desktop-nav__count">
                     {c.done}/{c.total}
+                    <span className="visually-hidden"> done</span>
                   </span>
                 </a>
               );
@@ -86,44 +97,50 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
             </a>
           </nav>
 
-          <details className="mobile-meter">
-            <summary className="mobile-meter__summary" aria-label="Section progress breakdown">
-              <span className="meter-segments" aria-hidden="true">
-                {SECTIONS.map((section) => {
-                  const c = counts[section];
-                  const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
-                  return (
-                    <span key={section} className="meter-segment">
-                      <span className="meter-segment__fill" style={{ width: `${pct}%` }} />
+          <button
+            type="button"
+            className="mobile-meter__summary"
+            aria-haspopup="dialog"
+            onClick={() => setMeterOpen(true)}
+          >
+            <span className="meter-segments" aria-hidden="true">
+              {SECTIONS.map((section) => {
+                const c = counts[section];
+                const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
+                return (
+                  <span key={section} className="meter-segment">
+                    <span className="meter-segment__fill" style={{ width: `${pct}%` }} />
+                  </span>
+                );
+              })}
+            </span>
+            <span>
+              {done}/{total}
+              <span className="visually-hidden"> lessons done. Show progress by section</span>
+            </span>
+          </button>
+          <Sheet open={meterOpen} onClose={() => setMeterOpen(false)} title="Your progress">
+            <ul className="mobile-meter__list">
+              {SECTIONS.map((section) => {
+                const info = SECTION_INFO[section];
+                const c = counts[section];
+                return (
+                  <li key={section} className="mobile-meter__row">
+                    <a href={`/${section}/`}>
+                      <span>{info.name}</span>
+                      <span className="mobile-meter__q">{info.question}</span>
+                    </a>
+                    <span className="mono">
+                      {c.done} of {c.total}
                     </span>
-                  );
-                })}
-              </span>
-              <span>
-                {counts.fundamentals.done + counts.tools.done + counts.ethics.done}/
-                {counts.fundamentals.total + counts.tools.total + counts.ethics.total}
-              </span>
-            </summary>
-            <div className="mobile-meter__panel">
-              <ul className="mobile-meter__list">
-                {SECTIONS.map((section) => {
-                  const info = SECTION_INFO[section];
-                  const c = counts[section];
-                  return (
-                    <li key={section} className="mobile-meter__row">
-                      <a href={`/${section}/`}>{info.name}</a>
-                      <span className="mono">
-                        {c.done} of {c.total}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <a className="button" href="/progress/" style={{ width: "100%" }}>
-                Open Progress
-              </a>
-            </div>
-          </details>
+                  </li>
+                );
+              })}
+            </ul>
+            <a className="button" href="/progress/" style={{ width: "100%" }}>
+              Open Progress
+            </a>
+          </Sheet>
         </div>
       </header>
 
