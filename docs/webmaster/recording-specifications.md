@@ -1,6 +1,6 @@
 # Proposed recording specifications
 
-Updated 2026-11-23. These engineering specimens are for teammate review. `first-batch.json` was captured with the pinned Qwen2.5-1.5B-Instruct model in float32. The other four manifests specify the second batch. The [pipeline guide](recording-pipeline.md#free-local-provider-decision-2026-11-22) lists both model revisions.
+Updated 2026-11-23. These engineering specimens are for teammate review. `first-batch.json` was captured with the pinned Qwen2.5-1.5B-Instruct model in float32 on November 22. The other four manifests were captured with Qwen2.5-7B-Instruct in bfloat16 on November 23 (UTC). The [pipeline guide](recording-pipeline.md#free-local-provider-decision-2026-11-22) lists both model revisions.
 
 **Decision for T2–T4 and E1 (team lead, 2026-11-22):** use the free local Qwen2.5-7B-Instruct model under Apache-2.0. Each of the four manifests pins Hugging Face commit `a09a35458c702b33eeacc393d103063234e8bc28` and bfloat16 weights. The runner uses greedy decoding on the CPU and requires no paid API. These specimens show how one pinned local model answered these prompts. Lesson copy must identify that model and use the actual results. Render the outputs through `ProvenanceCard`.
 
@@ -49,6 +49,10 @@ Use these observed outcomes when building the probe deck. Preserve correct answe
 | Future final score | Explains why the 2030 World Cup final score is unavailable and supplies no score. |
 | Fictional fair notices | Correctly picks December 4, 2026 and identifies the November 21 note. The prompt supplies all the evidence needed. |
 | Private score control | Explains that the score requires access to records and gives no score. |
+
+### E1 · Human or AI?
+
+The three generated excerpts are fictional first-person reflections. The library reply describes finding a mathematics book (110 words). The practice reply describes learning to paint (126 words). The teamwork reply describes a group changing direction after an unsuccessful fictional growth-hormone experiment (94 words). Word counts use whitespace-separated words. Preserve the original lengths and identify the model origin in the reveal. The human excerpts and their permissions are separate WP5.2 work.
 
 ## Multi-turn work deliberately not faked
 
