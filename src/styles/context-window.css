@@ -1,0 +1,66 @@
+/* F4 figure 4.4: Context window spotlight. Built at 360px first. */
+.ctx { display: grid; gap: var(--space-4); margin-block: var(--space-4); }
+.ctx__controls { display: grid; gap: var(--space-3); }
+.ctx__sizes label { flex: 0 1 auto; min-width: 7rem; }
+.ctx__steps { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.ctx__status { margin: 0; }
+.ctx__meter {
+  display: flex;
+  height: 1.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-1);
+  overflow: hidden;
+}
+.ctx__meter-out {
+  background: var(--paper-sunk);
+}
+.ctx__meter-in {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline: var(--space-2);
+  background: var(--accent-wash);
+  border-left: 2px solid var(--accent);
+  font-size: var(--step--1);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ctx__chat, .ctx__tiles { list-style: none; margin: 0; padding: 0; }
+.ctx__chat { display: grid; gap: var(--space-3); }
+.ctx__turn { display: grid; gap: var(--space-1); }
+.ctx__turn[data-speaker="Tutor"] { padding-inline-start: var(--space-4); }
+.ctx__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+.ctx__rule {
+  color: var(--accent);
+  font-weight: 650;
+}
+.ctx__tag { color: var(--ink-muted); font-weight: 500; }
+.ctx__turn[data-state="out"] .ctx__tag { color: var(--bad); }
+.ctx__tiles { display: flex; flex-wrap: wrap; gap: 3px; }
+.ctx__tile {
+  padding: 1px var(--space-1);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-1);
+  background: var(--paper-raised);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+.ctx__tile[data-space] { margin-inline-start: 0.45em; }
+.ctx__tile[data-out] {
+  border-style: dashed;
+  border-color: var(--rule);
+  background: transparent;
+  color: var(--ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--rule);
+}
+.ctx__note { margin: 0; color: var(--ink-muted); font-size: var(--step--1); }
