@@ -268,7 +268,7 @@ body {
   }
   .desktop-nav__link[data-section] {
     display: grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: auto auto auto;
     column-gap: var(--space-1);
     align-content: center;
   }

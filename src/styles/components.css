@@ -579,7 +579,7 @@
 }
 
 .sheet::backdrop {
-  background: rgb(28 26 22 / 0.4);
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
 }
 
 html:has(.sheet[open]) {
