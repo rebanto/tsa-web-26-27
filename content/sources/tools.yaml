@@ -170,13 +170,25 @@
   kind: book
   title: Elementary Algebra 2e
   authors: [Lynn Marecek, MaryAnne Anthony-Smith, Andrea Honeycutt Mathis]
+  year: 2020
   container: OpenStax
   url: https://openstax.org/books/elementary-algebra-2e/pages/preface
-  accessed: "2026-11-21"
+  accessed: "2026-11-23"
   usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective]
   license: CC BY-NC-SA 4.0
-  verified: false
-  note: "Agent checked the current preface and license. Reference for solving and checking linear equations; use team-written exercises. Any copied/adapted book content needs attribution and the applicable license conditions. Author metadata needs teammate review."
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the preface lists the authors, publication year and license. Sections 2.1–2.2 support subtracting the same amount from both sides, dividing both sides by the same nonzero number, and checking a solution by substitution. T2 uses original exercises."
+
+- id: transformers-text-generation-4573
+  kind: web
+  title: Text generation
+  authors: [Hugging Face]
+  container: Transformers v4.57.3 documentation
+  url: https://huggingface.co/docs/transformers/v4.57.3/en/llm_tutorial
+  accessed: "2026-11-23"
+  usedIn: [t2-prompts-studying]
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the documentation describes next-token generation using the prompt and the tokens generated so far."
 
 - id: nasa-neptune-facts
   kind: web

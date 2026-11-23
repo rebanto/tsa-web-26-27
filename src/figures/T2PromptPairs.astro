@@ -1,0 +1,267 @@
+---
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { recordedOutput } from "../core/recorded";
+
+const algebra = [
+  { name: "Weak", capture: recordedOutput("t2-algebra-weak"), observation: "Shows the steps and reaches x = 5." },
+  { name: "Strong", capture: recordedOutput("t2-algebra-strong"), observation: "Reaches x = 5, explains why the steps preserve equality, and checks by substitution." },
+] as const;
+
+const study = [
+  {
+    id: "coach",
+    name: "Coach",
+    capture: recordedOutput("t2-coach-turn-1"),
+    observation: "You still have to choose a step. The question is a little muddy: dealing with the 5 is one way to isolate 3x.",
+  },
+  {
+    id: "shortcut",
+    name: "Shortcut",
+    capture: recordedOutput("t2-shortcut-turn-1"),
+    observation: "You get a worked solution and a check. To practice, cover the reply and do the first step yourself.",
+  },
+] as const;
+---
+
+<div class="t2">
+  <section class="t2__algebra" aria-labelledby="t2-algebra-title">
+    <h2 id="t2-algebra-title">Ask for a solution</h2>
+    <fieldset class="segmented t2__segments">
+      <legend class="t2__visually-hidden">Algebra prompt</legend>
+      {algebra.map(({ name }, index) => (
+        <label>
+          <input type="radio" name="t2-algebra" value={name} checked={index === 0} />
+          <span>{name}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="t2__pair">
+      {algebra.map(({ name, capture }) => (
+        <div class="t2__example" data-version={name}>
+          <h3>{name} prompt</h3>
+          <p class="t2__prompt">{capture.prompt}</p>
+        </div>
+      ))}
+    </div>
+    <details class="t2__replies">
+      <summary>Compare recorded replies</summary>
+      <div class="t2__pair">
+        {algebra.map(({ name, capture, observation }) => (
+          <div class="t2__example" data-version={name}>
+            <h3>{name} prompt reply</h3>
+            <p class="t2__observation">{observation}</p>
+            <ProvenanceCard output={capture} />
+          </div>
+        ))}
+      </div>
+      <p class="t2__note">One detail to check yourself: dividing both sides by the same number preserves equality <a href="https://openstax.org/books/elementary-algebra-2e/pages/2-2-solve-equations-using-the-division-and-multiplication-properties-of-equality">when that number is nonzero</a>.</p>
+    </details>
+  </section>
+
+  <section class="t2__study" aria-labelledby="t2-study-title" data-study-comparison>
+    <h2 id="t2-study-title">Ask for help studying</h2>
+    <p class="t2__note">Same equation, two separate chats. Each stops after the first recorded reply.</p>
+    <div class="t2__tabs" role="tablist" aria-label="Study approach" hidden>
+      {study.map(({ id, name }, index) => (
+        <button type="button" id={`t2-${id}-tab`} role="tab" aria-controls={`t2-${id}-panel`} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
+          {name}
+        </button>
+      ))}
+    </div>
+    <div class="t2__pair">
+      {study.map(({ id, name, capture, observation }) => (
+        <section class="t2__example" id={`t2-${id}-panel`} aria-labelledby={`t2-${id}-title`}>
+          <h3 id={`t2-${id}-title`}>{name}</h3>
+          <p class="t2__prompt"><strong>You</strong> {capture.prompt}</p>
+          <ProvenanceCard output={capture} />
+          <p class="t2__observation">{observation}</p>
+        </section>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script>
+  const comparison = document.querySelector("[data-study-comparison]");
+  const tabList = comparison?.querySelector<HTMLElement>('[role="tablist"]');
+  const tabs = Array.from(tabList?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []);
+  const desktop = matchMedia("(min-width: 900px)");
+
+  if (tabList) {
+    let active = 0;
+
+    function show(index: number) {
+      const wide = desktop.matches;
+      active = index;
+      tabs.forEach((tab, position) => {
+        const selected = position === active;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
+        if (!panel) return;
+        panel.hidden = !wide && !selected;
+        if (wide) {
+          panel.removeAttribute("role");
+          panel.setAttribute("aria-labelledby", tab.id.replace(/-tab$/, "-title"));
+        } else {
+          panel.setAttribute("role", "tabpanel");
+          panel.setAttribute("aria-labelledby", tab.id);
+        }
+      });
+    }
+
+    function updateLayout() {
+      if (!tabList) return;
+      tabList.hidden = desktop.matches;
+      show(active);
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => show(index));
+      tab.addEventListener("keydown", (event) => {
+        let next: number;
+        switch (event.key) {
+          case "ArrowLeft":
+            next = (index - 1 + tabs.length) % tabs.length;
+            break;
+          case "ArrowRight":
+            next = (index + 1) % tabs.length;
+            break;
+          case "Home":
+            next = 0;
+            break;
+          case "End":
+            next = tabs.length - 1;
+            break;
+          default:
+            return;
+        }
+        event.preventDefault();
+        show(next);
+        tabs[next]?.focus();
+      });
+    });
+    updateLayout();
+    desktop.addEventListener("change", updateLayout);
+  }
+</script>
+
+<style>
+  .t2 h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--step-2);
+  }
+  .t2 h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--step-1);
+  }
+  .t2__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .t2__segments,
+  .t2__tabs {
+    margin-bottom: var(--space-3);
+  }
+  .t2__tabs:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--tap-gap);
+  }
+  .t2__tabs button,
+  .t2__replies > summary {
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-2);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .t2__tabs button[aria-selected="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .t2__tabs button:not([aria-selected="true"]):hover,
+  .t2__segments label:not(:has(input:checked)):hover,
+  .t2__replies > summary:hover {
+    background: var(--accent-wash);
+  }
+  .t2__tabs button:active,
+  .t2__segments label:active,
+  .t2__replies > summary:active {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .t2__pair {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .t2__example {
+    min-width: 0;
+  }
+  .t2__example :global(.prov) {
+    padding: var(--space-3);
+    margin: var(--space-3) 0;
+    background: var(--paper-raised);
+    overflow-wrap: anywhere;
+  }
+  .t2__prompt {
+    margin: 0;
+    padding: var(--space-3);
+    background: var(--paper-sunk);
+    border-radius: var(--radius-2);
+  }
+  .t2__prompt strong {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+  .t2__observation {
+    margin: 0;
+    font-weight: 650;
+  }
+  .t2__note {
+    margin: 0 0 var(--space-3);
+    color: var(--ink-muted);
+  }
+  .t2__replies {
+    margin-top: var(--space-3);
+  }
+  .t2__replies > summary {
+    width: fit-content;
+  }
+  .t2__replies > .t2__pair {
+    margin-top: var(--space-4);
+  }
+  .t2__study {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--control);
+  }
+  @media (width < 900px) {
+    .t2__algebra:has(input[value="Weak"]:checked) [data-version="Strong"],
+    .t2__algebra:has(input[value="Strong"]:checked) [data-version="Weak"] {
+      display: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .t2__segments {
+      display: none;
+    }
+    .t2__pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .t2__algebra .t2__example {
+      display: flex;
+      flex-direction: column;
+    }
+    .t2__algebra .t2__prompt {
+      flex: 1;
+    }
+  }
+</style>

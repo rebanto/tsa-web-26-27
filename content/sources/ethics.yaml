@@ -43,10 +43,10 @@
   year: 2024
   container: UNESCO
   url: https://www.unesco.org/en/articles/ai-competency-framework-students
-  accessed: "2026-11-21"
+  accessed: "2026-11-23"
   usedIn: [e4-class-ai-policy, t2-prompts-studying]
-  verified: false
-  note: "Agent reviewed the publication overview and metadata. Supports a student-centered competency approach; not a binding school policy or proof our lessons work. Human review of the full framework pending."
+  verified: true
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: UNESCO's publication overview confirms the authors, year and emphasis on students' critical judgment of AI solutions."
 
 - id: nist-genai-profile-2024
   kind: article
