@@ -1,6 +1,5 @@
 /* Base styles. Written for the 360px phone first; breakpoints only add. */
-@import "@fontsource-variable/atkinson-hyperlegible-next";
-@import "@fontsource-variable/atkinson-hyperlegible-mono";
+@import "./fonts.css";
 @import "./tokens.css";
 
 *,

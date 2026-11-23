@@ -4,6 +4,8 @@
  * bottom tab bar, Sample Profile ribbon, running head, and Highlight AI Examples footer switch.
  */
 import "../styles/base.css";
+import textFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
+import monoFont from "@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2?url";
 import "../styles/controls.css";
 import "../styles/checks.css";
 import "../styles/chrome.css";
@@ -36,6 +38,8 @@ const currentPath = Astro.url.pathname;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#fbfaf7" />
     {noindex && <meta name="robots" content="noindex" />}
