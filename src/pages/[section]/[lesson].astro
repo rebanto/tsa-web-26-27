@@ -5,7 +5,8 @@ import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
 import { lessons, type Lesson } from "../../core/content";
 import { SECTION_INFO } from "../../core/contracts/vocab";
-import { partNumber, pathPosition } from "../../core/lesson-numbers";
+
+import { coursePath, sectionPosition } from "../../core/lesson-numbers";
 
 export const getStaticPaths = (() => {
   const all = lessons();
@@ -21,34 +22,86 @@ interface Props {
 const { lesson } = Astro.props;
 const allLessons = lessons();
 const all = allLessons.map((l) => ({ ...l.data, url: l.url }));
+const sectionLessons = allLessons
+  .filter((l) => l.data.section === lesson.data.section)
+  .sort((a, b) => a.data.order - b.data.order);
+// Position among the lessons on this build, so it never reads "3 of 2".
+const position = sectionPosition(lesson.data, all);
 const secInfo = SECTION_INFO[lesson.data.section];
-// The lesson's place on the one course path (Fundamentals → Tools → Ethics).
-const n = pathPosition(lesson.data, all);
+const noun = lesson.data.section === "ethics" ? "Case" : "Lesson";
+const draft = lesson.data.status === "draft";
+const draftLabel = draft ? " · Draft" : "";
 const runningHead = {
-  full: `Lesson ${n} of ${all.length} · Part ${partNumber(lesson.data.section)}: ${secInfo.name}`,
-  short: `${secInfo.name} · ${n}/${all.length}`,
+  full: `${secInfo.name} · ${noun} ${position} of ${sectionLessons.length}${draftLabel}`,
+  short: `${secInfo.name} · ${position}/${sectionLessons.length}${draftLabel}`,
 };
+const ordered = coursePath(allLessons.map((entry) => ({ ...entry.data, entry }))).map(({ entry }) => entry);
+const index = ordered.findIndex((l) => l.data.id === lesson.data.id);
+const previous = ordered[index - 1];
+const next = ordered[index + 1];
+const nextLabel = next && next.data.section !== lesson.data.section
+  ? `Next in ${SECTION_INFO[next.data.section].name}`
+  : "Next lesson";
 const { Content } = lesson;
 ---
 
-<Base title={lesson.data.title} runningHead={runningHead} noindex={lesson.data.status === "draft"}>
-  {lesson.data.status === "draft" && (
-    <p class="draft-notice"><span class="status" data-status="unsure">~ Draft</span> Not shipped yet. Only previews and the dev server show this lesson.</p>
-  )}
+<Base title={lesson.data.title} runningHead={runningHead} noindex={draft}>
   <LessonView lesson={lesson.data} all={all} url={lesson.url}>
     <Content />
   </LessonView>
+    <nav class="column lesson-nav" aria-label="Lesson navigation">
+      <a class="lesson-nav__back" href={`/${lesson.data.section}/`}>Back to {secInfo.name}</a>
+      {previous && (
+        <a class="lesson-nav__previous" href={previous.url} rel="prev">
+          <span class="small muted"><span aria-hidden="true">← </span>Previous lesson</span>
+          <strong>{previous.data.title}</strong>
+        </a>
+      )}
+      {next ? (
+        <a class="lesson-nav__next" href={next.url} rel="next">
+          <span class="small muted">{nextLabel}<span aria-hidden="true"> →</span></span>
+          <strong>{next.data.title}</strong>
+        </a>
+      ) : <a class="lesson-nav__next" href="/progress/"><strong>See your progress →</strong></a>}
+    </nav>
 </Base>
 
 <style>
-  .draft-notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2, 0.5rem);
-    max-width: 72ch;
-    margin: var(--space-3, 0.75rem) auto 0;
-    padding: 0 var(--space-4, 1rem);
-    color: var(--ink-muted);
+  :global(body:has(.lesson) .running-head .page) {
+    max-width: calc(var(--column) + 2 * var(--gutter));
   }
+  :global(#main:has(> .lesson)) {
+    padding-top: var(--space-4);
+  }
+  @media (min-width: 900px) {
+    :global(#main:has(> .lesson)) {
+      padding-top: var(--space-5);
+    }
+  }
+  .lesson-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0 auto;
+    padding-top: var(--space-3);
+    border-top: var(--hairline);
+  }
+  .lesson-nav > a {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    min-height: var(--tap);
+    padding-block: var(--space-2);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .lesson-nav a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .lesson-nav__next {
+    grid-column: 2;
+    text-align: right;
+  }
+  .lesson-nav__back { grid-column: 1 / -1; }
 </style>

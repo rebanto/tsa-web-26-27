@@ -8,6 +8,7 @@
  * recorded: never re-scaled, and the unlisted remainder is always shown.
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { CheckAnswerButton } from "../components/checks/CheckBar";
 import { ConfidenceDial } from "../components/checks/ConfidenceDial";
 import { CONFIDENCE_LABELS, type Confidence } from "../core/contracts/vocab";
 import { NextTokenFanCheck } from "./NextTokenFanCheck";
@@ -31,10 +32,11 @@ export interface NextTokenFanProps {
   children?: ReactNode;
   /** Optional second provenance card for the fact-check step. */
   comparison?: ReactNode;
+  provenance?: ReactNode;
 }
 
 export function NextTokenFan({
-  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children, comparison,
+  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children, comparison, provenance,
 }: NextTokenFanProps) {
   const name = useId();
   const promptDisplay = useRef<HTMLParagraphElement>(null);
@@ -107,15 +109,12 @@ export function NextTokenFan({
             ))}
           </div>
           {needsConfidence && <ConfidenceDial value={confidence} onChange={setConfidence} />}
-          <button
-            type="button"
-            className="button"
-            data-variant="primary"
-            disabled={guess === null || (needsConfidence && confidence === null)}
+          <CheckAnswerButton
+            hint={guess === null ? "Pick a token first" : needsConfidence && confidence === null ? "Choose how sure you are" : undefined}
             onClick={() => setRevealed(true)}
           >
             Reveal the probabilities
-          </button>
+          </CheckAnswerButton>
           {needsConfidence && <p className="fan__note">Your guess stays on this page. It is not saved or scored.</p>}
         </fieldset>
       ) : (
@@ -138,31 +137,35 @@ export function NextTokenFan({
             </span>
           </p>}
 
-          <p className="fan__label" id={`${name}-caption`}>
-            Next token {step + 1} of {positions.length}: the model&apos;s top {shown.length} candidates
-          </p>
-          <ul className="fan__bars" aria-labelledby={`${name}-caption`}>
-            {shown.map((candidate) => (
-              <li key={candidate.token} className="fan__bar" data-chosen={candidate.token === position.token || undefined}>
-                <span className="fan__token mono">{showToken(candidate.token)}</span>
+          <div className="fan__recording" data-ai-example>
+            <p className="fan__label" id={`${name}-caption`}>
+              Next token {step + 1} of {positions.length}: the model&apos;s top {shown.length} candidates
+            </p>
+            <ul className="fan__bars" aria-labelledby={`${name}-caption`}>
+              {shown.map((candidate) => (
+                <li key={candidate.token} className="fan__bar" data-chosen={candidate.token === position.token || undefined}>
+                  <span className="fan__token mono">{showToken(candidate.token)}</span>
+                  <span className="fan__track" aria-hidden="true">
+                    <span className="fan__fill" style={{ width: `${candidate.p * 100}%` }} />
+                  </span>
+                  <span className="fan__p mono">{percent(candidate.p)}</span>
+                </li>
+              ))}
+              <li className="fan__bar fan__bar--rest">
+                <span className="fan__token">All other tokens</span>
                 <span className="fan__track" aria-hidden="true">
-                  <span className="fan__fill" style={{ width: `${candidate.p * 100}%` }} />
+                    <span className="fan__fill" style={{ width: `${remainder * 100}%` }} />
                 </span>
-                <span className="fan__p mono">{percent(candidate.p)}</span>
+                <span className="fan__p mono">{percent(remainder)}</span>
               </li>
-            ))}
-            <li className="fan__bar fan__bar--rest">
-              <span className="fan__token">All other tokens</span>
-              <span className="fan__track" aria-hidden="true">
-                  <span className="fan__fill" style={{ width: `${remainder * 100}%` }} />
-              </span>
-              <span className="fan__p mono">{percent(remainder)}</span>
-            </li>
-          </ul>
-          <p className="fan__note">
-            In this recording, the model chose the most likely token at each step (greedy decoding).
-            ␣ is a space that belongs to the token.
-          </p>
+            </ul>
+            <p className="fan__note">
+              In this recording, the model chose the most likely token at each step (greedy decoding).
+              ␣ is a space that belongs to the token.
+            </p>
+
+            {provenance}
+          </div>
 
           {!checkStep && positions.length > 1 && (
             <div className="fan__scrub">

@@ -8,6 +8,7 @@ import type { ProgressEvent } from "./contracts/events";
 import { sampleStudentEvents } from "../fixtures/sample-progress";
 
 let browserStore: ProgressStore | null = null;
+let canSaveProgress = false;
 const memoryStore = createStore({ sampleEvents: sampleStudentEvents });
 
 export function getClientStore(): ProgressStore {
@@ -15,7 +16,9 @@ export function getClientStore(): ProgressStore {
     return memoryStore;
   }
   if (!browserStore) {
-    const store = createStore({ storage: browserStorage(), sampleEvents: sampleStudentEvents });
+    const storage = browserStorage();
+    canSaveProgress = storage !== undefined;
+    const store = createStore({ storage, sampleEvents: sampleStudentEvents });
     // Another tab saved progress: pick it up so this tab neither shows stale
     // numbers nor writes over the newer history.
     window.addEventListener("storage", (event) => {
@@ -24,6 +27,16 @@ export function getClientStore(): ProgressStore {
     browserStore = store;
   }
   return browserStore;
+}
+
+const subscribeToStore = (notify: () => void) => getClientStore().subscribe(notify);
+
+export function useMineProgressEvents(): readonly ProgressEvent[] {
+  return useSyncExternalStore(subscribeToStore, () => getClientStore().mineEvents(), () => memoryStore.mineEvents());
+}
+
+export function useCanSaveProgress(): boolean {
+  return useSyncExternalStore(subscribeToStore, () => canSaveProgress, () => true);
 }
 
 const EMPTY_EVENTS: readonly ProgressEvent[] = [];

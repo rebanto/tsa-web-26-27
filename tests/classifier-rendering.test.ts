@@ -7,7 +7,7 @@ import { SAMPLE_HEADLINES } from "../src/figures/f2-sample-headlines";
 
 it("renders a worked sample with scores and chart controls before asking for a prediction", () => {
   const html = renderToStaticMarkup(createElement(F2ClassifierDemo, { headlines: [...SAMPLE_HEADLINES], sample: true }));
-  expect(html).toContain("~ Sample");
+  expect(html).toContain("Sample data.");
   expect(html).toContain("22 of 24 training headlines right");
   expect(html).toContain("33 of 56 new headlines right");
   expect(html).toContain("7 of 12 clickbait marked normal");

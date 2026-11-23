@@ -8,7 +8,8 @@ interface Props {
 const { takeaway } = Astro.props;
 ---
 
-<aside class="takeaway" aria-label="Takeaway">
+<aside class="panel takeaway" aria-label="Takeaway">
+  <h2>Takeaway</h2>
   <p class="takeaway__row"><span class="takeaway__label">How it works</span>{takeaway.howItWorks}</p>
   <p class="takeaway__row"><span class="takeaway__label">So</span>{takeaway.so}</p>
 </aside>
@@ -16,15 +17,12 @@ const { takeaway } = Astro.props;
 <style>
   .takeaway {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
     margin-block: var(--space-6);
-    padding: var(--space-4) var(--space-5);
-    /* The lesson's summary: one quiet accent edge, not a heavy box. */
-    border: 1px solid var(--rule);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius-2);
-    background: var(--paper-raised);
-    max-width: var(--measure);
+  }
+  .takeaway h2 {
+    font-size: var(--step-1);
+    margin: 0;
   }
   .takeaway__row {
     margin: 0;
@@ -32,15 +30,12 @@ const { takeaway } = Astro.props;
     gap: var(--space-1);
   }
   .takeaway__label {
-    font-size: var(--step--1);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    font-weight: 650;
     color: var(--ink-muted);
   }
   @media (min-width: 600px) {
     .takeaway__row {
-      grid-template-columns: 8rem 1fr;
+      grid-template-columns: 7.5rem 1fr;
       align-items: baseline;
     }
   }

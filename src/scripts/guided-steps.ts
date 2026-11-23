@@ -40,7 +40,7 @@ function init(article: HTMLElement) {
   function render() {
     steps.forEach((step, i) => {
       step.hidden = i > reached;
-      const cont = step.querySelector<HTMLButtonElement>(":scope > [data-gstep-continue]");
+      const cont = step.querySelector<HTMLButtonElement>("[data-gstep-continue]");
       if (cont) cont.hidden = i !== reached || i === steps.length - 1;
     });
     links.forEach((link, i) => {
@@ -61,7 +61,7 @@ function init(article: HTMLElement) {
   }
 
   steps.forEach((step, i) => {
-    step.querySelector(":scope > [data-gstep-continue]")?.addEventListener("click", () => reveal(i + 1, true));
+    step.querySelector("[data-gstep-continue]")?.addEventListener("click", () => reveal(i + 1, true));
   });
   links.forEach((link, i) => {
     link.addEventListener("click", (event) => {

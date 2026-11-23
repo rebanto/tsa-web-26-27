@@ -1,85 +1,492 @@
-.progress-page { max-width: var(--measure); }
-.progress-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tap-gap);
+/* Progress page. Imported by src/pages/progress.astro.
+ * No boxes: type, hairlines and whitespace. */
+
+.pv-head {
+  max-width: var(--column);
+  padding-top: var(--space-4);
 }
-.progress-section {
-  border-top: var(--border);
-  margin-block-start: var(--space-6);
-  padding-block-start: var(--space-5);
+.pv-head h1 {
+  font-size: var(--step-5);
+  line-height: 1.02;
+  margin-bottom: var(--space-3);
 }
-.progress-xp {
-  font-size: var(--step-3);
-  font-weight: 750;
-  margin-bottom: var(--tap-gap);
-}
-.progress-section summary {
-  min-height: var(--tap);
-  align-content: center;
-  cursor: pointer;
-  font-weight: 650;
-}
-.progress-section details[open] summary { margin-block-end: var(--tap-gap); }
-.progress-section details > :last-child { margin-block-end: 0; }
-.progress-section .data-table {
-  font-size: var(--step--1);
-  font-variant-numeric: tabular-nums;
-  margin-block: 0 var(--space-4);
-}
-.progress-section .data-table :is(th, td) {
-  padding-inline: var(--space-1);
-  overflow-wrap: normal;
-}
-.progress-backup {
-  display: grid;
-  justify-items: start;
-  gap: var(--tap-gap);
-  width: 100%;
-}
-.progress-backup label { width: 100%; }
-.progress-backup p { margin: 0; }
-.progress-backup :is(input, textarea) {
-  display: block;
-  width: 100%;
-  min-height: var(--tap);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
-  background: var(--paper-raised);
-  padding: var(--space-2);
+.pv-head .lede {
+  margin-bottom: var(--space-5);
 }
 
-.calibration { margin: 0 0 var(--tap-gap); }
-.calibration svg {
+.pv-profile {
+  margin: 0 0 var(--space-5) calc(-1 * var(--space-3));
+}
+
+.pv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tap-gap);
+}
+
+/* ---------- Empty state and totals ---------- */
+.pv-empty {
+  max-width: var(--column);
+  margin-bottom: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--ink);
+}
+.pv-empty__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--step-2);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+.pv-empty__text {
+  margin-bottom: var(--space-4);
+  color: var(--ink-muted);
+}
+
+/* Three equal stats, values on one baseline, the XP working underneath. */
+.pv-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5) var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--ink);
+  margin-bottom: var(--space-7);
+}
+:where(.pv-stat) p {
+  margin: 0;
+}
+.pv-stat--xp,
+.pv-how {
+  grid-column: 1 / -1;
+}
+.pv-stat__label {
+  margin-bottom: var(--space-1);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.pv-stat__value {
+  font-size: var(--step-4);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+}
+.pv-stat__unit {
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+/* ---------- Sections ---------- */
+.pv-section {
+  margin-bottom: var(--space-7);
+}
+.pv-h2 {
+  font-size: var(--step-2);
+  margin-bottom: var(--space-4);
+}
+.pv-sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  display: grid;
+  gap: var(--space-5);
+}
+.pv-sec {
+  padding-top: var(--space-3);
+  border-top: var(--hairline);
+}
+.pv-sec__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.pv-sec__name {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.pv-sec__name:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.pv-sec__count {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.pv-sec__none {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+/* One segment per lesson, so the bar counts lessons rather than implying a percentage. */
+.pv-meter {
+  display: flex;
+  gap: 3px;
+  height: 0.5rem;
+  margin-bottom: var(--space-3);
+}
+.pv-meter__seg {
+  flex: 1;
+  border-radius: var(--radius-1);
+  background: var(--rule);
+}
+.pv-meter__seg[data-done] {
+  background: var(--ok);
+}
+.pv-lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--step--1);
+}
+.pv-lessons li {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  align-items: baseline;
+}
+.pv-lessons a {
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.pv-lessons a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.pv-lessons li[data-done] a {
+  color: var(--ink);
+}
+.pv-lessons__mark {
+  color: var(--ok);
+  font-weight: 700;
+}
+.pv-lessons li:not([data-done]) .pv-lessons__mark::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1px solid var(--control);
+  border-radius: 50%;
+  vertical-align: 0.1em;
+}
+
+/* ---------- Calibration ---------- */
+.pv-cal {
+  padding-top: var(--space-4);
+  border-top: var(--hairline);
+}
+.pv-cal__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.pv-cal__head h2 {
+  margin: 0;
+}
+.pv-cal__body {
+  display: grid;
+  gap: var(--space-4);
+}
+.pv-cal__view {
+  min-width: 0;
+}
+.pv-chart {
+  max-width: 28rem;
+  margin: 0;
+}
+.pv-chart__plot {
+  position: relative;
+  height: clamp(10rem, 45vw, 13rem);
+  margin: var(--space-3) 1.25rem 1.5rem 2.75rem;
+  border-left: 1px solid var(--control);
+}
+.pv-chart__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pv-chart__grid {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: var(--rule);
+}
+.pv-chart__grid:first-of-type {
+  background: var(--control);
+}
+.pv-chart__axis,
+.pv-chart__tick-x,
+.pv-chart__tick-y {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+.pv-chart__axis {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.pv-chart__axis--x {
+  margin: 0 1.25rem var(--space-4) 2.75rem;
+  text-align: center;
+}
+.pv-chart__tick-x,
+.pv-chart__tick-y {
+  position: absolute;
+  white-space: nowrap;
+}
+.pv-chart__tick-x {
+  top: calc(100% + var(--space-1));
+  transform: translateX(-50%);
+}
+.pv-chart__tick-y {
+  right: calc(100% + var(--space-2));
+  transform: translateY(-50%);
+}
+.pv-chart__plot [data-minor] {
+  display: none;
+}
+.pv-chart__ideal {
+  stroke: var(--ink-muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+/* A point sits on its value; the dot centres on it, the label beside it. */
+.pv-chart__point {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.pv-chart__dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+}
+.pv-chart__n {
+  position: absolute;
+  left: 0.875rem;
+  top: 0;
+  transform: translateY(-50%);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* Near the right edge the label sits above the dot instead, clear of neighbours. */
+.pv-chart__point[data-flip] .pv-chart__n {
+  left: 0;
+  top: -0.875rem;
+  transform: translate(-50%, -50%);
+}
+.pv-chart figcaption {
+  margin: 0;
+}
+
+.pv-details {
+  margin-top: var(--space-3);
+  font-size: var(--step--1);
+}
+.pv-details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+.pv-details > summary:hover {
+  color: var(--accent-strong);
+}
+.pv-details[open] > summary {
+  margin-bottom: var(--space-2);
+}
+.pv-table {
+  margin-bottom: var(--space-3);
+}
+.pv-how {
+  margin-top: calc(-1 * var(--space-2));
+}
+.pv-how__working {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.pv-how .pv-details {
+  margin-top: 0;
+}
+.pv-rules {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  max-width: 44rem;
+  margin: 0;
+  color: var(--ink-muted);
+}
+.pv-rules dt {
+  color: var(--ink);
+  font-weight: 650;
+}
+.pv-rules dd {
+  margin: 0 0 var(--space-2);
+}
+
+/* ---------- Backup: a quiet utility at the bottom ---------- */
+.pv-backup {
+  padding-top: var(--space-5);
+  border-top: var(--hairline);
+}
+.pv-backup__title {
+  font-size: var(--step-1);
+  margin-bottom: var(--space-2);
+  width: fit-content;
+  min-height: var(--tap);
+  padding-block: var(--space-2);
+  font-weight: 650;
+  cursor: pointer;
+}
+.pv-backup__intro {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  margin-bottom: var(--space-5);
+}
+.pv-backup__grid {
+  display: grid;
+  gap: var(--space-5);
+}
+.pv-backup__part {
+  min-width: 0;
+}
+.pv-backup__h3 {
+  display: block;
+  margin: 0 0 var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.pv-code {
   display: block;
   width: 100%;
-  max-width: calc(var(--measure) * 0.72);
+  margin-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  line-height: 1.4;
+  word-break: break-all;
+  resize: none;
 }
-.calibration__grid { stroke: var(--rule); }
-.calibration__tick,
-.calibration__axis {
-  fill: var(--ink-muted);
-  font-size: 13px;
+.pv-copied {
+  color: var(--ok);
+  font-weight: 650;
 }
-.calibration__tick { font-family: var(--font-mono); }
-.calibration__ideal {
-  stroke: var(--ink-muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 6 5;
+.pv-restore {
+  display: flex;
+  gap: var(--tap-gap);
 }
-.calibration__line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.5;
+.pv-restore__input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
 }
-.calibration__dot {
-  fill: var(--accent);
-  stroke: var(--paper);
-  stroke-width: 1.5;
-}
-.calibration__caption {
-  color: var(--ink-muted);
+.pv-confirm {
+  margin-top: var(--space-3);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--unsure);
   font-size: var(--step--1);
+}
+.pv-confirm p {
+  margin-bottom: var(--space-2);
+}
+.pv-message {
+  margin: var(--space-3) 0 0;
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+.pv-message[data-ok="true"] {
+  color: var(--ok);
+}
+.pv-message[data-ok="false"] {
+  color: var(--bad);
+}
+
+@media (min-width: 600px) {
+  .pv-summary {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+  }
+  .pv-chart__plot [data-minor] {
+    display: block;
+  }
+  .pv-stat--xp {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .pv-head {
+    padding-top: var(--space-5);
+  }
+  .pv-sections {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+  }
+  .pv-cal__body {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+  .pv-backup__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-7);
+  }
+  .pv-backup__intro {
+    max-width: 40rem;
+  }
+  .pv-rules {
+    grid-template-columns: max-content 1fr;
+  }
+  .pv-rules dd {
+    margin: 0;
+  }
+}
+
+.pv-next, .pv-storage-note {
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  background: var(--paper-sunk);
+  border-radius: var(--radius-2);
+}
+.pv-next strong { margin-inline-end: var(--space-2); }
+.pv-table-scroll { overflow-x: auto; }
+.pv-chart[data-provisional] .pv-chart__dot {
+  background: var(--paper-raised);
+  border: 2px solid var(--accent);
+}
+.pv-chart__point[data-upper] .pv-chart__n { translate: 0 0.75rem; }
+.pv-lenses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.pv-lenses > li {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--hairline);
+  border-radius: var(--radius-2);
 }
 
 .badge-grid {

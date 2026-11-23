@@ -1,23 +1,26 @@
 ---
 import Base from "../layouts/Base.astro";
-import CoursePath from "../components/path/CoursePath.astro";
-import LiveProgress from "../components/progress/LiveProgress.astro";
 import { ProgressView } from "../components/progress/ProgressView";
 import { lessons } from "../core/content";
-import { coursePath } from "../core/lesson-numbers";
 import "../styles/progress.css";
+import { coursePath } from "../core/lesson-numbers";
 
-const visibleLessons = lessons();
-const path = coursePath(visibleLessons.map(({ data, url }) => ({ ...data, url })));
+// The same lessons the header counts: shipped lessons in production, drafts
+// too on preview builds where they're playable.
+const list = coursePath(lessons().map((l) => ({
+  id: l.data.id,
+  order: l.data.order,
+  section: l.data.section,
+  title: l.data.title,
+  url: l.url,
+  checkIds: l.data.checks.map((check) => check.id),
+})));
 ---
 
-<Base title="Progress" runningHead={{ full: "Progress", short: "Progress" }}>
-  <LiveProgress />
-  <div class="progress-page">
+<Base title="Progress" runningHead={{ full: "Progress · XP, completion and calibration", short: "Progress" }}>
+  <header class="pv-head">
     <h1>Progress</h1>
-    <p class="lede">Your place in the course, saved in this browser.</p>
-    <ProgressView client:idle startUrl={path[0]?.url ?? "/fundamentals/"} lessonIds={path.map((l) => l.id)}>
-      <CoursePath lessons={visibleLessons} showEmptyParts />
-    </ProgressView>
-  </div>
+    <p class="lede">Follow your work through the course. No account needed.</p>
+  </header>
+  <ProgressView client:load lessons={list} />
 </Base>

@@ -78,7 +78,7 @@ describe("next-word fan for F3", () => {
       children: createElement("blockquote", null, recording.output),
     }));
     expect(html).toContain("How sure are you?");
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Reveal the probabilities/);
+    expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Reveal the probabilities/);
     expect(html).not.toContain("Did anything check the fact?");
     expect(html).not.toContain("<blockquote>");
   });

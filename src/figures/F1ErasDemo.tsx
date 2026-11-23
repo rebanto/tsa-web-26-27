@@ -103,7 +103,7 @@ export function F1ErasDemo({
               className="status"
               data-status={currentGuess === currentCard.category ? "ok" : "bad"}
             >
-              {currentGuess === currentCard.category ? "✓ Match" : "✗ Different"}
+              {currentGuess === currentCard.category ? "✓ Right" : "✗ Not quite"}
             </span>{" "}
             {currentCard.why}
           </p>

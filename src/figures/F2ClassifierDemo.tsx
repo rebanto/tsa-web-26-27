@@ -7,7 +7,7 @@
  * comes from src/figures/classifier.ts; nothing is precomputed or typed in.
  * Phone first: square chart full width, Break It options as a 2×2 grid.
  */
-import { useEffect, useId, useMemo, useReducer, useRef, useState, type Ref } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   BANG_CAP,
   CAPS_CAP,
@@ -36,6 +36,7 @@ import {
   type Point,
   type Score,
 } from "./classifier";
+import { CheckAnswerButton } from "../components/checks/CheckBar";
 import { experimentReducer, initialExperiment } from "./f2-experiment";
 import { SAMPLE_HEADLINES, SAMPLE_HEADLINES_ARE_PLACEHOLDERS } from "./f2-sample-headlines";
 
@@ -44,6 +45,7 @@ export interface F2ClassifierDemoProps {
   sample?: boolean;
   /** Shown above the chart when the headlines are not yet the cleared dataset. */
   sampleNote?: string;
+  children?: ReactNode;
 }
 
 const DEFAULT_SAMPLE_NOTE =
@@ -87,7 +89,7 @@ const sy = (y: number) => 100 - sx(y);
 type FocusTarget = "result" | "predict" | "options" | "inspect" | "headline" | null;
 
 export function F2ClassifierDemo({
-  headlines = SAMPLE_HEADLINES, sample = SAMPLE_HEADLINES_ARE_PLACEHOLDERS, sampleNote,
+  headlines = SAMPLE_HEADLINES, sample = SAMPLE_HEADLINES_ARE_PLACEHOLDERS, sampleNote, children,
 }: F2ClassifierDemoProps) {
   const uid = useId();
   const trainPoints = useMemo(() => headlines.filter((h) => h.set === "train").map(toPoint), [headlines]);
@@ -112,6 +114,7 @@ export function F2ClassifierDemo({
   const ownRef = useRef<HTMLInputElement>(null);
   const predictRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const target = focusNext.current;
     if (!target) return;
@@ -137,7 +140,7 @@ export function F2ClassifierDemo({
   const trainedOn = broken?.points ?? cleanPoints;
   const before = batch?.before ?? { train: score(cleanModel, cleanPoints), test: score(cleanModel, testPoints) };
   const predictedRight = prediction !== null && (batch?.winners.includes(prediction) ?? false);
-  const verdict = predictedRight ? "As you predicted" : "Not what you predicted";
+  const verdict = predictedRight ? "Right" : "Not quite";
   const lastDraw = firstDraw + DRAWS_PER_RUN - 1;
   const clickbait = cleanPoints.filter((p) => p.label === 1).length;
 
@@ -239,12 +242,22 @@ export function F2ClassifierDemo({
 
       {sample && (
         <p className="clf__sample">
-          <span className="status" data-status="unsure">~ Sample</span> {sampleNote ?? DEFAULT_SAMPLE_NOTE}
+          <strong>Sample data.</strong> {sampleNote ?? DEFAULT_SAMPLE_NOTE}
         </p>
       )}
 
       <div className="clf__layout">
         <div className="clf__chart-col">
+          <div className="clf__chart-head">
+            <h2 className="clf__heading">The decision fence</h2>
+            <a href={`#${uid}-table`} onClick={(event) => {
+              const table = tableRef.current;
+              if (!table) return;
+              event.preventDefault();
+              table.open = true;
+              table.querySelector("summary")?.focus();
+            }}>Show as table</a>
+          </div>
           <p className="clf__note">Select a dot to inspect its headlines. Flip a label to retrain and see the fence move.</p>
           <Chart
             id={uid}
@@ -271,8 +284,9 @@ export function F2ClassifierDemo({
               <span className="clf__swatch" aria-hidden="true" />
               Model says clickbait
             </li>
+            <li><span className="clf__swatch clf__swatch--normal" aria-hidden="true" />Model says normal</li>
             <li>
-              <span className="mono clf__key-count" aria-hidden="true">3</span>
+              <span className="clf__key-count" aria-hidden="true">3</span>
               Headlines on the same spot
             </li>
             {showTest && (
@@ -295,6 +309,139 @@ export function F2ClassifierDemo({
             )}
           </ul>
 
+          {first && <p className="clf__chart-update">
+            <strong>{predictedRight ? "✓ Right" : "✗ Not quite"}</strong>
+            {" "}· Draw {first.number} on new headlines <ScoreText s={before.test} /> → <ScoreText s={first.test} /> right
+          </p>}
+          <dl className="clf__scores">
+            <div>
+              <dt>Headlines it trained on</dt>
+              <dd><ScoreText s={before.train} />{first && <> → <ScoreText s={first.train} /></>}</dd>
+            </div>
+            <div>
+              <dt>New headlines it never saw</dt>
+              <dd><ScoreText s={before.test} />{first && <> → <ScoreText s={first.test} /></>}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="clf__panel">
+          <fieldset className="clf__fieldset">
+            <legend>
+              <span className="clf__heading">Break It</span>
+              <span className="clf__note">Pick one way to damage the training data.</span>
+            </legend>
+            <div className="clf__chips mc-list--radio" ref={optionsRef}>
+              {OPTIONS.map((o) => (
+                <label key={o.id} className="mc-option clf__chip">
+                  <input
+                    type="radio"
+                    name={`${uid}-option`}
+                    checked={option === o.id}
+                    onChange={() => {
+                      setAnnouncement("");
+                      dispatch({ type: "choose", option: o.id });
+                    }}
+                  />
+                  <span className="clf__chip-text">
+                    {o.name}
+                    <span className="clf__chip-detail">
+                      {o.id === "flip-labels" ? `${mislabelCount(cleanPoints.length, clickbait)} of ${clickbait} clickbait marked normal` : o.detail}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        {option && <div className="clf__experiment">
+          {option && !ran && (
+            <fieldset className="clf__fieldset">
+              <legend>
+                <strong>Predict.</strong> Which result will happen most often on the {testPoints.length} new headlines?
+                {" "}<span className="clf__draw">Draws {firstDraw}–{lastDraw}</span>
+              </legend>
+              <div className="mc-list mc-list--radio" ref={predictRef}>
+                {PREDICTIONS.map((p) => (
+                  <label key={p.id} className="mc-option">
+                    <input
+                      type="radio"
+                      name={`${uid}-predict`}
+                      checked={prediction === p.id}
+                      onChange={() => dispatch({ type: "predict", prediction: p.id })}
+                    />
+                    <span>{p.name}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="clf__actions">
+                <CheckAnswerButton hint={!prediction ? "Pick an answer first" : undefined} onClick={runIt}>Run it</CheckAnswerButton>
+              </div>
+            </fieldset>
+          )}
+
+          {batch && first && option && (
+            <section className="clf__result" aria-labelledby={`${uid}-result`}>
+              <h3 className="clf__result-title" id={`${uid}-result`} ref={resultRef} tabIndex={-1}>
+                <span className="status" data-status={predictedRight ? "ok" : "bad"}>
+                  {predictedRight ? "✓" : "✗"} {verdict}
+                </span>
+              </h3>
+              <p className="clf__draw">Draws {firstDraw}–{lastDraw} ({DRAWS_PER_RUN} total)</p>
+              <ul className="clf__tally">
+                {PREDICTIONS.map(({ id }) => <li key={id}>{OUTCOME_WORDS[id]} in <strong>{batch.tally[id]}</strong> of {DRAWS_PER_RUN}</li>)}
+              </ul>
+              {batch.winners.length > 1 && <p>The most frequent outcomes tied. Either tied answer counts.</p>}
+              <p>
+                <strong>New headlines:</strong> {before.test.correct} of {before.test.total} right before the break.
+                {" "}Median after: {batch.medianScore} right (range {batch.minScore}–{batch.maxScore}).
+              </p>
+              <p>
+                <strong>Log loss on new headlines:</strong> {fmt(batch.before.loss)} → {fmt(batch.medianLoss)} (median).
+                {" "}Lower is better. Confident wrong answers add a much larger penalty than uncertain ones.
+              </p>
+              <p>
+                <strong>Draw {first.number} (shown on chart):</strong> Training <ScoreText s={before.train} /> → <ScoreText s={first.train} />.
+                {" "}New headlines <ScoreText s={before.test} /> → <ScoreText s={first.test} />.
+              </p>
+              <p>{explain(option, first.broken, cleanPoints.length, clickbait, first.train)}</p>
+              {batch.tally.up > 0 && <p>A break can get more headlines right on this particular sample. Compare the draw results and the log loss before judging whether it helped.</p>}
+              {option === "overfit" && fmt(batch.medianLoss) !== fmt(batch.before.loss) && batch.medianLoss > batch.before.loss && (
+                <p>Log loss rose on the new headlines. The probabilities got worse overall, with a big penalty when the model was sure and wrong.</p>
+              )}
+              <details className="clf__details disclosure">
+                <summary>See every draw</summary>
+                <table className="clf__table clf__draws">
+                  <thead><tr><th scope="col">Draw</th><th scope="col">New headlines right</th><th scope="col">Log loss</th></tr></thead>
+                  <tbody>
+                    {batch.draws.map((draw) => (
+                      <tr key={draw.number}>
+                        <th scope="row">{draw.number}</th><td className="mono"><ScoreText s={draw.test} /></td>
+                        <td className="mono">{fmt(draw.loss)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+              <div className="clf__actions">
+                <button type="button" className="button" onClick={nextBatch}>
+                  Same break, next 20 draws
+                </button>
+                <button type="button" className="button" onClick={undo}>
+                  Undo: back to the clean model
+                </button>
+              </div>
+            </section>
+          )}
+
+        </div>}
+
+        <div className="clf__inspect">
+          <label className="toggle clf__toggle">
+            <input type="checkbox" checked={showTest} onChange={(e) => setShowTest(e.target.checked)} />
+            <span>Show the new headlines on the chart</span>
+          </label>
           {spot.length > 0 && (
             <section className="clf__detail" aria-labelledby={`${uid}-inspect`}>
               <h3 id={`${uid}-inspect`} className="clf__result-title" ref={inspectRef} tabIndex={-1}>
@@ -334,147 +481,6 @@ export function F2ClassifierDemo({
             </section>
           )}
 
-          <dl className="clf__scores">
-            <div>
-              <dt>Headlines it trained on</dt>
-              <dd className="mono">
-                <ScoreText s={before.train} />
-                {first && (
-                  <>
-                    {" → "}
-                    <ScoreText s={first.train} />
-                  </>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>New headlines it never saw</dt>
-              <dd className="mono">
-                <ScoreText s={before.test} />
-                {first && (
-                  <>
-                    {" → "}
-                    <ScoreText s={first.test} />
-                  </>
-                )}
-              </dd>
-            </div>
-          </dl>
-
-          <label className="toggle clf__toggle">
-            <input type="checkbox" checked={showTest} onChange={(e) => setShowTest(e.target.checked)} />
-            <span>Show the new headlines on the chart</span>
-          </label>
-        </div>
-
-        <div className="clf__panel">
-          <fieldset className="clf__fieldset">
-            <legend>
-              <strong>Break it.</strong> Pick one way to damage the training data.
-            </legend>
-            <div className="clf__chips" ref={optionsRef}>
-              {OPTIONS.map((o) => (
-                <label key={o.id} className="clf__chip">
-                  <input
-                    type="radio"
-                    name={`${uid}-option`}
-                    checked={option === o.id}
-                    onChange={() => {
-                      setAnnouncement("");
-                      dispatch({ type: "choose", option: o.id });
-                    }}
-                  />
-                  <span className="clf__chip-text">
-                    {o.name}
-                    <span className="clf__chip-detail">
-                      {o.id === "flip-labels" ? `${mislabelCount(cleanPoints.length, clickbait)} of ${clickbait} clickbait marked normal` : o.detail}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {option && !ran && (
-            <fieldset className="clf__fieldset">
-              <legend>
-                <strong>Predict.</strong> Which result will happen most often on the {testPoints.length} new headlines?
-                {" "}<span className="clf__draw">Draws {firstDraw}–{lastDraw}</span>
-              </legend>
-              <div className="mc-list" ref={predictRef}>
-                {PREDICTIONS.map((p) => (
-                  <label key={p.id} className="mc-option">
-                    <input
-                      type="radio"
-                      name={`${uid}-predict`}
-                      checked={prediction === p.id}
-                      onChange={() => dispatch({ type: "predict", prediction: p.id })}
-                    />
-                    <span>{p.name}</span>
-                  </label>
-                ))}
-              </div>
-              <button type="button" className="button" data-variant="primary" disabled={!prediction} onClick={runIt}>
-                Run it
-              </button>
-            </fieldset>
-          )}
-
-          {batch && first && option && (
-            <section className="clf__result" aria-labelledby={`${uid}-result`}>
-              <h3 className="clf__result-title" id={`${uid}-result`} ref={resultRef} tabIndex={-1}>
-                <span className="status" data-status={predictedRight ? "ok" : "bad"}>
-                  {predictedRight ? "✓" : "✗"} {verdict}
-                </span>
-              </h3>
-              <p className="clf__draw mono">Draws {firstDraw}–{lastDraw} ({DRAWS_PER_RUN} total)</p>
-              <ul className="clf__tally">
-                {PREDICTIONS.map(({ id }) => <li key={id}>{OUTCOME_WORDS[id]} in <strong>{batch.tally[id]}</strong> of {DRAWS_PER_RUN}</li>)}
-              </ul>
-              {batch.winners.length > 1 && <p>The most frequent outcomes tied. Either tied answer counts.</p>}
-              <p>
-                <strong>New headlines:</strong> {before.test.correct} of {before.test.total} right before the break.
-                {" "}Median after: {batch.medianScore} right (range {batch.minScore}–{batch.maxScore}).
-              </p>
-              <p>
-                <strong>Log loss on new headlines:</strong> {fmt(batch.before.loss)} → {fmt(batch.medianLoss)} (median).
-                {" "}Lower is better. Confident wrong answers add a much larger penalty than uncertain ones.
-              </p>
-              <p>
-                <strong>Draw {first.number} (shown on chart):</strong> Training <ScoreText s={before.train} /> → <ScoreText s={first.train} />.
-                {" "}New headlines <ScoreText s={before.test} /> → <ScoreText s={first.test} />.
-              </p>
-              <p>{explain(option, first.broken, cleanPoints.length, clickbait, first.train)}</p>
-              {batch.tally.up > 0 && <p>A break can get more headlines right on this particular sample. Compare the draw results and the log loss before judging whether it helped.</p>}
-              {option === "overfit" && fmt(batch.medianLoss) !== fmt(batch.before.loss) && batch.medianLoss > batch.before.loss && (
-                <p>Log loss rose on the new headlines. The probabilities got worse overall, with a big penalty when the model was sure and wrong.</p>
-              )}
-              <details className="clf__details">
-                <summary>See every draw</summary>
-                <table className="clf__table clf__draws">
-                  <thead><tr><th scope="col">Draw</th><th scope="col">New headlines right</th><th scope="col">Log loss</th></tr></thead>
-                  <tbody>
-                    {batch.draws.map((draw) => (
-                      <tr key={draw.number}>
-                        <th scope="row">{draw.number}</th><td className="mono"><ScoreText s={draw.test} /></td>
-                        <td className="mono">{fmt(draw.loss)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </details>
-              <div className="clf__actions">
-                <button type="button" className="button" onClick={nextBatch}>
-                  Same break, next 20 draws
-                </button>
-                <button type="button" className="button" onClick={undo}>
-                  Undo: back to the clean model
-                </button>
-              </div>
-            </section>
-          )}
-
-          <Weights model={model} />
         </div>
       </div>
 
@@ -494,7 +500,7 @@ export function F2ClassifierDemo({
         <p className="clf__own-result">
           {ownP !== null && ownCall !== null && (
             <>
-              <Measured text={own} /> The model gives it <strong className="mono">{pctP(ownP)}</strong> clickbait, so it
+              <Measured text={own} /> The model gives it <strong>{pctP(ownP)}</strong> clickbait, so it
               says <strong>{labelName(ownCall)}</strong>. It&apos;s the ◆ on the chart. The model only sees these
               two numbers, never the words.
             </>
@@ -507,7 +513,7 @@ export function F2ClassifierDemo({
         </div>
       </div>
 
-      <details className="clf__details">
+      <details id={`${uid}-table`} ref={tableRef} className="clf__details disclosure">
         <summary>Show the chart as a table</summary>
         <div className="clf__table-wrap">
           <table className="clf__table">
@@ -560,6 +566,11 @@ export function F2ClassifierDemo({
           </table>
         </div>
       </details>
+      <details id="how-this-works" className="clf__details disclosure">
+        <summary>How this works</summary>
+        <Weights model={model} />
+        {children}
+      </details>
     </div>
   );
 }
@@ -581,8 +592,7 @@ function Measured({ text }: { text: string }) {
   const c = counts(text);
   return (
     <>
-      ALL-CAPS words: <span className="mono">{c.capsWords} of {c.words}</span>. “!” marks:{" "}
-      <span className="mono">{c.bangs}</span>.
+      ALL-CAPS words: {c.capsWords} of {c.words}. “!” marks: {c.bangs}.
     </>
   );
 }
@@ -616,7 +626,7 @@ function HeadlineDetail({
       </p>
       <p>
         Label{seen && seen.label !== point.label ? " in this training run" : ""}: <strong>{labelName(at.label)}</strong>.
-        Model: <span className="mono">{pctP(p)}</span> clickbait, so {labelName(call)}{" "}
+        Model: {pctP(p)} clickbait, so {labelName(call)}{" "}
         <span className="status" data-status={call === at.label ? "ok" : "bad"}>
           {call === at.label ? "✓ right" : "✗ wrong"}
         </span>
@@ -772,6 +782,7 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
   const contour = useMemo(() => (display.degree === 1 ? [] : fenceContour(display, GRID, LO, HI)), [display]);
   const fence = fenceSegment(display, LO, HI);
   const groups = groupByPosition(points);
+  const testGroups = groupByPosition(testPoints);
 
   const drawGroup = (g: Group, kind: "train" | "test" | "removed") => {
     const cx = sx(g.x);
@@ -780,19 +791,13 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
     const hasBait = markers.some((p) => p.label === 1);
     const hasNormal = markers.some((p) => p.label === 0);
     const base = `clf__dot clf__dot--${kind}`;
-    const size = kind === "test" ? 2.8 : 1.8;
-    const countOnLeft = cx > 90;
+    const size = kind === "test" ? 1.65 : 1.25;
     return (
       <g key={`${kind}-${g.key}`}>
         {hasNormal && (
           <rect x={cx - size} y={cy - size} width={2 * size} height={2 * size} className={`${base} clf__dot--normal`} />
         )}
         {hasBait && <circle cx={cx} cy={cy} r={hasNormal && kind !== "test" ? 1.1 : size} className={`${base} clf__dot--bait`} />}
-        {g.members.length > 1 && (
-          <text x={cx + (countOnLeft ? -3.4 : 3.4)} y={cy + (kind === "test" ? 4.5 : -2.2)} textAnchor={countOnLeft ? "end" : "start"} className="clf__count">
-            {g.members.length}
-          </text>
-        )}
         {kind === "train" && g.members.some((p) => changed.has(p.id)) && (
           <circle cx={cx} cy={cy} r={3.2} className="clf__ring clf__ring--changed" />
         )}
@@ -803,14 +808,33 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
     );
   };
 
+  const drawCount = (group: Group, kind: "train" | "test") => {
+    if (group.members.length < 2) return null;
+    const markerX = sx(group.x);
+    const markerY = sy(group.y);
+    const badgeX = markerX + (markerX > 90 ? -4.7 : 4.7);
+    const badgeY = Math.min(97, markerY + (kind === "test" || markerY < 10 ? 4.5 : -4.5));
+    return (
+      <g key={`${kind}-${group.key}`} transform={`translate(${badgeX} ${badgeY})`}>
+        <rect x="-3.5" y="-2.7" width="7" height="5.4" rx="1.8" className="clf__count-badge" />
+        <text textAnchor="middle" dominantBaseline="central" className="clf__count">{group.members.length}</text>
+      </g>
+    );
+  };
+
   const ownX = own ? Math.min(97, Math.max(3, sx(own.x))) : 0;
   const ownY = own ? Math.min(97, Math.max(3, sy(own.y))) : 0;
 
   return (
     <div className="clf__chart">
       <p className="clf__axis" aria-hidden="true">
-        ↑ “!” marks (bottom 0, top {BANG_CAP}+)
+        Exclamation marks
       </p>
+      <div className="clf__ticks clf__ticks--y" aria-hidden="true">
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+          <span key={t} style={{ top: `${sy(t)}%` }}>{t * BANG_CAP}{t === 1 && "+"}</span>
+        ))}
+      </div>
       <div className="clf__plot">
         <svg viewBox="0 0 100 100" role="img" aria-labelledby={`${id}-chart`}>
           <title id={`${id}-chart`}>{summary}</title>
@@ -840,9 +864,13 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
               className="clf__fence"
             />
           )}
-          {groupByPosition(testPoints).map((g) => drawGroup(g, "test"))}
+          {testGroups.map((group) => drawGroup(group, "test"))}
           {groups.map((group) => drawGroup(group, group.members.every((p) => removed.has(p.id)) ? "removed" : "train"))}
           {own && <path d={`M ${ownX} ${ownY - 3} l 3 3 l -3 3 l -3 -3 z`} className="clf__own-mark" />}
+          <g aria-hidden="true">
+            {testGroups.map((group) => drawCount(group, "test"))}
+            {groups.map((group) => drawCount(group, "train"))}
+          </g>
         </svg>
         {groups.map((group) => (
           <button
@@ -870,8 +898,13 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
           />
         ))}
       </div>
+      <div className="clf__ticks clf__ticks--x" aria-hidden="true">
+        {[0, 0.5, 1].map((t) => (
+          <span key={t} style={{ left: `${sx(t)}%` }}>{t * CAPS_CAP * 100}%{t === 1 && "+"}</span>
+        ))}
+      </div>
       <p className="clf__axis clf__axis--x" aria-hidden="true">
-        ALL-CAPS words → (left 0%, right {pct(CAPS_CAP)}+)
+        Share of ALL-CAPS words
       </p>
     </div>
   );

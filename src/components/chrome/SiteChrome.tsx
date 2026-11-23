@@ -1,26 +1,29 @@
 /**
- * WP2.1 Real Site Chrome:
- * - Phone: compact top meter (tap: per-section counts in a bottom sheet) + fixed bottom tab bar
- *   (Learn, Progress, Cheat Sheet, References)
- * - Desktop (>=900px): one row: the three sections (counts for screen readers only), and
- *   Progress last with one course meter. Also
- *   Cheat Sheet. About and References live in the footer. Sub-questions show as tooltips.
- * - Sample Profile ribbon + Footer with Highlight AI Examples switch
+ * Site chrome (WP2.1):
+ * - Phone: compact top bar with running XP and a "Sections" meter (three
+ *   segments, the current section marked; tap for per-section counts) +
+ *   fixed bottom tab bar (Learn, Progress, Cheat Sheet, References),
+ *   safe-area aware.
+ * - Desktop (≥ 900px): wordmark, the three sections with quiet done/total
+ *   counts and running XP, then Progress, Cheat Sheet, References. The
+ *   current page is marked with ink weight and an accent underline.
+ * - Running head as a breadcrumb line, the sample-student ribbon, and the
+ *   footer's "Outline AI-written examples" switch.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SITE } from "../../config/site";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
-import { completion } from "../../core/selectors";
+import { completion, totalXp } from "../../core/selectors";
 import { useHighlightAi, useProgressEvents } from "../../core/client-store";
-import { Sheet } from "../ui/Sheet";
 
-export interface ShippedLessonRef {
+export interface SiteLessonRef {
   id: string;
   section: Section;
 }
 
 export interface SiteHeaderProps {
-  shipped: ShippedLessonRef[];
+  /** The lessons that count toward completion on this build. */
+  siteLessons: SiteLessonRef[];
   currentPath: string;
   runningHead?: {
     full: string;
@@ -29,44 +32,71 @@ export interface SiteHeaderProps {
 }
 
 /**
- * Line drawings for the three sections (after Teenage Engineering's nav):
- * an open manual, a workbench with a tool, and the scales of a casebook.
- */
-const SECTION_ICONS: Record<Section, string> = {
-  fundamentals: "M3 5.5c2.5-1 5-1 8 .5v11c-3-1.5-5.5-1.5-8-.5zM19 5.5c-2.5-1-5-1-8 .5v11c3-1.5 5.5-1.5 8-.5zM5.5 8.5h3M5.5 11h3M13.5 8.5h3M13.5 11h3",
-  tools: "M3 17h16M5 17v3M17 17v3M4 13h14v4H4zM14 4l3 3-5 5-3-3zM8.5 9.5L6 12",
-  ethics: "M11 3v15M7 20h8M5 6h12M5 6l-3 6a3 3 0 0 0 6 0zM17 6l-3 6a3 3 0 0 0 6 0z",
-};
-
-export function SectionIcon({ section }: { section: Section }) {
-  return (
-    <svg className="section-icon" viewBox="0 0 22 22" aria-hidden="true">
-      <path d={SECTION_ICONS[section]} />
-    </svg>
-  );
-}
-
-/**
- * The name, set the way a tokenizer would split it: one tile per token.
+ * The name in type, with a small "therefore" mark (∴): the sign you write
+ * before the answer when you show your work.
  */
 export function Wordmark() {
   return (
-    <span className="wordmark">
-      {SITE.name.split(/(?= )/).map((piece, i) => (
-        <span key={i} className="wordmark__tile">
-          {piece}
-        </span>
-      ))}
+    <span className="wordmark" aria-hidden="true">
+      <svg className="wordmark__mark" viewBox="0 0 16 16" width="16" height="16" focusable="false">
+        <circle cx="8" cy="3.5" r="2" />
+        <circle cx="3" cy="12" r="2" />
+        <circle cx="13" cy="12" r="2" />
+      </svg>
+      <span className="wordmark__name">{SITE.name}</span>
     </span>
   );
 }
 
-export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProps) {
+/**
+ * Running XP, linking to Progress. When it goes up (an answer just counted)
+ * the number briefly takes the accent, to confirm, then settles.
+ */
+function XpTally({ xp, className }: { xp: number; className: string }) {
+  const previous = useRef(xp);
+  const [bumped, setBumped] = useState(false);
+  useEffect(() => {
+    const rose = xp > previous.current;
+    previous.current = xp;
+    if (!rose) return;
+    setBumped(true);
+    const t = window.setTimeout(() => setBumped(false), 900);
+    return () => window.clearTimeout(t);
+  }, [xp]);
+  return (
+    <a className={className} href="/progress/" data-bumped={bumped || undefined}>
+      <span className="xp-tally__num">{xp.toLocaleString("en-US")}</span> XP
+      <span className="visually-hidden"> so far. Open Progress</span>
+    </a>
+  );
+}
+
+const UTILITY_LINKS = [
+  { href: "/progress/", label: "Progress" },
+  { href: "/cheat-sheet/", label: "Cheat Sheet" },
+  { href: "/references/", label: "References" },
+] as const;
+
+export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeaderProps) {
   const { events, activeProfile, store } = useProgressEvents();
-  const counts = completion(events, shipped);
-  const done = SECTIONS.reduce((sum, s) => sum + counts[s].done, 0);
-  const total = SECTIONS.reduce((sum, s) => sum + counts[s].total, 0);
-  const [meterOpen, setMeterOpen] = useState(false);
+  const counts = completion(events, siteLessons);
+  const totalDone = counts.fundamentals.done + counts.tools.done + counts.ethics.done;
+  const totalAll = counts.fundamentals.total + counts.tools.total + counts.ethics.total;
+  const xp = totalXp(events);
+  const activeSection = SECTIONS.find((s) => currentPath.startsWith(`/${s}/`));
+
+  // Escape closes the open Sections panel and returns focus to its toggle.
+  const meterRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const meter = meterRef.current;
+      if (event.key !== "Escape" || !meter?.open) return;
+      meter.open = false;
+      if (meter.contains(document.activeElement)) meter.querySelector("summary")?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   const isSectionActive = (section: Section) => currentPath.startsWith(`/${section}/`);
 
@@ -74,104 +104,102 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
     <>
       <header className="site-header">
         <div className="page site-header__bar">
-          <a className="site-name" href="/">
+          <a className="site-name" href="/" aria-label={`${SITE.name}, home`}>
             <Wordmark />
           </a>
 
           <nav className="desktop-nav" aria-label="Main navigation">
-            {SECTIONS.map((section) => {
-              const info = SECTION_INFO[section];
-              const c = counts[section];
-              return (
-                <a
-                  key={section}
-                  className="desktop-nav__link"
-                  data-section={section}
-                  href={`/${section}/`}
-                  aria-current={isSectionActive(section) ? "page" : undefined}
-                  title={info.question}
-                >
-                  <span>{info.name}</span>
-                  <span className="visually-hidden">
-                    , {c.done} of {c.total} done
-                  </span>
-                </a>
-              );
-            })}
-            <a
-              className="desktop-nav__link"
-              href="/cheat-sheet/"
-              aria-current={currentPath === "/cheat-sheet/" ? "page" : undefined}
-            >
-              Cheat Sheet
-            </a>
-            <a
-              className="desktop-nav__link"
-              href="/references/"
-              aria-current={currentPath === "/references/" ? "page" : undefined}
-            >
-              References
-            </a>
-            <a
-              className="desktop-nav__link desktop-nav__progress"
-              href="/progress/"
-              aria-current={currentPath === "/progress/" ? "page" : undefined}
-            >
-              Progress
-              <span className="desktop-nav__meter" aria-hidden="true">
-                <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-              </span>
-              <span className="desktop-nav__count">
-                {done}/{total}
-                <span className="visually-hidden"> lessons done</span>
-              </span>
-            </a>
-          </nav>
-
-          <button
-            type="button"
-            className="mobile-meter__summary"
-            aria-haspopup="dialog"
-            onClick={() => setMeterOpen(true)}
-          >
-            <span className="meter-segments" aria-hidden="true">
-              {SECTIONS.map((section) => {
-                const c = counts[section];
-                const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
-                return (
-                  <span key={section} className="meter-segment">
-                    <span className="meter-segment__fill" style={{ width: `${pct}%` }} />
-                  </span>
-                );
-              })}
-            </span>
-            <span>
-              {done}/{total}
-              <span className="visually-hidden"> lessons done. Show progress by section</span>
-            </span>
-          </button>
-          <Sheet open={meterOpen} onClose={() => setMeterOpen(false)} title="Your progress">
-            <ul className="mobile-meter__list">
+            <ul className="desktop-nav__group">
               {SECTIONS.map((section) => {
                 const info = SECTION_INFO[section];
                 const c = counts[section];
                 return (
-                  <li key={section} className="mobile-meter__row">
-                    <a href={`/${section}/`}>
+                  <li key={section}>
+                    <a
+                      className="desktop-nav__link"
+                      href={`/${section}/`}
+                      aria-current={isSectionActive(section) ? "page" : undefined}
+                      title={info.question}
+                    >
                       <span>{info.name}</span>
-                      <span className="mobile-meter__q">{info.question}</span>
+                      {c.total > 0 && (
+                        <span className="desktop-nav__count" aria-label={`${c.done} of ${c.total} done`}>
+                          {c.done}/{c.total}
+                        </span>
+                      )}
                     </a>
-                    <span className="mono">
-                      {c.done} of {c.total}
-                    </span>
                   </li>
                 );
               })}
+              <li className="desktop-nav__xp">
+                <XpTally xp={xp} className="xp-tally" />
+              </li>
             </ul>
-            <a className="button" href="/progress/" style={{ width: "100%" }}>
-              Open Progress
-            </a>
-          </Sheet>
+            <ul className="desktop-nav__group desktop-nav__group--utility">
+              {UTILITY_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    className="desktop-nav__link"
+                    href={link.href}
+                    aria-current={currentPath === link.href ? "page" : undefined}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="mobile-status">
+            <XpTally xp={xp} className="xp-tally" />
+            <details className="mobile-meter" ref={meterRef}>
+              <summary
+                className="mobile-meter__summary"
+                aria-label={`Sections: ${totalDone} of ${totalAll} lessons done. Show each section`}
+              >
+                <span className="meter-segments" aria-hidden="true">
+                  {SECTIONS.map((section) => {
+                    const c = counts[section];
+                    const pct = c.total > 0 ? (c.done / c.total) * 100 : 0;
+                    return (
+                      <span key={section} className="meter-segment" data-current={isSectionActive(section) || undefined}>
+                        <span className="meter-segment__fill" style={{ width: `${pct}%` }} />
+                      </span>
+                    );
+                  })}
+                </span>
+                <span className="mobile-meter__label" aria-hidden="true">
+                  {totalDone}/{totalAll}
+                </span>
+              </summary>
+              <div className="mobile-meter__panel">
+                <ul className="mobile-meter__list">
+                  {SECTIONS.map((section) => {
+                    const info = SECTION_INFO[section];
+                    const c = counts[section];
+                    const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
+                    return (
+                      <li key={section} className="mobile-meter__row" data-current={section === activeSection || undefined}>
+                        <a href={`/${section}/`} aria-current={section === activeSection ? "page" : undefined}>
+                          {info.name}
+                          {section === activeSection && <span className="mobile-meter__here">You’re here</span>}
+                        </a>
+                        <span className="mobile-meter__count">
+                          {c.done} of {c.total}
+                        </span>
+                        <span className="mobile-meter__bar" aria-hidden="true">
+                          <span style={{ width: `${pct}%` }} />
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <a className="button button--block" href="/progress/">
+                  Open Progress
+                </a>
+              </div>
+            </details>
+          </div>
         </div>
       </header>
 
@@ -179,24 +207,67 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
         <div className="sample-ribbon" role="status">
           <div className="page sample-ribbon__inner">
             <span>
-              <strong>Sample Student Profile</strong> — preview data only; your own clicks stay separate.
+              <strong>Viewing a sample student.</strong> These numbers are sample data. Your own answers are kept
+              separately.
             </span>
-            <button type="button" className="button" onClick={() => store.setActive("mine")}>
-              Switch back to yours
+            <button type="button" className="button button--small" onClick={() => {
+              store.setActive("mine");
+              document.getElementById("main")?.focus();
+            }}>
+              Back to my progress
             </button>
           </div>
         </div>
       )}
 
-      {runningHead && (
-        <div className="running-head">
-          <div className="page">
-            <span className="running-head__full">{runningHead.full}</span>
-            <span className="running-head__short">{runningHead.short}</span>
-          </div>
-        </div>
-      )}
+      {runningHead && <RunningHead runningHead={runningHead} currentPath={currentPath} />}
     </>
+  );
+}
+
+/**
+ * The running head as a breadcrumb line: on a lesson, the section name links
+ * back to the section index; the rest is plain metadata.
+ */
+function RunningHead({
+  runningHead,
+  currentPath,
+}: {
+  runningHead: { full: string; short: string };
+  currentPath: string;
+}) {
+  const parent = SECTIONS.find((s) => currentPath.startsWith(`/${s}/`) && currentPath !== `/${s}/`);
+  const render = (text: string) => {
+    const [first = "", ...rest] = text.split(" · ");
+    return (
+      <>
+        {parent && first === SECTION_INFO[parent].name ? (
+          <a className="running-head__parent" href={`/${parent}/`}>
+            {first}
+          </a>
+        ) : (
+          <span className="running-head__current">{first}</span>
+        )}
+        {rest.map((part, i) => (
+          <span key={i} className="running-head__part">
+            <span className="running-head__sep" aria-hidden="true">
+              {parent && i === 0 ? "/" : "·"}
+            </span>
+            {part}
+          </span>
+        ))}
+      </>
+    );
+  };
+  return (
+    <div className="running-head">
+      <div className="page">
+        <p className="running-head__line">
+          <span className="running-head__full">{render(runningHead.full)}</span>
+          <span className="running-head__short">{render(runningHead.short)}</span>
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -209,30 +280,19 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
 
   return (
     <nav className="tab-bar" aria-label="Phone navigation">
-      <a className="tab-bar__link" href="/" aria-current={isLearn ? "page" : undefined}>
+      <a className="tab-bar__link" href="/#sections" aria-current={isLearn ? "page" : undefined}>
         Learn
       </a>
-      <a
-        className="tab-bar__link"
-        href="/progress/"
-        aria-current={currentPath === "/progress/" ? "page" : undefined}
-      >
-        Progress
-      </a>
-      <a
-        className="tab-bar__link"
-        href="/cheat-sheet/"
-        aria-current={currentPath === "/cheat-sheet/" ? "page" : undefined}
-      >
-        Cheat Sheet
-      </a>
-      <a
-        className="tab-bar__link"
-        href="/references/"
-        aria-current={currentPath === "/references/" ? "page" : undefined}
-      >
-        References
-      </a>
+      {UTILITY_LINKS.map((link) => (
+        <a
+          key={link.href}
+          className="tab-bar__link"
+          href={link.href}
+          aria-current={currentPath === link.href ? "page" : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
     </nav>
   );
 }
@@ -241,14 +301,20 @@ export function SiteFooterControls() {
   const [highlightAi, setHighlight] = useHighlightAi();
 
   return (
-    <label className="toggle">
-      <input
-        type="checkbox"
-        role="switch"
-        checked={highlightAi}
-        onChange={(e) => setHighlight(e.target.checked)}
-      />
-      <span>Highlight AI Examples</span>
-    </label>
+    <div className="ai-switch">
+      <label className="toggle">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={highlightAi}
+          aria-describedby="ai-switch-note"
+          onChange={(e) => setHighlight(e.target.checked)}
+        />
+        <span>Outline AI-written examples</span>
+      </label>
+      <p id="ai-switch-note" className="ai-switch__note">
+        Outlines every recorded model output on the page.
+      </p>
+    </div>
   );
 }

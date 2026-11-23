@@ -1,43 +1,114 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config/site";
-import "../styles/reference-pages.css";
+import { lessons } from "../core/content";
+
+// The classifier lesson's "How this works" panel is the clearest example of
+// the real code behind a demo. Only linked when that lesson is on this build.
+const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
 ---
 
 <Base title="About" runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
-  <article class="reference-page">
-    <h1>About {SITE.name}</h1>
-    <p>We built this course for high school students as a TSA Webmaster team.</p>
-    <p class="lede">
-      Every behavior has a mechanism, and you can see it. Understanding how AI produces outputs helps
-      you choose tools for school and judge their consequences.
-    </p>
+  <article class="ab">
+    <header class="ab-head">
+      <h1>About</h1>
+      <p class="lede">
+        {SITE.name} is a set of short lessons on how AI systems work, how to use them well at school, and what they
+        change for people. The idea behind it: every behavior has a mechanism, and you can see it.
+      </p>
+    </header>
 
-    <section class="reference-section" aria-labelledby="site-works-title">
-      <h2 id="site-works-title">How this site works</h2>
-      <div class="reference-row">
-        <h3>Working demos</h3>
-        <p>
-          Open <em>How this works</em> to see ELIZA's rules, Markov word counts, the classifier's
-          weights, or the math behind XP and confidence scores.
-        </p>
+    <dl class="ab-facts">
+      <div>
+        <dt>The demos are real</dt>
+        <dd>
+          ELIZA’s rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
+          <em>How this works</em> panel with the code or equation it actually uses
+          {classifier ? (
+            <>
+              , like{" "}
+              <a href={`${classifier.url}#how-this-works`}>the one under the classifier in {classifier.data.title}</a>.
+            </>
+          ) : (
+            "."
+          )}
+        </dd>
       </div>
-      <div class="reference-row">
-        <h3>Recorded AI examples</h3>
-        <p>
-          Language-model examples are recorded once so everyone can inspect the same result.
-          Each recording gives its model, date and prompt. Use <em>Highlight AI Examples</em>
-          in the footer to outline them.
-        </p>
+      <div>
+        <dt>No live AI</dt>
+        <dd>
+          Nothing on the site calls a language model. Every model output was recorded once and is shown with the
+          model’s name, the date and the prompt, so everyone sees the same text and nothing costs money or breaks.
+        </dd>
       </div>
-      <div class="reference-row">
-        <h3>Sources and checked dates</h3>
-        <p>
-          Lesson citations and the bibliography draw from the same registry. Tool details show the
-          date we checked them. The Plan of Work Log records how the site was built, including agent contributions.
-        </p>
-        <a class="reference-link" href="/references/">Browse References</a>
+      <div>
+        <dt>Who wrote what</dt>
+        <dd>
+          Students wrote the lesson text. Model outputs appear only as labeled examples, and the{" "}
+          <em>Outline AI-written examples</em> switch in the footer outlines every one on the page.
+        </dd>
       </div>
-    </section>
+      <div>
+        <dt>One list of sources</dt>
+        <dd>
+          The notes beside each lesson and the <a href="/references/">References</a> page read from the same source
+          files. Tool facts carry the date we checked them. The <a href="/references/#rf-paperwork">TSA documentation</a> includes our Plan of Work Log.
+        </dd>
+      </div>
+      <div>
+        <dt>Your progress stays with you</dt>
+        <dd>
+          XP and completion stay in your browser when local storage is available. To move to
+          another device, use the backup code on <a href="/progress/">Progress</a>.
+        </dd>
+      </div>
+    </dl>
   </article>
 </Base>
+
+<style>
+  .ab {
+    max-width: var(--column);
+  }
+  .ab-head {
+    padding-top: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .ab-head h1 {
+    font-size: var(--step-5);
+    line-height: 1.02;
+    margin-bottom: var(--space-3);
+  }
+  .ab-head .lede {
+    max-width: var(--measure);
+    color: var(--ink);
+  }
+  .ab-facts {
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .ab-facts > div {
+    display: grid;
+    gap: var(--space-1) var(--space-6);
+    padding-block: var(--space-4);
+    border-bottom: var(--hairline);
+  }
+  .ab-facts dt {
+    font-weight: 650;
+  }
+  .ab-facts dd {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 48rem) {
+    .ab-facts > div {
+      grid-template-columns: 13rem 1fr;
+      padding-block: var(--space-5);
+    }
+  }
+  @media (min-width: 900px) {
+    .ab-head {
+      padding-top: var(--space-5);
+    }
+  }
+</style>
