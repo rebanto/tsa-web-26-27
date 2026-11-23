@@ -82,7 +82,7 @@ const LocalResponse = z.strictObject({
 });
 type LocalRequest = Extract<RecordingRequest, { provider: "local" }>;
 
-function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unknown, recordedAt: Date): RecordedOutput {
+export function parseLocalResponse(request: LocalRequest, raw: unknown) {
   const response = LocalResponse.parse(raw);
   if (response.model !== request.model || response.revision !== request.revision) {
     throw new Error("The local runner loaded a different model or revision than requested.");
@@ -90,6 +90,11 @@ function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unk
   if (response.runtime.dtype !== (request.dtype ?? "float32")) {
     throw new Error("The local runner used a different number format than requested.");
   }
+  return response;
+}
+
+function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unknown, recordedAt: Date): RecordedOutput {
+  const response = parseLocalResponse(request, raw);
   if (!response.output_text.length) throw new Error("The local model returned empty output text.");
   if (job.topLogprobs > 0 && response.logprobs.some((position) => !position.top_logprobs?.length)) {
     throw new Error("Token probabilities were requested but not returned. No values were invented.");

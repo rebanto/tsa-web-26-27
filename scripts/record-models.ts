@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { captureCalibration } from "./lib/capture-calibration";
 import {
   RecordingManifest, assertFreshPlan, captureOne, localTransport, openAiTransport, requestFor, targetFor, type RecordingTarget,
 } from "./lib/recording-pipeline";
@@ -11,11 +12,13 @@ async function main() {
     manifest: { type: "string" }, model: { type: "string" },
     provider: { type: "string" }, revision: { type: "string" },
     execute: { type: "boolean", default: false }, "dry-run": { type: "boolean", default: false },
+    calibration: { type: "boolean" },
     help: { type: "boolean", default: false },
   } });
   if (values.help) {
     console.log([
       "record -- [--manifest FILE] [--provider openai|local] [--model MODEL_ID] [--revision COMMIT] [--dry-run | --execute]",
+      "record -- --calibration [--dry-run | --execute]",
       "Default: dry run. No API access or files written.",
       "openai: paid; needs OPENAI_API_KEY. local: free; runs an open-weights model in .recordings/venv and needs --revision.",
       "A manifest written as { target, jobs } pins its own provider, model, revision and dtype; flags may repeat them but not change them.",
@@ -24,6 +27,13 @@ async function main() {
   }
   if (values.execute && values["dry-run"]) throw new Error("Choose either dry-run or execute.");
   const root = fileURLToPath(new URL("../", import.meta.url));
+  if (values.calibration) {
+    if (values.manifest || values.provider || values.model || values.revision) {
+      throw new Error("--calibration pins its own checks, model, revision and local provider.");
+    }
+    await captureCalibration(root, values.execute);
+    return;
+  }
   const manifest = values.manifest ? resolve(values.manifest) : fileURLToPath(new URL("./recordings/first-batch.json", import.meta.url));
   const { jobs, target: pinned } = RecordingManifest.parse(JSON.parse(readFileSync(manifest, "utf8")));
   let target: RecordingTarget;

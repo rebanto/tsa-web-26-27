@@ -65,6 +65,24 @@ Both illustrate the spec's warning: "one word only" still produced several token
 
 The team lead requested one additional F3 capture using the same prompt format and settings as the Paris run. The manifest is [f3-next-token-mars.json](../../scripts/recordings/f3-next-token-mars.json). Codex waited for 13.6 GiB of available physical memory, reused the local recorder environment, and executed the manifest once offline. The model supplied a name for a person walking on Mars. The completed capture is displayed unchanged through ProvenanceCard, with NASA's independent evidence next to it.
 
+## Calibration checks
+
+Progress compares first learner answers with a recorded run of Qwen2.5-7B-Instruct at the commit above, using bfloat16 on the CPU and greedy decoding (temperature 0). The plan includes the four Home warm-up cards and every shipped factual check marked `confidence: true`. It presents the learner-facing wording and options in order. The model replies with a single option number and one of the same five confidence reports. This is the model's stated confidence in its choice.
+
+```sh
+npm run record -- --calibration --dry-run
+npm run record -- --calibration --execute
+npm run validate
+```
+
+Use the local environment and cache from the setup above. Set `HF_HUB_OFFLINE=1` once the pinned weights are cached to run the capture offline. The dry run lists every prompt and identifies any checks omitted because their live figure state cannot be put into text.
+
+The [capture directory](../../content/recorded/model-answers/) holds the exact prompts, unedited replies, capture dates, grading against the lesson answer keys and the omissions with reasons. Replies must end normally and contain exactly one allowed option number and report, such as `2, 75%`. The reply code `33%` maps to one third. A reply that fails these checks stays in the capture as unparsed and does not enter the chart's sample size.
+
+Each prompt is captured once. After a question or its choices change, rerun the command to capture the changed prompt and preserve all unchanged replies. A changed answer key alone regrades the saved choice. CI compares the capture against the current shipped checks, Home cards and answer keys. The final release run must cover the check list locked in WP7.
+
+Raw responses and receipts stay in `.recordings/calibration/`, keyed by check and request fingerprint. A resumed run reuses any saved response. If a receipt has no raw response, review where the run stopped before resuming that item.
+
 ## OpenAI provider (paid, unused)
 
 ## Commands
@@ -102,7 +120,6 @@ Provenance records the provider response ID, requested model, capture time, requ
 - Only completed assistant text responses are published. Incomplete responses, refusals, missing requested probabilities, malformed fields or token bytes that fail to reconstruct the output stop the capture. Any received raw response stays local for review.
 - Candidate probabilities are `exp(logprob)` from the API. A top-k list may sum to less than one. It is not re-scaled to 100%; the unlisted probability mass belongs to other tokens.
 - CI validates schemas, duplicate output IDs/model answers, token bytes, edit rules, output hashes and prompt/settings fingerprints. Real content requires provenance. Legacy synthetic development fixtures can still use the old shape outside `content/recorded/`.
-- The pipeline currently captures text/probability specimens. Automatic model-answer grading for the calibration overlay is later WP4/WP8 work and is not claimed as implemented.
 
 ## Manual edits
 

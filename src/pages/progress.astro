@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { ProgressView } from "../components/progress/ProgressView";
 import { lessons } from "../core/content";
+import { modelCalibration } from "../core/recorded";
 import "../styles/progress.css";
 import { coursePath } from "../core/lesson-numbers";
 
@@ -22,5 +23,5 @@ const list = coursePath(lessons().map((l) => ({
     <h1>Progress</h1>
     <p class="lede">Follow your work through the course. No account needed.</p>
   </header>
-  <ProgressView client:load lessons={list} />
+  <ProgressView client:load lessons={list} model={modelCalibration()} />
 </Base>

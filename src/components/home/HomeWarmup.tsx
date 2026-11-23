@@ -12,18 +12,11 @@ import { getClientStore } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "../checks/CheckBar";
 import { ConfidenceDial } from "../checks/ConfidenceDial";
 
-import { WARMUP_CARDS } from "./warmup-cards";
-
-type Pick = "rules" | "learned";
-
-const CHOICES: { value: Pick; label: string }[] = [
-  { value: "rules", label: "Hand-written rules" },
-  { value: "learned", label: "Learned from examples" },
-];
+import { WARMUP_CARDS, WARMUP_CHOICES, WARMUP_QUESTION, type WarmupPick } from "./warmup-cards";
 
 export function HomeWarmup() {
   const [index, setIndex] = useState(0);
-  const [pick, setPick] = useState<Pick | null>(null);
+  const [pick, setPick] = useState<WarmupPick | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
   /** Whether this card's answer earned XP (only a first answer can). */
@@ -99,10 +92,10 @@ export function HomeWarmup() {
 
       {!finished && card ? (
         <>
-          <p className="warmup__ask">Does it follow rules a person wrote, or patterns it learned from examples?</p>
+          <p className="warmup__ask">{WARMUP_QUESTION}</p>
           <p className="warmup__item" tabIndex={-1} ref={promptRef}>{card.label}</p>
           <div className="choice-group" role="group" aria-label="Pick rules or learned">
-            {CHOICES.map((choice) => (
+            {WARMUP_CHOICES.map((choice) => (
               <button
                 key={choice.value}
                 type="button"
