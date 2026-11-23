@@ -1,0 +1,27 @@
+[
+  {
+    "id": "e1-generated-practice",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Write an original 100-word fictional reflection about learning a difficult skill through practice. Do not imitate an identifiable person or claim this was written by a real student.",
+    "output": "As I sat before the blank canvas, my heart pounded with a mix of excitement and trepidation. Learning to paint had been a lifelong dream, but the first few attempts were a chaotic jumble of colors and shapes. Each brushstroke felt like a step backward, a reminder of my inexperience. Yet, with each passing day, the canvas began to tell a story, albeit a slow and patient one. The more I practiced, the more I understood the dance between color and form. It was a journey of incremental progress, where every small victory built upon the last. Today, as I gazed at my latest piece, I felt a profound sense of accomplishment, knowing that the skill had transformed from a distant dream into a tangible reality.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-77b65c726ab0587d6b39aac6",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:28:52.518Z",
+      "requestSha256": "e77957b1195d8b9e8069f87725162c09a475bd1aa9f328f86cb036297870ceae",
+      "rawResponseSha256": "ae5d51c3a28bfbc0e1b5b2c91c51b22e74e03a1e9a3174a5a6c20f9b78b51b55",
+      "sourceOutputSha256": "163be42d764350310de9da498a93d18d4e67a6436044adfec4940f92d0493f13",
+      "outputSha256": "163be42d764350310de9da498a93d18d4e67a6436044adfec4940f92d0493f13",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]
