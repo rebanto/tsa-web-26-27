@@ -3,7 +3,7 @@ id: t1-tool-guide
 section: tools
 order: 1
 title: "Tool Guide & Model Matchmaker"
-status: draft
+status: shipped
 takeaway:
   howItWorks: "A chat model generates text from learned patterns. Cited answers bring in source material, and an algebra solver applies math procedures."
   so: "Decide what you need to check: the wording, a source, or the math. Then pick the method that lets you check it, or do the work yourself."

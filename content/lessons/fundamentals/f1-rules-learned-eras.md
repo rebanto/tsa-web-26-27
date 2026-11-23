@@ -3,7 +3,7 @@ id: f1-rules-learned-eras
 section: fundamentals
 order: 1
 title: "Rules, learned & 3 eras"
-status: draft
+status: shipped
 takeaway:
   howItWorks: "ELIZA fills in templates, our Markov model counts word pairs, and the recorded Transformer uses learned patterns to predict the next token."
   so: "When a reply sounds thoughtful, ask what produced it and what evidence you can check."
