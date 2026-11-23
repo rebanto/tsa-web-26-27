@@ -40,12 +40,12 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 
 ### 2.2 Recording pipeline and first batch · Mon Nov 23
 
-See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first real batch was recorded for free with a pinned open-weights model run locally, and F1/F3 render it. Remaining: a teammate reviews the two captures.
+See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first real batch was recorded for free with a pinned open-weights model run locally, and F1/F3 render it. **2026-11-23:** Codex reviewed both captures at the team lead's request and revised the fan's wording in PR #12.
 - [x] A script in the repo sends listed prompts to named models **once** and writes recorded-output files in the contract format. API keys only in local env; never committed, never in the deployed bundle. (The free `local` provider needs no key at all.)
 - [x] Supports at least one model that returns token probabilities: Qwen2.5-1.5B-Instruct at a pinned commit, full-vocabulary softmax, reproduces bit-for-bit.
 - [x] Manual edits recorded in `edits` and shown by the provenance card.
 - [x] First batch: F1 (`f1-next-token-school`) and a first pass of F3 (`f3-next-token-paris`). T1 needs no recording: it cites dated primary tool sources instead (see [recording specifications](../recording-specifications.md)).
-- [ ] A teammate reviews both captures and the fan's wording.
+- [x] A teammate reviews both captures and the fan's wording.
 
 **Done when:** F1's Transformer fan renders from recorded data with model + date shown.
 

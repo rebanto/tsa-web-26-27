@@ -306,6 +306,10 @@
   margin-bottom: 0;
 }
 
+.tool-guide {
+  max-width: none;
+}
+
 .spec-sources {
   display: flex;
   flex-wrap: wrap;

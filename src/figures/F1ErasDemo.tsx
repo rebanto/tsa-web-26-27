@@ -3,7 +3,7 @@
  * (1966 ELIZA regex bot, Markov Chain counts, and recorded Transformer slot).
  */
 import { useMemo, useState, type ReactNode } from "react";
-import { buildMarkovModel, generateMarkov, runEliza, type ElizaReply } from "./f1-demos";
+import { buildMarkovModel, F1_SORT_EXAMPLES, generateMarkov, runEliza, type ElizaReply } from "./f1-demos";
 import { NextTokenFan, type NextTokenFanProps } from "./NextTokenFan";
 
 export interface F1SortItem {
@@ -26,26 +26,15 @@ const DEFAULT_CORPUS =
   "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, and what is the use of a book, thought Alice, without pictures or conversations?";
 
 const DEFAULT_SORT: F1SortItem[] = [
-  {
-    label: "Hallway thermostat turning heat on below 68°F",
-    category: "rules",
-    why: "Follows one hand-written threshold rule.",
-  },
-  {
-    label: "Keyboard predictor trained on sample sentences",
-    category: "learned",
-    why: "Uses patterns learned from sample sentences.",
-  },
+  F1_SORT_EXAMPLES.thermostat,
+  F1_SORT_EXAMPLES.keyboard,
   {
     label: "ELIZA's 1966 DOCTOR script",
     category: "rules",
     why: "Uses written rules to take sentences apart and put replies together.",
   },
-  {
-    label: "Spam filter trained on labeled emails",
-    category: "learned",
-    why: "Trained on examples labeled spam vs. safe.",
-  },
+  F1_SORT_EXAMPLES.spam,
+  F1_SORT_EXAMPLES.calculator,
 ];
 
 export function F1ErasDemo({
@@ -144,30 +133,27 @@ export function F1ErasDemo({
         <p className="comp-box__lead">
           <strong>Part 2 · Three eras of text generation</strong>
         </p>
-        <div className="comp-row" role="tablist" aria-label="AI eras">
+        <div className="comp-row" role="group" aria-label="AI eras">
           <button
             type="button"
-            role="tab"
             className="button"
-            aria-selected={era === "eliza"}
+            aria-pressed={era === "eliza"}
             onClick={() => setEra("eliza")}
           >
             1. 1966 ELIZA (rules)
           </button>
           <button
             type="button"
-            role="tab"
             className="button"
-            aria-selected={era === "markov"}
+            aria-pressed={era === "markov"}
             onClick={() => setEra("markov")}
           >
             2. Markov chain (counts)
           </button>
           <button
             type="button"
-            role="tab"
             className="button"
-            aria-selected={era === "transformer"}
+            aria-pressed={era === "transformer"}
             onClick={() => setEra("transformer")}
           >
             3. Transformer (probabilities)

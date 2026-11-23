@@ -255,6 +255,12 @@ interface ToolSpec {
   sources?: Record<string, string>;
 }
 
+const ANSWER_METHOD_LABELS: Record<string, string> = {
+  "looks-up-with-citations": "Looks up and cites",
+  generates: "Generates text",
+  calculates: "Calculates",
+};
+
 function ToolSources({ sources }: { sources?: ToolSpec["sources"] }) {
   if (!sources) return null;
   return (
@@ -286,7 +292,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
   const shown = filter === "all" ? specs : specs.filter((s) => s.answerMethod === filter);
 
   return (
-    <div className="comp-box">
+    <div className="comp-box tool-guide">
       <div className="comp-row" role="group" aria-label="Filter by how the tool gets answers">
         {methods.map((m) => (
           <button
@@ -296,7 +302,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
             aria-pressed={filter === m}
             onClick={() => setFilter(m)}
           >
-            {m === "all" ? "All methods" : m}
+            {m === "all" ? "All methods" : ANSWER_METHOD_LABELS[m] ?? m}
           </button>
         ))}
       </div>
@@ -307,7 +313,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
           <li key={tool.name} className="spec-card">
             <div className="spec-card__head">
               <strong>{tool.name}</strong>
-              <span className="mono">{tool.answerMethod}</span>
+              <span className="mono">{ANSWER_METHOD_LABELS[tool.answerMethod] ?? tool.answerMethod}</span>
             </div>
             <p>
               <strong>School use:</strong> {tool.bestForSchool}
@@ -316,7 +322,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
               <strong>Free tier:</strong> {tool.freeTier}
             </p>
             <p>
-              <strong>Citations:</strong> {tool.citations}
+              <strong>How to check:</strong> {tool.citations}
             </p>
             <p>
               <strong>Privacy:</strong> {tool.privacyNote}
@@ -334,7 +340,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
               <th scope="col">Tool</th>
               <th scope="col">How it answers</th>
               <th scope="col">Best school use</th>
-              <th scope="col">Free tier &amp; citations</th>
+              <th scope="col">Cost &amp; how to check</th>
               <th scope="col">Privacy &amp; date</th>
             </tr>
           </thead>
@@ -342,7 +348,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
             {shown.map((tool) => (
               <tr key={tool.name}>
                 <th scope="row">{tool.name}</th>
-                <td className="mono">{tool.answerMethod}</td>
+                <td className="mono">{ANSWER_METHOD_LABELS[tool.answerMethod] ?? tool.answerMethod}</td>
                 <td>{tool.bestForSchool}</td>
                 <td>
                   {tool.freeTier} — {tool.citations}

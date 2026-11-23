@@ -133,7 +133,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             </li>
           </ul>
           <p className="fan__note">
-            Highlighted: the token the model actually wrote. It always took the most likely one (greedy decoding).
+            In this recording, the model chose the most likely token at each step (greedy decoding).
             ␣ is a space that belongs to the token.
           </p>
 
