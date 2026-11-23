@@ -19,6 +19,8 @@ import ProvenanceCard from "./ProvenanceCard.astro";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
+import { FigureZoom } from "./FigureZoom";
+import "../../styles/figure-zoom.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -57,6 +59,7 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
 
   <div class="lesson__prose"><slot /></div>
 
+  <FigureZoom client:load label={`Fig. ${figure.number} · ${figure.title}`}>
   <figure class="lesson__figure">
     <figcaption class="lesson__figcaption">Fig. {figure.number} · {figure.title}</figcaption>
     {
@@ -96,6 +99,7 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
     }
     {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
   </figure>
+  </FigureZoom>
 
   <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />
 

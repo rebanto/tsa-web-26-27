@@ -24,6 +24,24 @@ export interface SiteHeaderProps {
 }
 
 /**
+ * Line drawings for the three sections (after Teenage Engineering's nav):
+ * an open manual, a workbench with a tool, and the scales of a casebook.
+ */
+const SECTION_ICONS: Record<Section, string> = {
+  fundamentals: "M3 5.5c2.5-1 5-1 8 .5v11c-3-1.5-5.5-1.5-8-.5zM19 5.5c-2.5-1-5-1-8 .5v11c3-1.5 5.5-1.5 8-.5zM5.5 8.5h3M5.5 11h3M13.5 8.5h3M13.5 11h3",
+  tools: "M3 17h16M5 17v3M17 17v3M4 13h14v4H4zM14 4l3 3-5 5-3-3zM8.5 9.5L6 12",
+  ethics: "M11 3v15M7 20h8M5 6h12M5 6l-3 6a3 3 0 0 0 6 0zM17 6l-3 6a3 3 0 0 0 6 0z",
+};
+
+export function SectionIcon({ section }: { section: Section }) {
+  return (
+    <svg className="section-icon" viewBox="0 0 22 22" aria-hidden="true">
+      <path d={SECTION_ICONS[section]} />
+    </svg>
+  );
+}
+
+/**
  * The name, set the way a tokenizer would split it: one tile per token.
  */
 export function Wordmark() {
@@ -64,6 +82,7 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
                   aria-current={isSectionActive(section) ? "page" : undefined}
                   title={info.question}
                 >
+                  <SectionIcon section={section} />
                   <span>{info.name}</span>
                   {c.total > 0 && (
                     <span className="desktop-nav__count">

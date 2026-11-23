@@ -4,6 +4,7 @@ Development record; confirm its submission role against current General Rules/fo
 
 | Date | Task | Time | Initials |
 | --- | --- | --- | --- |
+| 2026-11-22 | Agent work: finish the reference-based Progress grid/chart, token playback controls and section icons; add the Home example stepper, content-derived concept graph, task-filtered tool browser and keyboard-accessible figure enlargement. Keep draft and sample labels, source notes and teammate review boundaries. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: reconcile full roadmap and first-release scope; separate XP/calibration; make predictions and confidence task-specific; verify contracts and saved-progress compatibility. This row records agent work, not student-authored lesson content or student testing. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: implement and test the real F3 tokenizer activity, generated worked state, Unicode byte display and word-merge trace; register sources and retain draft status. Human lesson/source review and phone testing remain pending. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: implement the recording pipeline with offline tests, provenance/validation/edit handling and no live API calls; research 3D/UI references. No stage exit or human validation claimed. | Not timed | Codex (agent) |

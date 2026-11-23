@@ -10,6 +10,8 @@ import Base from "../../layouts/Base.astro";
 import { lessons } from "../../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { MECHANISM_LABELS, whereThisShowsUp, whyItHappens } from "../../core/mechanisms";
+import { ToolBrowser } from "../../components/tools/ToolBrowser";
+import type { ToolSpec } from "../../core/tool-catalog";
 
 export const getStaticPaths = (() =>
   SECTIONS.map((section) => ({
@@ -35,6 +37,8 @@ const blurb: Record<Section, string> = {
   ethics: "Real cases with real consequences. Read the evidence, weigh it through five lenses, then make your call.",
 };
 const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : ""}`;
+const toolGuide = list.find((lesson) => lesson.data.id === "t1-tool-guide");
+const toolSpecs = toolGuide?.data.figure.config.specs as ToolSpec[] | undefined;
 ---
 
 <Base
@@ -52,6 +56,15 @@ const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : "
     <p class="section-head__blurb">{blurb[section]}</p>
     </div>
   </header>
+
+  {section === "tools" && toolSpecs && (
+    <section aria-labelledby="tool-explorer-title">
+      <h2 id="tool-explorer-title">Choose the job. Then choose the tool.</h2>
+      <p>These rows come from the Tool Guide and keep its checked dates. {toolGuide?.data.status === "draft" && "~ Draft comparison; team review is still pending."}</p>
+      <ToolBrowser client:visible specs={toolSpecs} />
+      <a class="button" href={toolGuide!.url}>Try the Model Matchmaker</a>
+    </section>
+  )}
 
   {
     list.length === 0 ? (

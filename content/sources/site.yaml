@@ -111,3 +111,53 @@
   usedIn: [site]
   verified: false
   note: "Recording tool only; runs the local model. Pinned 2.9.1 (CPU build) in scripts/recordings/requirements.txt."
+
+- id: design-khan-mastery
+  kind: web
+  title: Khan Academy Algebra
+  authors: [Khan Academy]
+  url: https://www.khanacademy.org/math/algebra
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected inspiration for the Progress mastery grid. Original implementation uses our check events; no assets or curriculum copied. Human reference review pending."
+
+- id: design-artificial-analysis
+  kind: web
+  title: Artificial Analysis
+  authors: [Artificial Analysis]
+  url: https://artificialanalysis.ai/
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected inspiration for the dark calibration chart and category browser. Uses our confidence events and dated T1 rows, not outside benchmarks or copied UI assets."
+
+- id: design-mechanical-watch
+  kind: web
+  title: Mechanical Watch
+  authors: [Bartosz Ciechanowski]
+  url: https://ciechanow.ski/mechanical-watch/
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected playback/scrubber interaction reference. Original controls step through our recorded token positions; no source code or diagrams copied."
+
+- id: design-op1-guide
+  kind: web
+  title: OP-1 Guide
+  authors: [Teenage Engineering]
+  url: https://teenage.engineering/guides/op-1
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected manual and line-navigation reference. The small section drawings are original paths, not downloaded brand icons."
+
+- id: design-distill-figures
+  kind: web
+  title: Feature Visualization
+  authors: [Distill]
+  url: https://distill.pub/2017/feature-visualization/
+  accessed: "2026-11-22"
+  usedIn: [site]
+  verified: false
+  note: "User-selected reference for interactive figures. Original enlarge control retains the existing figure, with Escape and keyboard focus handling. No article figures copied."

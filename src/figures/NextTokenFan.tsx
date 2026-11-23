@@ -7,7 +7,7 @@
  * always on screen with the numbers. Probabilities are shown exactly as
  * recorded: never re-scaled, and the unlisted remainder is always shown.
  */
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 export interface FanCandidate {
   token: string;
@@ -45,8 +45,20 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+
+  // Play: write one token about every second, like watching the model type.
+  useEffect(() => {
+    if (!playing || step >= positions.length - 1) return;
+    const timer = window.setTimeout(() => {
+      setStep((s) => Math.min(s + 1, positions.length - 1));
+      if (step + 1 >= positions.length - 1) setPlaying(false);
+    }, 1100);
+    return () => window.clearTimeout(timer);
+  }, [playing, step, positions.length]);
   const first = positions[0];
   if (!first) return null;
+  const topChoice = first.top.reduce((best, candidate) => candidate.p > best.p ? candidate : best, first.top[0]!);
 
   // Alphabetical, so the order of the choices gives nothing away.
   const choices = [...first.top].sort((a, b) => a.token.localeCompare(b.token));
@@ -99,7 +111,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             <p className="fan__verdict" role="status">
               You picked <span className="mono">{showToken(guess)}</span>. {modelName} gave it{" "}
               <strong>{percent(guessP)}</strong>
-              {guess === first.token ? ": its top choice." : `. Its top choice was ${showToken(first.token)} at ${percent(first.top[0]!.p)}.`}
+              {guess === topChoice.token ? ": its top choice." : `. Its top choice was ${showToken(topChoice.token)} at ${percent(topChoice.p)}.`}
             </p>
           )}
 
@@ -137,15 +149,53 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             ␣ is a space that belongs to the token.
           </p>
 
+          {positions.length > 1 && (
+            <div className="fan__scrub">
+              <button
+                type="button"
+                className="fan__play"
+                aria-pressed={playing}
+                aria-label={playing ? "Pause" : isLast ? "Replay from the start" : "Play: write one token at a time"}
+                onClick={() => {
+                  if (isLast) setStep(0);
+                  setPlaying(!playing || isLast);
+                }}
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  {playing ? <path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" /> : <path d="M5 3l12 7-12 7z" />}
+                </svg>
+              </button>
+              <label className="visually-hidden" htmlFor={`${name}-scrub`}>
+                Token position
+              </label>
+              <input
+                id={`${name}-scrub`}
+                className="fan__range"
+                type="range"
+                min={0}
+                max={positions.length - 1}
+                step={1}
+                value={step}
+                onChange={(e) => {
+                  setPlaying(false);
+                  setStep(Number(e.target.value));
+                }}
+              />
+              <span className="fan__pos mono" aria-hidden="true">
+                {step + 1}/{positions.length}
+              </span>
+            </div>
+          )}
+
           <div className="fan__controls">
             {!isLast ? (
-              <button type="button" className="button" data-variant="primary" onClick={() => setStep(step + 1)}>
+              <button type="button" className="button" data-variant="primary" onClick={() => { setPlaying(false); setStep(step + 1); }}>
                 Write <span className="mono">{showToken(position.token)}</span>, then show the next token
               </button>
             ) : (
               <p className="fan__done">
-                Finished: <span className="mono">{showToken(positions.map((p) => p.token).join(""))}</span>. The model stopped
-                when <span className="mono">[end of reply]</span> became its top choice.
+                Recorded continuation: <span className="mono">{showToken(positions.map((p) => p.token).join(""))}</span>.{" "}
+                {END_TOKENS.has(position.token) ? "The final token ends the reply." : "This is the last recorded token position."}
               </p>
             )}
             <button
@@ -153,6 +203,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
               className="button"
               onClick={() => {
                 setStep(0);
+                setPlaying(false);
                 setRevealed(false);
                 setGuess(null);
               }}
