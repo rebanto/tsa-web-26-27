@@ -290,7 +290,7 @@ export function F2ClassifierDemo({
             {removed.size > 0 && (
               <li>
                 <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" className="clf__dot clf__dot--bait clf__dot--removed" /></svg>
-                Faded: left out of training
+                Dotted outline: left out of training
               </li>
             )}
           </ul>
@@ -779,14 +779,16 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
     const hasBait = markers.some((p) => p.label === 1);
     const hasNormal = markers.some((p) => p.label === 0);
     const base = `clf__dot clf__dot--${kind}`;
+    const size = kind === "test" ? 2.8 : 1.8;
+    const countOnLeft = cx > 90;
     return (
       <g key={`${kind}-${g.key}`}>
         {hasNormal && (
-          <rect x={cx - 1.8} y={cy - 1.8} width={3.6} height={3.6} className={`${base} clf__dot--normal`} />
+          <rect x={cx - size} y={cy - size} width={2 * size} height={2 * size} className={`${base} clf__dot--normal`} />
         )}
-        {hasBait && <circle cx={cx} cy={cy} r={hasNormal ? 1.1 : 1.9} className={`${base} clf__dot--bait`} />}
+        {hasBait && <circle cx={cx} cy={cy} r={hasNormal && kind !== "test" ? 1.1 : size} className={`${base} clf__dot--bait`} />}
         {g.members.length > 1 && (
-          <text x={cx + 2.4} y={cy - 2.2} className="clf__count">
+          <text x={cx + (countOnLeft ? -3.4 : 3.4)} y={cy + (kind === "test" ? 4.5 : -2.2)} textAnchor={countOnLeft ? "end" : "start"} className="clf__count">
             {g.members.length}
           </text>
         )}
