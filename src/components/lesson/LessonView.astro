@@ -95,7 +95,7 @@ const steps = [
   <header class="column lesson__intro">
     <h1>{lesson.title}</h1>
     <nav class="gsteps" aria-label="Lesson steps">
-      <ol class="gsteps__list" role="list">
+      <ol class="gsteps__list">
         {steps.map((step, i) => (
           <li>
             <a class="gsteps__link" href={`#${step.id}`} data-gstep-link={i} title={step.title}>
