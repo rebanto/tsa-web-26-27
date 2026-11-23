@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t2-coach-turn-1",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Act as a grade 9 algebra coach. I need to learn to solve 3x + 5 = 20. Ask one question that helps me choose the first step. Do not give the solution yet. Keep your reply under 80 words.",
+    "output": "Do you want to isolate the variable term (3x) on one side of the equation or deal with the constant (5) first?",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-e15915f4ab8dada63c680f50",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:14:55.233Z",
+      "requestSha256": "4b38f42ea33535167b67f8f88c064d352f8c7d871261d16d9cebd27d106eac27",
+      "rawResponseSha256": "0530ed93ac24a84423edf6eb3eeeed6031dffdc8b10d6ad4296168602281bc1b",
+      "sourceOutputSha256": "49d51be03402453aa7de9114a4c9fc9f5470f04087547fb03f94282956dbb07f",
+      "outputSha256": "49d51be03402453aa7de9114a4c9fc9f5470f04087547fb03f94282956dbb07f",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]

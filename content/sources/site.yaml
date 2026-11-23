@@ -161,3 +161,15 @@
   usedIn: [site]
   verified: false
   note: "User-selected reference for interactive figures. Original enlarge control retains the existing figure, with Escape and keyboard focus handling. No article figures copied."
+
+- id: qwen25-7b-instruct
+  kind: software
+  title: Qwen2.5-7B-Instruct
+  authors: [Qwen Team, Alibaba Cloud]
+  year: 2024
+  url: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct
+  license: Apache-2.0
+  accessed: "2026-11-22"
+  usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, e1-false-accusations]
+  verified: false
+  note: "Open-weights model for T2, T3, T4 and E1. Pinned to commit a09a35458c702b33eeacc393d103063234e8bc28 and run locally on the CPU in bfloat16 with greedy decoding. Teammate review pending."

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t4-arithmetic-linear",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Solve 7x - 9 = 47, then check by substitution. Keep it under 100 words.",
+    "output": "To solve 7x - 9 = 47, add 9 to both sides: 7x = 56. Then divide by 7: x = 8. To check, substitute x = 8 into the original equation: 7(8) - 9 = 56 - 9 = 47, which is correct.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-00f726a65cf2ce016ec37f94",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:22:45.923Z",
+      "requestSha256": "990d04ad323baab526c855b2ab0c27651a7bc29fe741a2b80202a38944a0ba72",
+      "rawResponseSha256": "add3e1745b6d0f1ef33415150ce510b6a7189cb86ab381fb0628d53191adc838",
+      "sourceOutputSha256": "ee62b28d5b1ca83a5b1401cd087ef930563b2f6f7cca163d448613fed75cd7ad",
+      "outputSha256": "ee62b28d5b1ca83a5b1401cd087ef930563b2f6f7cca163d448613fed75cd7ad",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]
