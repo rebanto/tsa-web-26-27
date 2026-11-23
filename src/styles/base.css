@@ -1,6 +1,5 @@
 /* Base styles. Written for the 360px phone first; breakpoints only add. */
-@import "@fontsource-variable/atkinson-hyperlegible-next";
-@import "@fontsource-variable/atkinson-hyperlegible-mono";
+@import "./fonts.css";
 @import "./tokens.css";
 
 *,
@@ -36,11 +35,14 @@ h4 {
 }
 h1 {
   font-size: var(--step-4);
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
 }
 h2 {
   font-size: var(--step-3);
-  font-weight: 700;
+  font-weight: 750;
+  letter-spacing: -0.02em;
 }
 h3 {
   font-size: var(--step-2);
@@ -56,6 +58,10 @@ ul,
 ol {
   margin: 0 0 var(--space-4);
   max-width: var(--measure);
+}
+
+::selection {
+  background: var(--accent-wash);
 }
 
 a {
@@ -132,8 +138,8 @@ button {
 
 @media (min-width: 900px) {
   :root {
-    --step-3: 2rem;
-    --step-4: 2.625rem;
+    --step-3: 2.125rem;
+    --step-4: 3.25rem;
   }
 }
 

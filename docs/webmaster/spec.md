@@ -37,7 +37,7 @@ Each feature lists the rating-form line it earns.
 | # | Lesson | Priority | The single focused interactive |
 | --- | --- | --- | --- |
 | 1 | Rules, learned & 3 eras of AI | P0 | Sort everyday tech into rules vs. learned behavior, then try **3 tiny in-browser eras** (`1966 ELIZA` 20-line regex → `Markov Chain` JS generator → `Transformer` probability fan) to feel why each era replaced the last. |
-| 2 | Train & break a classifier (Break It Mode) | P0 | Drag real Clickbait vs. Normal headlines onto a 2D chart (`ALL-CAPS` vs. `!`) and watch our own classifier fence redraw—then hit **Break It Mode** (corrupt 30% of labels, drop half the data, inject noise, or overfit) and predict what fails before running. |
+| 2 | Train & break a classifier (Break It Mode) | P0 | Select a Clickbait vs. Normal headline on a 2D chart (`ALL-CAPS` vs. `!`), flip its label and watch our classifier redraw the fence. Add a headline of your own, or predict the most common outcome across 20 **Break It Mode** draws (mislabel clickbait, drop half the data, inject noise, or overfit). Compare accuracy and log loss on held-back headlines. |
 | 3 | Tokens, next word & hallucinations | P0 | **Flagship:** Type anything into a real JS tokenizer (tiles + IDs) with a 4-language **Token Tax** meter (English, Spanish, Hindi, Korean; Petrov et al., 2023), then click a recorded next-word probability fan showing why "sounds likely" causes hallucinations (`Where this shows up →` T2, T3, E1, E3). |
 | 4 | Context window spotlight | P1 (first to promote: T2 and T4 lean on it) | Type or toggle turns in a short school chat inside a 45-token window and watch older rules slide out of memory (`"Forgotten — outside window"`). |
 | 5 | Randomness (Temperature) | P1 | Move a temperature slider across recorded probability distributions and watch the bars flatten out. |
@@ -73,7 +73,7 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 
 ## Every lesson, mapped
 
-Every P0 lesson names its mechanism, what the learner does, and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#where-the-idea-stops)).
+Every P0 lesson names its mechanism, what the learner does, and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. Whoever claims the lesson writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#where-the-idea-stops)).
 
 | Lesson | Mechanism (taught, or `←` traced to) | What you do → what you see | Takeaway draft: How it works / So |
 | --- | --- | --- | --- |

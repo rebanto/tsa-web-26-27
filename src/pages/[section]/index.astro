@@ -1,21 +1,17 @@
 ---
 /**
- * WP2.3 Section index pages, one structure per section (visual.md §1):
- *   - Fundamentals, the Manual: a numbered list of figures (Fig. 1.1, …),
- *     each with the mechanism it teaches and `Where this shows up →`
- *   - Tools & Techniques, the Workbench: a comparison table (cards on phones),
- *     each row with its `Why it happens ←` mechanism
- *   - Ethics, the Casebook: a numbered docket of cases
- * Every index shows `done of shipped`, live from saved progress
- * (src/scripts/live-progress.ts); the server renders 0 so nothing shifts.
+ * WP2.3 Section Index Pages in three distinct structural layouts:
+ *   - Fundamentals: The Manual (numbered figure list + Where this shows up →)
+ *   - Tools & Techniques: The Workbench (spec cards/table + Why it happens ←)
+ *   - Ethics: The Casebook (numbered case docket + Why it happens ←)
  */
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import LiveProgress from "../../components/progress/LiveProgress.astro";
 import { lessons } from "../../core/content";
 import { SHOW_DRAFTS } from "../../config/build";
-import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { figureLabel, sectionPosition } from "../../core/lesson-numbers";
+import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { MECHANISM_LABELS, whereThisShowsUp, whyItHappens } from "../../core/mechanisms";
 
 export const getStaticPaths = (() =>
@@ -30,42 +26,55 @@ interface Props {
 const { section } = Astro.props;
 const info = SECTION_INFO[section];
 const allLessons = lessons();
-const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
+const list = allLessons.filter((l) => l.data.section === section);
 const allRefs = allLessons.map((l) => ({ ...l.data, url: l.url }));
-const numbered = allLessons.map((l) => l.data);
 const register =
   section === "fundamentals" ? "The Manual" : section === "tools" ? "The Workbench" : "The Casebook";
 const shipped = list.filter((l) => l.data.status === "shipped");
+const shippedCount = shipped.length;
 const shippedIds = shipped.map((l) => l.data.id).join(" ");
+const numbered = allLessons.map((l) => l.data);
 const links = { drafts: SHOW_DRAFTS };
+const drafts = list.length - shippedCount;
+const blurb: Record<Section, string> = {
+  fundamentals: "Each figure opens up one working part of an AI system. Change it, run it, and watch what happens inside.",
+  tools: "Real tools, compared on the jobs students actually do. Every claim is tested, and every fact is dated.",
+  ethics: "Real cases with real consequences. Read the evidence, weigh it through five lenses, then make your call.",
+};
+const countLabel = `${shippedCount} shipped${drafts ? `, ${drafts} in draft` : ""}`;
 ---
 
 <Base
   title={info.name}
   runningHead={{
-    full: `${info.name} (${register}) · ${shipped.length} shipped`,
-    short: `${info.name} · ${shipped.length}`,
+    full: `${info.name} (${register}) · ${countLabel}`,
+    short: `${info.name} · ${countLabel}`,
   }}
 >
+  <header class="section-head" data-section={section} slot="masthead">
+    <div class="page">
+    <p class="section-head__register">{register}</p>
+    <h1 class="section-head__title">{info.name}</h1>
+    <p class="section-head__question">{info.question}</p>
+    <p class="section-head__blurb">{blurb[section]}</p>
+    <p class="section-head__progress mono">
+      <span data-live-done data-lessons={shippedIds}>0</span> of {shippedCount} done
+    </p>
+    </div>
+  </header>
   <LiveProgress />
-  <p class="section-kicker mono">{register}</p>
-  <h1>{info.name}</h1>
-  <p class="lede">{info.question}</p>
-  <p class="section-count mono">
-    <span data-live-done data-lessons={shippedIds}>0</span> of {shipped.length} done
-  </p>
 
   {
     list.length === 0 ? (
       <div class="comp-box">
-        <p class="check-card__prompt">No lessons in this section have shipped yet.</p>
-        <p>Each lesson appears here once its prose, sources and checks pass review.</p>
-        <a class="button" href="/">
-          Back to Home
-        </a>
+        <p class="check-card__prompt">Lessons in this section are in draft review.</p>
+        <p>
+          A lesson appears here once its prose, sources and checks pass team review.
+        </p>
+        <a class="button" href="/">Back to Home</a>
       </div>
     ) : section === "fundamentals" ? (
-      <ol class="manual-list" aria-label="Figures">
+      <ol class="manual-list">
         {list.map((l) => {
           const downstream = whereThisShowsUp(l.data, allRefs, links);
           return (
@@ -77,133 +86,89 @@ const links = { drafts: SHOW_DRAFTS };
                 </h2>
                 <p>{l.data.figure.title}</p>
               </div>
-              <span class="manual-item__status">
-                {l.data.status === "draft" && (
-                  <span class="status" data-status="unsure">
-                    ~ Draft
-                  </span>
-                )}
-                <span class="status" data-status="ok" data-lesson-done={l.data.id} hidden>
-                  ✓ Done
-                </span>
-              </span>
-              <p class="manual-item__teaches">
-                Teaches: {(l.data.mechanisms ?? []).map((m) => MECHANISM_LABELS[m]).join(", ")}
-              </p>
-              <p class="manual-item__links">
-                <span class="mech-label">Where this shows up →</span>{" "}
-                {downstream.length > 0 ? (
-                  downstream.map((d, i) => (
-                    <>
-                      {i > 0 && ", "}
-                      <a href={d.url}>
-                        {d.title}
-                        {d.status === "draft" && " (draft)"}
-                      </a>
-                    </>
-                  ))
-                ) : (
-                  <span class="muted">no lesson builds on this yet</span>
-                )}
-              </p>
+              {l.data.status === "draft" && <span class="status manual-item__status" data-status="unsure">~ Draft</span>}
+              {downstream.length > 0 && (
+                <p class="mono manual-item__links">
+                  Where this shows up → {downstream.map((d) => d.title).join(", ")}
+                </p>
+              )}
             </li>
           );
         })}
       </ol>
     ) : section === "tools" ? (
-      <table class="workbench">
-        <caption class="visually-hidden">Tools &amp; Techniques lessons compared</caption>
-        <thead>
-          <tr>
-            <th scope="col">No.</th>
-            <th scope="col">Lesson</th>
-            <th scope="col">What you compare</th>
-            <th scope="col">Why it happens ←</th>
-            <th scope="col">Done</th>
-          </tr>
-        </thead>
-        <tbody>
+      <div class="workbench">
+        <ul class="spec-cards">
           {list.map((l) => {
             const origins = whyItHappens(l.data, allRefs, links);
             return (
-              <tr class="workbench__row">
-                <td class="mono workbench__no">{sectionPosition(l.data, numbered)}</td>
-                <th scope="row" class="workbench__lesson">
-                  <a href={l.url}>{l.data.title}</a>
-                  {l.data.status === "draft" && (
-                    <>
-                      {" "}
-                      <span class="status" data-status="unsure">
-                        ~ Draft
-                      </span>
-                    </>
-                  )}
-                </th>
-                <td data-label="What you compare">{l.data.figure.title}</td>
-                <td data-label="Why it happens ←">
-                  {(l.data.because ?? []).map((m) => {
-                    const origin = origins.find((o) => o.mechanism === m);
-                    return origin ? (
-                      <a class="workbench__mech" href={origin.lesson.url}>
-                        {MECHANISM_LABELS[m]}
-                        <span class="muted">
-                          {" "}
-                          · {origin.lesson.title}
-                          {origin.lesson.status === "draft" && " (draft)"}
-                        </span>
-                      </a>
-                    ) : (
-                      <span class="workbench__mech">
-                        {MECHANISM_LABELS[m]} <span class="muted">· lesson not shipped yet</span>
-                      </span>
-                    );
-                  })}
-                </td>
-                <td class="workbench__done">
-                  <span class="status" data-status="ok" data-lesson-done={l.data.id} hidden>
-                    ✓ Done
-                  </span>
-                </td>
-              </tr>
+              <li class="spec-card">
+                <div class="spec-card__head">
+                  <a href={l.url}>
+                    <strong>{l.data.title}</strong>
+                  </a>
+                  <span class="mono">{figureLabel(l.data, numbered)}</span>
+                </div>
+                <p>{l.data.figure.title}</p>
+                {origins.length > 0 && (
+                  <p class="mono">
+                    Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
+                  </p>
+                )}
+              </li>
             );
           })}
-        </tbody>
-      </table>
+        </ul>
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Lesson</th>
+                <th scope="col">Figure</th>
+                <th scope="col">What you practice</th>
+                <th scope="col">Why it happens ←</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((l) => {
+                const origins = whyItHappens(l.data, allRefs, links);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={l.url}>{l.data.title}</a>
+                      {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+                    </th>
+                    <td class="mono">{figureLabel(l.data, numbered)}</td>
+                    <td>{l.data.figure.title}</td>
+                    <td class="mono workbench-links">
+                      {origins.length ? origins.map(({ mechanism, lesson }, i) => (
+                        <>{i > 0 && ", "}<a href={lesson.url}>{MECHANISM_LABELS[mechanism]}{lesson.status === "draft" && " (draft)"}</a></>
+                      )) : "No linked lesson yet"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
     ) : (
-      <ol class="docket-list" aria-label="Docket">
+      <ol class="docket-list">
         {list.map((l) => {
           const origins = whyItHappens(l.data, allRefs, links);
           return (
             <li class="docket-item">
               <div class="docket-item__head">
                 <span class="mono">Case {sectionPosition(l.data, numbered)}</span>
-                <span>
-                  {l.data.status === "draft" && (
-                    <span class="status" data-status="unsure">
-                      ~ Draft
-                    </span>
-                  )}
-                  <span class="status" data-status="ok" data-lesson-done={l.data.id} hidden>
-                    ✓ Done
-                  </span>
-                </span>
+                {l.data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
               </div>
               <h2>
                 <a href={l.url}>{l.data.title}</a>
               </h2>
               <p>{l.data.figure.title}</p>
               {origins.length > 0 && (
-                <p class="docket-item__links">
-                  <span class="mech-label">Why it happens ←</span>{" "}
-                  {origins.map((o, i) => (
-                    <>
-                      {i > 0 && ", "}
-                      <a href={o.lesson.url}>
-                        {MECHANISM_LABELS[o.mechanism]}
-                        {o.lesson.status === "draft" && " (draft)"}
-                      </a>
-                    </>
-                  ))}
+                <p class="mono docket-item__links">
+                  Why it happens ← {origins.map((o) => MECHANISM_LABELS[o.mechanism]).join(", ")}
                 </p>
               )}
             </li>
@@ -215,207 +180,154 @@ const links = { drafts: SHOW_DRAFTS };
 </Base>
 
 <style>
-  .section-kicker {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-    margin-bottom: var(--space-1);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+  .section-head {
+    padding-block: var(--space-7) var(--space-6);
+    background: var(--graph), var(--paper);
+    border-bottom: 1.5px solid var(--ink);
   }
-  .lede {
+  .section-head__register {
+    display: inline-block;
+    margin: 0 0 var(--space-3);
+    padding: 0.15rem 0.6rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-1);
+    background: var(--paper-raised);
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+  .section-head__title {
+    font-size: var(--step-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+    margin-bottom: var(--space-3);
+  }
+  .section-head__question {
+    font-size: var(--step-2);
+    font-weight: 650;
+    color: var(--accent);
+    margin-bottom: var(--space-3);
+  }
+  .section-head__blurb {
+    color: var(--ink-muted);
     font-size: var(--step-1);
-    color: var(--ink-muted);
-  }
-  .section-count {
-    font-size: var(--step--1);
-    font-variant-numeric: tabular-nums;
-  }
-  .muted {
-    color: var(--ink-muted);
-  }
-  .mech-label {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  /* Inline links in these rows are small; give each a full tap target. */
-  .manual-item__links a,
-  .docket-item__links a,
-  .workbench__mech {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    min-height: var(--tap);
+    margin: 0;
   }
 
+  /* The manual: a numbered list of figures, like a manual's table of figures. */
   .manual-list,
   .docket-list {
     list-style: none;
     padding: 0;
-    margin: var(--space-5) 0 0;
+    margin: 0;
     display: grid;
-    gap: var(--space-4);
-    max-width: var(--measure);
+    max-width: 56rem;
   }
-
-  /* The Manual: a list of figures. */
   .manual-item {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: var(--space-1) var(--space-3);
-    padding-top: var(--space-4);
-    border-top: var(--border);
+    gap: var(--space-1) var(--space-4);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+  .manual-item:first-child {
+    border-top: 1.5px solid var(--ink);
   }
   .manual-item__fig {
     grid-column: 1 / -1;
-    color: var(--ink-muted);
+    color: var(--accent);
+    font-weight: 700;
   }
   .manual-item__body h2 {
-    font-size: var(--step-2);
+    font-size: var(--step-3);
     margin-bottom: var(--space-1);
+  }
+  .manual-item__body h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .section-head__progress {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    margin: var(--space-2) 0 0;
+  }
+  .manual-item a,
+  .docket-item a,
+  .workbench a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .manual-item h2 a:hover,
+  .docket-item h2 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
   }
   .manual-item__body p {
     margin-bottom: 0;
-  }
-  .manual-item__status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    align-self: start;
-    justify-content: end;
-  }
-  .manual-item__teaches,
-  .manual-item__links {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-  .manual-item__teaches {
-    font-size: var(--step--1);
     color: var(--ink-muted);
   }
+  .manual-item__status {
+    align-self: start;
+  }
+  .manual-item__links {
+    grid-column: 1 / -1;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    margin: var(--space-2) 0 0;
+  }
 
-  /* The Casebook: a docket of numbered cases. */
+  /* The casebook: a docket of numbered cases. */
   .docket-item {
-    padding: var(--space-4);
-    border-left: 4px solid var(--ink);
-    border-top: var(--border);
-    border-right: var(--border);
-    border-bottom: var(--border);
+    position: relative;
+    padding: var(--space-5);
+    margin-bottom: var(--space-4);
     background: var(--paper-raised);
+    border: 1.5px solid var(--ink);
+    border-left-width: 8px;
+    border-radius: var(--radius-2);
+    box-shadow: 6px 6px 0 var(--ink);
   }
   .docket-item__head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--space-2);
     margin-bottom: var(--space-2);
     font-size: var(--step--1);
     color: var(--ink-muted);
   }
   .docket-item h2 {
-    font-size: var(--step-2);
+    font-size: var(--step-3);
     margin-bottom: var(--space-2);
   }
+  .docket-item h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
   .docket-item__links {
-    margin-bottom: 0;
-  }
-
-  /* The Workbench: one comparison table. Phone first, each row is a card;
-     from 900px it is a real table. One markup for both, so they can't drift. */
-  .workbench {
-    display: block;
-    margin-top: var(--space-5);
-    border-collapse: collapse;
-  }
-  .workbench thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .workbench tbody {
-    display: grid;
-    gap: var(--space-3);
-  }
-  .workbench__row {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-2);
-    background: var(--paper-raised);
-  }
-  .workbench th,
-  .workbench td {
-    display: block;
-    padding: 0;
-    text-align: left;
-    font-weight: 400;
-  }
-  .workbench td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    font-family: var(--font-mono);
     font-size: var(--step--1);
     color: var(--ink-muted);
+    margin-bottom: 0;
   }
-  .workbench__lesson {
-    font-size: var(--step-1);
-    font-weight: 650 !important;
-  }
-  .workbench__no,
-  .workbench__done:not(:has(.status:not([hidden]))) {
-    display: none !important;
+  .workbench {
+    margin-top: 0;
   }
 
   @media (min-width: 900px) {
-    .workbench {
-      display: table;
-      width: 100%;
+    .section-head {
+      padding-block: var(--space-8) var(--space-7);
     }
-    .workbench thead {
-      position: static;
-      width: auto;
-      height: auto;
-      overflow: visible;
-      clip: auto;
-      display: table-header-group;
+    .manual-item {
+      grid-template-columns: 8rem 1fr auto;
+      align-items: baseline;
     }
-    .workbench tbody {
-      display: table-row-group;
+    .manual-item__fig {
+      grid-column: auto;
+      font-size: var(--step-1);
     }
-    .workbench__row {
-      display: table-row;
-      padding: 0;
-      border: 0;
-      background: none;
-    }
-    .workbench th,
-    .workbench td,
-    .workbench__no,
-    .workbench__done:not(:has(.status:not([hidden]))) {
-      display: table-cell !important;
-      padding: var(--space-3) var(--space-2);
-      border-bottom: var(--border);
-      vertical-align: top;
-    }
-    .workbench thead th {
-      font-size: var(--step--1);
-      font-weight: 650;
-      color: var(--ink-muted);
-      border-bottom: 1px solid var(--control);
-    }
-    .workbench td[data-label]::before {
-      content: none;
-    }
-    .workbench__no {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-    .workbench__lesson {
-      font-size: var(--step-0);
+    .manual-item__links {
+      grid-column: 2 / -1;
     }
   }
 </style>

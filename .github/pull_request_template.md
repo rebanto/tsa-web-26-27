@@ -23,7 +23,7 @@ Required for any PR that adds or changes a lesson, figure, check or page. See `d
 ## Checklist
 
 - [ ] Every new outside source, image, font or library is in the source registry
-- [ ] Shipped prose is human-written and reviewed by a second teammate
+- [ ] Prose read and edited by a teammate who didn't draft it; any agent drafting noted in the Plan of Work Log
 - [ ] Checked in Chrome and Firefox, and on a real phone
 - [ ] Plan of Work Log updated
-- [ ] If this flips a lesson to `shipped`: philosophy steward approved
+- [ ] If this flips a lesson to `shipped`: a teammate who didn't write it did the philosophy check

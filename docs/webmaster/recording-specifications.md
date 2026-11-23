@@ -24,7 +24,7 @@ Total: **20 proposed requests**, at most **7,424 output tokens** if each reaches
 
 ## Multi-turn work deliberately not faked
 
-The current pipeline stores a prompt and one text response. Only the first Coach/Shortcut turns are specified as runnable jobs. For turns 2 and 3, a content owner must review the actual reply and write the next learner response; then preserve the exact preceding dialogue in the next capture's prompt. Give each turn a new ID and retain the full transcript and links to its preceding captures. Do not prewrite assistant replies, call unrelated requests one conversation, or claim a native multi-turn session is implemented.
+The current pipeline stores a prompt and one text response. Only the first Coach/Shortcut turns are specified as runnable jobs. For turns 2 and 3, a teammate must review the actual reply and write the next learner response; then preserve the exact preceding dialogue in the next capture's prompt. Give each turn a new ID and retain the full transcript and links to its preceding captures. Do not prewrite assistant replies, call unrelated requests one conversation, or claim a native multi-turn session is implemented.
 
 The calibration overlay waits for finalized marked checks. Each later request must identify the check/version, exact accessible figure state, answer encoding, supported confidence report and reproducible grading; list omissions. Free-text model self-confidence is not token probability.
 

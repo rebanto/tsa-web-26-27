@@ -27,6 +27,21 @@ export interface SiteHeaderProps {
   };
 }
 
+/**
+ * The name, set the way a tokenizer would split it: one tile per token.
+ */
+export function Wordmark() {
+  return (
+    <span className="wordmark" aria-hidden="true">
+      {SITE.name.split(/(?= )/).map((piece, i) => (
+        <span key={i} className="wordmark__tile">
+          {piece.trim()}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProps) {
   const { events, activeProfile, store } = useProgressEvents();
   const counts = completion(events, shipped);
@@ -40,8 +55,8 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
     <>
       <header className="site-header">
         <div className="page site-header__bar">
-          <a className="site-name" href="/">
-            {SITE.name}
+          <a className="site-name" href="/" aria-label={SITE.name}>
+            <Wordmark />
           </a>
 
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -57,12 +72,14 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
                   title={info.question}
                 >
                   <span className="desktop-nav__section">
-                    <span>{info.name}</span>
+                    <span className="desktop-nav__name">
+                      {info.name}
+                      <span className="desktop-nav__count">
+                        {c.done}/{c.total}
+                        <span className="visually-hidden"> done</span>
+                      </span>
+                    </span>
                     <span className="desktop-nav__question">{info.question}</span>
-                  </span>
-                  <span className="desktop-nav__count">
-                    {c.done}/{c.total}
-                    <span className="visually-hidden"> done</span>
                   </span>
                 </a>
               );

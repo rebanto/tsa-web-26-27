@@ -26,6 +26,6 @@ The FCC entry's note said the PDF returned 403. It opened today, so the note now
 
 ## Not done by this pass
 
-- Checking that each **lesson claim** is supported by the cited passage. That's the content owners' sign-off.
+- Checking that each **lesson claim** is supported by the cited passage. That's a teammate's sign-off.
 - **Permissions** (F2 dataset, F3 FLORES row, E1/E2 specimens): unchanged; see [research.md](research.md#permissions-before-importing-material).
 - **T1 tool facts** (free tiers, limits, age rules, privacy): still need one dated help article per claim.

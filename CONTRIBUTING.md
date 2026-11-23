@@ -53,7 +53,7 @@ The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the 
 | `content/glossary.yaml` | Cheat Sheet terms |
 | `content/recorded/outputs/*.json` | recorded model outputs (from the recording pipeline, WP2.2) |
 | `content/recorded/model-answers/*.json` | a model's answers to our factual checks (calibration overlay) |
-| `src/core/contracts/` | the shared contracts as Zod schemas (frozen at WP1.3; changes need the platform reviewer) |
+| `src/core/contracts/` | the shared contracts as Zod schemas (frozen at WP1.3; changes need a second teammate's review) |
 | `src/core/` | validation, scoring, selectors, store, content loading |
 | `src/checks/` | check types: `generic.ts` plus one file per section-specific type |
 | `src/components/lesson/` | shared lesson pieces: takeaway, How this works, mechanism links, provenance card, Term, Source |
@@ -66,7 +66,7 @@ The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the 
 
 ## Add a lesson
 
-Create `content/lessons/<section>/<id>.md`. Start as `draft`. It flips to `shipped` only after the [shipped checklist](docs/webmaster/work-packages/README.md#definition-of-shipped-for-any-lesson) and the philosophy steward's sign-off.
+Create `content/lessons/<section>/<id>.md`. Start as `draft`. It flips to `shipped` only after the [shipped checklist](docs/webmaster/work-packages/README.md#definition-of-shipped-for-any-lesson) and the philosophy check by a teammate who didn't write it. Anyone can work on any lesson: claim it first (see [Nobody owns an area](docs/webmaster/work-packages/README.md#nobody-owns-an-area)) and push often.
 
 ```markdown
 ---

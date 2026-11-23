@@ -21,11 +21,14 @@ interface Props {
 const { lesson } = Astro.props;
 const allLessons = lessons();
 const all = allLessons.map((l) => ({ ...l.data, url: l.url }));
-const sectionLessons = allLessons.filter((l) => l.data.section === lesson.data.section);
+const sectionLessons = allLessons.filter(
+  ({ data }) => data.section === lesson.data.section &&
+    (lesson.data.status === "draft" || data.status === "shipped"),
+);
 const secInfo = SECTION_INFO[lesson.data.section];
 const noun = lessonNoun(lesson.data.section);
 // Position among the lessons on this build, so it never reads "3 of 1".
-const position = sectionPosition(lesson.data, allLessons.map((l) => l.data));
+const position = sectionPosition(lesson.data, sectionLessons.map((l) => l.data));
 const runningHead = {
   full: `${secInfo.name} · ${noun} ${position} of ${sectionLessons.length} · ${lesson.data.checks.length} checks`,
   short: `${secInfo.name} · ${position}/${sectionLessons.length}`,

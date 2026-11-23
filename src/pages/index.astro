@@ -1,210 +1,679 @@
 ---
 /**
- * WP2.4 Home v1:
- * - Phone (360px): sentence → compact 3-section strip → 15s warm-up → foldout syllabus → Sample Profile button
- * - Chromebook / Desktop (1200px+): warm-up sits beside the 3-column syllabus above the fold
- * Counts are `done of shipped`, filled in live from saved progress (src/scripts/live-progress.ts).
+ * Home. One memorable thing: a real model showing its work (the hero
+ * specimen, from a recorded capture, with its provenance card). Everything
+ * else stays quiet: the 15-second warm-up, how a lesson runs, and the three
+ * sections, each previewed in its own register (manual, workbench, casebook).
+ *
+ * Phone (360px) first: hero text → specimen → warm-up → sections, stacked.
  */
+import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
-import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
-import { lessons, shippedLessons } from "../core/content";
-import { SITE } from "../config/site";
+import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
+import { lessons } from "../core/content";
+import { recordedOutput } from "../core/recorded";
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
 import LiveProgress from "../components/progress/LiveProgress.astro";
+import { figureLabel } from "../core/lesson-numbers";
+import LessonFan from "../components/home/LessonFan.astro";
+import DetectorCrowd from "../components/home/DetectorCrowd.astro";
+import { percent, showToken } from "../figures/NextTokenFan";
 
-const shipped = shippedLessons();
-const shippedIn = (section: (typeof SECTIONS)[number]) => shipped.filter((l) => l.data.section === section);
+// --- Hero specimen: real data only. -------------------------------------
+const capture = recordedOutput("f3-next-token-paris");
+const sentence = "The capital of France is";
+if (!capture.prompt.endsWith(sentence)) throw new Error("Hero sentence must match the recorded prompt.");
+const tiles = encode(sentence).map((id) => ({ id, text: decode([id]) }));
+const first = capture.logprobs![0]!;
+const shown = first.top.slice(0, 3);
+const rest = Math.max(0, 1 - shown.reduce((sum, c) => sum + c.p, 0));
+const modelName = capture.model.split("/").at(-1);
+
+// --- Section bands. ------------------------------------------------------
+const register: Record<Section, { label: string; doing: string }> = {
+  fundamentals: { label: "The manual", doing: "Open up a working model and watch each part do its job." },
+  tools: { label: "The workbench", doing: "Put real tools side by side and test what they claim." },
+  ethics: { label: "The casebook", doing: "Weigh the evidence in real cases, then make the call yourself." },
+};
+const numbered = lessons().map(({ data }) => data);
+const shippedIn = (section: Section) => lessons(section).filter(({ data }) => data.status === "shipped");
 ---
 
 <Base>
   <LiveProgress />
-  <section class="home-hero">
-    <h1>{SITE.name}</h1>
-    <p class="lede">{SITE.description}</p>
-  </section>
-
-  <!-- Compact 3-section strip for 360px phones (visible immediately) -->
-  <ul class="section-strip" aria-label="Course sections">
-    {
-      SECTIONS.map((section) => {
-        const info = SECTION_INFO[section];
-        const list = shippedIn(section);
-        return (
-          <li class="section-strip__item">
-            <a href={`/${section}/`} class="section-strip__link">
-              <span class="section-strip__top">
-                <strong>{info.name}</strong>
-                <span class="mono count">
-                  <span data-live-done data-lessons={list.map((l) => l.data.id).join(" ")}>0</span> of {list.length}
-                  <span class="visually-hidden"> done</span>
-                </span>
-              </span>
-              <span class="section-strip__q">{info.question}</span>
-            </a>
-          </li>
-        );
-      })
-    }
-  </ul>
-
-  <div class="home-main">
-    <div class="home-main__warmup">
-      <HomeWarmup client:idle />
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__text">
+      <h1 id="hero-title" class="hero__title">AI, with the working shown.</h1>
+      <p class="hero__lede">
+        Short, hands-on lessons on how AI really works, how to use it well at school, and what it changes for
+        people. Every answer an AI gives here comes with its probabilities, its sources and its model.
+      </p>
+      <div class="hero__actions">
+        <a class="button" data-variant="primary" href="/fundamentals/">Start with how it works</a>
+        <SampleProfileLink client:idle />
+      </div>
+      <ul class="section-strip" aria-label="Course sections">
+        {SECTIONS.map((section) => (
+          <li><a href={`/${section}/`}>{SECTION_INFO[section].name}</a></li>
+        ))}
+      </ul>
     </div>
 
-    <section class="home-main__syllabus" aria-label="Course syllabus">
-      <h2>Three sections, one chain</h2>
-      <ol class="sections">
-        {
-          SECTIONS.map((section) => {
-            const list = lessons(section);
-            const info = SECTION_INFO[section];
-            const sectionShipped = shippedIn(section);
-            return (
-              <li class="sections__item">
-                <div class="sections__head">
-                  <h3 class="sections__name">
-                    <a href={`/${section}/`}>{info.name}</a>
-                  </h3>
-                  <span class="mono sections__count count">
-                    <span data-live-done data-lessons={sectionShipped.map((l) => l.data.id).join(" ")}>0</span> of{" "}
-                    {sectionShipped.length} done
-                  </span>
-                </div>
-                <p class="sections__question">{info.question}</p>
-                {list.length > 0 ? (
-                  <ul class="sections__lessons">
-                    {list.map((l) => (
-                      <li>
-                        <a href={l.url}>{l.data.title}</a>
-                        {l.data.status === "draft" && <span class="mono"> (draft)</span>}{" "}
-                        <span class="status" data-status="ok" data-lesson-done={l.data.id} hidden>
-                          ✓ Done
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p class="sections__empty">
-                    <a href={`/${section}/`}>Open {info.name}</a>
-                  </p>
-                )}
+    <figure class="specimen" aria-labelledby="specimen-caption">
+      <div class="specimen__sheet">
+        <p class="specimen__step"><span class="specimen__num">1</span> The model reads tokens, not words</p>
+        <ol class="specimen__tiles" aria-label="The sentence split into tokens">
+          {
+            tiles.map((tile, i) => (
+              <li class="specimen__tile" style={`--i:${i}`}>
+                <span class="mono">{showToken(tile.text)}</span>
+                <small class="mono">{tile.id}</small>
               </li>
-            );
-          })
-        }
-      </ol>
-    </section>
-  </div>
+            ))
+          }
+          <li class="specimen__tile specimen__tile--next" style={`--i:${tiles.length}`} aria-label="next token">
+            <span class="mono">?</span>
+          </li>
+        </ol>
 
-  <div class="home-actions">
-    <SampleProfileLink client:idle />
-  </div>
+        <p class="annot"><svg class="annot__arrow" viewBox="0 0 40 28" aria-hidden="true"><path d="M36 26 C 30 10, 18 6, 6 6" /><path d="M12 1 L5 6 L12 11" /></svg><span>Each tile is one token, with its ID underneath. <span class="mono">␣</span> is a space that belongs to the token.</span></p>
+
+        <p class="specimen__step"><span class="specimen__num">2</span> It scores every possible next token</p>
+        <ul class="specimen__bars" aria-label="Probability of each candidate next token">
+          {
+            shown.map((c, i) => (
+              <li class="specimen__bar" data-top={i === 0 || undefined} style={`--i:${i};--p:${Math.max(c.p, 0.012)}`}>
+                <span class="specimen__token mono">{showToken(c.token)}</span>
+                <span class="specimen__track" aria-hidden="true"><span class="specimen__fill" /></span>
+                <span class="specimen__p mono">{percent(c.p)}</span>
+              </li>
+            ))
+          }
+          <li class="specimen__bar specimen__bar--rest" style={`--i:${shown.length};--p:${Math.max(rest, 0.012)}`}>
+            <span class="specimen__token">every other token</span>
+            <span class="specimen__track" aria-hidden="true"><span class="specimen__fill" /></span>
+            <span class="specimen__p mono">{percent(rest)}</span>
+          </li>
+        </ul>
+        <p class="annot"><svg class="annot__arrow" viewBox="0 0 40 28" aria-hidden="true"><path d="M36 26 C 30 10, 18 6, 6 6" /><path d="M12 1 L5 6 L12 11" /></svg><span>The runner-up is <span class="mono">巴黎</span>, "Paris" in Chinese. Likely isn't the
+          same as true, and that gap is where AI mistakes come from.</span></p>
+      </div>
+      <figcaption id="specimen-caption" class="specimen__caption">
+        <span>Fig. 0 · What {modelName} said comes after "{sentence}"</span>
+        <ProvenanceCard output={capture} hideOutput />
+      </figcaption>
+    </figure>
+  </section>
+
+  <LessonFan />
+
+  <section class="try" aria-labelledby="try-title">
+    <div class="try__intro">
+      <h2 id="try-title">Try one in 15 seconds</h2>
+      <p>
+        Is it following rules a person wrote, or patterns it learned from examples? Make the call, say how sure you are,
+        then see why.
+      </p>
+      <ol class="loop" aria-label="How every lesson works">
+        <li><strong>Predict</strong> what will happen</li>
+        <li><strong>Run it</strong> on the real thing</li>
+        <li><strong>See the mechanism</strong> that caused it</li>
+        <li><strong>Update</strong> what you believe</li>
+      </ol>
+    </div>
+    <div class="try__card">
+      <HomeWarmup client:idle />
+    </div>
+  </section>
+
+  <DetectorCrowd />
+
+  <section class="course" aria-labelledby="course-title">
+    <h2 id="course-title" class="course__title">Three sections. Each one answers a different question.</h2>
+
+    <ol class="bands">
+      {
+        SECTIONS.map((section, index) => {
+          const info = SECTION_INFO[section];
+          const list = lessons(section);
+          const shipped = shippedIn(section);
+          return (
+            <li class="band" data-section={section}>
+              <a class="band__link" href={`/${section}/`}>
+                <span class="band__index mono">{index + 1}</span>
+                <span class="band__head">
+                  <span class="band__register">{register[section].label}</span>
+                  <span class="band__name">{info.name}</span>
+                  <span class="band__question">{info.question}</span>
+                </span>
+                <span class="band__doing">
+                  {register[section].doing}
+                  <span class="band__count mono">
+                    <span data-live-done data-lessons={shipped.map(({ data }) => data.id).join(" ")}>0</span>
+                    {" "}of {shipped.length} done
+                  </span>
+                </span>
+              </a>
+
+              {list.length > 0 && (
+                <ul class="mini mini--manual" aria-label={`${info.name} syllabus`}>
+                  {list.map(({ data, url }) => (
+                    <li>
+                      <span class="mono">{figureLabel(data, numbered)}</span>
+                      <div>
+                        <a href={url}>{data.title}</a>
+                        {data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+                        <span class="status" data-status="ok" data-lesson-done={data.id} hidden>? Done</span>
+                        <div>{data.figure.title}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section === "tools" && list.length === 0 && (
+                <dl class="mini mini--bench">
+                  <div><dt>Cost</dt><dd>from the tool's own pricing page</dd></div>
+                  <div><dt>Shows its sources?</dt><dd>tested, with an example</dd></div>
+                  <div><dt>What it does with your data</dt><dd>quoted from its privacy page</dd></div>
+                  <div><dt>Checked on</dt><dd class="mono">a real date, every row</dd></div>
+                </dl>
+              )}
+              {section === "ethics" && list.length === 0 && (
+                <div class="mini mini--case">
+                  <p class="mini__docket mono">Case · 2024 BCCRT 149</p>
+                  <p class="mini__case-title">Moffatt v. Air Canada</p>
+                  <p class="mini__case-q">An airline's chatbot gave a customer wrong advice. Who is responsible?</p>
+                </div>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+  </section>
 </Base>
 
 <style>
-  .home-hero {
-    margin-bottom: var(--space-4);
+  /* ---------- Hero ---------- */
+  .hero {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-4) var(--space-7);
   }
-  .lede {
+  .hero__title {
+    font-size: var(--step-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 0.98;
+    font-weight: 800;
+    max-width: 11ch;
+    margin-bottom: var(--space-5);
+  }
+  .hero__lede {
     font-size: var(--step-1);
-    margin-bottom: var(--space-3);
+    color: var(--ink-muted);
+    max-width: 34rem;
+    margin-bottom: var(--space-5);
   }
-  .count {
-    font-variant-numeric: tabular-nums;
-  }
-  .home-actions {
-    margin-top: var(--space-5);
+  .hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--tap-gap);
   }
+
   .section-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
     list-style: none;
+    margin: var(--space-4) 0 0;
     padding: 0;
-    margin: var(--space-4) 0;
-    display: grid;
-    gap: var(--tap-gap);
-    max-width: none;
   }
-  .section-strip__link {
-    display: grid;
-    gap: 2px;
-    min-height: var(--tap);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-2);
-    background: var(--paper-raised);
-    text-decoration: none;
-    color: var(--ink);
-  }
-  .section-strip__top {
+  .section-strip a {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-  }
-  .section-strip__q {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  .home-main {
-    display: grid;
-    gap: var(--space-5);
-  }
-  .sections {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-3) 0 0;
-    display: grid;
-    gap: var(--space-4);
-    max-width: none;
-  }
-  .sections__item {
-    padding: var(--space-4);
+    justify-content: center;
+    text-align: center;
+    min-height: var(--tap);
     border: 1px solid var(--control);
-    border-radius: var(--radius-2);
-    background: var(--paper-raised);
-  }
-  .sections__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-2);
-  }
-  .sections__name {
-    font-size: var(--step-2);
-    margin-bottom: var(--space-1);
-  }
-  .sections__count {
+    border-radius: var(--radius-1);
+    color: var(--ink);
     font-size: var(--step--1);
-    color: var(--ink-muted);
-    white-space: nowrap;
+    font-weight: 650;
+    padding: var(--space-1);
   }
-  .sections__question {
-    margin: 0 0 var(--space-3);
-    color: var(--ink-muted);
-  }
-  .sections__lessons {
-    margin: 0;
-    padding-left: var(--space-4);
-  }
-  .sections__empty {
-    margin: 0;
-    font-size: var(--step--1);
+  .section-strip a:hover {
+    color: var(--accent);
+    background: var(--accent-wash);
   }
 
-  @media (min-width: 900px) {
-    .section-strip {
-      display: none;
+  /* The specimen: a sheet of graph paper with the model's working on it. */
+  .specimen {
+    margin: 0;
+    align-self: start;
+  }
+  .specimen__sheet {
+    position: relative;
+    padding: var(--space-5) var(--space-4);
+    background: var(--graph), var(--paper-raised);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-2);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .specimen__step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 700;
+    margin: 0 0 var(--space-3);
+  }
+  .specimen__step:not(:first-child) {
+    margin-top: var(--space-5);
+  }
+  .specimen__num {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    font-size: var(--step--1);
+    flex: none;
+  }
+  .specimen__tiles {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: none;
+  }
+  .specimen__tile {
+    display: grid;
+    padding: 0.35rem 0.55rem;
+    background: var(--paper-raised);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-1);
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .specimen__tile small {
+    font-size: 0.6875rem;
+    color: var(--ink-muted);
+  }
+  .specimen__tile--next {
+    border-style: dashed;
+    border-color: var(--accent);
+    color: var(--accent);
+    place-items: center;
+    min-width: 2.6rem;
+  }
+  /* Margin notes in the style of a teacher's annotation. */
+  .annot {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    font-size: var(--step--1);
+    font-style: italic;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  .annot__arrow {
+    flex: none;
+    width: 2.25rem;
+    height: auto;
+    margin-top: -0.35rem;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .specimen__bars {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+    max-width: none;
+  }
+  .specimen__bar {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr 3.5rem;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .specimen__token {
+    font-size: var(--step-0);
+    overflow-wrap: anywhere;
+  }
+  .specimen__bar[data-top] .specimen__token {
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .specimen__bar--rest .specimen__token {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+  .specimen__track {
+    height: 1.1rem;
+    border: 1px solid var(--control);
+    border-radius: 3px;
+    background: var(--paper-raised);
+    overflow: hidden;
+  }
+  .specimen__fill {
+    display: block;
+    height: 100%;
+    width: calc(var(--p) * 100%);
+    background: var(--ink-muted);
+    transform-origin: left;
+  }
+  .specimen__bar[data-top] .specimen__fill {
+    background: var(--accent);
+  }
+  .specimen__bar--rest .specimen__fill {
+    background: repeating-linear-gradient(45deg, var(--control) 0 2px, transparent 2px 6px);
+  }
+  .specimen__p {
+    text-align: right;
+    font-size: var(--step--1);
+  }
+  .specimen__note {
+    margin: var(--space-4) 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .specimen__caption {
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .specimen__caption :global(.prov) {
+    margin: var(--space-1) 0 0;
+    padding-left: var(--space-3);
+  }
+
+  /* One orchestrated moment: the tokens arrive, then the bars are scored. */
+  @media (prefers-reduced-motion: no-preference) {
+    .specimen__tile {
+      animation: tile-in 360ms var(--ease) both;
+      animation-delay: calc(var(--i) * 110ms + 150ms);
     }
-    .sections {
-      grid-template-columns: repeat(3, 1fr);
+    .specimen__fill {
+      animation: bar-grow 800ms var(--ease) both;
+      animation-delay: calc(var(--i) * 120ms + 1000ms);
+    }
+    .specimen__tile--next span {
+      animation: blink 1s steps(2, start) 3 1.0s;
+    }
+  }
+  @keyframes tile-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes bar-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  /* ---------- Try it ---------- */
+  .try {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-6) var(--space-4);
+  }
+  .try__intro p {
+    color: var(--ink-muted);
+  }
+  .loop {
+    list-style: none;
+    counter-reset: loop;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .loop li {
+    counter-increment: loop;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--rule);
+  }
+  .loop li::before {
+    content: counter(loop);
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .try__card :global(.comp-box) {
+    background: var(--paper-raised);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-2);
+    box-shadow: 6px 6px 0 var(--accent);
+  }
+
+  /* ---------- Sections ---------- */
+  .course {
+    padding-block: var(--space-4);
+  }
+  .course__title {
+    max-width: 22ch;
+    margin-bottom: var(--space-6);
+  }
+  .bands {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: none;
+    display: grid;
+  }
+  .band {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+  .band:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .band__link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2) var(--space-4);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .band__index {
+    grid-row: span 2;
+    font-size: var(--step-2);
+    color: var(--accent);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .band__head {
+    display: grid;
+  }
+  .band__register {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .band__name {
+    font-size: var(--step-3);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+  .band__link:hover .band__name,
+  .band__link:focus-visible .band__name {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
+  }
+  .band__question {
+    font-size: var(--step-1);
+    color: var(--ink-muted);
+  }
+  .band__doing {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    color: var(--ink);
+  }
+  .band__count {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  /* Each section previewed in its own register. */
+  .mini {
+    margin: 0;
+    background: var(--paper-raised);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-2);
+    font-size: var(--step--1);
+    max-width: none;
+  }
+  .mini--manual {
+    list-style: none;
+    padding: var(--space-2) var(--space-3);
+  }
+  .mini--manual li {
+    display: flex;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: 1px dashed var(--rule);
+  }
+  .mini--manual a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .mini--manual li:last-child {
+    border-bottom: 0;
+  }
+  .mini--manual .mono {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .mini--bench {
+    padding: var(--space-1) var(--space-3);
+  }
+  .mini--bench div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--rule);
+  }
+  .mini--bench div:last-child {
+    border-bottom: 0;
+  }
+  .mini--bench dt {
+    font-weight: 700;
+  }
+  .mini--bench dd {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+  .mini--bench th,
+  .mini--bench td {
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mini--bench thead th {
+    background: var(--paper-sunk);
+    font-weight: 700;
+  }
+  .mini--bench tbody th {
+    font-weight: 400;
+  }
+  .mini--bench tr:last-child > * {
+    border-bottom: 0;
+  }
+  .mark {
+    font-weight: 800;
+  }
+  .mark--ok {
+    color: var(--ok);
+  }
+  .mark--bad {
+    color: var(--bad);
+  }
+  .mark--unsure {
+    color: var(--unsure);
+  }
+  .mini--case {
+    padding: var(--space-3) var(--space-4);
+    border-left: 5px solid var(--ink);
+  }
+  .mini--case p {
+    margin: 0;
+  }
+  .mini__docket {
+    color: var(--ink-muted);
+  }
+  .mini__case-title {
+    font-weight: 800;
+    font-size: var(--step-1);
+    font-style: italic;
+  }
+
+  /* ---------- Wider screens ---------- */
+  @media (min-width: 600px) {
+    .specimen__sheet {
+      padding: var(--space-6);
+    }
+    .specimen__bar {
+      grid-template-columns: 7.5rem 1fr 4rem;
+    }
+  }
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: 1.05fr 1fr;
+      align-items: center;
+      gap: var(--space-7);
+      padding-block: var(--space-6) var(--space-8);
+      min-height: min(40rem, calc(100dvh - 4rem));
+    }
+    .try {
+      grid-template-columns: 1fr minmax(20rem, 26rem);
+      align-items: start;
+      gap: var(--space-7);
+    }
+    .band {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+      gap: var(--space-6);
+    }
+    .band__link {
+      grid-template-columns: 3rem 1fr;
     }
   }
   @media (min-width: 1200px) {
-    .home-main {
-      grid-template-columns: minmax(20rem, 24rem) 1fr;
+    .band__link {
+      grid-template-columns: 3rem 1fr 1fr;
       align-items: start;
+    }
+    .band__index {
+      grid-row: auto;
     }
   }
 </style>

@@ -18,7 +18,7 @@
 
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
-| A. F2 classifier | dataset, our classifier, Break It Mode | 3.1 | |
+| A. F2 classifier | dataset, our classifier, Break It Mode | 3.1 | Aman (with Claude agent): classifier + Break It started, branch `f2-classifier-demo` |
 | B. F3 tokenizer + Token Tax | tokenizer, merges panel, 4-language meter | 3.2 | |
 | C. F3 next-word fan | recorded probabilities, fan, training-loss tie-in | 3.3 | |
 | D. Platform hardening | fallbacks, export/import, performance, a11y | 3.4 | |
@@ -26,15 +26,19 @@
 ## Milestones
 
 ### 3.1 F2 Train & break a classifier · Tue Nov 24 · figure `4.2`
-- [ ] Real Clickbait vs. Normal headlines (cited), two features (`ALL-CAPS` share vs. `!` count) on a 2D chart (drag-a-threshold).
-- [ ] Our own tiny classifier, written by us and explainable line by line; the fence redraws as points move.
-- [ ] **Break It Mode:** corrupt 30% of labels, drop half the data, inject noise, overfit. The learner **predicts what fails before Run**, with the dial.
+- [ ] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart.
+- [ ] Our own tiny classifier, written by us and explainable line by line. The fence redraws when the learner flips a label or adds a headline.
+- [ ] **Break It Mode:** mislabel clickbait as normal, drop half the data, inject noise, overfit. The learner **predicts the most frequent accuracy outcome before Run**, then compares 20 draws and held-back log loss.
 - [ ] `How this works`: the update rule and current weights in plain math.
-- [ ] Phone: tap a point, then tap where it goes, or nudge buttons; Break It options as a 2×2 chip grid ([mobile.md](../mobile.md#every-p0-figure-on-a-phone)).
-- [ ] 2 checks with the dial; text/table fallback for the chart; takeaway card. `mechanisms: [learning-from-data]`.
+- [ ] Phone: tap a point, choose a headline if several share the spot, and flip its label. Keyboard and table controls offer the same action. Break It options use a 2×2 chip grid ([mobile.md](../mobile.md#every-p0-figure-on-a-phone)).
+- [ ] 2 checks, with the dial on the wrong-label check; text/table fallback for the chart; takeaway card. `mechanisms: [learning-from-data]`.
 - [ ] "Model Breaker" badge criteria: correctly predicted the outcome of every Break It option.
 
-**Done when:** shipped, with the steward's sign-off.
+**Done when:** shipped, with a teammate's philosophy check.
+
+**Design decision, PR #2**
+
+Flipping a label is the primary chart interaction. The headline and its position stay fixed, so the moving fence shows what the label taught the model. To change training inputs, type and label a new headline. Break It's Add noise option deliberately shifts measurements as an experiment.
 
 ### 3.2 F3 part 1: tokenizer + Token Tax · Tue Nov 24 · figure `4.3`
 - [ ] A real JS tokenizer (a maintained port of a production tokenizer; cited): type anything, see tiles + IDs live.
@@ -52,7 +56,7 @@
 - [ ] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*.
 - [ ] 2 checks with the dial; takeaway card. `mechanisms: [tokens, next-token-probability]`.
 
-**Done when:** F3 is shipped, with the steward's sign-off.
+**Done when:** F3 is shipped, with a teammate's philosophy check.
 
 ### 3.4 Platform hardening · Wed Nov 25
 - [ ] All 6 compositions: reduced-motion fallback and text/table fallback; worked state renders before heavy code loads.
@@ -76,3 +80,5 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | lanes A–C can start demo logic any time |
 | 2026-11-21 | B | Codex (agent) | Partial WP3.2: pinned real cl100k_base tokenizer; text tiles, IDs, raw UTF-8 bytes, reversible decoding, bounded word-merge trace, lazy vocabulary, generated worked state and draft F3 integration. | Still open: reviewed parallel-language passage and Token Tax activity; real-phone testing; human prose/check/source review; WP3.3 model recordings and next-token activity. F3 remains draft and does not yet declare next-token-probability. |
+| 2026-11-22 | A | Aman, Claude (agent) | Partial WP3.1 on branch `f2-classifier-demo`: our own logistic regression (`src/figures/classifier.ts`) learning from two measurements counted from each headline (ALL-CAPS share, `!` count); chart with the fence and shaded sides; Break It Mode (mislabel 30%, drop half, add noise, overfit) with a prediction before each run, before/after scores on held-back headlines and a numbered random draw; flip a label by hand; try your own headline; live weights and update rule; table fallback; 22 tests. Audited by a second agent (Codex); its findings were fixed except dragging dots. Draft lesson `f2-train-and-break` with 2 checks. Uses **sample headlines written for the draft**, labeled as sample in the figure. | Still open: clear and cite a real headline subset (Webis-Clickbait-17 license unverified) and swap it in for the samples; human lesson prose, takeaways and check review; textbook chapter citation; real-phone test; steward sign-off; the Model Breaker badge. **Team decision needed:** the milestone says the learner drags points, but each dot's position is measured from its headline's text, so moving it would make dot and text disagree. This draft offers flip-a-label and type-your-own-headline instead; decide whether to add dragging anyway. On the sample data, mislabeling usually lowers the score on new headlines while drop half, noise and overfit usually don't. The result text reports what actually happened in each run, so recheck the explanations once real data is in. |
+| 2026-11-22 | A | Codex (agent) | PR #2 review fixes: 56 held-back sample headlines, 20 numbered draws per prediction, accuracy frequencies and median log loss, tap and keyboard label flips, training additions, and accessible table and announcement updates. The draft still uses sample data. | Before shipping: clear and cite real data, rerun the outcome checks on it, review the prose and checks, pick the textbook chapter, test on a phone, and get steward sign-off. |
