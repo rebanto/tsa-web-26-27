@@ -5,6 +5,7 @@ order: 2
 title: Prompts & studying with AI
 status: draft
 because: [next-token-probability]
+terms: [Token, Context window]
 takeaway:
   howItWorks: The model predicts each next token from the context it can see, including your prompt and the reply so far.
   so: When you study, ask for a hint that leaves you a step to do, then try a fresh problem on your own.
@@ -17,10 +18,10 @@ figure:
   component: T2PromptPairs
   demo: false
   howItWorks:
-    summary: This page serves four saved prompts and replies as HTML.
+    summary: The page displays four saved prompts and replies. There is no live model behind the controls.
     blocks:
-      - text: The Weak and Strong controls switch which example is visible on a narrow screen. A disclosure reveals the saved algebra replies. The Coach and Shortcut tabs switch between two separate first replies. On a wide screen each pair sits side by side.
-      - text: We ran the same local Qwen model with the same settings for all four prompts. Open any recording label for the exact prompt, model revision, and capture settings. The page runs no model and sends no prompts.
+      - text: On a phone, Weak and Strong switch the visible prompt and its reply together. Open the reply disclosure to see the recording. Coach and Shortcut switch between the first turns of two separate chats. Both examples in each pair sit side by side on larger screens.
+      - text: We used the same local Qwen model and decoding settings for all four prompts. Open a recording label to see the exact prompt, model revision, and capture settings.
 checks:
   - id: t2-check-prompt-context
     type: multiple-choice
@@ -49,8 +50,12 @@ sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-
 
 <!-- Codex drafted this lesson at the team lead's request. Independent review is pending. -->
 
-You got the right value for *x*. Could you explain why your first step was allowed? Read the two algebra prompts and guess which reply would help you explain that step. Then reveal what the same model said to each.
+Say a chatbot solves **3x + 5 = 20** for you. Could you explain why its first step was allowed? In the figure, compare two ways to ask the same [Qwen model](/references/#qwen25-7b-instruct) for a solution.
 
-The prompt is part of the [context the model uses to predict its next token](https://huggingface.co/docs/transformers/v4.57.3/en/llm_tutorial). As the reply grows, the model uses the text it has already written, too. The *context window* is the amount of text, measured in tokens, the model can consider at once. In a long chat, a reply can only draw on earlier instructions that are still in its input.
+The prompt is part of the context the model uses to predict the next [token](/cheat-sheet/#term-token). As the reply grows, the model uses the text it has already generated, too.[@transformers-text-generation-4573] Its [context window](/cheat-sheet/#term-context-window) limits how many tokens it can consider at once. In a long chat, restate an important instruction if it has fallen out of the input.
 
-When you're studying, decide which part you want to do yourself. Ask for one hint, write your next line, then check it against the original equation. That choice is one way to practice the [critical judgment UNESCO calls for](https://www.unesco.org/en/articles/ai-competency-framework-students). At the end, try one step on a fresh equation from memory. That gives you a quick check on that step today. To see what stuck, try a whole problem later with your notes closed.
+To check a solution, put the value back into the original equation and see whether both sides match. When solving, you can subtract the same amount from both sides or divide them by the same nonzero number.[@openstax-elementary-algebra-2e] Use those rules to check the model's reasoning as well as its final value.
+
+In the second pair, ask yourself what work each reply leaves for you. A worked answer can help you review a step after trying it. If you want to practice choosing a step, ask for one question at a time and try the next line yourself. Decide whether the hint actually helps. That judgment is part of what UNESCO asks students to practice with AI.[@unesco-student-ai-framework-2024]
+
+At the end, try one step on a fresh equation from memory. It checks that step today. Try a whole problem later with your notes closed to see what stuck.

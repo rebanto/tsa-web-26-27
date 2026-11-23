@@ -45,6 +45,8 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [x] Compare the first recorded **Coach** and **Shortcut** replies to the same algebra problem, ending in a one-question recall check. The recording batch captured one turn per prompt.
 - [x] Phone: `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs.
 - [x] 2 checks; takeaway card.
+- [x] Link to shipped F3 for next-token prediction and verify the T2 sources.
+- [ ] Independent prose, takeaway and philosophy review, plus physical-phone verification, before shipping.
 
 ### 4.4 Recordings and tool facts · Wed Nov 25
 - [ ] Batch 2: everything T2–T4 and Ethics need (E1 excerpts if any are model-written, E2 specimens if recorded).
@@ -67,3 +69,4 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 | 2026-11-21 | all | — | package written | waits on WP2 |
 | 2026-11-23 | D · 4.4 | Codex (agent) | T2–T4 local captures ready for teammate review | Use the [actual probe results](../recording-specifications.md#batch-2-results-2026-11-23). The product calculation and Neptune citation supply observable flaws. Both agreement probes reject the false claim. Review T3 evidence and use the actual T2 replies before scripting any later turns. |
 | 2026-11-23 | C · 4.3 | Codex (agent) | T2 implemented as a draft in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15) | Independent philosophy review, Firefox and a physical phone check. F3 must ship before T2 can ship. |
+| 2026-11-23 | C · 4.3 | Codex (agent) | Integrated T2 with the course path and shipped F3 in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15). Finalized the article, checked its sources and completed the author philosophy pass. | Arrange independent review of the prose, takeaway and philosophy, and a physical-phone check. |

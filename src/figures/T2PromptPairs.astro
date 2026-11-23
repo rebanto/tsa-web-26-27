@@ -12,13 +12,13 @@ const study = [
     id: "coach",
     name: "Coach",
     capture: recordedOutput("t2-coach-turn-1"),
-    observation: "You still have to choose a step. The question is a little muddy: dealing with the 5 is one way to isolate 3x.",
+    observation: "You still have to choose a step. The two options overlap because removing the 5 would isolate 3x.",
   },
   {
     id: "shortcut",
     name: "Shortcut",
     capture: recordedOutput("t2-shortcut-turn-1"),
-    observation: "You get a worked solution and a check. To practice, cover the reply and do the first step yourself.",
+    observation: "The reply does the algebra and checks the answer. Try the Coach approach when you want to choose the first step yourself.",
   },
 ] as const;
 ---
@@ -27,7 +27,7 @@ const study = [
   <section class="t2__algebra" aria-labelledby="t2-algebra-title">
     <h2 id="t2-algebra-title">Ask for a solution</h2>
     <fieldset class="segmented t2__segments">
-      <legend class="t2__visually-hidden">Algebra prompt</legend>
+      <legend class="visually-hidden">Algebra prompt</legend>
       {algebra.map(({ name }, index) => (
         <label>
           <input type="radio" name="t2-algebra" value={name} checked={index === 0} />
@@ -43,8 +43,9 @@ const study = [
         </div>
       ))}
     </div>
+    <p class="t2__guess">Which reply do you think will help you explain the first step?</p>
     <details class="t2__replies">
-      <summary>Compare recorded replies</summary>
+      <summary class="button">Show recorded replies</summary>
       <div class="t2__pair">
         {algebra.map(({ name, capture, observation }) => (
           <div class="t2__example" data-version={name}>
@@ -54,7 +55,7 @@ const study = [
           </div>
         ))}
       </div>
-      <p class="t2__note">One detail to check yourself: dividing both sides by the same number preserves equality <a href="https://openstax.org/books/elementary-algebra-2e/pages/2-2-solve-equations-using-the-division-and-multiplication-properties-of-equality">when that number is nonzero</a>.</p>
+      <p class="t2__note">The Strong reply divides by 3 correctly. Its general rule needs one more detail: <a href="https://openstax.org/books/elementary-algebra-2e/pages/2-2-solve-equations-using-the-division-and-multiplication-properties-of-equality">the divisor must be nonzero</a>.</p>
     </details>
   </section>
 
@@ -63,7 +64,7 @@ const study = [
     <p class="t2__note">Same equation, two separate chats. Each stops after the first recorded reply.</p>
     <div class="t2__tabs" role="tablist" aria-label="Study approach" hidden>
       {study.map(({ id, name }, index) => (
-        <button type="button" id={`t2-${id}-tab`} role="tab" aria-controls={`t2-${id}-panel`} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
+        <button class="button" type="button" id={`t2-${id}-tab`} role="tab" aria-controls={`t2-${id}-panel`} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
           {name}
         </button>
       ))}
@@ -102,9 +103,11 @@ const study = [
         panel.hidden = !wide && !selected;
         if (wide) {
           panel.removeAttribute("role");
+          panel.removeAttribute("tabindex");
           panel.setAttribute("aria-labelledby", tab.id.replace(/-tab$/, "-title"));
         } else {
           panel.setAttribute("role", "tabpanel");
+          panel.tabIndex = 0;
           panel.setAttribute("aria-labelledby", tab.id);
         }
       });
@@ -155,14 +158,7 @@ const study = [
     margin: 0 0 var(--space-2);
     font-size: var(--step-1);
   }
-  .t2__visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .t2__segments,
+  .segmented.t2__segments,
   .t2__tabs {
     margin-bottom: var(--space-3);
   }
@@ -171,32 +167,19 @@ const study = [
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--tap-gap);
   }
-  .t2__tabs button,
-  .t2__replies > summary {
-    min-width: var(--tap);
-    min-height: var(--tap);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-2);
-    background: var(--paper-raised);
-    color: var(--ink);
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .t2__tabs button[aria-selected="true"] {
+  .t2__segments label:has(input:checked) {
     border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-  .t2__tabs button:not([aria-selected="true"]):hover,
-  .t2__segments label:not(:has(input:checked)):hover,
-  .t2__replies > summary:hover {
     background: var(--accent-wash);
   }
-  .t2__tabs button:active,
-  .t2__segments label:active,
-  .t2__replies > summary:active {
-    box-shadow: inset 0 0 0 2px currentColor;
+  .t2__segments input:checked + span {
+    color: var(--accent);
+  }
+  .t2__segments label:not(:has(input:checked)):hover {
+    background: var(--paper-sunk);
+    border-color: var(--ink);
+  }
+  .t2__segments label:active {
+    background: var(--rule);
   }
   .t2__pair {
     display: grid;
@@ -206,9 +189,8 @@ const study = [
     min-width: 0;
   }
   .t2__example :global(.prov) {
-    padding: var(--space-3);
-    margin: var(--space-3) 0;
-    background: var(--paper-raised);
+    margin: var(--space-2) 0 var(--space-3);
+    border-left: 1px solid var(--control);
     overflow-wrap: anywhere;
   }
   .t2__prompt {
@@ -229,19 +211,20 @@ const study = [
     margin: 0 0 var(--space-3);
     color: var(--ink-muted);
   }
-  .t2__replies {
-    margin-top: var(--space-3);
+  .t2__guess {
+    margin-block: var(--space-3);
   }
   .t2__replies > summary {
     width: fit-content;
   }
-  .t2__replies > .t2__pair {
+  .t2__replies > .t2__pair,
+  .t2__replies > .t2__note {
     margin-top: var(--space-4);
   }
   .t2__study {
     margin-top: var(--space-5);
     padding-top: var(--space-5);
-    border-top: 1px solid var(--control);
+    border-top: 1px solid var(--rule);
   }
   @media (width < 900px) {
     .t2__algebra:has(input[value="Weak"]:checked) [data-version="Strong"],
