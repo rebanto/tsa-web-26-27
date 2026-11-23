@@ -4,7 +4,7 @@
  * also drags, with tap and step-button alternatives). All six are playable on
  * /dev/components/ in previews.
  */
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { clampThreshold, passing, thresholdAt, thresholdKey, THRESHOLD_MAX, THRESHOLD_MIN } from "./threshold";
 import type { Composition } from "../../core/contracts/lesson";
 import { ToolBrowser } from "../tools/ToolBrowser";
@@ -250,6 +250,31 @@ function DragAThreshold({ config }: { config: Record<string, unknown> }) {
 interface CaseStep {
   heading: string;
   fact: string;
+  source?: string;
+  decision?: {
+    prompt: string;
+    choices: { label: string; reply: string }[];
+  };
+}
+
+function CaseDecision({ prompt, choices }: NonNullable<CaseStep["decision"]>) {
+  const name = useId();
+  const [picked, setPicked] = useState<number | null>(null);
+
+  return (
+    <>
+      <fieldset className="mc-list">
+        <legend className="check-card__sub">{prompt}</legend>
+        {choices.map(({ label }, i) => (
+          <label className="mc-option" key={label}>
+            <input type="radio" name={name} checked={picked === i} onChange={() => setPicked(i)} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p role="status">{picked === null ? "" : choices[picked]?.reply}</p>
+    </>
+  );
 }
 
 function CaseFold({ config, rulingTarget }: { config: Record<string, unknown>; rulingTarget?: string }) {
@@ -260,16 +285,25 @@ function CaseFold({ config, rulingTarget }: { config: Record<string, unknown>; r
         { heading: "Step 2", fact: "Additional context changes the picture." },
       ];
   const [visibleCount, setVisibleCount] = useState(1);
+  const latestFact = useRef<HTMLParagraphElement>(null);
+  const hasDecision = steps.some((step) => step.decision);
+
+  useEffect(() => {
+    if (hasDecision && visibleCount > 1) latestFact.current?.focus();
+  }, [hasDecision, visibleCount]);
 
   return (
     <div>
       <ol className="case-timeline">
         {steps.slice(0, visibleCount).map((s, idx) => (
           <li key={s.heading} className="case-timeline__item">
-            <p className="case-timeline__step mono">
+            <p className="case-timeline__step mono"
+              ref={idx === visibleCount - 1 ? latestFact : undefined}
+              tabIndex={hasDecision ? -1 : undefined}>
               Fact {idx + 1} of {steps.length} · {s.heading}
             </p>
-            <p>{s.fact}</p>
+            <p>{s.fact} {s.source && <a href={`/references/#${s.source}`}>Source</a>}</p>
+            {s.decision && <CaseDecision {...s.decision} />}
           </li>
         ))}
       </ol>
@@ -282,7 +316,7 @@ function CaseFold({ config, rulingTarget }: { config: Record<string, unknown>; r
         >
           Reveal next fact ({visibleCount}/{steps.length})
         </button>
-      ) : rulingTarget && <a className="button button--primary" href={`#${rulingTarget}`}>Make your ruling ↓</a>}
+      ) : !hasDecision && rulingTarget && <a className="button button--primary" href={`#${rulingTarget}`}>Make your ruling ↓</a>}
     </div>
   );
 }

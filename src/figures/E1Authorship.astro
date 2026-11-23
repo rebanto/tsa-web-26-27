@@ -12,11 +12,10 @@ interface Props {
 
 const { lessonId, config } = Astro.props;
 const samples = config.samples as AuthorshipSample[];
-const caseEvidence = config.caseEvidence as { heading: string; fact: string; source?: string }[];
 const registry = sources();
 ---
 
-<E1Authorship client:visible lessonId={lessonId} caseEvidence={caseEvidence}
+<E1Authorship client:visible lessonId={lessonId}
   samples={samples.map((sample) => ({ id: sample.id, synthetic: "recording" in sample }))}>
   {samples.map((sample, index) => (
     <div class="authorship__sample" data-sample={index}>

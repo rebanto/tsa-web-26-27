@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../styles/ethics.css";
 
 const rules = [
@@ -87,10 +87,9 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
 
   const policyText = ["Class AI policy draft", ...policyLines, "", disclosure].join("\n");
 
-  function goTo(next: number) {
-    setIndex(next);
-    stageHeading.current?.focus();
-  }
+  useEffect(() => {
+    if (index >= 0) stageHeading.current?.focus();
+  }, [index]);
 
   async function copy(text: string, label: string) {
     setCopyMessage("");
@@ -119,7 +118,6 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
           <h2 id="policy-test-heading" ref={stageHeading} tabIndex={-1}>
             {scenario ? scenario.title : index < 0 ? "Stress-test your rules" : "Your policy after five tests"}
           </h2>
-          {index < 0 && <p>Try the starter rules as written or change a switch. The five cases show how those choices would play out.</p>}
           {scenario && (
             <>
               <p>Stress test {index + 1} of {scenarios.length}</p>
@@ -135,22 +133,19 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
           )}
           {index < scenarios.length ? (
             <div className="class-policy__actions">
-              {index > 0 && <button type="button" className="button" onClick={() => goTo(index - 1)}>Previous test</button>}
-              <button type="button" className="button" data-variant="primary" onClick={() => goTo(index + 1)}>
+              {index > 0 && <button type="button" className="button" onClick={() => setIndex(index - 1)}>Previous test</button>}
+              <button type="button" className="button" data-variant="primary" onClick={() => setIndex(index + 1)}>
                 {index < 0 ? "Run stress tests" : index === scenarios.length - 1 ? "Review policy" : "Next test"}
               </button>
             </div>
           ) : (
-            <>
-              <p>Change any rule and rerun a case to see what it would change.</p>
-              <button type="button" className="button" onClick={() => goTo(0)}>Review the tests</button>
-            </>
+            <button type="button" className="button" onClick={() => setIndex(0)}>Review the tests</button>
           )}
         </section>
       </div>
 
-      <section className="class-policy__output" aria-labelledby="policy-output-heading">
-        <h2 id="policy-output-heading">Copy or print your draft</h2>
+      <details className="class-policy__output disclosure">
+        <summary>Copy or print your draft</summary>
         <label className="class-policy__style">
           Disclosure style
           <select value={style} onChange={(event) => { setStyle(event.target.value as Style); setCopyMessage(""); }}>
@@ -171,7 +166,7 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
           <button type="button" className="button" onClick={() => window.print()}>Print policy</button>
         </div>
         <p role="status">{copyMessage}</p>
-      </section>
+      </details>
     </div>
   );
 }

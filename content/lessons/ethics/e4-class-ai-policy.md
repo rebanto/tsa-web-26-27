@@ -4,6 +4,14 @@ section: ethics
 order: 4
 title: "Write your class’s AI policy"
 status: shipped
+predict: "A lab report discloses AI help and cites a paper you can't find. What would you ask to see first?"
+predictChoices:
+  - label: "The original lab notes"
+    reply: "Start with how the student collected the data. See what the lab test would still ask you to check."
+  - label: "The cited paper"
+    reply: "Start by tracing the claim. See what your rule says about the rest of the work."
+  - label: "What the AI tool helped with"
+    reply: "Start with the disclosure. See how far that gets you in the lab test."
 because: [learning-from-data, next-token-probability]
 takeaway:
   howItWorks: "A model can offer useful hints or generate the work a student is supposed to practice. Classifiers and generated sources both need independent checks."
@@ -51,10 +59,24 @@ sources: [unesco-student-ai-framework-2024, nist-genai-profile-2024, liang-2023,
 terms: ["Five Ethical Lenses"]
 ---
 
-Imagine your class allows AI for brainstorming. On Friday, a student turns in a lab report with an AI disclosure, a list of citations and a table of measurements. What should the class check before accepting the work?
+<!-- step: Pick the skill to protect -->
 
-Try five rules and see how they handle five situations. For each one, ask what skill the assignment is meant to show and which evidence a student could reasonably provide. The [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) give you ways to weigh the costs, the benefits and whose information is involved. UNESCO’s student framework puts this kind of critical judgment at the center of AI literacy.[@unesco-student-ai-framework-2024]
+Imagine your class allows AI for brainstorming. A student turns in a lab report with an AI disclosure, citations and measurements. What evidence would show that the student practiced the skill the lab was meant to teach?
+
+<!-- step: Test your rules -->
+
+1. Set the five switches to match the rules you’d want in class.
+2. **Run stress tests**. Flip a rule during a test to see the other outcome.
+3. After the fifth case, **Review policy** and open **Copy or print your draft** to keep it.
+
+<!-- figure -->
+
+<!-- step: Check what the rules miss -->
 
 A language model can generate a confident claim with a plausible citation. Trace the claim to a source and check what it says. When a tool receives information about classmates, the way it handles that data depends on the service.[@nist-genai-profile-2024]
 
-Take your draft into a class discussion. A disclosure can say what help you used and what you checked. Use the style examples to start writing that note.[@mla-ai-disclosure][@apa-ai-disclosure]
+Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to weigh who benefits, who bears the costs, and whose information is involved. UNESCO’s student framework puts this kind of critical judgment at the center of AI literacy.[@unesco-student-ai-framework-2024]
+
+<!-- step: Bring a draft to class -->
+
+A disclosure can say what help you used and what you checked. Use the style examples to start your own note.[@mla-ai-disclosure][@apa-ai-disclosure] Take your draft to class and ask what evidence students could reasonably provide under the rules.
