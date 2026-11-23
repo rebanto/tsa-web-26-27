@@ -11,14 +11,14 @@ import "../styles/investigations.css";
     <h2>Probe deck</h2>
     <div class="investigation__chips" role="group" aria-label="Choose four distinct probes">
       {PROBES.map(({ id, title }) => (
-        <button type="button" class="button" data-probe={id} aria-pressed="false">{title}</button>
+        <button type="button" class="button" data-probe={id} aria-pressed="false" disabled>{title}</button>
       ))}
     </div>
     <button type="button" class="button investigation__restart" data-reset hidden>Start a new round</button>
   </div>
   <section class="investigation__transcript" aria-label="Probe transcript">
     <h2>Transcript</h2>
-    <p data-empty>Pick a probe to see its prompt and recorded reply. To test a calculation, for example, work it out first and compare the final number.</p>
+    <p data-empty>Try checking a number by breaking it into parts. For 12 × 14, work out 120 + 48 to get 168. Pick a probe to compare a recorded reply with evidence of your own.</p>
     <ol class="investigation__transcript-list" data-transcript></ol>
     <button type="button" class="button" data-variant="primary" data-reveal disabled>Compare your findings</button>
     <p class="investigation__note" role="status" data-progress>Play four probes and mark an observation for each.</p>
@@ -144,6 +144,8 @@ import "../styles/investigations.css";
         update();
         buttons[0]?.focus();
       });
+
+      update();
     }
   }
 
