@@ -1,0 +1,180 @@
+/* Progress page: mastery grid (after Khan Academy) and calibration chart (after Artificial Analysis). */
+.widget-card--wide {
+  margin-bottom: var(--space-5);
+}
+.widget-card .how__summary {
+  min-height: var(--tap);
+  align-content: center;
+}
+.widget-card .how + .how {
+  margin-top: var(--tap-gap);
+}
+.mastery__legend {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  max-width: none;
+  font-size: var(--step--1);
+}
+.mastery__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.mastery__section {
+  border-top: 1.5px solid var(--ink);
+  padding-top: var(--space-3);
+  margin-top: var(--space-4);
+}
+.mastery__name {
+  font-size: var(--step-1);
+  margin-bottom: var(--space-2);
+}
+.mastery__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  border-radius: var(--radius-2);
+}
+.mastery__row[data-next] {
+  background: var(--accent-wash);
+}
+.mastery__lesson {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  flex: 1 1 14rem;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.mastery__lesson:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.mastery__next {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--accent);
+}
+.mastery__squares {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: none;
+}
+.sq {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 6px;
+  border: 2px solid var(--control);
+  background: var(--paper-raised);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.sq--right {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.sq--missed {
+  border-color: var(--bad);
+  color: var(--bad);
+  background: var(--bad-wash);
+}
+.sq--ruled {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.sq--star {
+  border-style: dashed;
+  color: var(--control);
+}
+.sq--star-on {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+.mastery__empty {
+  color: var(--ink-muted);
+}
+
+/* Calibration chart on the ink panel. */
+.calibration-panel {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  background: var(--ink);
+  border-radius: var(--radius-2);
+}
+.calibration {
+  margin: 0;
+}
+.calibration svg {
+  width: 100%;
+  min-width: 440px;
+  height: auto;
+  display: block;
+}
+.calibration__plot { overflow-x: auto; }
+.mastery__draft { font-size: var(--step--1); color: var(--ink-muted); font-weight: 400; }
+.progress-grid > *, .calibration-panel, .widget-card { min-width: 0; }
+.calibration__grid {
+  stroke: #3a3e47;
+  stroke-dasharray: 2 4;
+}
+.calibration__tick,
+.calibration__axis {
+  fill: #b9bcc4;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.calibration__axis {
+  font-family: var(--font-text);
+  font-size: 13px;
+}
+.calibration__ideal {
+  stroke: #8a8f99;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+.calibration__ideal-label {
+  fill: #b9bcc4;
+  font-size: 12px;
+  font-style: italic;
+}
+.calibration__line {
+  fill: none;
+  stroke: #8fa6ff;
+  stroke-width: 2.5;
+}
+.calibration__dot {
+  fill: #8fa6ff;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.calibration__label {
+  fill: #8fa6ff;
+  font-weight: 800;
+  font-size: 15px;
+}
+.calibration__caption {
+  margin-top: var(--space-3);
+  color: #b9bcc4;
+  font-size: var(--step--1);
+}

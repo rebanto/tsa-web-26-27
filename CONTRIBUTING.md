@@ -39,6 +39,7 @@ Hosting is Vercel (project `tsa-web-26-27`, production at https://tsa-web-26-27.
 - **Previews also build draft lessons** (marked "~ Draft", hidden from search engines) and the component page at `/dev/components/`, so you can check your work on a real phone. Production builds shipped lessons only.
 - **Every push to `main`** deploys production.
 - PRs from forks get CI but no deploy, because they can't see the token.
+- **Uptime:** `.github/workflows/uptime.yml` requests `/` and `/progress/` on production every 15 minutes. If either doesn't answer 200, it opens one issue labelled `uptime` (or comments on the open one, at most hourly) and the run fails. Close the issue once the site is back. Run it by hand from the Actions tab with "Run workflow".
 
 The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the "Rebanto's projects" team; it expires every 90 days, so replace it in Settings → Secrets and variables → Actions) and the repo variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. You never need a Vercel account to open a preview. Deploy from your own machine only if the workflow is down: `npx vercel deploy` (needs access to the Vercel team).
 
@@ -56,8 +57,9 @@ The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the 
 | `src/core/` | validation, scoring, selectors, store, content loading |
 | `src/checks/` | check types: `generic.ts` plus one file per section-specific type |
 | `src/components/lesson/` | shared lesson pieces: takeaway, How this works, mechanism links, provenance card, Term, Source |
-| `src/components/checks/` | confidence dial, check bar, check stub |
-| `src/components/compositions/` | the six figure compositions (stubs until WP2.1) |
+| `src/components/checks/` | check engine (steps, one-key answers, answer reveals), confidence dial, check bar |
+| `src/components/ui/` | `Sheet`: the bottom sheet (phones) / side panel (desktop) primitive |
+| `src/components/compositions/` | the six figure compositions, each usable by tap alone |
 | `src/styles/` | tokens, base, controls |
 | `src/fixtures/` | labeled sample data for the dev page and tests. Never shown on the judged site. |
 | `scripts/` | CI checks |
@@ -120,6 +122,10 @@ Create `src/checks/<type>.ts` that calls `registerCheckType({ type, grading, pay
 
 Add an entry to the right `content/sources/*.yaml` the day you use it. Set `verified: true` only after you've opened the source and checked every field. Web sources need `url` and `accessed`, and tool facts need `checkedOn`.
 
+### Cite a source in lesson prose
+
+Write `[@source-id]` straight after the claim it supports, e.g. `ELIZA used short substitution rules.[@weizenbaum-1966]`. The lesson page turns it into a numbered source note: on phones the number expands the note in place when tapped, and from 900px the note sits in the margin. An id that isn't in `content/sources/` fails the build. In `.astro` pages use `<Source id="weizenbaum-1966" n={1} />` for the same note.
+
 ## Add a glossary term
 
 Add `{ term, short, long?, seeAlso?, lessons? }` to `content/glossary.yaml`. Term definitions are human-written.
@@ -128,7 +134,7 @@ Add `{ term, short, long?, seeAlso?, lessons? }` to `content/glossary.yaml`. Ter
 
 ### F3 worked tokenizer state
 
-The vocabulary is loaded lazily. `src/fixtures/tokenizer-worked.json` is a small, real worked state rendered before that chunk loads. Run `npm run tokenizer:example` after changing the pinned tokenizer or worked text; tests compare the fixture to the real encoder. Keep `TOKENIZER_VERSION` in sync with the exact dependency version. This is computed tokenizer data, not a recorded language-model response.
+The vocabulary is loaded lazily. `src/fixtures/tokenizer-worked.json` is a small, real worked state rendered before that chunk loads. Run `npm run tokenizer:example` after changing the pinned tokenizer or worked text; tests compare the fixture to the real encoder. The same script writes `src/fixtures/token-tax.json`, the Token Tax counts for the FLORES-200 sentence in `src/figures/tokenizer-passage.ts`. That text must stay byte for byte equal to the source registry entry `flores-200-dev-352`; the tests check this. Keep `TOKENIZER_VERSION` in sync with the exact dependency version. This is computed tokenizer data, not a recorded language-model response.
 
 ### Model recordings
 

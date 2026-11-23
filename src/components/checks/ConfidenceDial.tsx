@@ -6,6 +6,8 @@
 import { useId } from "react";
 import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS, type Confidence } from "../../core/contracts/vocab";
 
+const SHORT: Partial<Record<Confidence, string>> = { [1 / 3]: "~33%" } as Partial<Record<Confidence, string>>;
+
 export interface ConfidenceDialProps {
   value: Confidence | null;
   onChange: (value: Confidence) => void;
@@ -26,7 +28,9 @@ export function ConfidenceDial({ value, onChange, disabled = false }: Confidence
             checked={value === level}
             onChange={() => onChange(level)}
           />
-          <span>{CONFIDENCE_LABELS[level]}</span>
+          {/* Short on screen so all five fit one row at 360px; the full words for screen readers. */}
+          <span aria-hidden="true">{SHORT[level] ?? CONFIDENCE_LABELS[level]}</span>
+          <span className="visually-hidden">{CONFIDENCE_LABELS[level]}</span>
         </label>
       ))}
     </fieldset>

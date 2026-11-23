@@ -24,8 +24,8 @@ body {
 .wordmark__tile {
   display: inline-flex;
   align-items: baseline;
-  padding: 0.1rem 0.4rem;
-  border: 1.5px solid var(--ink);
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--control);
   border-radius: var(--radius-1);
   background: var(--paper-raised);
   line-height: 1.25;
@@ -61,29 +61,21 @@ body {
   display: none;
 }
 
-/* Compact 3-segment meter on phones */
-.mobile-meter {
-  position: relative;
-}
-
+/* Compact 3-segment meter on phones; tapping it opens the per-section sheet. */
 .mobile-meter__summary {
-  list-style: none;
   min-height: var(--tap);
   min-width: var(--tap);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--control);
   border-radius: var(--radius-2);
   background: var(--paper);
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   cursor: pointer;
   font-size: var(--step--1);
   font-family: var(--font-mono);
-}
-
-.mobile-meter__summary::-webkit-details-marker {
-  display: none;
 }
 
 .meter-segments {
@@ -108,19 +100,6 @@ body {
   background: var(--accent);
 }
 
-.mobile-meter__panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-2));
-  width: min(19rem, calc(100vw - 2 * var(--gutter)));
-  padding: var(--space-3);
-  background: var(--paper-raised);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
-  box-shadow: var(--shadow-raised);
-  z-index: 20;
-}
-
 .mobile-meter__list {
   list-style: none;
   padding: 0;
@@ -142,8 +121,13 @@ body {
   text-decoration: none;
   color: var(--ink);
   min-height: var(--tap);
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  align-content: center;
+}
+
+.mobile-meter__q {
+  font-weight: 400;
+  color: var(--ink-muted);
 }
 
 .sample-ribbon {
@@ -174,6 +158,10 @@ body {
   display: none;
 }
 
+:root {
+  --tab-bar-height: calc(var(--tap) + 2 * var(--space-1) + 1px);
+}
+
 /* Fixed thumb-reach bottom tab bar on phones */
 .tab-bar {
   position: fixed;
@@ -185,7 +173,7 @@ body {
   padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
+  gap: var(--tap-gap);
 }
 
 .tab-bar__link {
@@ -243,17 +231,18 @@ body {
   body {
     padding-bottom: 0;
   }
-  .mobile-meter,
+  .mobile-meter__summary,
   .tab-bar {
     display: none;
   }
   .desktop-nav {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
   .desktop-nav__link {
+    white-space: nowrap;
     min-height: var(--tap);
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-1);
@@ -275,9 +264,18 @@ body {
   .desktop-nav__count {
     font-family: var(--font-mono);
     font-size: 0.75rem;
+    font-weight: 400;
     color: var(--ink-muted);
-    padding: 0.1rem 0.35rem;
-    border-radius: var(--radius-1);
-    background: var(--paper-sunk);
   }
+}
+
+.section-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

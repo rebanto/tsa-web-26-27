@@ -6,7 +6,7 @@
   lessons: [f1-rules-learned-eras]
 
 - term: Machine learning
-  short: Software that adjusts numbers from training examples instead of following hand-written rules.
+  short: Finding patterns in examples so software can make predictions or decisions on new inputs.
   lessons: [f1-rules-learned-eras]
 
 - term: ELIZA effect
@@ -14,13 +14,21 @@
   lessons: [f1-rules-learned-eras]
 
 - term: Markov chain
-  short: A simple text generator that picks the next word using only counts of what followed the previous word.
+  short: A model that makes its next move based on its current state. In our demo, the state is the current word.
   lessons: [f1-rules-learned-eras]
 
 - term: Confidence calibration
-  short: How closely your confidence rating ("Guess", "Pretty sure", "Certain") matches how often you are actually right.
+  short: How closely your reported chance of being right matches how often you are actually right.
   lessons: [t1-tool-guide]
 
 - term: Five Ethical Lenses
   short: Five questions for AI cases—who benefits and bears costs, consent, disclosure, substitution, and verification.
   lessons: [e3-air-canada]
+
+- term: Token
+  short: A piece of text that a tokenizer represents with a number.
+  lessons: [f3-tokens-next-word]
+
+- term: Hallucination
+  short: A false or made-up detail in an AI response that can sound believable.
+  lessons: [f3-tokens-next-word]

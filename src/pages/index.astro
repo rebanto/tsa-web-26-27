@@ -2,19 +2,20 @@
 /**
  * Home. One memorable thing: a real model showing its work (the hero
  * specimen, from a recorded capture, with its provenance card). Everything
- * else stays quiet: the 15-second warm-up, how a lesson runs, and the three
- * sections, each previewed in its own register (manual, workbench, casebook).
+ * else stays quiet: the course path (one ordered list of every lesson, in
+ * three parts), the 15-second warm-up, and one featured story.
  *
- * Phone (360px) first: hero text → specimen → warm-up → sections, stacked.
+ * Phone (360px) first: hero text → specimen → course → warm-up → story, stacked.
  */
 import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
-import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
+import LiveProgress from "../components/progress/LiveProgress.astro";
+import CoursePath from "../components/path/CoursePath.astro";
+import { coursePath } from "../core/lesson-numbers";
 import { lessons } from "../core/content";
 import { recordedOutput } from "../core/recorded";
 import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
-import LessonFan from "../components/home/LessonFan.astro";
 import DetectorCrowd from "../components/home/DetectorCrowd.astro";
 import { percent, showToken } from "../figures/NextTokenFan";
 
@@ -28,16 +29,14 @@ const shown = first.top.slice(0, 3);
 const rest = Math.max(0, 1 - shown.reduce((sum, c) => sum + c.p, 0));
 const modelName = capture.model.split("/").at(-1);
 
-// --- Section bands. ------------------------------------------------------
-const register: Record<Section, { label: string; doing: string }> = {
-  fundamentals: { label: "The manual", doing: "Open up a working model and watch each part do its job." },
-  tools: { label: "The workbench", doing: "Put real tools side by side and test what they claim." },
-  ethics: { label: "The casebook", doing: "Weigh the evidence in real cases, then make the call yourself." },
-};
-const lessonCount = (section: Section) => lessons(section).length;
+// --- The course path. -----------------------------------------------------
+const allLessons = lessons();
+const pathLessons = coursePath(allLessons.map((l) => ({ ...l.data, url: l.url })));
+const continuePath = JSON.stringify(pathLessons.map((l, i) => ({ id: l.id, url: l.url, label: `Lesson ${i + 1} · ${l.title}` })));
 ---
 
 <Base>
+  <LiveProgress />
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__text">
       <h1 id="hero-title" class="hero__title">AI, with the working shown.</h1>
@@ -46,7 +45,7 @@ const lessonCount = (section: Section) => lessons(section).length;
         people. Every answer an AI gives here comes with its probabilities, its sources and its model.
       </p>
       <div class="hero__actions">
-        <a class="button" data-variant="primary" href="/fundamentals/">Start with how it works</a>
+        <a class="button" data-variant="primary" href={pathLessons[0]?.url ?? "/fundamentals/"} data-continue data-path={continuePath}>Start lesson 1</a>
         <SampleProfileLink client:idle />
       </div>
     </div>
@@ -97,7 +96,17 @@ const lessonCount = (section: Section) => lessons(section).length;
     </figure>
   </section>
 
-  <LessonFan />
+  <section class="course" aria-labelledby="course-title">
+    <div class="course__intro">
+      <h2 id="course-title" class="course__title">The course</h2>
+      <p class="course__lede">
+        {pathLessons.length} short lessons in three parts. Learn how AI works first, then how to use it well, then what it
+        changes for people. Each lesson takes about ten minutes and ends with the next one.
+      </p>
+    </div>
+    <CoursePath lessons={allLessons} />
+  </section>
+
 
   <section class="try" aria-labelledby="try-title">
     <div class="try__intro">
@@ -106,12 +115,6 @@ const lessonCount = (section: Section) => lessons(section).length;
         Is it following rules a person wrote, or patterns it learned from examples? Make the call, say how sure you are,
         then see why.
       </p>
-      <ol class="loop" aria-label="How every lesson works">
-        <li><strong>Predict</strong> what will happen</li>
-        <li><strong>Run it</strong> on the real thing</li>
-        <li><strong>See the mechanism</strong> that caused it</li>
-        <li><strong>Update</strong> what you believe</li>
-      </ol>
     </div>
     <div class="try__card">
       <HomeWarmup client:idle />
@@ -120,61 +123,6 @@ const lessonCount = (section: Section) => lessons(section).length;
 
   <DetectorCrowd />
 
-  <section class="course" aria-labelledby="course-title">
-    <h2 id="course-title" class="course__title">Three sections. Each one answers a different question.</h2>
-
-    <ol class="bands">
-      {
-        SECTIONS.map((section, index) => {
-          const info = SECTION_INFO[section];
-          const n = lessonCount(section);
-          return (
-            <li class="band" data-section={section}>
-              <a class="band__link" href={`/${section}/`}>
-                <span class="band__index mono">{index + 1}</span>
-                <span class="band__head">
-                  <span class="band__register">{register[section].label}</span>
-                  <span class="band__name">{info.name}</span>
-                  <span class="band__question">{info.question}</span>
-                </span>
-                <span class="band__doing">
-                  {register[section].doing}
-                  {n > 0 && (
-                    <span class="band__count mono">
-                      {n} {n === 1 ? "lesson" : "lessons"}
-                    </span>
-                  )}
-                </span>
-              </a>
-
-              {section === "fundamentals" && (
-                <ol class="mini mini--manual" aria-label="Figures in Fundamentals">
-                  <li><span class="mono">Fig. 4.1</span> Rules or learned?</li>
-                  <li><span class="mono">Fig. 4.2</span> Train a classifier, then break it</li>
-                  <li><span class="mono">Fig. 4.3</span> Tokens and the next word</li>
-                </ol>
-              )}
-              {section === "tools" && (
-                <dl class="mini mini--bench">
-                  <div><dt>Cost</dt><dd>from the tool's own pricing page</dd></div>
-                  <div><dt>Shows its sources?</dt><dd>tested, with an example</dd></div>
-                  <div><dt>What it does with your data</dt><dd>quoted from its privacy page</dd></div>
-                  <div><dt>Checked on</dt><dd class="mono">a real date, every row</dd></div>
-                </dl>
-              )}
-              {section === "ethics" && (
-                <div class="mini mini--case">
-                  <p class="mini__docket mono">Case · 2024 BCCRT 149</p>
-                  <p class="mini__case-title">Moffatt v. Air Canada</p>
-                  <p class="mini__case-q">An airline's chatbot gave a customer wrong advice. Who is responsible?</p>
-                </div>
-              )}
-            </li>
-          );
-        })
-      }
-    </ol>
-  </section>
 </Base>
 
 <style>
@@ -213,9 +161,8 @@ const lessonCount = (section: Section) => lessons(section).length;
     position: relative;
     padding: var(--space-5) var(--space-4);
     background: var(--graph), var(--paper-raised);
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-2);
-    box-shadow: 6px 6px 0 var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-3);
   }
   .specimen__step {
     display: flex;
@@ -251,7 +198,7 @@ const lessonCount = (section: Section) => lessons(section).length;
     display: grid;
     padding: 0.35rem 0.55rem;
     background: var(--paper-raised);
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--control);
     border-radius: var(--radius-1);
     font-size: var(--step-1);
     line-height: 1.2;
@@ -396,170 +343,27 @@ const lessonCount = (section: Section) => lessons(section).length;
   .try__intro p {
     color: var(--ink-muted);
   }
-  .loop {
-    list-style: none;
-    counter-reset: loop;
-    padding: 0;
-    margin: var(--space-5) 0 0;
-    display: grid;
-    gap: var(--space-2);
-  }
-  .loop li {
-    counter-increment: loop;
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--rule);
-  }
-  .loop li::before {
-    content: counter(loop);
-    font-family: var(--font-mono);
-    color: var(--accent);
-    font-weight: 700;
-  }
   .try__card :global(.comp-box) {
     background: var(--paper-raised);
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-2);
-    box-shadow: 6px 6px 0 var(--accent);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-3);
   }
 
   /* ---------- Sections ---------- */
   .course {
     padding-block: var(--space-4);
   }
-  .course__title {
-    max-width: 22ch;
+  .course__intro {
     margin-bottom: var(--space-6);
   }
-  .bands {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    max-width: none;
-    display: grid;
+  .course__title {
+    margin-bottom: var(--space-2);
   }
-  .band {
-    display: grid;
-    gap: var(--space-4);
-    padding-block: var(--space-5);
-    border-top: 1px solid var(--rule);
-  }
-  .band:last-child {
-    border-bottom: 1px solid var(--rule);
-  }
-  .band__link {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-2) var(--space-4);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .band__index {
-    grid-row: span 2;
-    font-size: var(--step-2);
-    color: var(--accent);
-    font-weight: 700;
-    line-height: 1.1;
-  }
-  .band__head {
-    display: grid;
-  }
-  .band__register {
-    font-size: var(--step--1);
+  .course__lede {
     color: var(--ink-muted);
-  }
-  .band__name {
-    font-size: var(--step-3);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.05;
-  }
-  .band__link:hover .band__name,
-  .band__link:focus-visible .band__name {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.12em;
-  }
-  .band__question {
-    font-size: var(--step-1);
-    color: var(--ink-muted);
-  }
-  .band__doing {
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-    color: var(--ink);
-  }
-  .band__count {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
+    max-width: 38rem;
   }
 
-  /* Each section previewed in its own register. */
-  .mini {
-    margin: 0;
-    background: var(--paper-raised);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-2);
-    font-size: var(--step--1);
-    max-width: none;
-  }
-  .mini--manual {
-    list-style: none;
-    padding: var(--space-2) var(--space-3);
-  }
-  .mini--manual li {
-    display: flex;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px dashed var(--rule);
-  }
-  .mini--manual li:last-child {
-    border-bottom: 0;
-  }
-  .mini--manual .mono {
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .mini--bench {
-    padding: var(--space-1) var(--space-3);
-  }
-  .mini--bench div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-bottom: 1px solid var(--rule);
-  }
-  .mini--bench div:last-child {
-    border-bottom: 0;
-  }
-  .mini--bench dt {
-    font-weight: 700;
-  }
-  .mini--bench dd {
-    margin: 0;
-    color: var(--ink-muted);
-  }
-  .mini--bench th,
-  .mini--bench td {
-    padding: var(--space-2) var(--space-3);
-    text-align: left;
-    border-bottom: 1px solid var(--rule);
-  }
-  .mini--bench thead th {
-    background: var(--paper-sunk);
-    font-weight: 700;
-  }
-  .mini--bench tbody th {
-    font-weight: 400;
-  }
-  .mini--bench tr:last-child > * {
-    border-bottom: 0;
-  }
   .mark {
     font-weight: 800;
   }
@@ -571,21 +375,6 @@ const lessonCount = (section: Section) => lessons(section).length;
   }
   .mark--unsure {
     color: var(--unsure);
-  }
-  .mini--case {
-    padding: var(--space-3) var(--space-4);
-    border-left: 5px solid var(--ink);
-  }
-  .mini--case p {
-    margin: 0;
-  }
-  .mini__docket {
-    color: var(--ink-muted);
-  }
-  .mini__case-title {
-    font-weight: 800;
-    font-size: var(--step-1);
-    font-style: italic;
   }
 
   /* ---------- Wider screens ---------- */
@@ -609,23 +398,6 @@ const lessonCount = (section: Section) => lessons(section).length;
       grid-template-columns: 1fr minmax(20rem, 26rem);
       align-items: start;
       gap: var(--space-7);
-    }
-    .band {
-      grid-template-columns: 1.2fr 1fr;
-      align-items: center;
-      gap: var(--space-6);
-    }
-    .band__link {
-      grid-template-columns: 3rem 1fr;
-    }
-  }
-  @media (min-width: 1200px) {
-    .band__link {
-      grid-template-columns: 3rem 1fr 1fr;
-      align-items: start;
-    }
-    .band__index {
-      grid-row: auto;
     }
   }
 </style>
