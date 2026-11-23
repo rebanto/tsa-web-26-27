@@ -2,7 +2,8 @@
  * WP2.1 Real Site Chrome:
  * - Phone: compact top meter (tap: per-section counts in a bottom sheet) + fixed bottom tab bar
  *   (Learn, Progress, Cheat Sheet, References)
- * - Desktop (>=900px): one row: the three sections with shipped-only counts, Progress and
+ * - Desktop (>=900px): one row: the three sections (counts for screen readers only), and
+ *   Progress last with one course meter. Also
  *   Cheat Sheet. About and References live in the footer. Sub-questions show as tooltips.
  * - Sample Profile ribbon + Footer with Highlight AI Examples switch
  */
@@ -90,22 +91,13 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
                   aria-current={isSectionActive(section) ? "page" : undefined}
                   title={info.question}
                 >
-                  <SectionIcon section={section} />
                   <span>{info.name}</span>
-                  <span className="desktop-nav__count">
-                    {c.done}/{c.total}
-                    <span className="visually-hidden"> done</span>
+                  <span className="visually-hidden">
+                    , {c.done} of {c.total} done
                   </span>
                 </a>
               );
             })}
-            <a
-              className="desktop-nav__link"
-              href="/progress/"
-              aria-current={currentPath === "/progress/" ? "page" : undefined}
-            >
-              Progress
-            </a>
             <a
               className="desktop-nav__link"
               href="/cheat-sheet/"
@@ -119,6 +111,20 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
               aria-current={currentPath === "/references/" ? "page" : undefined}
             >
               References
+            </a>
+            <a
+              className="desktop-nav__link desktop-nav__progress"
+              href="/progress/"
+              aria-current={currentPath === "/progress/" ? "page" : undefined}
+            >
+              Progress
+              <span className="desktop-nav__meter" aria-hidden="true">
+                <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+              </span>
+              <span className="desktop-nav__count">
+                {done}/{total}
+                <span className="visually-hidden"> lessons done</span>
+              </span>
             </a>
           </nav>
 

@@ -1,0 +1,124 @@
+---
+/**
+ * Home's course overview: the three parts side by side, each a card with its
+ * question, its lessons in order (titles only) and a live "done" count. The
+ * full rows with descriptions live on each part's page, so Home stays a map,
+ * not a list. Same live progress markers as CoursePath.
+ */
+import { SECTIONS, SECTION_INFO } from "../../core/contracts/vocab";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { coursePath, partNumber, pathPosition } from "../../core/lesson-numbers";
+
+interface Props {
+  lessons: { data: LessonFrontmatter; url: string }[];
+}
+const { lessons } = Astro.props;
+const all = lessons.map((l) => l.data);
+const ordered = coursePath(lessons.map((l) => ({ ...l.data, url: l.url })));
+const parts = SECTIONS.map((section) => ({
+  section,
+  info: SECTION_INFO[section],
+  rows: ordered.filter((l) => l.section === section),
+})).filter((p) => p.rows.length > 0);
+---
+
+<ol class="overview" aria-label={`The course: ${ordered.length} lessons in ${parts.length} parts`}>
+  {parts.map(({ section, info, rows }) => (
+    <li class="overview__part" data-section={section}>
+      <p class="overview__kicker">Part {partNumber(section)}</p>
+      <h3 class="overview__name"><a href={`/${section}/`}>{info.name}</a></h3>
+      <p class="overview__question">{info.question}</p>
+      <ol class="overview__lessons">
+        {rows.map((row) => (
+          <li>
+            <a href={row.url}>
+              <span class="overview__marker" aria-hidden="true">
+                <span data-lesson-pending={row.id}>{pathPosition(row, all)}</span>
+                <span class="overview__check" data-lesson-done={row.id} hidden>✓</span>
+              </span>
+              <span>
+                {row.title}
+                <span class="visually-hidden" data-lesson-done={row.id} hidden>, done</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="overview__count">
+        <span data-live-done data-lessons={rows.filter((r) => r.status === "shipped").map((r) => r.id).join(" ")}>0</span> of {rows.length} done
+      </p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .overview {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    max-width: none;
+  }
+  @media (min-width: 900px) {
+    .overview { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+  }
+  .overview__part {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-3);
+    background: var(--paper-raised);
+  }
+  .overview__part > p,
+  .overview__name { margin: 0; }
+  .overview__kicker { font-size: var(--step--1); font-weight: 650; color: var(--accent); }
+  .overview__name { font-size: var(--step-1); line-height: var(--leading-tight); margin-block: var(--space-1) !important; }
+  .overview__name a { color: var(--ink); text-decoration: none; }
+  .overview__name a:hover { text-decoration: underline; }
+  .overview__question { color: var(--ink-muted); font-size: var(--step--1); }
+  .overview__lessons {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    flex: 1;
+  }
+  .overview__lessons a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--tap);
+    padding-inline: var(--space-1);
+    margin-inline: calc(-1 * var(--space-1));
+    border-radius: var(--radius-2);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    line-height: var(--leading-tight);
+  }
+  .overview__lessons a:hover { background: var(--paper-sunk); }
+  .overview__marker {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--control);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+  .overview__marker:has(.overview__check:not([hidden])) { border-color: var(--ok); background: var(--ok-wash); }
+  .overview__check { color: var(--ok); font-weight: 800; }
+  .overview__count {
+    margin-top: var(--space-3) !important;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--rule);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
