@@ -7,7 +7,7 @@
  * comes from src/figures/classifier.ts; nothing is precomputed or typed in.
  * Phone first: square chart full width, Break It options as a 2×2 grid.
  */
-import { useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef, useState, type Ref } from "react";
 import {
   BANG_CAP,
   CAPS_CAP,
@@ -84,7 +84,7 @@ const HI = 1.06;
 const sx = (x: number) => ((x - LO) / (HI - LO)) * 100;
 const sy = (y: number) => 100 - sx(y);
 
-type FocusTarget = "result" | "predict" | "options" | "inspect" | null;
+type FocusTarget = "result" | "predict" | "options" | "inspect" | "headline" | null;
 
 export function F2ClassifierDemo({
   headlines = SAMPLE_HEADLINES, sample = SAMPLE_HEADLINES_ARE_PLACEHOLDERS, sampleNote,
@@ -108,6 +108,7 @@ export function F2ClassifierDemo({
   const focusNext = useRef<FocusTarget>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const inspectRef = useRef<HTMLHeadingElement>(null);
+  const headlineRef = useRef<HTMLParagraphElement>(null);
   const ownRef = useRef<HTMLInputElement>(null);
   const predictRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
@@ -117,6 +118,7 @@ export function F2ClassifierDemo({
     focusNext.current = null;
     if (target === "result") resultRef.current?.focus();
     else if (target === "inspect") inspectRef.current?.focus();
+    else if (target === "headline") headlineRef.current?.focus();
     else (target === "predict" ? predictRef : optionsRef).current?.querySelector("input")?.focus();
   });
 
@@ -157,8 +159,10 @@ export function F2ClassifierDemo({
 
   function announceTraining(next: readonly Point[], lead: string) {
     const nextModel = train(next, 1);
+    const previousTraining = first?.train ?? before.train;
+    const previousTest = first?.test ?? before.test;
     setAnnouncement(
-      `${lead} Retrained. Training score ${before.train.correct} of ${before.train.total} to ${score(nextModel, next).correct} of ${next.length}. New headlines ${before.test.correct} to ${score(nextModel, testPoints).correct} of ${testPoints.length}.`,
+      `${lead} Retrained. Training score ${previousTraining.correct} of ${previousTraining.total} to ${score(nextModel, next).correct} of ${next.length}. New headlines ${previousTest.correct} to ${score(nextModel, testPoints).correct} of ${testPoints.length}.`,
     );
   }
   const toggleFlip = (id: string) => {
@@ -216,8 +220,14 @@ export function F2ClassifierDemo({
     focusNext.current = "options";
   };
   const inspect = (members: readonly Point[]) => {
-    setSpotId(members[0]!.id);
-    setSelected(members.length === 1 ? members[0]!.id : null);
+    const id = members[0]!.id;
+    const nextSelected = members.length === 1 ? id : null;
+    if (spotId === id && selected === nextSelected) {
+      inspectRef.current?.focus();
+      return;
+    }
+    setSpotId(id);
+    setSelected(nextSelected);
     focusNext.current = "inspect";
   };
 
@@ -297,8 +307,12 @@ export function F2ClassifierDemo({
                       <button
                         type="button" className="clf__item" aria-pressed={selected === p.id}
                         onClick={() => {
+                          if (selected === p.id) {
+                            headlineRef.current?.focus();
+                            return;
+                          }
                           setSelected(p.id);
-                          setAnnouncement(`Selected ${p.text}.`);
+                          focusNext.current = "headline";
                         }}
                       >
                         {p.text}
@@ -313,7 +327,7 @@ export function F2ClassifierDemo({
                   seen={effective(selectedPoint)}
                   model={model}
                   flipped={flipped.includes(selectedPoint.id)}
-                  showHeadline={spot.length > 1}
+                  headlineRef={spot.length > 1 ? headlineRef : undefined}
                   onFlip={() => toggleFlip(selectedPoint.id)}
                 />
               )}
@@ -394,7 +408,7 @@ export function F2ClassifierDemo({
                       type="radio"
                       name={`${uid}-predict`}
                       checked={prediction === p.id}
-                      onChange={() => setPrediction(p.id)}
+                      onChange={() => dispatch({ type: "predict", prediction: p.id })}
                     />
                     <span>{p.name}</span>
                   </label>
@@ -578,7 +592,7 @@ function HeadlineDetail({
   seen,
   model,
   flipped,
-  showHeadline,
+  headlineRef,
   onFlip,
 }: {
   point: Point;
@@ -586,7 +600,7 @@ function HeadlineDetail({
   seen: Point | undefined;
   model: Model;
   flipped: boolean;
-  showHeadline: boolean;
+  headlineRef?: Ref<HTMLParagraphElement>;
   onFlip: () => void;
 }) {
   const at = seen ?? point;
@@ -594,7 +608,7 @@ function HeadlineDetail({
   const call = p >= 0.5 ? 1 : 0;
   return (
     <div className="clf__headline">
-      {showHeadline && <p className="clf__detail-text">{point.text}</p>}
+      {headlineRef && <p className="clf__detail-text" ref={headlineRef} tabIndex={-1}>{point.text}</p>}
       <p>
         <Measured text={point.text} />
         {seen && moved(point, seen) && ` Break It moved this dot: the model trained on it at ${seenAs(seen)}.`}
@@ -728,7 +742,7 @@ function useChartModel(model: Model): Model {
     function update(now: number) {
       const progress = duration > 0 ? Math.min(1, (now - start) / duration) : 1;
       const ease = 1 - (1 - progress) ** 3;
-      const next = progress === 1 ? model : {
+      const next: Model = progress === 1 ? model : {
         degree,
         weights: startWeights.map((weight, i) => weight + (endWeights[i]! - weight) * ease),
       };
@@ -761,8 +775,9 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
   const drawGroup = (g: Group, kind: "train" | "test" | "removed") => {
     const cx = sx(g.x);
     const cy = sy(g.y);
-    const hasBait = g.members.some((p) => p.label === 1);
-    const hasNormal = g.members.some((p) => p.label === 0);
+    const markers = kind === "train" ? g.members.filter((p) => !removed.has(p.id)) : g.members;
+    const hasBait = markers.some((p) => p.label === 1);
+    const hasNormal = markers.some((p) => p.label === 0);
     const base = `clf__dot clf__dot--${kind}`;
     return (
       <g key={`${kind}-${g.key}`}>
@@ -770,7 +785,7 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
           <rect x={cx - 1.8} y={cy - 1.8} width={3.6} height={3.6} className={`${base} clf__dot--normal`} />
         )}
         {hasBait && <circle cx={cx} cy={cy} r={hasNormal ? 1.1 : 1.9} className={`${base} clf__dot--bait`} />}
-        {g.members.length > 1 && kind !== "removed" && (
+        {g.members.length > 1 && (
           <text x={cx + 2.4} y={cy - 2.2} className="clf__count">
             {g.members.length}
           </text>
@@ -823,8 +838,7 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
             />
           )}
           {groupByPosition(testPoints).map((g) => drawGroup(g, "test"))}
-          {groupByPosition(points.filter((p) => removed.has(p.id))).map((g) => drawGroup(g, "removed"))}
-          {groupByPosition(points.filter((p) => !removed.has(p.id))).map((g) => drawGroup(g, "train"))}
+          {groups.map((group) => drawGroup(group, group.members.every((p) => removed.has(p.id)) ? "removed" : "train"))}
           {own && <path d={`M ${ownX} ${ownY - 3} l 3 3 l -3 3 l -3 -3 z`} className="clf__own-mark" />}
         </svg>
         {groups.map((group) => (
