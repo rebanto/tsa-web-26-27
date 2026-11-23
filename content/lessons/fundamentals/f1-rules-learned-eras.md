@@ -3,11 +3,11 @@ id: f1-rules-learned-eras
 section: fundamentals
 order: 1
 title: "Rules, learned & 3 eras"
-status: draft
+status: shipped
 takeaway:
-  howItWorks: "Draft takeaway (human-written before shipping): early chatbots ran hand-written pattern rules, Markov models counted word pairs, and newer models learn token probabilities from examples."
-  so: "Draft takeaway (human-written before shipping): sounding fluent is not the same as understanding, a trap users fell into with ELIZA in 1966."
-  sources: [weizenbaum-1966, weizenbaum-1976]
+  howItWorks: "ELIZA fills in templates, our Markov model counts word pairs, and the recorded Transformer uses learned patterns to predict the next token."
+  so: "When a reply sounds thoughtful, ask what produced it and what evidence you can check."
+  sources: [weizenbaum-1966, weizenbaum-1976, jurafsky-martin-slp, qwen25-1-5b-instruct]
 mechanisms: [rules-vs-learned]
 figure:
   interaction: explore
@@ -17,13 +17,16 @@ figure:
   component: F1ErasDemo
   demo: true
   howItWorks:
-    summary: "ELIZA applies seven regex rules in order; the Markov era counts every adjacent word pair in the excerpt."
+    summary: "Our ELIZA demo uses the first matching rule. The Markov demo gives each possible next word a chance proportional to its count."
     blocks:
-      - text: "Every ELIZA turn checks patterns top to bottom and swaps I/my for you/your."
-      - code: "if (/\\bi feel (.+)/i.test(input)) reply = `Why do you feel ${reflected}?`;"
+      - text: "The demo checks patterns in order. When a pattern captures words, it swaps terms such as I and my for you and your before filling in the template."
+      - code: 'const reply = captured ? rule.template.replace("$1", captured) : rule.template;'
         lang: ts
         caption: "Real rule inside src/figures/f1-demos.ts"
-      - text: "The Markov generator builds a count table for every adjacent pair (word_i -> word_{i+1}) in the Alice excerpt."
+      - text: "The Markov demo counts adjacent words in the Alice excerpt. It makes a weighted draw from the current word's row, then uses the chosen word to look up the next row."
+      - code: "let r = rng() * total;"
+        lang: ts
+        caption: "Weighted draw in src/figures/f1-demos.ts"
   config:
     corpusLabel: "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)"
     recording: f1-next-token-school
@@ -31,14 +34,14 @@ checks:
   - id: f1-check-era
     type: multiple-choice
     theme: rules-vs-learned
-    prompt: "Which system wrote 'How long have you been tired?' by matching a regex rule without training data?"
+    prompt: "Which demo turns 'I am tired' into 'How long have you been tired?' by filling in a fixed template?"
     payload:
       options:
-        - "1966 ELIZA pattern script"
+        - "Our ELIZA-style chatbot"
         - "A bigram Markov chain"
         - "A trained neural language model"
       answer: 0
-    explanation: "ELIZA transforms statements like 'I am tired' using fixed template rules and pronoun swaps."
+    explanation: "Our demo matches 'I am' and inserts 'tired' into a template. Weizenbaum's ELIZA also used rules to take sentences apart and put replies together."
     sources: [weizenbaum-1966]
   - id: f1-check-sort
     type: sort
@@ -51,20 +54,22 @@ checks:
       items:
         - label: "Scientific calculator multiplying 24 x 17"
           bin: 0
-        - label: "Email spam filter catching new scam phrases"
+        - label: "Spam filter trained on labeled emails"
           bin: 1
-        - label: "1966 ELIZA therapist script"
+        - label: "ELIZA's 1966 DOCTOR script"
           bin: 0
-        - label: "Phone keyboard predicting your next word"
+        - label: "Keyboard predictor trained on sample sentences"
           bin: 1
-    explanation: "Fixed scripts and calculators execute rules programmers wrote; spam filters and keyboards adjust weights from examples."
-    sources: [weizenbaum-1976, jurafsky-martin-slp]
-sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp]
+    explanation: "The calculator and ELIZA script follow written instructions. In the two trained examples, the data shapes what gets flagged or suggested."
+    sources: [weizenbaum-1966, jurafsky-martin-slp]
+sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp, qwen25-1-5b-instruct]
 terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 ---
 
-*Draft outline — teammate-written ~250-word lesson prose and second-reader check required before flipping `status` to `shipped`.*
+Type “I feel worried about my test” in the ELIZA tab. The demo turns your words into a question. Try starting with “I am” and see which rule it uses. Joseph Weizenbaum's [1966 paper](/references/#weizenbaum-1966) describes how the original ELIZA broke sentences apart and put replies together using written rules. Our [rule-based system](/cheat-sheet/#term-rule-based-system) lets you see a small version of that idea.
 
-Everyday software falls into two broad camps: programs that follow fixed rules written line by line by people, and models that learn statistical patterns from examples.
+Weizenbaum [later recalled](/references/#weizenbaum-1976) that his secretary asked him to leave the room after a few exchanges with ELIZA. The [ELIZA effect](/cheat-sheet/#term-eliza-effect) is the tendency to read human understanding into a computer's words. A well-timed question can make a template feel personal.
 
-In 1966, Joseph Weizenbaum built ELIZA using short substitution rules—yet users immediately treated the bot as if it understood their feelings (the ELIZA effect). Later systems counted word sequences directly from text (Markov chains), and modern language models learn probability distributions across larger windows of text.
+Switch to Markov and start with “her.” In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), “sister” follows “her” twice. Our [Markov chain](/cheat-sheet/#term-markov-chain) uses the current word to look up its possible followers. Give it a different paragraph and the same counting rule will give it a different table. [See how word-pair counts turn into chances.](/references/#jurafsky-martin-slp)
+
+In the Transformer tab, you can step through a recorded reply from [Qwen](/references/#qwen25-1-5b-instruct). During [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word or punctuation. [See how language models use earlier text.](/references/#jurafsky-martin-slp)

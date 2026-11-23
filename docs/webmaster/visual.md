@@ -182,3 +182,24 @@ On 2026-11-18 / finalized 2026-11-19:
 1. Lock working name, framework/stack, JSON lesson schema, and section owners.
 2. Build component tokens + the 6 shared compositions + shared chrome (header, running head, provenance card, footer switch, empty/sample states).
 3. Prove the 3 section index pages at `360px` (phone, first) and `1366×768` (Chromebook) before building all 11 P0 lessons.
+
+## Calm layout rules (2026-11-23)
+
+The site had grown crowded: heavy ink borders and offset shadows on everything, boxes inside boxes, repeated labels, and too many blocks on Home. These rules keep it calm. They follow what well-made reference and learning sites do: one reading column, generous space, hairlines instead of boxes, and one obvious action.
+
+- **One job per block.** Home is hero → three sections → warm-up → one featured story. Don't add a block that repeats another (no second list of sections, no second set of lesson cards).
+- **Hairlines, not heavy boxes.** Containers use `1px solid var(--rule)`. `--control` is for things you can press or type in. No offset "pressed" shadows anywhere.
+- **One filled button per view.** Primary actions use `data-variant="primary"`. Everything else is the quiet default button or a text link.
+- **No box inside a box inside a sheet.** The lesson figure is the one framed object on a lesson page; parts inside it are separated by space or a hairline.
+- **Say each thing once.** The header's running head names the section and lesson; the figure has one caption with one number (`Fig. section.order`); no "You are here" or key hints on screen (keyboard hints appear only while a keyboard user is inside a check; the current check carries `aria-current="step"`).
+- **Header is one row.** The three sections (with counts), Progress and Cheat Sheet. About and References live in the footer; sub-questions are tooltips and appear on the section pages.
+- **The confidence dial is one row of five** at every width.
+
+## One course path (2026-11-23)
+
+The site is one course, not a set of pages. Every lesson has a place on a single numbered path: **Part 1 Fundamentals** (how it works) → **Part 2 Tools & Techniques** (using it well) → **Part 3 Ethics** (what it changes). The order comes from `coursePath()` in `src/core/lesson-numbers.ts`.
+
+- **One lesson row, everywhere** (`src/components/path/CoursePath.astro`): status marker (number, or ✓ when done) · title · one line of description · arrow. The whole row is the link. Home shows all three parts; each section page shows its own part. This replaces the three separate section-index layouts (manual, workbench, casebook), which made the site feel like three different products.
+- **Every lesson says where it is** ("Lesson 4 of 11 · Part 2: Tools & Techniques" in the running head) and **ends with one "Up next" link** to the next lesson on the path; the last lesson points to Progress.
+- **Home's main button follows the learner:** "Start lesson 1" for a new visitor, "Continue: Lesson N · Title" once they've started.
+- Design constraints used: one dominant element per component (visual hierarchy), group by proximity and hairlines rather than boxes (Gestalt), one primary action per view and fewer choices at each step (Hick's law), large whole-row targets (Fitts's law), and the same pattern for the same job everywhere (consistency).

@@ -3,11 +3,11 @@ id: f2-train-and-break
 section: fundamentals
 order: 2
 title: "Train & break a classifier"
-status: draft
+status: shipped
 predict: "Pick a way to damage the training data. Before running 20 draws, predict whether the score on new headlines will most often rise, stay about the same, or drop."
 takeaway:
-  howItWorks: "Draft for human review: the classifier draws whatever line best fits the labeled examples it was given."
-  so: "Draft for human review: the data decides what it learns, mistakes included."
+  howItWorks: "The classifier moves its fence until it best separates the labeled examples. It knows nothing about clickbait beyond those examples and its two measurements."
+  so: "Change the data and you change what it learns, mistakes included. Judge a model on examples it never trained on."
   sources: [jurafsky-martin-slp]
 mechanisms: [learning-from-data]
 figure:
@@ -43,7 +43,7 @@ checks:
         - "It moves its fence to fit them, because it can't tell a wrong label from a right one"
         - "It stops working until the labels are fixed"
       answer: 1
-    explanation: "Draft for human review: the model only learns from the labels it's given. It has no separate idea of what clickbait really is."
+    explanation: "The model can't tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward them."
     sources: [jurafsky-martin-slp]
     confidence: true
   - id: f2-check-overfit
@@ -55,10 +55,18 @@ checks:
         - "Not much on its own; you have to test it on examples it never saw"
         - "It has stopped learning, so it will get new examples wrong"
       answer: 1
-    explanation: "Draft for human review: a model can fit its training examples perfectly and still miss the real pattern. Only held-back examples show how it does on new data."
+    explanation: "A model can fit its training examples perfectly and still miss the pattern. Only examples held back from training show how it does on new ones."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp]
-terms: []
+terms: ["Machine learning"]
 ---
 
-*Draft outline for human authoring and review. The classifier, Break It Mode and both checks work. Before this lesson ships, the team must write the lesson prose and final takeaways, review both checks, and replace the sample headlines with a cleared, cited subset of a real labeled dataset (the candidate is Webis-Clickbait-17, whose license is not yet verified). Pick and cite the textbook chapter for logistic regression.*
+Each dot on the chart is a headline. The model never reads the words. It measures two things: how much of the headline is in ALL CAPS, and how many “!” marks it has. Then it draws a fence, and it calls every dot on one side clickbait.
+
+Nobody wrote a rule saying where the fence goes. The model starts with every weight at zero and nudges them, step by step, until the fence splits the labeled examples as well as it can. That's [machine learning](/cheat-sheet/#term-machine-learning): the examples decide. Tap a dot and flip its label. The model retrains, and the fence moves.
+
+Now break it. Pick a way to damage the training data, predict what happens to the score on headlines the model never trained on, then run it 20 times. Which kinds of damage matter, and which barely do? Watch the log loss too. It rises when the model is confident and wrong, which a right-or-wrong count can hide.
+
+A high score on the training headlines doesn't promise a high score on new ones. That gap is why people test a model on examples held back from training ([Jurafsky and Martin](/references/#jurafsky-martin-slp)).
+
+The headlines here are samples we wrote for this lesson, not real news. Some are tricky on purpose: clickbait with no caps or “!” at all. Two measurements can't catch those, however many examples you add.

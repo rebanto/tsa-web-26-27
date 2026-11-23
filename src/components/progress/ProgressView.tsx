@@ -8,21 +8,25 @@
 import { useState } from "react";
 import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, completion, ethicsProfile, firstAnswers, totalXp } from "../../core/selectors";
+import { calibration, completion, ethicsProfile, firstAnswers, xpBreakdown } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
+import { CalibrationChart } from "./CalibrationChart";
+import { MasteryGrid, type GridLesson } from "./MasteryGrid";
 
 export interface ProgressViewProps {
   shipped: Array<{ id: string; section: Section }>;
+  /** Every lesson on this build, with its check ids, for the mastery grid. */
+  lessons: GridLesson[];
 }
 
-export function ProgressView({ shipped }: ProgressViewProps) {
+export function ProgressView({ shipped, lessons }: ProgressViewProps) {
   const { events, activeProfile, store } = useProgressEvents();
   const [exportOut, setExportOut] = useState("");
   const [importIn, setImportIn] = useState("");
   const [importMsg, setImportMsg] = useState<string | null>(null);
 
   const counts = completion(events, shipped);
-  const xp = totalXp(events);
+  const xp = xpBreakdown(events);
   const answers = firstAnswers(events);
   const buckets = calibration(answers);
   const ethics = ethicsProfile(events);
@@ -71,11 +75,16 @@ export function ProgressView({ shipped }: ProgressViewProps) {
         </div>
       )}
 
+      <section className="widget-card widget-card--wide" aria-labelledby="mastery-title">
+        <h2 id="mastery-title">Every check, one square each</h2>
+        <MasteryGrid lessons={lessons} events={events} />
+      </section>
+
       <div className="progress-grid">
         <section className="widget-card" aria-label="Section completion and XP">
           <h2>Completion &amp; XP</h2>
           <p>
-            Total XP: <strong className="mono">{xp} XP</strong>
+            Total XP: <strong className="mono">{xp.total} XP</strong>
           </p>
           <ul className="prog-bars">
             {SECTIONS.map((sec) => {
@@ -89,7 +98,15 @@ export function ProgressView({ shipped }: ProgressViewProps) {
                       {c.done} of {c.total}
                     </span>
                   </div>
-                  <div className="prog-bar__track" aria-hidden="true">
+                  <div
+                    className="prog-bar__track"
+                    role="progressbar"
+                    aria-label={`${SECTION_INFO[sec].name} completion`}
+                    aria-valuemin={0}
+                    aria-valuemax={Math.max(c.total, 1)}
+                    aria-valuetext={`${c.done} of ${c.total}`}
+                    aria-valuenow={c.done}
+                  >
                     <span className="prog-bar__fill" style={{ width: `${pct}%` }} />
                   </div>
                 </li>
@@ -97,13 +114,31 @@ export function ProgressView({ shipped }: ProgressViewProps) {
             })}
           </ul>
           <details className="how" style={{ marginTop: "var(--space-4)" }}>
-            <summary className="how__summary">How XP works</summary>
+            <summary className="how__summary">How this works</summary>
             <div className="how__body">
               <p>
-                The first answer to a factual check earns {FACTUAL_CORRECT_XP} XP when right and 0
-                when wrong. Reporting confidence never changes XP. Each completed Ethics ruling
-                earns {ETHICS_STEP_XP} XP regardless of your position. Repeating a check adds no XP.
+                XP is computed from your saved answers every time, by one function. Only the first answer to each
+                check counts, and confidence never changes it.
               </p>
+              <pre className="xp-formula">
+                <code>
+                  {`XP = ${FACTUAL_CORRECT_XP} × first answers right
+   + ${ETHICS_STEP_XP} × Ethics rulings`}
+                </code>
+              </pre>
+              <p>With {activeProfile === "sample" ? "the sample profile" : "your answers"} so far:</p>
+              <pre className="xp-formula">
+                <code>
+                  {`${xp.total} = ${FACTUAL_CORRECT_XP} × ${xp.factualRight} + ${ETHICS_STEP_XP} × ${xp.rulings}`}
+                </code>
+              </pre>
+              <p>
+                {xp.factualRight} of {xp.factualAnswered} first answers to factual checks were right. An Ethics
+                ruling earns the same {ETHICS_STEP_XP} XP whatever position you take, because there is no right
+                answer to a value judgment. Completion is separate again: a lesson is done once every check in it is
+                answered, right or wrong. The amounts are product settings, not a measure of mastery.
+              </p>
+              <p className="mono">src/core/scoring.ts · src/core/selectors.ts</p>
             </div>
           </details>
         </section>
@@ -114,6 +149,11 @@ export function ProgressView({ shipped }: ProgressViewProps) {
             When you report 95%, how often are you right? Only first answers with a confidence
             choice count here. Ordinary checks do not add calibration data.
           </p>
+          <div className="calibration-panel">
+            <CalibrationChart buckets={buckets} label={activeProfile === "sample" ? "Sample" : "You"} />
+          </div>
+          <details className="how">
+            <summary className="how__summary">Show the exact numbers</summary>
           <table className="data-table">
             <thead>
               <tr>
@@ -139,12 +179,14 @@ export function ProgressView({ shipped }: ProgressViewProps) {
               ))}
             </tbody>
           </table>
+          </details>
           <details className="how">
             <summary className="how__summary">How the confidence score works</summary>
             <div className="how__body">
               <p>
-                The separate score uses <code>100 × (1 + log₂₀ p)</code>, where p is your reported
-                probability of the outcome that happened. It gives less credit for confident
+                The separate score rounds <code>100 × (1 + log₂₀ p)</code> to the nearest whole
+                number for each answer before averaging. If you were right, p is the confidence
+                you reported. If you were wrong, p is 1 minus that confidence. It gives less credit for confident
                 mistakes. It adds no XP and does not certify mastery. Read it with the number of
                 checks; a few answers cannot establish a pattern.
               </p>
@@ -157,7 +199,7 @@ export function ProgressView({ shipped }: ProgressViewProps) {
             <p>Finish an Ethics ruling to see which lenses you chose.</p>
           ) : (
             <>
-              <p>New evidence changed your call in {ethics.changedCalls} of {ethics.rulings} rulings.</p>
+              <p>New evidence changed your call in {ethics.shifted} of {ethics.rulings} rulings.</p>
               <table className="data-table">
                 <thead>
                   <tr><th scope="col">Lens</th><th scope="col">Times chosen</th></tr>

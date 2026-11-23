@@ -7,12 +7,9 @@ describe("ethicsProfile", () => {
   it("summarizes the sample ruling, ignoring other event types", () => {
     expect(ethicsProfile(sampleProgressEvents)).toEqual({
       rulings: 1,
-      changedCalls: 1,
+      shifted: 1,
       lenses: [
-        { lens: "benefits-costs", count: 0 },
-        { lens: "consent", count: 0 },
         { lens: "disclosure", count: 1 },
-        { lens: "substitution", count: 0 },
         { lens: "verification", count: 1 },
       ],
     });
@@ -29,7 +26,7 @@ describe("ethicsProfile", () => {
     const another = { ...retry, checkId: "ruling-b", at: 3 };
     const result = ethicsProfile([first, retry, another]);
     expect(result.rulings).toBe(2);
-    expect(result.changedCalls).toBe(1);
+    expect(result.shifted).toBe(1);
     expect(result.lenses.find(({ lens }) => lens === "verification")?.count).toBe(1);
     expect(result.lenses.find(({ lens }) => lens === "consent")?.count).toBe(1);
     expect(ethicsProfile([]).rulings).toBe(0);

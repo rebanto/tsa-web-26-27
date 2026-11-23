@@ -1,15 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
-import { glossary, shippedLessons } from "../core/content";
+import { glossary, lessons, shippedLessons } from "../core/content";
+import { LessonGraph } from "../components/reference/LessonGraph";
+import "../styles/lesson-graph.css";
 
 const shipped = shippedLessons();
 const terms = glossary();
+const graphLessons = lessons().map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, section: lesson.data.section, status: lesson.data.status, url: lesson.url, mechanisms: lesson.data.mechanisms, because: lesson.data.because }));
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 ---
 
 <Base title="Cheat Sheet" runningHead={{ full: "Cheat Sheet · Takeaways & Glossary", short: "Cheat Sheet" }}>
   <h1>Cheat Sheet</h1>
   <p class="lede">Every shipped takeaway in order, followed by core terms used across the site.</p>
+
+  <LessonGraph client:visible lessons={graphLessons} />
 
   <section aria-label="Lesson takeaways">
     <h2>Course takeaways</h2>
