@@ -3,10 +3,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildLessonGraph, graphNeighbors, type GraphLesson } from "../src/core/lesson-graph";
 import { filterTools, type ToolSpec } from "../src/core/tool-catalog";
-import { MasteryGrid } from "../src/components/progress/MasteryGrid";
+import { ToolBrowser } from "../src/components/tools/ToolBrowser";
 import { CalibrationChart } from "../src/components/progress/CalibrationChart";
-import { calibration } from "../src/core/selectors";
-import type { ProgressEvent } from "../src/core/contracts/events";
+import { calibration, completion } from "../src/core/selectors";
+import { sampleStudentEvents } from "../src/fixtures/sample-progress";
 
 describe("reference-based features use actual content and progress", () => {
   const foundation: GraphLesson = { id: "lesson-foundation", title: "Foundation", section: "fundamentals", status: "draft", url: "/fundamentals/lesson-foundation/", mechanisms: ["tokens"] };
@@ -22,21 +22,13 @@ describe("reference-based features use actual content and progress", () => {
     expect(buildLessonGraph([])).toEqual({ nodes: [], edges: [] });
   });
 
-  it("keeps a first wrong answer visible after a correct retry, and ethics ungraded", () => {
-    const events: ProgressEvent[] = [
-      { type: "check.answered", at: 1, lessonId: foundation.id, checkId: "check-factual", correct: false },
-      { type: "check.answered", at: 2, lessonId: foundation.id, checkId: "check-factual", correct: true },
-      { type: "ethics.ruling", at: 3, lessonId: "lesson-ethics", checkId: "check-ruling", lenses: ["consent"], initialCall: "Review", finalCall: "Revise" },
-    ];
-    const html = renderToStaticMarkup(createElement(MasteryGrid, { lessons: [
-      { ...foundation, checkIds: ["check-factual", "check-new"] },
-      { id: "lesson-ethics", title: "Case", section: "ethics", status: "draft", url: "/ethics/lesson-ethics/", checkIds: ["check-ruling"] },
-    ], events }));
-    expect(html).toContain('class="sq sq--missed" title="Check 1: Missed"');
-    expect(html).toContain('class="sq sq--ruled" title="Check 1: Ruling made"');
-    expect(html).toContain("~ Draft");
-    expect(html).not.toContain('class="sq sq--right" title=');
-    expect(html).toContain("Up next for you");
+  it("counts completed course lessons in the sample and leaves the unfinished lesson pending", () => {
+    const counts = completion(sampleStudentEvents, [
+      { id: "f1-rules-learned-eras", section: "fundamentals" },
+      { id: "f2-train-and-break", section: "fundamentals" },
+      { id: "f3-tokens-next-word", section: "fundamentals" },
+    ]);
+    expect(counts.fundamentals).toEqual({ done: 2, total: 3 });
   });
 
   it("leaves unobserved confidence buckets empty, including ordinary answers", () => {
@@ -52,11 +44,25 @@ describe("reference-based features use actual content and progress", () => {
 
 describe("tool catalog filters", () => {
   const common = { answerMethod: "generates", bestForSchool: "Practice algebra", freeTier: "See source", citations: "Verify", privacyNote: "Review account settings", checkedOn: "2026-11-22" };
-  const tools: ToolSpec[] = [{ ...common, name: "Example Tutor", taskGroup: "general-chat" }, { ...common, name: "Example Solver", taskGroup: "math-verification" }];
-  it("combines the selected task with a case-insensitive search and preserves dated rows", () => {
-    expect(filterTools(tools, "math-verification", "  ALGEBRA  ")).toEqual([tools[1]]);
-    expect(filterTools(tools, "general-chat", "Solver")).toEqual([]);
-    expect(filterTools(tools, "all", "")).toEqual(tools);
-    expect(filterTools(tools, "all", ".*")).toEqual([]);
+  const tools: ToolSpec[] = [
+    { ...common, name: "Example Tutor", taskGroup: "general-chat" },
+    {
+      ...common, name: "Example Solver", taskGroup: "math-verification", sources: { Terms: "example-terms" },
+      bestForSchool: "Check algebra. Ask your teacher about access.",
+    },
+  ];
+  it("shows only the selected task or the whole list in catalog order", () => {
+    expect(filterTools(tools, "math-verification")).toEqual([tools[1]]);
+    expect(filterTools(tools, "all")).toEqual(tools);
+    expect(filterTools(tools, "study-from-notes")).toEqual([]);
+  });
+
+  it("keeps dates and per-fact sources in each tool's collapsed details", () => {
+    const html = renderToStaticMarkup(createElement(ToolBrowser, { specs: tools }));
+    expect(html).toContain("<h3>Example Solver</h3>");
+    expect(html).toContain("<p>Check algebra.</p>");
+    expect(html).toMatch(/<details>.*Ask your teacher about access\..*<\/details>/);
+    expect(html).toMatch(/<details>.*2026-11-22.*<\/details>/);
+    expect(html).toContain('href="/references/#example-terms"');
   });
 });

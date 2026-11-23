@@ -25,3 +25,14 @@ export const sampleProgressEvents: ProgressEvent[] = [
   { type: "lesson.completed", at: minutes(13), lessonId: "sample-tools", section: "tools" },
   { type: "badge.earned", at: minutes(14), badgeId: "sample-badge" },
 ];
+
+/** A preview tied to the real course path, with two lessons done and one underway. */
+export const sampleStudentEvents: ProgressEvent[] = [
+  { type: "check.answered", at: minutes(0), lessonId: "f1-rules-learned-eras", checkId: "f1-check-era", correct: true },
+  { type: "check.answered", at: minutes(1), lessonId: "f1-rules-learned-eras", checkId: "f1-check-sort", correct: true },
+  { type: "lesson.completed", at: minutes(1), lessonId: "f1-rules-learned-eras", section: "fundamentals" },
+  { type: "check.answered", at: minutes(5), lessonId: "f2-train-and-break", checkId: "f2-check-wrong-labels", confidence: 0.75, correct: false },
+  { type: "check.answered", at: minutes(6), lessonId: "f2-train-and-break", checkId: "f2-check-overfit", correct: true },
+  { type: "lesson.completed", at: minutes(6), lessonId: "f2-train-and-break", section: "fundamentals" },
+  { type: "check.answered", at: minutes(10), lessonId: "f3-tokens-next-word", checkId: "f3-check-token-tax", confidence: 0.95, correct: true },
+];

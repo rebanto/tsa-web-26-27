@@ -1,28 +1,23 @@
 ---
 import Base from "../layouts/Base.astro";
+import CoursePath from "../components/path/CoursePath.astro";
+import LiveProgress from "../components/progress/LiveProgress.astro";
 import { ProgressView } from "../components/progress/ProgressView";
-import { lessons as allLessons, shippedLessons } from "../core/content";
+import { lessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
 import "../styles/progress.css";
 
-const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.section }));
-const lessons = allLessons()
-  .slice()
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((l) => ({
-    id: l.data.id,
-    section: l.data.section,
-    title: l.data.title,
-    url: l.url,
-    checkIds: l.data.checks.map((c) => c.id),
-    status: l.data.status,
-  }));
+const visibleLessons = lessons();
+const path = coursePath(visibleLessons.map(({ data, url }) => ({ ...data, url })));
 ---
 
-<Base title="Progress" runningHead={{ full: "Progress · Completion, XP & Calibration", short: "Progress" }}>
-  <h1>Progress</h1>
-  <p class="lede">
-    Saved directly in your browser with no account required. Preview the Sample Student Profile to
-    see how completion, correctness XP, and confidence calibration look after finishing modules.
-  </p>
-  <ProgressView client:idle shipped={shipped} lessons={lessons} />
+<Base title="Progress" runningHead={{ full: "Progress", short: "Progress" }}>
+  <LiveProgress />
+  <div class="progress-page">
+    <h1>Progress</h1>
+    <p class="lede">Your place in the course, saved in this browser.</p>
+    <ProgressView client:idle startUrl={path[0]?.url ?? "/fundamentals/"}>
+      <CoursePath lessons={visibleLessons} showEmptyParts />
+    </ProgressView>
+  </div>
 </Base>

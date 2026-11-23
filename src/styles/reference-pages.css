@@ -1,0 +1,35 @@
+.reference-page { max-width: var(--measure); }
+.reference-section {
+  border-top: var(--border);
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+}
+.reference-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.reference-row { padding-block: var(--space-3); }
+.reference-row + .reference-row { border-top: var(--border); }
+.reference-row :is(h3, p) { margin-block-end: var(--space-1); }
+.reference-row :last-child { margin-block-end: 0; }
+.reference-row h3 { font-size: var(--step-1); }
+.reference-row dd { margin: 0; }
+.reference-meta { color: var(--ink-muted); font-size: var(--step--1); }
+.reference-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  min-width: var(--tap);
+}
+.reference-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tap-gap) var(--space-5);
+}
+.reference-disclosure {
+  min-height: var(--tap);
+  align-content: center;
+  cursor: pointer;
+  font-weight: 650;
+}
