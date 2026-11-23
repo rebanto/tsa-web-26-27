@@ -9,7 +9,7 @@
   authors: [Bazyli Brzoska and contributors]
   url: https://github.com/niieani/gpt-tokenizer
   license: MIT
-  usedIn: [f3-tokens-next-word]
+  usedIn: [f3-tokens-next-word, f4-context-window]
   verified: true
   note: "Pinned 4.1.2. Verified by Codex (agent) 2026-11-23 at the team lead's request: checked the upstream README and the installed 4.1.2 package metadata, MIT LICENSE, and cl100k_base encoding and vocabulary exports used by the browser."
 
