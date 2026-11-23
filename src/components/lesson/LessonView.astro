@@ -77,7 +77,6 @@ const checkSources = Object.fromEntries(
 );
 // `[@source-id]` in the prose becomes a numbered source note (margin note from 900px).
 const prose = citeSourcesInHtml(await Astro.slots.render("default"), findSource, `${lesson.section}/${lesson.id}.md`);
-const hasMatchmaker = lesson.id === "t1-tool-guide";
 const isClassifier = figure.composition === "custom" && figure.component === "F2ClassifierDemo";
 const isTokenizer = figure.composition === "custom" && figure.component === "F3TokensDemo";
 const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) : `Fig. ${figure.number}`;
@@ -133,12 +132,11 @@ const steps = [
           <p class="gstep__kicker">Step {i + offset + 1} of {steps.length}</p>
           <h2 class="gstep__title" id={`${meta.id}-title`} tabindex="-1">{meta.title}</h2>
           {step.before && <div class="lesson__prose" set:html={step.before} />}
-          {step.figure && hasMatchmaker && <p class="lesson__jump"><a href="#matchmaker">Try the Matchmaker ↓</a></p>}
         </div>
         {step.figure && (
           <Fragment>
         <FigureZoom client:load label={`${figLabel} · ${figure.title}`}>
-          <figure class="figure wide lesson__figure" aria-label={figLabel}>
+          <figure class="figure wide lesson__figure" aria-labelledby="lesson-figure-caption">
             <div class="stage">
               {
                 figure.composition === "custom" ? (
@@ -203,7 +201,7 @@ const steps = [
               }
               {!isClassifier && !isTokenizer && figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
             </div>
-            <figcaption class="caption"><span class="caption__num">{figLabel}</span> · {figure.title}</figcaption>
+            <figcaption class="caption" id="lesson-figure-caption"><span class="caption__num">{figLabel}</span> · {figure.title}</figcaption>
           </figure>
         </FigureZoom>
           </Fragment>
@@ -263,15 +261,6 @@ const steps = [
   .lesson__prose > :global(:last-child) {
     margin-bottom: 0;
   }
-  .lesson__jump {
-    margin: var(--space-3) auto 0;
-  }
-  .lesson__jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-  }
-
   .lesson__sources {
     margin: var(--space-4) auto 0;
     max-width: var(--column);

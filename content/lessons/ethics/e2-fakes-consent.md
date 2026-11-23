@@ -4,6 +4,14 @@ section: ethics
 order: 2
 title: "Fakes, consent and synthetic media"
 status: shipped
+predict: "A familiar voice says your club meeting moved. What would you check first?"
+predictChoices:
+  - label: "Whether the voice sounds right"
+    reply: "Think about what makes a voice familiar as you find out what happened to the club’s recording."
+  - label: "Who sent the message"
+    reply: "Follow the clip back to its sender, then compare that clue with the call details in the case file."
+  - label: "The official club calendar"
+    reply: "Look for a separate place to check the message, then see how that approach fits each case."
 because: [learning-from-data]
 takeaway:
   howItWorks: "A voice model can reuse patterns learned from recordings to generate new speech that resembles a speaker. Caller ID is a separate signal about a phone number."
@@ -19,14 +27,23 @@ figure:
     steps:
       - heading: "Classroom scenario · a draft announcement"
         fact: "A fictional school club wants an audio announcement in a student's voice. The student agreed to record one announcement for tomorrow's meeting. The club wants to use the file to generate reminders for the rest of the year."
-      - heading: "Check the permission"
-        fact: "Permission to play one recording for one meeting covers a particular message and audience. Generating new speech would let the club put different words in the student's voice. Ask about the new purpose, audience, time limit and who could stop future use."
+        decision:
+          prompt: "The club needs a reminder for next week. What would you do?"
+          choices:
+            - label: "Ask the student about a new recording"
+              reply: "The student gets to decide whether to read the new words. The club needs time to arrange another recording."
+            - label: "Ask to generate a series of reminders"
+              reply: "The club could save recording time. The student would need to decide which scripts and audiences they’re willing to agree to."
+            - label: "Ask another club member to read it"
+              reply: "The club can share a reminder without reusing the first student's voice. The new reader gets their own say."
       - heading: "Check the message"
         fact: "A classmate forwards a clip saying the meeting moved. A familiar voice is a clue, but you can check the current message against the club's official calendar or ask its organizer through a channel you already use."
       - heading: "Real case · the New Hampshire primary"
         fact: "On January 21, 2024, two days before the New Hampshire Democratic primary, voters received calls using a generated imitation of President Joe Biden's voice to discourage voting in that primary. The calls displayed a number associated with someone else."
+        source: fcc-lingo-2024
       - heading: "What the FCC investigated"
         fact: "Lingo Telecom completed 3,978 calls and gave them its highest level of caller ID attestation. That attestation concerns the calling number. It does not establish who spoke or whether the message was true."
+        source: fcc-lingo-2024
 checks:
   - id: e2-ruling-permission
     type: ruling
@@ -56,8 +73,22 @@ sources: [fcc-lingo-2024, nist-genai-profile-2024, jia-2018-speech]
 terms: ["Five Ethical Lenses"]
 ---
 
-A club member agrees to record one announcement. Later, the club wants a tool to make new announcements in their voice. What did they agree to, and what would it take to change that agreement?
+<!-- step: Decide what the club can reuse -->
 
-A voice generator learns patterns from examples of speech. Some systems use a reference recording to pick up traits of a particular voice and use those traits when generating new speech.[@jia-2018-speech] The resemblance can make a message feel familiar even when the apparent speaker never said it.[@nist-genai-profile-2024]
+1. Pick how to handle the club’s next reminder and read what would happen.
+2. Reveal the next fact to check a forwarded clip.
+3. Open the New Hampshire case and see what the caller ID could tell voters.
 
-That difference mattered in New Hampshire in 2024. The FCC documented calls that used a generated voice and displayed misleading caller ID just before a primary.[@fcc-lingo-2024] Read the fictional club scenario and the real case in the figure. Use Consent and Verification from the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to examine whose permission matters and what you can independently check.
+<!-- figure -->
+
+<!-- step: Trace where the voice came from -->
+
+A voice generator learns patterns from examples of speech. Some systems pick up traits from a recording and use them to generate new speech.[@jia-2018-speech] A message can sound familiar even when the person you think you hear never said it.[@nist-genai-profile-2024]
+
+The New Hampshire calls used both a generated voice and misleading caller ID just before a primary.[@fcc-lingo-2024] Check the message through a source you can reach on your own.
+
+<!-- step: Check the scope of consent -->
+
+Permission to play one recording for one meeting covers that message and audience. If the club wants to generate new words in the student’s voice, ask what those words will be, who will hear them, how long the club can use them, and who can stop future use.
+
+Use Consent and Verification from the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your ruling.

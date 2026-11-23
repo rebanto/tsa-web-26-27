@@ -5,6 +5,12 @@ order: 2
 title: Prompts & studying with AI
 status: shipped
 because: [next-token-probability, context-window]
+predict: "A chatbot solves 3x + 5 = 20. Which prompt do you think will help you explain the first step?"
+predictChoices:
+  - label: Ask it to solve the equation.
+    reply: Read the Weak reply and look for a reason the first step keeps both sides equal.
+  - label: Ask it to explain and check the solution.
+    reply: Read the Strong reply and look for a reason the first step keeps both sides equal.
 terms: [Token, Context window]
 takeaway:
   howItWorks: The model predicts each next token from the context it can see, including your prompt and the reply so far.
@@ -49,12 +55,30 @@ sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-
 ---
 
 
-Say a chatbot solves **3x + 5 = 20** for you. Could you explain why its first step was allowed? In the figure, compare two ways to ask the same [Qwen model](/references/#qwen25-7b-instruct) for a solution.
+<!-- step: Compare the prompts -->
 
-The prompt is part of the context the model uses to predict the next [token](/cheat-sheet/#term-token). As the reply grows, the model uses the text it has already generated, too.[@transformers-text-generation-4573] Its [context window](/cheat-sheet/#term-context-window) limits how many tokens it can consider at once. In a long chat, restate an important instruction if it has fallen out of the input.
+Both prompts ask the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20**.
 
-To check a solution, put the value back into the original equation and see whether both sides match. When solving, you can subtract the same amount from both sides or divide them by the same nonzero number.[@openstax-elementary-algebra-2e] Use those rules to check the model's reasoning as well as its final value.
+1. **Read the Weak and Strong prompts.** Look for the extra request.
+2. **Show recorded replies.** Find what each reply says about the first step and how it checks the answer.
+3. **Open Compare Coach and Shortcut.** See which reply leaves you a step to do.
 
-In the second pair, ask yourself what work each reply leaves for you. A worked answer can help you review a step after trying it. If you want to practice choosing a step, ask for one question at a time and try the next line yourself. Decide whether the hint actually helps. That judgment is part of what UNESCO asks students to practice with AI.[@unesco-student-ai-framework-2024]
+<!-- figure -->
 
-At the end, try one step on a fresh equation from memory. It checks that step today. Try a whole problem later with your notes closed to see what stuck.
+<!-- step: Check the math -->
+
+Put the suggested value back into the original equation. Do both sides match?
+
+Check the steps too. You can subtract the same amount from both sides or divide both sides by the same nonzero number.[@openstax-elementary-algebra-2e]
+
+<!-- step: Explain what changed -->
+
+The model uses your prompt to predict the next [token](/cheat-sheet/#term-token). It also uses the part of the reply it has already written.[@transformers-text-generation-4573]
+
+The [context window](/cheat-sheet/#term-context-window) limits how many tokens the model can use at once. In a long chat, repeat an important instruction if it has fallen out of the input.
+
+<!-- step: Try a step yourself -->
+
+A worked answer can help you review a step after you try it. To practice picking the next step, ask for one question at a time and write the next line yourself. Deciding whether a hint helps is part of what UNESCO asks students to practice with AI.[@unesco-student-ai-framework-2024]
+
+Try one step on a fresh equation from memory in the check. Later, try a whole problem with your notes closed to see what stuck.

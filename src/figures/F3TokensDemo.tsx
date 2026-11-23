@@ -29,19 +29,30 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return;
+    let previousHeight = viewport.height;
 
     function keepFirstTileVisible() {
       const field = input.current;
       const firstTile = tiles.current?.firstElementChild;
-      if (!viewport || !field || !firstTile || document.activeElement !== field || viewport.scale !== 1) return;
-      if (window.innerHeight - viewport.height < 100) return;
+      if (!viewport) return;
+      const lostHeight = previousHeight - viewport.height;
+      previousHeight = viewport.height;
+      if (!field || !firstTile || document.activeElement !== field || viewport.scale !== 1) return;
+      if (!window.matchMedia("(max-width: 899px)").matches) return;
+      if (Math.max(lostHeight, window.innerHeight - viewport.height) < 100) return;
 
       const margin = 12;
-      const firstTileBottom = firstTile.getBoundingClientRect().bottom;
-      const visibleBottom = viewport.offsetTop + viewport.height - margin;
-      const inputRoom = field.getBoundingClientRect().top - viewport.offsetTop - margin;
-      const offset = Math.min(firstTileBottom - visibleBottom, inputRoom);
-      if (offset > 0) window.scrollBy({ top: offset, behavior: "instant" });
+      const header = document.querySelector(".site-header")?.getBoundingClientRect();
+      const tabs = document.querySelector(".tab-bar")?.getBoundingClientRect();
+      const fieldBounds = field.getBoundingClientRect();
+      const visibleTop = Math.max(viewport.offsetTop, header?.bottom ?? 0) + margin;
+      const visibleBottom = Math.min(
+        viewport.offsetTop + viewport.height,
+        tabs?.height ? tabs.top : Infinity,
+      ) - margin;
+      const contentBottom = Math.max(fieldBounds.bottom, firstTile.getBoundingClientRect().bottom);
+      const offset = Math.min(Math.max(0, contentBottom - visibleBottom), fieldBounds.top - visibleTop);
+      if (offset !== 0) window.scrollBy({ top: offset, behavior: "instant" });
     }
 
     viewport.addEventListener("resize", keepFirstTileVisible);

@@ -1,6 +1,6 @@
 # WP7: Playtested and content locked
 
-**Stage reached when it closes:** real students have used the feature-complete site, what they struggled with is fixed, and every word on the site is final: written, reviewed twice, spell-checked and sourced. After this, words don't change except to fix an error.
+**Original stage definition:** real students have used the feature-complete site, what they struggled with is fixed, and every word on the site is final: written, reviewed twice, spell-checked and sourced. After this, words don't change except to fix an error. The milestone scope below reflects the Nov 23 decision.
 **Window:** Sat Nov 28 – Mon Nov 30, 2026 · **Closes:** Mon Nov 30
 **Entry conditions:** WP6 closed (feature complete).
 **Rating lines served:** Content (×2), Spelling and Grammar (10), Layout and Navigation (×2), and the interview (playtest stories are what turns answers into "a conversation about the topic").
@@ -17,7 +17,9 @@
 
 ## Milestones
 
-### 7.1 Chapter playtest · Sun Nov 29 (book the students now; see the schedule risks in the README)
+The student playtest and its dependent tasks are **not planned (team lead decision 2026-11-23)**. The original tasks below remain as a record of the coverage this package would have provided. Content review and lock remain in scope.
+
+### 7.1 Chapter playtest · originally Sun Nov 29
 - [ ] At least 8 students who didn't build the site, at least half on phones, each alone with a short task list ("finish one lesson per section, then open Progress") and no help.
 - [ ] Record what they did, where they hesitated, what they misread, and their honest one-line answer to "what is this site about?"
 - [ ] Notes kept as real numbers ("5 of 9 testers…"), dated. These feed About, the interview, and any tester splits (shown only for items with ≥ 10 real testers).
@@ -25,15 +27,15 @@
 
 ### 7.2 Findings fixed · Mon Nov 30, noon
 - [ ] Every high-severity finding fixed or explicitly deferred with a reason.
-- [ ] Anything a tester couldn't do on a phone is fixed (phone findings are always high severity).
-- [ ] If testers can't say what the site is about, Home copy and section subtitles are revised and re-tested with two new people.
+- [ ] Anything a tester couldn't do on a phone is fixed (phone findings are always high severity). **Not planned (team lead decision 2026-11-23)** for the student playtest.
+- [ ] If testers can't say what the site is about, Home copy and section subtitles are revised and re-tested with two new people. **Not planned (team lead decision 2026-11-23)**.
 - [ ] A teammate re-does the philosophy check on every lesson whose interaction changed.
 
 ### 7.3 Content lock · Mon Nov 30
 - [ ] Every lesson's prose, checks and takeaway final, reviewed by a second teammate, and read once aloud for a ninth-grade reading level.
 - [ ] Spelling and grammar pass on every page by two readers.
 - [ ] Every claim sourced; every source in the registry with a complete citation; every `checked on` date re-verified.
-- [ ] About gets the playtest notes (real numbers only).
+- [ ] About gets the playtest notes (real numbers only). **Not planned (team lead decision 2026-11-23)**.
 - [ ] Final list of factual checks frozen (WP8.1 records the model's answers against exactly this list).
 
 ## Exit test
@@ -45,7 +47,11 @@
 - All of it, except fixing code. The playtest, the review and the writing are people's work.
 
 ## Handoff log
+
+The last row supersedes the earlier recruiting and testing plans.
+
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | recruit playtesters early (December) |
 | 2026-11-23 | 7.1–7.3 | Codex (agent) | WP8 browser QA and paperwork drafts are ready for use in the playtest. | Recruit and observe students, record actual results, fix and retest, then lock the eligible confidence check list for WP8.1. |
+| 2026-11-23 | 7.1–7.3 | Team lead | Student playtest and dependent tester activities are not planned (team lead decision 2026-11-23). | Continue content review and lock the eligible confidence check list for WP8.1. |
