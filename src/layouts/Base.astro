@@ -9,7 +9,7 @@ import "../styles/checks.css";
 import "../styles/chrome.css";
 import "../styles/components.css";
 import { SITE } from "../config/site";
-import { shippedLessons } from "../core/content";
+import { SHOW_DRAFTS, shippedLessons } from "../core/content";
 import { MobileTabBar, SiteFooterControls, SiteHeader } from "../components/chrome/SiteChrome";
 
 interface Props {
@@ -36,13 +36,22 @@ const currentPath = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="theme-color" content="#fbfaf7" />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader client:idle shipped={shipped} currentPath={currentPath} runningHead={runningHead} />
+    {SHOW_DRAFTS && !import.meta.env.DEV && (
+      <div class="draft-ribbon" role="note">
+        <div class="page">
+          <strong>Draft preview.</strong> Lessons marked draft haven't passed review yet and won't appear in the
+          submitted site.
+        </div>
+      </div>
+    )}
+    <slot name="masthead" />
     <main id="main" class="page">
       <slot />
     </main>
@@ -79,6 +88,13 @@ const currentPath = Astro.url.pathname;
   }
   main {
     padding-block: var(--space-6) var(--space-8);
+  }
+  .draft-ribbon {
+    background: var(--unsure-wash);
+    border-bottom: 1px solid var(--unsure);
+    color: var(--ink);
+    font-size: var(--step--1);
+    padding-block: var(--space-2);
   }
   .site-footer {
     border-top: var(--border);

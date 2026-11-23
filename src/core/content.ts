@@ -52,7 +52,13 @@ function load() {
 
 const content = load();
 
-const visible = (l: Lesson) => import.meta.env.DEV || l.data.status === "shipped";
+/**
+ * Draft preview builds (`npm run build:preview`) also list drafts, under a
+ * "Draft preview" ribbon, so the team can review them on a hosted URL. The
+ * submission build (`npm run build`) never does.
+ */
+export const SHOW_DRAFTS = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === "true";
+const visible = (l: Lesson) => SHOW_DRAFTS || l.data.status === "shipped";
 
 /** Lessons that exist on this build of the site. */
 export function lessons(section?: Section): Lesson[] {

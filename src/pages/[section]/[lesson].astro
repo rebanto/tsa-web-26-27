@@ -20,12 +20,16 @@ interface Props {
 const { lesson } = Astro.props;
 const allLessons = lessons();
 const all = allLessons.map((l) => ({ ...l.data, url: l.url }));
-const sectionLessons = allLessons.filter((l) => l.data.section === lesson.data.section);
+const sectionLessons = allLessons
+  .filter((l) => l.data.section === lesson.data.section)
+  .sort((a, b) => a.data.order - b.data.order);
+// Position among the lessons on this build, so it never reads "3 of 2".
+const position = sectionLessons.findIndex((l) => l.data.id === lesson.data.id) + 1;
 const secInfo = SECTION_INFO[lesson.data.section];
 const noun = lesson.data.section === "ethics" ? "Case" : "Lesson";
 const runningHead = {
-  full: `${secInfo.name} · ${noun} ${lesson.data.order} of ${sectionLessons.length} · ${lesson.data.checks.length} checks`,
-  short: `${secInfo.name} · ${lesson.data.order}/${sectionLessons.length}`,
+  full: `${secInfo.name} · ${noun} ${position} of ${sectionLessons.length} · ${lesson.data.checks.length} checks`,
+  short: `${secInfo.name} · ${position}/${sectionLessons.length}`,
 };
 const { Content } = lesson;
 ---
