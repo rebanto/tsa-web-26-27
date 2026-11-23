@@ -11,6 +11,8 @@ export type { LocalDtype, RecordingTarget } from "./recording-integrity";
 export const RecordingJob = z.strictObject({
   id: Id,
   prompt: z.string().min(1).max(20_000),
+  /** Optional system message sent before the prompt. */
+  system: z.string().min(1).max(20_000).optional(),
   maxOutputTokens: z.number().int().min(16).max(4096),
   topLogprobs: z.number().int().min(0).max(20),
   temperature: z.number().min(0).max(2).optional(),
@@ -50,7 +52,7 @@ export function requestFor(job: RecordingJob, model: string, target: RecordingTa
   if (target.provider === "local" && !/^[a-f0-9]{40}$/.test(target.revision)) {
     throw new Error("Local captures need --revision with the model's full 40-character Hugging Face commit.");
   }
-  return buildRecordingRequest(job.prompt, model, job, target);
+  return buildRecordingRequest(job.prompt, model, job, target, job.system);
 }
 export type RecordingRequest = ReturnType<typeof requestFor>;
 export type RecordingTransport = (request: RecordingRequest) => Promise<unknown>;
@@ -98,7 +100,7 @@ function convertLocalResponse(job: RecordingJob, request: LocalRequest, raw: unk
   return RecordedOutput.parse({
     id: job.id, model: response.model,
     date: new Date(response.created_at * 1000).toISOString().slice(0, 10),
-    prompt: job.prompt, output: response.output_text, edits: [],
+    prompt: job.prompt, ...(job.system === undefined ? {} : { system: job.system }), output: response.output_text, edits: [],
     ...(job.topLogprobs === 0 ? {} : { logprobs: response.logprobs.map((position) => ({
       token: position.token, bytes: position.bytes, logprob: position.logprob,
       top: (position.top_logprobs ?? []).map((candidate) => ({ ...candidate, p: Math.exp(candidate.logprob) })),
@@ -138,7 +140,7 @@ export function convertResponse(job: RecordingJob, request: RecordingRequest, ra
   return RecordedOutput.parse({
     id: job.id, model: response.model,
     date: new Date(response.created_at * 1000).toISOString().slice(0, 10),
-    prompt: job.prompt, output, edits: [],
+    prompt: job.prompt, ...(job.system === undefined ? {} : { system: job.system }), output, edits: [],
     ...(positions.length === 0 ? {} : { logprobs: positions.map((position) => ({
       token: position.token, bytes: position.bytes, logprob: position.logprob,
       top: position.top_logprobs.map((candidate) => ({ ...candidate, p: Math.exp(candidate.logprob) })),
