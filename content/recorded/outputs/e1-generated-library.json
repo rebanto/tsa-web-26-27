@@ -1,0 +1,27 @@
+[
+  {
+    "id": "e1-generated-library",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Write an original 100-word fictional reflection about a student finding a useful book in a school library. Do not imitate an identifiable person or claim this was written by a real student.",
+    "output": "As I wandered through the towering shelves of the school library, my eyes fell upon a worn, leather-bound book tucked away in a corner. Its title, \"The Art of Problem Solving,\" seemed to whisper to me, promising answers to the complex equations that had been vexing me. As I opened it, the scent of aged paper and ink filled my nostrils, transporting me to a world where numbers and logic danced together. Each page was a step towards unraveling the mysteries of mathematics, and I felt a surge of excitement and determination. This book was more than just a collection of problems; it was a key to unlocking my potential.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-539b0924e436226f5c5540e3",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:27:38.316Z",
+      "requestSha256": "a4d475c587d057acaa4e8ae5e9594780383cec59ecaa081ff14d9c8dcc6e1e8c",
+      "rawResponseSha256": "ea66be0ae9115e02e50acf3a82a3e824ce1e875f4ec5f1bb7b5ec14459803dec",
+      "sourceOutputSha256": "44c87c1504e532f25f99a9bc5657771640191cd75441394ef2ea998fa35b471a",
+      "outputSha256": "44c87c1504e532f25f99a9bc5657771640191cd75441394ef2ea998fa35b471a",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]

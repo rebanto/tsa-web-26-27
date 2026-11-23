@@ -10,8 +10,8 @@ import { recordedCatalogErrors } from "../src/core/recorded-validation";
 import { loadContent } from "../scripts/lib/load-content";
 import { recordingIntegrityErrors, sha256 } from "../scripts/lib/recording-integrity";
 import {
-  RecordingPlan, assertFreshPlan, captureOne, convertResponse, editRecording,
-  openAiTransport, requestFor, type RecordingJob,
+  RecordingManifest, RecordingPlan, assertFreshPlan, captureOne, convertResponse, editRecording,
+  openAiTransport, requestFor, targetFor, type RecordingJob,
 } from "../scripts/lib/recording-pipeline";
 
 const directories: string[] = [];
@@ -234,11 +234,12 @@ describe("explicit execution boundary", () => {
     const files = readdirSync(folder).filter((file) => file.endsWith(".json"));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
-      const jobs = RecordingPlan.parse(JSON.parse(readFileSync(join(folder, file), "utf8")));
+      const { jobs, target } = RecordingManifest.parse(JSON.parse(readFileSync(join(folder, file), "utf8")));
       for (const planned of jobs) {
         expect(ids.has(planned.id), `${file}: repeated recording ID ${planned.id}`).toBe(false);
         ids.add(planned.id);
-        requestFor(planned, model);
+        if (target) requestFor(planned, target.model, targetFor(target));
+        else requestFor(planned, model);
       }
     }
     expect(fetch).not.toHaveBeenCalled();
@@ -265,6 +266,19 @@ describe("explicit execution boundary", () => {
     expect(JSON.parse(result.stdout).mode).toBe("dry-run");
     expect(existsSync(join(root, ".recordings/receipts", `${id}.json`))).toBe(false);
     expect(existsSync(join(root, "content/recorded/outputs", `${id}.json`))).toBe(false);
+  });
+
+  it("refuses a command-line flag that contradicts the manifest target", () => {
+    const root = fileURLToPath(new URL("../", import.meta.url));
+    const manifest = join(workspace(), "manifest.json");
+    const target = { provider: "local", model, revision: "a".repeat(40), dtype: "bfloat16" };
+    writeFileSync(manifest, JSON.stringify({ target, jobs: [{ ...job, id: `offline-cli-${randomUUID()}`, temperature: 0 }] }));
+    const dry = spawnSync(process.execPath, ["--import", "tsx", "scripts/record-models.ts", "--manifest", manifest], { cwd: root, encoding: "utf8" });
+    expect(dry.status, dry.stderr).toBe(0);
+    expect(JSON.parse(dry.stdout)).toMatchObject({ provider: "local", model, dtype: "bfloat16" });
+    const clash = spawnSync(process.execPath, ["--import", "tsx", "scripts/record-models.ts", "--manifest", manifest, "--model", "other"], { cwd: root, encoding: "utf8" });
+    expect(clash.status).toBe(1);
+    expect(clash.stderr).toContain("disagrees with the manifest");
   });
 
   it("requires a configured key before constructing a live transport", () => {
@@ -328,6 +342,40 @@ describe("free local provider", () => {
     expect(() => requestFor(job, model, { provider: "local", revision: "main" })).toThrow(/40-character/);
     expect(() => convertResponse(greedy, requestFor(greedy, model, local), localResponse({ revision: "b".repeat(40) }), now)).toThrow(/different model/);
     expect(() => convertResponse(greedy, requestFor(greedy, model, local), localResponse({ output_text: " ho" }), now)).toThrow();
+  });
+
+  it("records the number format a manifest chose, and leaves older float32 requests unchanged", () => {
+    const legacy = requestFor(greedy, model, local);
+    expect(legacy).not.toHaveProperty("dtype");
+    const bf16 = { ...local, dtype: "bfloat16" } as const;
+    const request = requestFor(greedy, model, bf16);
+    expect(request).toMatchObject({ dtype: "bfloat16" });
+    const runtime = { ...localResponse().runtime, dtype: "bfloat16" };
+    const record = convertResponse(greedy, request, localResponse({ runtime }), now);
+    expect(record.provenance).toMatchObject({ modelDtype: "bfloat16" });
+    expect(record.provenance!.runtime).toMatch(/bfloat16 on cpu/);
+    expect(recordingIntegrityErrors(record)).toEqual([]);
+    expect(recordingIntegrityErrors({ ...record, provenance: { ...record.provenance!, modelDtype: "float32" } }).join()).toMatch(/request provenance/);
+    expect(() => convertResponse(greedy, request, localResponse(), now)).toThrow(/number format/);
+    expect(() => convertResponse(greedy, legacy, localResponse({ runtime }), now)).toThrow(/number format/);
+  });
+
+  it("keeps the committed 1.5B float32 captures valid without a dtype field", () => {
+    const folder = fileURLToPath(new URL("../content/recorded/outputs/", import.meta.url));
+    for (const id of ["f1-next-token-school", "f3-next-token-paris"]) {
+      const [record] = RecordedOutput.array().parse(JSON.parse(readFileSync(join(folder, `${id}.json`), "utf8")));
+      expect(record!.provenance!.modelDtype).toBeUndefined();
+      expect(record!.provenance!.runtime).toMatch(/float32 on cpu/);
+      expect(recordingIntegrityErrors(record!)).toEqual([]);
+    }
+  });
+
+  it("accepts a manifest that pins its own local target and rejects an unpinned one", () => {
+    const pinned = { provider: "local", model, revision, dtype: "bfloat16" };
+    expect(RecordingManifest.parse({ target: pinned, jobs: [greedy] }).target).toEqual(pinned);
+    expect(RecordingManifest.parse([greedy]).target).toBeUndefined();
+    expect(() => RecordingManifest.parse({ target: { ...pinned, revision: "main" }, jobs: [greedy] })).toThrow();
+    expect(() => RecordingManifest.parse({ target: { ...pinned, dtype: "float16" }, jobs: [greedy] })).toThrow();
   });
 
   it("captures through an injected local transport without touching the network", async () => {

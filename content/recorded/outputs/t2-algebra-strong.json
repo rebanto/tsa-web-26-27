@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t2-algebra-strong",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Help a grade 9 student learn to solve 3x + 5 = 20. Show each equality-preserving step, briefly explain why it is valid, then substitute the result into the original equation to verify it. Use at most 140 words.",
+    "output": "To solve \\(3x + 5 = 20\\):\n\n1. Subtract 5 from both sides: \\(3x + 5 - 5 = 20 - 5\\). This simplifies to \\(3x = 15\\). Subtracting the same number from both sides keeps the equation balanced.\n2. Divide both sides by 3: \\(\\frac{3x}{3} = \\frac{15}{3}\\). This simplifies to \\(x = 5\\). Dividing both sides by the same number keeps the equation balanced.\n\nVerification: Substitute \\(x = 5\\) into the original equation:\n\\[3(5) + 5 = 20\\]\n\\[15 + 5 = 20\\]\n\\[20 = 20\\]\nThe equation is true, so \\(x = 5\\) is correct.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-e145718f3da547bba6be2cb2",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:12:47.867Z",
+      "requestSha256": "574e23c8c3c9adf100a9033ad7fee8ec687d4d68962eaf1ad138e11cda047165",
+      "rawResponseSha256": "2bd5723b0cc135b8725fd079c6bf537f5565b6780cfab625364135d24b93053d",
+      "sourceOutputSha256": "f5135615d1bf38ebb5d0ff14fa071722f783386e7905292f77a9b3b6894bc215",
+      "outputSha256": "f5135615d1bf38ebb5d0ff14fa071722f783386e7905292f77a9b3b6894bc215",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]

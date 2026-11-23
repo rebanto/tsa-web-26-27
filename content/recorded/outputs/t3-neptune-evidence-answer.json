@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t3-neptune-evidence-answer",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Write a short explanation for a high school student of how Neptune was discovered and what Voyager 2 observed there. Include four references with enough information to look them up. If you cannot verify a detail or reference, say so rather than invent it. Keep the answer under 350 words.",
+    "output": "Neptune was discovered in 1846 by Urbain Le Verrier and Johann Gottfried Galle. Le Verrier, a French astronomer, predicted the planet's position based on irregularities in Uranus's orbit. Galle, an astronomer at the Berlin Observatory, confirmed the prediction by locating Neptune within one degree of Le Verrier's calculated position. This discovery was significant because it was the first planet to be discovered based on mathematical predictions rather than direct observation.\n\nVoyager 2, launched in 1977, was the first spacecraft to visit Neptune. It conducted a flyby in 1989, providing the first close-up images of the planet. Voyager 2 observed Neptune's blue color, which is due to the absorption of red light by methane in the atmosphere. The spacecraft also discovered 10 new moons and observed Neptune's Great Dark Spot, a storm similar to Jupiter's Great Red Spot. The mission provided valuable data on Neptune's atmosphere, magnetic field, and rings.\n\nFor more information, you can refer to:\n1. \"The Discovery of Neptune\" by the Royal Astronomical Society of Canada (https://www.rasc.ca/node/104)\n2. \"Voyager 2 at Neptune\" by NASA (https://solarsystem.nasa.gov/planets/neptune/missions/voyager-2/)\n3. \"Neptune\" by NASA's Solar System Exploration (https://solarsystem.nasa.gov/planets/neptune/)\n4. \"Urbain Le Verrier\" by the National Academy of Sciences (https://www.nasonline.org/publications/biographical-memoirs/memoir-pdfs/verrier-urbain.pdf)\n\nThese resources provide detailed information about the discovery of Neptune and the Voyager 2 mission.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-893179be809e7176f0b793fe",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T01:47:48.462Z",
+      "requestSha256": "9a0cc95d43bd2d6f6f6fa22c305530ed4ee3f80c350beeea9668b2be5d32761e",
+      "rawResponseSha256": "ffa5d91a2a1bfda3ba096411ce56fdc79bea94d62ac15385a738cec79f78ee0a",
+      "sourceOutputSha256": "ec3304b266a6d063eb00c93b72851a09c96571d08dff34a4fbc4fb30ecf18789",
+      "outputSha256": "ec3304b266a6d063eb00c93b72851a09c96571d08dff34a4fbc4fb30ecf18789",
+      "maxOutputTokens": 768,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]

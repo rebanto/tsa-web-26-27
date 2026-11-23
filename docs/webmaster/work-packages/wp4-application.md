@@ -65,3 +65,4 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | waits on WP2 |
+| 2026-11-23 | D · 4.4 | Codex (agent) | T2–T4 local captures ready for teammate review | Use the [actual probe results](../recording-specifications.md#batch-2-results-2026-11-23). The product calculation and Neptune citation supply observable flaws. Both agreement probes reject the false claim. Review T3 evidence and use the actual T2 replies before scripting any later turns. |
