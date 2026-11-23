@@ -18,8 +18,10 @@ const { takeaway } = Astro.props;
     display: grid;
     gap: var(--space-3);
     margin-block: var(--space-6);
-    padding: var(--space-4);
-    border: 2px solid var(--ink);
+    padding: var(--space-4) var(--space-5);
+    /* The lesson's summary: one quiet accent edge, not a heavy box. */
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
     border-radius: var(--radius-2);
     background: var(--paper-raised);
     max-width: var(--measure);

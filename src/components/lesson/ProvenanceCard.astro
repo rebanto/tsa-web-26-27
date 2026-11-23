@@ -8,22 +8,25 @@ import type { RecordedOutput } from "../../core/contracts/registry";
 
 interface Props {
   output: RecordedOutput;
-  /** Hide the output text when the page already shows it another way (e.g. as a chart). */
+  /** Hide the transcript when the recording is presented as a figure. */
   hideOutput?: boolean;
+  /** Keep the complete prompt visible when its wording is part of the example. */
+  showPrompt?: boolean;
 }
-const { output, hideOutput = false } = Astro.props;
+const { output, hideOutput = false, showPrompt = false } = Astro.props;
 ---
 
 <figure class="prov" data-ai-example>
+  {showPrompt && <p class="prov__prompt"><strong>Prompt sent to the model</strong><br /><span class="mono">{output.prompt}</span></p>}
   {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
+  <slot />
   <figcaption>
     <details class="prov__details">
       <summary class="prov__label">
         <span>Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time></span>
       </summary>
       <dl class="prov__meta">
-        <dt>Prompt</dt>
-        <dd class="mono">{output.prompt}</dd>
+        {!showPrompt && <><dt>Prompt</dt><dd class="mono">{output.prompt}</dd></>}
         <dt>Our edits</dt>
         <dd>{output.edits.length ? output.edits.join(" ") : "None. This is the output exactly as recorded."}</dd>
         {output.provenance && (
@@ -67,6 +70,7 @@ const { output, hideOutput = false } = Astro.props;
     border-left: 4px solid var(--ink-muted);
     max-width: var(--measure);
   }
+  .prov__prompt { overflow-wrap: anywhere; }
   .prov__output {
     margin: 0 0 var(--space-2);
     font-family: var(--font-mono);

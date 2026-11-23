@@ -9,40 +9,9 @@ import { scoreFactual } from "../../core/scoring";
 import { getClientStore } from "../../core/client-store";
 import { CheckBar } from "../checks/CheckBar";
 import { ConfidenceDial } from "../checks/ConfidenceDial";
+import { F1_SORT_EXAMPLES } from "../../figures/f1-demos";
 
-interface WarmupCard {
-  id: string;
-  label: string;
-  answer: "rules" | "learned";
-  why: string;
-}
-
-const WARMUP_CARDS: WarmupCard[] = [
-  {
-    id: "warmup-calculator",
-    label: "Scientific calculator solving 24 × 17",
-    answer: "rules",
-    why: "Every step follows fixed arithmetic instructions written by programmers.",
-  },
-  {
-    id: "warmup-spam",
-    label: "Email spam filter catching unfamiliar scam phrases",
-    answer: "learned",
-    why: "Trained on examples marked spam or safe so it spots new patterns.",
-  },
-  {
-    id: "warmup-thermostat",
-    label: "Hallway thermostat turning heat on below 68°F",
-    answer: "rules",
-    why: "Follows one hard-coded rule: if temperature < 68, heat on.",
-  },
-  {
-    id: "warmup-autocomplete",
-    label: "Phone keyboard suggesting your next word",
-    answer: "learned",
-    why: "Predicts likely next words from patterns learned across text examples.",
-  },
-];
+const WARMUP_CARDS = Object.values(F1_SORT_EXAMPLES);
 
 export function HomeWarmup() {
   const [index, setIndex] = useState(0);
@@ -56,7 +25,7 @@ export function HomeWarmup() {
 
   const submitCard = () => {
     if (!card || pick === null || confidence === null || revealed) return;
-    const correct = pick === card.answer;
+    const correct = pick === card.category;
     setRevealed(true);
     setHistory((prev) => [...prev, { confidence, correct }]);
     getClientStore().record({
@@ -132,12 +101,12 @@ export function HomeWarmup() {
               <p>
                 <span
                   className="status"
-                  data-status={pick === card.answer ? "ok" : "bad"}
+                  data-status={pick === card.category ? "ok" : "bad"}
                 >
-                  {pick === card.answer ? "✓ Right" : "✗ Not quite"}
+                  {pick === card.category ? "✓ Right" : "✗ Not quite"}
                 </span>{" "}
                 {card.why}{" "}
-                <span className="mono">({scoreFactual(pick === card.answer)} XP)</span>
+                <span className="mono">({scoreFactual(pick === card.category)} XP)</span>
               </p>
             </div>
           )}

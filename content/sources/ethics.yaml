@@ -66,7 +66,8 @@
   year: 2024
   container: Civil Resolution Tribunal of British Columbia (Feb. 14, 2024)
   url: https://decisions.civilresolutionbc.ca/crt/crtd/en/item/525448/index.do
-  accessed: "2026-11-22"
+  accessed: "2026-11-23"
   usedIn: [e3-air-canada]
-  verified: false
-  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Human paragraph-level review pending."
+  authors: ["Civil Resolution Tribunal of British Columbia"]
+  verified: true
+  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Verified by Codex (agent) 2026-11-23 at the team lead's request: Read the tribunal's published reasons for decision, confirming the parties, file, date and member, the advice and policy conflict (paras. 15–23), the member's characterization of Air Canada's defense and finding of negligent misrepresentation (paras. 24–37), and each amount ordered in para. 44. The reasons do not specify the chatbot architecture."
