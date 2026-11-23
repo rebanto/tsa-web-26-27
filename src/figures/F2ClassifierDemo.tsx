@@ -245,6 +245,7 @@ export function F2ClassifierDemo({
 
       <div className="clf__layout">
         <div className="clf__chart-col">
+          <h2 className="clf__heading">The decision fence</h2>
           <p className="clf__note">Select a dot to inspect its headlines. Flip a label to retrain and see the fence move.</p>
           <Chart
             id={uid}
@@ -337,7 +338,7 @@ export function F2ClassifierDemo({
           <dl className="clf__scores">
             <div>
               <dt>Headlines it trained on</dt>
-              <dd className="mono">
+              <dd>
                 <ScoreText s={before.train} />
                 {first && (
                   <>
@@ -349,7 +350,7 @@ export function F2ClassifierDemo({
             </div>
             <div>
               <dt>New headlines it never saw</dt>
-              <dd className="mono">
+              <dd>
                 <ScoreText s={before.test} />
                 {first && (
                   <>
@@ -370,11 +371,12 @@ export function F2ClassifierDemo({
         <div className="clf__panel">
           <fieldset className="clf__fieldset">
             <legend>
-              <strong>Break it.</strong> Pick one way to damage the training data.
+              <span className="clf__heading">Break It</span>
+              <span className="clf__note">Pick one way to damage the training data.</span>
             </legend>
-            <div className="clf__chips" ref={optionsRef}>
+            <div className="clf__chips mc-list--radio" ref={optionsRef}>
               {OPTIONS.map((o) => (
-                <label key={o.id} className="clf__chip">
+                <label key={o.id} className="mc-option clf__chip">
                   <input
                     type="radio"
                     name={`${uid}-option`}
@@ -401,7 +403,7 @@ export function F2ClassifierDemo({
                 <strong>Predict.</strong> Which result will happen most often on the {testPoints.length} new headlines?
                 {" "}<span className="clf__draw">Draws {firstDraw}–{lastDraw}</span>
               </legend>
-              <div className="mc-list" ref={predictRef}>
+              <div className="mc-list mc-list--radio" ref={predictRef}>
                 {PREDICTIONS.map((p) => (
                   <label key={p.id} className="mc-option">
                     <input
@@ -427,7 +429,7 @@ export function F2ClassifierDemo({
                   {predictedRight ? "✓" : "✗"} {verdict}
                 </span>
               </h3>
-              <p className="clf__draw mono">Draws {firstDraw}–{lastDraw} ({DRAWS_PER_RUN} total)</p>
+              <p className="clf__draw">Draws {firstDraw}–{lastDraw} ({DRAWS_PER_RUN} total)</p>
               <ul className="clf__tally">
                 {PREDICTIONS.map(({ id }) => <li key={id}>{OUTCOME_WORDS[id]} in <strong>{batch.tally[id]}</strong> of {DRAWS_PER_RUN}</li>)}
               </ul>
@@ -449,7 +451,7 @@ export function F2ClassifierDemo({
               {option === "overfit" && fmt(batch.medianLoss) !== fmt(batch.before.loss) && batch.medianLoss > batch.before.loss && (
                 <p>Log loss rose on the new headlines. The probabilities got worse overall, with a big penalty when the model was sure and wrong.</p>
               )}
-              <details className="clf__details">
+              <details className="clf__details disclosure">
                 <summary>See every draw</summary>
                 <table className="clf__table clf__draws">
                   <thead><tr><th scope="col">Draw</th><th scope="col">New headlines right</th><th scope="col">Log loss</th></tr></thead>
@@ -507,7 +509,7 @@ export function F2ClassifierDemo({
         </div>
       </div>
 
-      <details className="clf__details">
+      <details className="clf__details disclosure">
         <summary>Show the chart as a table</summary>
         <div className="clf__table-wrap">
           <table className="clf__table">
@@ -809,8 +811,13 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
   return (
     <div className="clf__chart">
       <p className="clf__axis" aria-hidden="true">
-        ↑ “!” marks (bottom 0, top {BANG_CAP}+)
+        Exclamation marks
       </p>
+      <div className="clf__ticks clf__ticks--y" aria-hidden="true">
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+          <span key={t} style={{ top: `${sy(t)}%` }}>{t * BANG_CAP}{t === 1 && "+"}</span>
+        ))}
+      </div>
       <div className="clf__plot">
         <svg viewBox="0 0 100 100" role="img" aria-labelledby={`${id}-chart`}>
           <title id={`${id}-chart`}>{summary}</title>
@@ -870,8 +877,13 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
           />
         ))}
       </div>
+      <div className="clf__ticks clf__ticks--x" aria-hidden="true">
+        {[0, 0.5, 1].map((t) => (
+          <span key={t} style={{ left: `${sx(t)}%` }}>{t * CAPS_CAP * 100}%{t === 1 && "+"}</span>
+        ))}
+      </div>
       <p className="clf__axis clf__axis--x" aria-hidden="true">
-        ALL-CAPS words → (left 0%, right {pct(CAPS_CAP)}+)
+        Share of ALL-CAPS words
       </p>
     </div>
   );

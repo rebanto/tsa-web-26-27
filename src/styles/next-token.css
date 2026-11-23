@@ -1,44 +1,124 @@
-/* Next-token fan (src/figures/NextTokenFan.tsx). Built at 360px first. */
-.fan { margin-block: var(--space-4); }
+/* A ranked distribution of recorded next-token probabilities. */
+.fan {
+  --fan-columns: minmax(5.25rem, 29%) minmax(0, 1fr) 3.25rem;
+  max-width: var(--measure);
+  margin-top: var(--space-4);
+}
 .fan__label {
   display: block;
+  margin-bottom: var(--space-1);
   font-size: var(--step--1);
   color: var(--ink-muted);
-  margin-bottom: var(--space-1);
 }
-.fan__prompt, .fan__so-far { margin-block: var(--space-3); overflow-wrap: anywhere; }
-.fan__predict { border: 0; padding: 0; margin: 0 0 var(--space-4); }
+.fan__prompt,
+.fan__so-far {
+  margin-block: 0 var(--space-4);
+  padding: var(--space-3);
+  border-left: 1px solid var(--rule-strong);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.fan__predict {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
 .fan__predict legend { margin-bottom: var(--space-3); }
 .fan__predict .button { margin-top: var(--space-3); }
+.fan__predict .mc-option { overflow-wrap: anywhere; }
 .fan__verdict {
-  padding: var(--space-3) var(--space-4);
-  background: var(--accent-wash);
-  border-radius: var(--radius-2);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--rule-strong);
 }
 .fan__cursor { color: var(--accent); }
-.fan__bars { list-style: none; padding: 0; margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
+.fan__chart-title {
+  margin-bottom: var(--space-3);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+.fan__bars {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+  display: grid;
+}
+.fan__axis,
 .fan__bar {
   display: grid;
-  grid-template-columns: minmax(5.5rem, 34%) 1fr 3.75rem;
+  grid-template-columns: var(--fan-columns);
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--tap);
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-1);
 }
-.fan__token { overflow-wrap: anywhere; }
-.fan__track { height: 0.875rem; background: var(--paper-sunk); border-radius: var(--radius-1); overflow: hidden; }
-.fan__fill { display: block; height: 100%; background: var(--ink-muted); }
+.fan__axis {
+  padding-bottom: var(--space-1);
+}
+.fan__axis .fan__label {
+  margin: 0;
+  font-size: var(--step--2);
+}
+.fan__ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-muted);
+  font-size: var(--step--2);
+  line-height: 1.2;
+}
+.fan__bar {
+  min-height: 2.5rem;
+  padding-block: var(--space-1);
+  border-top: var(--hairline);
+}
+.fan__token {
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.fan__token small {
+  display: block;
+  color: var(--accent-strong);
+  font-size: var(--step--2);
+  font-weight: 650;
+}
+.fan__track {
+  position: relative;
+  height: 0.75rem;
+  background: var(--paper-raised);
+  border-inline: 1px solid var(--rule-strong);
+}
+.fan__track::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px solid var(--rule-strong);
+}
+.fan__fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  background: var(--ink-muted);
+}
 .fan__p { text-align: right; font-size: var(--step--1); }
-.fan__bar[data-chosen] { background: var(--accent-wash); }
 .fan__bar[data-chosen] .fan__fill { background: var(--accent); }
-.fan__bar[data-chosen] .fan__token { color: var(--accent); font-weight: 700; }
-.fan__bar--rest .fan__token { color: var(--ink-muted); font-style: italic; }
-.fan__bar--rest .fan__fill {
-  background: repeating-linear-gradient(45deg, var(--rule) 0 4px, transparent 4px 8px);
-}
+.fan__bar[data-chosen] .fan__token { color: var(--accent-strong); font-weight: 650; }
+.fan__bar--rest { border-bottom: var(--hairline); }
+.fan__bar--rest .fan__token { color: var(--ink-muted); }
+.fan__bar--rest .fan__fill { background: var(--control); }
 .fan__note, .fan__done { font-size: var(--step--1); color: var(--ink-muted); }
 .fan__controls { display: flex; flex-wrap: wrap; gap: var(--tap-gap); margin-block: var(--space-3); }
+.fan__controls .button { padding-block: var(--space-2); }
+.fan__done { flex-basis: 100%; margin-bottom: 0; }
+@media (min-width: 600px) {
+  .fan__predict .mc-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .fan__fill { transition: width var(--duration-2) var(--ease); }
+  .fan__fill {
+    transition: width var(--duration-2) var(--ease);
+    transform-origin: left;
+    animation: fan-reveal var(--duration-2) var(--ease);
+  }
+  @keyframes fan-reveal {
+    from { transform: scaleX(0); }
+  }
 }

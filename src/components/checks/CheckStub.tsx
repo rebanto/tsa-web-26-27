@@ -28,15 +28,15 @@ export function CheckStub({ check, grading }: CheckStubProps) {
 
   return (
     <section className="check-stub" aria-label="Check">
-      <p className="check-stub__type mono">
+      <p className="check-stub__type">
         {check.type} · {grading}
       </p>
       <p className="check-stub__prompt">{check.prompt}</p>
       {options ? (
-        <fieldset className="segmented" disabled={revealed}>
+        <fieldset className="mc-list" disabled={revealed}>
           <legend className="visually-hidden">Your answer</legend>
           {options.map((option, i) => (
-            <label key={option}>
+            <label key={option} className="mc-option">
               <input type="radio" name={check.id} checked={choice === i} onChange={() => setChoice(i)} />
               <span>{option}</span>
             </label>
@@ -54,7 +54,7 @@ export function CheckStub({ check, grading }: CheckStubProps) {
           disabled={!options || !canAnswer || revealed}
           onClick={() => setRevealed(true)}
         >
-          Check
+          Check answer
         </button>
       </CheckBar>
       {revealed && (

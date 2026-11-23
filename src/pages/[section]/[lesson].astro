@@ -4,7 +4,7 @@ import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
 import { lessons, type Lesson } from "../../core/content";
-import { SECTION_INFO } from "../../core/contracts/vocab";
+import { SECTIONS, SECTION_INFO } from "../../core/contracts/vocab";
 
 export const getStaticPaths = (() => {
   const all = lessons();
@@ -27,31 +27,76 @@ const sectionLessons = allLessons
 const position = sectionLessons.findIndex((l) => l.data.id === lesson.data.id) + 1;
 const secInfo = SECTION_INFO[lesson.data.section];
 const noun = lesson.data.section === "ethics" ? "Case" : "Lesson";
+const draft = lesson.data.status === "draft";
+const draftLabel = draft ? " · Draft" : "";
 const runningHead = {
-  full: `${secInfo.name} · ${noun} ${position} of ${sectionLessons.length} · ${lesson.data.checks.length} checks`,
-  short: `${secInfo.name} · ${position}/${sectionLessons.length}`,
+  full: `${secInfo.name} · ${noun} ${position} of ${sectionLessons.length}${draftLabel}`,
+  short: `${secInfo.name} · ${position}/${sectionLessons.length}${draftLabel}`,
 };
+const ordered = SECTIONS.flatMap((section) => allLessons.filter((l) => l.data.section === section));
+const index = ordered.findIndex((l) => l.data.id === lesson.data.id);
+const previous = ordered[index - 1];
+const next = ordered[index + 1];
 const { Content } = lesson;
 ---
 
-<Base title={lesson.data.title} runningHead={runningHead} noindex={lesson.data.status === "draft"}>
-  {lesson.data.status === "draft" && (
-    <p class="draft-notice"><span class="status" data-status="unsure">~ Draft</span> Not shipped yet. Only previews and the dev server show this lesson.</p>
-  )}
+<Base title={lesson.data.title} runningHead={runningHead} noindex={draft}>
   <LessonView lesson={lesson.data} all={all} url={lesson.url}>
     <Content />
   </LessonView>
+  {(previous || next) && (
+    <nav class="column lesson-nav" aria-label="Adjacent lessons">
+      {previous && (
+        <a class="lesson-nav__previous" href={previous.url} rel="prev">
+          <span class="small muted"><span aria-hidden="true">← </span>Previous lesson</span>
+          <strong>{previous.data.title}</strong>
+        </a>
+      )}
+      {next && (
+        <a class="lesson-nav__next" href={next.url} rel="next">
+          <span class="small muted">Next lesson<span aria-hidden="true"> →</span></span>
+          <strong>{next.data.title}</strong>
+        </a>
+      )}
+    </nav>
+  )}
 </Base>
 
 <style>
-  .draft-notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2, 0.5rem);
-    max-width: 72ch;
-    margin: var(--space-3, 0.75rem) auto 0;
-    padding: 0 var(--space-4, 1rem);
-    color: var(--ink-muted);
+  :global(body:has(.lesson) .running-head .page) {
+    max-width: calc(var(--column) + 2 * var(--gutter));
+  }
+  :global(#main:has(> .lesson)) {
+    padding-top: var(--space-4);
+  }
+  @media (min-width: 900px) {
+    :global(#main:has(> .lesson)) {
+      padding-top: var(--space-5);
+    }
+  }
+  .lesson-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0 auto;
+    padding-top: var(--space-3);
+    border-top: var(--hairline);
+  }
+  .lesson-nav a {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+    min-height: var(--tap);
+    padding-block: var(--space-2);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .lesson-nav a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .lesson-nav__next {
+    grid-column: 2;
+    text-align: right;
   }
 </style>

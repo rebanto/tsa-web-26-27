@@ -195,7 +195,7 @@ function DragAThreshold({ config }: { config: Record<string, unknown> }) {
         >
           +5
         </button>
-        <span className="mono">
+        <span className="small muted">
           {above} of {points.length} examples pass threshold
         </span>
       </div>
@@ -218,13 +218,12 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
   const [visibleCount, setVisibleCount] = useState(1);
 
   return (
-    <div className="comp-box">
+    <div className="comp-box case-fold">
       <ol className="case-timeline">
         {steps.slice(0, visibleCount).map((s, idx) => (
           <li key={s.heading} className="case-timeline__item">
-            <p className="case-timeline__step mono">
-              Fact {idx + 1} of {steps.length} · {s.heading}
-            </p>
+            <p className="case-timeline__step">Fact {idx + 1} of {steps.length}</p>
+            <h2 className="case-timeline__heading">{s.heading}</h2>
             <p>{s.fact}</p>
           </li>
         ))}
@@ -254,6 +253,13 @@ interface ToolSpec {
   checkedOn: string;
 }
 
+const TOOL_METHODS: Record<string, string> = {
+  all: "All methods",
+  "looks-up-with-citations": "Looks up and cites",
+  generates: "Generates",
+  calculates: "Calculates",
+};
+
 function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
   const specs = Array.isArray(config.specs) ? (config.specs as ToolSpec[]) : null;
   const [filter, setFilter] = useState<string>("all");
@@ -274,8 +280,8 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
   const shown = filter === "all" ? specs : specs.filter((s) => s.answerMethod === filter);
 
   return (
-    <div className="comp-box">
-      <div className="comp-row" role="group" aria-label="Filter by how the tool gets answers">
+    <div className="comp-box tool-guide">
+      <div className="comp-row tool-guide__filter" role="group" aria-label="Filter by how the tool gets answers">
         {methods.map((m) => (
           <button
             key={m}
@@ -284,7 +290,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
             aria-pressed={filter === m}
             onClick={() => setFilter(m)}
           >
-            {m === "all" ? "All methods" : m}
+            {TOOL_METHODS[m] ?? m}
           </button>
         ))}
       </div>
@@ -294,28 +300,22 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
         {shown.map((tool) => (
           <li key={tool.name} className="spec-card">
             <div className="spec-card__head">
-              <strong>{tool.name}</strong>
-              <span className="mono">{tool.answerMethod}</span>
+              <h2>{tool.name}</h2>
+              <span className="small muted">{TOOL_METHODS[tool.answerMethod] ?? tool.answerMethod}</span>
             </div>
-            <p>
-              <strong>School use:</strong> {tool.bestForSchool}
-            </p>
-            <p>
-              <strong>Free tier:</strong> {tool.freeTier}
-            </p>
-            <p>
-              <strong>Citations:</strong> {tool.citations}
-            </p>
-            <p>
-              <strong>Privacy:</strong> {tool.privacyNote}
-            </p>
-            <p className="mono spec-card__checked">Checked on {tool.checkedOn}</p>
+            <dl className="spec-card__facts">
+              <div><dt>School use</dt><dd>{tool.bestForSchool}</dd></div>
+              <div><dt>Free tier</dt><dd>{tool.freeTier}</dd></div>
+              <div><dt>Citations</dt><dd>{tool.citations}</dd></div>
+              <div><dt>Privacy</dt><dd>{tool.privacyNote}</dd></div>
+            </dl>
+            <p className="spec-card__checked">Checked <time dateTime={tool.checkedOn}>{tool.checkedOn}</time></p>
           </li>
         ))}
       </ul>
 
       <div className="spec-table-wrap">
-        <table className="spec-table">
+        <table className="table spec-table">
           <thead>
             <tr>
               <th scope="col">Tool</th>
@@ -329,14 +329,15 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
             {shown.map((tool) => (
               <tr key={tool.name}>
                 <th scope="row">{tool.name}</th>
-                <td className="mono">{tool.answerMethod}</td>
+                <td>{TOOL_METHODS[tool.answerMethod] ?? tool.answerMethod}</td>
                 <td>{tool.bestForSchool}</td>
                 <td>
-                  {tool.freeTier} — {tool.citations}
+                  <p>{tool.freeTier}</p>
+                  <p>{tool.citations}</p>
                 </td>
                 <td>
-                  {tool.privacyNote}{" "}
-                  <span className="mono">(Checked {tool.checkedOn})</span>
+                  <p>{tool.privacyNote}</p>
+                  <p className="spec-card__checked">Checked <time dateTime={tool.checkedOn}>{tool.checkedOn}</time></p>
                 </td>
               </tr>
             ))}

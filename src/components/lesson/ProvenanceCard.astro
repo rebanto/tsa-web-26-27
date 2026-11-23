@@ -17,9 +17,9 @@ const { output, hideOutput = false } = Astro.props;
 <figure class="prov" data-ai-example>
   {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
   <figcaption>
-    <details class="prov__details">
+    <details class="prov__details disclosure">
       <summary class="prov__label">
-        <span>Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time></span>
+        <span>Recorded from <strong>{output.model}</strong> on <time datetime={output.date}>{output.date}</time></span>
       </summary>
       <dl class="prov__meta">
         <dt>Prompt</dt>
@@ -62,27 +62,27 @@ const { output, hideOutput = false } = Astro.props;
 
 <style>
   .prov {
-    margin: var(--space-4) 0;
-    padding-left: var(--space-4);
-    border-left: 4px solid var(--ink-muted);
-    max-width: var(--measure);
+    margin: var(--space-4) 0 0;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--rule-strong);
+    min-width: 0;
   }
   .prov__output {
-    margin: 0 0 var(--space-2);
+    margin: var(--space-2) 0 0;
     font-family: var(--font-mono);
     font-size: 0.9375rem;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: var(--measure);
   }
   .prov__label {
-    min-height: var(--tap);
-    display: flex;
-    align-items: center;
     font-size: var(--step--1);
-    color: var(--ink-muted);
-    cursor: pointer;
+    font-weight: 400;
+    overflow-wrap: anywhere;
   }
   .prov__meta {
-    margin: 0;
+    margin: var(--space-2) 0 0;
+    max-width: var(--measure);
     font-size: var(--step--1);
   }
   .prov__meta dt {

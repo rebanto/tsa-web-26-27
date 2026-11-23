@@ -1,26 +1,99 @@
 ---
-/**
- * An inline source citation. STUB (WP1.3): renders the short citation inline.
- * WP2.1 turns it into a numbered note that expands on tap on phones and sits
- * in the margin from desktop widths up.
- */
+/** A numbered note with citation details from the same registry as References. */
 import { source as findSource } from "../../core/content";
 
 interface Props {
   id: string;
+  number?: number;
 }
-const { id } = Astro.props;
+const { id, number } = Astro.props;
 const source = findSource(id);
 if (!source) throw new Error(`<Source id="${id}"> is not in the source registry.`);
-const who = source.authors[0]?.split(" ").at(-1) ?? source.title;
-const short = `${who}${source.authors.length > 1 ? " et al." : ""}${source.year ? `, ${source.year}` : ""}`;
+const credit = [source.authors.join(", "), source.year, source.container].filter(Boolean).join(" · ");
+const author = source.authors[0];
+const short = author
+  ? `${author}${source.authors.length > 1 ? " et al." : ""}${source.year ? `, ${source.year}` : ""}`
+  : source.title;
+const entry = `/references/#${source.id}`;
 ---
 
-<span class="cite">(<a href={`/references/#${source.id}`}>{short}</a>)</span>
+{number === undefined ? (
+  <span class="cite-inline">(<a href={entry}>{short}</a>)</span>
+) : (
+  <details class="cite" name="lesson-sources">
+    <summary aria-label={`Source ${number}: ${source.title}`}>
+      <span>[{number}]</span><span class="cite__credit">{short}</span>
+    </summary>
+    <div class="cite__note">
+      <a href={entry}>{source.title}</a>
+      {credit && <p>{credit}</p>}
+      {source.url && <a class="cite__original" href={source.url}>Open original source <span aria-hidden="true">↗</span></a>}
+    </div>
+  </details>
+)}
 
 <style>
-  .cite {
+  .cite-inline {
     font-size: 0.9em;
+  }
+  .cite {
+    min-width: 0;
+    font-size: var(--step--1);
+  }
+  .cite[open] {
+    flex-basis: 100%;
+  }
+  .cite summary {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    min-height: var(--tap);
+    border-radius: var(--radius-2);
+    color: var(--accent);
+    line-height: 1;
+    cursor: pointer;
+    list-style: none;
+  }
+  .cite summary::-webkit-details-marker {
+    display: none;
+  }
+  .cite summary:hover {
+    background: var(--paper-sunk);
+  }
+  .cite[open] summary {
+    background: var(--accent-wash);
+  }
+  .cite__credit {
+    display: none;
+  }
+  .cite__note {
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-left: var(--hairline);
+    overflow-wrap: anywhere;
+  }
+  .cite__note p {
+    margin: var(--space-1) 0 0;
     color: var(--ink-muted);
+  }
+  .cite__original {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap);
+  }
+  @media (min-width: 1200px) {
+    .cite summary {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      place-items: center start;
+      width: 100%;
+      padding: var(--space-1);
+      line-height: 1.3;
+    }
+    .cite__credit {
+      display: block;
+      color: var(--ink-muted);
+    }
   }
 </style>

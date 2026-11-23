@@ -59,9 +59,10 @@ export function LessonChecks({ lessonId, section, checks }: LessonChecksProps) {
 
   return (
     <section aria-label="Checks" className="lesson-checks">
+      <h2>Check your understanding</h2>
       {checks.map((check, idx) => (
         <div key={check.id} className="check-card">
-          <p className="check-card__kicker mono">
+          <p className="check-card__kicker">
             Check {idx + 1} of {checks.length}
           </p>
           {check.type === "ruling" ? (
@@ -148,7 +149,7 @@ function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
           disabled={!canAnswer || revealed}
           onClick={submit}
         >
-          Check
+          Check answer
         </button>
       </CheckBar>
       {revealed && (
@@ -222,7 +223,7 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
                 onClick={() => setSelectedItem(idx)}
               >
                 <span>{item.label}</span>
-                <span className="sort-item-btn__tag mono">
+                <span className={placedBin === undefined ? "sort-item-btn__tag" : "sort-item-btn__tag sort-item-btn__tag--assigned"}>
                   {placedBin !== undefined ? payload.bins[placedBin] : "unassigned"}
                 </span>
               </button>
@@ -252,7 +253,7 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
           disabled={!canAnswer || revealed}
           onClick={submit}
         >
-          Check
+          Check answer
         </button>
       </CheckBar>
       {revealed && (
@@ -326,7 +327,7 @@ function TapToMarkCheck({ check, lessonId, onDone }: SingleCheckProps) {
           disabled={!canAnswer || revealed}
           onClick={submit}
         >
-          Check
+          Check answer
         </button>
       </CheckBar>
       {revealed && (
@@ -393,7 +394,7 @@ function SpotMisconceptionCheck({ check, lessonId, onDone }: SingleCheckProps) {
           disabled={!canAnswer || revealed}
           onClick={submit}
         >
-          Check
+          Check answer
         </button>
       </CheckBar>
       {revealed && (
@@ -564,12 +565,13 @@ function FactualReveal({
 }) {
   return (
     <div className="check-reveal" role="status">
-      <p>
+      <p className="check-reveal__result">
         <span className="status" data-status={correct ? "ok" : "bad"}>
           {correct ? "✓ Right" : "✗ Not quite"}
-        </span>{" "}
-        {explanation} <span className="mono">({earned} XP)</span>
+        </span>
+        <span className="check-reveal__xp">{earned} XP</span>
       </p>
+      <p>{explanation}</p>
     </div>
   );
 }

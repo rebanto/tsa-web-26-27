@@ -6,7 +6,6 @@
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import { SECTION_INFO } from "../../core/contracts/vocab";
 import { LessonChecks } from "../checks/LessonChecks";
 import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
@@ -22,6 +21,7 @@ import ProvenanceCard from "./ProvenanceCard.astro";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
+import Source from "./Source.astro";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -32,8 +32,9 @@ interface Props {
   url: string;
 }
 const { lesson, all, url } = Astro.props;
-const section = SECTION_INFO[lesson.section];
 const { figure } = lesson;
+const sourceNotes = lesson.sources.map((id, index) => ({ id, number: index + 1 }));
+const foldSources = sourceNotes.length > 5;
 const cfg = figure.config as {
   sortItems?: F1SortItem[];
   corpusText?: string;
@@ -54,105 +55,178 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
 ---
 
 <article class="lesson" data-section={lesson.section}>
-  <p class="lesson__running-head">{section.name} · {section.question}</p>
-  <h1>{lesson.title}</h1>
-  {lesson.predict && <p class="lesson__predict"><strong>Predict first.</strong> {lesson.predict}</p>}
+  <header class="column lesson__intro">
+    <h1>{lesson.title}</h1>
+    {lesson.predict && <p class="callout"><strong class="callout__label">Predict first.</strong> {lesson.predict}</p>}
+  </header>
 
-  <div class="lesson__prose"><slot /></div>
-
-  <figure class="lesson__figure">
-    <figcaption class="lesson__figcaption">Fig. {figure.number} · {figure.title}</figcaption>
-    {
-      figure.composition === "custom" ? (
-        figure.component === "F1ErasDemo" ? (
-          <F1ErasDemo
-            client:visible
-            sortItems={cfg.sortItems}
-            corpusText={cfg.corpusText}
-            corpusLabel={cfg.corpusLabel}
-            fan={fan}
-          >
-            {recording && <ProvenanceCard output={recording} />}
-          </F1ErasDemo>
-        ) : figure.component === "F2ClassifierDemo" ? (
-          <F2ClassifierDemo client:visible />
-        ) : figure.component === "F3TokensDemo" ? (
-          <>
-            <F3TokensDemo client:visible />
-            {fan && recording && (
-              <section class="lesson__fan" aria-label="From tokens to the next token">
-                <h2 class="lesson__fan-title">Then: which token comes next?</h2>
-                <p>
-                  A language model reads the tokens and gives every token in its vocabulary a probability of coming next.
-                  This model uses its own tokenizer, not the cl100k_base one above, so its pieces can differ.
-                </p>
-                <NextTokenFan client:visible {...fan}>
-                  <ProvenanceCard output={recording} />
-                </NextTokenFan>
-              </section>
-            )}
-          </>
+  <div class="lesson__reading">
+    <div class="column lesson__prose"><slot /></div>
+    {lesson.sources.length > 0 && (
+      <aside class="lesson__sources" aria-label="Lesson sources">
+        {foldSources ? (
+          <details class="disclosure lesson__sources-disclosure">
+            <summary>{sourceNotes.length} sources</summary>
+            <div class="lesson__source-list">
+              {sourceNotes.map((note) => <Source {...note} />)}
+            </div>
+          </details>
         ) : (
-          <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
+          <>
+            <p class="eyebrow">Sources</p>
+            <div class="lesson__source-list">
+              {sourceNotes.map((note) => <Source {...note} />)}
+            </div>
+          </>
+        )}
+      </aside>
+    )}
+  </div>
+
+  <figure class="figure wide lesson__figure">
+    <div class="stage">
+      {
+        figure.composition === "custom" ? (
+          figure.component === "F1ErasDemo" ? (
+            <F1ErasDemo
+              client:visible
+              sortItems={cfg.sortItems}
+              corpusText={cfg.corpusText}
+              corpusLabel={cfg.corpusLabel}
+              fan={fan}
+            >
+              {recording && <ProvenanceCard output={recording} />}
+            </F1ErasDemo>
+          ) : figure.component === "F2ClassifierDemo" ? (
+            <F2ClassifierDemo client:visible />
+          ) : figure.component === "F3TokensDemo" ? (
+            <>
+              <F3TokensDemo client:visible />
+              {fan && recording && (
+                <section class="lesson__fan" aria-label="From tokens to the next token">
+                  <div>
+                    <h2 class="lesson__fan-title">Which token comes next?</h2>
+                    <p>
+                      A language model reads the tokens and gives every token in its vocabulary a probability of coming next.
+                      This model uses its own tokenizer, not the cl100k_base one above, so its pieces can differ.
+                    </p>
+                  </div>
+                  <NextTokenFan client:visible {...fan}>
+                    <ProvenanceCard output={recording} />
+                  </NextTokenFan>
+                </section>
+              )}
+            </>
+          ) : (
+            <p>Custom figure: {figure.component} (built in its section&apos;s package)</p>
+          )
+        ) : (
+          <CompositionView client:visible composition={figure.composition} config={figure.config} />
         )
-      ) : (
-        <CompositionView client:visible composition={figure.composition} config={figure.config} />
-      )
-    }
-    {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
+      }
+      {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
+    </div>
+    <figcaption class="caption"><span class="caption__num">Fig. {figure.number}</span>· {figure.title}</figcaption>
   </figure>
 
-  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />
-
-  <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-  <TakeawayCard takeaway={lesson.takeaway} />
+  <div class="column lesson__closing">
+    <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />
+    <MechanismLinks lesson={{ ...lesson, url }} all={all} />
+    <TakeawayCard takeaway={lesson.takeaway} />
+  </div>
 </article>
 
 <style>
-  .lesson__running-head {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-    margin-bottom: var(--space-2);
-  }
-  .lesson__predict {
-    padding: var(--space-3) var(--space-4);
-    background: var(--accent-wash);
-    border-radius: var(--radius-2);
-  }
-  /* Every figure sits on the same sheet of graph paper as the home page's. */
+  .lesson__intro,
+  .lesson__prose,
+  .lesson__closing,
   .lesson__figure {
-    margin: var(--space-6) calc(-1 * var(--gutter));
-    padding: var(--space-5) var(--gutter);
-    background: var(--graph), var(--paper-raised);
-    border-block: 1.5px solid var(--ink);
+    margin-inline: auto;
+  }
+  .lesson__intro {
+    margin-bottom: var(--space-5);
+  }
+  .lesson__prose > :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .lesson__sources {
+    margin: var(--space-4) auto 0;
+    max-width: var(--column);
+  }
+  .lesson__sources:has(> .eyebrow) {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+  }
+  .lesson__sources .eyebrow {
+    margin: 0;
+    padding-top: calc((var(--tap) - 1.4em) / 2);
+  }
+  .lesson__source-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: start;
+  }
+  .lesson__sources-disclosure {
+    border-top: var(--hairline);
   }
   @media (min-width: 600px) {
-    .lesson__figure {
+    .lesson__figure > .caption {
+      margin-inline: var(--stage-pad);
+    }
+  }
+  @media (min-width: 1200px) {
+    .lesson__reading {
+      display: grid;
+      grid-template-columns: 1fr var(--column) 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+    .lesson__prose {
+      grid-column: 2;
       margin-inline: 0;
-      padding: var(--space-6);
-      border: 1.5px solid var(--ink);
-      border-radius: var(--radius-2);
-      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .lesson__sources {
+      justify-self: start;
+      margin: 0;
+      border-left: var(--hairline);
+      padding-left: var(--space-4);
+      width: 100%;
+      max-width: 14rem;
+    }
+    .lesson__sources:has(> .eyebrow) {
+      display: block;
+    }
+    .lesson__sources .eyebrow {
+      padding-top: 0;
+    }
+    .lesson__source-list {
+      display: grid;
+      gap: 0;
+    }
+    .lesson__sources-disclosure {
+      border-top: 0;
     }
   }
   .lesson__fan {
-    margin-top: var(--space-5);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--rule);
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
   }
   .lesson__fan-title {
-    font-size: var(--step-1);
+    font-size: var(--step-2);
+    text-wrap: wrap;
   }
-  .lesson__figcaption {
-    display: inline-block;
-    margin-bottom: var(--space-4);
-    padding: 0.15rem 0.6rem;
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-1);
-    background: var(--paper-raised);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    font-weight: 700;
-    color: var(--ink);
+  .lesson__fan :global(.fan) {
+    margin-top: 0;
+  }
+  @media (min-width: 900px) {
+    .lesson__fan {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: var(--space-6);
+    }
   }
 </style>

@@ -1,61 +1,103 @@
-/* F1 "Rules, learned & 3 eras" figure: the sort prompt, ELIZA chat and
- * Markov chain demos. Imported by LessonView (where F1ErasDemo renders).
- * Moved out of components.css as-is; restyle with the shared tokens. */
-
-.f1-card-prompt {
-  font-size: var(--step-1);
-  padding: var(--space-3);
-  background: var(--paper-raised);
-  border-radius: var(--radius-2);
+/* Rules or learned, and the three eras of text generation. */
+.f1-demo {
+  display: grid;
+  gap: var(--space-5);
 }
-
+.f1-title {
+  font-size: var(--step-2);
+  text-wrap: wrap;
+}
+.f1-counter {
+  margin-bottom: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.f1-card-prompt {
+  margin-bottom: var(--space-3);
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+.f1-feedback,
+.f1-navigation {
+  margin: var(--space-3) 0 0;
+}
+.f1-eras {
+  min-width: 0;
+  border-top: 1px solid var(--rule-strong);
+  padding-top: var(--space-5);
+}
+.f1-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.f1-tabs .button {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-1);
+  font-size: var(--step--1);
+  line-height: 1.25;
+}
+.f1-tabs small {
+  font-size: var(--step--2);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.f1-tabs .button[aria-selected="true"] small {
+  color: var(--accent-strong);
+}
 .eliza-log {
   list-style: none;
   padding: 0;
   margin: 0 0 var(--space-3);
+}
+.eliza-line {
   display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
   gap: var(--space-2);
+  margin: 0;
+  padding-block: var(--space-2);
+  border-bottom: var(--hairline);
 }
-
-.eliza-turn {
-  padding: var(--space-2) var(--space-3);
-  background: var(--paper-raised);
-  border-radius: var(--radius-2);
-  border: var(--hairline);
-}
-
-.eliza-turn p {
-  margin-bottom: var(--space-1);
-}
-
-.eliza-rule-tag {
-  font-size: 0.8125rem;
+.eliza-line > strong {
   color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.7;
 }
-
+.eliza-rule-tag {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--step--2);
+  overflow-wrap: anywhere;
+}
 .eliza-input-row {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--tap-gap);
 }
-
 .eliza-input-row input {
-  flex: 1 1 14rem;
-  min-height: var(--tap);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
-  background: var(--paper-raised);
+  flex: 1 1 0;
+  min-width: 0;
 }
-
 .markov-output {
-  margin: var(--space-3) 0;
-  padding: var(--space-1) 0 var(--space-1) var(--space-4);
-  border-left: 2px solid var(--accent);
+  margin: var(--space-4) 0 var(--space-2);
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: 1px solid var(--rule-strong);
 }
-
 .markov-trace {
   font-size: var(--step--1);
   color: var(--ink-muted);
   margin: 0;
+}
+@media (min-width: 900px) {
+  .f1-demo {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--space-6);
+  }
+  .f1-eras {
+    border-top: 0;
+    border-left: 1px solid var(--rule-strong);
+    padding: 0 0 0 var(--space-6);
+  }
 }

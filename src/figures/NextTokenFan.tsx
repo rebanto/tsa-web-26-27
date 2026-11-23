@@ -70,7 +70,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
           <legend>
             <strong>Predict.</strong> Which of these do you think the model rated most likely to come first?
           </legend>
-          <div className="mc-list">
+          <div className="mc-list mc-list--radio">
             {choices.map((choice) => (
               <label key={choice.token} className="mc-option">
                 <input
@@ -111,15 +111,22 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             </span>
           </p>
 
-          <p className="fan__label" id={`${name}-caption`}>
+          <p className="fan__chart-title" id={`${name}-caption`}>
             Next token {step + 1} of {positions.length}: the model&apos;s top {shown.length} candidates
           </p>
+          <div className="fan__axis" aria-hidden="true">
+            <span className="fan__label">Probability</span>
+            <div className="fan__ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+          </div>
           <ul className="fan__bars" aria-labelledby={`${name}-caption`}>
             {shown.map((candidate) => (
               <li key={candidate.token} className="fan__bar" data-chosen={candidate.token === position.token || undefined}>
-                <span className="fan__token mono">{showToken(candidate.token)}</span>
+                <span className="fan__token">
+                  <span className="mono">{showToken(candidate.token)}</span>
+                  {candidate.token === position.token && <small>Written</small>}
+                </span>
                 <span className="fan__track" aria-hidden="true">
-                  <span className="fan__fill" style={{ width: `${Math.max(candidate.p * 100, 0.5)}%` }} />
+                  <span className="fan__fill" style={{ width: `${candidate.p * 100}%` }} />
                 </span>
                 <span className="fan__p mono">{percent(candidate.p)}</span>
               </li>
@@ -127,20 +134,19 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             <li className="fan__bar fan__bar--rest">
               <span className="fan__token">All other tokens</span>
               <span className="fan__track" aria-hidden="true">
-                <span className="fan__fill" style={{ width: `${Math.max(remainder * 100, 0.5)}%` }} />
+                <span className="fan__fill" style={{ width: `${remainder * 100}%` }} />
               </span>
               <span className="fan__p mono">{percent(remainder)}</span>
             </li>
           </ul>
           <p className="fan__note">
-            Highlighted: the token the model actually wrote. It always took the most likely one (greedy decoding).
-            ␣ is a space that belongs to the token.
+            The model always wrote the most likely token (greedy decoding). ␣ marks a space that belongs to the token.
           </p>
 
           <div className="fan__controls">
             {!isLast ? (
               <button type="button" className="button" data-variant="primary" onClick={() => setStep(step + 1)}>
-                Write <span className="mono">{showToken(position.token)}</span>, then show the next token
+                <span>Write <span className="mono">{showToken(position.token)}</span>, then show the next token</span>
               </button>
             ) : (
               <p className="fan__done">

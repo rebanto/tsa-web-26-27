@@ -55,7 +55,6 @@ export function F3TokensDemo() {
 
   return (
     <div className="tokens-demo">
-      <p className="mono">Encoding: {TOKEN_ENCODING} · plain text only</p>
       {loadFailed && (
         <div role="status">
           <p>Text controls could not load. You can still inspect the worked example.</p>
@@ -64,51 +63,60 @@ export function F3TokensDemo() {
           </button>
         </div>
       )}
-      <label className="tokens-label" htmlFor="token-text">Change the text</label>
-      <textarea
-        id="token-text" rows={3} value={text} disabled={!engine}
-        aria-describedby="token-input-note"
-        onChange={(event) => { setText(limitTokenText(event.target.value)); setSelectedIndex(0); }}
-      />
-      <p id="token-input-note" className="tokens-note">
-        Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
-        This count does not include chat formatting or other API request content.
-      </p>
-      {result.error && <p role="alert">{result.error}</p>}
-      <p role="status"><strong>{snapshot.ids.length} tokens</strong></p>
-      <label className="toggle">
-        <input type="checkbox" checked={showIds} onChange={(event) => setShowIds(event.target.checked)} />
-        Show token IDs
-      </label>
-      <ol className="token-tiles" aria-label="Tokens in order">
-        {snapshot.tiles.slice(0, DISPLAY_LIMIT).map((tile, index) => (
-          <li key={`${index}-${tile.id}`}>
-            <button
-              type="button" className="token-tile" aria-pressed={tile === selected}
-              aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
-              onClick={() => setSelectedIndex(index)}
-            >
-              <span>{showTokenText(tile.text)}</span>
-              {showIds && <small>{tile.id}</small>}
-            </button>
-          </li>
-        ))}
-      </ol>
-      {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
-      {selected && (
-        <p className="token-detail">
-          Selected token ID <code>{selected.id}</code> · bytes in hexadecimal: <code>{hexBytes(selected.bytes)}</code>
-        </p>
-      )}
-      <p className="tokens-note">
-        ␠ marks a space; ↵ marks a new line. A token can hold only part of a character.
-        Those tiles say “UTF-8 fragment”; their bytes join with nearby tokens to recover the text.
-      </p>
-      <details>
+      <div className="tokens-workbench">
+        <div className="tokens-input">
+          <label className="tokens-label tokens-heading" htmlFor="token-text">Change the text</label>
+          <p className="tokens-note">Encoding <code>{TOKEN_ENCODING}</code> · plain text</p>
+          <textarea
+            id="token-text" rows={3} value={text} disabled={!engine}
+            aria-describedby="token-input-note"
+            onChange={(event) => { setText(limitTokenText(event.target.value)); setSelectedIndex(0); }}
+          />
+          <p id="token-input-note" className="tokens-note">
+            Up to {TOKEN_TEXT_LIMIT} characters. Your text stays in this browser.
+            This count excludes chat formatting and other API request content.
+          </p>
+          {result.error && <p role="alert">{result.error}</p>}
+        </div>
+        <div className="tokens-output">
+          <div className="tokens-output__bar">
+            <p className="tokens-heading" role="status">{snapshot.ids.length} tokens</p>
+            <label className="toggle">
+              <input type="checkbox" checked={showIds} onChange={(event) => setShowIds(event.target.checked)} />
+              Show token IDs
+            </label>
+          </div>
+          <ol className="token-tiles" aria-label="Tokens in order">
+            {snapshot.tiles.slice(0, DISPLAY_LIMIT).map((tile, index) => (
+              <li key={`${index}-${tile.id}`}>
+                <button
+                  type="button" className="token-tile" aria-pressed={tile === selected}
+                  aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
+                  onClick={() => setSelectedIndex(index)}
+                >
+                  <span>{showTokenText(tile.text)}</span>
+                  {showIds && <small>{tile.id}</small>}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
+          {selected && (
+            <p className="token-detail">
+              Selected token ID <code>{selected.id}</code> · bytes in hexadecimal <code>{hexBytes(selected.bytes)}</code>
+            </p>
+          )}
+          <p className="tokens-note">
+            ␠ marks a space and ↵ marks a new line. A tile labeled “UTF-8 fragment” holds part of a character.
+            Its bytes join with nearby tokens to recover the text.
+          </p>
+        </div>
+      </div>
+      <details className="disclosure tokens-disclosure">
         <summary>Reconstruct the text from the token IDs</summary>
         <pre className="tokens-reconstructed">{snapshot.decoded || "(empty text)"}</pre>
       </details>
-      <details className="tokens-trace">
+      <details className="tokens-trace disclosure tokens-disclosure">
         <summary>Follow the byte-pair merges for one word</summary>
         <label className="tokens-label" htmlFor="merge-word">One word, using English letters</label>
         <input id="merge-word" type="text" maxLength={24} value={word} disabled={!engine}

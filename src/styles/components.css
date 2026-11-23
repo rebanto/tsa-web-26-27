@@ -23,9 +23,53 @@
   margin-bottom: var(--space-3);
 }
 
+.lesson .comp-box {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+/* Native disclosures keep the same affordance on the page and in a figure. */
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  color: var(--ink-muted);
+  font-weight: 650;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary::before {
+  content: "";
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  margin-inline: 0.125em 0.2em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--duration-1) var(--ease);
+}
+.disclosure[open] > summary::before {
+  transform: translateY(-0.13em) rotate(45deg);
+}
+.disclosure > summary:hover,
+.disclosure[open] > summary {
+  color: var(--accent-strong);
+}
+
 /* ---------- Question block ---------- */
 .lesson-checks {
   margin-block: var(--space-7);
+}
+.lesson-checks > h2 {
+  font-size: var(--step-2);
+  margin-bottom: var(--space-4);
 }
 .check-card {
   max-width: var(--column);
@@ -36,9 +80,21 @@
 .check-card + .check-card {
   margin-top: 0;
 }
+.lesson-checks .check-card:last-child {
+  padding-bottom: 0;
+}
+/* Keep an untouched check's disabled bar below its options. Once an answer is
+   picked, the bar can dock above the tab bar without covering the first tap. */
+.lesson-checks .check-card:not(:has(
+  .mc-list input:checked,
+  .segment-btn[aria-pressed="true"],
+  .sort-item-btn__tag--assigned,
+  .confidence-dial input:checked
+)) .check-bar[data-active]:has(.button:disabled) {
+  position: static;
+}
 /* "Check 1 of 2": a micro-label, not mono. */
-.check-card__kicker,
-.check-card__kicker.mono {
+.check-card__kicker {
   display: block;
   margin: 0 0 var(--space-2);
   font-family: var(--font-text);
@@ -145,6 +201,7 @@
 }
 /* Ethics calls have no number keys: a radio ring instead of a key hint. */
 .mc-list:has(> legend:not(.visually-hidden)) > .mc-option::before,
+.mc-list--radio > .mc-option::before,
 .new-evidence .mc-option::before {
   content: "";
   width: 1.125rem;
@@ -171,6 +228,7 @@
   color: var(--accent-ink);
 }
 .mc-list:has(> legend:not(.visually-hidden)) > .mc-option:has(input:checked)::before,
+.mc-list--radio > .mc-option:has(input:checked)::before,
 .new-evidence .mc-option:has(input:checked)::before {
   background: var(--accent-ink);
   border: 5px solid var(--accent);
@@ -220,6 +278,10 @@
 .sort-item-btn:hover {
   border-color: var(--control);
 }
+.sort-item-btn:enabled:active,
+.segment-btn:enabled:active {
+  background: var(--paper-sunk);
+}
 .sort-item-btn[aria-pressed="true"] {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
@@ -229,8 +291,7 @@
   cursor: default;
   color: var(--ink);
 }
-.sort-item-btn__tag,
-.sort-item-btn__tag.mono {
+.sort-item-btn__tag {
   font-family: var(--font-text);
   font-size: var(--step--2);
   font-weight: 650;
@@ -344,7 +405,21 @@
 /* ---------- Reveal (after an answer) ---------- */
 .check-reveal {
   margin-top: var(--space-4);
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  border-left: 2px solid var(--rule-strong);
   max-width: var(--measure);
+}
+.check-reveal:has([data-status="ok"]) {
+  border-left-color: var(--ok);
+}
+.check-reveal:has([data-status="bad"]) {
+  border-left-color: var(--bad);
+}
+.check-reveal__result {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 .check-reveal > p:last-child {
   margin-bottom: 0;
@@ -352,7 +427,8 @@
 .check-reveal .status {
   margin-right: var(--space-1);
 }
-.check-reveal .mono {
+.check-reveal__xp {
+  font-size: var(--step--1);
   color: var(--ink-muted);
 }
 .check-reveal__shifted {
@@ -427,59 +503,112 @@
 }
 
 /* ---------- Composition: case fold (vertical timeline) ---------- */
+.case-fold {
+  max-width: var(--column);
+}
+.lesson .case-fold {
+  margin-inline: auto;
+}
 .case-timeline {
+  --timeline-indent: var(--space-5);
   list-style: none;
-  padding: 0 0 0 var(--space-5);
   margin: 0 0 var(--space-4);
-  border-left: 1px solid var(--rule-strong);
-  display: grid;
-  gap: var(--space-5);
+  padding: 0 0 0 var(--timeline-indent);
 }
 .case-timeline__item {
   position: relative;
 }
+.case-timeline__item:not(:last-child) {
+  padding-bottom: var(--space-5);
+}
+.case-timeline__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 0.65em auto -0.5em calc(5px - var(--timeline-indent));
+  width: 1px;
+  background: var(--rule-strong);
+}
 .case-timeline__item::before {
   content: "";
   position: absolute;
-  left: calc(-1 * var(--space-5) - 4px);
-  top: 0.45em;
-  width: 7px;
-  height: 7px;
+  z-index: 1;
+  left: calc(1px - var(--timeline-indent));
+  top: 0.35em;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--ink);
+  border: 1px solid var(--ink-muted);
+  background: var(--paper-sunk);
 }
-.case-timeline__step,
-.case-timeline__step.mono {
+.case-timeline__item:last-child::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.case-timeline__item p:last-child {
+  margin: 0;
+}
+.case-timeline__step {
   margin-bottom: var(--space-1);
-  font-family: var(--font-text);
   font-size: var(--step--2);
   font-weight: 650;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink-muted);
 }
+.case-timeline__heading {
+  font-size: var(--step-1);
+  margin-bottom: var(--space-2);
+  text-wrap: wrap;
+}
+.case-fold > .button {
+  margin-left: var(--space-5);
+}
 
 /* ---------- Composition: annotated specimen (spec cards / table) ---------- */
+.tool-guide__filter {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 var(--space-4);
+  padding-block: var(--space-2);
+  background: var(--paper-sunk);
+}
 .spec-cards {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   max-width: none;
 }
 .spec-card {
   padding: var(--space-4);
+  border: var(--hairline);
   border-radius: var(--radius-2);
   background: var(--paper-raised);
 }
 .spec-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.spec-card__head h2 {
+  margin-bottom: var(--space-1);
+  font-size: var(--step-1);
+  text-wrap: wrap;
+}
+.spec-card__facts {
+  margin: 0 0 var(--space-3);
+}
+.spec-card__facts > div {
+  padding-block: var(--space-2);
+  border-top: var(--hairline);
+}
+.spec-card__facts dt {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+.spec-card__facts dd {
+  margin: 0;
 }
 .spec-card__checked {
   font-size: var(--step--1);
@@ -490,35 +619,46 @@
   display: none;
 }
 @media (min-width: 900px) {
+  .tool-guide__filter {
+    position: static;
+    padding-block: 0;
+  }
   .spec-cards {
     display: none;
   }
   .spec-table-wrap {
     display: block;
-    overflow-x: auto;
   }
   .spec-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--step--1);
+    table-layout: fixed;
   }
   .spec-table th,
   .spec-table td {
-    padding: var(--space-3) var(--space-3);
-    border-bottom: var(--hairline);
-    text-align: left;
-    vertical-align: top;
+    padding-block: var(--space-4);
   }
   .spec-table th:first-child,
   .spec-table td:first-child {
-    padding-left: 0;
+    width: 16%;
   }
-  .spec-table thead th {
-    font-size: var(--step--2);
-    font-weight: 650;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--ink-muted);
+  .spec-table th:nth-child(2) { width: 13%; }
+  .spec-table th:nth-child(3) { width: 24%; }
+  .spec-table th:nth-child(4) { width: 19%; }
+  .spec-table td:last-child,
+  .spec-table th:last-child {
+    padding-right: 0;
+  }
+  .spec-table thead th,
+  .spec-table tbody td,
+  .spec-table tbody th {
     border-bottom-color: var(--rule-strong);
+  }
+  .spec-table :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+  .spec-table p {
+    margin: 0 0 var(--space-2);
+  }
+  .spec-table p:last-child {
+    margin: 0;
   }
 }

@@ -1,17 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
 import { ProgressView } from "../components/progress/ProgressView";
-import { shippedLessons } from "../core/content";
+import { lessons } from "../core/content";
 import "../styles/progress.css";
 
-const shipped = shippedLessons().map((l) => ({ id: l.data.id, section: l.data.section }));
+// The same lessons the header counts: shipped lessons in production, drafts
+// too on preview builds where they're playable.
+const list = lessons().map((l) => ({ id: l.data.id, section: l.data.section, title: l.data.title, url: l.url }));
 ---
 
-<Base title="Progress" runningHead={{ full: "Progress · Completion, XP & Calibration", short: "Progress" }}>
-  <h1>Progress</h1>
-  <p class="lede">
-    Saved directly in your browser with no account required. Preview the Sample Student Profile to
-    see how completion, correctness XP, and confidence calibration look after finishing modules.
-  </p>
-  <ProgressView client:idle shipped={shipped} />
+<Base title="Progress" runningHead={{ full: "Progress · XP, completion and calibration", short: "Progress" }}>
+  <header class="pv-head">
+    <h1>Progress</h1>
+    <p class="lede">Saved in this browser as you go. No account, and nothing is sent anywhere.</p>
+  </header>
+  <ProgressView client:load lessons={list} />
 </Base>

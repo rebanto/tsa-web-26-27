@@ -86,12 +86,11 @@ export function F1ErasDemo({
 
   return (
     <div className="f1-demo">
-      <div className="comp-box">
-        <p className="comp-box__lead">
-          <strong>Part 1 · Rules or learned?</strong> ({cardIdx + 1} of {sortItems.length})
-        </p>
+      <section className="f1-sort">
+        <h2 className="f1-title">Rules or learned?</h2>
+        <p className="f1-counter">Example {cardIdx + 1} of {sortItems.length}</p>
         <p className="f1-card-prompt">{currentCard.label}</p>
-        <div className="comp-row">
+        <div className="choice-group">
           <button
             type="button"
             className="button"
@@ -120,7 +119,7 @@ export function F1ErasDemo({
             {currentCard.why}
           </p>
         )}
-        <div className="comp-row">
+        <div className="comp-row f1-navigation">
           <button
             type="button"
             className="button"
@@ -138,13 +137,11 @@ export function F1ErasDemo({
             Next example
           </button>
         </div>
-      </div>
+      </section>
 
-      <div className="comp-box">
-        <p className="comp-box__lead">
-          <strong>Part 2 · Three eras of text generation</strong>
-        </p>
-        <div className="comp-row" role="tablist" aria-label="AI eras">
+      <section className="f1-eras">
+        <h2 className="f1-title">Three eras of text generation</h2>
+        <div className="f1-tabs" role="tablist" aria-label="AI eras">
           <button
             type="button"
             role="tab"
@@ -152,7 +149,7 @@ export function F1ErasDemo({
             aria-selected={era === "eliza"}
             onClick={() => setEra("eliza")}
           >
-            1. 1966 ELIZA (rules)
+            <span>1966 ELIZA</span><small>Rules</small>
           </button>
           <button
             type="button"
@@ -161,7 +158,7 @@ export function F1ErasDemo({
             aria-selected={era === "markov"}
             onClick={() => setEra("markov")}
           >
-            2. Markov chain (counts)
+            <span>Markov chain</span><small>Counts</small>
           </button>
           <button
             type="button"
@@ -170,7 +167,7 @@ export function F1ErasDemo({
             aria-selected={era === "transformer"}
             onClick={() => setEra("transformer")}
           >
-            3. Transformer (probabilities)
+            <span>Transformer</span><small>Probabilities</small>
           </button>
         </div>
 
@@ -179,13 +176,16 @@ export function F1ErasDemo({
             <ul className="eliza-log">
               {elizaHistory.map((turn, idx) => (
                 <li key={`${turn.user}-${idx}`} className="eliza-turn">
-                  <p>
-                    <strong>You:</strong> {turn.user}
+                  <p className="eliza-line">
+                    <strong>You</strong> <span>{turn.user}</span>
                   </p>
-                  <p>
-                    <strong>ELIZA:</strong> {turn.bot.reply}{" "}
-                    <span className="mono eliza-rule-tag">
-                      (rule: {turn.bot.matchedRuleId} — {turn.bot.matchedPattern})
+                  <p className="eliza-line">
+                    <strong>ELIZA</strong>
+                    <span>
+                      {turn.bot.reply}
+                      <span className="mono eliza-rule-tag">
+                        {turn.bot.matchedRuleId} · {turn.bot.matchedPattern}
+                      </span>
                     </span>
                   </p>
                 </li>
@@ -219,7 +219,7 @@ export function F1ErasDemo({
 
         {era === "markov" && (
           <div className="era-panel">
-            <p className="mono">{corpusLabel}</p>
+            <p className="small muted">{corpusLabel}</p>
             <div className="comp-row">
               <label htmlFor="markov-start">
                 Start word:{" "}
@@ -267,11 +267,11 @@ export function F1ErasDemo({
             {fan ? (
               <NextTokenFan {...fan}>{children}</NextTokenFan>
             ) : (
-              <p className="mono">No recorded model probabilities are attached to this lesson yet.</p>
+              <p className="muted">No recording is available for this lesson yet.</p>
             )}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
