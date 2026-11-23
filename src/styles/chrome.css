@@ -6,9 +6,36 @@ body {
 }
 
 .site-header {
-  background: var(--paper-raised);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: var(--border);
   padding-top: env(safe-area-inset-top);
+}
+
+.wordmark {
+  display: inline-flex;
+  gap: 3px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.wordmark__tile {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 0.1rem 0.4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-1);
+  background: var(--paper-raised);
+  line-height: 1.25;
+}
+.wordmark__tile:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+.site-name:hover .wordmark__tile:not(:first-child) {
+  border-color: var(--accent);
 }
 
 .site-header__bar {
