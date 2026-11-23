@@ -47,7 +47,7 @@ export interface F2ClassifierDemoProps {
 }
 
 const DEFAULT_SAMPLE_NOTE =
-  "Sample headlines written for this draft. The real labeled dataset is waiting on license review.";
+  "Sample headlines we wrote for this lesson. They are not real news headlines.";
 
 const OPTIONS: { id: BreakOption; name: string; detail: string }[] = [
   { id: "flip-labels", name: "Mislabel", detail: "" },
