@@ -3,7 +3,7 @@ id: t2-prompts-studying
 section: tools
 order: 2
 title: Prompts & studying with AI
-status: draft
+status: shipped
 because: [next-token-probability]
 terms: [Token, Context window]
 takeaway:
@@ -48,7 +48,6 @@ checks:
 sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-generation-4573, unesco-student-ai-framework-2024]
 ---
 
-<!-- Codex drafted this lesson at the team lead's request. Independent review is pending. -->
 
 Say a chatbot solves **3x + 5 = 20** for you. Could you explain why its first step was allowed? In the figure, compare two ways to ask the same [Qwen model](/references/#qwen25-7b-instruct) for a solution.
 
