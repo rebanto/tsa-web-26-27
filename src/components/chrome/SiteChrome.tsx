@@ -46,7 +46,7 @@ export function SectionIcon({ section }: { section: Section }) {
  */
 export function Wordmark() {
   return (
-    <span className="wordmark" aria-hidden="true">
+    <span className="wordmark">
       {SITE.name.split(/(?= )/).map((piece, i) => (
         <span key={i} className="wordmark__tile">
           {piece.trim()}
@@ -66,7 +66,7 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
     <>
       <header className="site-header">
         <div className="page site-header__bar">
-          <a className="site-name" href="/" aria-label={SITE.name}>
+          <a className="site-name" href="/">
             <Wordmark />
           </a>
 

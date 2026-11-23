@@ -5,6 +5,7 @@
  * answers, sized by how many, and labelled at the end of the line.
  * The table version stays available below for screen readers and exact numbers.
  */
+/* cspell:words noninteractive */
 import { CONFIDENCE_LABELS } from "../../core/contracts/vocab";
 import type { CalibrationBucket } from "../../core/selectors";
 
@@ -22,7 +23,9 @@ export function CalibrationChart({ buckets, label }: { buckets: CalibrationBucke
 
   return (
     <figure className="calibration">
-      <div className="calibration__plot" role="region" aria-label="Calibration chart; scroll horizontally on a small screen">
+      {/* Keyboard users need to be able to scroll this plot even though it has no controls. */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
+      <div className="calibration__plot" role="region" tabIndex={0} aria-label="Calibration chart; scroll horizontally on a small screen">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Calibration chart, ${total} answers with a confidence choice.`}>
         {[0, 0.25, 0.5, 0.75, 1].map((a) => (
           <g key={a}>

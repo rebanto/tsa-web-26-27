@@ -157,8 +157,9 @@ export function ProgressView({ shipped, lessons }: ProgressViewProps) {
             <summary className="how__summary">How the confidence score works</summary>
             <div className="how__body">
               <p>
-                The separate score uses <code>100 × (1 + log₂₀ p)</code>, where p is your reported
-                probability of the outcome that happened. It gives less credit for confident
+                The separate score rounds <code>100 × (1 + log₂₀ p)</code> to the nearest whole
+                number for each answer before averaging. If you were right, p is the confidence
+                you reported. If you were wrong, p is 1 minus that confidence. It gives less credit for confident
                 mistakes. It adds no XP and does not certify mastery. Read it with the number of
                 checks; a few answers cannot establish a pattern.
               </p>

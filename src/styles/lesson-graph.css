@@ -19,3 +19,5 @@
 .lesson-graph__detail { padding: var(--space-5); border-bottom: 1px solid var(--rule); min-height: 8rem; }
 .lesson-graph__detail h3 { font-size: var(--step-1); }
 .lesson-graph__list { margin: var(--space-4); }
+.lesson-graph__detail a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.lesson-graph .how__summary { min-height: var(--tap); align-content: center; }

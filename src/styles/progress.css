@@ -2,6 +2,13 @@
 .widget-card--wide {
   margin-bottom: var(--space-5);
 }
+.widget-card .how__summary {
+  min-height: var(--tap);
+  align-content: center;
+}
+.widget-card .how + .how {
+  margin-top: var(--tap-gap);
+}
 .mastery__legend {
   list-style: none;
   padding: 0;

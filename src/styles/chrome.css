@@ -185,7 +185,7 @@ body {
   padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-1);
+  gap: var(--tap-gap);
 }
 
 .tab-bar__link {

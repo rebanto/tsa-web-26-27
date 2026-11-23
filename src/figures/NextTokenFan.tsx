@@ -2,12 +2,11 @@
  * Next-token fan: a recorded model's real probabilities for each next token,
  * shown one step at a time. Predict → reveal → step through → see the remainder.
  *
- * The data are passed in from LessonView, which loads the recording and renders
- * its ProvenanceCard (passed here as children), so the model and date are
- * always on screen with the numbers. Probabilities are shown exactly as
+ * LessonView renders this figure inside the recording's provenance card.
+ * Probabilities are shown exactly as
  * recorded: never re-scaled, and the unlisted remainder is always shown.
  */
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export interface FanCandidate {
   token: string;
@@ -22,8 +21,6 @@ export interface NextTokenFanProps {
   positions: FanPosition[];
   /** Short model name for sentences such as "Qwen2.5-1.5B-Instruct gave it 57%". */
   modelName: string;
-  /** The provenance card, rendered on the server. */
-  children?: ReactNode;
 }
 
 const END_TOKENS = new Set(["<|im_end|>", "<|endoftext|>", "<|eot_id|>"]);
@@ -40,12 +37,22 @@ export function percent(p: number): string {
   return p >= 0.001 ? `${(p * 100).toFixed(1)}%` : "<0.1%";
 }
 
-export function NextTokenFan({ prompt, positions, modelName, children }: NextTokenFanProps) {
+export function NextTokenFan({ prompt, positions, modelName }: NextTokenFanProps) {
   const name = useId();
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const verdict = useRef<HTMLParagraphElement>(null);
+  const prediction = useRef<HTMLFieldSetElement>(null);
+  const focusAfterChange = useRef(false);
+
+  useEffect(() => {
+    if (!focusAfterChange.current) return;
+    focusAfterChange.current = false;
+    if (revealed) verdict.current?.focus();
+    else prediction.current?.querySelector("input")?.focus();
+  }, [revealed]);
 
   // Play: write one token about every second, like watching the model type.
   useEffect(() => {
@@ -66,7 +73,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
   const shown = position.top;
   const listed = shown.reduce((sum, candidate) => sum + candidate.p, 0);
   const remainder = Math.max(0, 1 - listed);
-  const written = positions.slice(0, step).map((p) => p.token).join("");
+  const written = positions.slice(0, step).map((p) => showToken(p.token)).join("");
   const guessP = guess === null ? undefined : first.top.find((c) => c.token === guess)?.p;
   const isLast = step === positions.length - 1;
 
@@ -78,7 +85,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
       </p>
 
       {!revealed ? (
-        <fieldset className="fan__predict">
+        <fieldset className="fan__predict" ref={prediction}>
           <legend>
             <strong>Predict.</strong> Which of these do you think the model rated most likely to come first?
           </legend>
@@ -100,7 +107,10 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             className="button"
             data-variant="primary"
             disabled={guess === null}
-            onClick={() => setRevealed(true)}
+            onClick={() => {
+              focusAfterChange.current = true;
+              setRevealed(true);
+            }}
           >
             Reveal the probabilities
           </button>
@@ -108,7 +118,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
       ) : (
         <>
           {step === 0 && guess !== null && guessP !== undefined && (
-            <p className="fan__verdict" role="status">
+            <p className="fan__verdict" role="status" tabIndex={-1} ref={verdict}>
               You picked <span className="mono">{showToken(guess)}</span>. {modelName} gave it{" "}
               <strong>{percent(guessP)}</strong>
               {guess === topChoice.token ? ": its top choice." : `. Its top choice was ${showToken(topChoice.token)} at ${percent(topChoice.p)}.`}
@@ -118,7 +128,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
           <p className="fan__so-far">
             <span className="fan__label">Text so far</span>
             <span className="mono">
-              {written ? showToken(written) : "(nothing yet)"}
+              {written || "(nothing yet)"}
               <span className="fan__cursor" aria-hidden="true">▍</span>
             </span>
           </p>
@@ -176,6 +186,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
                 max={positions.length - 1}
                 step={1}
                 value={step}
+                aria-valuetext={`Token ${step + 1} of ${positions.length}`}
                 onChange={(e) => {
                   setPlaying(false);
                   setStep(Number(e.target.value));
@@ -194,7 +205,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
               </button>
             ) : (
               <p className="fan__done">
-                Recorded continuation: <span className="mono">{showToken(positions.map((p) => p.token).join(""))}</span>.{" "}
+                Recorded continuation: <span className="mono">{positions.map((p) => showToken(p.token)).join("")}</span>.{" "}
                 {END_TOKENS.has(position.token) ? "The final token ends the reply." : "This is the last recorded token position."}
               </p>
             )}
@@ -202,6 +213,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
               type="button"
               className="button"
               onClick={() => {
+                focusAfterChange.current = true;
                 setStep(0);
                 setPlaying(false);
                 setRevealed(false);
@@ -213,7 +225,6 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
           </div>
         </>
       )}
-      {children}
     </div>
   );
 }
