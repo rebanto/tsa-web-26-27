@@ -43,4 +43,5 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "learning-from-data": "Learning from data",
   tokens: "Tokens",
   "next-token-probability": "Next-token probability",
+  "context-window": "Context window",
 };

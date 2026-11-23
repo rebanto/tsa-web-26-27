@@ -79,7 +79,7 @@
   container: "3rd edition draft, August 19, 2026"
   url: https://web.stanford.edu/~jurafsky/slp3/
   accessed: "2026-11-23"
-  usedIn: [f1-rules-learned-eras, f2-train-and-break, f3-tokens-next-word]
+  usedIn: [f1-rules-learned-eras, f2-train-and-break, f3-tokens-next-word, f4-context-window]
   verified: true
   note: "Background for F1 n-grams, F2 logistic regression and F3 tokenization, decoding and pretraining. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the August 19, 2026 draft. F3 uses chapter 2 section 2.4 for byte-pair tokenization and chapter 7 sections 7.6 and 7.7 for decoding and negative log loss (equation 7.54). Chapters 3 and 4 cover the topics used by F1 and F2."
 
@@ -125,7 +125,7 @@
   url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
   license: Apache-2.0
   accessed: "2026-11-23"
-  usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
+  usedIn: [f1-rules-learned-eras, f3-tokens-next-word, f4-context-window]
   verified: true
   note: "The local recorder uses commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306. Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the model card and Apache-2.0 LICENSE at the pinned commit. Checked the float32 CPU greedy recorder and recording provenance."
 

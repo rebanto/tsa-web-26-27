@@ -37,6 +37,7 @@ export const MECHANISMS = [
   "learning-from-data",
   "tokens",
   "next-token-probability",
+  "context-window",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;

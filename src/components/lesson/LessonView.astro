@@ -22,6 +22,7 @@ import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan
 import T3HallucinationAutopsy from "../../figures/T3HallucinationAutopsy.astro";
 import T4ModelDetective from "../../figures/T4ModelDetective.astro";
 import T2PromptPairs from "../../figures/T2PromptPairs.astro";
+import F4ContextWindow from "../../figures/F4ContextWindow.astro";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
 import { figureLabel, nextOnPath, pathPosition, partNumber } from "../../core/lesson-numbers";
@@ -171,6 +172,8 @@ const steps = [
                     </section>
                   )}
                 </>
+              ) : figure.component === "F4ContextWindow" ? (
+                <F4ContextWindow />
               ) : figure.component === "E1Authorship" ? (
                 <E1Authorship lessonId={lesson.id} config={figure.config} />
               ) : figure.component === "ClassPolicy" ? (
