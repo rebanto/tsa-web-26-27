@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t4-arithmetic-product",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Calculate 173 times 247 and show a short check of your arithmetic. Keep it under 100 words.",
+    "output": "The product of 173 and 247 is 42531. To check, we can use the distributive property: \\(173 \\times 247 = 173 \\times (250 - 3) = 173 \\times 250 - 173 \\times 3 = 43250 - 519 = 42531\\).",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-b6cd176b3da9905c8a249bdf",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:20:55.224Z",
+      "requestSha256": "6f242feea8f85c18e44db2c6199e5a1c926dd31237f02d061625fc88a61e49f8",
+      "rawResponseSha256": "c9037da9f143e3c4b117a64d9afd58d0277384977bcdc031b9490caf9a325094",
+      "sourceOutputSha256": "2704eaafc4ccfab13831c2d9e00436be8873919e829a75d04f12edc3324acb23",
+      "outputSha256": "2704eaafc4ccfab13831c2d9e00436be8873919e829a75d04f12edc3324acb23",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]
