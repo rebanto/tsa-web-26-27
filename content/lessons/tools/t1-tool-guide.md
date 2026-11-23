@@ -24,6 +24,7 @@ figure:
   composition: annotated-specimen
   demo: false
   config:
+    initialTask: study-from-notes
     specs:
       - name: "Gemini Notebook (Google)"
         taskGroup: "study-from-notes"

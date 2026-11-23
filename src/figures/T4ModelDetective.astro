@@ -16,17 +16,18 @@ import "../styles/investigations.css";
     </div>
     <button type="button" class="button investigation__restart" data-reset hidden>Start a new round</button>
   </div>
-  <section class="investigation__transcript" aria-label="Probe transcript">
-    <h2>Transcript</h2>
-    <p data-empty>Try checking a number by breaking it into parts. For 12 × 14, work out 120 + 48 to get 168. Pick a probe to compare a recorded reply with evidence of your own.</p>
-    <ol class="investigation__transcript-list" data-transcript></ol>
-    <button type="button" class="button" data-variant="primary" data-reveal disabled>Compare your findings</button>
-    <p class="investigation__note" role="status" data-progress>Play four probes and mark an observation for each.</p>
+  <section class="investigation__transcript" aria-label="Probe transcript" hidden>
     <div class="investigation__record" data-findings hidden>
-      <h3>Findings from this round</h3>
-      <p>Each finding covers the prompt it came from. Choose a different set of probes to see where your evidence changes.</p>
+      <h2 tabindex="-1">Findings from this round</h2>
       <ol data-findings-list></ol>
     </div>
+    <ol class="investigation__transcript-list" data-current-probe></ol>
+    <details class="disclosure" data-probe-history hidden>
+      <summary>Earlier probes</summary>
+      <ol class="investigation__transcript-list" data-earlier-probes></ol>
+    </details>
+    <p class="investigation__note" role="status" data-progress></p>
+    <button type="button" class="button" data-variant="primary" data-reveal hidden disabled>Compare your findings</button>
   </section>
   {PROBES.map((probe) => {
     const recording = recordedOutput(`t4-${probe.id}`);
@@ -68,11 +69,13 @@ import "../styles/investigations.css";
 
   class ModelDetective extends HTMLElement {
     connectedCallback() {
-      const transcript = this.querySelector<HTMLOListElement>("[data-transcript]")!;
+      const transcript = this.querySelector<HTMLElement>(".investigation__transcript")!;
+      const current = this.querySelector<HTMLOListElement>("[data-current-probe]")!;
+      const earlier = this.querySelector<HTMLOListElement>("[data-earlier-probes]")!;
+      const history = this.querySelector<HTMLDetailsElement>("[data-probe-history]")!;
       const findings = this.querySelector<HTMLElement>("[data-findings]")!;
       const findingsList = this.querySelector<HTMLOListElement>("[data-findings-list]")!;
       const left = this.querySelector<HTMLElement>("[data-probes-left]")!;
-      const empty = this.querySelector<HTMLElement>("[data-empty]")!;
       const progress = this.querySelector<HTMLElement>("[data-progress]")!;
       const reveal = this.querySelector<HTMLButtonElement>("[data-reveal]")!;
       const reset = this.querySelector<HTMLButtonElement>("[data-reset]")!;
@@ -83,15 +86,17 @@ import "../styles/investigations.css";
       );
 
       function update() {
-        const played = transcript.children.length;
+        const played = current.children.length + earlier.children.length;
         const notes = transcript.querySelectorAll("input:checked").length;
         left.textContent = String(PROBE_LIMIT - played);
-        empty.hidden = played > 0;
+        transcript.hidden = played === 0;
+        history.hidden = earlier.children.length === 0;
         progress.textContent = `${notes} of ${PROBE_LIMIT} observations recorded.`;
         reveal.disabled = notes !== PROBE_LIMIT || !findings.hidden;
+        reveal.hidden = played < PROBE_LIMIT || !findings.hidden;
         reset.hidden = played === 0;
-        transcript.querySelectorAll<HTMLButtonElement>("[data-next-probe]").forEach((button, index) => {
-          button.hidden = played >= PROBE_LIMIT || index !== played - 1;
+        transcript.querySelectorAll<HTMLButtonElement>("[data-next-probe]").forEach((button) => {
+          button.hidden = played >= PROBE_LIMIT || !current.contains(button);
         });
         buttons.forEach((button) => {
           const used = button.getAttribute("aria-pressed") === "true";
@@ -101,11 +106,13 @@ import "../styles/investigations.css";
 
       for (const button of buttons) {
         button.addEventListener("click", () => {
-          if (button.disabled || transcript.children.length >= PROBE_LIMIT) return;
+          if (button.disabled) return;
           const recording = recordings.get(button.dataset.probe)!;
           const reply = recording.content.cloneNode(true) as DocumentFragment;
           const heading = reply.querySelector("h3")!;
-          transcript.append(reply);
+          if (current.firstElementChild) earlier.append(current.firstElementChild);
+          history.open = false;
+          current.append(reply);
           button.setAttribute("aria-pressed", "true");
           update();
           heading.focus();
@@ -119,7 +126,7 @@ import "../styles/investigations.css";
         }
       });
       reveal.addEventListener("click", () => {
-        for (const row of transcript.children) {
+        for (const row of [...earlier.children, ...current.children]) {
           const selected = row.querySelector<HTMLInputElement>("input:checked")!;
           const template = row.querySelector<HTMLTemplateElement>("[data-finding]")!;
           const finding = template.content.cloneNode(true) as DocumentFragment;
@@ -129,17 +136,16 @@ import "../styles/investigations.css";
         }
         findings.hidden = false;
         reveal.hidden = true;
-        const heading = findings.querySelector("h3")!;
-        heading.tabIndex = -1;
-        heading.focus();
+        findings.querySelector("h2")!.focus();
         progress.textContent = "Findings ready.";
       });
 
       reset.addEventListener("click", () => {
-        transcript.replaceChildren();
+        current.replaceChildren();
+        earlier.replaceChildren();
+        history.open = false;
         findingsList.replaceChildren();
         findings.hidden = true;
-        reveal.hidden = false;
         buttons.forEach((button) => button.setAttribute("aria-pressed", "false"));
         update();
         buttons[0]?.focus();
