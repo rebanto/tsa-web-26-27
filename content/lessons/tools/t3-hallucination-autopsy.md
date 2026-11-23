@@ -3,7 +3,7 @@ id: t3-hallucination-autopsy
 section: tools
 order: 3
 title: Hallucination Autopsy & Citation Sleuth
-status: draft
+status: shipped
 because: [next-token-probability]
 takeaway:
   howItWorks: A language model builds an answer one likely token at a time, so a claim and its citation can both sound convincing without being checked.

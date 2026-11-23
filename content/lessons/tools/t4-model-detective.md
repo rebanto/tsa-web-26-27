@@ -3,7 +3,7 @@ id: t4-model-detective
 section: tools
 order: 4
 title: Model Detective & Safe Prompting
-status: draft
+status: shipped
 because: [next-token-probability]
 takeaway:
   howItWorks: Next-token prediction can produce plausible calculations and references without checking each step against a calculator or source.
