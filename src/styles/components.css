@@ -690,3 +690,22 @@ html:has(.sheet[open]) {
   margin: 0 0 var(--space-3);
   font-variant-numeric: tabular-nums;
 }
+
+/* Moving quizzes: small, quick motion on the reveal and a pop for a right answer.
+   Wrong picks stay quiet (visual.md: no shake). Off under reduced motion. */
+.check-card__retry { color: var(--ink-muted); font-size: var(--step--1); }
+.check-reveal__actions { display: flex; flex-wrap: wrap; gap: var(--tap-gap); align-items: center; }
+.check-reveal__xp { display: inline-block; color: var(--ok); font-weight: 750; }
+@media (prefers-reduced-motion: no-preference) {
+  .check-reveal { animation: reveal-in 260ms var(--ease, ease-out); }
+  .mc-option[data-result="ok"], .seg[data-result="ok"] { animation: answer-pop 360ms var(--ease, ease-out); }
+  .mc-option[data-result="bad"] .status { animation: reveal-in 260ms var(--ease, ease-out); }
+  .check-reveal__xp { animation: xp-rise 700ms var(--ease, ease-out); }
+}
+@keyframes reveal-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes answer-pop { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes xp-rise {
+  0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.08); }
+  100% { transform: none; }
+}
