@@ -4,12 +4,15 @@
  * bottom tab bar, Sample Profile ribbon, running head, and Highlight AI Examples footer switch.
  */
 import "../styles/base.css";
+import textFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
+import monoFont from "@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2?url";
 import "../styles/controls.css";
 import "../styles/checks.css";
 import "../styles/chrome.css";
 import "../styles/components.css";
 import { SITE } from "../config/site";
 import { shippedLessons } from "../core/content";
+import { IS_PREVIEW_BUILD } from "../config/build";
 import { MobileTabBar, SiteFooterControls, SiteHeader } from "../components/chrome/SiteChrome";
 
 interface Props {
@@ -35,8 +38,10 @@ const currentPath = Astro.url.pathname;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="theme-color" content="#fbfaf7" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
@@ -44,6 +49,15 @@ const currentPath = Astro.url.pathname;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader client:idle shipped={shipped} currentPath={currentPath} runningHead={runningHead} />
+    {IS_PREVIEW_BUILD && (
+      <div class="draft-ribbon" role="note">
+        <div class="page">
+          <strong>Draft preview.</strong> Lessons marked draft haven't passed review yet and won't appear on the
+          live site.
+        </div>
+      </div>
+    )}
+    <slot name="masthead" />
     <main id="main" class="page">
       <slot />
     </main>
@@ -80,6 +94,13 @@ const currentPath = Astro.url.pathname;
   }
   main {
     padding-block: var(--space-6) var(--space-8);
+  }
+  .draft-ribbon {
+    background: var(--unsure-wash);
+    border-bottom: 1px solid var(--unsure);
+    color: var(--ink);
+    font-size: var(--step--1);
+    padding-block: var(--space-2);
   }
   .site-footer {
     border-top: var(--border);

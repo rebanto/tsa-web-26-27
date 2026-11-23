@@ -2,7 +2,7 @@
 /**
  * Renders one lesson from its content file, in the order every lesson uses:
  * optional prediction → prose → figure (+ How this works) → checks → mechanism links →
- * takeaway. Uses the real WP2 Check Engine, 6 Compositions, and custom F1 figure.
+ * takeaway. Uses the real WP2 Check Engine, 6 Compositions, and the custom F1, F2 and F3 figures.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
@@ -10,9 +10,11 @@ import { SECTION_INFO } from "../../core/contracts/vocab";
 import { LessonChecks } from "../checks/LessonChecks";
 import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
+import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import { recordedOutput } from "../../core/recorded";
+import "../../styles/classifier.css";
 import "../../styles/tokenizer.css";
 import "../../styles/next-token.css";
 import ProvenanceCard from "./ProvenanceCard.astro";
@@ -71,6 +73,8 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
           >
             {recording && <ProvenanceCard output={recording} />}
           </F1ErasDemo>
+        ) : figure.component === "F2ClassifierDemo" ? (
+          <F2ClassifierDemo client:visible />
         ) : figure.component === "F3TokensDemo" ? (
           <>
             <F3TokensDemo client:visible />
@@ -114,8 +118,21 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
     background: var(--accent-wash);
     border-radius: var(--radius-2);
   }
+  /* Every figure sits on the same sheet of graph paper as the home page's. */
   .lesson__figure {
-    margin: var(--space-5) 0;
+    margin: var(--space-6) calc(-1 * var(--gutter));
+    padding: var(--space-5) var(--gutter);
+    background: var(--graph), var(--paper-raised);
+    border-block: 1.5px solid var(--ink);
+  }
+  @media (min-width: 600px) {
+    .lesson__figure {
+      margin-inline: 0;
+      padding: var(--space-6);
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius-2);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
   }
   .lesson__fan {
     margin-top: var(--space-5);
@@ -126,8 +143,15 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
     font-size: var(--step-1);
   }
   .lesson__figcaption {
+    display: inline-block;
+    margin-bottom: var(--space-4);
+    padding: 0.15rem 0.6rem;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-1);
+    background: var(--paper-raised);
     font-family: var(--font-mono);
     font-size: var(--step--1);
-    color: var(--ink-muted);
+    font-weight: 700;
+    color: var(--ink);
   }
 </style>
