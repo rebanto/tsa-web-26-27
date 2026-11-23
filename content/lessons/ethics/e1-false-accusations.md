@@ -4,6 +4,14 @@ section: ethics
 order: 1
 title: "False accusations: Human or AI?"
 status: shipped
+predict: "Before you look at the excerpts, what do you think will help you tell who wrote them?"
+predictChoices:
+  - label: "The word choices"
+    reply: "Pick a phrase that stands out, then check its origin."
+  - label: "How the sentences sound"
+    reply: "Notice which style feels familiar, then see where the excerpt came from."
+  - label: "Evidence outside the text"
+    reply: "See how far you get with the words alone before the source appears."
 because: [learning-from-data, next-token-probability]
 takeaway:
   howItWorks: "A classifier uses signals from the text. Predictability is one possible signal, and human and generated writing can overlap."
@@ -11,7 +19,7 @@ takeaway:
   sources: [liang-2023, al-ali-2026]
 figure:
   number: "4.11"
-  title: "Human or AI? · Six excerpts, then a detector case"
+  title: "Human or AI? · Six excerpts"
   interaction: judge
   composition: custom
   component: E1Authorship
@@ -36,15 +44,6 @@ figure:
         excerpt: "I propos’d that we should all of us bring our Books to that Room, where they would not only be ready to consult …"
         source: franklin-autobiography-library
         location: "The Autobiography of Benjamin Franklin, section 34, manuscript transcription"
-    caseEvidence:
-      - heading: "What the researchers tested"
-        fact: "Liang and colleagues ran seven GPT detectors on 91 human-written English TOEFL essays and 88 human-written U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% false positives. They seldom flagged the eighth-grade essays."
-        source: liang-2023
-      - heading: "Why a signal can mislead"
-        fact: "Some detectors look at perplexity, a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by this measure. Other detectors can learn different clues from labeled examples. A score cannot tell you the writer’s language background."
-        source: liang-2023
-      - heading: "What a classroom can check"
-        fact: "A draft, a version history, or a conversation about how a claim changed can give a teacher direct evidence about the process. Ask what the student can reasonably provide. Someone who wrote offline may have no version history."
 checks:
   - id: e1-ruling-flag
     type: ruling
@@ -74,10 +73,28 @@ sources: [liang-2023, al-ali-2026, keller-story-of-my-life, washington-up-from-s
 terms: ["Five Ethical Lenses"]
 ---
 
+<!-- step: Face the flag -->
+
 Your teacher’s screen says “likely AI.” You wrote every sentence. What evidence would let you make your case?
 
-Try six short passages with known origins. For each, make a guess and say how sure you are. Then read a real case where researchers knew who wrote the essays and detectors still got human writing wrong.
+<!-- step: Guess who wrote it -->
 
-In one English study, texts a language model found more predictable were more often flagged. A later Czech study found different results, including detectors that worked without using that signal.[@liang-2023][@al-ali-2026]
+1. Pick **A person** or **An AI model**.
+2. Say how sure you are, then choose **Reveal origin**.
+3. Try the next excerpt and see whether you still trust the same clues.
 
-For the ruling, choose the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) that guide your call. Ask who gets the benefit and who bears the cost, who agreed, what should be disclosed, whether AI would replace the skill being assessed, and how anyone could verify what happened.
+<!-- figure -->
+
+<!-- step: Compare the detector studies -->
+
+Liang and colleagues ran seven GPT detectors on 91 human-written English TOEFL essays and 88 human-written U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% false positives. They seldom flagged the eighth-grade essays.[@liang-2023]
+
+Some detectors use *perplexity*, a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure. Other detectors can learn different clues from labeled examples. A score alone can’t tell you the writer’s language background.[@liang-2023]
+
+A later Czech study found different results. It tested some detectors that worked without measuring how predictable the text was.[@al-ali-2026]
+
+<!-- step: Choose evidence for a fair review -->
+
+A draft, a version history, or a conversation about a revision can show how a student worked. Ask what they can reasonably share. Someone who wrote offline may have no version history.
+
+Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your ruling. Who benefits and who bears the cost? Who agreed? What should the student disclose? Did AI replace the skill being tested? What evidence could you verify?

@@ -11,7 +11,6 @@ export type AuthorshipSample =
 interface Props {
   lessonId: string;
   samples: { id: string; synthetic: boolean }[];
-  caseEvidence: { heading: string; fact: string; source?: string }[];
   children?: ReactNode;
 }
 
@@ -19,7 +18,7 @@ interface Guess {
   correct: boolean;
 }
 
-export function E1Authorship({ lessonId, samples, caseEvidence, children }: Props) {
+export function E1Authorship({ lessonId, samples, children }: Props) {
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [index, setIndex] = useState(0);
   const [synthetic, setSynthetic] = useState<boolean | null>(null);
@@ -34,6 +33,10 @@ export function E1Authorship({ lessonId, samples, caseEvidence, children }: Prop
     if (currentGuess) advance.current?.focus({ preventScroll: true });
   }, [currentGuess]);
 
+  useEffect(() => {
+    if (index > 0) heading.current?.focus();
+  }, [index]);
+
   function submit() {
     if (!sample || currentGuess || synthetic === null || confidence === null) return;
     const correct = synthetic === sample.synthetic;
@@ -47,12 +50,11 @@ export function E1Authorship({ lessonId, samples, caseEvidence, children }: Prop
     setSynthetic(null);
     setConfidence(null);
     setIndex(index + 1);
-    heading.current?.focus();
   }
 
   return (
     <div>
-      <h2 ref={heading} tabIndex={-1}>{finished ? "Case file · A detector flag" : `Excerpt ${index + 1} of ${samples.length}`}</h2>
+      <h2 ref={heading} tabIndex={-1}>{finished ? "Review your guesses" : `Excerpt ${index + 1} of ${samples.length}`}</h2>
       {!finished && (
         <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
           <div className="authorship" data-current={index} data-revealed={Boolean(currentGuess)}>
@@ -82,7 +84,7 @@ export function E1Authorship({ lessonId, samples, caseEvidence, children }: Prop
                 {" "}{currentGuess.correct ? "Your guess matched its origin." : "Your guess differed from its origin."}
               </p>
               <button ref={advance} type="button" className="button" data-variant="primary" onClick={next}>
-                {index + 1 === samples.length ? "Open the case file" : "Next excerpt"}
+                {index + 1 === samples.length ? "Review guesses" : "Next excerpt"}
               </button>
             </div>
           ) : (
@@ -99,19 +101,7 @@ export function E1Authorship({ lessonId, samples, caseEvidence, children }: Prop
       {finished && (
         <>
           <p>{guesses.filter(({ correct }) => correct).length} of {samples.length} guesses matched the known origins. Your first guesses count toward Confidence Calibration on Progress.</p>
-          <p>These are short excerpts from published books and one model. The results describe these six guesses. The studies below tested actual detectors on different writing.</p>
-          <ol className="case-timeline">
-            {caseEvidence.map(({ heading: title, fact, source }, step) => (
-              <li className="case-timeline__item" key={title}>
-                <details className="how" open={step === 0 || undefined}>
-                  <summary className="how__summary">{title}</summary>
-                  <div className="how__body">
-                    <p>{fact} {source && <a href={`/references/#${source}`}>Read the study</a>}</p>
-                  </div>
-                </details>
-              </li>
-            ))}
-          </ol>
+          <p>These excerpts came from published books and one model. The next step looks at what happened when researchers tested detectors on other writing.</p>
         </>
       )}
     </div>
