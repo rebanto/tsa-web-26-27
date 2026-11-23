@@ -277,82 +277,6 @@
   margin-bottom: var(--space-1);
 }
 
-/* Annotated specimen: cards on phone, table on desktop */
-.spec-cards {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.spec-card {
-  padding: var(--space-3);
-  border: var(--border);
-  border-radius: var(--radius-2);
-  background: var(--paper);
-}
-
-.spec-card__head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.spec-card__checked {
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-  margin-bottom: 0;
-}
-
-.tool-guide {
-  max-width: none;
-}
-
-.spec-sources {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-3);
-  margin-block: var(--space-2) 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--step--1);
-}
-
-.spec-sources a {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap);
-}
-
-.spec-table-wrap {
-  display: none;
-}
-
-@media (min-width: 900px) {
-  .spec-cards {
-    display: none;
-  }
-  .spec-table-wrap {
-    display: block;
-    overflow-x: auto;
-  }
-  .spec-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--step--1);
-  }
-  .spec-table th,
-  .spec-table td {
-    padding: var(--space-2);
-    border-bottom: var(--border);
-    text-align: left;
-    vertical-align: top;
-  }
-}
-
 /* F1 demo */
 .f1-card-prompt {
   font-size: var(--step-1);
@@ -414,48 +338,6 @@
   margin: 0;
 }
 
-/* Progress widgets */
-.progress-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  margin-block: var(--space-5);
-}
-
-.widget-card {
-  padding: var(--space-4);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
-  background: var(--paper-raised);
-}
-
-.prog-bars {
-  list-style: none;
-  padding: 0;
-  margin: var(--space-3) 0 0;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.prog-bar__row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: var(--space-1);
-}
-
-.prog-bar__track {
-  height: 0.75rem;
-  background: var(--paper-sunk);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.prog-bar__fill {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -467,17 +349,6 @@
   padding: var(--space-2);
   border-bottom: var(--border);
   text-align: left;
-}
-
-.progress-grid .data-table {
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 900px) {
-  .progress-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
 }
 
 /* Lesson steps (one scrolling page). The current step gets the accent rule;

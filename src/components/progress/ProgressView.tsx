@@ -1,266 +1,147 @@
-/**
- * WP2.4 Progress v1:
- * - Section completion bars (shipped lessons only)
- * - Correctness XP, separate from confidence calibration
- * - Confidence Calibration table/buckets
- * - Empty state CTA + Mine / Sample toggle + export/import progress code
- */
-import { useState } from "react";
-import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { useState, type ReactNode, type SubmitEvent } from "react";
+import { CONFIDENCE_LABELS, LENS_LABELS } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, completion, ethicsProfile, firstAnswers, xpBreakdown } from "../../core/selectors";
+import { calibration, ethicsProfile, firstAnswers, xpBreakdown } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
 import { CalibrationChart } from "./CalibrationChart";
-import { MasteryGrid, type GridLesson } from "./MasteryGrid";
 
-export interface ProgressViewProps {
-  shipped: Array<{ id: string; section: Section }>;
-  /** Every lesson on this build, with its check ids, for the mastery grid. */
-  lessons: GridLesson[];
-}
-
-export function ProgressView({ shipped, lessons }: ProgressViewProps) {
+export function ProgressView({ startUrl, children }: { startUrl: string; children: ReactNode }) {
   const { events, activeProfile, store } = useProgressEvents();
   const [exportOut, setExportOut] = useState("");
   const [importIn, setImportIn] = useState("");
-  const [importMsg, setImportMsg] = useState<string | null>(null);
-
-  const counts = completion(events, shipped);
+  const [importMsg, setImportMsg] = useState("");
   const xp = xpBreakdown(events);
-  const answers = firstAnswers(events);
-  const buckets = calibration(answers);
+  const buckets = calibration(firstAnswers(events));
   const ethics = ethicsProfile(events);
+  const sample = activeProfile === "sample";
 
-  const handleImport = () => {
+  function handleImport(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
     try {
       store.importCode(importIn);
       setImportIn("");
+      setExportOut("");
       setImportMsg("Progress restored from code.");
     } catch {
       setImportMsg("That backup code is invalid or incomplete.");
     }
-  };
+  }
 
   return (
     <div>
-      <div className="comp-row" role="group" aria-label="Profile switcher">
-        <button
-          type="button"
-          className="button"
-          aria-pressed={activeProfile === "mine"}
-          onClick={() => store.setActive("mine")}
-        >
-          Your progress
-        </button>
-        <button
-          type="button"
-          className="button"
-          aria-pressed={activeProfile === "sample"}
-          onClick={() => store.setActive("sample")}
-        >
-          Preview Sample Student Profile
-        </button>
-      </div>
-
-      {events.length === 0 && (
-        <div className="comp-box">
-          <p className="check-card__prompt">Nothing recorded yet.</p>
-          <p>
-            Start with the 15-second warm-up on Home or open any section to see your completion bars,
-            XP, and calibration update—or preview the Sample Student Profile above.
-          </p>
-          <a className="button" data-variant="primary" href="/">
-            Start here
-          </a>
+      {!sample && (
+        <div className="progress-actions">
+          {events.length === 0 && (
+            <a className="button" data-variant="primary" href={startUrl}>Start lesson 1</a>
+          )}
+          <button type="button" className="button" onClick={() => store.setActive("sample")}>
+            Preview Sample Student Profile
+          </button>
         </div>
       )}
 
-      <section className="widget-card widget-card--wide" aria-labelledby="mastery-title">
-        <h2 id="mastery-title">Every check, one square each</h2>
-        <MasteryGrid lessons={lessons} events={events} />
+      <section className="progress-section" aria-labelledby="progress-course-title">
+        <h2 id="progress-course-title">Course completion</h2>
+        {children}
       </section>
 
-      <div className="progress-grid">
-        <section className="widget-card" aria-label="Section completion and XP">
-          <h2>Completion &amp; XP</h2>
+      <section className="progress-section" aria-labelledby="progress-xp-title">
+        <h2 className="visually-hidden" id="progress-xp-title">Experience points</h2>
+        <p className="progress-xp mono">{xp.total} XP</p>
+        <details>
+          <summary>How this works</summary>
           <p>
-            Total XP: <strong className="mono">{xp.total} XP</strong>
+            Each correct first answer earns {FACTUAL_CORRECT_XP} XP. An Ethics ruling earns {ETHICS_STEP_XP} XP
+            for taking part. Confidence does not affect XP.
           </p>
-          <ul className="prog-bars">
-            {SECTIONS.map((sec) => {
-              const c = counts[sec];
-              const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
-              return (
-                <li key={sec}>
-                  <div className="prog-bar__row">
-                    <span>{SECTION_INFO[sec].name}</span>
-                    <span className="mono">
-                      {c.done} of {c.total}
-                    </span>
-                  </div>
-                  <div
-                    className="prog-bar__track"
-                    role="progressbar"
-                    aria-label={`${SECTION_INFO[sec].name} completion`}
-                    aria-valuemin={0}
-                    aria-valuemax={Math.max(c.total, 1)}
-                    aria-valuetext={`${c.done} of ${c.total}`}
-                    aria-valuenow={c.done}
-                  >
-                    <span className="prog-bar__fill" style={{ width: `${pct}%` }} />
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <details className="how" style={{ marginTop: "var(--space-4)" }}>
-            <summary className="how__summary">How this works</summary>
-            <div className="how__body">
-              <p>
-                XP is computed from your saved answers every time, by one function. Only the first answer to each
-                check counts, and confidence never changes it.
-              </p>
-              <pre className="xp-formula">
-                <code>
-                  {`XP = ${FACTUAL_CORRECT_XP} × first answers right
-   + ${ETHICS_STEP_XP} × Ethics rulings`}
-                </code>
-              </pre>
-              <p>With {activeProfile === "sample" ? "the sample profile" : "your answers"} so far:</p>
-              <pre className="xp-formula">
-                <code>
-                  {`${xp.total} = ${FACTUAL_CORRECT_XP} × ${xp.factualRight} + ${ETHICS_STEP_XP} × ${xp.rulings}`}
-                </code>
-              </pre>
-              <p>
-                {xp.factualRight} of {xp.factualAnswered} first answers to factual checks were right. An Ethics
-                ruling earns the same {ETHICS_STEP_XP} XP whatever position you take, because there is no right
-                answer to a value judgment. Completion is separate again: a lesson is done once every check in it is
-                answered, right or wrong. The amounts are product settings, not a measure of mastery.
-              </p>
-              <p className="mono">src/core/scoring.ts · src/core/selectors.ts</p>
-            </div>
-          </details>
-        </section>
+          <p className="mono">
+            {xp.factualRight} × {FACTUAL_CORRECT_XP} + {xp.rulings} × {ETHICS_STEP_XP} = {xp.total} XP
+          </p>
+          <p>A lesson counts as done once you finish its required checks, whatever your answers.</p>
+        </details>
+      </section>
 
-        <section className="widget-card" aria-label="Confidence calibration">
-          <h2>Confidence Calibration</h2>
-          <p>
-            When you report 95%, how often are you right? Only first answers with a confidence
-            choice count here. Ordinary checks do not add calibration data.
-          </p>
-          <div className="calibration-panel">
-            <CalibrationChart buckets={buckets} label={activeProfile === "sample" ? "Sample" : "You"} />
-          </div>
-          <details className="how">
-            <summary className="how__summary">Show the exact numbers</summary>
+      <section className="progress-section" aria-labelledby="progress-calibration-title">
+        <h2 id="progress-calibration-title">Confidence calibration</h2>
+        <p>Compare how sure {sample ? "the sample learner was" : "you were"} with how often the first answers were right.</p>
+        <CalibrationChart buckets={buckets} label={sample ? "Sample" : "You"} />
+        <details>
+          <summary>Show the exact numbers</summary>
           <table className="data-table">
+            <caption className="visually-hidden">Confidence buckets for {sample ? "the sample profile" : "your profile"}</caption>
             <thead>
               <tr>
                 <th scope="col">Confidence</th>
-                <th scope="col">Checks</th>
                 <th scope="col">Right</th>
-                <th scope="col">Accuracy and score</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Score</th>
               </tr>
             </thead>
             <tbody>
               {buckets.map((b) => (
                 <tr key={b.confidence}>
                   <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
-                  <td className="mono">{b.n}</td>
-                  <td className="mono">{b.correct}</td>
-                  <td className="mono">
-                    {b.n < 1
-                      ? "not enough answers yet"
-                      : `${Math.round((b.accuracy ?? 0) * 100)}%`}
-                    {b.meanScore !== null && <div>Mean score: {b.meanScore.toFixed(1)} / 100</div>}
-                  </td>
+                  <td>{b.correct} of {b.n}</td>
+                  <td>{b.accuracy === null ? "—" : `${Math.round(b.accuracy * 100)}%`}</td>
+                  <td>{b.meanScore === null ? "—" : b.meanScore.toFixed(1)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          </details>
-          <details className="how">
-            <summary className="how__summary">How the confidence score works</summary>
-            <div className="how__body">
-              <p>
-                The separate score rounds <code>100 × (1 + log₂₀ p)</code> to the nearest whole
-                number for each answer before averaging. If you were right, p is the confidence
-                you reported. If you were wrong, p is 1 minus that confidence. It gives less credit for confident
-                mistakes. It adds no XP and does not certify mastery. Read it with the number of
-                checks; a few answers cannot establish a pattern.
-              </p>
-            </div>
-          </details>
-        </section>
-        <section className="widget-card" aria-labelledby="ethics-profile-title">
-          <h2 id="ethics-profile-title">Ethics Profile</h2>
-          {ethics.rulings === 0 ? (
-            <p>Finish an Ethics ruling to see which lenses you chose.</p>
-          ) : (
-            <>
-              <p>New evidence changed your call in {ethics.shifted} of {ethics.rulings} rulings.</p>
-              <table className="data-table">
-                <thead>
-                  <tr><th scope="col">Lens</th><th scope="col">Times chosen</th></tr>
-                </thead>
-                <tbody>
-                  {ethics.lenses.map(({ lens, count }) => (
-                    <tr key={lens}><th scope="row">{LENS_LABELS[lens]}</th><td>{count}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </>
-          )}
-        </section>
-      </div>
-
-      <section className="widget-card" aria-label="Save or move progress between devices">
-        <h2>Move progress between devices</h2>
-        <p>No accounts needed. Copy a backup code to save or restore your own progress.</p>
-        <div className="comp-row">
-          <button
-            type="button"
-            className="button"
-            onClick={() => setExportOut(store.exportCode())}
-          >
-            Generate backup code
-          </button>
-        </div>
-        {exportOut && (
-          <div style={{ marginBottom: "var(--space-3)" }}>
-            <label htmlFor="export-code" className="visually-hidden">
-              Your backup code
-            </label>
-            <textarea
-              id="export-code"
-              readOnly
-              rows={2}
-              value={exportOut}
-              style={{ width: "100%", fontFamily: "var(--font-mono)" }}
-            />
-          </div>
-        )}
-        <div className="eliza-input-row">
-          <label htmlFor="import-code" className="visually-hidden">
-            Paste a backup code
-          </label>
-          <input
-            id="import-code"
-            type="text"
-            placeholder="Paste backup code here"
-            value={importIn}
-            onChange={(e) => setImportIn(e.target.value)}
-          />
-          <button type="button" className="button" onClick={handleImport} disabled={!importIn.trim()}>
-            Restore code
-          </button>
-        </div>
-        {importMsg && (
-          <p role="status" style={{ marginTop: "var(--space-2)" }}>
-            {importMsg}
+          <p>
+            Confidence scores average the rounded value of <code>100 × (1 + log₂₀ p)</code> for each answer.
+            Here <var>p</var> is your reported confidence for a right answer, or 1 minus that confidence
+            for a wrong answer. Confident mistakes cost more. A dash means there were no answers at that level.
           </p>
+        </details>
+      </section>
+
+      <section className="progress-section" aria-labelledby="progress-ethics-title">
+        <h2 id="progress-ethics-title">Ethics Profile</h2>
+        {ethics.rulings === 0 ? (
+          <p>Finish an Ethics ruling to see which lenses you chose.</p>
+        ) : (
+          <>
+            <p>New evidence changed your call in {ethics.shifted} of {ethics.rulings} rulings.</p>
+            <table className="data-table">
+              <thead>
+                <tr><th scope="col">Lens</th><th scope="col">Times chosen</th></tr>
+              </thead>
+              <tbody>
+                {ethics.lenses.map(({ lens, count }) => (
+                  <tr key={lens}><th scope="row">{LENS_LABELS[lens]}</th><td>{count}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
+      </section>
+
+      <section className="progress-section" aria-labelledby="progress-backup-title">
+        <h2 id="progress-backup-title">Backup and restore</h2>
+        <details>
+          <summary>Move progress between devices</summary>
+          <p>Copy a backup code to move your own progress. Restoring a code replaces the progress saved in this browser.</p>
+          <div className="progress-backup">
+            <button type="button" className="button" onClick={() => setExportOut(store.exportCode())}>
+              Generate backup code
+            </button>
+            {exportOut && (
+              <label>
+                Your backup code
+                <textarea readOnly rows={2} value={exportOut} onFocus={(event) => event.currentTarget.select()} />
+              </label>
+            )}
+            <form className="progress-backup" onSubmit={handleImport}>
+              <label>
+                Paste a backup code
+                <input type="text" value={importIn} onChange={(event) => setImportIn(event.target.value)} />
+              </label>
+              <button type="submit" className="button" disabled={!importIn.trim()}>Restore code</button>
+              <p role="status">{importMsg}</p>
+            </form>
+          </div>
+        </details>
       </section>
     </div>
   );

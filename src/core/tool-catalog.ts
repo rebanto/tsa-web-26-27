@@ -25,8 +25,6 @@ export const ANSWER_METHODS: Record<string, string> = {
   calculates: "Calculates an answer",
 };
 
-export function filterTools(specs: readonly ToolSpec[], task: string, query: string): ToolSpec[] {
-  const search = query.trim().toLocaleLowerCase();
-  return specs.filter((tool) => (task === "all" || tool.taskGroup === task) &&
-    (!search || `${tool.name} ${tool.bestForSchool} ${tool.answerMethod}`.toLocaleLowerCase().includes(search)));
+export function filterTools(specs: readonly ToolSpec[], task: string): ToolSpec[] {
+  return specs.filter((tool) => task === "all" || tool.taskGroup === task);
 }

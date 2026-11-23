@@ -1,44 +1,56 @@
 ---
 import Base from "../layouts/Base.astro";
+import LiveProgress from "../components/progress/LiveProgress.astro";
+import { lessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
+
+const path = coursePath(lessons().map(({ data, url }) => ({ ...data, url })));
+const continuePath = JSON.stringify(path.map((l, i) => ({ id: l.id, url: l.url, label: `Lesson ${i + 1} · ${l.title}` })));
+const tokensLesson = path.find((lesson) => lesson.mechanisms?.includes("next-token-probability"));
 ---
 
 <Base title="Page not found" runningHead={{ full: "404 · Page not found", short: "404" }}>
+  <LiveProgress />
   <h1>This page doesn't exist</h1>
-  <p class="lede">
-    The link you opened isn't a real page on this site. Instead of guessing what might be here,
-    here's how a language model fails when it doesn't know an answer:
-  </p>
+  <div class="recovery-actions">
+    <a class="button" data-variant="primary" href="/">Back to the course</a>
+    <a class="button" href={path[0]?.url ?? "/fundamentals/"} data-continue="Continue" data-path={continuePath}>Continue</a>
+  </div>
 
-  <p>
-    <a class="button" data-variant="primary" href="/">
-      Back to Home
-    </a>
-  </p>
-
-  <section class="comp-box" aria-label="Illustrative example of a hallucinated page summary">
-    <p class="mono">Illustrative example (not generated live)</p>
+  <section class="missing-example" aria-labelledby="missing-example-title">
+    <h2 id="missing-example-title">What a made-up answer looks like</h2>
+    <p>Illustrative example</p>
     <blockquote class="hallucinated-sample">
       <p>
         <span class="status" data-status="bad">✗ Made up</span>{" "}
-        <s>
-          "Welcome to our Neural Simulator Module 9, published in the 2021 Stanford AI Handbook (p.
-          412), which includes full 3D GPU weights."
-        </s>
+        <s>"Welcome to Neural Simulator Module 9, based on page 412 of the 2021 Stanford AI Handbook."</s>
       </p>
     </blockquote>
-    <p>
-      <strong>Why this happens:</strong> next-word models predict plausible-sounding titles and
-      page numbers even when the thing doesn't exist. Check every claim and URL before you trust
-      it.
-    </p>
+    <p>A next-word model can produce plausible titles and page numbers for a page that doesn't exist. Check claims against the source.</p>
+    {tokensLesson && <a class="mechanism-link" href={tokensLesson.url}>See how next-word prediction works</a>}
   </section>
 </Base>
 
 <style>
+  .recovery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tap-gap);
+  }
+  .missing-example {
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: var(--border);
+  }
   .hallucinated-sample {
     margin: var(--space-3) 0;
     padding-left: var(--space-3);
-    border-left: 3px solid var(--bad);
-    font-family: var(--font-mono);
+    border-left: var(--border);
+  }
+  .mechanism-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
   }
 </style>
