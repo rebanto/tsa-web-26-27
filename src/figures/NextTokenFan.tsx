@@ -8,41 +8,32 @@
  * recorded: never re-scaled, and the unlisted remainder is always shown.
  */
 import { useId, useState, type ReactNode } from "react";
+import { ConfidenceDial } from "../components/checks/ConfidenceDial";
+import { CONFIDENCE_LABELS, type Confidence } from "../core/contracts/vocab";
+import { NextTokenFanCheck } from "./NextTokenFanCheck";
+import { percent, showToken, type FanPosition } from "./NextTokenFanFormat";
 
-export interface FanCandidate {
-  token: string;
-  p: number;
-}
-export interface FanPosition {
-  token: string;
-  top: FanCandidate[];
-}
+export { percent, showToken, type FanCandidate, type FanPosition } from "./NextTokenFanFormat";
+
 export interface NextTokenFanProps {
   prompt: string;
   positions: FanPosition[];
   /** Short model name for sentences such as "Qwen2.5-1.5B-Instruct gave it 57%". */
   modelName: string;
+  /** Ask how sure the learner is (the shared dial) before the fan opens. Not saved or scored. */
+  confidence?: boolean;
+  /** After the last token, ask which step checked the fact (F3's hallucination step). */
+  checkStep?: boolean;
   /** The provenance card, rendered on the server. */
   children?: ReactNode;
 }
 
-const END_TOKENS = new Set(["<|im_end|>", "<|endoftext|>", "<|eot_id|>"]);
-
-/** Makes invisible parts of a token visible: a leading space, a newline, the end marker. */
-export function showToken(token: string): string {
-  if (END_TOKENS.has(token)) return "[end of reply]";
-  return token.replace(/ /g, "␣").replace(/\n/g, "↵");
-}
-
-export function percent(p: number): string {
-  if (p >= 0.995) return `${(p * 100).toFixed(1)}%`;
-  if (p >= 0.01) return `${Math.round(p * 100)}%`;
-  return p >= 0.001 ? `${(p * 100).toFixed(1)}%` : "<0.1%";
-}
-
-export function NextTokenFan({ prompt, positions, modelName, children }: NextTokenFanProps) {
+export function NextTokenFan({
+  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children,
+}: NextTokenFanProps) {
   const name = useId();
   const [guess, setGuess] = useState<string | null>(null);
+  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState(0);
   const first = positions[0];
@@ -83,21 +74,24 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
               </label>
             ))}
           </div>
+          {askConfidence && <ConfidenceDial value={confidence} onChange={setConfidence} />}
           <button
             type="button"
             className="button"
             data-variant="primary"
-            disabled={guess === null}
+            disabled={guess === null || (askConfidence && confidence === null)}
             onClick={() => setRevealed(true)}
           >
             Reveal the probabilities
           </button>
+          {askConfidence && <p className="fan__note">Your guess stays on this page. It is not saved or scored.</p>}
         </fieldset>
       ) : (
         <>
           {step === 0 && guess !== null && guessP !== undefined && (
             <p className="fan__verdict" role="status">
-              You picked <span className="mono">{showToken(guess)}</span>. {modelName} gave it{" "}
+              You picked <span className="mono">{showToken(guess)}</span>
+              {askConfidence && confidence !== null && <>, {CONFIDENCE_LABELS[confidence]} sure</>}. {modelName} gave it{" "}
               <strong>{percent(guessP)}</strong>
               {guess === first.token ? ": its top choice." : `. Its top choice was ${showToken(first.token)} at ${percent(first.top[0]!.p)}.`}
             </p>
@@ -155,11 +149,13 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
                 setStep(0);
                 setRevealed(false);
                 setGuess(null);
+                setConfidence(null);
               }}
             >
               Start over
             </button>
           </div>
+          {checkStep && isLast && <NextTokenFanCheck positions={positions} modelName={modelName} />}
         </>
       )}
       {children}

@@ -72,9 +72,9 @@
   title: Speech and Language Processing
   authors: [Daniel Jurafsky, James H. Martin]
   container: 3rd edition draft
-  usedIn: [f1-rules-learned-eras]
+  usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
   verified: false
-  note: Planned for F1 & F3 (language models and n-gram probabilities). Pick the chapter and edition date when citing.
+  note: "Planned for F1 & F3 (language models and n-gram probabilities). F3 cites it for one claim: language models are trained with cross-entropy (log) loss, -log of the probability given to the token that actually came next. Pick the chapter and edition date when citing."
 
 - id: gneiting-raftery-2007
   kind: paper
@@ -108,7 +108,7 @@
   usedIn: [f3-tokens-next-word]
   license: CC BY-SA 4.0
   verified: false
-  note: "Agent reviewed the original README and parent license listing. Candidate parallel sentences in eng_Latn, spa_Latn, hin_Deva and kor_Hang; freeze a revision, split and row before importing. Preserve attribution and ShareAlike obligations for adapted excerpts. Human language/source review pending."
+  note: "Agent reviewed the original README and parent license listing. The frozen row F3 uses is `flores-200-dev-352` below. Preserve attribution and ShareAlike obligations for the excerpt. Human language/source review pending."
 
 - id: qwen25-1-5b-instruct
   kind: software
@@ -132,3 +132,36 @@
   usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
   verified: false
   note: "Describes the model family used for the recordings. Agent matched title and ID against the arXiv API on 2026-11-22."
+
+# The Token Tax passage (F3). Text copied byte for byte from the archive below;
+# src/figures/tokenizer-passage.ts holds the same text and tests keep them equal.
+# cspell:disable
+- id: flores-200-dev-352
+  kind: dataset
+  title: "FLORES-200 dev set, sentence 352 (eng_Latn, spa_Latn, hin_Deva, kor_Hang)"
+  authors: [NLLB Team]
+  year: 2022
+  container: "FLORES-200 Evaluation Benchmark, dev split; cite as NLLB Team et al. (2022), No Language Left Behind: Scaling Human-Centered Machine Translation, arXiv:2207.04672"
+  url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
+  accessed: "2026-11-22"
+  usedIn: [f3-tokens-next-word]
+  license: CC BY-SA 4.0
+  verified: false
+  note: >-
+    Revision: flores200_dataset.tar.gz, Last-Modified 2022-07-14, S3 version KJZoZnGvyduN3osrx.67C_UQ7C9oNDic,
+    SHA-256 b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6 (agent download 2026-11-22).
+    Row: line 352 (1-based) of flores200_dataset/dev/<code>.dev, the same line in each file; metadata_dev.tsv data row 352:
+    https://en.wikibooks.org/wiki/Wikijunior:Big_Book_of_Fun_Science_Experiments/How_to_make_a_needle_float,_and_how_to_make_it_sink
+    (domain wikibooks; topic "science experiments, floating needle"). File SHA-256: eng_Latn.dev 51a25f527fd81f428b6933d85a2f5e5544af92aa82042c7fbf0c4120327fba0a;
+    spa_Latn.dev 9a99ddc459542da2d980b21cc049e799172545938cb02a5e7c92ebd8234b2121; hin_Deva.dev 639d0f659eb74c98bcb82d0946495a7041d894dcd2c20a10daac54da9a935e22;
+    kor_Hang.dev b309cfc95f11fcf5be423eb43c31cef9aef91c504ebd25d4ef6b11cb916c29c2.
+    Exact text, unmodified (line break removed):
+    eng_Latn «The steel needle floats on top of the water because of surface tension.»
+    spa_Latn «La tensión superficial provoca que la aguja permanezca flotando sobre el agua.»
+    hin_Deva «सरफ़ेस टेंशन के कारण ही जल की सतह पर स्टील की सूई तैरती है.»
+    kor_Hang «철바늘은 표면 장력으로 인해 물 위에 떠 있다.»
+    Attribution shown in Fig. 4.3: FLORES-200 dev set, sentence 352, NLLB Team (2022), CC BY-SA 4.0; English from
+    Wikijunior: Big Book of Fun Science Experiments (Wikibooks). The translations are not literal (the Spanish restructures the sentence), so counts compare these
+    four texts, not languages in general. Human review still needed: fluent readers of Spanish, Hindi and Korean check the text and its
+    fit for students; a teammate rechecks the archive hash, the row and the license terms.
+# cspell:enable

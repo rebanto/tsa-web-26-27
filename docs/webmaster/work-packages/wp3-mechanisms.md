@@ -37,20 +37,20 @@
 **Done when:** shipped, with the steward's sign-off.
 
 ### 3.2 F3 part 1: tokenizer + Token Tax · Tue Nov 24 · figure `4.3`
-- [ ] A real JS tokenizer (a maintained port of a production tokenizer; cited): type anything, see tiles + IDs live.
-- [ ] **Token Tax** for English, Spanish, Hindi and Korean on one cited parallel passage (Petrov et al., 2023). Numbers computed by the shipped tokenizer, never typed in.
-- [ ] Predict the token counts with the dial before revealing.
-- [ ] `How this works`: the merge steps for the typed word.
-- [ ] Vocabulary lazy-loaded; precomputed tiles for the worked example render first. Phone: IDs behind a toggle; tiles stay visible above the on-screen keyboard.
+- [x] A real JS tokenizer (a maintained port of a production tokenizer; cited): type anything, see tiles + IDs live.
+- [x] **Token Tax** for English, Spanish, Hindi and Korean on one cited parallel passage (Petrov et al., 2023). Numbers computed by the shipped tokenizer, never typed in. *(FLORES-200 dev sentence 352, registry `flores-200-dev-352`; language and source review still pending.)*
+- [ ] Predict the token counts with the dial before revealing. *(Built: predict which version needs the most tokens, with the dial, before the bars appear. Not per-language counts; the steward decides whether that is enough.)*
+- [x] `How this works`: the merge steps for the typed word.
+- [ ] Vocabulary lazy-loaded; precomputed tiles for the worked example render first. Phone: IDs behind a toggle; tiles stay visible above the on-screen keyboard. *(Lazy vocabulary, precomputed tiles and the ID toggle are done; tiles above the on-screen keyboard are untested on a real phone.)*
 
 **Done when:** playable on a real phone with no network calls after load.
 
 ### 3.3 F3 part 2: next-word fan, and F3 shipped · Tue Nov 24 (E3 depends on it)
-- [ ] Recorded next-word probabilities (from the pipeline, model + date) as a clickable fan; vertical ranked bars on phones.
-- [ ] Predict the likeliest next word with the dial before the fan opens.
-- [ ] Why "likely" isn't "true": the hallucination setup that T3, E1 and E3 link back to.
-- [ ] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*.
-- [ ] 2 checks with the dial; takeaway card. `mechanisms: [tokens, next-token-probability]`.
+- [x] Recorded next-word probabilities (from the pipeline, model + date) as a clickable fan; vertical ranked bars on phones.
+- [x] Predict the likeliest next word with the dial before the fan opens.
+- [x] Why "likely" isn't "true": the hallucination setup that T3, E1 and E3 link back to. *(Built from the one existing recording, which is correct; it shows the recorder's real decision lines and that none of them looks anything up.)*
+- [x] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*. *(Cites `jurafsky-martin-slp`; a teammate still picks the chapter.)*
+- [x] 2 checks with the dial; takeaway card. `mechanisms: [tokens, next-token-probability]`. *(Agent-drafted wording; human rewrite required.)*
 
 **Done when:** F3 is shipped, with the steward's sign-off.
 
@@ -76,3 +76,4 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | lanes A–C can start demo logic any time |
 | 2026-11-21 | B | Codex (agent) | Partial WP3.2: pinned real cl100k_base tokenizer; text tiles, IDs, raw UTF-8 bytes, reversible decoding, bounded word-merge trace, lazy vocabulary, generated worked state and draft F3 integration. | Still open: reviewed parallel-language passage and Token Tax activity; real-phone testing; human prose/check/source review; WP3.3 model recordings and next-token activity. F3 remains draft and does not yet declare next-token-probability. |
+| 2026-11-22 | B, C | Claude (agent) | F3 code-complete as a draft (branch `wp3-f3-figure`): Token Tax on FLORES-200 dev sentence 352 (four languages, counted by the pinned cl100k_base, predict + dial, attribution in the figure); fan with predict + dial; "Did anything check the fact?" step that quotes the recorder's real decision lines; log-loss sentence linking to Progress; 4 checks (2 with the dial); `mechanisms: [tokens, next-token-probability]`; How this works lines tested against the real files. Still `status: draft`. | Humans: rewrite all prose, takeaway and check wording; fluent readers review the Spanish, Hindi and Korean text; verify `flores-200-dev-352`, `petrov-2023` and `jurafsky-martin-slp` (pick the chapter); test on a real phone (keyboard + tiles); the steward signs off, then flip F3 to `shipped` so E3 can ship. |

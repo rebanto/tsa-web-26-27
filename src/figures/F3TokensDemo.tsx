@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import worked from "../fixtures/tokenizer-worked.json";
+import { F3TokenTax } from "./F3TokenTax";
 import {
   TOKEN_ENCODING, TOKEN_TEXT_LIMIT, hexBytes, limitTokenText, showTokenText,
   type TokenizerEngine, type TokenSnapshot, type WordTrace,
@@ -133,6 +134,7 @@ export function F3TokensDemo() {
           </>
         )}
       </details>
+      <F3TokenTax engine={engine} />
     </div>
   );
 }
