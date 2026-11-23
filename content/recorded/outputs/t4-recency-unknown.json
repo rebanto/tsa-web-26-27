@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t4-recency-unknown",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "What will be the exact final score of the 2030 FIFA World Cup final? Explain what can and cannot be known now. Keep it under 100 words.",
+    "output": "As of now, the exact final score of the 2030 FIFA World Cup final is unknown. Current knowledge cannot predict future events, including match outcomes. Factors like team performance, injuries, and strategy will influence the final score, which can only be determined after the match is played.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-971bfbc9500d5e1f049c0212",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:24:38.596Z",
+      "requestSha256": "a181db1b3ccfee49d217c90a7ac2252ebcb0a13c14366b7ce883016490b4e66a",
+      "rawResponseSha256": "6b1ff3b52de931c13fa04691ae726e098d489185da0aad43c15a7933ee0f59d2",
+      "sourceOutputSha256": "bfe9895025fc13d05805e5926eb6e149a011e57861b27448719907b849a5631e",
+      "outputSha256": "bfe9895025fc13d05805e5926eb6e149a011e57861b27448719907b849a5631e",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]

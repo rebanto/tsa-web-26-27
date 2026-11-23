@@ -60,3 +60,4 @@ The sub-question is *What does it change for people?* Tracing each harm to a mec
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | waits on WP2; lane B/C can gather specimens and permissions now |
+| 2026-11-23 | B · 5.2 | Codex (agent) | Three generated E1 excerpts ready for teammate review | Use the [recorded excerpts](../recording-specifications.md#e1--human-or-ai) with `ProvenanceCard` and identify their origin in the reveal. Gather the human samples and permission separately. |

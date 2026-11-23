@@ -57,7 +57,7 @@
   license: "Public domain in the United States"
   accessed: "2026-11-23"
   verified: true
-  note: "Opening paragraph used for F1's Markov chain count table. Verified by Codex (agent) 2026-11-23 at the team lead's request: Compared the demo corpus with Chapter I of Project Gutenberg eBook #11 (Millennium Fulcrum Edition 3.0, GWDG mirror). The tokenized opening paragraph matches."
+  note: "Opening paragraph used for F1's Markov chain count table. Verified by Codex (agent) 2026-11-23 at the team lead's request: Compared the demo corpus with Chapter I of Project Gutenberg eBook #11 (Millennium Fulcrum Edition 3.0, German academic mirror). The demo preserves the opening paragraph's words and omits the dialogue quotation marks."
 
 - id: petrov-2023
   kind: paper
@@ -80,7 +80,7 @@
   url: "https://web.stanford.edu/~jurafsky/slp3/"
   accessed: "2026-11-23"
   verified: true
-  note: "Planned for F1 & F3 (language models and n-gram probabilities) and F2 (logistic regression). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the authors' third-edition draft. The N-gram Language Models and Transformers chapters support the word-pair probabilities and prediction from prior text used in F1."
+  note: "Planned for F1 & F3 (language models and n-gram probabilities) and F2 (logistic regression). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the authors' third-edition draft. The chapters on n-gram models, logistic regression and Transformers support word-pair probabilities, the labeled spam example and prediction from prior text."
 
 - id: gneiting-raftery-2007
   kind: paper
