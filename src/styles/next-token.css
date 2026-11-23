@@ -66,15 +66,13 @@
   place-items: center;
   width: var(--tap);
   height: var(--tap);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--control);
   border-radius: var(--radius-2);
   background: var(--paper-raised);
-  box-shadow: 3px 3px 0 var(--ink);
   cursor: pointer;
 }
-.fan__play:active {
-  transform: translate(3px, 3px);
-  box-shadow: none;
+.fan__play:hover {
+  background: var(--paper-sunk);
 }
 .fan__play svg {
   width: 1.1rem;

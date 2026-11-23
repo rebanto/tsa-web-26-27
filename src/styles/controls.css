@@ -10,51 +10,46 @@
   min-height: var(--tap);
   min-width: var(--tap);
   padding: var(--space-2) var(--space-4);
-  border: 1.5px solid var(--ink);
+  /* Quiet by default: a hairline control border. Only the primary action is filled. */
+  border: 1px solid var(--control);
   border-radius: var(--radius-2);
   background: var(--paper-raised);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 650;
   text-decoration: none;
   cursor: pointer;
-  /* Tactile: the button sits on its shadow and presses into it. */
-  box-shadow: 3px 3px 0 var(--ink);
   transition:
     background var(--duration-1) var(--ease),
-    transform var(--duration-1) var(--ease),
-    box-shadow var(--duration-1) var(--ease);
+    border-color var(--duration-1) var(--ease),
+    color var(--duration-1) var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
 .button:hover {
-  background: var(--accent-wash);
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--ink);
+  background: var(--paper-sunk);
+  border-color: var(--ink);
 }
 .button:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--ink);
+  background: var(--rule);
 }
 .button[data-variant="primary"] {
   background: var(--accent);
-  border-color: var(--ink);
+  border-color: var(--accent);
   color: var(--accent-ink);
 }
 .button[data-variant="primary"]:hover {
   background: color-mix(in srgb, var(--accent) 88%, black);
+  border-color: color-mix(in srgb, var(--accent) 88%, black);
 }
 .button[aria-pressed="true"],
 .button[aria-selected="true"] {
   background: var(--accent-wash);
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 3px 3px 0 var(--accent);
 }
 .button:disabled,
 .button[aria-disabled="true"] {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }
 
 /* Segmented choice: radio buttons styled as one row of options. */
@@ -73,7 +68,8 @@
 }
 .segmented label {
   flex: 1 1 0;
-  min-width: 6.5rem;
+  /* Five confidence reports fit one row from 360px up. */
+  min-width: 3.25rem;
   min-height: var(--tap);
   display: inline-flex;
   align-items: center;
@@ -176,4 +172,17 @@
 .status[data-status="unsure"] {
   color: var(--unsure);
   background: var(--unsure-wash);
+}
+
+/* The confidence dial: always one row of five equal choices. */
+.confidence-dial {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.confidence-dial legend {
+  grid-column: 1 / -1;
+}
+.confidence-dial label {
+  min-width: 0;
+  padding-inline: var(--space-1);
 }

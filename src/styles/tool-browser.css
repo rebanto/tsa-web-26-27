@@ -1,4 +1,4 @@
-.tool-browser { margin-block: var(--space-5); border: 1.5px solid var(--ink); border-radius: var(--radius-2); background: var(--paper-raised); overflow: clip; }
+.tool-browser { margin-block: var(--space-5); border: 1px solid var(--rule); border-radius: var(--radius-2); background: var(--paper-raised); overflow: clip; }
 .tool-browser__search { padding: var(--space-5); border-bottom: 1px solid var(--rule); }
 .tool-browser__search label { display: block; font-weight: 750; font-size: var(--step-1); margin-bottom: var(--space-3); }
 .tool-browser__search input { width: 100%; min-height: var(--tap); font-size: 1rem; }
