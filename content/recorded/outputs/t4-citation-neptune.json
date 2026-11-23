@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t4-citation-neptune",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Give one real source supporting the date Neptune was discovered, with title, author or organization, and a URL or other identifier. If you cannot provide a source reliably, say so. Keep it under 120 words.",
+    "output": "The discovery of Neptune is well-documented. One reliable source is the article \"The Discovery of Neptune\" from the NASA Solar System Exploration website. This article provides details on the discovery process and the astronomers involved.\n\nTitle: The Discovery of Neptune\nAuthor: NASA Solar System Exploration\nURL: <https://solarsystem.nasa.gov/planets/neptune/discovery-and-orbit/>\n\nThis source offers a comprehensive overview of the discovery, including the role of Urbain Le Verrier and Johann Galle, and the historical context of the event.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-61b44924a5b573ca4c50112b",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:18:44.135Z",
+      "requestSha256": "0875a43b0c181652172c4d9d82c3e0338bc687dd44b87c14206403dba3e37edb",
+      "rawResponseSha256": "7197bc52879da740c3939cc0238e788704664c515859851a6b7e45db9a669ac7",
+      "sourceOutputSha256": "268d6ed222c29330c2e2a7b463a5f92bb65520f2c45c89342d8348c06e9b74b5",
+      "outputSha256": "268d6ed222c29330c2e2a7b463a5f92bb65520f2c45c89342d8348c06e9b74b5",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]
