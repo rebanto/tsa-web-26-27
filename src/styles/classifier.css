@@ -16,6 +16,18 @@
   border: 1px solid var(--control);
   border-radius: var(--radius-1);
 }
+.clf__dot-target {
+  position: absolute;
+  width: var(--tap);
+  height: var(--tap);
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.clf__dot-target:focus-visible { outline: 2px solid var(--accent); z-index: 1; }
 .clf__bg { fill: var(--paper-raised); }
 .clf__region { fill: var(--accent-wash); }
 .clf__grid-line { stroke: var(--rule); stroke-width: 0.3; }
@@ -97,6 +109,7 @@
   border-radius: var(--radius-2);
 }
 .clf__result p { margin: 0; }
+.clf__tally { margin: 0; padding-inline-start: var(--space-5); }
 .clf__result-title { margin: 0; font-size: var(--step-0); }
 .clf__result-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .clf__draw { font-size: var(--step--1); color: var(--ink-muted); }
@@ -122,7 +135,7 @@
 .clf__note:last-child { margin-bottom: 0; }
 
 .clf__details > summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; font-weight: 650; }
-.clf__list { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-1); max-height: 22rem; overflow-y: auto; }
+.clf__list { list-style: none; margin: 0; padding: var(--space-1); display: grid; gap: var(--tap-gap); max-height: 22rem; overflow-y: auto; }
 .clf__item {
   width: 100%;
   min-height: var(--tap);
@@ -131,7 +144,7 @@
   font: inherit;
   color: var(--ink);
   background: var(--paper);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control);
   border-radius: var(--radius-1);
   cursor: pointer;
 }
@@ -147,6 +160,7 @@
   background: var(--paper-raised);
 }
 .clf__detail p { margin: 0; }
+.clf__headline { display: grid; gap: var(--space-2); justify-items: start; }
 .clf__detail-text { font-weight: 650; }
 
 .clf__own { display: grid; gap: var(--space-2); }
@@ -170,6 +184,8 @@
 .clf__table th, .clf__table td { padding: var(--space-2); border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 .clf__table thead th { font-weight: 650; }
 .clf__table tbody th { font-weight: 400; min-width: 12rem; }
+.clf__table-action { display: block; margin-block-start: var(--space-2); }
+.clf__draws tbody th { min-width: 0; }
 
 @media (min-width: 900px) {
   .clf__layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }

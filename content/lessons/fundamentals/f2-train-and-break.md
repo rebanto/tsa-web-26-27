@@ -4,7 +4,7 @@ section: fundamentals
 order: 2
 title: "Train & break a classifier"
 status: draft
-predict: "Which kind of damage to the training data will hurt the score on new headlines the most?"
+predict: "Pick a way to damage the training data. Before running 20 draws, predict whether the score on new headlines will most often rise, stay about the same, or drop."
 takeaway:
   howItWorks: "Draft for human review: the classifier draws whatever line best fits the labeled examples it was given."
   so: "Draft for human review: the data decides what it learns, mistakes included."
@@ -20,21 +20,23 @@ figure:
   howItWorks:
     summary: "A logistic regression we wrote ourselves learns three weights from labeled headlines by gradient descent; no clickbait rule is written anywhere."
     blocks:
-      - text: "Each headline becomes two numbers counted from its text: the share of its words written in ALL CAPS (a quarter or more counts as the maximum) and its number of “!” marks (four or more counts as the maximum). The model never sees the words themselves."
+      - text: "The model sees two numbers, both capped at 1. Divide the share of ALL-CAPS words by 25% to get caps. For example, a headline with 10% ALL-CAPS words has caps = 0.4. Divide the number of “!” marks by 4 to get bangs. The model never sees the words themselves."
       - code: "score = w0 + w1 × caps + w2 × bangs\np = 1 / (1 + e^(−score))   // clickbait when p ≥ 0.5 (score ≥ 0)"
         lang: text
         caption: "The fence on the chart is where score = 0."
       - code: "for each step:\n  using the weights from the start of the step, for each weight w_i:\n    change_i = rate × average over headlines of (label − p) × input_i\n  add every change_i to its w_i at once"
         lang: text
         caption: "Real update rule in src/figures/classifier.ts (train). Weights start at zero, so the same data always gives the same fence."
-      - text: "Overfit swaps the straight fence for a curved one and trains it on only 6 headlines. With u = 2 × caps − 1 and v = 2 × bangs − 1, its score has 10 weighted terms: 1, u, v, u², u·v, v², u³, u²·v, u·v², v³. The figure lists each live weight beside its term."
-      - text: "Headlines with the same two measurements sit on exactly the same spot; a small number beside the mark says how many."
-      - text: "Break It options that need randomness use a numbered random draw, so any result can be repeated exactly."
+      - text: "Overfit swaps the straight fence for a curved one and trains it on up to 3 headlines per label. With u = 2 × caps − 1 and v = 2 × bangs − 1, its score has 10 weighted terms: 1, u, v, u², u·v, v², u³, u²·v, u·v², v³. The figure lists each live weight beside its term."
+      - text: "Headlines with the same measurements sit together. Select a dot to inspect the headlines there, then flip a label to retrain on the same measurements. You can also give a headline of your own a label and add it to training."
+      - text: "Mislabel changes clickbait labels to normal, aiming for 30% of all training labels, rounded to the nearest whole headline. It stops when it runs out of clickbait. Drop half keeps roughly the same proportion of each label. Add noise shifts the two measurements at random, keeping the dots inside the chart."
+      - text: "Each Run retrains 20 times with numbered, repeatable draws. The chart shows the first draw. Every draw uses the same held-back headlines, and a difference of at most one right answer counts as about the same. The most frequent result decides the prediction. Tied results both count, and the next 20 draws need a new prediction."
+      - text: "Log loss measures the probabilities on the held-back headlines. For each headline, take the probability the model gave its true label, take the negative natural logarithm, then average across the headlines. A low probability for the true label adds a big penalty. Lower log loss is better. The result shows the median across the 20 draws."
   config: {}
 checks:
   - id: f2-check-wrong-labels
     type: multiple-choice
-    prompt: "A third of the clickbait examples are labeled normal by mistake. What does the classifier do with them?"
+    prompt: "In the starting sample, Break It marks 7 of the 12 clickbait examples as normal. What does the classifier do with those examples?"
     payload:
       options:
         - "It spots the wrong labels and ignores them"

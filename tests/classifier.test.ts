@@ -3,6 +3,7 @@ import {
   BANG_CAP,
   BREAK_OPTIONS,
   CAPS_CAP,
+  DRAWS_PER_RUN,
   FLIP_SHARE,
   OVERFIT_PER_LABEL,
   allCapsShare,
@@ -14,11 +15,13 @@ import {
   expand,
   fenceSegment,
   isAllCapsWord,
+  logLoss,
   measure,
   outcome,
   predict,
   probability,
   probabilityGrid,
+  runBreakBatch,
   score,
   seededRandom,
   toPoint,
@@ -55,6 +58,7 @@ describe("F2 measurements come from the headline text", () => {
   });
 
   it("keeps every sample headline unique and balanced", () => {
+    expect(testPoints.length).toBeGreaterThanOrEqual(50);
     const ids = SAMPLE_HEADLINES.map((h) => h.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const set of ["train", "test"] as const) {
@@ -76,7 +80,7 @@ describe("F2 logistic regression", () => {
     expect(w1).toBeGreaterThan(0);
     expect(w2).toBeGreaterThan(0);
     expect(score(model, trainPoints).correct).toBeGreaterThanOrEqual(20);
-    expect(score(model, testPoints).correct).toBeGreaterThanOrEqual(8);
+    expect(score(model, testPoints).correct).toBeGreaterThan(testPoints.length / 2);
   });
 
   it("follows the data: reversing every label reverses the fence", () => {
@@ -222,6 +226,34 @@ describe("F2 Break It Mode", () => {
       return outcome(base, score(train(broken.points, broken.degree), testPoints));
     }).filter((o) => o === "down").length;
     expect(drops).toBeGreaterThanOrEqual(12);
+  });
+
+  it("makes each answer attainable and keeps any one answer from winning the first run for most breaks", () => {
+    const cleanModel = train(trainPoints, 1);
+    const runs = BREAK_OPTIONS.map((option) => runBreakBatch(trainPoints, testPoints, cleanModel, option, 1));
+    const laterRuns = BREAK_OPTIONS.map((option) => runBreakBatch(trainPoints, testPoints, cleanModel, option, 21));
+    for (const run of runs) {
+      expect(run.draws.map((draw) => draw.number)).toEqual(Array.from({ length: DRAWS_PER_RUN }, (_, i) => i + 1));
+      expect(Object.values(run.tally).reduce((sum, count) => sum + count, 0)).toBe(DRAWS_PER_RUN);
+      expect(run.maxScore).toBeGreaterThan(run.minScore);
+    }
+    for (const answer of ["up", "same", "down"] as const) {
+      expect(runs.some((run) => run.winners.length === 1 && run.winners.includes(answer))).toBe(true);
+      expect(runs.filter((run) => run.winners.includes(answer)).length).toBeLessThanOrEqual(2);
+      const count = [...runs, ...laterRuns].reduce((sum, run) => sum + run.tally[answer], 0);
+      expect(count).toBeLessThan(BREAK_OPTIONS.length * DRAWS_PER_RUN * 2 * 0.6);
+    }
+  });
+
+  it("penalizes confident wrong calls more and exposes their effect on the overfit batch", () => {
+    const point: Point = { id: "normal", text: "", label: 0, x: 0, y: 0 };
+    const unsure = logLoss({ degree: 1, weights: [0, 0, 0] }, [point]);
+    const certainAndWrong = logLoss({ degree: 1, weights: [1000, 0, 0] }, [point]);
+    expect(unsure).toBeCloseTo(Math.log(2));
+    expect(certainAndWrong).toBe(1000);
+
+    const run = runBreakBatch(trainPoints, testPoints, train(trainPoints, 1), "overfit", 1);
+    expect(run.medianLoss).toBeGreaterThan(run.before.loss * 2);
   });
 
   it("drop-half keeps exactly half even when the labels are uneven", () => {

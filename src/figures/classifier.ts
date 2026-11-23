@@ -101,12 +101,16 @@ export function expand(x: number, y: number, degree: Degree): number[] {
 
 export const sigmoid = (z: number): number => 1 / (1 + Math.exp(-z));
 
-/** The model's probability that a point is clickbait. */
-export function probability(model: Model, x: number, y: number): number {
+function rawScore(model: Model, x: number, y: number): number {
   const f = expand(x, y, model.degree);
   let z = 0;
   for (let i = 0; i < f.length; i++) z += model.weights[i]! * f[i]!;
-  return sigmoid(z);
+  return z;
+}
+
+/** The model's probability that a point is clickbait. */
+export function probability(model: Model, x: number, y: number): number {
+  return sigmoid(rawScore(model, x, y));
 }
 
 export function predict(model: Model, x: number, y: number): Label {
@@ -162,6 +166,15 @@ export function score(model: Model, points: readonly Point[]): Score {
   };
 }
 
+/** Average negative log probability of the true label, stable even at extreme scores. */
+export function logLoss(model: Model, points: readonly Point[]): number {
+  const loss = points.reduce((sum, p) => {
+    const error = (1 - 2 * p.label) * rawScore(model, p.x, p.y);
+    return sum + Math.max(error, 0) + Math.log1p(Math.exp(-Math.abs(error)));
+  }, 0);
+  return loss / (points.length || 1);
+}
+
 // ---------------------------------------------------------------------------
 // Break It Mode
 // ---------------------------------------------------------------------------
@@ -175,6 +188,10 @@ export type BreakOption = (typeof BREAK_OPTIONS)[number];
  * both directions mostly cancel out, which is a different lesson.
  */
 export const FLIP_SHARE = 0.3;
+
+export function mislabelCount(total: number, clickbait: number): number {
+  return Math.min(clickbait, Math.round(total * FLIP_SHARE));
+}
 /** Largest shift, in chart units, that `add-noise` gives each measurement. */
 export const NOISE = 0.4;
 /** Headlines of each label kept by `overfit`. */
@@ -228,7 +245,7 @@ export function breakData(points: readonly Point[], option: BreakOption, seed: n
   switch (option) {
     case "flip-labels": {
       const clickbait = points.filter((p) => p.label === 1);
-      const count = Math.min(clickbait.length, Math.round(points.length * FLIP_SHARE));
+      const count = mislabelCount(points.length, clickbait.length);
       const flip = new Set(shuffled(clickbait, random).slice(0, count).map((p) => p.id));
       return {
         points: points.map((p) => (flip.has(p.id) ? { ...p, label: (1 - p.label) as Label } : p)),
@@ -285,6 +302,36 @@ export function outcome(before: Score, after: Score): Outcome {
   if (delta >= 2) return "up";
   if (delta <= -2) return "down";
   return "same";
+}
+
+export const DRAWS_PER_RUN = 20;
+
+export function runBreakBatch(
+  points: readonly Point[], testPoints: readonly Point[], cleanModel: Model, option: BreakOption, firstDraw: number,
+) {
+  const before = { train: score(cleanModel, points), test: score(cleanModel, testPoints), loss: logLoss(cleanModel, testPoints) };
+  const tally: Record<Outcome, number> = { up: 0, same: 0, down: 0 };
+  const draws = Array.from({ length: DRAWS_PER_RUN }, (_, i) => {
+    const number = firstDraw + i;
+    const broken = breakData(points, option, number);
+    const model = train(broken.points, broken.degree);
+    const test = score(model, testPoints);
+    const result = outcome(before.test, test);
+    tally[result]++;
+    return { number, broken, model, train: score(model, broken.points), test, loss: logLoss(model, testPoints), result };
+  });
+  const highest = Math.max(...Object.values(tally));
+  const winners = (Object.keys(tally) as Outcome[]).filter((key) => tally[key] === highest);
+  const scores = draws.map((draw) => draw.test.correct).sort((a, b) => a - b);
+  const losses = draws.map((draw) => draw.loss).sort((a, b) => a - b);
+  const middle = DRAWS_PER_RUN / 2;
+  return {
+    before, draws, tally, winners,
+    minScore: scores[0]!,
+    maxScore: scores.at(-1)!,
+    medianScore: (scores[middle - 1]! + scores[middle]!) / 2,
+    medianLoss: (losses[middle - 1]! + losses[middle]!) / 2,
+  };
 }
 
 /**

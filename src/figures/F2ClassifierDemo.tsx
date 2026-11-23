@@ -7,22 +7,23 @@
  * comes from src/figures/classifier.ts; nothing is precomputed or typed in.
  * Phone first: square chart full width, Break It options as a 2×2 grid.
  */
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import {
   BANG_CAP,
   CAPS_CAP,
+  DRAWS_PER_RUN,
   OVERFIT_PER_LABEL,
   TRAIN_SETTINGS,
-  breakData,
   clickbaitRegion,
   counts,
   fenceContour,
   fenceSegment,
   measure,
-  outcome,
+  mislabelCount,
   predict,
   probability,
   probabilityGrid,
+  runBreakBatch,
   score,
   toPoint,
   train,
@@ -35,10 +36,12 @@ import {
   type Point,
   type Score,
 } from "./classifier";
+import { experimentReducer, initialExperiment } from "./f2-experiment";
 import { SAMPLE_HEADLINES, SAMPLE_HEADLINES_ARE_PLACEHOLDERS } from "./f2-sample-headlines";
 
 export interface F2ClassifierDemoProps {
   headlines?: readonly Headline[];
+  sample?: boolean;
   /** Shown above the chart when the headlines are not yet the cleared dataset. */
   sampleNote?: string;
 }
@@ -47,9 +50,9 @@ const DEFAULT_SAMPLE_NOTE =
   "Sample headlines written for this draft. The real labeled dataset is waiting on license review.";
 
 const OPTIONS: { id: BreakOption; name: string; detail: string }[] = [
-  { id: "flip-labels", name: "Mislabel 30%", detail: "Clickbait marked normal" },
+  { id: "flip-labels", name: "Mislabel", detail: "" },
   { id: "drop-half", name: "Drop half", detail: "Train on half the headlines" },
-  { id: "add-noise", name: "Add noise", detail: "Move every dot at random" },
+  { id: "add-noise", name: "Add noise", detail: "Shift measurements at random" },
   { id: "overfit", name: "Overfit", detail: `${OVERFIT_PER_LABEL * 2} headlines, curved fence` },
 ];
 
@@ -59,7 +62,7 @@ const PREDICTIONS: { id: Outcome; name: string }[] = [
   { id: "down", name: "Drops (2 or more fewer right)" },
 ];
 
-const OUTCOME_WORDS: Record<Outcome, string> = { up: "went up", same: "stayed about the same", down: "dropped" };
+const OUTCOME_WORDS: Record<Outcome, string> = { up: "Went up", same: "Stayed about the same", down: "Dropped" };
 
 /** Terms of the curved model, in the order of `expand(…, 3)`. */
 const CUBIC_TERMS = ["1", "u", "v", "u²", "u·v", "v²", "u³", "u²·v", "u·v²", "v³"];
@@ -81,34 +84,31 @@ const HI = 1.06;
 const sx = (x: number) => ((x - LO) / (HI - LO)) * 100;
 const sy = (y: number) => 100 - sx(y);
 
-interface Run {
-  option: BreakOption;
-  prediction: Outcome;
-  seed: number;
-}
+type FocusTarget = "result" | "predict" | "options" | "inspect" | null;
 
-type FocusTarget = "result" | "predict" | "options" | null;
-
-export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F2ClassifierDemoProps) {
+export function F2ClassifierDemo({
+  headlines = SAMPLE_HEADLINES, sample = SAMPLE_HEADLINES_ARE_PLACEHOLDERS, sampleNote,
+}: F2ClassifierDemoProps) {
   const uid = useId();
   const trainPoints = useMemo(() => headlines.filter((h) => h.set === "train").map(toPoint), [headlines]);
   const testPoints = useMemo(() => headlines.filter((h) => h.set === "test").map(toPoint), [headlines]);
 
-  // Labels the learner flipped by hand (the data decides what it learns).
+  const [added, setAdded] = useState<readonly Point[]>([]);
+  const nextHeadline = useRef(0);
   const [flipped, setFlipped] = useState<readonly string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [option, setOption] = useState<BreakOption | null>(null);
-  const [prediction, setPrediction] = useState<Outcome | null>(null);
-  /** The random draw the next run uses. A new draw needs a new prediction. */
-  const [seed, setSeed] = useState(1);
-  const [run, setRun] = useState<Run | null>(null);
+  const [spotId, setSpotId] = useState<string | null>(null);
+  const [{ option, prediction, firstDraw, ran }, dispatch] = useReducer(experimentReducer, initialExperiment);
   const [showTest, setShowTest] = useState(false);
   const [own, setOwn] = useState("FREE Pizza Friday in the Cafeteria!");
+  const [ownAnnouncement, setOwnAnnouncement] = useState("");
   const [announcement, setAnnouncement] = useState("");
 
   // After Run, a new draw or Undo, the button pressed disappears; move focus to what replaced it.
   const focusNext = useRef<FocusTarget>(null);
   const resultRef = useRef<HTMLHeadingElement>(null);
+  const inspectRef = useRef<HTMLHeadingElement>(null);
+  const ownRef = useRef<HTMLInputElement>(null);
   const predictRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -116,85 +116,118 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
     if (!target) return;
     focusNext.current = null;
     if (target === "result") resultRef.current?.focus();
+    else if (target === "inspect") inspectRef.current?.focus();
     else (target === "predict" ? predictRef : optionsRef).current?.querySelector("input")?.focus();
   });
 
   const cleanPoints = useMemo(
-    () => trainPoints.map((p) => (flipped.includes(p.id) ? { ...p, label: (1 - p.label) as Label } : p)),
-    [trainPoints, flipped],
+    () => [...trainPoints, ...added].map((p) => (flipped.includes(p.id) ? { ...p, label: (1 - p.label) as Label } : p)),
+    [trainPoints, added, flipped],
   );
   const cleanModel = useMemo(() => train(cleanPoints, 1), [cleanPoints]);
-  const broken: BrokenData | null = useMemo(
-    () => (run ? breakData(cleanPoints, run.option, run.seed) : null),
-    [cleanPoints, run],
+  const batch = useMemo(
+    () => (ran && option ? runBreakBatch(cleanPoints, testPoints, cleanModel, option, firstDraw) : null),
+    [cleanPoints, testPoints, cleanModel, option, ran, firstDraw],
   );
-  const brokenModel = useMemo(() => (broken ? train(broken.points, broken.degree) : null), [broken]);
-
-  const model = brokenModel ?? cleanModel;
+  const first = batch?.draws[0];
+  const broken = first?.broken;
+  const model = first?.model ?? cleanModel;
   const trainedOn = broken?.points ?? cleanPoints;
-  const before = { train: score(cleanModel, cleanPoints), test: score(cleanModel, testPoints) };
-  const after = brokenModel && broken ? { train: score(brokenModel, broken.points), test: score(brokenModel, testPoints) } : null;
-  const result = after ? outcome(before.test, after.test) : null;
-  const callsChanged = brokenModel
-    ? testPoints.filter((p) => predict(cleanModel, p.x, p.y) !== predict(brokenModel, p.x, p.y)).length
-    : 0;
+  const before = batch?.before ?? { train: score(cleanModel, cleanPoints), test: score(cleanModel, testPoints) };
+  const predictedRight = prediction !== null && (batch?.winners.includes(prediction) ?? false);
+  const verdict = predictedRight ? "As you predicted" : "Not what you predicted";
+  const lastDraw = firstDraw + DRAWS_PER_RUN - 1;
+  const clickbait = cleanPoints.filter((p) => p.label === 1).length;
 
   const ownMeasure = measure(own);
   const ownP = own.trim() ? probability(model, ownMeasure.x, ownMeasure.y) : null;
+  const ownCall = ownP === null ? null : ownP >= 0.5 ? 1 : 0;
+  const lastOwnCall = useRef<Label | null>(ownCall);
+  const ownTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(ownTimer.current), [model]);
 
   /** What the model trained on for a headline (labels or position changed by Break It), if it trained on it. */
   const effective = (p: Point) => trainedOn.find((t) => t.id === p.id);
+  const shown = cleanPoints.map((p) => effective(p) ?? p);
+  const anchor = shown.find((p) => p.id === spotId);
+  const spot = anchor ? shown.filter((p) => !moved(p, anchor)) : [];
   const selectedPoint = selected ? cleanPoints.find((p) => p.id === selected) : undefined;
   const changed = new Set(broken?.changed ?? []);
   const removed = new Set(broken?.removed ?? []);
 
-  const chooseOption = (id: BreakOption) => {
-    setOption(id);
-    setPrediction(null);
-    setSeed(1);
-    setRun(null);
-  };
+  function announceTraining(next: readonly Point[], lead: string) {
+    const nextModel = train(next, 1);
+    setAnnouncement(
+      `${lead} Retrained. Training score ${before.train.correct} of ${before.train.total} to ${score(nextModel, next).correct} of ${next.length}. New headlines ${before.test.correct} to ${score(nextModel, testPoints).correct} of ${testPoints.length}.`,
+    );
+  }
   const toggleFlip = (id: string) => {
-    setRun(null);
-    setPrediction(null);
-    setFlipped((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    const point = cleanPoints.find((p) => p.id === id);
+    if (!point) return;
+    const label = (1 - point.label) as Label;
+    if (selected === id) setSpotId(id);
+    dispatch({ type: "edit-data" });
+    setFlipped(flipped.includes(id) ? flipped.filter((x) => x !== id) : [...flipped, id]);
+    announceTraining(cleanPoints.map((p) => p.id === id ? { ...p, label } : p), `Label changed to ${labelName(label)}.`);
+  };
+  const addHeadline = (label: Label) => {
+    if (!own.trim()) return;
+    let id: string;
+    do { id = `own-${++nextHeadline.current}`; } while (headlines.some((h) => h.id === id));
+    const point = toPoint({ id, text: own.trim(), label });
+    setAdded([...added, point]);
+    setOwn("");
+    lastOwnCall.current = null;
+    setOwnAnnouncement("");
+    ownRef.current?.focus();
+    dispatch({ type: "edit-data" });
+    announceTraining([...cleanPoints, point], `Headline added as ${labelName(label)}.`);
+  };
+  const changeOwn = (text: string) => {
+    setOwn(text);
+    window.clearTimeout(ownTimer.current);
+    if (!text.trim()) {
+      lastOwnCall.current = null;
+      setOwnAnnouncement("");
+      return;
+    }
+    const { x, y } = measure(text);
+    const call = predict(model, x, y);
+    if (call === lastOwnCall.current) return;
+    ownTimer.current = window.setTimeout(() => {
+      lastOwnCall.current = call;
+      setOwnAnnouncement(`The model calls your headline ${labelName(call)}.`);
+    }, 600);
   };
   const runIt = () => {
     if (!option || !prediction) return;
-    const next = { option, prediction, seed };
-    const b = breakData(cleanPoints, option, seed);
-    const m = train(b.points, b.degree);
-    const testAfter = score(m, testPoints);
-    setRun(next);
-    setAnnouncement(
-      `Score on new headlines ${OUTCOME_WORDS[outcome(before.test, testAfter)]}: ${before.test.correct} to ${testAfter.correct} of ${testAfter.total}.`,
-    );
+    setAnnouncement("");
+    dispatch({ type: "run" });
     focusNext.current = "result";
   };
-  const newDraw = () => {
-    if (!run) return;
-    setSeed(run.seed + 1);
-    setRun(null);
-    setPrediction(null);
-    setAnnouncement(`Random draw ${run.seed + 1}. Predict again before running.`);
+  const nextBatch = () => {
+    dispatch({ type: "next" });
+    setAnnouncement(`Next batch starts at draw ${lastDraw + 1}. Predict again before running.`);
     focusNext.current = "predict";
   };
   const undo = () => {
-    setRun(null);
-    setPrediction(null);
-    setOption(null);
-    setSeed(1);
+    dispatch({ type: "undo" });
     setAnnouncement("Back to the clean model.");
     focusNext.current = "options";
+  };
+  const inspect = (members: readonly Point[]) => {
+    setSpotId(members[0]!.id);
+    setSelected(members.length === 1 ? members[0]!.id : null);
+    focusNext.current = "inspect";
   };
 
   return (
     <div className="clf">
       <p className="visually-hidden" aria-live="polite">
-        {announcement}
+        {announcement || (batch ? `${verdict}. On ${testPoints.length} new headlines, the clean model got ${batch.before.test.correct} right. Across ${DRAWS_PER_RUN} draws the median was ${batch.medianScore} right. Median log loss ${fmt(batch.medianLoss)}.` : "")}
       </p>
 
-      {SAMPLE_HEADLINES_ARE_PLACEHOLDERS && headlines === SAMPLE_HEADLINES && (
+      {sample && (
         <p className="clf__sample">
           <span className="status" data-status="unsure">~ Sample</span> {sampleNote ?? DEFAULT_SAMPLE_NOTE}
         </p>
@@ -202,17 +235,18 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
 
       <div className="clf__layout">
         <div className="clf__chart-col">
+          <p className="clf__note">Select a dot to inspect its headlines. Flip a label to retrain and see the fence move.</p>
           <Chart
             id={uid}
             model={model}
-            points={cleanPoints}
-            trainedOn={trainedOn}
+            points={shown}
             removed={removed}
             changed={changed}
             testPoints={showTest ? testPoints : []}
             selected={selected}
             own={ownP === null ? null : ownMeasure}
-            summary={`${run ? "Broken" : "Trained"} model. The shaded side is where it says clickbait. It gets ${after?.train.correct ?? before.train.correct} of ${trainedOn.length} training headlines right and ${after?.test.correct ?? before.test.correct} of ${testPoints.length} new headlines right.`}
+            onInspect={inspect}
+            summary={`${first ? `Draw ${first.number}` : "Trained model"}. The shaded side is where it says clickbait. It gets ${first?.train.correct ?? before.train.correct} of ${trainedOn.length} training headlines right and ${first?.test.correct ?? before.test.correct} of ${testPoints.length} new headlines right.`}
           />
           <ul className="clf__key">
             <li>
@@ -240,7 +274,7 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
             {changed.size > 0 && (
               <li>
                 <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" className="clf__ring clf__ring--changed clf__ring--key" /></svg>
-                {run?.option === "flip-labels" ? "Label changed by Break It" : "Moved by Break It"}
+                {option === "flip-labels" ? "Label changed by Break It" : "Moved by Break It"}
               </li>
             )}
             {removed.size > 0 && (
@@ -251,15 +285,50 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
             )}
           </ul>
 
+          {spot.length > 0 && (
+            <section className="clf__detail" aria-labelledby={`${uid}-inspect`}>
+              <h3 id={`${uid}-inspect`} className="clf__result-title" ref={inspectRef} tabIndex={-1}>
+                {spot.length === 1 ? spot[0]!.text : `${spot.length} training headlines at this spot`}
+              </h3>
+              {spot.length > 1 && (
+                <ul className="clf__list">
+                  {spot.map((p) => (
+                    <li key={p.id}>
+                      <button
+                        type="button" className="clf__item" aria-pressed={selected === p.id}
+                        onClick={() => {
+                          setSelected(p.id);
+                          setAnnouncement(`Selected ${p.text}.`);
+                        }}
+                      >
+                        {p.text}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {selectedPoint && spot.some((p) => p.id === selectedPoint.id) && (
+                <HeadlineDetail
+                  point={selectedPoint}
+                  seen={effective(selectedPoint)}
+                  model={model}
+                  flipped={flipped.includes(selectedPoint.id)}
+                  showHeadline={spot.length > 1}
+                  onFlip={() => toggleFlip(selectedPoint.id)}
+                />
+              )}
+            </section>
+          )}
+
           <dl className="clf__scores">
             <div>
               <dt>Headlines it trained on</dt>
               <dd className="mono">
                 <ScoreText s={before.train} />
-                {after && (
+                {first && (
                   <>
                     {" → "}
-                    <ScoreText s={after.train} />
+                    <ScoreText s={first.train} />
                   </>
                 )}
               </dd>
@@ -268,10 +337,10 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
               <dt>New headlines it never saw</dt>
               <dd className="mono">
                 <ScoreText s={before.test} />
-                {after && (
+                {first && (
                   <>
                     {" → "}
-                    <ScoreText s={after.test} />
+                    <ScoreText s={first.test} />
                   </>
                 )}
               </dd>
@@ -296,22 +365,27 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
                     type="radio"
                     name={`${uid}-option`}
                     checked={option === o.id}
-                    onChange={() => chooseOption(o.id)}
+                    onChange={() => {
+                      setAnnouncement("");
+                      dispatch({ type: "choose", option: o.id });
+                    }}
                   />
                   <span className="clf__chip-text">
                     {o.name}
-                    <span className="clf__chip-detail">{o.detail}</span>
+                    <span className="clf__chip-detail">
+                      {o.id === "flip-labels" ? `${mislabelCount(cleanPoints.length, clickbait)} of ${clickbait} clickbait marked normal` : o.detail}
+                    </span>
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
 
-          {option && !run && (
+          {option && !ran && (
             <fieldset className="clf__fieldset">
               <legend>
-                <strong>Predict.</strong> What happens to the score on the {testPoints.length} new headlines?
-                {seed > 1 && <span className="clf__draw"> (random draw #{seed})</span>}
+                <strong>Predict.</strong> Which result will happen most often on the {testPoints.length} new headlines?
+                {" "}<span className="clf__draw">Draws {firstDraw}–{lastDraw}</span>
               </legend>
               <div className="mc-list" ref={predictRef}>
                 {PREDICTIONS.map((p) => (
@@ -332,22 +406,52 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
             </fieldset>
           )}
 
-          {run && after && broken && result && (
+          {batch && first && option && (
             <section className="clf__result" aria-labelledby={`${uid}-result`}>
               <h3 className="clf__result-title" id={`${uid}-result`} ref={resultRef} tabIndex={-1}>
-                <span className="status" data-status={run.prediction === result ? "ok" : "bad"}>
-                  {run.prediction === result ? "✓ As you predicted" : "✗ Not what you predicted"}
+                <span className="status" data-status={predictedRight ? "ok" : "bad"}>
+                  {predictedRight ? "✓" : "✗"} {verdict}
                 </span>
               </h3>
+              <p className="clf__draw mono">Draws {firstDraw}–{lastDraw} ({DRAWS_PER_RUN} total)</p>
+              <ul className="clf__tally">
+                {PREDICTIONS.map(({ id }) => <li key={id}>{OUTCOME_WORDS[id]} in <strong>{batch.tally[id]}</strong> of {DRAWS_PER_RUN}</li>)}
+              </ul>
+              {batch.winners.length > 1 && <p>The most frequent outcomes tied. Either tied answer counts.</p>}
               <p>
-                The score on new headlines {OUTCOME_WORDS[result]}: {before.test.correct} → {after.test.correct} of{" "}
-                {after.test.total}. Its call changed on {callsChanged} of the {testPoints.length} new headlines.
+                <strong>New headlines:</strong> {before.test.correct} of {before.test.total} right before the break.
+                {" "}Median after: {batch.medianScore} right (range {batch.minScore}–{batch.maxScore}).
               </p>
-              <p>{explain(run.option, result, broken, cleanPoints.length, after.train)}</p>
-              <p className="clf__draw mono">Random draw #{run.seed}</p>
+              <p>
+                <strong>Log loss on new headlines:</strong> {fmt(batch.before.loss)} → {fmt(batch.medianLoss)} (median).
+                {" "}Lower is better. Confident wrong answers add a much larger penalty than uncertain ones.
+              </p>
+              <p>
+                <strong>Draw {first.number} (shown on chart):</strong> Training <ScoreText s={before.train} /> → <ScoreText s={first.train} />.
+                {" "}New headlines <ScoreText s={before.test} /> → <ScoreText s={first.test} />.
+              </p>
+              <p>{explain(option, first.broken, cleanPoints.length, clickbait, first.train)}</p>
+              {batch.tally.up > 0 && <p>A break can get more headlines right on this particular sample. Compare the draw results and the log loss before judging whether it helped.</p>}
+              {option === "overfit" && fmt(batch.medianLoss) !== fmt(batch.before.loss) && batch.medianLoss > batch.before.loss && (
+                <p>Log loss rose on the new headlines. The probabilities got worse overall, with a big penalty when the model was sure and wrong.</p>
+              )}
+              <details className="clf__details">
+                <summary>See every draw</summary>
+                <table className="clf__table clf__draws">
+                  <thead><tr><th scope="col">Draw</th><th scope="col">New headlines right</th><th scope="col">Log loss</th></tr></thead>
+                  <tbody>
+                    {batch.draws.map((draw) => (
+                      <tr key={draw.number}>
+                        <th scope="row">{draw.number}</th><td className="mono"><ScoreText s={draw.test} /></td>
+                        <td className="mono">{fmt(draw.loss)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
               <div className="clf__actions">
-                <button type="button" className="button" onClick={newDraw}>
-                  Same break, new random draw
+                <button type="button" className="button" onClick={nextBatch}>
+                  Same break, next 20 draws
                 </button>
                 <button type="button" className="button" onClick={undo}>
                   Undo: back to the clean model
@@ -360,55 +464,33 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
         </div>
       </div>
 
-      <details className="clf__details">
-        <summary>Inspect a training headline, or flip its label</summary>
-        <ul className="clf__list">
-          {cleanPoints.map((p) => (
-            <li key={p.id}>
-              <button
-                type="button"
-                className="clf__item"
-                aria-pressed={selected === p.id}
-                onClick={() => setSelected(selected === p.id ? null : p.id)}
-              >
-                <span aria-hidden="true">{p.label === 1 ? "●" : "■"}</span> {p.text}
-                {flipped.includes(p.id) && <span className="clf__flag"> (label flipped)</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {selectedPoint && (
-          <HeadlineDetail
-            point={selectedPoint}
-            seen={effective(selectedPoint)}
-            model={model}
-            flipped={flipped.includes(selectedPoint.id)}
-            onFlip={() => toggleFlip(selectedPoint.id)}
-          />
-        )}
-      </details>
-
       <div className="clf__own">
         <label className="clf__own-label" htmlFor={`${uid}-own`}>
           Try your own headline
         </label>
         <input
           id={`${uid}-own`}
+          ref={ownRef}
           className="clf__input"
           type="text"
           value={own}
           maxLength={160}
-          onChange={(e) => setOwn(e.target.value)}
+          onChange={(e) => changeOwn(e.target.value)}
         />
-        <p className="clf__own-result" aria-live="polite">
-          {ownP !== null && (
+        <p className="clf__own-result">
+          {ownP !== null && ownCall !== null && (
             <>
               <Measured text={own} /> The model gives it <strong className="mono">{pctP(ownP)}</strong> clickbait, so it
-              says <strong>{labelName(ownP >= 0.5 ? 1 : 0)}</strong>. It&apos;s the ◆ on the chart. The model only sees these
+              says <strong>{labelName(ownCall)}</strong>. It&apos;s the ◆ on the chart. The model only sees these
               two numbers, never the words.
             </>
           )}
         </p>
+        <p className="visually-hidden" aria-live="polite">{ownAnnouncement}</p>
+        <div className="clf__actions">
+          <button type="button" className="button" disabled={ownP === null} onClick={() => addHeadline(1)}>Add to training as clickbait</button>
+          <button type="button" className="button" disabled={ownP === null} onClick={() => addHeadline(0)}>Add to training as normal</button>
+        </div>
       </div>
 
       <details className="clf__details">
@@ -444,7 +526,18 @@ export function F2ClassifierDemo({ headlines = SAMPLE_HEADLINES, sampleNote }: F
                       {c.capsWords}/{c.words}
                     </td>
                     <td className="mono">{c.bangs}</td>
-                    <td>{labelName(point.label)}</td>
+                    <td>
+                      {labelName(point.label)}
+                      {seen && seen.label !== p.label && (
+                        <span className="clf__flag"> (changed by Break It from {labelName(p.label)})</span>
+                      )}
+                      {flipped.includes(p.id) && <span className="clf__flag"> (flipped by you)</span>}
+                      {!isTest && (
+                        <button type="button" className="button clf__table-action" onClick={() => toggleFlip(p.id)} aria-label={`${flipped.includes(p.id) ? "Undo flip" : "Flip label"} for ${p.text}`}>
+                          {flipped.includes(p.id) ? "Undo flip" : "Flip label"}
+                        </button>
+                      )}
+                    </td>
                     <td>{labelName(predict(model, point.x, point.y))}</td>
                   </tr>
                 );
@@ -485,6 +578,7 @@ function HeadlineDetail({
   seen,
   model,
   flipped,
+  showHeadline,
   onFlip,
 }: {
   point: Point;
@@ -492,14 +586,15 @@ function HeadlineDetail({
   seen: Point | undefined;
   model: Model;
   flipped: boolean;
+  showHeadline: boolean;
   onFlip: () => void;
 }) {
   const at = seen ?? point;
   const p = probability(model, at.x, at.y);
   const call = p >= 0.5 ? 1 : 0;
   return (
-    <div className="clf__detail" aria-live="polite">
-      <p className="clf__detail-text">{point.text}</p>
+    <div className="clf__headline">
+      {showHeadline && <p className="clf__detail-text">{point.text}</p>}
       <p>
         <Measured text={point.text} />
         {seen && moved(point, seen) && ` Break It moved this dot: the model trained on it at ${seenAs(seen)}.`}
@@ -526,7 +621,7 @@ function Weights({ model }: { model: Model }) {
     <section className="clf__weights" aria-label="The model's current weights">
       <h3 className="clf__weights-title">The model right now</h3>
       <p className="clf__note">
-        caps = share of ALL-CAPS words (0 to 1; {pct(CAPS_CAP)} or more counts as 1). bangs = “!” marks ÷ {BANG_CAP} (
+        caps = share of ALL-CAPS words ÷ {pct(CAPS_CAP)} (a quarter or more counts as 1). bangs = “!” marks ÷ {BANG_CAP} (
         {BANG_CAP} or more counts as 1).
       </p>
       {model.degree === 1 ? (
@@ -562,40 +657,33 @@ function Weights({ model }: { model: Model }) {
 }
 
 /** What was done to the data, in measured counts. Never claims a cause the numbers don't show. */
-function explain(option: BreakOption, result: Outcome, broken: BrokenData, total: number, trainAfter: Score): string {
-  const chance = result === "up" ? " A better score after damage can happen by chance; try a new random draw." : "";
+function explain(option: BreakOption, broken: BrokenData, total: number, clickbait: number, trainAfter: Score): string {
   switch (option) {
     case "flip-labels": {
       const k = broken.changed.length;
-      return `${k} of the ${total} training labels (${pct(k / total)}) were changed from clickbait to normal. The model can't tell a wrong label from a right one, so it fits whatever labels it's given.${chance}`;
+      return `Break It changed ${k} of ${total} training labels (${pct(total ? k / total : 0)}). It marked ${k} of the ${clickbait} clickbait headlines as normal. The model fits the labels it was given.`;
     }
     case "drop-half":
-      return `The model trained on ${broken.points.length} of the ${total} headlines.${result === "same" ? " The ones left still showed much the same pattern." : ""}${chance}`;
+      return `The model trained on ${broken.points.length} of the ${total} headlines, keeping the two labels in roughly the same proportion.`;
     case "add-noise":
-      return `${broken.changed.length} of the ${total} training dots were moved a random amount, so they no longer match their headlines. It gets ${trainAfter.correct} of those moved dots right.${chance}`;
-    case "overfit": {
-      const perfect = trainAfter.correct === trainAfter.total;
-      const lead = `The model kept ${broken.points.length} training headlines and could bend its fence using 10 numbers instead of 3. It gets ${trainAfter.correct} of those ${trainAfter.total} right.`;
-      const lesson =
-        perfect && result !== "up" ? " A perfect training score didn't make it better on new headlines." : "";
-      return `${lead}${lesson}${chance}`;
-    }
+      return `Random shifts moved ${broken.changed.length} of the ${total} training dots away from their measured positions. The model got ${trainAfter.correct} of all ${total} training dots right.`;
+    case "overfit":
+      return `With just ${broken.points.length} training headlines and 10 weights, the curved fence can fit details of a small sample.`;
   }
 }
 
 interface ChartProps {
   id: string;
   model: Model;
-  /** Every training headline (clean labels), so removed ones can be drawn faintly. */
+  /** Every training headline at its effective position, including those left out. */
   points: readonly Point[];
-  /** What the model actually trained on (broken labels or positions). */
-  trainedOn: readonly Point[];
   removed: ReadonlySet<string>;
   changed: ReadonlySet<string>;
   testPoints: readonly Point[];
   selected: string | null;
   own: { x: number; y: number } | null;
   summary: string;
+  onInspect: (members: readonly Point[]) => void;
 }
 
 interface Group {
@@ -617,14 +705,58 @@ function groupByPosition(points: readonly Point[]): Group[] {
   return [...map.values()];
 }
 
-function Chart({ id, model, points, trainedOn, removed, changed, testPoints, selected, own, summary }: ChartProps) {
+/** Express a straight fence in the curved model's centered coordinates to animate between the two. */
+function cubicWeights(model: Model): number[] {
+  if (model.degree === 3) return model.weights;
+  const [bias, caps, bangs] = model.weights as [number, number, number];
+  return [bias + caps / 2 + bangs / 2, caps / 2, bangs / 2, 0, 0, 0, 0, 0, 0, 0];
+}
+
+function useChartModel(model: Model): Model {
+  const [displayed, setDisplayed] = useState(model);
+  const current = useRef(model);
+  useEffect(() => {
+    const from = current.current;
+    if (from === model) return;
+    const duration = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--duration-2"));
+    const degree = from.degree === 3 || model.degree === 3 ? 3 : 1;
+    const startWeights = degree === 3 ? cubicWeights(from) : from.weights;
+    const endWeights = degree === 3 ? cubicWeights(model) : model.weights;
+    const start = performance.now();
+    let frame = requestAnimationFrame(update);
+
+    function update(now: number) {
+      const progress = duration > 0 ? Math.min(1, (now - start) / duration) : 1;
+      const ease = 1 - (1 - progress) ** 3;
+      const next = progress === 1 ? model : {
+        degree,
+        weights: startWeights.map((weight, i) => weight + (endWeights[i]! - weight) * ease),
+      };
+      current.current = next;
+      setDisplayed(next);
+      if (next !== model) frame = requestAnimationFrame(update);
+    }
+
+    return () => cancelAnimationFrame(frame);
+  }, [model]);
+  return displayed;
+}
+
+function Chart({ id, model, points, removed, changed, testPoints, selected, own, summary, onInspect }: ChartProps) {
   // A straight fence gets an exact shaded polygon; a curved one is shaded cell by cell and traced as a line.
-  const region = clickbaitRegion(model, LO, HI);
-  const grid = useMemo(() => (model.degree === 1 ? [] : probabilityGrid(model, GRID, LO, HI)), [model]);
-  const contour = useMemo(() => (model.degree === 1 ? [] : fenceContour(model, GRID, LO, HI)), [model]);
-  const fence = fenceSegment(model, LO, HI);
-  const cell = 100 / GRID;
-  const shown = points.map((p) => trainedOn.find((t) => t.id === p.id) ?? p);
+  const display = useChartModel(model);
+  const region = clickbaitRegion(display, LO, HI);
+  const gridPath = useMemo(() => {
+    if (display.degree === 1) return "";
+    const cell = 100 / GRID;
+    const width = cell + 0.05;
+    return probabilityGrid(display, GRID, LO, HI).map((row, r) =>
+      row.map((p, c) => p >= 0.5 ? `M${c * cell} ${r * cell}h${width}v${width}h-${width}z` : "").join(""),
+    ).join("");
+  }, [display]);
+  const contour = useMemo(() => (display.degree === 1 ? [] : fenceContour(display, GRID, LO, HI)), [display]);
+  const fence = fenceSegment(display, LO, HI);
+  const groups = groupByPosition(points);
 
   const drawGroup = (g: Group, kind: "train" | "test" | "removed") => {
     const cx = sx(g.x);
@@ -668,13 +800,7 @@ function Chart({ id, model, points, trainedOn, removed, changed, testPoints, sel
           {region && region.length > 2 && (
             <polygon points={region.map((p) => `${sx(p.x)},${sy(p.y)}`).join(" ")} className="clf__region" />
           )}
-          {grid.map((row, r) =>
-            row.map((p, c) =>
-              p >= 0.5 ? (
-                <rect key={`${r}-${c}`} x={c * cell} y={r * cell} width={cell + 0.05} height={cell + 0.05} className="clf__region" />
-              ) : null,
-            ),
-          )}
+          {gridPath && <path d={gridPath} className="clf__region" />}
           {[0, 0.25, 0.5, 0.75, 1].map((t) => (
             <g key={t}>
               <line x1={sx(t)} y1="0" x2={sx(t)} y2="100" className="clf__grid-line" />
@@ -696,11 +822,36 @@ function Chart({ id, model, points, trainedOn, removed, changed, testPoints, sel
               className="clf__fence"
             />
           )}
-          {groupByPosition(shown.filter((p) => removed.has(p.id))).map((g) => drawGroup(g, "removed"))}
-          {groupByPosition(shown.filter((p) => !removed.has(p.id))).map((g) => drawGroup(g, "train"))}
           {groupByPosition(testPoints).map((g) => drawGroup(g, "test"))}
+          {groupByPosition(points.filter((p) => removed.has(p.id))).map((g) => drawGroup(g, "removed"))}
+          {groupByPosition(points.filter((p) => !removed.has(p.id))).map((g) => drawGroup(g, "train"))}
           {own && <path d={`M ${ownX} ${ownY - 3} l 3 3 l -3 3 l -3 -3 z`} className="clf__own-mark" />}
         </svg>
+        {groups.map((group) => (
+          <button
+            key={group.key}
+            type="button"
+            className="clf__dot-target"
+            style={{ left: `${sx(group.x)}%`, top: `${sy(group.y)}%` }}
+            aria-label={group.members.length === 1
+              ? `Inspect ${group.members[0]!.text}`
+              : `Inspect ${group.members.length} training headlines at ${pct(group.x * CAPS_CAP)} ALL-CAPS and ${+(group.y * BANG_CAP).toFixed(1)} exclamation marks`}
+            onClick={(event) => {
+              // Nearby dots can have overlapping touch targets. Select the nearest mark
+              // on a pointer click, and the focused button on keyboard activation.
+              if (event.detail === 0) {
+                onInspect(group.members);
+                return;
+              }
+              const bounds = event.currentTarget.parentElement!.getBoundingClientRect();
+              const x = (100 * (event.clientX - bounds.left)) / bounds.width;
+              const y = (100 * (event.clientY - bounds.top)) / bounds.height;
+              const distance = (g: Group) => (sx(g.x) - x) ** 2 + (sy(g.y) - y) ** 2;
+              const nearest = groups.reduce((a, b) => distance(a) <= distance(b) ? a : b, group);
+              onInspect(nearest.members);
+            }}
+          />
+        ))}
       </div>
       <p className="clf__axis clf__axis--x" aria-hidden="true">
         ALL-CAPS words → (left 0%, right {pct(CAPS_CAP)}+)
