@@ -1,8 +1,8 @@
 # Proposed recording specifications
 
-Updated 2026-11-22. These are engineering specimens for content-owner review, not approved lesson prose. **`first-batch.json` has been captured** for free with the local provider (Qwen2.5-1.5B-Instruct, pinned; see [pipeline](recording-pipeline.md#free-local-provider-decision-2026-11-22)). The other four manifests are uncaptured and still default to dry run.
+Updated 2026-11-23. These engineering specimens are for teammate review. `first-batch.json` was captured with the pinned Qwen2.5-1.5B-Instruct model in float32. The other four manifests specify the second batch. The [pipeline guide](recording-pipeline.md#free-local-provider-decision-2026-11-22) lists both model revisions.
 
-**Decision for T2–T4 and E1 (2026-11-22):** don't capture these with the 1.5B local model. Those lessons are about how students' real assistants behave, and a tiny model's mistakes would misrepresent them. With no budget, the plan is to capture them in WP4/WP5 through a free route that keeps provenance: the free web tiers of the tools T1 already cites, recorded by a teammate as dated screenshots plus a typed transcript, reviewed like any other recording. A free-tier API key could also work if a teammate has one. A paid API stays out unless the team decides to spend.
+**Decision for T2–T4 and E1 (team lead, 2026-11-22):** use the free local Qwen2.5-7B-Instruct model under Apache-2.0. Each of the four manifests pins Hugging Face commit `a09a35458c702b33eeacc393d103063234e8bc28` and bfloat16 weights. The runner uses greedy decoding on the CPU and requires no paid API. These specimens show how one pinned local model answered these prompts. Lesson copy must identify that model and use the actual results. Render the outputs through `ProvenanceCard`.
 
 | Manifest under `scripts/recordings/` | Lesson and purpose | Requests | Maximum output tokens | Probabilities |
 | --- | --- | ---: | ---: | --- |
@@ -12,7 +12,7 @@ Updated 2026-11-22. These are engineering specimens for content-owner review, no
 | `t4-probes.json` | T4 paired agreement pressure, citations, arithmetic, dated context and uncertainty controls | 10 | 3,840 | None |
 | `e1-generated-excerpts.json` | E1 three clearly generated fictional writing specimens | 3 | 1,152 | None |
 
-Total: **20 proposed requests**, at most **7,424 output tokens** if each reaches its configured limit. This is not a dollar estimate: input tokens, model pricing and model-specific token accounting still matter. Do not execute all manifests just because they validate. First prove model/parameter compatibility with one small reviewed capture, then inspect it before any larger batch.
+Total across both batches is **20 requests**, with an upper limit of **7,424 output tokens**. Execution is opt-in. For a new model or setting, review one small capture before running a larger batch.
 
 ## Review and acceptance
 

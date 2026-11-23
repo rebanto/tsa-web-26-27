@@ -99,6 +99,8 @@ export const RecordingProvenance = z.strictObject({
   endpoint: z.enum(["responses", "transformers"]),
   /** Local captures pin the exact model weights (a Hugging Face commit). */
   modelRevision: z.string().regex(/^[a-f0-9]{40}$/).optional(),
+  /** The number format the local weights ran in, when the manifest chose it. Older float32 captures omit it. */
+  modelDtype: z.enum(["float32", "bfloat16"]).optional(),
   /** Local captures name the software that ran the model. */
   runtime: z.string().min(1).optional(),
   responseId: z.string().min(1),
@@ -115,6 +117,9 @@ export const RecordingProvenance = z.strictObject({
   const local = provenance.provider === "local";
   if (local !== (provenance.endpoint === "transformers")) {
     ctx.addIssue({ code: "custom", path: ["endpoint"], message: "Local captures use the transformers endpoint; OpenAI captures use responses." });
+  }
+  if (!local && provenance.modelDtype) {
+    ctx.addIssue({ code: "custom", path: ["modelDtype"], message: "Only local captures choose a weight number format." });
   }
   if (local && (!provenance.modelRevision || !provenance.runtime)) {
     ctx.addIssue({ code: "custom", path: ["modelRevision"], message: "Local captures must pin the model revision and name the runtime." });
