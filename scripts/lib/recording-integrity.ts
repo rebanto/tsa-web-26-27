@@ -5,8 +5,16 @@ export function sha256(text: string): string {
   return createHash("sha256").update(text).digest("hex");
 }
 
-/** Where a capture runs. `local` is free: an open-weights model on this computer. */
-export type RecordingTarget = { provider: "openai" } | { provider: "local"; revision: string };
+/** Number formats the local runner can load weights in. */
+export const LOCAL_DTYPES = ["float32", "bfloat16"] as const;
+export type LocalDtype = (typeof LOCAL_DTYPES)[number];
+
+/**
+ * Where a capture runs. `local` is free: an open-weights model on this computer.
+ * `dtype` is part of the request only when a manifest names it. The first F1/F3
+ * captures predate it and ran in float32, the runner's default.
+ */
+export type RecordingTarget = { provider: "openai" } | { provider: "local"; revision: string; dtype?: LocalDtype };
 
 export function buildRecordingRequest(prompt: string, model: string, settings: {
   maxOutputTokens: number; topLogprobs: number; temperature?: number;
@@ -17,6 +25,7 @@ export function buildRecordingRequest(prompt: string, model: string, settings: {
     }
     return {
       provider: "local" as const, model, revision: target.revision,
+      ...(target.dtype === undefined ? {} : { dtype: target.dtype }),
       messages: [{ role: "user" as const, content: prompt }],
       max_new_tokens: settings.maxOutputTokens, top_logprobs: settings.topLogprobs, temperature: 0,
     };
@@ -36,7 +45,7 @@ export function recordingIntegrityErrors(record: RecordedOutput): string[] {
     errors.push(`${record.id}: output hash does not match provenance. Use the documented edit command.`);
   }
   const target: RecordingTarget = record.provenance.provider === "local"
-    ? { provider: "local", revision: record.provenance.modelRevision ?? "" }
+    ? { provider: "local", revision: record.provenance.modelRevision ?? "", ...(record.provenance.modelDtype ? { dtype: record.provenance.modelDtype } : {}) }
     : { provider: "openai" };
   let request: unknown;
   try {
