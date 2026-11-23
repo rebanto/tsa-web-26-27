@@ -95,7 +95,7 @@ const steps = [
   <header class="column lesson__intro">
     <h1>{lesson.title}</h1>
     <nav class="gsteps" aria-label="Lesson steps">
-      <ol class="gsteps__list">
+      <ol class="gsteps__list" role="list">
         {steps.map((step, i) => (
           <li>
             <a class="gsteps__link" href={`#${step.id}`} data-gstep-link={i} title={step.title}>
@@ -137,7 +137,7 @@ const steps = [
         {step.figure && (
           <Fragment>
         <FigureZoom client:load label={`${figLabel} · ${figure.title}`}>
-          <figure class="figure wide lesson__figure" aria-label={figLabel}>
+          <figure class="figure wide lesson__figure" aria-labelledby="lesson-figure-caption">
             <div class="stage">
               {
                 figure.composition === "custom" ? (
@@ -200,7 +200,7 @@ const steps = [
               }
               {!isClassifier && figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
             </div>
-            <figcaption class="caption"><span class="caption__num">{figLabel}</span> · {figure.title}</figcaption>
+            <figcaption class="caption" id="lesson-figure-caption"><span class="caption__num">{figLabel}</span> · {figure.title}</figcaption>
           </figure>
         </FigureZoom>
           </Fragment>
