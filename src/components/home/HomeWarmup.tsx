@@ -125,23 +125,26 @@ export function HomeWarmup() {
                 onClick={submitCard}
               />
             </CheckBar>
-          ) : (
-            <>
-              <div className="check-reveal" role="status">
+          ) : null}
+          <div role="status" className={revealed ? "check-reveal" : undefined}>
+            {revealed && (
+              <>
                 <p className="check-reveal__result">
                   <span className="status" data-status={correct ? "ok" : "bad"}>
-                    {correct ? "✓ Right" : "✗ Not quite"}
+                    <span aria-hidden="true">{correct ? "✓" : "✗"}</span> {correct ? "Right" : "Not quite"}
                   </span>
                   <span className="check-reveal__xp">{xpNote}</span>
                 </p>
                 <p>{card.why}</p>
-              </div>
-              <div className="warmup__next-row">
-                <button type="button" className="button" data-variant="primary" onClick={nextCard} ref={nextRef}>
-                  {index + 1 < WARMUP_CARDS.length ? "Next card" : "See how you did"}
-                </button>
-              </div>
-            </>
+              </>
+            )}
+          </div>
+          {revealed && (
+            <div className="warmup__next-row">
+              <button type="button" className="button" data-variant="primary" onClick={nextCard} ref={nextRef}>
+                {index + 1 < WARMUP_CARDS.length ? "Next card" : "See how you did"}
+              </button>
+            </div>
           )}
         </>
       ) : (

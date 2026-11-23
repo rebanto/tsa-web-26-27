@@ -4,6 +4,7 @@ Development record; confirm its submission role against current General Rules/fo
 
 | Date | Task | Time | Initials |
 | --- | --- | --- | --- |
+| 2026-11-23 | WP8.2 agent work. Ran the emulated iPhone, Android and Chromebook checks, timed touch interactions under Slow 4G, inspected accessibility trees and zoom, fixed the reproduced issues, and recorded the team lead's WP7/WP8 scope decision. | Not timed | Codex (agent) |
 | 2026-11-23 | Agent review of PR #8: checked philosophy, progress and mobile interactions; fixed figure modality, token fan provenance and keyboard focus. | Not timed | Codex (agent) |
 | 2026-11-22 | Agent work: finish the reference-based Progress grid/chart, token playback controls and section icons; add the Home example stepper, content-derived concept graph, task-filtered tool browser and keyboard-accessible figure enlargement. Keep draft and sample labels, source notes and teammate review boundaries. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: reconcile full roadmap and first-release scope; separate XP/calibration; make predictions and confidence task-specific; verify contracts and saved-progress compatibility. This row records agent work, not student-authored lesson content or student testing. | Not timed | Codex (agent) |
