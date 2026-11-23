@@ -4,6 +4,14 @@ section: tools
 order: 1
 title: "Tool Guide & Model Matchmaker"
 status: shipped
+predict: "You need a passage you can cite for a research question. Which tool would you try first?"
+predictChoices:
+  - label: A chat model
+    reply: Look at the chat model's row and find what you'd use to check its claims.
+  - label: A web search tool with citations
+    reply: Look at the search tool's row and see where its citations take you.
+  - label: An algebra solver
+    reply: Look at the solver's row and see what kind of answer you can check.
 takeaway:
   howItWorks: "A chat model generates text from learned patterns. Cited answers bring in source material, and an algebra solver applies math procedures."
   so: "Decide what you need to check: the wording, a source, or the math. Then pick the method that lets you check it, or do the work yourself."
@@ -16,6 +24,7 @@ figure:
   composition: annotated-specimen
   demo: false
   config:
+    initialTask: study-from-notes
     specs:
       - name: "Gemini Notebook (Google)"
         taskGroup: "study-from-notes"
@@ -128,12 +137,25 @@ sources:
 terms: ["Rule-based system", "Confidence calibration"]
 ---
 
-You have ten minutes before class. Do you need a practice question, a page you can cite, or a way to check the value of *x*? Decide what you'll use to check the answer before you pick a tool.
+<!-- step: Pick what to check -->
 
-Say you're making practice cards on cell division. A [chat model](/references/#tool-chatgpt-2026) can write sample questions by predicting text that fits your request. [Rules, learned & 3 eras](/fundamentals/f1-rules-learned-eras/) shows how learned patterns shape a reply. Compare the questions with your class notes before you study from them.
+You have ten minutes before class. Do you need a practice question, a page you can cite, or a way to check the value of *x*? Pick what you'll check before you pick a tool.
 
-If you need to point to a page, start with a tool that cites sources. [Gemini Notebook](/references/#tool-notebooklm-2026), formerly [NotebookLM](/references/#gemini-notebook-rename), can cite the notes you add. [Perplexity](/references/#tool-perplexity-2026) searches the web and cites pages in its answer. Open a citation and look for the passage that supports the claim.
+<!-- step: Compare the tools -->
 
-For algebra, a solver such as [Wolfram|Alpha](/references/#wolfram-algebra-examples) can solve `3(x − 2) = 12` by applying math procedures. That's the [rules side](/cheat-sheet/#term-rule-based-system) of F1. Plug the result back in to check whether both sides equal 12.
+1. **Choose a school task.** Try **Find a source** for the opening question.
+2. **Read How to verify** on a tool's card. Switch tasks and compare how you'd check each answer.
 
-If the assignment asks for your own reaction to a chapter without AI, start with the chapter. Pick a line that made you pause and write down why. In the Matchmaker, choose a tool only if it fits the assignment. Report how sure you are, then use [confidence calibration](/cheat-sheet/#term-confidence-calibration) on Progress to compare your guesses with your results.
+<!-- figure -->
+
+<!-- step: Check the answer -->
+
+- **Practice cards.** A [chat model](/references/#tool-chatgpt-2026) can write sample questions on cell division by predicting text that fits your request. See how learned patterns shape a reply in [Rules, learned & 3 eras](/fundamentals/f1-rules-learned-eras/). Check the questions against your class notes.
+- **A passage to cite.** [Gemini Notebook](/references/#tool-notebooklm-2026), formerly [NotebookLM](/references/#gemini-notebook-rename), can cite notes you add. [Perplexity](/references/#tool-perplexity-2026) searches the web and cites pages in its answer. Open a citation and find the passage that supports the claim.
+- **An algebra solution.** [Wolfram|Alpha](/references/#wolfram-algebra-examples) uses math procedures to solve an equation such as `3(x − 2) = 12`. That's the [rules side](/cheat-sheet/#term-rule-based-system) of F1. Plug the answer back in and check whether both sides equal 12.
+
+<!-- step: Match the assignment -->
+
+If your teacher asks for your own reaction without AI, start with the chapter. Pick a line that made you pause and write down why.
+
+In the Matchmaker, pick what fits the assignment and report how sure you are. On Progress, use [confidence calibration](/cheat-sheet/#term-confidence-calibration) to compare how sure you were with how you did.

@@ -323,7 +323,8 @@ function CaseFold({ config, rulingTarget }: { config: Record<string, unknown>; r
 
 function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
   if (Array.isArray(config.specs)) {
-    return <ToolBrowser specs={config.specs as ToolSpec[]} />;
+    const initialTask = typeof config.initialTask === "string" ? config.initialTask : undefined;
+    return <ToolBrowser specs={config.specs as ToolSpec[]} initialTask={initialTask} />;
   }
 
   return (
