@@ -134,7 +134,7 @@ Add `{ term, short, long?, seeAlso?, lessons? }` to `content/glossary.yaml`. Ter
 
 ### F3 worked tokenizer state
 
-The vocabulary is loaded lazily. `src/fixtures/tokenizer-worked.json` is a small, real worked state rendered before that chunk loads. Run `npm run tokenizer:example` after changing the pinned tokenizer or worked text; tests compare the fixture to the real encoder. Keep `TOKENIZER_VERSION` in sync with the exact dependency version. This is computed tokenizer data, not a recorded language-model response.
+The vocabulary is loaded lazily. `src/fixtures/tokenizer-worked.json` is a small, real worked state rendered before that chunk loads. Run `npm run tokenizer:example` after changing the pinned tokenizer or worked text; tests compare the fixture to the real encoder. The same script writes `src/fixtures/token-tax.json`, the Token Tax counts for the FLORES-200 sentence in `src/figures/tokenizer-passage.ts`. That text must stay byte for byte equal to the source registry entry `flores-200-dev-352`; the tests check this. Keep `TOKENIZER_VERSION` in sync with the exact dependency version. This is computed tokenizer data, not a recorded language-model response.
 
 ### Model recordings
 
