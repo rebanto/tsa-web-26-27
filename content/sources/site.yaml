@@ -122,4 +122,4 @@
   accessed: "2026-11-22"
   usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, e1-false-accusations]
   verified: false
-  note: "Open-weights model behind the recorded T2, T3, T4 and E1 outputs (decision 2026-11-22: free, no paid API). Pinned to commit a09a35458c702b33eeacc393d103063234e8bc28; run offline on our own computer in bfloat16 with greedy decoding. It is a 7-billion-parameter model, much smaller than the assistants students use, so its outputs show one real model's behavior rather than any named product's. Agent confirmed the Apache-2.0 LICENSE file and the bfloat16 config in that commit on 2026-11-22; teammate review pending."
+  note: "Open-weights model for T2, T3, T4 and E1. Pinned to commit a09a35458c702b33eeacc393d103063234e8bc28 and run locally on the CPU in bfloat16 with greedy decoding. Teammate review pending."

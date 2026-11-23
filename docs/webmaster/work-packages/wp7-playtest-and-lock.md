@@ -13,7 +13,7 @@
 | B. Fixes: Fundamentals | findings in F1–F3 and Home | 7.2 | |
 | C. Fixes: Tools | findings in T1–T4 | 7.2 | |
 | D. Fixes: Ethics + site | findings in E1–E4, Progress, pages | 7.2 | |
-| E. Content lock | review, spelling, sources, steward re-review | 7.3 | |
+| E. Content lock | review, spelling, sources, philosophy re-check | 7.3 | |
 
 ## Milestones
 
@@ -27,7 +27,7 @@
 - [ ] Every high-severity finding fixed or explicitly deferred with a reason.
 - [ ] Anything a tester couldn't do on a phone is fixed (phone findings are always high severity).
 - [ ] If testers can't say what the site is about, Home copy and section subtitles are revised and re-tested with two new people.
-- [ ] The philosophy steward re-reviews every lesson whose interaction changed.
+- [ ] A teammate re-does the philosophy check on every lesson whose interaction changed.
 
 ### 7.3 Content lock · Mon Nov 30
 - [ ] Every lesson's prose, checks and takeaway final, reviewed by a second teammate, and read once aloud for a ninth-grade reading level.
@@ -39,7 +39,7 @@
 ## Exit test
 - [ ] Zero open high-severity findings.
 - [ ] Two readers found no spelling or grammar errors on any page.
-- [ ] Every shipped lesson re-signed by the philosophy steward after its final edit.
+- [ ] Every shipped lesson re-checked by a teammate who didn't make its final edit.
 
 ## Human-only work
 - All of it, except fixing code. The playtest, the review and the writing are people's work.

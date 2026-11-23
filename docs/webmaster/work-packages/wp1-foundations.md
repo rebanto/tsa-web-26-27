@@ -9,18 +9,18 @@
 
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
-| A. Decisions & research | name, people roles, rule verification, research list, Plan of Work Log | 1.1, 1.5 | 1.1 decided 2026-11-22 (Rebanto); 1.5 Aarav |
+| A. Decisions & research | name, people roles, rule verification, research list, Plan of Work Log | 1.1, 1.5 | 1.1 decided 2026-11-22 (Rebanto); 1.5 open to claim |
 | B. Stack, repo & CI | framework, host, scaffold, deploys, CI checks, PR template live | 1.2 | done 2026-11-22 (Claude agent, PR #3) |
 | C. Contracts | types, schema, validation, stubs, fixtures, CONTRIBUTING | 1.3 | done |
-| D. Design tokens | color, type, spacing, controls at 360px; component page | 1.4 | tokens done; final look Sreyas (Tue Nov 24) |
+| D. Design tokens | color, type, spacing, controls at 360px; component page | 1.4 | tokens done; final look claimed by Sreyas (Tue Nov 24) |
 
 ## Milestones
 
 ### 1.1 Decisions locked · Sun Nov 22
 - [x] **Working name** from the idea, plainly ([philosophy.md §The name](../philosophy.md#the-name); [principles.md](../../principles.md) naming rules). *Show Your Work*, decided 2026-11-22.
 - [x] **Framework/stack** chosen from lane B's one-page rationale (static output, multi-page real code, no CMS or site builder, explainable in the interview). Astro 7 + React 19 islands + TypeScript + Zod, decided 2026-11-22.
-- [x] **People roles** assigned: three content owners, platform reviewer, philosophy steward, research & paperwork lead ([README](README.md#people-roles-separate-from-packages)). Assigned 2026-11-22.
-- [ ] Guide quotes verified against the advisor's official **2027 & 2028** High School Webmaster guide PDF + Georgia SLC Quick Reference Guide (`myGATSA`): upload rules, deadline time, team size. *Deferred (Aarav, with the advisor); not blocking the build.*
+- [x] **People roles:** decided 2026-11-22 that there are none. Anyone claims any work ([README](README.md#nobody-owns-an-area)).
+- [ ] Guide quotes verified against the advisor's official **2027 & 2028** High School Webmaster guide PDF + Georgia SLC Quick Reference Guide (`myGATSA`): upload rules, deadline time, team size. *Deferred (with the advisor); not blocking the build.*
 - [x] Domain decision: free Vercel subdomain (https://tsa-web-26-27.vercel.app), decided 2026-11-22.
 - [x] Review provisional reward amounts; keep confidence separate from XP ([shared rules](../learning-rules.md)). Kept 100 / 0 and 77; revisit after the WP7 playtest.
 
@@ -58,7 +58,7 @@
 - [x] One text face for headings and body; mono only for code, model output, token IDs, data labels. Fonts subset and cited.
 - [x] Controls: buttons, toggles, sliders, segmented choices; targets ≥ 44px with ≥ 8px spacing; inputs ≥ 16px text; designed focus rings; motion rules with `prefers-reduced-motion` fallbacks.
 - [x] A dev-only component page (not linked from the judged site) showing every token and control at 360px and `1366×768`. Also built on every PR preview at `/dev/components/`, so it can be checked on a phone; never on production.
-- [ ] Checked on a real phone (open `/dev/components/` on any PR preview link). Final fonts and colors: Sreyas's design pass, Tue Nov 24.
+- [x] Checked on a real phone (2026-11-22, Rebanto: fine; revisit after the design pass). Final fonts and colors: Sreyas's design pass, Tue Nov 24.
 
 **Done when:** the component page passes an AA contrast check and looks right on a real phone.
 
@@ -78,7 +78,7 @@
 ## Human-only work
 
 Prepared procedures and blank evidence fields: [WP1 handoff checklist](../wp1-handoff-checklist.md). Mobile automation and hosted-event verification: [performance checks](../performance-checks.md). These do not substitute for a person/device/advisor pass.
-- The name, the stack rationale (the platform reviewer must be able to defend it in the interview), role assignments, rule verification with the advisor.
+- The name, the stack rationale (whoever presents engineering must be able to defend it in the interview), rule verification with the advisor.
 
 ## Handoff log
 | Date | Lane | Who | State | Next step |

@@ -213,7 +213,7 @@ A design system isn't a pile of components. It's a decision you stick to.
    - what the learner does, and why that shape fits the job
    - which states were designed
    - what was left out
-3. **At the gate:** a lesson flips to `shipped` only after the **philosophy steward** reads it against this page. The code checks tags. The steward checks that the link is true, that the shape fits the job, and the craft list above. The steward can block, with a written reason.
+3. **At the gate:** a lesson flips to `shipped` only after **a teammate who didn't write it** reads it against this page. The code checks tags. The reviewer checks that the link is true, that the shape fits the job, and the craft list above. Any reviewer can block, with a written reason.
 
 This page is a hypothesis until students use the site. If the first playtest shows something here isn't working, change this page first, then the contracts.
 

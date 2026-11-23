@@ -72,9 +72,9 @@
   title: Speech and Language Processing
   authors: [Daniel Jurafsky, James H. Martin]
   container: 3rd edition draft
-  usedIn: [f1-rules-learned-eras]
+  usedIn: [f1-rules-learned-eras, f2-train-and-break]
   verified: false
-  note: Planned for F1 & F3 (language models and n-gram probabilities). Pick the chapter and edition date when citing.
+  note: Planned for F1 & F3 (language models and n-gram probabilities) and F2 (logistic regression). Pick the chapter and edition date when citing.
 
 - id: gneiting-raftery-2007
   kind: paper

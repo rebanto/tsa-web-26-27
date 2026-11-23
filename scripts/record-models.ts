@@ -40,7 +40,6 @@ async function main() {
     if (provider !== "openai" && provider !== "local") throw new Error("--provider must be openai or local.");
     target = provider === "local" ? { provider: "local", revision: values.revision ?? "" } : { provider: "openai" };
   }
-  assertFreshPlan(root, jobs);
   if (!values.execute) {
     console.log(JSON.stringify({
       mode: "dry-run", provider: target.provider, model: values.model ?? "not selected",
@@ -54,6 +53,7 @@ async function main() {
   if (!values.model?.trim()) throw new Error("Live mode requires --model with an explicit supported model ID.");
   // Check every job's settings before the first capture, so a bad job can't stop a batch halfway.
   for (const job of jobs) requestFor(job, values.model, target);
+  assertFreshPlan(root, jobs);
   const transport = target.provider === "local" ? localTransport(root) : openAiTransport(process.env.OPENAI_API_KEY ?? "");
   for (const job of jobs) {
     const result = await captureOne(root, job, values.model, transport, new Date(), target);

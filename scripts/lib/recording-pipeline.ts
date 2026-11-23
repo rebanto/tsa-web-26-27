@@ -31,8 +31,8 @@ export const RecordingPlan = z.array(RecordingJob).min(1).max(20).superRefine((j
  */
 const Revision = z.string().regex(/^[a-f0-9]{40}$/, "Use the model's full 40-character Hugging Face commit.");
 export const ManifestTarget = z.discriminatedUnion("provider", [
-  z.strictObject({ provider: z.literal("local"), model: z.string().min(1), revision: Revision, dtype: z.enum(LOCAL_DTYPES) }),
-  z.strictObject({ provider: z.literal("openai"), model: z.string().min(1) }),
+  z.strictObject({ provider: z.literal("local"), model: z.string().trim().min(1), revision: Revision, dtype: z.enum(LOCAL_DTYPES) }),
+  z.strictObject({ provider: z.literal("openai"), model: z.string().trim().min(1) }),
 ]);
 export type ManifestTarget = z.infer<typeof ManifestTarget>;
 export const RecordingManifest = z.union([

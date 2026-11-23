@@ -36,7 +36,7 @@
 - [ ] A final check of the live site on a phone and a Chromebook after submission. Nothing merges to `main` until State results (use a branch for Nationals work).
 
 ### 8.4 Interview ready · Mon Nov 30 (pack and first mocks; refresher mock before Mar 17)
-- [ ] Roles split per [presentation.md](../presentation.md#roles) (the people roles map onto them; remap if fewer than 6 compete).
+- [ ] Roles split per [presentation.md](../presentation.md#roles) (split the speaking parts by who knows each area best; remap if fewer than 6 compete).
 - [ ] The 90-second opening, built on the idea (every behavior has a mechanism), ending in a handoff.
 - [ ] Prepared answers for every question in [presentation.md](../presentation.md#questions-to-prepare), each with one real playtest or research story.
 - [ ] At least three full 10-minute mocks with teachers as judges, recorded and watched back; rotate who answers each question.

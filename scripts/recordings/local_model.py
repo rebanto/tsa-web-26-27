@@ -4,13 +4,14 @@ Reads one request (JSON) on stdin and writes one raw response (JSON) on stdout.
 Called by `npm run record -- --provider local ...`; not meant to be run by hand.
 
 - Runs an open-weights model on this computer. No API, no account, no cost.
-- Greedy decoding (always the most likely next token) on CPU, so a capture is
-  reproducible on any machine with the same pinned versions.
+- Greedy decoding (always the most likely next token) on CPU, with deterministic
+  algorithms enabled.
 - The manifest picks the weights' number format: float32 (the default, used by
   the first 1.5B captures) or bfloat16 (half the memory; used for the 7B model,
   whose float32 weights would not fit in RAM).
 - Probabilities are the model's own softmax over its whole vocabulary at each
-  step, computed in float64 from the model's logits. The top-k list is reported as-is and never re-scaled to 100%.
+  step, computed in float64 from the model's logits. The top-k list is reported
+  as-is and never re-scaled to 100%.
 - Token bytes are the tokenizer's exact byte-level pieces, so the pipeline can
   check that they reconstruct the displayed output.
 """
@@ -73,6 +74,8 @@ def main() -> None:
         raise SystemExit(f"Resolved {folder}, not the pinned revision {revision}.")
     tokenizer = AutoTokenizer.from_pretrained(folder)
     model = AutoModelForCausalLM.from_pretrained(folder, dtype=DTYPES[dtype])
+    if model.dtype != DTYPES[dtype]:
+        raise SystemExit(f"Loaded {model.dtype}, expected {DTYPES[dtype]}.")
     model.eval()
 
     ids = tokenizer.apply_chat_template(request["messages"], add_generation_prompt=True, return_tensors="pt")

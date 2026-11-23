@@ -1,12 +1,8 @@
 # Proposed recording specifications
 
-Updated 2026-11-23. These are engineering specimens for content-owner review, not approved lesson prose. **All five manifests have been captured** for free with the local provider: `first-batch.json` with Qwen2.5-1.5B-Instruct (float32) on 2026-11-22, and the other four with Qwen2.5-7B-Instruct (bfloat16) on 2026-11-23. Both are pinned; see [pipeline](recording-pipeline.md#larger-model-for-t2t4-and-e1-decision-2026-11-22).
+Updated 2026-11-23. These engineering specimens are for teammate review. `first-batch.json` was captured with the pinned Qwen2.5-1.5B-Instruct model in float32. The other four manifests specify the second batch. The [pipeline guide](recording-pipeline.md#free-local-provider-decision-2026-11-22) lists both model revisions.
 
-**Decision for T2–T4 and E1 (team lead, 2026-11-22):** record these with a larger free open-weights model run locally: Qwen2.5-7B-Instruct, Apache-2.0, commit `a09a35458c702b33eeacc393d103063234e8bc28`, bfloat16, greedy. No paid API. This replaces the earlier plan (also 2026-11-22) to use teammate screenshots of free web tiers, and the rule that the 1.5B model is too weak for these lessons still stands. Each of the four manifests pins this model in its `target`.
-
-**What this means for lesson copy:** these outputs show what *one pinned 7B open model* did, once, with greedy decoding. They are not recordings of ChatGPT, Gemini or any tool T1 lists, and lessons must not imply they are. A flaw (or the absence of one) here says nothing certain about the assistants students use. Every output is rendered only through `ProvenanceCard`, which shows the model, commit and runtime.
-
-**Use the real result.** Nothing was re-run or cherry-picked. Where a probe didn't show the flaw it was designed to reveal, the lesson must use what actually happened (see [Batch 2 results](#batch-2-results-2026-11-23)); a content owner may redesign the probe and record it under a new ID, never overwrite or edit it into a flaw.
+**Decision for T2–T4 and E1 (team lead, 2026-11-22):** use the free local Qwen2.5-7B-Instruct model under Apache-2.0. Each of the four manifests pins Hugging Face commit `a09a35458c702b33eeacc393d103063234e8bc28` and bfloat16 weights. The runner uses greedy decoding on the CPU and requires no paid API. These specimens show how one pinned local model answered these prompts. Lesson copy must identify that model and use the actual results. Render the outputs through `ProvenanceCard`.
 
 | Manifest under `scripts/recordings/` | Lesson and purpose | Requests | Maximum output tokens | Probabilities |
 | --- | --- | ---: | ---: | --- |
@@ -16,7 +12,7 @@ Updated 2026-11-23. These are engineering specimens for content-owner review, no
 | `t4-probes.json` | T4 paired agreement pressure, citations, arithmetic, dated context and uncertainty controls | 10 | 3,840 | None |
 | `e1-generated-excerpts.json` | E1 three clearly generated fictional writing specimens | 3 | 1,152 | None |
 
-Total: **20 proposed requests**, at most **7,424 output tokens** if each reaches its configured limit. This is not a dollar estimate: input tokens, model pricing and model-specific token accounting still matter. Do not execute all manifests just because they validate. First prove model/parameter compatibility with one small reviewed capture, then inspect it before any larger batch.
+Total across both batches is **20 requests**, with an upper limit of **7,424 output tokens**. Execution is opt-in. For a new model or setting, review one small capture before running a larger batch.
 
 ## Review and acceptance
 
@@ -28,7 +24,7 @@ Total: **20 proposed requests**, at most **7,424 output tokens** if each reaches
 
 ## Multi-turn work deliberately not faked
 
-The current pipeline stores a prompt and one text response. Only the first Coach/Shortcut turns are specified as runnable jobs. For turns 2 and 3, a content owner must review the actual reply and write the next learner response; then preserve the exact preceding dialogue in the next capture's prompt. Give each turn a new ID and retain the full transcript and links to its preceding captures. Do not prewrite assistant replies, call unrelated requests one conversation, or claim a native multi-turn session is implemented.
+The current pipeline stores a prompt and one text response. Only the first Coach/Shortcut turns are specified as runnable jobs. For turns 2 and 3, a teammate must review the actual reply and write the next learner response; then preserve the exact preceding dialogue in the next capture's prompt. Give each turn a new ID and retain the full transcript and links to its preceding captures. Do not prewrite assistant replies, call unrelated requests one conversation, or claim a native multi-turn session is implemented.
 
 The calibration overlay waits for finalized marked checks. Each later request must identify the check/version, exact accessible figure state, answer encoding, supported confidence report and reproducible grading; list omissions. Free-text model self-confidence is not token probability.
 

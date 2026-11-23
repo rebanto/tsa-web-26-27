@@ -1,10 +1,10 @@
 # Model recording pipeline (WP2.2)
 
-The pipeline has two providers. **`local` is free:** it runs an open-weights model on our own computer, with no account, key or bill. **`openai` is paid** and has never been called. The first real batch (F1/F3, two captures) was recorded with the local provider on 2026-11-22, and batch 2 (T2, T3, T4 and E1, 18 captures) on the same day with a larger local model. F1's Transformer tab and F3 show it through the next-token fan (`src/figures/NextTokenFan.tsx`). No synthetic response is in site content.
+The pipeline has two providers. **`local` is free:** it runs an open-weights model on our own computer, with no account, key or bill. **`openai` is paid** and has never been called. The local provider runs the first batch (F1/F3) and batch 2 (T2, T3, T4 and E1) using different pinned models. F1's Transformer tab and F3 show the first batch through the next-token fan (`src/figures/NextTokenFan.tsx`). No synthetic response is in site content.
 
 ## Free local provider (decision, 2026-11-22)
 
-Two pinned Apache-2.0 models, each chosen by its manifest:
+Two pinned Apache-2.0 models:
 
 | Used for | Model and commit | Number format | Manifest |
 | --- | --- | --- | --- |
@@ -22,11 +22,9 @@ Two pinned Apache-2.0 models, each chosen by its manifest:
 
 ### Larger model for T2–T4 and E1 (decision, 2026-11-22)
 
-The team lead chose to record T2, T3, T4 and E1 with a bigger free open-weights model instead of a paid API or teammate screenshots. **Model:** Qwen2.5-7B-Instruct, Apache-2.0, pinned to commit `a09a35458c702b33eeacc393d103063234e8bc28`, in **bfloat16**. Float32 would need about 30 GB for the weights alone and doesn't fit in the recording computer's 34 GB of RAM. bfloat16 is the format the weights are published in (`torch_dtype` in the pinned `config.json`), so no precision is lost on loading. Decoding is still greedy, and probabilities are still the full softmax, computed in float64 from the model's logits. These four manifests request no probabilities, though.
+The team lead chose Qwen2.5-7B-Instruct for T2, T3, T4 and E1. Its published bfloat16 weights take about 15 GB, leaving room for the runtime on the 34 GB capture computer. Decoding is greedy. The runner computes the full softmax in float64 from the model's logits. These four manifests request zero public probability candidates.
 
-- **Speed (CPU only, Intel i7-13700F, 16 threads):** about 1.1 s per generated token. The first forward pass after a cold start takes about 90 s while the 15 GB of weights are read from disk.
-- **Why not 3B:** Qwen2.5-3B-Instruct is under the Qwen Research License, not Apache-2.0. It was the planned fallback if 7B was too slow; it wasn't needed.
-- **Honest scope:** a 7B model is still much smaller than the assistants students use. Its outputs show one real, pinned model's behavior, never a named product's. Lesson copy must say so.
+Each capture records the behavior of this pinned local model under one prompt and setting. See the [recording specifications](recording-specifications.md) for how the lessons can use these outputs.
 
 The browser never runs either model; only recorded text and numbers are shipped.
 
@@ -37,7 +35,7 @@ python -m venv .recordings/venv
 .recordings/venv/Scripts/python -m pip install -r scripts/recordings/requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
 ```
 
-On macOS/Linux use `.recordings/venv/bin/python`. Weights download into `.recordings/hf/` on the first capture. Everything under `.recordings/` is ignored by Git and ESLint. Set `RECORDING_PYTHON` to use a different interpreter.
+On macOS/Linux use `.recordings/venv/bin/python`. Weights download into `.recordings/hf/` on the first capture. Set `HF_HOME` to the parent of an existing `hub` cache to reuse it. Everything under `.recordings/` is ignored by Git and ESLint. Set `RECORDING_PYTHON` to use a different interpreter.
 
 **Capture:**
 

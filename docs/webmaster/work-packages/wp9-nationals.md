@@ -29,7 +29,7 @@
 - [ ] **E5 Bias in the data** (`4.15`): COMPAS and automated grading / multilingual bias. `because: learning-from-data, tokens` (the Token Tax). No threshold slider.
 - [ ] **E6 Energy & privacy receipt** (`4.16`): sourced estimates with ranges, text vs. image vs. video; free vs. school account retention.
 - [ ] **Mixed Practice**: quick mixed checks across sections to sharpen calibration.
-- [ ] Each one passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson), including the steward's sign-off and its [mobile.md](../mobile.md) phone layout (write the row first).
+- [ ] Each one passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson), including a teammate's philosophy check and its [mobile.md](../mobile.md) phone layout (write the row first).
 
 ### 9.3 Re-verified · early May
 - [ ] Every tool fact re-checked; `checked on` dates current.
