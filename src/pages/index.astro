@@ -36,7 +36,13 @@ const register: Record<Section, { label: string; doing: string }> = {
   tools: { label: "The workbench", doing: "Put real tools side by side and test what they claim." },
   ethics: { label: "The casebook", doing: "Weigh the evidence in real cases, then make the call yourself." },
 };
-const numbered = lessons().map(({ data }) => data);
+const allLessons = lessons();
+const numbered = allLessons.map(({ data }) => data);
+const course = SECTIONS.map((section) => {
+  const list = allLessons.filter(({ data }) => data.section === section);
+  const shipped = list.filter(({ data }) => data.status === "shipped");
+  return { section, info: SECTION_INFO[section], list, total: shipped.length, ids: shipped.map(({ data }) => data.id).join(" ") };
+});
 ---
 
 <Base>
@@ -48,15 +54,23 @@ const numbered = lessons().map(({ data }) => data);
         Short, hands-on lessons on how AI really works, how to use it well at school, and what it changes for
         people. Every answer an AI gives here comes with its probabilities, its sources and its model.
       </p>
+      <ul class="section-strip" aria-label="Course sections">
+        {course.map(({ section, info, ids, total }) => (
+          <li>
+            <a href={`/${section}/`}>
+              <strong>{info.name}</strong>
+              <span class="section-strip__count mono">
+                <span data-live-done data-lessons={ids}>0</span> of {total}<span class="visually-hidden"> done</span>
+              </span>
+              <span class="section-strip__question">{info.question}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
       <div class="hero__actions">
         <a class="button" data-variant="primary" href="/fundamentals/">Start with how it works</a>
         <SampleProfileLink client:idle />
       </div>
-      <ul class="section-strip" aria-label="Course sections">
-        {SECTIONS.map((section) => (
-          <li><a href={`/${section}/`}>{SECTION_INFO[section].name}</a></li>
-        ))}
-      </ul>
     </div>
 
     <figure class="specimen" aria-labelledby="specimen-caption">
@@ -133,10 +147,7 @@ const numbered = lessons().map(({ data }) => data);
 
     <ol class="bands">
       {
-        SECTIONS.map((section, index) => {
-          const info = SECTION_INFO[section];
-          const list = lessons(section);
-          const shipped = list.filter(({ data }) => data.status === "shipped");
+        course.map(({ section, info, list, ids, total }, index) => {
           return (
             <li class="band" data-section={section}>
               <a class="band__link" href={`/${section}/`}>
@@ -149,8 +160,8 @@ const numbered = lessons().map(({ data }) => data);
                 <span class="band__doing">
                   {register[section].doing}
                   <span class="band__count mono">
-                    <span data-live-done data-lessons={shipped.map(({ data }) => data.id).join(" ")}>0</span>
-                    {" "}of {shipped.length} done
+                    <span data-live-done data-lessons={ids}>0</span>
+                    {" "}of {total} done
                   </span>
                 </span>
               </a>
@@ -222,24 +233,36 @@ const numbered = lessons().map(({ data }) => data);
 
   .section-strip {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-1);
+    gap: var(--space-2);
     list-style: none;
-    margin: var(--space-4) 0 0;
+    margin: 0 0 var(--space-4);
     padding: 0;
   }
   .section-strip a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    height: 100%;
+    align-content: start;
+    align-items: baseline;
     min-height: var(--tap);
     border: 1px solid var(--control);
     border-radius: var(--radius-1);
     color: var(--ink);
     font-size: var(--step--1);
-    font-weight: 650;
-    padding: var(--space-1);
+    line-height: var(--leading-tight);
+    text-decoration: none;
+    padding: var(--space-2);
+  }
+  .section-strip__count,
+  .section-strip__question {
+    color: var(--ink-muted);
+  }
+  .section-strip__question {
+    grid-column: 1 / -1;
+  }
+  .section-strip a:hover strong {
+    text-decoration: underline;
   }
   .section-strip a:hover {
     color: var(--accent);
@@ -667,6 +690,9 @@ const numbered = lessons().map(({ data }) => data);
     }
   }
   @media (min-width: 1200px) {
+    .section-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     .band__link {
       grid-template-columns: 3rem 1fr 1fr;
       align-items: start;
