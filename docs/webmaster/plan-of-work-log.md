@@ -4,6 +4,8 @@ Development record; confirm its submission role against current General Rules/fo
 
 | Date | Task | Time | Initials |
 | --- | --- | --- | --- |
+| 2026-11-23 | Agent review of PR #8: checked philosophy, progress and mobile interactions; fixed figure modality, token fan provenance and keyboard focus. | Not timed | Codex (agent) |
+| 2026-11-22 | Agent work: finish the reference-based Progress grid/chart, token playback controls and section icons; add the Home example stepper, content-derived concept graph, task-filtered tool browser and keyboard-accessible figure enlargement. Keep draft and sample labels, source notes and teammate review boundaries. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: reconcile full roadmap and first-release scope; separate XP/calibration; make predictions and confidence task-specific; verify contracts and saved-progress compatibility. This row records agent work, not student-authored lesson content or student testing. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: implement and test the real F3 tokenizer activity, generated worked state, Unicode byte display and word-merge trace; register sources and retain draft status. Human lesson/source review and phone testing remain pending. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: implement the recording pipeline with offline tests, provenance/validation/edit handling and no live API calls; research 3D/UI references. No stage exit or human validation claimed. | Not timed | Codex (agent) |
@@ -20,3 +22,4 @@ Development record; confirm its submission role against current General Rules/fo
 | 2026-11-23 | At the team lead’s request, wrote the final F3 lesson prose, prediction, takeaway, four checks and figure text for disclosure in the AI Reflection. | Not timed | Codex (agent) |
 | 2026-11-23 | Agent work: independent philosophy check of F3 (Codex, finished by Claude at the team lead's request); removed two recall checks and answer-revealing text before predictions; shipped F3 on a headless 360px/1366px browser check (a physical-phone check was waived by the team lead). | Not timed | Codex + Claude (agents) |
 | 2026-11-23 | Agent work: integrate the pinned local 7B recording provider, verify 18 original T2–T4 and E1 captures against their raw archives, record the observed probe outcomes, and update the WP4 and WP5 handoffs. Teammate review pending. | Not timed | Codex (agent) |
+| 2026-11-23 | Agent work (Claude): applied the PR #8 review: kept the scored warm-up as the first Home exercise (removed the calculator stepper from Home) and kept one Tools landing (removed the tool browser above the lesson index; its component stays for reuse in T1). | Not timed | Claude (agent) |

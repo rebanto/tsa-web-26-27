@@ -10,6 +10,8 @@ export interface FanPosition {
 
 const END_TOKENS = new Set(["<|im_end|>", "<|endoftext|>", "<|eot_id|>"]);
 
+export const isEndToken = (token: string): boolean => END_TOKENS.has(token);
+
 /** Makes invisible parts of a token visible: a leading space, a newline, the end marker. */
 export function showToken(token: string): string {
   if (END_TOKENS.has(token)) return "[end of reply]";

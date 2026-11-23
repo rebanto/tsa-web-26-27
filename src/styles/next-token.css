@@ -53,3 +53,43 @@
   overflow-wrap: anywhere;
 }
 .fan-check__code figcaption { margin-top: var(--space-1); font-size: var(--step--1); color: var(--ink-muted); }
+/* Play / scrub, after Ciechanowski's mechanism scrubbers. */
+.fan__scrub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-2);
+}
+.fan__play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+.fan__play:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.fan__play svg {
+  width: 1.1rem;
+  fill: var(--ink);
+}
+.fan__range {
+  flex: 1;
+  min-height: var(--tap);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.fan__pos {
+  flex: none;
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  min-width: 2.5rem;
+  text-align: right;
+}

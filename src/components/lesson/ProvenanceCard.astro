@@ -8,7 +8,7 @@ import type { RecordedOutput } from "../../core/contracts/registry";
 
 interface Props {
   output: RecordedOutput;
-  /** Hide the output text when the page already shows it another way (e.g. as a chart). */
+  /** Hide the transcript when the recording is presented as a figure. */
   hideOutput?: boolean;
   /** Keep the complete prompt visible when its wording is part of the example. */
   showPrompt?: boolean;
@@ -19,6 +19,7 @@ const { output, hideOutput = false, showPrompt = false } = Astro.props;
 <figure class="prov" data-ai-example>
   {showPrompt && <p class="prov__prompt"><strong>Prompt sent to the model</strong><br /><span class="mono">{output.prompt}</span></p>}
   {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
+  <slot />
   <figcaption>
     <details class="prov__details">
       <summary class="prov__label">

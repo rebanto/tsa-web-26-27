@@ -21,6 +21,8 @@ import ProvenanceCard from "./ProvenanceCard.astro";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
+import { FigureZoom } from "./FigureZoom";
+import "../../styles/figure-zoom.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -61,6 +63,7 @@ const fan: Omit<NextTokenFanProps, "children" | "comparison"> | undefined = reco
 
   <div class="lesson__prose"><slot /></div>
 
+  <FigureZoom client:load label={`Fig. ${figure.number} · ${figure.title}`}>
   <figure class="lesson__figure">
     <figcaption class="lesson__figcaption">Fig. {figure.number} · {figure.title}</figcaption>
     {
@@ -71,9 +74,13 @@ const fan: Omit<NextTokenFanProps, "children" | "comparison"> | undefined = reco
             sortItems={cfg.sortItems}
             corpusText={cfg.corpusText}
             corpusLabel={cfg.corpusLabel}
-            fan={fan}
+            hasRecording={Boolean(fan && recording)}
           >
-            {recording && <ProvenanceCard output={recording} />}
+            {fan && recording && (
+              <ProvenanceCard output={recording} hideOutput>
+                <NextTokenFan client:visible {...fan} />
+              </ProvenanceCard>
+            )}
           </F1ErasDemo>
         ) : figure.component === "F2ClassifierDemo" ? (
           <F2ClassifierDemo client:visible />
@@ -103,6 +110,7 @@ const fan: Omit<NextTokenFanProps, "children" | "comparison"> | undefined = reco
     }
     {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
   </figure>
+  </FigureZoom>
 
   <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />
 
