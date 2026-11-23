@@ -2,7 +2,7 @@
 /**
  * Renders one lesson from its content file, in the order every lesson uses:
  * optional prediction → prose → figure (+ How this works) → checks → mechanism links →
- * takeaway. Uses the real WP2 Check Engine, 6 Compositions, and custom F1 figure.
+ * takeaway. Uses the real WP2 Check Engine, 6 Compositions, and the custom F1, F2 and F3 figures.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
@@ -10,9 +10,11 @@ import { SECTION_INFO } from "../../core/contracts/vocab";
 import { LessonChecks } from "../checks/LessonChecks";
 import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
+import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import { recordedOutput } from "../../core/recorded";
+import "../../styles/classifier.css";
 import "../../styles/tokenizer.css";
 import "../../styles/next-token.css";
 import ProvenanceCard from "./ProvenanceCard.astro";
@@ -74,6 +76,8 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
           >
             {recording && <ProvenanceCard output={recording} />}
           </F1ErasDemo>
+        ) : figure.component === "F2ClassifierDemo" ? (
+          <F2ClassifierDemo client:visible />
         ) : figure.component === "F3TokensDemo" ? (
           <>
             <F3TokensDemo client:visible />
