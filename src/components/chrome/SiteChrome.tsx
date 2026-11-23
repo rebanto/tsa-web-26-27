@@ -2,8 +2,8 @@
  * WP2.1 Real Site Chrome:
  * - Phone: compact top meter (tap: per-section counts in a bottom sheet) + fixed bottom tab bar
  *   (Learn, Progress, Cheat Sheet, References)
- * - Desktop (>=900px): full nav with shipped-only section completion counts; each section's
- *   sub-question shows under its name from 1200px (a tooltip below that)
+ * - Desktop (>=900px): one row: the three sections with shipped-only counts, Progress and
+ *   Cheat Sheet. About and References live in the footer. Sub-questions show as tooltips.
  * - Sample Profile ribbon + Footer with Highlight AI Examples switch
  */
 import { useState } from "react";
@@ -96,7 +96,6 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
                     {c.done}/{c.total}
                     <span className="visually-hidden"> done</span>
                   </span>
-                  <span className="desktop-nav__question">{info.question}</span>
                 </a>
               );
             })}
@@ -113,20 +112,6 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
               aria-current={currentPath === "/cheat-sheet/" ? "page" : undefined}
             >
               Cheat Sheet
-            </a>
-            <a
-              className="desktop-nav__link"
-              href="/about/"
-              aria-current={currentPath === "/about/" ? "page" : undefined}
-            >
-              About
-            </a>
-            <a
-              className="desktop-nav__link"
-              href="/references/"
-              aria-current={currentPath === "/references/" ? "page" : undefined}
-            >
-              References
             </a>
           </nav>
 

@@ -66,7 +66,7 @@ describe("lesson steps and answer reveals", () => {
     );
     expect(html).toContain('data-step="current"');
     expect(html).toContain('data-step="upcoming"');
-    expect(html).toContain("You are here");
+    expect(html).toContain('aria-current="step"');
     // Upcoming checks are dimmed, never disabled.
     expect(html.match(/<fieldset[^>]*disabled/g)).toBeNull();
   });

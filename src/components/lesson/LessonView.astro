@@ -11,7 +11,6 @@
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import { SECTION_INFO } from "../../core/contracts/vocab";
 import { LessonChecks } from "../checks/LessonChecks";
 import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
@@ -41,7 +40,6 @@ interface Props {
   url: string;
 }
 const { lesson, all, url } = Astro.props;
-const section = SECTION_INFO[lesson.section];
 const { figure } = lesson;
 const cfg = figure.config as {
   sortItems?: F1SortItem[];
@@ -75,15 +73,14 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
 ---
 
 <article class="lesson" data-section={lesson.section}>
-  <p class="lesson__running-head">{section.name} · {section.question}</p>
   <h1>{lesson.title}</h1>
   {lesson.predict && <p class="lesson__predict"><strong>Predict first.</strong> {lesson.predict}</p>}
 
   <div class="lesson__prose" set:html={prose} />
 
-  <FigureZoom client:load label={`Fig. ${figure.number} · ${figure.title}`}>
+  <FigureZoom client:load label={`${figLabel} · ${figure.title}`}>
   <figure class="lesson__figure">
-    <figcaption class="lesson__figcaption">{figLabel} · {figure.title}</figcaption>
+    <figcaption class="visually-hidden">{figLabel} · {figure.title}</figcaption>
     {
       figure.composition === "custom" ? (
         figure.component === "F1ErasDemo" ? (
@@ -139,30 +136,24 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
 </article>
 
 <style>
-  .lesson__running-head {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-    margin-bottom: var(--space-2);
-  }
   .lesson__predict {
     padding: var(--space-3) var(--space-4);
     background: var(--accent-wash);
     border-radius: var(--radius-2);
   }
-  /* Every figure sits on the same sheet of graph paper as the home page's. */
+  /* The figure is the one framed object on the page: a hairline sheet, no heavy shadow. */
   .lesson__figure {
-    margin: var(--space-6) calc(-1 * var(--gutter));
+    margin: var(--space-4) calc(-1 * var(--gutter)) 0;
     padding: var(--space-5) var(--gutter);
     background: var(--graph), var(--paper-raised);
-    border-block: 1.5px solid var(--ink);
+    border-block: 1px solid var(--rule);
   }
   @media (min-width: 600px) {
     .lesson__figure {
       margin-inline: 0;
       padding: var(--space-6);
-      border: 1.5px solid var(--ink);
-      border-radius: var(--radius-2);
-      box-shadow: 6px 6px 0 var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-3);
     }
   }
   .lesson__fan {
@@ -172,17 +163,5 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
   }
   .lesson__fan-title {
     font-size: var(--step-1);
-  }
-  .lesson__figcaption {
-    display: inline-block;
-    margin-bottom: var(--space-4);
-    padding: 0.15rem 0.6rem;
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-1);
-    background: var(--paper-raised);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    font-weight: 700;
-    color: var(--ink);
   }
 </style>
