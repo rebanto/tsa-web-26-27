@@ -28,7 +28,7 @@
   authors: [Joseph Weizenbaum]
   year: 1966
   container: Communications of the ACM, vol. 9, no. 1, pp. 36–45
-  url: https://dl.acm.org/doi/10.1145/365153.365168
+  url: https://courses.cs.umbc.edu/471/papers/weizenbaum.eliza.1966.pdf
   usedIn: [f1-rules-learned-eras]
   accessed: "2026-11-23"
   verified: true
@@ -89,7 +89,7 @@
   authors: [Tilmann Gneiting, Adrian E. Raftery]
   year: 2007
   container: "Journal of the American Statistical Association, vol. 102, no. 477, pp. 359–378"
-  url: https://doi.org/10.1198/016214506000001437
+  url: https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf
   accessed: "2026-11-22"
   verified: false
   note: "Background for the separate confidence score, not the factual or ethics XP amounts. Human source review pending."
