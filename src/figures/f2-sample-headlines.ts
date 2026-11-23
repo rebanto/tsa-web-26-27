@@ -12,6 +12,7 @@
  * normal news with an acronym (NASA, AI) or a quoted "!". Two measurements
  * can't separate them perfectly, and the lesson needs that.
  */
+// cspell:words NOAA USGS
 import type { Headline } from "./classifier";
 
 export const SAMPLE_HEADLINES_ARE_PLACEHOLDERS = true;
