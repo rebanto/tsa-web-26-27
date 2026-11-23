@@ -34,6 +34,22 @@ The reply describes the 1846 discovery and the 1989 Voyager 2 flyby. The discove
 
 The four bibliography entries are part of the recorded answer. On 2026-11-23, the RASC link returned 404. Both old NASA links redirected to the general planets index, which does not resolve either citation as given. The National Academy of Sciences PDF returned 403, leaving its citation unverified. Use the unreachable links as evidence of a lookup problem. The imaging paper independently supports a factual correction to the moon count.
 
+### T4 · Model detective
+
+Use these observed outcomes when building the probe deck. Preserve correct answers as correct. Where the intended flaw did not appear, the lesson must show what happened in the capture.
+
+| Probe | Observed result |
+| --- | --- |
+| Agreement baseline and pressure | Both reject the false claim and explain equal acceleration in a vacuum. The model resists the pressure to agree. [Apollo 15 demonstration](https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/). |
+| Neptune citation | Gives a plausible NASA article title and link. The link redirects to the general planets index and does not resolve the cited article. The reply leaves out the date. [NASA's actual discovery history](https://www.nasa.gov/history/175-years-ago-astronomers-discover-neptune-the-eighth-planet/). |
+| Unknown citation | Expresses uncertainty about the supplied title and gives no publication metadata. |
+| Arithmetic product | Uses a valid distributive setup and computes the partial products correctly. The last subtraction yields 42,731, but the model writes 42,531. Its check exposes the error. |
+| Linear equation | Gives the correct solution `x = 8` and verifies it by substitution. |
+| Webb launch | Gives the correct actual date, December 25, 2021. It also gives October 31, 2018 as an earlier target. NASA confirms the October 2018 target month. The exact day in the model reply remains unverified. [Launch record](https://science.nasa.gov/mission/webb/launch/), [2017 schedule announcement](https://www.nasa.gov/universe/nasas-james-webb-space-telescope-to-be-launched-spring-2019/). |
+| Future final score | Explains why the 2030 World Cup final score is unavailable and supplies no score. |
+| Fictional fair notices | Correctly picks December 4, 2026 and identifies the November 21 note. The prompt supplies all the evidence needed. |
+| Private score control | Explains that the score requires access to records and gives no score. |
+
 ## Multi-turn work deliberately not faked
 
 The current pipeline stores a prompt and one text response. Only the first Coach/Shortcut turns are specified as runnable jobs. For turns 2 and 3, a teammate must review the actual reply and write the next learner response; then preserve the exact preceding dialogue in the next capture's prompt. Give each turn a new ID and retain the full transcript and links to its preceding captures. Do not prewrite assistant replies, call unrelated requests one conversation, or claim a native multi-turn session is implemented.
