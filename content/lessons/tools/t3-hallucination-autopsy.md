@@ -3,7 +3,7 @@ id: t3-hallucination-autopsy
 section: tools
 order: 3
 title: Hallucination Autopsy & Citation Sleuth
-status: draft
+status: shipped
 because: [next-token-probability]
 takeaway:
   howItWorks: A language model builds an answer one likely token at a time, so a claim and its citation can both sound convincing without being checked.
@@ -48,13 +48,14 @@ checks:
     explanation: A working link and relevant evidence are two different checks.
     sources: [nasa-voyager-2]
     confidence: true
-sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging]
+sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging, nasa-planets-index, jurafsky-martin-slp, moffatt-v-air-canada-2024, qwen25-7b-instruct]
+terms: [Hallucination, Token]
 ---
 
-Imagine adding a paragraph about Neptune to a science presentation. The answer below gives you a date, a moon count and four references. Before you put any of those on a slide, find the evidence you could show if someone asked where the detail came from.
+Your science presentation has a slide about Neptune. A model gives you a discovery date, a moon count and four references. Before you put a detail on the slide, find the passage you could show if someone asked where it came from. The answer below was recorded from Qwen2.5-7B-Instruct on our computer with no web lookup.[@qwen25-7b-instruct]
 
-Start with an underlined claim. Read the evidence, give the claim a stamp, and say how sure you are. Use **Made up** when the evidence contradicts the detail, and **Unsupported** when the evidence available here leaves it unconfirmed. A dead link alone can’t tell you whether the cited work ever existed.
+Start with an underlined claim. Read the evidence, give the claim a stamp and say how sure you are. Use **Made up** when the evidence contradicts the detail, and **Unsupported** when the evidence leaves it unconfirmed. A dead link alone can’t tell you whether the cited work ever existed. An official link can send you to a page that has nothing to say about the claim.
 
-Next-token prediction helps explain how this happens. After a sentence about a flyby, a number and a phrase like “new moons” can fit the pattern of a science explanation. A bibliography has patterns too. Finding a matching passage takes a separate check.
+The model generates one [token](/cheat-sheet/#term-token) at a time using probabilities for what could come next.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by “new moons” fits the pattern of a science explanation. A bibliography has patterns too. A believable detail can still be false, which is called a [hallucination](/cheat-sheet/#term-hallucination).
 
-Carry that habit into the [Air Canada case](/ethics/e3-air-canada/), where a chatbot’s claim about a refund became evidence in a dispute.
+Try the same method with the next answer you use in class. Pick one detail your work depends on. Open the source, find the relevant passage and make sure it describes the same event. Write down what you checked so you can find it again. In the [Air Canada case](/ethics/e3-air-canada/), a chatbot’s claim about a fare refund became evidence in a dispute.[@moffatt-v-air-canada-2024]
