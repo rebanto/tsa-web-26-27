@@ -43,3 +43,12 @@ Ready-to-use advisor, real-phone and independent-setup procedures are in [the WP
 - Full local Lighthouse JSON/HTML reports are in ignored `reports/lighthouse/`; raw reports are in ignored `.lighthouseci/`. GitHub workflow execution and hosted-preview results remain pending.
 
 WP1 and WP2 remain open. WP3 engineering may overlap as documented, but no draft lesson becomes shipped based only on these automated checks. See [rules-review.md](rules-review.md) for the guide-version issue and [recording-pipeline.md](recording-pipeline.md) for capture provenance and execution boundaries.
+
+## Selected UI verification from 2026-11-22
+
+- Full local CI passed under Node 24: 175 tests in 13 files, content/rules validation, lint, Astro checks, spelling, production build, internal links and initial JavaScript budget.
+- A draft-preview build produced 14 routes and passed internal-link and JavaScript-budget checks. Production still excludes draft lessons.
+- Built-preview browser checks completed the Home example, Tools category/search/reset, concept-map selection, figure enlargement with Escape and focus restoration, token playback and keyboard scrubbing, and the sample Progress grid/chart. No runtime exceptions or console errors were captured.
+- Five routes were checked at a 360px viewport with no horizontal page overflow. Desktop and phone-sized captures were visually reviewed. These are browser viewport checks; physical-phone and student testing remain pending.
+- Local Lighthouse completed 15 mobile lab runs across Home, Fundamentals, Tools, Ethics and Progress. All assertions passed. Reports remain in ignored `reports/lighthouse/` and `.lighthouseci/`; this run covers the production pages, not draft lesson performance.
+- The selected UI reference mapping and deferred specimen/artwork requirements are recorded in [design references](design-references.md). No additional lesson was marked shipped by this work.
