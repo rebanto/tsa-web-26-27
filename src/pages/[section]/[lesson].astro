@@ -5,7 +5,7 @@ import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
 import { lessons, type Lesson } from "../../core/content";
 import { SECTION_INFO } from "../../core/contracts/vocab";
-import { lessonNoun, sectionPosition } from "../../core/lesson-numbers";
+import { partNumber, pathPosition } from "../../core/lesson-numbers";
 
 export const getStaticPaths = (() => {
   const all = lessons();
@@ -21,17 +21,12 @@ interface Props {
 const { lesson } = Astro.props;
 const allLessons = lessons();
 const all = allLessons.map((l) => ({ ...l.data, url: l.url }));
-const sectionLessons = allLessons.filter(
-  ({ data }) => data.section === lesson.data.section &&
-    (lesson.data.status === "draft" || data.status === "shipped"),
-);
 const secInfo = SECTION_INFO[lesson.data.section];
-const noun = lessonNoun(lesson.data.section);
-// Position among the lessons on this build, so it never reads "3 of 1".
-const position = sectionPosition(lesson.data, sectionLessons.map((l) => l.data));
+// The lesson's place on the one course path (Fundamentals → Tools → Ethics).
+const n = pathPosition(lesson.data, all);
 const runningHead = {
-  full: `${secInfo.name} · ${noun} ${position} of ${sectionLessons.length} · ${lesson.data.checks.length} checks`,
-  short: `${secInfo.name} · ${position}/${sectionLessons.length}`,
+  full: `Lesson ${n} of ${all.length} · Part ${partNumber(lesson.data.section)}: ${secInfo.name}`,
+  short: `${secInfo.name} · ${n}/${all.length}`,
 };
 const { Content } = lesson;
 ---
