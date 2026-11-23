@@ -124,7 +124,7 @@ The full site map, first-release P0/P1 list, lesson table and gamification rules
 
 ## Immediate Week-1 decisions (before coding)
 
-- Pick our **framework/stack**, **working name**, and **people roles** (content owner per section, platform reviewer, philosophy steward, research & paperwork lead). See [WP1](work-packages/wp1-foundations.md).
+- Pick our **framework/stack**, **working name**, and how the team claims work (no owners: anyone claims any lane and pushes often). See [WP1](work-packages/wp1-foundations.md).
 - Verify our guide quotes against the advisor's official **2027 & 2028** High School Webmaster guide PDF + **Georgia SLC Quick Reference Guide** (`myGATSA`) to confirm exact Feb 12 upload rules.
 - Confirm exact team size (2–6) for the interview role split.
 

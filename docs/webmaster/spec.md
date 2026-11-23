@@ -73,7 +73,7 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 
 ## Every lesson, mapped
 
-Every P0 lesson names its mechanism, what the learner does, and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#where-the-idea-stops)).
+Every P0 lesson names its mechanism, what the learner does, and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. Whoever claims the lesson writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#where-the-idea-stops)).
 
 | Lesson | Mechanism (taught, or `←` traced to) | What you do → what you see | Takeaway draft: How it works / So |
 | --- | --- | --- | --- |

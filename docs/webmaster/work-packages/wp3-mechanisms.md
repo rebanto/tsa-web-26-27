@@ -34,7 +34,7 @@
 - [ ] 2 checks with the dial; text/table fallback for the chart; takeaway card. `mechanisms: [learning-from-data]`.
 - [ ] "Model Breaker" badge criteria: correctly predicted the outcome of every Break It option.
 
-**Done when:** shipped, with the steward's sign-off.
+**Done when:** shipped, with a teammate's philosophy check.
 
 ### 3.2 F3 part 1: tokenizer + Token Tax · Tue Nov 24 · figure `4.3`
 - [ ] A real JS tokenizer (a maintained port of a production tokenizer; cited): type anything, see tiles + IDs live.
@@ -52,7 +52,7 @@
 - [ ] **Training-loss tie-in:** one sourced sentence that next-word training rewards probability on what actually came next (log loss), linking to Progress: *confidence log scoring belongs to the same mathematical family as probability training; XP is a separate correctness reward*.
 - [ ] 2 checks with the dial; takeaway card. `mechanisms: [tokens, next-token-probability]`.
 
-**Done when:** F3 is shipped, with the steward's sign-off.
+**Done when:** F3 is shipped, with a teammate's philosophy check.
 
 ### 3.4 Platform hardening · Wed Nov 25
 - [ ] All 6 compositions: reduced-motion fallback and text/table fallback; worked state renders before heavy code loads.

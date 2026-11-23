@@ -51,15 +51,6 @@ Participant: **pending**. Start/end times: **pending**. Commit: **pending**.
 
 ## Decisions to record, without inventing votes
 
-Use [decisions.md](decisions.md). Record the name, stack rationale, host/account, domain, provisional rewards, visual direction and role assignments. One teammate can hold several roles. No role is assigned by this document.
-
-| Role | Person |
-| --- | --- |
-| Fundamentals content owner | Pending |
-| Tools & Techniques content owner | Pending |
-| Ethics content owner | Pending |
-| Platform reviewer | Pending |
-| Learning/philosophy reviewer | Pending |
-| Research and paperwork lead | Pending |
+Use [decisions.md](decisions.md). Record the name, stack rationale, host/account, domain, provisional rewards and visual direction. There are no fixed roles (decided 2026-11-22): anyone claims any work.
 
 Keep [work log](plan-of-work-log.md) entries truthful: actual student sessions, time and initials; agent work is labeled separately. Maintain the development record while the advisor confirms its submission role.
