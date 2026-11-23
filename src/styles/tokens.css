@@ -17,29 +17,32 @@
  *   1200px Chromebook 1366×768 and up
  */
 :root {
-  /* Paper and ink */
-  --paper: #f6f1e7;
-  --paper-raised: #fcfaf5;
-  --paper-sunk: #ece5d6;
-  --ink: #1c1a16;
-  --ink-muted: #58524a;
+  /* Paper and ink: a warm white exercise page, blue-grey graph rules,
+     ballpoint-blue working and red-pen marking. */
+  --paper: #fbfaf7;
+  --paper-raised: #ffffff;
+  --paper-sunk: #f0ede6;
+  --ink: #15171c;
+  --ink-muted: #4f535c;
   /* Decorative rules only (dividers). Not for control borders. */
-  --rule: #d8cfbe;
+  --rule: #e2ded5;
+  /* Graph-paper lines: decoration only, never information. */
+  --grid: #e3e7ee;
   /* Borders of inputs and controls (non-text contrast ≥ 3:1). */
-  --control: #8a8174;
+  --control: #767b85;
 
-  /* The one accent */
-  --accent: #2346c4;
+  /* The one accent: ballpoint blue */
+  --accent: #1e3fd8;
   --accent-ink: #ffffff;
-  --accent-wash: #e3e8f8;
+  --accent-wash: #e7ecfd;
 
   /* Status (always with ✓ ✗ ~) */
-  --ok: #1a6b34;
-  --bad: #b42318;
+  --ok: #17703a;
+  --bad: #b3261e;
   --unsure: #8a5a00;
-  --ok-wash: #e2efe4;
-  --bad-wash: #f7e1de;
-  --unsure-wash: #f3e8d2;
+  --ok-wash: #e2f0e6;
+  --bad-wash: #f9e3e0;
+  --unsure-wash: #f5ead3;
 
   /* Type */
   --font-text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
@@ -51,6 +54,9 @@
   --step-2: 1.4375rem;
   --step-3: 1.75rem;
   --step-4: 2.125rem;
+  /* Display: the one place type is set big. */
+  --step-display: clamp(2.5rem, 1.2rem + 6.2vw, 5.25rem);
+  --tracking-display: -0.035em;
   --leading-tight: 1.2;
   --leading-body: 1.55;
   --measure: 38rem;
@@ -71,7 +77,10 @@
   --radius-2: 8px;
   --radius-3: 14px;
   --border: 1px solid var(--rule);
-  --shadow-raised: 0 1px 0 rgb(28 26 22 / 0.06), 0 2px 8px rgb(28 26 22 / 0.06);
+  --shadow-raised: 0 1px 0 rgb(21 23 28 / 0.06), 0 6px 18px -8px rgb(21 23 28 / 0.18);
+  /* A sheet of graph paper (decorative background). */
+  --graph: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem;
 
   /* Touch (mobile.md) */
   --tap: 44px;
