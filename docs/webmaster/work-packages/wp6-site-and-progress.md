@@ -27,7 +27,7 @@
 - [x] Show first-answer calibration in one square, responsive chart with an exact-numbers disclosure.
 - [ ] **Confidence Calibration**: your accuracy at 25% / about 33% / 50% / 75% / 95% **with the recorded model on the same axes** (dry-run data from WP4.4 until the final run in WP8.1; model, date and `n` labeled), a plain-language reading, `How this works`, and a table fallback. Square and full width on phones.
 - [x] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). It shows which lenses were chosen and whether new evidence changed the learner's call.
-- [ ] **Skill Badges** slot and earn logic: 8–10 badges rewarding understanding, not volume, each stating its criteria in plain words. Hidden until the art is in (WP8.1); never shown as placeholders.
+- [x] **Skill Badges** slot and earn logic: 8–10 badges rewarding understanding, not volume, each stating its criteria in plain words. Hidden until the art is in (WP8.1); never shown as placeholders. *Done 2026-11-23 (Claude agent): 10 badges computed from progress events in `src/core/badges.ts` (first answers only, honest confidence, changed calls, lens variety), line-drawn marks in `BadgeArt.tsx`, shown on Progress with each rule in plain words. A teammate may redraw the marks.*
 - [x] Empty state: "Start lesson 1" and labeled sample preview. Backup and restore controls.
 - [x] Sample completion uses published lesson IDs and the persistent Sample Student Profile ribbon.
 - [x] **Sample Student Profile:** labeled sample data for course completion, XP, confidence and Ethics Profile. Its persistent ribbon offers **Switch back to yours** and leaves the visitor's own progress intact.
@@ -42,9 +42,9 @@
 - [x] **404:** "This page doesn't exist" with Back to the course and a progress-aware Continue link. The marked-up example links back to F3.
 
 ### 6.4 Brand and mechanism audit · Sat Nov 28
-- [ ] Wordmark, favicon and social preview image for the locked name. No robots, brains, sparkles, circuits or purple-blue gradients.
+- [x] Wordmark, favicon and social preview image for the locked name. *Favicon (PR #7); `public/og.png` 1200×630 link preview with Open Graph tags on every page (2026-11-23).* No robots, brains, sparkles, circuits or purple-blue gradients.
 - [ ] Optional mascot: drawn by a teammate and shown to 5 honest people. Ship without it if it doesn't land.
-- [ ] Badge art brief to the teammate who draws (art due WP8.1).
+- [x] Badge art brief to the teammate who draws (art due WP8.1). *Superseded 2026-11-23: an agent drew flat line marks; a teammate may still redraw them.*
 - [ ] **Mechanism map audit:** generate the map of every `because` link. Every Tools and Ethics lesson points at a shipped mechanism, every mechanism has downstream lessons, and [philosophy.md](../philosophy.md#the-mechanism-map) matches.
 - [ ] Walk both spine paths (F3 → T3 → E3, F2/F3 → E1) on a phone and a Chromebook in under five minutes.
 

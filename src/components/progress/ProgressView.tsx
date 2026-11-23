@@ -4,8 +4,10 @@ import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
 import { calibration, ethicsProfile, firstAnswers, xpBreakdown } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
 import { CalibrationChart } from "./CalibrationChart";
+import { BadgeArt } from "./BadgeArt";
+import { badges as computeBadges } from "../../core/badges";
 
-export function ProgressView({ startUrl, children }: { startUrl: string; children: ReactNode }) {
+export function ProgressView({ startUrl, lessonIds, children }: { startUrl: string; lessonIds: readonly string[]; children: ReactNode }) {
   const { events, activeProfile, store } = useProgressEvents();
   const [exportOut, setExportOut] = useState("");
   const [importIn, setImportIn] = useState("");
@@ -14,6 +16,8 @@ export function ProgressView({ startUrl, children }: { startUrl: string; childre
   const buckets = calibration(firstAnswers(events));
   const ethics = ethicsProfile(events);
   const sample = activeProfile === "sample";
+  const badgeList = computeBadges(events, { lessonIds });
+  const earnedCount = badgeList.filter((b) => b.earned).length;
 
   function handleImport(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -115,6 +119,28 @@ export function ProgressView({ startUrl, children }: { startUrl: string; childre
             </table>
           </>
         )}
+      </section>
+
+      <section className="progress-section" aria-labelledby="progress-badges-title">
+        <h2 id="progress-badges-title">Skill badges</h2>
+        <p>
+          {earnedCount} of {badgeList.length} earned. Badges reward understanding, not how much you click:
+          right first answers, honest confidence, and changing your mind when the evidence changes.
+        </p>
+        <ul className="badge-grid">
+          {badgeList.map((b) => (
+            <li key={b.id} className="badge" data-earned={b.earned ? "" : undefined}>
+              <BadgeArt id={b.id} />
+              <div className="badge__text">
+                <p className="badge__name">
+                  {b.name}
+                  <span className="badge__state">{b.earned ? <><span aria-hidden="true">✓ </span>Earned</> : "Not yet"}</span>
+                </p>
+                <p className="badge__criteria">{b.criteria}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="progress-section" aria-labelledby="progress-backup-title">

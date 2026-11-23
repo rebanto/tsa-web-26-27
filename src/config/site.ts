@@ -5,7 +5,7 @@
  */
 export const SITE = {
   name: "Show Your Work",
-  nameStatus: "proposed" as "proposed" | "decided",
+  nameStatus: "decided" as "proposed" | "decided",
   /** Default description for search and link previews. Home copy is written in WP2.4. */
   description: "An interactive course on how AI works, how to use it well at school, and what it changes for people.",
   lang: "en",
