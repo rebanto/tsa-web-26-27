@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePrediction } from "../components/lesson/PredictChoice";
 import { applyWindow, type ChatTurn, type TurnState } from "./context-window";
 import { F4_WINDOWS } from "./f4-chat";
 import { showTokenText } from "./tokenizer-model";
@@ -6,7 +7,7 @@ import { showTokenText } from "./tokenizer-model";
 const STATE_TAG: Record<TurnState, string | null> = {
   in: null,
   partial: "Partly outside",
-  out: "Forgotten — outside window",
+  out: "Outside window",
 };
 
 export interface F4ContextWindowDemoProps {
@@ -16,6 +17,7 @@ export interface F4ContextWindowDemoProps {
 }
 
 export function F4ContextWindowDemo({ turns, restated }: F4ContextWindowDemoProps) {
+  const prediction = usePrediction("f4-context-window");
   const [shown, setShown] = useState(1);
   const [size, setSize] = useState<number>(F4_WINDOWS[0]);
   const [restate, setRestate] = useState(false);
@@ -29,29 +31,40 @@ export function F4ContextWindowDemo({ turns, restated }: F4ContextWindowDemoProp
     result.rule === "in"
       ? "The rule in message 1 is still inside the window."
       : result.rule === "partial"
-        ? "The start of message 1 is outside the window. The rule at its end is still inside."
+        ? "Part of message 1 is outside the window."
         : "Message 1, with the rule, is outside the window. The model can’t read it.";
 
   return (
     <div className="ctx">
       <div className="ctx__controls">
-        <fieldset className="segmented ctx__sizes">
-          <legend>Context window</legend>
-          {F4_WINDOWS.map((w) => (
-            <label key={w}>
-              <input type="radio" name="ctx-size" value={w} checked={size === w} onChange={() => setSize(w)} />
-              <span>{w} tokens</span>
-            </label>
-          ))}
-        </fieldset>
+        {prediction === null && <a className="button" href="#step-predict-title">Make a prediction</a>}
         <div className="ctx__steps">
-          <button type="button" className="button" data-variant="primary" disabled={atEnd} onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>
+          <button type="button" className="button" data-variant="primary" disabled={atEnd || prediction === null} onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>
             Next message
           </button>
-          <button type="button" className="button" disabled={shown === 1} onClick={() => { setShown(1); setRestate(false); }}>
-            Start over
-          </button>
+          {shown > 1 && (
+            <button type="button" className="button" onClick={() => { setShown(1); setSize(F4_WINDOWS[0]); setRestate(false); }}>
+              Start over
+            </button>
+          )}
         </div>
+        {atEnd && (
+          <>
+            <fieldset className="segmented ctx__sizes">
+              <legend>Context window</legend>
+              {F4_WINDOWS.map((w) => (
+                <label key={w}>
+                  <input type="radio" name="ctx-size" value={w} checked={size === w} onChange={() => setSize(w)} />
+                  <span>{w} tokens</span>
+                </label>
+              ))}
+            </fieldset>
+            <label className="toggle ctx__restate">
+              <input type="checkbox" checked={restate} onChange={(e) => setRestate(e.target.checked)} />
+              Restate the rule in the last message
+            </label>
+          </>
+        )}
       </div>
 
       <p className="ctx__status" role="status">
@@ -90,18 +103,7 @@ export function F4ContextWindowDemo({ turns, restated }: F4ContextWindowDemoProp
         ))}
       </ol>
 
-      {atEnd && (
-        <label className="toggle ctx__restate">
-          <input type="checkbox" checked={restate} onChange={(e) => setRestate(e.target.checked)} />
-          Restate the rule in the last message
-        </label>
-      )}
-
-      <p className="ctx__note">
-        A sample chat we wrote; no model ran. Tokens are counted with the cl100k_base tokenizer. Real chat apps also add
-        hidden formatting tokens around each message, and they decide in different ways what to keep when a chat gets long.
-        This window simply drops the oldest tokens. A gap before a tile means the token starts with a space.
-      </p>
+      <p className="ctx__note">Sample chat written for this lesson. A gap before a tile means the token starts with a space.</p>
     </div>
   );
 }

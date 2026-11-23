@@ -4,7 +4,7 @@ section: tools
 order: 2
 title: Prompts & studying with AI
 status: shipped
-because: [next-token-probability]
+because: [next-token-probability, context-window]
 terms: [Token, Context window]
 takeaway:
   howItWorks: The model predicts each next token from the context it can see, including your prompt and the reply so far.
