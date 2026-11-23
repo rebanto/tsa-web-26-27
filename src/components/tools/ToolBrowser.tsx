@@ -2,8 +2,8 @@ import { useState } from "react";
 import { ANSWER_METHODS, filterTools, TOOL_TASKS, type ToolSpec } from "../../core/tool-catalog";
 
 export function ToolBrowser({ specs }: { specs: ToolSpec[] }) {
-  const [task, setTask] = useState("all");
-  const categories = ["all", ...new Set(specs.map((tool) => tool.taskGroup))];
+  const categories = [...new Set(specs.map((tool) => tool.taskGroup)), "all"];
+  const [task, setTask] = useState(categories[0]!);
   const shown = filterTools(specs, task);
 
   return (
