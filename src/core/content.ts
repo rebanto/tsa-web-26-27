@@ -11,6 +11,7 @@ import "../checks";
 import type { GlossaryTerm, Source } from "./contracts/registry";
 import type { Section } from "./contracts/vocab";
 import { crossValidate, parseGlossary, parseLesson, parseSources, type LessonEntry } from "./validate";
+import { SHOW_DRAFTS } from "../config/build";
 
 type LessonModule = MarkdownInstance<Record<string, unknown>>;
 
@@ -52,12 +53,6 @@ function load() {
 
 const content = load();
 
-/**
- * Draft preview builds (`npm run build:preview`) also list drafts, under a
- * "Draft preview" ribbon, so the team can review them on a hosted URL. The
- * submission build (`npm run build`) never does.
- */
-export const SHOW_DRAFTS = import.meta.env.DEV || import.meta.env.PUBLIC_SHOW_DRAFTS === "true";
 const visible = (l: Lesson) => SHOW_DRAFTS || l.data.status === "shipped";
 
 /** Lessons that exist on this build of the site. */

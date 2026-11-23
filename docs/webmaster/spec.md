@@ -73,7 +73,7 @@ Every case file links to its primary sources (the ruling, the study, the reporti
 
 ## Every lesson, mapped
 
-Every P0 lesson names its mechanism, what the learner does, and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. The section's content owner writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#where-the-idea-stops)).
+Every P0 lesson names its mechanism, what the learner does, and its takeaway, and Tools and Ethics lessons link back to the mechanism ([philosophy.md](philosophy.md#the-mechanism-map)). The takeaways below are **working drafts for planning only**. Whoever claims the lesson writes the shipped wording, and a second teammate reviews it. "Taught in place" means no P0 Fundamentals lesson covers it yet, so the lesson explains it in a sentence or two ([philosophy.md](philosophy.md#where-the-idea-stops)).
 
 | Lesson | Mechanism (taught, or `←` traced to) | What you do → what you see | Takeaway draft: How it works / So |
 | --- | --- | --- | --- |
@@ -170,9 +170,11 @@ Accounts, Arena and social play, live-model tutoring, the teaching mascot, wider
 
 The detailed plan is [work-packages/](work-packages/README.md): nine stages of completion (WP1 Foundations → WP9 Nationals), each with dated milestones and claimable lanes. Summary, working backwards from the real Georgia TSA freeze (**Feb 12, 2027, 9:00 PM** in `myGATSA`):
 
-1. **Week 1 setup (late Nov 2026):** lock working name, framework/stack, JSON lesson schema, and section owners.
-2. **The skeleton (early Dec 2026):** warm design system, check & Confidence Calibration engine, completion/XP, 1 lesson per section, 1-page Glossary, About, 404, References. Deployed with automated link checker.
-3. **All 11 P0 lessons + Flagships (mid Jan 2027):** 3 Fundamentals + 4 Tools + 4 Ethics lessons, Sample Profile preview. First chapter playtest.
-4. **Badges, polish, paperwork & blind judge test (late Jan – Feb 8, 2027):** 8–10 hand-drawn badges, `320`–`390px` phones on real devices + `1366×768` Chromebook + browser QA, spellcheck, advisor-signed Copyright Checklist PDF, Plan of Work Log, and a 5-minute blind judge test with 2–3 teachers/parents.
-5. **Georgia TSA State Freeze: Feb 12, 2027 (9:00 PM).** (State conference: **Mar 17–20, 2027**, Athens, GA.)
+Compressed on 2026-11-22: everything below through the freeze is done by **Mon Nov 30, 2026**; the work-package dates govern.
+
+1. **Setup (Nov 22–23, 2026):** lock working name, framework/stack, JSON lesson schema, and section owners.
+2. **The skeleton (by Nov 24):** warm design system, check & Confidence Calibration engine, completion/XP, 1 lesson per section, 1-page Glossary, About, 404, References. Deployed with automated link checker.
+3. **All 11 P0 lessons + Flagships (by Nov 28):** 3 Fundamentals + 4 Tools + 4 Ethics lessons, Sample Profile preview. First chapter playtest.
+4. **Badges, polish, paperwork & blind judge test (Nov 28–30):** 8–10 hand-drawn badges, `320`–`390px` phones on real devices + `1366×768` Chromebook + browser QA, spellcheck, advisor-signed Copyright Checklist PDF, Plan of Work Log, and a 5-minute blind judge test with 2–3 teachers/parents.
+5. **Site frozen Nov 30; submitted in `myGATSA` once it opens. Georgia TSA State deadline: Feb 12, 2027 (9:00 PM).** (State conference: **Mar 17–20, 2027**, Athens, GA.)
 6. **Nationals polish (Apr – mid-May 2027):** add P1 lessons, apply State feedback, freeze before mid-May Nationals deadline (Conference: **June 23–27, 2027**, Orlando, FL).

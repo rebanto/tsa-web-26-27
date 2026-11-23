@@ -9,7 +9,8 @@ import "../styles/checks.css";
 import "../styles/chrome.css";
 import "../styles/components.css";
 import { SITE } from "../config/site";
-import { SHOW_DRAFTS, shippedLessons } from "../core/content";
+import { shippedLessons } from "../core/content";
+import { IS_PREVIEW_BUILD } from "../config/build";
 import { MobileTabBar, SiteFooterControls, SiteHeader } from "../components/chrome/SiteChrome";
 
 interface Props {
@@ -43,11 +44,11 @@ const currentPath = Astro.url.pathname;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader client:idle shipped={shipped} currentPath={currentPath} runningHead={runningHead} />
-    {SHOW_DRAFTS && !import.meta.env.DEV && (
+    {IS_PREVIEW_BUILD && (
       <div class="draft-ribbon" role="note">
         <div class="page">
-          <strong>Draft preview.</strong> Lessons marked draft haven't passed review yet and won't appear in the
-          submitted site.
+          <strong>Draft preview.</strong> Lessons marked draft haven't passed review yet and won't appear on the
+          live site.
         </div>
       </div>
     )}

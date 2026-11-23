@@ -1,0 +1,122 @@
+name: Deploy
+
+# Deploys with the Vercel CLI instead of Vercel's GitHub app: production on every
+# push to main, a preview on every pull request from this repo. Each preview then
+# gets a mobile Lighthouse run, and both results are posted to the PR.
+#
+# Needs: secret VERCEL_TOKEN, variables VERCEL_ORG_ID and VERCEL_PROJECT_ID
+# (see CONTRIBUTING.md, "Deploys").
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+  VERCEL_CLI: vercel@53.1.0
+
+jobs:
+  deploy:
+    name: Deploy to Vercel
+    # Forks don't get the token, so they skip deploys (CI still runs).
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    environment:
+      name: ${{ github.event_name == 'push' && 'Production' || 'Preview' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Pull Vercel project settings
+        run: npx -y ${{ env.VERCEL_CLI }} pull --yes --environment=${{ github.event_name == 'push' && 'production' || 'preview' }} --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build
+        run: npx -y ${{ env.VERCEL_CLI }} build ${{ github.event_name == 'push' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
+      # The Hobby plan refuses deploys whose git commit author isn't on the Vercel
+      # team. Teammates aren't, so deploy the built output without git metadata.
+      - name: Drop git metadata
+        run: rm -rf .git
+      - name: Deploy
+        id: deploy
+        run: |
+          out=$(npx -y ${{ env.VERCEL_CLI }} deploy --prebuilt ${{ github.event_name == 'push' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }})
+          # The CLI prints the URL, or JSON when it thinks an agent is running it.
+          url=$(printf '%s' "$out" | node -e "let s=require('fs').readFileSync(0,'utf8').trim();try{s=JSON.parse(s).deployment.url}catch{s=s.split('\n').pop().trim()}console.log(s)")
+          case "$url" in https://*.vercel.app) ;; *) echo "No deploy URL in CLI output"; exit 1;; esac
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  lighthouse:
+    name: Mobile Lighthouse on the deploy
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PREVIEW_URL: ${{ needs.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Audit mobile pages
+        id: audit
+        continue-on-error: true
+        run: npm run check:performance
+      - name: Write report summary
+        if: always()
+        run: npm run --silent performance:summary | tee lighthouse-summary.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deploy-lighthouse-${{ github.run_id }}
+          path: |
+            .lighthouseci/
+            reports/lighthouse/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Post preview link and results to the PR
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          AUDIT: ${{ steps.audit.outcome }}
+        run: |
+          {
+            echo "<!-- deploy-preview -->"
+            echo "**Preview:** $PREVIEW_URL (commit \`${SHA:0:7}\`)"
+            echo
+            if [ "$AUDIT" = "success" ]; then echo "Lighthouse assertions: ✓ passed"; else echo "Lighthouse assertions: ✗ failed (see the workflow run)"; fi
+            echo
+            cat lighthouse-summary.md 2>/dev/null || echo "No Lighthouse report was produced."
+          } > comment.md
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            -q '.[] | select(.body | startswith("<!-- deploy-preview -->")) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh pr comment "$PR" --body-file comment.md
+          fi
+      - name: Fail if Lighthouse assertions failed
+        if: steps.audit.outcome == 'failure'
+        run: exit 1

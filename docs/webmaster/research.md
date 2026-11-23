@@ -30,7 +30,7 @@ Every first-release lesson now has named primary-source candidates in the regist
 
 ## Review queue
 
-1. Content owners verify specific passages, metadata and permissions; agent notes are narrower than sign-off.
+1. A teammate verifies specific passages, metadata and permissions; agent notes are narrower than sign-off.
 2. Choose and clear the F2 subset and F3 aligned row; avoid importing whole corpora unnecessarily.
 3. Collect E1/E2 permissions or select suitable openly licensed substitutes.
 4. Review the two F1/F3 captures (free local model, recorded 2026-11-22). Model choice for T2–T4/E1 remains open; see [recording specifications](recording-specifications.md).
