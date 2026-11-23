@@ -61,4 +61,3 @@ A club member agrees to record one announcement. Later, the club wants a tool to
 A voice generator learns patterns from examples of speech. Some systems use a reference recording to pick up traits of a particular voice and use those traits when generating new speech.[@jia-2018-speech] The resemblance can make a message feel familiar even when the apparent speaker never said it.[@nist-genai-profile-2024]
 
 That difference mattered in New Hampshire in 2024. The FCC documented calls that used a generated voice and displayed misleading caller ID just before a primary.[@fcc-lingo-2024] Read the fictional club scenario and the real case in the figure. Use Consent and Verification from the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to examine whose permission matters and what you can independently check.
-

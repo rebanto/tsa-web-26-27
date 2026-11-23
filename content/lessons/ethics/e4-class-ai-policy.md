@@ -58,4 +58,3 @@ Try five rules and see how they handle five situations. For each one, ask what s
 A language model can generate a confident claim with a plausible citation. Trace the claim to a source and check what it says. When a tool receives information about classmates, the way it handles that data depends on the service.[@nist-genai-profile-2024]
 
 Take your draft into a class discussion. A disclosure can say what help you used and what you checked. Use the style examples to start writing that note.[@mla-ai-disclosure][@apa-ai-disclosure]
-

@@ -175,4 +175,3 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
     </div>
   );
 }
-
