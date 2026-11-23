@@ -72,9 +72,9 @@
   title: Speech and Language Processing
   authors: [Daniel Jurafsky, James H. Martin]
   container: 3rd edition draft
-  usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
+  usedIn: [f1-rules-learned-eras, f2-train-and-break, f3-tokens-next-word]
   verified: false
-  note: "Planned for F1 & F3 (language models and n-gram probabilities). F3 cites it for one claim: language models are trained with cross-entropy (log) loss, -log of the probability given to the token that actually came next. Pick the chapter and edition date when citing."
+  note: "Planned for F1 & F3 (language models and n-gram probabilities) and F2 (logistic regression). F3 cites it for one claim: language models are trained with cross-entropy (log) loss, -log of the probability given to the token that actually came next. Pick the chapter and edition date when citing."
 
 - id: gneiting-raftery-2007
   kind: paper

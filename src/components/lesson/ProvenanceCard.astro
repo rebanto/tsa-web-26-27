@@ -8,16 +8,18 @@ import type { RecordedOutput } from "../../core/contracts/registry";
 
 interface Props {
   output: RecordedOutput;
+  /** Hide the output text when the page already shows it another way (e.g. as a chart). */
+  hideOutput?: boolean;
 }
-const { output } = Astro.props;
+const { output, hideOutput = false } = Astro.props;
 ---
 
 <figure class="prov" data-ai-example>
-  <blockquote class="prov__output">{output.output}</blockquote>
+  {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
   <figcaption>
     <details class="prov__details">
       <summary class="prov__label">
-        Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time>
+        <span>Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time></span>
       </summary>
       <dl class="prov__meta">
         <dt>Prompt</dt>
