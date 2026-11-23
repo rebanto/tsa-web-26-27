@@ -49,13 +49,17 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
-/* Phone: numbers only, except the step you're on. */
-.gsteps__link:not([data-state="current"]) .gsteps__title { display: none; }
-@media (min-width: 1000px) {
-  .gsteps__link .gsteps__title { display: inline !important; }
-  .gsteps__list { flex-wrap: nowrap; gap: 0; }
-  .gsteps__link { padding-inline: var(--space-1) var(--space-2); }
+/* Numbers for every step; the current step's name shows. Other names stay
+   readable by screen readers (visually hidden, never display: none). */
+.gsteps__link:not([data-state="current"]) .gsteps__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
+.gsteps__title { white-space: nowrap; }
 .gsteps__all {
   min-height: var(--tap);
   padding: 0 var(--space-2);
@@ -142,3 +146,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .predict__reply[data-shown] { animation: gstep-in var(--duration-2, 240ms) var(--ease, ease-out); }
 }
+
+/* Steps use the lesson's reading column, centered like the rest of the page. */
+.gstep > .column { margin-inline: auto; }
+.gstep { border-top-color: var(--rule); }

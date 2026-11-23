@@ -8,7 +8,7 @@ import { useState } from "react";
 import type { Check } from "../../core/contracts/checks";
 import type { Confidence } from "../../core/contracts/vocab";
 import { scoreFactual } from "../../core/scoring";
-import { CheckBar } from "./CheckBar";
+import { CheckAnswerButton, CheckBar } from "./CheckBar";
 import { ConfidenceDial } from "./ConfidenceDial";
 
 export interface CheckStubProps {
@@ -28,15 +28,15 @@ export function CheckStub({ check, grading }: CheckStubProps) {
 
   return (
     <section className="check-stub" aria-label="Check">
-      <p className="check-stub__type mono">
+      <p className="check-stub__type">
         {check.type} · {grading}
       </p>
       <p className="check-stub__prompt">{check.prompt}</p>
       {options ? (
-        <fieldset className="segmented" disabled={revealed}>
+        <fieldset className="mc-list" disabled={revealed}>
           <legend className="visually-hidden">Your answer</legend>
           {options.map((option, i) => (
-            <label key={option}>
+            <label key={option} className="mc-option" data-result={revealed && grading === "factual" ? (i === payload.answer ? "correct" : i === choice ? "wrong" : undefined) : undefined}>
               <input type="radio" name={check.id} checked={choice === i} onChange={() => setChoice(i)} />
               <span>{option}</span>
             </label>
@@ -45,18 +45,14 @@ export function CheckStub({ check, grading }: CheckStubProps) {
       ) : (
         <pre className="check-stub__payload">{JSON.stringify(check.payload, null, 2)}</pre>
       )}
-      <CheckBar active={!revealed}>
-        {grading === "factual" && check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-        <button
-          type="button"
-          className="button"
-          data-variant="primary"
-          disabled={!options || !canAnswer || revealed}
-          onClick={() => setRevealed(true)}
-        >
-          Check
-        </button>
-      </CheckBar>
+      {!revealed && (
+        <div className="check-actions-boundary">
+          <CheckBar active docked={choice !== null}>
+            {grading === "factual" && check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} />}
+            <CheckAnswerButton hint={!options || !canAnswer ? (choice === null ? "Pick an answer first" : "Choose how sure you are") : undefined} onClick={() => setRevealed(true)} />
+          </CheckBar>
+        </div>
+      )}
       {revealed && (
         <div className="check-stub__reveal" role="status">
           {grading === "factual" ? (

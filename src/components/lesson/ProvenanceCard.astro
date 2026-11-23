@@ -93,6 +93,7 @@ const annotated = annotations.map(({ id, text }) => {
   }
   .prov__prompt { overflow-wrap: anywhere; }
   .prov__output {
+    overflow-wrap: anywhere;
     margin: 0 0 var(--space-2);
     font-family: var(--font-mono);
     font-size: 0.9375rem;
@@ -121,6 +122,7 @@ const annotated = annotations.map(({ id, text }) => {
     font-size: var(--step--1);
     color: var(--ink-muted);
     cursor: pointer;
+    overflow-wrap: anywhere;
   }
   .prov__meta {
     margin: 0;
@@ -133,7 +135,7 @@ const annotated = annotations.map(({ id, text }) => {
     margin: 0 0 var(--space-2);
     overflow-wrap: anywhere;
   }
-  :global([data-highlight-ai]) .prov {
+  :global([data-highlight-ai]) .prov:not(:global(.specimen__recording *, .fan__recording *)) {
     outline: 3px dashed var(--accent);
     outline-offset: 4px;
   }

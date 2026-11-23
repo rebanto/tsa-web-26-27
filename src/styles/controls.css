@@ -1,136 +1,453 @@
 /*
- * Controls (WP1.4): buttons, segmented choices, toggles, sliders.
- * Every target is at least 44×44px with at least 8px between targets.
+ * Shared controls. Every control has default, hover, pressed, focus-visible
+ * and disabled states. Heights: 44px for touch, 40px with a fine pointer
+ * (--control-h). Touch targets stay ≥ 44px with ≥ 8px between them.
+ *
+ *   Buttons ........ .button                 secondary (default): hairline border on white
+ *                    .button--primary         solid accent; one per view
+ *                      (or data-variant="primary")
+ *                    .button--quiet           text button, no border
+ *                      (or data-variant="quiet")
+ *                    .button--block           full width
+ *                    .button--small           32px high (desktop-only toolbars; keep 44px on touch)
+ *                    aria-pressed / aria-selected="true"   a choice that is on (accent)
+ *   Choice group ... .choice-group            row of .button[aria-pressed] choices, equal widths
+ *   Segmented ...... .segmented               radio group as one connected bar (the confidence dial)
+ *   Option rows .... .option                  full-width answer row with a key hint (see checks: .mc-option)
+ *                    .option__key             the key hint (1, 2, 3); put it first
+ *   Chips .......... .chip                    pill toggle / filter (button[aria-pressed] or label>input)
+ *   Switch ......... .toggle                  label > input[type=checkbox][role=switch] + span
+ *   Inputs ......... .input                   text input / textarea / select (bare inputs get it too)
+ *   Slider ......... .slider                  label > input[type=range]
+ *   Status ......... .status[data-status=ok|bad|unsure]   always with ✓ ✗ ~ in the text
+ *   Key hint ....... kbd (base.css)
  */
+
+/* ---------- Buttons ---------- */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--tap);
+  min-height: var(--control-h);
   min-width: var(--tap);
-  padding: var(--space-2) var(--space-4);
-  /* Quiet by default: a hairline control border. Only the primary action is filled. */
-  border: 1px solid var(--control);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-2);
   background: var(--paper-raised);
   color: var(--ink);
+  font-size: var(--step--1);
   font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    background var(--duration-1) var(--ease),
-    border-color var(--duration-1) var(--ease),
-    color var(--duration-1) var(--ease);
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-1) var(--ease),
+    border-color var(--duration-1) var(--ease),
+    color var(--duration-1) var(--ease),
+    transform var(--duration-1) var(--ease);
+}
+@media (pointer: coarse) {
+  .button {
+    min-height: var(--tap);
+  }
 }
 .button:hover {
-  background: var(--paper-sunk);
-  border-color: var(--ink);
+  border-color: var(--control);
+  color: var(--ink);
 }
 .button:active {
-  background: var(--rule);
+  transform: translateY(1px);
+  background: var(--paper-sunk);
 }
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-2);
+}
+
+/* Primary: solid accent. One per view. */
+.button--primary,
 .button[data-variant="primary"] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
+.button--primary:hover,
 .button[data-variant="primary"]:hover {
-  background: color-mix(in srgb, var(--accent) 88%, black);
-  border-color: color-mix(in srgb, var(--accent) 88%, black);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
 }
+.button--primary:active,
+.button[data-variant="primary"]:active {
+  background: var(--accent-strong);
+}
+
+/* Quiet: a text button. For secondary actions next to a primary one. */
+.button--quiet,
+.button[data-variant="quiet"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  padding-inline: var(--space-3);
+}
+.button--quiet:hover,
+.button[data-variant="quiet"]:hover {
+  border-color: transparent;
+  background: var(--paper-sunk);
+  color: var(--accent-strong);
+}
+
+.button--block {
+  display: flex;
+  width: 100%;
+}
+.button--small {
+  min-height: 2rem;
+  padding-inline: var(--space-3);
+}
+@media (pointer: coarse) {
+  .button--small {
+    min-height: var(--tap);
+  }
+}
+
+/* A choice that is on: aria-pressed (toggles) or aria-selected (tabs). */
 .button[aria-pressed="true"],
 .button[aria-selected="true"] {
   background: var(--accent-wash);
   border-color: var(--accent);
-  color: var(--accent);
-}
-.button:disabled,
-.button[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: not-allowed;
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent-strong);
 }
 
-/* Segmented choice: radio buttons styled as one row of options. */
+/* Disabled: an empty outline with muted text. Obviously off, still legible,
+   never a grey slab and never washed accent. Transparent, so it works on
+   paper and on a sunk stage alike. Pair it with a .check-hint saying what's
+   missing when the reason isn't obvious. */
+.button:disabled,
+.button[aria-disabled="true"],
+.button--primary:disabled,
+.button[data-variant="primary"]:disabled {
+  background: transparent;
+  border-color: var(--rule-strong);
+  box-shadow: none;
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+.button--quiet:disabled,
+.button[data-variant="quiet"]:disabled {
+  border-color: transparent;
+}
+/* A chosen answer stays visible after the check locks. */
+.button[aria-pressed="true"]:disabled {
+  background: var(--accent-wash);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-strong);
+}
+
+/* Equal-width row of choice buttons (e.g. "Hand-written rules" / "Learned"). */
+.choice-group {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--tap-gap);
+}
+.choice-group .button {
+  min-height: var(--tap);
+  padding-block: var(--space-2);
+}
+
+/* ---------- Segmented control (radio group) ---------- */
+/* One connected bar. The chosen segment fills with the accent.
+   <fieldset class="segmented"><legend>How sure are you?</legend>
+     <label><input type="radio" name="…"><span>25%</span></label> …
+   </fieldset>
+   The legend sits above the bar; a .visually-hidden legend is fine too. */
 .segmented {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.segmented > legend:not(.visually-hidden) {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  font-size: var(--step--1);
+  font-weight: 650;
+  color: var(--ink);
+}
+.segmented > label {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -1px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-1) var(--ease),
+    color var(--duration-1) var(--ease);
+}
+.segmented > label:first-of-type {
+  margin-left: 0;
+  border-radius: var(--radius-2) 0 0 var(--radius-2);
+}
+.segmented > label:last-of-type {
+  border-radius: 0 var(--radius-2) var(--radius-2) 0;
+}
+@media (pointer: fine) {
+  .segmented > label {
+    min-height: var(--control-h);
+  }
+}
+.segmented > label:hover {
+  background: var(--paper-sunk);
+}
+.segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.segmented > label:has(input:checked) {
+  z-index: 1;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.segmented > label:has(input:focus-visible) {
+  z-index: 2;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.segmented:disabled > label {
+  cursor: default;
+  color: var(--ink-disabled);
+  background: var(--paper);
+  border-color: var(--rule);
+}
+.segmented:disabled > label:has(input:checked) {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+
+/* ---------- Option rows ---------- */
+/* Full-width answer rows with a key hint. Selected uses the accent.
+   <label class="option"><input type=radio class="visually-hidden"><span class="option__key">1</span><span>Text</span></label>
+   The check engine's .mc-option rows get the same look automatically (checks.css). */
+.option {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: var(--step-0);
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--duration-1) var(--ease),
+    background-color var(--duration-1) var(--ease);
+}
+.option:hover {
+  border-color: var(--control);
+}
+.option:active {
+  background: var(--paper-sunk);
+}
+.option__key {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.0625rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-1);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    background-color var(--duration-1) var(--ease),
+    color var(--duration-1) var(--ease),
+    border-color var(--duration-1) var(--ease);
+}
+.option:has(input:checked),
+.option[aria-pressed="true"],
+.option[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-wash);
+}
+.option:has(input:checked) .option__key,
+.option[aria-pressed="true"] .option__key,
+.option[aria-checked="true"] .option__key {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.option:has(input:focus-visible),
+.option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.option:has(input:disabled),
+.option:disabled {
+  cursor: default;
+}
+.option:has(input:disabled):not(:has(input:checked)),
+.option:disabled:not([aria-pressed="true"]) {
+  color: var(--ink-muted);
+  background: var(--paper);
+  border-color: var(--rule);
+}
+
+/* ---------- Chips ---------- */
+/* Pill toggles and filters. button.chip[aria-pressed] or label.chip > input[type=checkbox|radio].
+   On: accent outline and wash with a ✓ (shape, not only color). */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--duration-1) var(--ease),
+    background-color var(--duration-1) var(--ease);
+}
+@media (pointer: coarse) {
+  .chip {
+    min-height: var(--tap);
+  }
+}
+.chip:hover {
+  border-color: var(--control);
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"],
+.chip:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+.chip[aria-pressed="true"]::before,
+.chip:has(input[type="checkbox"]:checked)::before {
+  content: "✓";
+  font-weight: 700;
+}
+.chip:focus-visible,
+.chip:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.chip:disabled,
+.chip:has(input:disabled) {
+  cursor: default;
+  color: var(--ink-muted);
+}
+.chip-row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--tap-gap);
   margin: 0;
   padding: 0;
   border: 0;
-}
-.segmented legend {
-  font-weight: 650;
-  margin-bottom: var(--space-2);
-  padding: 0;
-}
-.segmented label {
-  flex: 1 1 0;
-  /* Five confidence reports fit one row from 360px up. */
-  min-width: 3.25rem;
-  min-height: var(--tap);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
-  background: var(--paper-raised);
-  font-weight: 650;
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.segmented input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.segmented input:checked + span {
-  color: var(--accent-ink);
-}
-.segmented label:has(input:checked) {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-.segmented label:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  list-style: none;
 }
 
-/* Toggle switch: a checkbox with role="switch". */
+/* ---------- Switch ---------- */
+/* <label class="toggle"><input type="checkbox" role="switch"><span>Label</span></label> */
 .toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
   min-height: var(--tap);
   cursor: pointer;
+  user-select: none;
 }
 .toggle input {
   appearance: none;
-  width: 2.75rem;
-  height: 1.625rem;
+  flex: none;
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
   margin: 0;
   border: 1px solid var(--control);
-  border-radius: 999px;
-  background: var(--paper-sunk);
-  position: relative;
+  border-radius: var(--radius-pill);
+  background: var(--paper-raised);
   cursor: pointer;
-  transition: background var(--duration-1) var(--ease);
+  transition:
+    background-color var(--duration-1) var(--ease),
+    border-color var(--duration-1) var(--ease);
 }
 .toggle input::after {
   content: "";
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: calc(1.25rem - 6px);
+  height: calc(1.25rem - 6px);
   border-radius: 50%;
-  background: var(--ink);
-  transition: transform var(--duration-1) var(--ease);
+  background: var(--control);
+  transition:
+    transform var(--duration-2) var(--ease),
+    background-color var(--duration-1) var(--ease);
+}
+.toggle:hover input {
+  border-color: var(--ink-muted);
 }
 .toggle input:checked {
   background: var(--accent);
@@ -138,28 +455,87 @@
 }
 .toggle input:checked::after {
   background: var(--accent-ink);
-  transform: translateX(1.125rem);
+  transform: translateX(1rem);
+}
+.toggle input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.toggle input:disabled {
+  cursor: not-allowed;
+  border-color: var(--rule-strong);
+  background: var(--paper-sunk);
+}
+.toggle input:disabled::after {
+  background: var(--rule-strong);
 }
 
-/* Slider */
+/* ---------- Text inputs ---------- */
+.input,
+:where(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], textarea, select) {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  color: var(--ink);
+  line-height: 1.4;
+  transition: border-color var(--duration-1) var(--ease);
+}
+.input:hover,
+:where(input:not([type]), input[type="text"], input[type="search"], textarea, select):hover {
+  border-color: var(--ink-muted);
+}
+.input:focus-visible,
+:where(input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="number"], textarea, select):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+  border-color: var(--accent);
+  border-radius: var(--radius-2);
+}
+.input:disabled,
+:where(input, textarea, select):disabled {
+  background: var(--paper-sunk);
+  border-color: var(--rule-strong);
+  color: var(--ink-muted);
+}
+:where(textarea) {
+  width: 100%;
+  resize: vertical;
+}
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+.field__label {
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+/* ---------- Slider ---------- */
 .slider {
   display: grid;
   gap: var(--space-2);
+  font-size: var(--step--1);
 }
 .slider input[type="range"] {
   width: 100%;
   min-height: var(--tap);
+  margin: 0;
   accent-color: var(--accent);
 }
 
-/* Status marks: color is never the only signal. */
+/* ---------- Status marks: color is never the only signal ---------- */
 .status {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0 var(--space-2);
+  padding: 0.0625rem var(--space-2);
   border-radius: var(--radius-1);
+  font-size: 0.9em;
   font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 .status[data-status="ok"] {
   color: var(--ok);
@@ -172,17 +548,4 @@
 .status[data-status="unsure"] {
   color: var(--unsure);
   background: var(--unsure-wash);
-}
-
-/* The confidence dial: always one row of five equal choices. */
-.confidence-dial {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.confidence-dial legend {
-  grid-column: 1 / -1;
-}
-.confidence-dial label {
-  min-width: 0;
-  padding-inline: var(--space-1);
 }

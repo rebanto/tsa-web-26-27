@@ -8,10 +8,6 @@
   margin-block-end: var(--space-5);
 }
 .tool-browser__tasks .button { padding-inline: var(--space-3); }
-.tool-browser__row {
-  border-top: var(--border);
-  padding-block: var(--space-4);
-}
 .tool-browser__row h3,
 .tool-browser__row p {
   margin-block-end: var(--space-1);
@@ -49,3 +45,18 @@
   min-width: var(--tap);
   min-height: var(--tap);
 }
+
+.tool-browser__results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+.tool-browser__row {
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--hairline);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+}
+.tool-browser__verification { font-size: var(--step--1); }

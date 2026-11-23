@@ -13,9 +13,10 @@ import type { ToolSpec } from "../../core/tool-catalog";
 export interface CompositionViewProps {
   composition: Composition;
   config: Record<string, unknown>;
+  rulingTarget?: string;
 }
 
-export function CompositionView({ composition, config }: CompositionViewProps) {
+export function CompositionView({ composition, config, rulingTarget }: CompositionViewProps) {
   switch (composition) {
     case "reveal-a-split":
       return <RevealASplit config={config} />;
@@ -26,7 +27,7 @@ export function CompositionView({ composition, config }: CompositionViewProps) {
     case "drag-a-threshold":
       return <DragAThreshold config={config} />;
     case "case-fold":
-      return <CaseFold config={config} />;
+      return <CaseFold config={config} rulingTarget={rulingTarget} />;
     case "annotated-specimen":
       return <AnnotatedSpecimen config={config} />;
   }
@@ -251,7 +252,7 @@ interface CaseStep {
   fact: string;
 }
 
-function CaseFold({ config }: { config: Record<string, unknown> }) {
+function CaseFold({ config, rulingTarget }: { config: Record<string, unknown>; rulingTarget?: string }) {
   const steps: CaseStep[] = Array.isArray(config.steps)
     ? (config.steps as CaseStep[])
     : [
@@ -272,7 +273,7 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
           </li>
         ))}
       </ol>
-      {visibleCount < steps.length && (
+      {visibleCount < steps.length ? (
         <button
           type="button"
           className="button"
@@ -281,7 +282,7 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
         >
           Reveal next fact ({visibleCount}/{steps.length})
         </button>
-      )}
+      ) : rulingTarget && <a className="button button--primary" href={`#${rulingTarget}`}>Make your ruling ↓</a>}
     </div>
   );
 }
