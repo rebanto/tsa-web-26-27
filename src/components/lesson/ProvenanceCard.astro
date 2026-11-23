@@ -12,13 +12,28 @@ interface Props {
   hideOutput?: boolean;
   /** Keep the complete prompt visible when its wording is part of the example. */
   showPrompt?: boolean;
+  /** Exact spans of the recording that the surrounding figure lets learners inspect. */
+  annotations?: { id: string; text: string }[];
 }
-const { output, hideOutput = false, showPrompt = false } = Astro.props;
+const { output, hideOutput = false, showPrompt = false, annotations = [] } = Astro.props;
+let offset = 0;
+const annotated = annotations.map(({ id, text }) => {
+  const start = output.output.indexOf(text, offset);
+  if (start < 0 || text.length === 0) {
+    throw new Error(`${output.id}: cannot annotate exact span ${id}.`);
+  }
+  const before = output.output.slice(offset, start);
+  offset = start + text.length;
+  return { id, text, before };
+});
 ---
 
 <figure class="prov" data-ai-example>
   {showPrompt && <p class="prov__prompt"><strong>Prompt sent to the model</strong><br /><span class="mono">{output.prompt}</span></p>}
-  {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
+  {!hideOutput && <blockquote class="prov__output">{annotated.map(({ id, text, before }) => (
+    <Fragment>{before}<button type="button" class="prov__annotation" data-annotation={id} disabled>{text}</button></Fragment>
+  ))}{output.output.slice(offset)}</blockquote>}
+
   <slot />
   <figcaption>
     <details class="prov__details">
@@ -77,6 +92,22 @@ const { output, hideOutput = false, showPrompt = false } = Astro.props;
     font-size: 0.9375rem;
     white-space: pre-wrap;
   }
+  .prov__annotation {
+    min-width: var(--tap);
+    min-height: var(--tap);
+    max-width: 100%;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-1);
+    background: var(--accent-wash);
+    color: var(--accent);
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .prov__annotation[aria-pressed="true"] { border-color: var(--accent); text-decoration-thickness: 2px; }
+  .prov__annotation:disabled { cursor: default; }
   .prov__label {
     min-height: var(--tap);
     display: flex;
