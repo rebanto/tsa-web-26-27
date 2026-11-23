@@ -4,6 +4,8 @@ Development record; confirm its submission role against current General Rules/fo
 
 | Date | Task | Time | Initials |
 | --- | --- | --- | --- |
+| 2026-11-23 | Agent review of PR #8: checked philosophy, progress and mobile interactions; fixed figure modality, token fan provenance and keyboard focus. | Not timed | Codex (agent) |
+| 2026-11-22 | Agent work: finish the reference-based Progress grid/chart, token playback controls and section icons; add the Home example stepper, content-derived concept graph, task-filtered tool browser and keyboard-accessible figure enlargement. Keep draft and sample labels, source notes and teammate review boundaries. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: reconcile full roadmap and first-release scope; separate XP/calibration; make predictions and confidence task-specific; verify contracts and saved-progress compatibility. This row records agent work, not student-authored lesson content or student testing. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: implement and test the real F3 tokenizer activity, generated worked state, Unicode byte display and word-merge trace; register sources and retain draft status. Human lesson/source review and phone testing remain pending. | Not timed | Codex (agent) |
 | 2026-11-21 | Agent work: implement the recording pipeline with offline tests, provenance/validation/edit handling and no live API calls; research 3D/UI references. No stage exit or human validation claimed. | Not timed | Codex (agent) |
@@ -17,3 +19,4 @@ Development record; confirm its submission role against current General Rules/fo
 | 2026-11-22 | Agent work: resolve PR #2 review findings for the F2 classifier, add outcome-spread and prediction-flow tests, and document label flipping and 20-draw Break It runs. Lesson stays draft with sample data. | Not timed | Codex (agent) |
 | 2026-11-22 | Agent work (Codex): drafted T1 prose, takeaway and checks and rewrote tool specs from official pages. Teammate review pending. | Not timed | Codex (agent) |
 | 2026-11-23 | Agent work: integrate the pinned local 7B recording provider, verify 18 original T2–T4 and E1 captures against their raw archives, record the observed probe outcomes, and update the WP4 and WP5 handoffs. Teammate review pending. | Not timed | Codex (agent) |
+| 2026-11-23 | Agent work (Claude): applied the PR #8 review: kept the scored warm-up as the first Home exercise (removed the calculator stepper from Home) and kept one Tools landing (removed the tool browser above the lesson index; its component stays for reuse in T1). | Not timed | Claude (agent) |

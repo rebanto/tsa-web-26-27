@@ -4,7 +4,6 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { buildMarkovModel, generateMarkov, runEliza, type ElizaReply } from "./f1-demos";
-import { NextTokenFan, type NextTokenFanProps } from "./NextTokenFan";
 
 export interface F1SortItem {
   label: string;
@@ -17,8 +16,8 @@ export interface F1ErasDemoProps {
   corpusText?: string;
   corpusLabel?: string;
   /** A recorded model's next-token probabilities for the Transformer era. */
-  fan?: Omit<NextTokenFanProps, "children">;
-  /** The recording's provenance card, rendered on the server. */
+  hasRecording?: boolean;
+  /** The provenance card and its recorded next-token fan. */
   children?: ReactNode;
 }
 
@@ -52,7 +51,7 @@ export function F1ErasDemo({
   sortItems = DEFAULT_SORT,
   corpusText = DEFAULT_CORPUS,
   corpusLabel = "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)",
-  fan,
+  hasRecording,
   children,
 }: F1ErasDemoProps) {
   // Part 1: Rules vs Learned interactive cards
@@ -264,8 +263,8 @@ export function F1ErasDemo({
               Modern Transformers compute next-word probabilities across all earlier words in the
               context window—unlike ELIZA&apos;s fixed regex patterns or a 1-word Markov table.
             </p>
-            {fan ? (
-              <NextTokenFan {...fan}>{children}</NextTokenFan>
+            {hasRecording ? (
+              children
             ) : (
               <p className="mono">No recorded model probabilities are attached to this lesson yet.</p>
             )}
