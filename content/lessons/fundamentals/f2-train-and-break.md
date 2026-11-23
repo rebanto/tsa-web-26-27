@@ -4,7 +4,14 @@ section: fundamentals
 order: 2
 title: "Train & break a classifier"
 status: shipped
-predict: "Pick a way to damage the training data. Before running 20 draws, predict whether the score on new headlines will most often rise, stay about the same, or drop."
+predict: "You give a model training headlines with some labels flipped to the wrong answer. What happens to its score on new headlines it never saw?"
+predictChoices:
+  - label: "It goes up"
+    reply: "Wrong labels helping? It can happen on a lucky draw. Count how often in the Mislabel run."
+  - label: "It stays about the same"
+    reply: "Maybe a few bad labels wash out. Run Mislabel 20 times and see if the score holds."
+  - label: "It drops"
+    reply: "Bad examples, worse model? Run Mislabel 20 times and check whether it drops every time."
 takeaway:
   howItWorks: "The classifier adjusts its weights to give the training labels higher probabilities. Its fence depends on those weights and two headline measurements."
   so: "Change the data and you change what it learns, mistakes included. Judge a model on examples it never trained on."
@@ -61,12 +68,24 @@ sources: [jurafsky-martin-slp]
 terms: ["Machine learning"]
 ---
 
-Each dot on the chart is a headline. The model never reads the words. It measures two things: how much of the headline is in ALL CAPS, and how many “!” marks it has. Then it draws a fence, and it calls every dot on one side clickbait.
+<!-- step: Meet the model -->
 
-Nobody wrote a rule saying where the fence goes. The model starts with every weight at zero and nudges them, step by step, to give the training labels higher probabilities ([Jurafsky and Martin](/references/#jurafsky-martin-slp)). That's [machine learning](/cheat-sheet/#term-machine-learning): the examples shape what it learns. Tap a dot and flip its label to see how the fence responds.
+Each dot on the chart is a headline. The model never reads the words. It measures two things: how much of the headline is in ALL CAPS, and how many “!” marks it has. Then it draws a fence and calls every dot on one side clickbait.
 
-Now break it. Pick a way to damage the training data, predict what happens to the score on headlines the model never trained on, then run it 20 times. Which kinds of damage matter, and which barely do? Watch the log loss too. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
+Nobody wrote a rule saying where the fence goes. The model starts with every weight at zero and nudges them, step by step, to give the training labels higher probabilities ([Jurafsky and Martin](/references/#jurafsky-martin-slp)). That's [machine learning](/cheat-sheet/#term-machine-learning): the examples shape what it learns.
+
+<!-- step: Try it -->
+
+1. **Tap a dot** and flip its label. Watch the fence move.
+2. **Break it.** Pick a way to damage the training data, predict what happens, then run it 20 times.
+3. **Type your own headline** and see which side of the fence it lands on.
+
+<!-- figure -->
+
+<!-- step: What happened -->
 
 A high score on the training headlines doesn't promise a high score on new ones. That gap is why people test a model on examples held back from training ([Jurafsky and Martin](/references/#jurafsky-martin-slp)).
 
-The headlines here are samples we wrote for this lesson, not real news. Some are tricky on purpose. If a normal headline and a clickbait headline both have no caps or “!” marks, they look identical to this model.
+Watch the log loss, too. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
+
+The headlines here are samples we wrote for this lesson, not real news. Some are tricky on purpose: if two headlines have no caps or “!” marks, they look identical to this model.
