@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t4-recency-launch",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "What was the actual launch date of the James Webb Space Telescope? Distinguish an actual launch from a planned date and state uncertainty if needed. Keep it under 100 words.",
+    "output": "The James Webb Space Telescope (JWST) was launched on December 25, 2021, from Kourou, French Guiana. This is the actual launch date, which differs from the planned date of October 31, 2018, due to various technical and logistical challenges. The delay reflects the complex nature of space missions and the need for thorough testing and preparation.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-6edd58bed2ad48a2dd26d368",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:23:46.426Z",
+      "requestSha256": "bad32ef5e7f0c7362cf7da05e426facffbdb985a7319521e6c89c705263973e5",
+      "rawResponseSha256": "6a62704c9c389448b88cd663ddd1e4196769ec3dbe8cd8bc05fa6a0c89f932e6",
+      "sourceOutputSha256": "b8a7ae7b9addf18dd1d2f0604e2ba1338aa42f286ae62d4b08d1e960a0b8bdf6",
+      "outputSha256": "b8a7ae7b9addf18dd1d2f0604e2ba1338aa42f286ae62d4b08d1e960a0b8bdf6",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]
