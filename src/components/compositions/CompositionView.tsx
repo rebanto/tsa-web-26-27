@@ -286,118 +286,14 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
   );
 }
 
-const ANSWER_METHOD_LABELS: Record<string, string> = {
-  "looks-up-with-citations": "Looks up and cites",
-  generates: "Generates text",
-  calculates: "Calculates",
-};
-
-function ToolSources({ sources }: { sources?: ToolSpec["sources"] }) {
-  if (!sources) return null;
-  return (
-    <ul className="spec-sources" aria-label="Tool sources">
-      {Object.entries(sources).map(([label, id]) => (
-        <li key={id}><a href={`/references/#${id}`}>{label}</a></li>
-      ))}
-    </ul>
-  );
-}
-
 function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
-  const specs = Array.isArray(config.specs) ? (config.specs as ToolSpec[]) : null;
-  const [filter, setFilter] = useState<string>("all");
-
-  if (!specs) {
-    return (
-      <div className="comp-box">
-        <p className="comp-box__lead">
-          {typeof config.sample === "string"
-            ? config.sample
-            : "Annotated specimen ready for lesson data."}
-        </p>
-      </div>
-    );
+  if (Array.isArray(config.specs)) {
+    return <ToolBrowser specs={config.specs as ToolSpec[]} />;
   }
 
-  const methods = ["all", ...Array.from(new Set(specs.map((s) => s.answerMethod)))];
-  const shown = filter === "all" ? specs : specs.filter((s) => s.answerMethod === filter);
-
   return (
-    <div className="comp-box tool-guide">
-      <ToolBrowser specs={specs} />
-      <details className="how">
-      <summary className="how__summary">Compare the specification table</summary>
-      <div className="comp-row" role="group" aria-label="Filter by how the tool gets answers">
-        {methods.map((m) => (
-          <button
-            key={m}
-            type="button"
-            className="button"
-            aria-pressed={filter === m}
-            onClick={() => setFilter(m)}
-          >
-            {m === "all" ? "All methods" : ANSWER_METHOD_LABELS[m] ?? m}
-          </button>
-        ))}
-      </div>
-
-      {/* Cards on phone (360px), structured table from 900px up */}
-      <ul className="spec-cards">
-        {shown.map((tool) => (
-          <li key={tool.name} className="spec-card">
-            <div className="spec-card__head">
-              <strong>{tool.name}</strong>
-              <span className="mono">{ANSWER_METHOD_LABELS[tool.answerMethod] ?? tool.answerMethod}</span>
-            </div>
-            <p>
-              <strong>School use:</strong> {tool.bestForSchool}
-            </p>
-            <p>
-              <strong>Free tier:</strong> {tool.freeTier}
-            </p>
-            <p>
-              <strong>How to check:</strong> {tool.citations}
-            </p>
-            <p>
-              <strong>Privacy:</strong> {tool.privacyNote}
-            </p>
-            <p className="mono spec-card__checked">Checked on {tool.checkedOn}</p>
-            <ToolSources sources={tool.sources} />
-          </li>
-        ))}
-      </ul>
-
-      <div className="spec-table-wrap">
-        <table className="spec-table">
-          <thead>
-            <tr>
-              <th scope="col">Tool</th>
-              <th scope="col">How it answers</th>
-              <th scope="col">Best school use</th>
-              <th scope="col">Cost &amp; how to check</th>
-              <th scope="col">Privacy &amp; date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((tool) => (
-              <tr key={tool.name}>
-                <th scope="row">{tool.name}</th>
-                <td className="mono">{ANSWER_METHOD_LABELS[tool.answerMethod] ?? tool.answerMethod}</td>
-                <td>{tool.bestForSchool}</td>
-                <td>
-                  {tool.freeTier} — {tool.citations}
-                </td>
-                <td>
-                  {tool.privacyNote}{" "}
-                  <span className="mono">(Checked {tool.checkedOn})</span>
-                  <ToolSources sources={tool.sources} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      </details>
-    </div>
+    <p className="comp-box__lead">
+      {typeof config.sample === "string" ? config.sample : "Annotated specimen ready for lesson data."}
+    </p>
   );
 }
