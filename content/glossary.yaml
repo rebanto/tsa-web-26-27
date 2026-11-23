@@ -24,3 +24,11 @@
 - term: Five Ethical Lenses
   short: Five questions for AI cases—who benefits and bears costs, consent, disclosure, substitution, and verification.
   lessons: [e3-air-canada]
+
+- term: Token
+  short: A piece of text that a tokenizer represents with a number.
+  lessons: [f3-tokens-next-word]
+
+- term: Hallucination
+  short: A false or made-up detail in an AI response that can sound believable.
+  lessons: [f3-tokens-next-word]

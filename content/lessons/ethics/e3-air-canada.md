@@ -3,7 +3,7 @@ id: e3-air-canada
 section: ethics
 order: 3
 title: "Who's responsible? (Air Canada)"
-status: draft
+status: shipped
 takeaway:
   howItWorks: "The chatbot gave instructions that conflicted with Air Canada's fare policy. The ruling leaves the chatbot's design unknown."
   so: "If you run a support bot, decide who will keep its answers accurate and where it should send people when it can't confirm a policy."

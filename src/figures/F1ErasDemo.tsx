@@ -4,7 +4,6 @@
  */
 import { useMemo, useState, type ReactNode } from "react";
 import { buildMarkovModel, F1_SORT_EXAMPLES, generateMarkov, runEliza, type ElizaReply } from "./f1-demos";
-import { NextTokenFan, type NextTokenFanProps } from "./NextTokenFan";
 
 export interface F1SortItem {
   label: string;
@@ -17,8 +16,8 @@ export interface F1ErasDemoProps {
   corpusText?: string;
   corpusLabel?: string;
   /** A recorded model's next-token probabilities for the Transformer era. */
-  fan?: Omit<NextTokenFanProps, "children">;
-  /** The recording's provenance card, rendered on the server. */
+  hasRecording?: boolean;
+  /** The provenance card and its recorded next-token fan. */
   children?: ReactNode;
 }
 
@@ -41,7 +40,7 @@ export function F1ErasDemo({
   sortItems = DEFAULT_SORT,
   corpusText = DEFAULT_CORPUS,
   corpusLabel = "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)",
-  fan,
+  hasRecording,
   children,
 }: F1ErasDemoProps) {
   // Part 1: Rules vs Learned interactive cards
@@ -251,8 +250,8 @@ export function F1ErasDemo({
               This recording shows a Transformer using earlier tokens in the text to predict what
               comes next. A token can be a word, part of a word or punctuation.
             </p>
-            {fan ? (
-              <NextTokenFan {...fan}>{children}</NextTokenFan>
+            {hasRecording ? (
+              children
             ) : (
               <p className="mono">No recorded model probabilities are attached to this lesson yet.</p>
             )}
