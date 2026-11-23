@@ -7,6 +7,8 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { clampThreshold, passing, thresholdAt, thresholdKey, THRESHOLD_MAX, THRESHOLD_MIN } from "./threshold";
 import type { Composition } from "../../core/contracts/lesson";
+import { ToolBrowser } from "../tools/ToolBrowser";
+import type { ToolSpec } from "../../core/tool-catalog";
 
 export interface CompositionViewProps {
   composition: Composition;
@@ -284,17 +286,6 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
   );
 }
 
-interface ToolSpec {
-  name: string;
-  taskGroup: string;
-  answerMethod: string;
-  bestForSchool: string;
-  freeTier: string;
-  citations: string;
-  privacyNote: string;
-  checkedOn: string;
-}
-
 function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
   const specs = Array.isArray(config.specs) ? (config.specs as ToolSpec[]) : null;
   const [filter, setFilter] = useState<string>("all");
@@ -316,6 +307,9 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
 
   return (
     <div className="comp-box">
+      <ToolBrowser specs={specs} />
+      <details className="how">
+      <summary className="how__summary">Compare the specification table</summary>
       <div className="comp-row" role="group" aria-label="Filter by how the tool gets answers">
         {methods.map((m) => (
           <button
@@ -384,6 +378,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
           </tbody>
         </table>
       </div>
+      </details>
     </div>
   );
 }

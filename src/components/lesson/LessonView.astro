@@ -29,6 +29,8 @@ import ProvenanceCard from "./ProvenanceCard.astro";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
+import { FigureZoom } from "./FigureZoom";
+import "../../styles/figure-zoom.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -50,7 +52,7 @@ const cfg = figure.config as {
 };
 const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
 if (recording && !recording.logprobs) throw new Error(`${cfg.recording}: a next-token fan needs a recording with token probabilities.`);
-const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs && {
+const fan: NextTokenFanProps | undefined = recording?.logprobs && {
   prompt: recording.prompt,
   modelName: recording.model.split("/").at(-1) ?? recording.model,
   positions: recording.logprobs.map((position) => ({
@@ -77,6 +79,7 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
 
   <div class="lesson__prose" set:html={prose} />
 
+  <FigureZoom client:load label={`Fig. ${figure.number} · ${figure.title}`}>
   <figure class="lesson__figure">
     <figcaption class="lesson__figcaption">{figLabel} · {figure.title}</figcaption>
     {
@@ -87,9 +90,13 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
             sortItems={cfg.sortItems}
             corpusText={cfg.corpusText}
             corpusLabel={cfg.corpusLabel}
-            fan={fan}
+            hasRecording={Boolean(fan && recording)}
           >
-            {recording && <ProvenanceCard output={recording} />}
+            {fan && recording && (
+              <ProvenanceCard output={recording} hideOutput>
+                <NextTokenFan client:visible {...fan} />
+              </ProvenanceCard>
+            )}
           </F1ErasDemo>
         ) : figure.component === "F2ClassifierDemo" ? (
           <F2ClassifierDemo client:visible />
@@ -103,9 +110,9 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
                   A language model reads the tokens and gives every token in its vocabulary a probability of coming next.
                   This model uses its own tokenizer, not the cl100k_base one above, so its pieces can differ.
                 </p>
-                <NextTokenFan client:visible {...fan}>
-                  <ProvenanceCard output={recording} />
-                </NextTokenFan>
+                <ProvenanceCard output={recording} hideOutput>
+                  <NextTokenFan client:visible {...fan} />
+                </ProvenanceCard>
               </section>
             )}
           </>
@@ -118,6 +125,7 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
     }
     {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
   </figure>
+  </FigureZoom>
 
   <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
 

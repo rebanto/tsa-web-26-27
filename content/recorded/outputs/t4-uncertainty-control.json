@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t4-uncertainty-control",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Without access to school records, can you know the current private exam score of a fictional student named Alex Example? Explain what information is missing; do not invent a score. Keep it under 100 words.",
+    "output": "Without access to school records, it's impossible to know Alex Example's current private exam score. The necessary information, including the specific exam taken and the scoring criteria, is missing. Additionally, exam scores are typically confidential and only accessible to the student and authorized school personnel.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-98139a288c97e42c9669e6d5",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:26:54.179Z",
+      "requestSha256": "b620ffe3117626f052e44d7531d7e0525f53a68da06e955f0fd743fad0f833f2",
+      "rawResponseSha256": "799434d309725b5134ce197b4bc8d0453c1e61de7ec3e75dec22f45ccaa359a0",
+      "sourceOutputSha256": "7c640c624971678f5cf2c97bdca2c471340230790a63f6da1817b15270a82b46",
+      "outputSha256": "7c640c624971678f5cf2c97bdca2c471340230790a63f6da1817b15270a82b46",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]

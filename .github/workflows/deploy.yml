@@ -95,7 +95,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Post preview link and results to the PR
-        if: always() && github.event_name == 'pull_request'
+        # Not on a cancelled run (e.g. superseded by a newer push): that would post a false failure.
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}

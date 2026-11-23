@@ -12,7 +12,7 @@
 | A. Decisions & research | name, people roles, rule verification, research list, Plan of Work Log | 1.1, 1.5 | 1.1 decided 2026-11-22 (Rebanto); 1.5 open to claim |
 | B. Stack, repo & CI | framework, host, scaffold, deploys, CI checks, PR template live | 1.2 | done 2026-11-22 (Claude agent, PR #3) |
 | C. Contracts | types, schema, validation, stubs, fixtures, CONTRIBUTING | 1.3 | done |
-| D. Design tokens | color, type, spacing, controls at 360px; component page | 1.4 | tokens done; final look claimed by Sreyas (Tue Nov 24) |
+| D. Design tokens | color, type, spacing, controls at 360px; component page | 1.4 | done; redesign merged (PR #4); a later design pass is open to claim |
 
 ## Milestones
 
@@ -52,13 +52,13 @@
 
 **Done when:** a sample lesson file with every field renders through stubs, and removing any philosophy field fails CI.
 
-### 1.4 Design tokens at 360px · Mon Nov 23 (final look: Tue Nov 24)
+### 1.4 Design tokens at 360px · Mon Nov 23 (further design pass: later, open to claim)
 - [x] **Base styles are the 360px phone styles**; min-width breakpoints only ([mobile.md](../mobile.md#target-screens)).
 - [x] Warm paper-and-ink base, one main accent, status colors always paired with `✓` / `✗` / `~`, no gradients, WCAG AA verified.
 - [x] One text face for headings and body; mono only for code, model output, token IDs, data labels. Fonts subset and cited.
 - [x] Controls: buttons, toggles, sliders, segmented choices; targets ≥ 44px with ≥ 8px spacing; inputs ≥ 16px text; designed focus rings; motion rules with `prefers-reduced-motion` fallbacks.
 - [x] A dev-only component page (not linked from the judged site) showing every token and control at 360px and `1366×768`. Also built on every PR preview at `/dev/components/`, so it can be checked on a phone; never on production.
-- [x] Checked on a real phone (2026-11-22, Rebanto: fine; revisit after the design pass). Final fonts and colors: Sreyas's design pass, Tue Nov 24.
+- [x] Checked on a real phone (2026-11-22, Rebanto: fine; revisit after the design pass). The redesign (PR #4) set the current look; a later design pass is open to anyone.
 
 **Done when:** the component page passes an AA contrast check and looks right on a real phone.
 
@@ -86,4 +86,4 @@ Prepared procedures and blank evidence fields: [WP1 handoff checklist](../wp1-ha
 | 2026-11-21 | all | — | package written | claim lanes; start 1.1 and 1.2 |
 | 2026-11-21 | B, C, D | Claude (agent) | Branch `wp1-foundations`: Astro 7 + React 19 scaffold, pinned deps, CI workflow (validate, rules, lint, typecheck, tests, spell, build, links, JS budget), all contracts as Zod schemas with philosophy validation + 64 tests (a broken fixture per rule), stubs for every composition / check type / lesson piece, store + scoring + selectors, tokens + controls + dev component page, CONTRIBUTING. All checks green locally. | **Open:** connect Vercel (production + PR previews) and add Lighthouse mobile on previews (1.2); team sign-off on [decisions.md](../decisions.md) (1.1); check the component page on a real phone (1.4); verify the seeded sources and fill [research.md](../research.md) (1.5); start the [Plan of Work Log](../plan-of-work-log.md). |
 | 2026-11-22 | A | Claude (agent) | Source check of all 41 registry entries ([source-check-2026-11-22.md](../source-check-2026-11-22.md)); 4 problems fixed, `verified` left false. Reviewed PR #1: fixed cross-tab progress loss, silent wipe of a damaged save, and completion judged on the sample profile. | **Open:** teammates check lesson claims against sources; recheck Project Gutenberg (503 all day); dated help articles for every T1 tool fact; hosting decision (1.2). |
-| 2026-11-22 | A, B, D | Claude (agent) | Decisions recorded (stack, name, roles, domain, rewards; the look is open for Sreyas). Vercel connected: project `tsa-web-26-27`, deploys from GitHub Actions with the CLI (production on `main`, previews + a Lighthouse comment on PRs); previews now build drafts and `/dev/components/`. Schedule compressed: WP1–WP8 finish Mon Nov 30. | **Open:** real-phone check of `/dev/components/` (1.4); Sreyas's design pass (Tue Nov 24); everyone logs sessions in the Plan of Work Log (1.5); recording model for T2–T4/E1 (1.5); rule check with the advisor (1.1, deferred); exit test by a teammate. |
+| 2026-11-22 | A, B, D | Claude (agent) | Decisions recorded (stack, name, roles, domain, rewards; the look is open for a design pass). Vercel connected: project `tsa-web-26-27`, deploys from GitHub Actions with the CLI (production on `main`, previews + a Lighthouse comment on PRs); previews now build drafts and `/dev/components/`. Schedule compressed: WP1–WP8 finish Mon Nov 30. | **Open:** real-phone check of `/dev/components/` (1.4); Sreyas's design pass (Tue Nov 24); everyone logs sessions in the Plan of Work Log (1.5); recording model for T2–T4/E1 (1.5); rule check with the advisor (1.1, deferred); exit test by a teammate. |

@@ -8,7 +8,7 @@ import type { RecordedOutput } from "../../core/contracts/registry";
 
 interface Props {
   output: RecordedOutput;
-  /** Hide the output text when the page already shows it another way (e.g. as a chart). */
+  /** Hide the transcript when the recording is presented as a figure. */
   hideOutput?: boolean;
 }
 const { output, hideOutput = false } = Astro.props;
@@ -16,6 +16,7 @@ const { output, hideOutput = false } = Astro.props;
 
 <figure class="prov" data-ai-example>
   {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
+  <slot />
   <figcaption>
     <details class="prov__details">
       <summary class="prov__label">

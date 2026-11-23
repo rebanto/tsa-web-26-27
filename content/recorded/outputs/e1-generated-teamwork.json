@@ -1,0 +1,27 @@
+[
+  {
+    "id": "e1-generated-teamwork",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "Write an original 100-word fictional reflection about a group changing its plan after a failed experiment. Do not imitate an identifiable person or claim this was written by a real student.",
+    "output": "After our initial experiment with the new growth hormone failed to produce the expected results, we gathered to reassess our approach. The disappointment was palpable, but we knew we couldn't let it define us. We spent hours discussing, debating, and ultimately decided to pivot our focus. Instead of pushing forward with the hormone, we would explore alternative methods that could still address the underlying issues. This change wasn't easy, but it felt like the right path. We left the meeting with renewed energy and a clearer vision, ready to tackle the next challenge head-on.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-2face5725dd3bebe23dbd680",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:30:12.379Z",
+      "requestSha256": "18fb52ef46e608d55c01759b1bd783ebf2f8b95e6b6e61859788e61855cbc127",
+      "rawResponseSha256": "34bff81de50feb305a8cfe8f0eff7a934829d4faa1446c6fb252aa858f0d881d",
+      "sourceOutputSha256": "cbfca2547b950eda557e65c6eebe5c19965bce78da4951239572705098784a3e",
+      "outputSha256": "cbfca2547b950eda557e65c6eebe5c19965bce78da4951239572705098784a3e",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]

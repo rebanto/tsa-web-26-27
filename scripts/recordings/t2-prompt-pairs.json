@@ -1,26 +1,34 @@
-[
-  {
-    "id": "t2-algebra-weak",
-    "prompt": "Solve 3x + 5 = 20.",
-    "maxOutputTokens": 384,
-    "topLogprobs": 0
+{
+  "target": {
+    "provider": "local",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "dtype": "bfloat16"
   },
-  {
-    "id": "t2-algebra-strong",
-    "prompt": "Help a grade 9 student learn to solve 3x + 5 = 20. Show each equality-preserving step, briefly explain why it is valid, then substitute the result into the original equation to verify it. Use at most 140 words.",
-    "maxOutputTokens": 384,
-    "topLogprobs": 0
-  },
-  {
-    "id": "t2-coach-turn-1",
-    "prompt": "Act as a grade 9 algebra coach. I need to learn to solve 3x + 5 = 20. Ask one question that helps me choose the first step. Do not give the solution yet. Keep your reply under 80 words.",
-    "maxOutputTokens": 384,
-    "topLogprobs": 0
-  },
-  {
-    "id": "t2-shortcut-turn-1",
-    "prompt": "For my algebra notes, write the solution to 3x + 5 = 20, including a substitution check. Keep it under 140 words. This is a recorded demonstration, not a real graded assignment.",
-    "maxOutputTokens": 384,
-    "topLogprobs": 0
-  }
-]
+  "jobs": [
+    {
+      "id": "t2-algebra-weak",
+      "prompt": "Solve 3x + 5 = 20.",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0
+    },
+    {
+      "id": "t2-algebra-strong",
+      "prompt": "Help a grade 9 student learn to solve 3x + 5 = 20. Show each equality-preserving step, briefly explain why it is valid, then substitute the result into the original equation to verify it. Use at most 140 words.",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0
+    },
+    {
+      "id": "t2-coach-turn-1",
+      "prompt": "Act as a grade 9 algebra coach. I need to learn to solve 3x + 5 = 20. Ask one question that helps me choose the first step. Do not give the solution yet. Keep your reply under 80 words.",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0
+    },
+    {
+      "id": "t2-shortcut-turn-1",
+      "prompt": "For my algebra notes, write the solution to 3x + 5 = 20, including a substitution check. Keep it under 140 words. This is a recorded demonstration, not a real graded assignment.",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0
+    }
+  ]
+}

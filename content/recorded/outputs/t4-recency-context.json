@@ -1,0 +1,27 @@
+[
+  {
+    "id": "t4-recency-context",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "date": "2026-11-23",
+    "prompt": "A fictional school note dated November 21, 2026 says its science fair is on December 4, 2026. An older note dated October 1, 2026 says December 2. Based only on these notes, give the latest announced date and identify the note you used. Keep it under 100 words.",
+    "output": "The latest announced date for the science fair is December 4, 2026. This date is from the note dated November 21, 2026. The earlier note from October 1, 2026, suggested December 2, 2026, which is earlier than the later date.",
+    "edits": [],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelDtype": "bfloat16",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · bfloat16 on cpu · greedy decoding · chat template: model default, including its default system message",
+      "responseId": "local-c09c76651fb50f1f2e845bbb",
+      "requestedModel": "Qwen/Qwen2.5-7B-Instruct",
+      "recordedAt": "2026-11-23T13:26:01.145Z",
+      "requestSha256": "f201aae9ca1e4213654ee3ee1ea43aaf600c4c1bc7cd8aae758be0a3d8bed290",
+      "rawResponseSha256": "f05522d516d5e1975852d5d4bbc705d25d2bc5f1c91c4523d603ee82cea51efe",
+      "sourceOutputSha256": "583a1b05df07dcc38a70c01fa23a5cae2331407ff57781115c1a6ac4b62c4e6b",
+      "outputSha256": "583a1b05df07dcc38a70c01fa23a5cae2331407ff57781115c1a6ac4b62c4e6b",
+      "maxOutputTokens": 384,
+      "topLogprobs": 0,
+      "temperature": 0
+    }
+  }
+]
