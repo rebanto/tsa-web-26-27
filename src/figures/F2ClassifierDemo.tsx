@@ -732,7 +732,8 @@ function useChartModel(model: Model): Model {
   useEffect(() => {
     const from = current.current;
     if (from === model) return;
-    const duration = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--duration-2"));
+    const durationToken = getComputedStyle(document.documentElement).getPropertyValue("--duration-2").trim();
+    const duration = Number.parseFloat(durationToken) * (durationToken.endsWith("ms") ? 1 : 1000);
     const degree = from.degree === 3 || model.degree === 3 ? 3 : 1;
     const startWeights = degree === 3 ? cubicWeights(from) : from.weights;
     const endWeights = degree === 3 ? cubicWeights(model) : model.weights;
