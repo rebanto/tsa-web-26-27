@@ -46,7 +46,7 @@
   accessed: "2026-11-23"
   usedIn: [e4-class-ai-policy, t2-prompts-studying]
   verified: true
-  note: "Verified by Codex (agent), 2026-11-23: Checked the UNESCO publication overview and listed authors, year and competencies. Supports the capstone’s emphasis on student judgment and responsibilities."
+  note: "Verified by Codex (agent), 2026-11-23, against the UNESCO publication overview. Confirmed the authors, year and focus on students’ critical judgment of AI solutions and responsibilities. This evidence supports T2 and E4."
 
 - id: nist-genai-profile-2024
   kind: article

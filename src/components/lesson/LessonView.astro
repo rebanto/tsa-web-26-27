@@ -19,6 +19,7 @@ import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { ClassPolicy } from "../../figures/ClassPolicy";
 import E1Authorship from "../../figures/E1Authorship.astro";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
+import T2PromptPairs from "../../figures/T2PromptPairs.astro";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
 import { figureLabel, nextOnPath, pathPosition, partNumber } from "../../core/lesson-numbers";
@@ -126,6 +127,8 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
           <E1Authorship lessonId={lesson.id} config={figure.config} />
         ) : figure.component === "ClassPolicy" ? (
           <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
+        ) : figure.component === "T2PromptPairs" ? (
+          <T2PromptPairs />
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )
