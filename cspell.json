@@ -50,6 +50,7 @@
     "NotebookLM",
     "OpenAI",
     "OpenStax",
+    "overfit",
     "Perplexity",
     "Raftery",
     "segmented",
