@@ -3,6 +3,33 @@
  * Exposes exact rules and transition counts for `How this works`.
  */
 
+export const F1_SORT_EXAMPLES = {
+  calculator: {
+    id: "warmup-calculator",
+    label: "Scientific calculator multiplying 24 × 17",
+    category: "rules",
+    why: "It follows fixed arithmetic instructions.",
+  },
+  spam: {
+    id: "warmup-spam",
+    label: "Spam filter trained on labeled emails",
+    category: "learned",
+    why: "It learns patterns from emails marked spam or safe.",
+  },
+  thermostat: {
+    id: "warmup-thermostat",
+    label: "Hallway thermostat set to turn on the heat below 68°F",
+    category: "rules",
+    why: "It follows a written rule based on the temperature.",
+  },
+  keyboard: {
+    id: "warmup-autocomplete",
+    label: "Keyboard predictor trained on sample sentences",
+    category: "learned",
+    why: "It uses patterns learned from sample sentences to suggest a word.",
+  },
+} as const;
+
 export interface ElizaRule {
   id: string;
   patternSource: string;

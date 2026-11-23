@@ -306,6 +306,26 @@
   margin-bottom: 0;
 }
 
+.tool-guide {
+  max-width: none;
+}
+
+.spec-sources {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+  margin-block: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+
+.spec-sources a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
 .spec-table-wrap {
   display: none;
 }
@@ -396,6 +416,7 @@
 /* Progress widgets */
 .progress-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin-block: var(--space-5);
 }
@@ -447,9 +468,13 @@
   text-align: left;
 }
 
+.progress-grid .data-table {
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 900px) {
   .progress-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
 }
