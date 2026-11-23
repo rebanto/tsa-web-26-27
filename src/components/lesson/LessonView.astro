@@ -36,6 +36,9 @@ import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import TakeawayCard from "./TakeawayCard.astro";
 import { FigureZoom } from "./FigureZoom";
+import { PredictChoice } from "./PredictChoice";
+import { splitProse, stepTitle } from "../../core/lesson-steps";
+import "../../styles/guided-lesson.css";
 import "../../styles/figure-zoom.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -80,102 +83,164 @@ const onPath = all.some((l) => l.id === lesson.id);
 const next = onPath ? nextOnPath(lesson, all) : undefined;
 const nextN = next ? pathPosition(next, all) : 0;
 const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) : `Fig. ${figure.number}`;
+// Guided steps: Predict, the prose steps (one holds the figure), Check yourself, Recap.
+const proseSteps = splitProse(prose);
+const offset = lesson.predict ? 1 : 0;
+const steps = [
+  ...(lesson.predict ? [{ id: "step-predict", title: "Predict" }] : []),
+  ...proseSteps.map((step, i) => ({ id: `step-${i + 1}`, title: stepTitle(step, i) })),
+  { id: "step-check", title: "Check yourself" },
+  { id: "step-recap", title: "Recap" },
+];
 ---
 
-<article class="lesson" data-section={lesson.section}>
-  <h1>{lesson.title}</h1>
-  {lesson.predict && <p class="lesson__predict"><strong>Predict first.</strong> {lesson.predict}</p>}
-
-  <div class="lesson__prose" set:html={prose} />
-
-  <FigureZoom client:load label={`${figLabel} · ${figure.title}`}>
-  <figure class="lesson__figure">
-    <figcaption class="visually-hidden">{figLabel} · {figure.title}</figcaption>
-    {
-      figure.composition === "custom" ? (
-        figure.component === "F1ErasDemo" ? (
-          <F1ErasDemo
-            client:visible
-            sortItems={cfg.sortItems}
-            corpusText={cfg.corpusText}
-            corpusLabel={cfg.corpusLabel}
-            hasRecording={Boolean(fan && recording)}
-          >
-            {fan && recording && (
-              <ProvenanceCard output={recording} hideOutput>
-                <NextTokenFan client:visible {...fan} />
-              </ProvenanceCard>
-            )}
-          </F1ErasDemo>
-        ) : figure.component === "F2ClassifierDemo" ? (
-          <F2ClassifierDemo client:visible />
-        ) : figure.component === "F3TokensDemo" ? (
-          <>
-            <F3TokensDemo client:visible />
-            {fan && recording && (
-              <section class="lesson__fan" aria-label="From tokens to the next token">
-                <h2 class="lesson__fan-title">Then: which token comes next?</h2>
-                <p>
-                  A language model reads the tokens and gives every token in its vocabulary a probability of coming next.
-                  This model uses its own tokenizer, not the cl100k_base one above, so its pieces can differ.
-                </p>
-                <NextTokenFan client:visible {...fan} confidence checkStep>
-                  <ProvenanceCard output={recording} />
-                  {comparison && <div slot="comparison"><ProvenanceCard output={comparison} showPrompt /></div>}
-                </NextTokenFan>
-              </section>
-            )}
-          </>
-        ) : figure.component === "F4ContextWindow" ? (
-          <F4ContextWindow />
-        ) : figure.component === "E1Authorship" ? (
-          <E1Authorship lessonId={lesson.id} config={figure.config} />
-        ) : figure.component === "ClassPolicy" ? (
-          <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
-        ) : figure.component === "T2PromptPairs" ? (
-          <T2PromptPairs />
-        ) : figure.component === "T3HallucinationAutopsy" ? (
-          <T3HallucinationAutopsy />
-        ) : figure.component === "T4ModelDetective" ? (
-          <T4ModelDetective />
-        ) : (
-          <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
-        )
-      ) : (
-        <CompositionView client:visible composition={figure.composition} config={figure.config} />
-      )
-    }
-    {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
-  </figure>
-  </FigureZoom>
-
-  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
-
-  <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-  <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">
-    <TakeawayCard takeaway={lesson.takeaway} />
-  </div>
-
-  {onPath && (
-    <nav class="up-next" aria-label="Next on the course path">
-      {next ? (
-        <a class="up-next__link" href={next.url}>
-          <span class="up-next__kicker">
-            Up next · Lesson {nextN} of {all.length}
-            {next.section !== lesson.section && <> · Part {partNumber(next.section)}: {SECTION_INFO[next.section].name}</>}
-          </span>
-          <span class="up-next__title">{next.title}</span>
-          <span class="up-next__arrow" aria-hidden="true">→</span>
-        </a>
-      ) : (
-        <a class="up-next__link" href="/progress/">
-          <span class="up-next__kicker">You've reached the end of the course</span>
-          <span class="up-next__title">See your progress</span>
-          <span class="up-next__arrow" aria-hidden="true">→</span>
-        </a>
-      )}
+<article class="lesson" data-section={lesson.section} data-lesson={lesson.id}>
+  <header class="lesson__head">
+    <h1>{lesson.title}</h1>
+    <nav class="gsteps" aria-label="Lesson steps">
+      <ol class="gsteps__list">
+        {steps.map((step, i) => (
+          <li>
+            <a class="gsteps__link" href={`#${step.id}`} data-gstep-link={i}>
+              <span class="gsteps__n" aria-hidden="true">{i + 1}</span>
+              <span class="gsteps__title">{step.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <button type="button" class="gsteps__all" data-gstep-all hidden>Show all steps</button>
     </nav>
+  </header>
+
+  {lesson.predict && (
+    <section class="gstep" id="step-predict" data-gstep aria-labelledby="step-predict-title">
+      <p class="gstep__kicker">Step 1 of {steps.length}</p>
+      <h2 class="gstep__title" id="step-predict-title" tabindex="-1">Predict</h2>
+      {lesson.predictChoices ? (
+        <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+      ) : (
+        <p class="gstep__question">{lesson.predict}</p>
+      )}
+      <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue hidden>Continue</button>
+    </section>
   )}
+
+  {proseSteps.map((step, i) => {
+    const meta = steps[i + offset]!;
+    return (
+      <section class="gstep" id={meta.id} data-gstep aria-labelledby={`${meta.id}-title`}>
+        <p class="gstep__kicker">Step {i + offset + 1} of {steps.length}</p>
+        <h2 class="gstep__title" id={`${meta.id}-title`} tabindex="-1">{meta.title}</h2>
+        {step.before && <div class="lesson__prose" set:html={step.before} />}
+        {step.figure && (
+          <Fragment>
+        <FigureZoom client:load label={`${figLabel} · ${figure.title}`}>
+        <figure class="lesson__figure">
+          <figcaption class="visually-hidden">{figLabel} · {figure.title}</figcaption>
+          {
+            figure.composition === "custom" ? (
+              figure.component === "F1ErasDemo" ? (
+                <F1ErasDemo
+                  client:visible
+                  sortItems={cfg.sortItems}
+                  corpusText={cfg.corpusText}
+                  corpusLabel={cfg.corpusLabel}
+                  hasRecording={Boolean(fan && recording)}
+                >
+                  {fan && recording && (
+                    <ProvenanceCard output={recording} hideOutput>
+                      <NextTokenFan client:visible {...fan} />
+                    </ProvenanceCard>
+                  )}
+                </F1ErasDemo>
+              ) : figure.component === "F2ClassifierDemo" ? (
+                <F2ClassifierDemo client:visible />
+              ) : figure.component === "F3TokensDemo" ? (
+                <>
+                  <F3TokensDemo client:visible />
+                  {fan && recording && (
+                    <section class="lesson__fan" aria-label="From tokens to the next token">
+                      <h2 class="lesson__fan-title">Then: which token comes next?</h2>
+                      <p>
+                        A language model reads the tokens and gives every token in its vocabulary a probability of coming next.
+                        This model uses its own tokenizer, not the cl100k_base one above, so its pieces can differ.
+                      </p>
+                      <NextTokenFan client:visible {...fan} confidence checkStep>
+                        <ProvenanceCard output={recording} />
+                        {comparison && <div slot="comparison"><ProvenanceCard output={comparison} showPrompt /></div>}
+                      </NextTokenFan>
+                    </section>
+                  )}
+                </>
+              ) : figure.component === "F4ContextWindow" ? (
+                <F4ContextWindow />
+              ) : figure.component === "E1Authorship" ? (
+                <E1Authorship lessonId={lesson.id} config={figure.config} />
+              ) : figure.component === "ClassPolicy" ? (
+                <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
+              ) : figure.component === "T2PromptPairs" ? (
+                <T2PromptPairs />
+              ) : figure.component === "T3HallucinationAutopsy" ? (
+                <T3HallucinationAutopsy />
+              ) : figure.component === "T4ModelDetective" ? (
+                <T4ModelDetective />
+              ) : (
+                <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
+              )
+            ) : (
+              <CompositionView client:visible composition={figure.composition} config={figure.config} />
+            )
+          }
+          {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
+        </figure>
+        </FigureZoom>
+          </Fragment>
+        )}
+        {step.after && <div class="lesson__prose" set:html={step.after} />}
+        <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue hidden>Continue</button>
+      </section>
+    );
+  })}
+
+  <section class="gstep" id="step-check" data-gstep aria-labelledby="step-check-title">
+    <p class="gstep__kicker">Step {steps.length - 1} of {steps.length}</p>
+    <h2 class="gstep__title" id="step-check-title" tabindex="-1">Check yourself</h2>
+    <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
+    <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue hidden>Continue</button>
+  </section>
+
+  <section class="gstep" id="step-recap" data-gstep aria-labelledby="step-recap-title">
+    <p class="gstep__kicker">Step {steps.length} of {steps.length}</p>
+    <h2 class="gstep__title" id="step-recap-title" tabindex="-1">Recap</h2>
+    <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">
+      <TakeawayCard takeaway={lesson.takeaway} />
+    </div>
+    {lesson.predictChoices && (
+      <p class="gstep__prediction" data-prediction-recap={lesson.id} data-choices={JSON.stringify(lesson.predictChoices.map((c) => c.label))} hidden />
+    )}
+    <h3 class="gstep__branch-title">Where to next?</h3>
+    {onPath && (
+      <nav class="up-next" aria-label="Next on the course path">
+        {next ? (
+          <a class="up-next__link" href={next.url}>
+            <span class="up-next__kicker">
+              Up next · Lesson {nextN} of {all.length}
+              {next.section !== lesson.section && <> · Part {partNumber(next.section)}: {SECTION_INFO[next.section].name}</>}
+            </span>
+            <span class="up-next__title">{next.title}</span>
+            <span class="up-next__arrow" aria-hidden="true">→</span>
+          </a>
+        ) : (
+          <a class="up-next__link" href="/progress/">
+            <span class="up-next__kicker">You've reached the end of the course</span>
+            <span class="up-next__title">See your progress</span>
+            <span class="up-next__arrow" aria-hidden="true">→</span>
+          </a>
+        )}
+      </nav>
+    )}
+    <MechanismLinks lesson={{ ...lesson, url }} all={all} />
+  </section>
 </article>
 
 <style>
@@ -243,3 +308,7 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
     font-size: var(--step-1);
   }
 </style>
+
+<script>
+  import "../../scripts/guided-steps";
+</script>
