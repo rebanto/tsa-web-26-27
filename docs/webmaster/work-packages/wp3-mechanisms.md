@@ -18,7 +18,7 @@
 
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
-| A. F2 classifier | dataset, our classifier, Break It Mode | 3.1 | |
+| A. F2 classifier | dataset, our classifier, Break It Mode | 3.1 | Aman (with Claude agent): classifier + Break It started, branch `f2-classifier-demo` |
 | B. F3 tokenizer + Token Tax | tokenizer, merges panel, 4-language meter | 3.2 | |
 | C. F3 next-word fan | recorded probabilities, fan, training-loss tie-in | 3.3 | |
 | D. Platform hardening | fallbacks, export/import, performance, a11y | 3.4 | |
@@ -76,3 +76,4 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | lanes A–C can start demo logic any time |
 | 2026-11-21 | B | Codex (agent) | Partial WP3.2: pinned real cl100k_base tokenizer; text tiles, IDs, raw UTF-8 bytes, reversible decoding, bounded word-merge trace, lazy vocabulary, generated worked state and draft F3 integration. | Still open: reviewed parallel-language passage and Token Tax activity; real-phone testing; human prose/check/source review; WP3.3 model recordings and next-token activity. F3 remains draft and does not yet declare next-token-probability. |
+| 2026-11-22 | A | Aman, Claude (agent) | Partial WP3.1 on branch `f2-classifier-demo`: our own logistic regression (`src/figures/classifier.ts`) learning from two measurements counted from each headline (ALL-CAPS share, `!` count); chart with the fence and shaded sides; Break It Mode (mislabel 30%, drop half, add noise, overfit) with a prediction before each run, before/after scores on held-back headlines and a numbered random draw; flip a label by hand; try your own headline; live weights and update rule; table fallback; 22 tests. Audited by a second agent (Codex); its findings were fixed except dragging dots. Draft lesson `f2-train-and-break` with 2 checks. Uses **sample headlines written for the draft**, labeled as sample in the figure. | Still open: clear and cite a real headline subset (Webis-Clickbait-17 license unverified) and swap it in for the samples; human lesson prose, takeaways and check review; textbook chapter citation; real-phone test; steward sign-off; the Model Breaker badge. **Team decision needed:** the milestone says the learner drags points, but each dot's position is measured from its headline's text, so moving it would make dot and text disagree. This draft offers flip-a-label and type-your-own-headline instead; decide whether to add dragging anyway. On the sample data, mislabeling usually lowers the score on new headlines while drop half, noise and overfit usually don't. The result text reports what actually happened in each run, so recheck the explanations once real data is in. |
