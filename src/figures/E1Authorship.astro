@@ -1,0 +1,38 @@
+---
+import type { Check } from "../core/contracts/checks";
+import { recordedOutput } from "../core/recorded";
+import { sources } from "../core/content";
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { E1Authorship, type AuthorshipSample } from "./E1Authorship";
+import "../styles/ethics.css";
+
+interface Props {
+  lessonId: string;
+  checks: Check[];
+  config: Record<string, unknown>;
+}
+
+const { lessonId, checks, config } = Astro.props;
+const samples = config.samples as AuthorshipSample[];
+const caseEvidence = config.caseEvidence as { heading: string; fact: string; source?: string }[];
+const registry = sources();
+---
+
+<E1Authorship client:visible lessonId={lessonId} checks={checks} caseEvidence={caseEvidence}
+  samples={samples.map((sample) => ({ id: sample.id, synthetic: "recording" in sample }))}>
+  {samples.map((sample, index) => (
+    <div class="authorship__sample" data-sample={index}>
+      {"recording" in sample ? (
+        <ProvenanceCard output={recordedOutput(sample.recording)} previewWords={24} />
+      ) : (
+        <figure class="authorship__human">
+          <blockquote>{sample.excerpt}</blockquote>
+          <figcaption data-authorship-origin>
+            <a href={`/references/#${sample.source}`}>{registry.find((entry) => entry.id === sample.source)?.authors.join(", ")}</a>
+            {" · "}{sample.location}
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  ))}
+</E1Authorship>

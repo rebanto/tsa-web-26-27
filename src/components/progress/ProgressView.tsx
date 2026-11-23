@@ -6,9 +6,9 @@
  * - Empty state CTA + Mine / Sample toggle + export/import progress code
  */
 import { useState } from "react";
-import { CONFIDENCE_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, completion, firstAnswers, totalXp } from "../../core/selectors";
+import { calibration, completion, ethicsProfile, firstAnswers, totalXp } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
 
 export interface ProgressViewProps {
@@ -25,6 +25,7 @@ export function ProgressView({ shipped }: ProgressViewProps) {
   const xp = totalXp(events);
   const answers = firstAnswers(events);
   const buckets = calibration(answers);
+  const ethics = ethicsProfile(events);
 
   const handleImport = () => {
     try {
@@ -149,6 +150,26 @@ export function ProgressView({ shipped }: ProgressViewProps) {
               </p>
             </div>
           </details>
+        </section>
+        <section className="widget-card" aria-labelledby="ethics-profile-title">
+          <h2 id="ethics-profile-title">Ethics Profile</h2>
+          {ethics.rulings === 0 ? (
+            <p>Finish an Ethics ruling to see which lenses you chose.</p>
+          ) : (
+            <>
+              <p>New evidence changed your call in {ethics.changedCalls} of {ethics.rulings} rulings.</p>
+              <table className="data-table">
+                <thead>
+                  <tr><th scope="col">Lens</th><th scope="col">Times chosen</th></tr>
+                </thead>
+                <tbody>
+                  {ethics.lenses.map(({ lens, count }) => (
+                    <tr key={lens}><th scope="row">{LENS_LABELS[lens]}</th><td>{count}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
         </section>
       </div>
 

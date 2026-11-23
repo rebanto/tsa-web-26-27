@@ -12,6 +12,7 @@ import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
+import E1Authorship from "../../figures/E1Authorship.astro";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import { recordedOutput } from "../../core/recorded";
 import "../../styles/classifier.css";
@@ -91,6 +92,8 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
               </section>
             )}
           </>
+        ) : figure.component === "E1Authorship" ? (
+          <E1Authorship lessonId={lesson.id} checks={lesson.checks} config={figure.config} />
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )
@@ -101,7 +104,8 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
     {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
   </figure>
 
-  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />
+  {figure.component !== "E1Authorship" &&
+    <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} />}
 
   <MechanismLinks lesson={{ ...lesson, url }} all={all} />
   <TakeawayCard takeaway={lesson.takeaway} />

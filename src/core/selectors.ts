@@ -1,10 +1,9 @@
 /**
  * Everything Progress shows is computed here from events. Pure functions, no
  * storage access, so they work the same for `mine` and `sample` profiles.
- * (The Ethics Profile selector is built in WP5.1 on the same events.)
  */
-import type { CheckAnsweredEvent, ProgressEvent } from "./contracts/events";
-import { CONFIDENCE_LEVELS, SECTIONS, type Confidence, type Section } from "./contracts/vocab";
+import type { CheckAnsweredEvent, EthicsRulingEvent, ProgressEvent } from "./contracts/events";
+import { CONFIDENCE_LEVELS, LENSES, SECTIONS, type Confidence, type Section } from "./contracts/vocab";
 import { ETHICS_STEP_XP, scoreCalibration, scoreFactual } from "./scoring";
 
 /** Only the first answer to each check counts, so re-answering can't farm XP. */
@@ -18,8 +17,28 @@ export function firstAnswers(events: readonly ProgressEvent[]): CheckAnsweredEve
 
 export function totalXp(events: readonly ProgressEvent[]): number {
   const factual = firstAnswers(events).reduce((sum, a) => sum + scoreFactual(a.correct), 0);
-  const rulings = new Set(events.filter((e) => e.type === "ethics.ruling").map((e) => e.checkId));
-  return factual + rulings.size * ETHICS_STEP_XP;
+  return factual + firstRulings(events).length * ETHICS_STEP_XP;
+}
+
+function firstRulings(events: readonly ProgressEvent[]): EthicsRulingEvent[] {
+  const seen = new Map<string, EthicsRulingEvent>();
+  for (const event of events) {
+    if (event.type === "ethics.ruling" && !seen.has(event.checkId)) seen.set(event.checkId, event);
+  }
+  return [...seen.values()];
+}
+
+/** Practice retries leave the profile from the learner's first rulings intact. */
+export function ethicsProfile(events: readonly ProgressEvent[]) {
+  const rulings = firstRulings(events);
+  return {
+    rulings: rulings.length,
+    changedCalls: rulings.filter(({ initialCall, finalCall }) => initialCall !== finalCall).length,
+    lenses: LENSES.map((lens) => ({
+      lens,
+      count: rulings.filter(({ lenses }) => lenses.includes(lens)).length,
+    })),
+  };
 }
 
 export interface SectionCompletion {

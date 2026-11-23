@@ -10,17 +10,24 @@ interface Props {
   output: RecordedOutput;
   /** Hide the output text when the page already shows it another way (e.g. as a chart). */
   hideOutput?: boolean;
+  /** Show an unattributed excerpt during an authorship guess. The enclosing figure reveals the caption. */
+  previewWords?: number;
 }
-const { output, hideOutput = false } = Astro.props;
+const { output, hideOutput = false, previewWords } = Astro.props;
+const words = output.output.split(/\s+/);
+const excerpt = previewWords && words.length > previewWords
+  ? `${words.slice(0, previewWords).join(" ")} …`
+  : undefined;
 ---
 
 <figure class="prov" data-ai-example>
-  {!hideOutput && <blockquote class="prov__output">{output.output}</blockquote>}
-  <figcaption>
+  {!hideOutput && <blockquote class="prov__output">{excerpt ?? output.output}</blockquote>}
+  <figcaption data-authorship-origin={previewWords ? "" : undefined}>
     <details class="prov__details">
       <summary class="prov__label">
         <span>Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time></span>
       </summary>
+      {excerpt && <blockquote class="prov__output">{output.output}</blockquote>}
       <dl class="prov__meta">
         <dt>Prompt</dt>
         <dd class="mono">{output.prompt}</dd>

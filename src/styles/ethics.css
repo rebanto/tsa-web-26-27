@@ -1,0 +1,38 @@
+.authorship__sample,
+.authorship[data-revealed="false"] [data-authorship-origin] {
+  display: none;
+}
+
+[data-highlight-ai] .authorship[data-revealed="false"] [data-authorship-origin] {
+  display: block;
+}
+
+.authorship[data-current="0"] [data-sample="0"],
+.authorship[data-current="1"] [data-sample="1"],
+.authorship[data-current="2"] [data-sample="2"],
+.authorship[data-current="3"] [data-sample="3"],
+.authorship[data-current="4"] [data-sample="4"],
+.authorship[data-current="5"] [data-sample="5"] {
+  display: block;
+}
+
+.authorship__human,
+.authorship .prov {
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+}
+
+.authorship__human blockquote,
+.authorship .prov__output {
+  margin: 0;
+  font: inherit;
+}
+
+.authorship__human a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
