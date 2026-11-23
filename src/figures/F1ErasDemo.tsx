@@ -32,17 +32,17 @@ const DEFAULT_SORT: F1SortItem[] = [
     why: "Follows one hand-written threshold rule.",
   },
   {
-    label: "Phone keyboard suggesting your next word",
+    label: "Keyboard predictor trained on sample sentences",
     category: "learned",
-    why: "Learns word patterns from large text examples.",
+    why: "Uses patterns learned from sample sentences.",
   },
   {
-    label: "1966 ELIZA therapist bot reflecting 'I feel...' sentences",
+    label: "ELIZA's 1966 DOCTOR script",
     category: "rules",
-    why: "Matches hand-written regex patterns—zero learning.",
+    why: "Uses written rules to take sentences apart and put replies together.",
   },
   {
-    label: "Spam filter catching unfamiliar scam emails",
+    label: "Spam filter trained on labeled emails",
     category: "learned",
     why: "Trained on examples labeled spam vs. safe.",
   },
@@ -175,7 +175,7 @@ export function F1ErasDemo({
         </div>
 
         {era === "eliza" && (
-          <div className="era-panel">
+            <div className="era-panel">
             <ul className="eliza-log">
               {elizaHistory.map((turn, idx) => (
                 <li key={`${turn.user}-${idx}`} className="eliza-turn">
@@ -209,6 +209,7 @@ export function F1ErasDemo({
                 type="button"
                 className="button"
                 data-variant="primary"
+                disabled={!elizaInput.trim()}
                 onClick={submitEliza}
               >
                 Send
@@ -243,7 +244,7 @@ export function F1ErasDemo({
                 data-variant="primary"
                 onClick={() => setMarkovOut(generateMarkov(markovModel, markovStart, 12))}
               >
-                Generate 12 words
+                Generate up to 12 words
               </button>
             </div>
             <blockquote className="markov-output mono">{markovOut.text}</blockquote>
@@ -261,8 +262,8 @@ export function F1ErasDemo({
         {era === "transformer" && (
           <div className="era-panel">
             <p>
-              Modern Transformers compute next-word probabilities across all earlier words in the
-              context window—unlike ELIZA&apos;s fixed regex patterns or a 1-word Markov table.
+              This recording shows a Transformer using earlier tokens in the text to predict what
+              comes next. A token can be a word, part of a word or punctuation.
             </p>
             {fan ? (
               <NextTokenFan {...fan}>{children}</NextTokenFan>

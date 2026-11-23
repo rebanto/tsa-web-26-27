@@ -252,6 +252,18 @@ interface ToolSpec {
   citations: string;
   privacyNote: string;
   checkedOn: string;
+  sources?: Record<string, string>;
+}
+
+function ToolSources({ sources }: { sources?: ToolSpec["sources"] }) {
+  if (!sources) return null;
+  return (
+    <ul className="spec-sources" aria-label="Tool sources">
+      {Object.entries(sources).map(([label, id]) => (
+        <li key={id}><a href={`/references/#${id}`}>{label}</a></li>
+      ))}
+    </ul>
+  );
 }
 
 function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
@@ -310,6 +322,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
               <strong>Privacy:</strong> {tool.privacyNote}
             </p>
             <p className="mono spec-card__checked">Checked on {tool.checkedOn}</p>
+            <ToolSources sources={tool.sources} />
           </li>
         ))}
       </ul>
@@ -337,6 +350,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
                 <td>
                   {tool.privacyNote}{" "}
                   <span className="mono">(Checked {tool.checkedOn})</span>
+                  <ToolSources sources={tool.sources} />
                 </td>
               </tr>
             ))}

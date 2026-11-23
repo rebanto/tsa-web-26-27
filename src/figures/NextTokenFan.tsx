@@ -119,7 +119,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
               <li key={candidate.token} className="fan__bar" data-chosen={candidate.token === position.token || undefined}>
                 <span className="fan__token mono">{showToken(candidate.token)}</span>
                 <span className="fan__track" aria-hidden="true">
-                  <span className="fan__fill" style={{ width: `${Math.max(candidate.p * 100, 0.5)}%` }} />
+                  <span className="fan__fill" style={{ width: `${candidate.p * 100}%` }} />
                 </span>
                 <span className="fan__p mono">{percent(candidate.p)}</span>
               </li>
@@ -127,7 +127,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             <li className="fan__bar fan__bar--rest">
               <span className="fan__token">All other tokens</span>
               <span className="fan__track" aria-hidden="true">
-                <span className="fan__fill" style={{ width: `${Math.max(remainder * 100, 0.5)}%` }} />
+                <span className="fan__fill" style={{ width: `${remainder * 100}%` }} />
               </span>
               <span className="fan__p mono">{percent(remainder)}</span>
             </li>
@@ -144,8 +144,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
               </button>
             ) : (
               <p className="fan__done">
-                Finished: <span className="mono">{showToken(positions.map((p) => p.token).join(""))}</span>. The model stopped
-                when <span className="mono">[end of reply]</span> became its top choice.
+                Recorded reply: <span className="mono">{positions.map((p) => p.token).join("")}</span>
               </p>
             )}
             <button

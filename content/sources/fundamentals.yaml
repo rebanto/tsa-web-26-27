@@ -30,8 +30,9 @@
   container: Communications of the ACM, vol. 9, no. 1, pp. 36–45
   url: https://dl.acm.org/doi/10.1145/365153.365168
   usedIn: [f1-rules-learned-eras]
-  verified: false
-  note: Planned for F1 (ELIZA rule-based demo).
+  accessed: "2026-11-23"
+  verified: true
+  note: "Planned for F1 (ELIZA rule-based demo). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the original paper (Purdue scan), confirming the January 1966 issue, pages 36–45, keyword-triggered decomposition and templates that reassemble replies."
 
 - id: weizenbaum-1976
   kind: book
@@ -40,20 +41,23 @@
   year: 1976
   container: W. H. Freeman
   usedIn: [f1-rules-learned-eras]
-  verified: false
-  note: "Planned for F1 (the ELIZA effect). Verify the passage before quoting."
+  url: "https://cyborgdigitalculture.wordpress.com/wp-content/uploads/2013/09/24-weizenbaum-03.pdf"
+  accessed: "2026-11-23"
+  verified: true
+  note: "Planned for F1 (the ELIZA effect). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the 1976 introduction in the excerpted facsimile. Weizenbaum recounts that his secretary asked him to leave after a few exchanges with DOCTOR."
 
 - id: carroll-1865
   kind: book
-  title: "Alice's Adventures in Wonderland (Public Domain Corpus Excerpt)"
+  title: "Alice's Adventures in Wonderland"
   authors: [Lewis Carroll]
   year: 1865
-  container: Macmillan / Project Gutenberg
-  url: https://www.gutenberg.org/ebooks/11
+  container: "Macmillan (1865); Project Gutenberg eBook 11, Millennium Fulcrum Edition 3.0"
+  url: "https://ftp.gwdg.de/pub/misc/gutenberg/1/11/11-pdf.pdf"
   usedIn: [f1-rules-learned-eras]
-  license: Public domain
-  verified: false
-  note: Opening paragraph used for F1's Markov chain count table.
+  license: "Public domain in the United States"
+  accessed: "2026-11-23"
+  verified: true
+  note: "Opening paragraph used for F1's Markov chain count table. Verified by Codex (agent) 2026-11-23 at the team lead's request: Compared the demo corpus with Chapter I of Project Gutenberg eBook #11 (Millennium Fulcrum Edition 3.0, GWDG mirror). The tokenized opening paragraph matches."
 
 - id: petrov-2023
   kind: paper
@@ -73,8 +77,10 @@
   authors: [Daniel Jurafsky, James H. Martin]
   container: 3rd edition draft
   usedIn: [f1-rules-learned-eras, f2-train-and-break]
-  verified: false
-  note: Planned for F1 & F3 (language models and n-gram probabilities) and F2 (logistic regression). Pick the chapter and edition date when citing.
+  url: "https://web.stanford.edu/~jurafsky/slp3/"
+  accessed: "2026-11-23"
+  verified: true
+  note: "Planned for F1 & F3 (language models and n-gram probabilities) and F2 (logistic regression). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the authors' third-edition draft. The N-gram Language Models and Transformers chapters support the word-pair probabilities and prediction from prior text used in F1."
 
 - id: gneiting-raftery-2007
   kind: paper
@@ -115,12 +121,12 @@
   title: Qwen2.5-1.5B-Instruct
   authors: [Qwen Team, Alibaba Cloud]
   year: 2024
-  url: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+  url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
   license: Apache-2.0
-  accessed: "2026-11-22"
+  accessed: "2026-11-23"
   usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
-  verified: false
-  note: "Open-weights model used for the recorded next-token probabilities. Pinned to commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306; run offline on our own computer (float32, greedy), so captures cost nothing and reproduce exactly. Agent confirmed the Apache-2.0 LICENSE file in that commit on 2026-11-22."
+  verified: true
+  note: "Open-weights model used for the recorded next-token probabilities. Pinned to commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306; run offline on our own computer (float32, greedy), so captures cost nothing and reproduce exactly. Agent confirmed the Apache-2.0 LICENSE file in that commit on 2026-11-22. Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the pinned Qwen repository and confirmed its model name and Apache-2.0 license. Matched the revision and model to the F1 and F3 capture metadata."
 
 - id: qwen25-report-2024
   kind: paper
@@ -130,5 +136,6 @@
   container: arXiv:2412.15115
   url: https://arxiv.org/abs/2412.15115
   usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
-  verified: false
-  note: "Describes the model family used for the recordings. Agent matched title and ID against the arXiv API on 2026-11-22."
+  accessed: "2026-11-23"
+  verified: true
+  note: "Describes the model family used for the recordings. Agent matched title and ID against the arXiv API on 2026-11-22. Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the original arXiv report and confirmed title, date, authoring team and Qwen2.5 model family."

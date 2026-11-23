@@ -5,8 +5,8 @@ order: 3
 title: "Who's responsible? (Air Canada)"
 status: draft
 takeaway:
-  howItWorks: "Draft takeaway (human-written before shipping): neither the ruling nor Air Canada states how the bot worked under the hood, though its confident wrong answer echoed how automated systems generate plausible text without checking real rules."
-  so: "Draft takeaway (human-written before shipping): whoever deploys an AI tool on their site stays responsible for what it tells customers."
+  howItWorks: "The chatbot gave instructions that conflicted with Air Canada's fare policy. The ruling leaves the chatbot's design unknown."
+  so: "If you run a support bot, decide who will keep its answers accurate and where it should send people when it can't confirm a policy."
   sources: [moffatt-v-air-canada-2024]
 because: [next-token-probability]
 figure:
@@ -18,45 +18,49 @@ figure:
   config:
     steps:
       - heading: "Passenger asks about bereavement fares"
-        fact: "After his grandmother passed away, Jake Moffatt used Air Canada's website support chatbot to ask how bereavement fare discounts worked."
+        fact: "In November 2022, after their grandmother died, Jake Moffatt asked Air Canada's website chatbot about reduced fares for bereavement travel."
       - heading: "The chatbot gives wrong instructions"
-        fact: "The bot told Moffatt he could book regular-fare tickets right away and apply retroactively for a bereavement refund within 90 days—even though the linked Air Canada webpage stated retroactive claims were not allowed."
-      - heading: "Air Canada's 'separate legal entity' defense"
-        fact: "Air Canada denied the refund and argued before British Columbia's Civil Resolution Tribunal that the airline should not be liable because the chatbot was a separate legal entity responsible for its own actions."
+        fact: "The chatbot said a traveler could request the reduced fare within 90 days of the ticket's issue date, even after flying. The page it linked to said the policy excluded requests made after travel."
+      - heading: "Moffatt requests the discount"
+        fact: "Moffatt relied on the chatbot when booking two flights and applied within 90 days. Air Canada acknowledged the chatbot's words were misleading. The parties could not resolve the refund request."
 checks:
   - id: e3-ruling-liability
     type: ruling
     theme: accountability
-    prompt: "Who should be legally and ethically responsible when a company's official support bot contradicts a linked policy page?"
+    prompt: "Who should be responsible when a company's support bot contradicts its policy page?"
     payload:
       options:
-        - "Air Canada is responsible for what its official website bot states"
-        - "The passenger is responsible for clicking and checking the linked policy page"
-        - "Both share responsibility"
-      newEvidence: "The chatbot sat inside Air Canada's official support interface, and Moffatt relied on it while booking urgent family travel."
+        - "The airline, because it publishes both answers"
+        - "The passenger, because the chatbot links to the policy"
+        - "Both, because the airline publishes the answer and the passenger can check it"
+      newEvidence: "Moffatt also called Air Canada about the reduced fare. The call established an approximate price, but the tribunal found no evidence that the employee addressed later refund requests."
     explanation: "Weigh who controls the tool, who benefits from automating support, and what a reasonable user expects when an official company site answers a question."
     sources: [moffatt-v-air-canada-2024]
-    outcome: "On February 14, 2024 (Moffatt v. Air Canada, 2024 BCCRT 149), Tribunal Member Christopher C. Rivers ruled Air Canada liable for negligent misrepresentation, rejected the 'separate legal entity' argument, and awarded CAD $812.02 total ($650.88 damages, $36.14 interest, $125.00 tribunal fees)."
-    lenses: [benefits-costs, disclosure, verification]
-    counterArgument: "Supporters of shared responsibility note that the chatbot included a direct link to the written policy page—raising the question of how much verification users must still do when reading automated summaries."
+    outcome: "On February 14, 2024, Tribunal Member Christopher C. Rivers found Air Canada liable for negligent misrepresentation. He described the airline's defense as effectively treating the chatbot as a separate legal entity. The order in paragraph 44 was CA$812.02 ($650.88 in damages, $36.14 in pre-judgment interest, and $125 in tribunal fees)."
+    lenses: [benefits-costs, consent, disclosure, substitution, verification]
+    counterArgument: "The chatbot linked to the written policy, so Moffatt could have caught the conflict. Rivers found that Air Canada gave customers no reason to trust one part of its website over another."
   - id: e3-ruling-disclosure
     type: ruling
     theme: accountability
     prompt: "If a school or business deploys an automated support bot, what disclosure or guardrail should be required?"
     payload:
       options:
-        - "Human verification before stating binding policy or money rules"
-        - "A warning banner alone saying the bot may make mistakes"
-        - "Restrict the bot to links only, with no generated policy promises"
-    explanation: "Compare a disclaimer banner against structural limits on what an unverified bot is allowed to answer."
+        - "Send questions about money and policy to a staff member"
+        - "Let the bot answer and put a mistake warning beside the reply"
+        - "Show a link to the official policy for those questions"
+    explanation: "Think about what a warning tells someone and what each option actually does when the bot has outdated information."
     sources: [moffatt-v-air-canada-2024]
-    outcome: "The tribunal held that Air Canada failed to take reasonable care to ensure its chatbot was accurate—a disclaimer alone did not shift legal responsibility onto the passenger."
-    lenses: [benefits-costs, consent, disclosure, verification]
-    counterArgument: "Strict human review of every answer defeats the speed and 24/7 availability that make automated support useful; defenders argue clear UI warnings plus links strike a workable balance for routine questions."
+    outcome: "The tribunal found that Air Canada failed to take reasonable care to ensure its chatbot was accurate. The decision addressed the contradictory link and reply on Air Canada's site. Your choice is about which safeguard to put in place before someone relies on a reply."
+    lenses: [benefits-costs, consent, disclosure, substitution, verification]
+    counterArgument: "Sending every policy question to staff can make people wait for basic information. An official link can help immediately, but someone still has to keep that page current and easy to understand."
 sources: [moffatt-v-air-canada-2024]
 terms: ["Five Ethical Lenses"]
 ---
 
-*Draft outline — teammate-written ~250-word case narrative and primary ruling check required before flipping `status` to `shipped`.*
+You're buying a ticket to get to a funeral. The airline's chatbot says you can ask for a lower fare after you fly. The policy page it links to says the opposite. Which answer would you trust while you're trying to book?
 
-In *Moffatt v. Air Canada* (2024), a passenger relied on an airline website's support chatbot regarding bereavement fares. Neither the published ruling nor Air Canada specifies whether the bot used a language model or scripted rules, making it a clear accountability case regardless of internal architecture.
+That's what Jake Moffatt faced in [*Moffatt v. Air Canada*](/references/#moffatt-v-air-canada-2024). The timeline follows the advice, the bookings and the request for a discount. Make your call before opening the outcome.
+
+Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to work through your choice. Who saves time when a bot handles questions, and who loses money when the answer is wrong? What would let the passenger know an answer needs checking? Who can fix it if a policy changes?
+
+The [decision](/references/#moffatt-v-air-canada-2024) describes the reply and its effect on Moffatt. It leaves open how the chatbot produced the words. If a support bot uses a language model to predict the next piece of text, it can assemble a convincing policy answer without checking the policy. The cost to the passenger comes from relying on the wrong instructions, whatever produced them.
