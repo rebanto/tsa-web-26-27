@@ -1,24 +1,67 @@
 /**
- * The check bar holds the confidence dial and the answer button. On phones it
- * sticks to the bottom of the screen in thumb reach, just above the tab bar
- * (mobile.md, "Touch and input"); from 900px up it sits inline.
+ * The check bar holds the confidence dial and the answer button.
+ *
+ * It sits in normal flow under its options until the check has a selection
+ * (`docked`). Only then, on a phone, does it dock to the bottom of the screen
+ * in thumb reach, just above the tab bar (mobile.md, "Touch and input"), so it
+ * never covers a question nobody has touched. When it docks, the chosen
+ * answer is scrolled clear of it if the bar would sit on top of it. From
+ * 900px up it always sits inline.
  *
  * The outer element is the sticky container; the inner one carries the
- * layout and, while the bar is actually stuck, its surface and shadow
- * (CSS scroll-state queries, with a plain hairline as the fallback).
+ * layout and, while the bar is actually stuck, its surface and shadow (CSS
+ * scroll-state queries, with a plain hairline as the fallback). checks.css.
  */
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 export interface CheckBarProps {
   children: ReactNode;
-  /** True while a check is active, so only one bar sticks at a time. */
+  /** True while a check is active (not yet answered), so only one bar docks at a time. */
   active: boolean;
+  /**
+   * True once the check has a selection (an option picked, an item sorted).
+   * The bar only docks on phones when it is both active and docked. Leave it
+   * out and the bar stays in normal flow.
+   */
+  docked?: boolean;
+  /**
+   * Short text shown beside a disabled button, saying what is missing
+   * ("Pick an answer first"). Hidden by CSS once the button is enabled.
+   */
+  hint?: ReactNode;
 }
 
-export function CheckBar({ children, active }: CheckBarProps) {
+/** What counts as "the chosen answer" inside a check (outside the bar itself). */
+const SELECTED =
+  '[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], input:checked';
+
+export function CheckBar({ children, active, docked = false, hint }: CheckBarProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isDocked = active && docked;
+
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    if (!isDocked || !bar || typeof window === "undefined") return;
+    if (!window.matchMedia("(max-width: 899px)").matches) return;
+    const scope = bar.parentElement;
+    if (!scope) return;
+    const picked = [...scope.querySelectorAll<HTMLElement>(SELECTED)].filter((el) => !bar.contains(el));
+    const target = picked.at(-1);
+    if (!target) return;
+    const barTop = bar.getBoundingClientRect().top;
+    const overlap = target.getBoundingClientRect().bottom + 12 - barTop;
+    if (overlap > 0) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top: overlap, behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [isDocked]);
+
   return (
-    <div className="check-bar" data-active={active || undefined}>
-      <div className="check-bar__inner">{children}</div>
+    <div ref={ref} className="check-bar" data-active={active || undefined} data-docked={isDocked || undefined}>
+      <div className="check-bar__inner">
+        {children}
+        {hint ? <span className="check-hint">{hint}</span> : null}
+      </div>
     </div>
   );
 }

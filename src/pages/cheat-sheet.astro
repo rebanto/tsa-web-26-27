@@ -3,6 +3,8 @@
  * Cheat Sheet: every lesson's takeaway in teaching order (Fundamentals, then
  * Tools, then Ethics), then the glossary as a term / definition list. Each
  * term keeps its `#term-<slug>` anchor: lesson <Term> links point at it.
+ * Section anchors under Takeaways, an A–Z index under Terms, and a Print
+ * button with a print stylesheet that turns the page into a handout.
  */
 import Base from "../layouts/Base.astro";
 import { glossary, lessons } from "../core/content";
@@ -20,26 +22,40 @@ const slug = (t: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 const lessonById = new Map(all.map((l) => [l.data.id, l]));
+/** A–Z: each letter that starts a term links to its first term. */
+const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${slug(t.term)}`])).entries()];
 ---
 
 <Base title="Cheat Sheet" runningHead={{ full: "Cheat Sheet · Takeaways and terms", short: "Cheat Sheet" }}>
   <header class="cs-head">
     <h1>Cheat Sheet</h1>
     <p class="lede">Every lesson’s takeaway in teaching order, then the terms the lessons use.</p>
-    <nav class="cs-jump" aria-label="On this page">
-      <a href="#takeaways">Takeaways</a>
-      <a href="#terms">Terms</a>
-    </nav>
+    <div class="cs-tools">
+      <nav class="cs-jump" aria-label="On this page">
+        <a href="#takeaways">Takeaways</a>
+        <a href="#terms">Terms</a>
+      </nav>
+      <button type="button" class="button cs-print" data-print hidden>Print this sheet</button>
+    </div>
   </header>
 
   <section class="cs-block" aria-labelledby="takeaways">
     <h2 id="takeaways" class="cs-h2">Takeaways</h2>
     {
+      bySection.length > 1 && (
+        <nav class="cs-index" aria-label="Takeaways by section">
+          {bySection.map(({ section }) => (
+            <a href={`#takeaways-${section}`}>{SECTION_INFO[section].name}</a>
+          ))}
+        </nav>
+      )
+    }
+    {
       bySection.length === 0 ? (
         <p class="muted">Takeaways appear here in teaching order as each lesson passes review.</p>
       ) : (
         bySection.map(({ section, list }) => (
-          <div class="cs-group">
+          <div class="cs-group" id={`takeaways-${section}`}>
             <h3 class="cs-group__title">
               {SECTION_INFO[section].name}
               <span class="cs-group__q">{SECTION_INFO[section].question}</span>
@@ -67,6 +83,15 @@ const lessonById = new Map(all.map((l) => [l.data.id, l]));
 
   <section class="cs-block" aria-labelledby="terms">
     <h2 id="terms" class="cs-h2">Terms</h2>
+    {
+      letters.length > 1 && (
+        <nav class="cs-index cs-index--az" aria-label="Terms A to Z">
+          {letters.map(([letter, id]) => (
+            <a href={`#${id}`}>{letter}</a>
+          ))}
+        </nav>
+      )
+    }
     <dl class="cs-terms">
       {
         terms.map((item) => {
@@ -116,6 +141,15 @@ const lessonById = new Map(all.map((l) => [l.data.id, l]));
   </section>
 </Base>
 
+<script>
+  // Printing needs JavaScript, so the button only appears when it works.
+  const print = document.querySelector<HTMLButtonElement>("[data-print]");
+  if (print) {
+    print.hidden = false;
+    print.addEventListener("click", () => window.print());
+  }
+</script>
+
 <style>
   .cs-head {
     max-width: var(--column);
@@ -127,11 +161,47 @@ const lessonById = new Map(all.map((l) => [l.data.id, l]));
     line-height: 1.02;
     margin-bottom: var(--space-3);
   }
+  .cs-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+  }
   .cs-jump {
     display: flex;
     gap: var(--space-5);
     font-size: var(--step--1);
     font-weight: 650;
+  }
+  /* Small in-section index: track anchors, A–Z letters. */
+  .cs-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-2);
+    border-bottom: var(--hairline);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .cs-index a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .cs-index--az {
+    gap: 0 var(--space-1);
+  }
+  .cs-index--az a {
+    justify-content: center;
+    min-width: 2rem;
+    text-decoration: none;
+  }
+  .cs-index--az a:hover {
+    text-decoration: underline;
+  }
+  .cs-group {
+    scroll-margin-top: var(--space-5);
   }
   .cs-jump a {
     display: inline-flex;
@@ -198,12 +268,9 @@ const lessonById = new Map(all.map((l) => [l.data.id, l]));
     margin: 0;
   }
   .cs-take__pair dt {
-    font-size: var(--step--2);
-    font-weight: 650;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-size: var(--step--1);
+    font-weight: 600;
     color: var(--ink-muted);
-    padding-top: 0.2rem;
   }
   .cs-take__pair dd {
     margin: 0 0 var(--space-2);
@@ -273,6 +340,75 @@ const lessonById = new Map(all.map((l) => [l.data.id, l]));
   @media (min-width: 900px) {
     .cs-head {
       padding-top: var(--space-5);
+    }
+    .cs-group,
+    .cs-term,
+    .cs-block,
+    .cs-h2 {
+      scroll-margin-top: calc(3.5rem + var(--space-5));
+    }
+  }
+
+  /* ---------- Print: a compact handout ---------- */
+  @media print {
+    .cs-tools,
+    .cs-index {
+      display: none;
+    }
+    .cs-head {
+      margin-bottom: 10pt;
+      padding: 0;
+    }
+    .cs-head h1 {
+      font-size: 20pt;
+      margin-bottom: 2pt;
+    }
+    .cs-head .lede {
+      font-size: 10pt;
+      color: #333;
+    }
+    .cs-block {
+      max-width: none;
+      margin-bottom: 12pt;
+    }
+    .cs-h2 {
+      font-size: 13pt;
+      padding-bottom: 3pt;
+      border-bottom-color: #000;
+      break-after: avoid;
+    }
+    .cs-group {
+      margin-top: 8pt;
+    }
+    .cs-group__title {
+      font-size: 11pt;
+      break-after: avoid;
+    }
+    .cs-take,
+    .cs-term {
+      display: grid;
+      grid-template-columns: 9.5rem 1fr;
+      gap: 0 10pt;
+      padding-block: 5pt;
+      break-inside: avoid;
+    }
+    .cs-take__pair {
+      grid-template-columns: 5rem 1fr;
+    }
+    .cs-take__pair dd {
+      margin-bottom: 2pt;
+    }
+    .cs-term:target {
+      background: none;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+    .cs-term__meta {
+      display: none;
+    }
+    .cs-take__title a,
+    .cs-term__name {
+      color: #000;
     }
   }
 </style>

@@ -8,12 +8,14 @@ import type { HowItWorks } from "../../core/contracts/lesson";
 
 interface Props {
   panel: HowItWorks;
+  bodyOnly?: boolean;
 }
-const { panel } = Astro.props;
+const { panel, bodyOnly = false } = Astro.props;
+const Wrapper = bodyOnly ? Fragment : "details";
 ---
 
-<details class="how disclosure">
-  <summary class="how__summary">How this works</summary>
+<Wrapper class="how disclosure">
+  {!bodyOnly && <summary class="how__summary">How this works</summary>}
   <div class="how__body">
     <p>{panel.summary}</p>
     {
@@ -29,7 +31,7 @@ const { panel } = Astro.props;
       )
     }
   </div>
-</details>
+</Wrapper>
 
 <style>
   .how {

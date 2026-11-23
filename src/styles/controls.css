@@ -125,18 +125,24 @@
   color: var(--accent-strong);
 }
 
-/* Disabled: flat, grey, obviously off, still legible. Never washed accent. */
+/* Disabled: an empty outline with muted text. Obviously off, still legible,
+   never a grey slab and never washed accent. Transparent, so it works on
+   paper and on a sunk stage alike. Pair it with a .check-hint saying what's
+   missing when the reason isn't obvious. */
 .button:disabled,
 .button[aria-disabled="true"],
 .button--primary:disabled,
 .button[data-variant="primary"]:disabled {
-  /* Translucent ink, so it reads as "off" on paper and on a sunk stage alike. */
-  background: rgb(29 28 26 / 0.07);
-  border-color: transparent;
+  background: transparent;
+  border-color: var(--rule-strong);
   box-shadow: none;
   color: var(--ink-disabled);
   cursor: not-allowed;
   transform: none;
+}
+.button--quiet:disabled,
+.button[data-variant="quiet"]:disabled {
+  border-color: transparent;
 }
 /* A chosen answer stays visible after the check locks. */
 .button[aria-pressed="true"]:disabled {

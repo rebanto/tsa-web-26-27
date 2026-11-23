@@ -1,5 +1,5 @@
 /* Progress page. Imported by src/pages/progress.astro.
- * No boxes except the empty-state panel: type, hairlines and whitespace. */
+ * No boxes: type, hairlines and whitespace. */
 
 .pv-head {
   max-width: var(--column);
@@ -14,9 +14,8 @@
   margin-bottom: var(--space-5);
 }
 
-.pv-switch {
-  max-width: 20rem;
-  margin-bottom: var(--space-6);
+.pv-profile {
+  margin: 0 0 var(--space-5) calc(-1 * var(--space-3));
 }
 
 .pv-actions {
@@ -26,28 +25,26 @@
   gap: var(--tap-gap);
 }
 
-/* ---------- Empty state: the one emphasized block ---------- */
+/* ---------- Empty state and totals ---------- */
 .pv-empty {
   max-width: var(--column);
   margin-bottom: var(--space-7);
-  padding: var(--space-5);
-  border: var(--hairline);
-  border-radius: var(--radius-3);
-  background: var(--paper-raised);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--ink);
 }
 .pv-empty__title {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-1);
   font-size: var(--step-2);
   font-weight: var(--weight-heading);
   letter-spacing: var(--tracking-heading);
   line-height: var(--leading-tight);
 }
 .pv-empty__text {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
   color: var(--ink-muted);
 }
 
-/* ---------- Totals ---------- */
+/* Three equal stats, values on one baseline, the XP working underneath. */
 .pv-summary {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -59,45 +56,27 @@
 :where(.pv-stat) p {
   margin: 0;
 }
-.pv-stat--xp {
+.pv-stat--xp,
+.pv-how {
   grid-column: 1 / -1;
 }
 .pv-stat__label {
   margin-bottom: var(--space-1);
-  font-size: var(--step--2);
-  font-weight: 650;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--step--1);
+  font-weight: 600;
   color: var(--ink-muted);
 }
 .pv-stat__value {
-  font-size: var(--step-5);
+  font-size: var(--step-4);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: var(--tracking-display);
-  font-variant-numeric: tabular-nums;
-}
-.pv-stat__value--small {
-  font-size: var(--step-3);
-  font-weight: 650;
 }
 .pv-stat__unit {
-  font-size: 0.5em;
+  font-size: var(--step--1);
   font-weight: 600;
   letter-spacing: 0;
   color: var(--ink-muted);
-}
-.pv-stat__value--small .pv-stat__unit {
-  font-size: 0.6em;
-}
-.pv-stat__working {
-  margin-top: var(--space-2);
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-}
-.pv-stat__working .num {
-  color: var(--ink);
-  font-weight: 650;
 }
 
 /* ---------- Sections ---------- */
@@ -201,86 +180,122 @@
 
 /* ---------- Calibration ---------- */
 .pv-cal {
-  display: grid;
-  gap: var(--space-4);
-  padding-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: var(--hairline);
 }
-.pv-cal__text p {
-  max-width: 34rem;
+.pv-cal__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
 }
-.pv-cal__read {
-  font-size: var(--step--1);
-}
-.pv-cal__chart {
-  min-width: 0;
-  max-width: 34rem;
-}
-.pv-chart {
-  position: relative;
+.pv-cal__head h2 {
   margin: 0;
 }
-.pv-chart svg {
-  display: block;
+.pv-cal__body {
+  display: grid;
+  gap: var(--space-4);
+}
+.pv-cal__view {
+  min-width: 0;
+}
+.pv-chart {
+  max-width: 28rem;
+  margin: 0;
+}
+.pv-chart__plot {
+  position: relative;
+  height: clamp(10rem, 45vw, 13rem);
+  margin: var(--space-3) 1.25rem 1.5rem 2.75rem;
+  border-left: 1px solid var(--control);
+}
+.pv-chart__plot svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  height: 100%;
 }
 .pv-chart__grid {
-  stroke: var(--rule);
-  stroke-width: 1;
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: var(--rule);
 }
-.pv-chart__tick {
-  fill: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
+.pv-chart__grid:first-of-type {
+  background: var(--control);
+}
+.pv-chart__axis,
+.pv-chart__tick-x,
+.pv-chart__tick-y {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
 }
 .pv-chart__axis {
-  fill: var(--ink-muted);
-  font-size: 13px;
+  margin: 0;
+  font-size: 0.8125rem;
   font-weight: 600;
+}
+.pv-chart__axis--x {
+  margin: 0 1.25rem var(--space-4) 2.75rem;
+  text-align: center;
+}
+.pv-chart__tick-x,
+.pv-chart__tick-y {
+  position: absolute;
+  white-space: nowrap;
+}
+.pv-chart__tick-x {
+  top: calc(100% + var(--space-1));
+  transform: translateX(-50%);
+}
+.pv-chart__tick-y {
+  right: calc(100% + var(--space-2));
+  transform: translateY(-50%);
+}
+.pv-chart__plot [data-minor] {
+  display: none;
 }
 .pv-chart__ideal {
   stroke: var(--ink-muted);
   stroke-width: 1.25;
   stroke-dasharray: 4 4;
 }
-.pv-chart__ideal-label {
-  fill: var(--ink-muted);
-  font-size: 12px;
+/* A point sits on its value; the dot centres on it, the label beside it. */
+.pv-chart__point {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 .pv-chart__dot {
-  fill: var(--accent);
-  stroke: var(--paper);
-  stroke-width: 2;
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
 }
 .pv-chart__n {
-  fill: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 650;
-}
-/* Empty: the axes stay, the message sits in the plot area. */
-.pv-chart[data-empty] svg {
-  opacity: 0.55;
-}
-.pv-chart__empty {
   position: absolute;
-  left: 18%;
-  right: 6%;
-  top: 22%;
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-2);
-  background: var(--paper);
-  font-size: var(--step--1);
-  line-height: 1.45;
-  color: var(--ink-muted);
-  text-align: center;
-}
-.pv-chart__empty strong {
+  left: 0.875rem;
+  top: 0;
+  transform: translateY(-50%);
   color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* Near the right edge the label sits above the dot instead, clear of neighbours. */
+.pv-chart__point[data-flip] .pv-chart__n {
+  left: 0;
+  top: -0.875rem;
+  transform: translate(-50%, -50%);
+}
+.pv-chart figcaption {
+  margin: 0;
 }
 
 .pv-details {
@@ -305,11 +320,28 @@
   margin-bottom: var(--space-3);
 }
 .pv-how {
-  margin-top: var(--space-1);
+  margin-top: calc(-1 * var(--space-2));
 }
-.pv-how p {
-  max-width: 32rem;
+.pv-how__working {
+  font-size: var(--step--1);
   color: var(--ink-muted);
+}
+.pv-how .pv-details {
+  margin-top: 0;
+}
+.pv-rules {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  max-width: 44rem;
+  margin: 0;
+  color: var(--ink-muted);
+}
+.pv-rules dt {
+  color: var(--ink);
+  font-weight: 650;
+}
+.pv-rules dd {
+  margin: 0 0 var(--space-2);
 }
 
 /* ---------- Backup: a quiet utility at the bottom ---------- */
@@ -320,6 +352,11 @@
 .pv-backup__title {
   font-size: var(--step-1);
   margin-bottom: var(--space-2);
+  width: fit-content;
+  min-height: var(--tap);
+  padding-block: var(--space-2);
+  font-weight: 650;
+  cursor: pointer;
 }
 .pv-backup__intro {
   font-size: var(--step--1);
@@ -386,8 +423,11 @@
 
 @media (min-width: 600px) {
   .pv-summary {
-    grid-template-columns: 2fr 1fr 1fr;
-    align-items: start;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+  }
+  .pv-chart__plot [data-minor] {
+    display: block;
   }
   .pv-stat--xp {
     grid-column: auto;
@@ -402,8 +442,8 @@
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-6);
   }
-  .pv-cal {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  .pv-cal__body {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: var(--space-7);
     align-items: start;
   }
@@ -413,5 +453,11 @@
   }
   .pv-backup__intro {
     max-width: 40rem;
+  }
+  .pv-rules {
+    grid-template-columns: max-content 1fr;
+  }
+  .pv-rules dd {
+    margin: 0;
   }
 }

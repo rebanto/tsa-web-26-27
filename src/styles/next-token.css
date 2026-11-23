@@ -25,6 +25,9 @@
 }
 .fan__predict legend { margin-bottom: var(--space-3); }
 .fan__predict .button { margin-top: var(--space-3); }
+.fan__hint { margin: var(--space-2) 0 0; }
+.fan__reply { margin-top: var(--space-3); }
+.fan__reply blockquote { margin-block: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fan__predict .mc-option { overflow-wrap: anywhere; }
 .fan__verdict {
   padding-left: var(--space-3);

@@ -4,17 +4,21 @@
  * sections differ by structure, never by font or color.
  *   - Fundamentals: a manual's list of figures (figure number in the margin)
  *   - Tools & Techniques: a spec sheet, one row per lesson, comparable columns
- *   - Ethics: a docket of numbered cases
- * Every row: number, title, the one-line activity, what you do, the number of
- * checks, and a status filled in from saved progress (lesson-status.ts).
+ *   - Ethics: a docket of numbered cases, each with the question it puts to you
+ * From 1000px the section's title, question and progress sit in a left column
+ * beside the list, so a short list never leaves the page half empty.
+ *
+ * Every row: figure number (Fig. S.N: S = section, N = lesson order), the title
+ * as a link, one student-facing line (the lesson's predict prompt, else its
+ * first short check question, else the figure title), what you do, the number
+ * of checks, "Builds on" when another lesson on this build teaches the idea it
+ * rests on, and a status filled in from saved progress (lesson-status.ts).
  * There is no time estimate in the lesson data, so none is shown.
  */
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
-import { lessons, sources } from "../../core/content";
+import { lessons, sources, type Lesson } from "../../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
-import { MECHANISM_LABELS, whereThisShowsUp, whyItHappens } from "../../core/mechanisms";
-import type { MechanismId } from "../../core/contracts/vocab";
 
 export const getStaticPaths = (() =>
   SECTIONS.map((section) => ({
@@ -28,12 +32,10 @@ interface Props {
 const { section } = Astro.props;
 const info = SECTION_INFO[section];
 const allLessons = lessons();
-const list = allLessons.filter((l) => l.data.section === section);
-const allRefs = allLessons.map((l) => ({ ...l.data, url: l.url }));
-const drafts = list.filter((l) => l.data.status === "draft").length;
+const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
 const noun = section === "ethics" ? "case" : "lesson";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const countLabel = `${plural(list.length, noun)}${drafts ? `, ${drafts} in draft` : ""}`;
+const countLabel = plural(list.length, noun);
 
 const blurb: Record<Section, string> = {
   fundamentals:
@@ -57,7 +59,28 @@ const MODE: Record<string, string> = {
   build: "Build",
 };
 
-const checksLabel = (n: number) => plural(n, "check");
+/** Fig. S.N: section number (1–3) and the lesson's order. */
+const figNum = (l: Lesson) => `${SECTIONS.indexOf(l.data.section) + 1}.${l.data.order}`;
+
+/** The first sentence of a longer prompt. */
+const firstSentence = (text: string) => text.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? text;
+
+/**
+ * One line a student would want to read: what they'll do or be asked. Taken
+ * from the lesson's own data, never written here.
+ */
+const activity = (l: Lesson) => {
+  if (l.data.predict) return firstSentence(l.data.predict);
+  const short = l.data.checks.map((c) => c.prompt).find((p) => p.length <= 90);
+  return short ?? l.data.figure.title;
+};
+
+/** Lessons on this build that teach an idea this lesson rests on. */
+const buildsOn = (l: Lesson) =>
+  (l.data.because ?? []).flatMap((mechanism) => {
+    const teacher = allLessons.find((t) => t.data.id !== l.data.id && t.data.mechanisms?.includes(mechanism));
+    return teacher ? [teacher] : [];
+  });
 
 /** The latest date any tool fact in this lesson was checked (from the source registry). */
 const allSources = sources();
@@ -76,196 +99,204 @@ const formatDate = (iso: string) =>
     timeZone: "UTC",
   });
 
-/** `Why it happens ←`: every mechanism the lesson traces to; linked once its lesson ships. */
-const origins = (lesson: (typeof list)[number]) => {
-  const linked = whyItHappens(lesson.data, allRefs);
-  return (lesson.data.because ?? []).map((mechanism: MechanismId) => ({
-    label: MECHANISM_LABELS[mechanism],
-    url: linked.find((o) => o.mechanism === mechanism)?.lesson.url,
-  }));
-};
-
 /** "Case Docket: Moffatt v. Air Canada (…)" reads as the case name alone in a docket. */
 const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
 ---
 
 <Base title={info.name} runningHead={{ full: `${info.name} · ${countLabel}`, short: `${info.name} · ${countLabel}` }}>
-  <header class="sx-head">
-    <h1 class="sx-head__title">{info.name}</h1>
-    <p class="sx-head__question">{info.question}</p>
-    <p class="sx-head__blurb">{blurb[section]}</p>
+  <div class="sx" data-section={section}>
+    <header class="sx-head">
+      <h1 class="sx-head__title">{info.name}</h1>
+      <p class="sx-head__question">{info.question}</p>
+      <p class="sx-head__blurb">{blurb[section]}</p>
+      {
+        list.length > 0 && (
+          <p class="sx-head__count">
+            <span data-section-done>0</span> of {countLabel} done
+          </p>
+        )
+      }
+    </header>
+
     {
-      list.length > 0 && (
-        <p class="sx-head__count">
-          <span data-section-done>0</span> of {plural(list.length, noun)} done
-        </p>
-      )
-    }
-  </header>
+      list.length === 0 ? (
+        <div class="sx-empty">
+          <p class="sx-empty__lead">The {noun}s in this section are still being reviewed.</p>
+          <p class="muted">
+            A {noun} appears here once its text and every source behind it have been checked by a teammate.
+          </p>
+          <a class="button" href="/">
+            Back to Home
+          </a>
+        </div>
+      ) : (
+        <section class="sx-list" aria-labelledby="sx-list-label">
+          <h2 id="sx-list-label" class="sx-list__label">
+            {listLabel[section]}
+          </h2>
 
-  {
-    list.length === 0 ? (
-      <div class="sx-empty">
-        <p class="sx-empty__lead">The {noun}s in this section are still being reviewed.</p>
-        <p class="muted">
-          A {noun} appears here once its text and every source behind it have been checked by a teammate.
-        </p>
-        <a class="button" href="/">
-          Back to Home
-        </a>
-      </div>
-    ) : (
-      <section class="sx-list" aria-labelledby="sx-list-label">
-        <h2 id="sx-list-label" class="eyebrow">
-          {listLabel[section]}
-        </h2>
-
-        {section === "fundamentals" && (
-          <ol class="manual">
-            {list.map((l) => {
-              const downstream = whereThisShowsUp(l.data, allRefs);
-              return (
-                <li class="manual__item" data-row>
-                  <span class="manual__num">Fig. {l.data.figure.number}</span>
-                  <div class="manual__body">
-                    <h3 class="manual__title">
-                      <a class="row-link" href={l.url}>
-                        {l.data.title}
-                      </a>
-                    </h3>
-                    <p class="manual__activity">{l.data.figure.title}</p>
-                    <p class="row-meta">
-                      {l.data.status === "draft" && <span class="tag">Draft</span>}
-                      <span>{MODE[l.data.figure.interaction]}</span>
-                      <span>{checksLabel(l.data.checks.length)}</span>
-                    </p>
-                    {l.data.mechanisms && (
-                      <p class="row-links">Teaches {l.data.mechanisms.map((m) => MECHANISM_LABELS[m].toLowerCase()).join(", ")}</p>
-                    )}
-                    {downstream.length > 0 && (
-                      <p class="row-links">
-                        Where this shows up →{" "}
-                        {downstream.map((d, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            <a href={d.url}>{d.title}</a>
-                          </>
-                        ))}
-                      </p>
-                    )}
-                  </div>
-                  <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
-                    Not started
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-
-        {section === "tools" && (
-          <table class="spec">
-            <thead class="spec__head">
-              <tr>
-                <th scope="col">Fig.</th>
-                <th scope="col">Lesson</th>
-                <th scope="col">Mode</th>
-                <th scope="col" class="num">Checks</th>
-                <th scope="col">Why it happens ←</th>
-                <th scope="col">Facts checked</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
+          {section === "fundamentals" && (
+            <ol class="manual">
               {list.map((l) => {
-                const checked = checkedOn(l.data.id);
-                const traced = origins(l);
+                const basis = buildsOn(l);
                 return (
-                  <tr class="spec__row" data-row>
-                    <td class="spec__fig" data-label="Fig.">
-                      {l.data.figure.number}
-                    </td>
-                    <th scope="row" class="spec__lesson">
-                      <a class="row-link" href={l.url}>
-                        {l.data.title}
-                      </a>
-                      <span class="spec__activity">{l.data.figure.title}</span>
-                      {l.data.status === "draft" && <span class="tag">Draft</span>}
-                    </th>
-                    <td data-label="Mode">{MODE[l.data.figure.interaction]}</td>
-                    <td class="num" data-label="Checks">
-                      {l.data.checks.length}
-                    </td>
-                    <td data-label="Why it happens ←">
-                      {traced.length === 0
-                        ? "None"
-                        : traced.map((o, i) => (
+                  <li class="manual__item" data-row>
+                    <span class="manual__num">Fig. {figNum(l)}</span>
+                    <div class="manual__body">
+                      <h3 class="manual__title">
+                        <a class="row-link" href={l.url}>
+                          {l.data.title}
+                          <span class="row-link__arrow" aria-hidden="true">&nbsp;→</span>
+                        </a>
+                      </h3>
+                      <p class="row-activity">{activity(l)}</p>
+                      <p class="row-meta">
+                        {l.data.status === "draft" && <span class="tag">Draft</span>}
+                        <span>{MODE[l.data.figure.interaction]}</span>
+                        <span>{plural(l.data.checks.length, "check")}</span>
+                      </p>
+                      {basis.length > 0 && (
+                        <p class="row-links">
+                          Builds on{" "}
+                          {basis.map((b, i) => (
                             <>
                               {i > 0 && ", "}
-                              {o.url ? <a href={o.url}>{o.label}</a> : o.label}
+                              <a href={b.url}>{b.data.title}</a> (Fig. {figNum(b)})
                             </>
                           ))}
-                    </td>
-                    <td data-label="Facts checked">
-                      {checked ? <time datetime={checked}>{formatDate(checked)}</time> : "Not dated"}
-                    </td>
-                    <td data-label="Status">
-                      <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
-                        Not started
-                      </span>
-                    </td>
-                  </tr>
+                        </p>
+                      )}
+                    </div>
+                    <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
+                      Not started
+                    </span>
+                  </li>
                 );
               })}
-            </tbody>
-          </table>
-        )}
+            </ol>
+          )}
 
-        {section === "ethics" && (
-          <ol class="docket">
-            {list.map((l, idx) => {
-              const traced = origins(l);
-              return (
-                <li class="docket__item" data-row>
-                  <span class="docket__no">
-                    <span class="docket__no-label">Case</span>
-                    <span class="docket__no-num">{idx + 1}</span>
-                  </span>
-                  <div class="docket__body">
-                    <h3 class="docket__title">
-                      <a class="row-link" href={l.url}>
-                        {l.data.title}
-                      </a>
-                    </h3>
-                    <p class="docket__case">{caseName(l.data.figure.title)}</p>
-                    <p class="row-meta">
-                      {l.data.status === "draft" && <span class="tag">Draft</span>}
-                      <span>{MODE[l.data.figure.interaction]} the case</span>
-                      <span>{checksLabel(l.data.checks.length)}</span>
-                    </p>
-                    {traced.length > 0 && (
-                      <p class="row-links">
-                        Why it happens ←{" "}
-                        {traced.map((o, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            {o.url ? <a href={o.url}>{o.label}</a> : o.label}
-                          </>
-                        ))}
+          {section === "tools" && (
+            <table class="spec">
+              <thead class="spec__head">
+                <tr>
+                  <th scope="col">Fig.</th>
+                  <th scope="col">Lesson</th>
+                  <th scope="col">Mode</th>
+                  <th scope="col" class="num">
+                    Checks
+                  </th>
+                  <th scope="col">Facts checked</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((l) => {
+                  const checked = checkedOn(l.data.id);
+                  const basis = buildsOn(l);
+                  return (
+                    <tr class="spec__row" data-row>
+                      <td class="spec__fig">{figNum(l)}</td>
+                      <th scope="row" class="spec__lesson">
+                        <a class="row-link" href={l.url}>
+                          {l.data.title}
+                          <span class="row-link__arrow" aria-hidden="true">&nbsp;→</span>
+                        </a>
+                        <span class="row-activity">{activity(l)}</span>
+                        <span class="row-meta spec__phone-meta">
+                          {l.data.status === "draft" && <span class="tag">Draft</span>}
+                          <span>{MODE[l.data.figure.interaction]}</span>
+                          <span>{plural(l.data.checks.length, "check")}</span>
+                        </span>
+                        {checked && (
+                          <span class="row-links spec__phone-meta">
+                            Facts checked <time datetime={checked}>{formatDate(checked)}</time>
+                          </span>
+                        )}
+                        {l.data.status === "draft" && <span class="tag spec__desk-tag">Draft</span>}
+                        {basis.length > 0 && (
+                          <span class="row-links">
+                            Builds on{" "}
+                            {basis.map((b, i) => (
+                              <>
+                                {i > 0 && ", "}
+                                <a href={b.url}>{b.data.title}</a> (Fig. {figNum(b)})
+                              </>
+                            ))}
+                          </span>
+                        )}
+                      </th>
+                      <td class="spec__desk">{MODE[l.data.figure.interaction]}</td>
+                      <td class="num spec__desk">{l.data.checks.length}</td>
+                      <td class="spec__desk">
+                        {checked ? <time datetime={checked}>{formatDate(checked)}</time> : "Not dated"}
+                      </td>
+                      <td class="spec__status">
+                        <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
+                          Not started
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+
+          {section === "ethics" && (
+            <ol class="docket">
+              {list.map((l, idx) => {
+                const basis = buildsOn(l);
+                const question = l.data.checks[0]?.prompt;
+                return (
+                  <li class="docket__item" data-row>
+                    <span class="docket__no">
+                      <span class="docket__no-label">Case</span>
+                      <span class="docket__no-num">{idx + 1}</span>
+                    </span>
+                    <div class="docket__body">
+                      <h3 class="docket__title">
+                        <a class="row-link" href={l.url}>
+                          {l.data.title}
+                          <span class="row-link__arrow" aria-hidden="true">&nbsp;→</span>
+                        </a>
+                      </h3>
+                      <p class="docket__case">{caseName(l.data.figure.title)}</p>
+                      {question && (
+                        <p class="docket__question">
+                          <span class="docket__question-label">The question</span>
+                          {question}
+                        </p>
+                      )}
+                      <p class="row-meta">
+                        {l.data.status === "draft" && <span class="tag">Draft</span>}
+                        <span>{MODE[l.data.figure.interaction]} the case</span>
+                        <span>{plural(l.data.checks.length, l.data.checks.every((c) => c.type === "ruling") ? "ruling" : "check")}</span>
                       </p>
-                    )}
-                  </div>
-                  <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
-                    Not started
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
-    )
-  }
+                      {basis.length > 0 && (
+                        <p class="row-links">
+                          Builds on{" "}
+                          {basis.map((b, i) => (
+                            <>
+                              {i > 0 && ", "}
+                              <a href={b.url}>{b.data.title}</a> (Fig. {figNum(b)})
+                            </>
+                          ))}
+                        </p>
+                      )}
+                    </div>
+                    <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
+                      Not started
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+      )
+    }
+  </div>
 </Base>
 
 <script>
@@ -274,10 +305,16 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
 </script>
 
 <style>
-  /* ---------- Head: title, sub-question, one sentence ---------- */
+  /* ---------- Layout: head, then the list; side by side from 1000px ---------- */
+  .sx {
+    display: grid;
+    gap: var(--space-6);
+    padding-top: var(--space-4);
+  }
+
+  /* ---------- Head: title, sub-question, one sentence, progress ---------- */
   .sx-head {
     max-width: var(--column);
-    padding-block: var(--space-4) var(--space-6);
   }
   .sx-head__title {
     font-size: var(--step-5);
@@ -307,10 +344,14 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
   }
 
   .sx-list {
-    max-width: 56rem;
+    min-width: 0;
   }
-  .sx-list > .eyebrow {
-    margin-bottom: var(--space-3);
+  .sx-list__label {
+    margin: 0 0 var(--space-3);
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--ink-muted);
   }
 
   .sx-empty {
@@ -332,6 +373,15 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     color: var(--ink);
     text-decoration: none;
   }
+  /* The arrow says "this opens a lesson" at rest, not only on hover. */
+  /* A no-break space ties it to the last word, so it never wraps alone. */
+  .row-link__arrow {
+    position: relative;
+    left: 0;
+    color: var(--accent);
+    font-weight: 500;
+    transition: left var(--duration-1) var(--ease);
+  }
   /* The whole row is the target; the title stays the one real link. */
   .row-link::after {
     content: "";
@@ -352,6 +402,15 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
   }
+  [data-row]:hover .row-link__arrow {
+    left: 3px;
+  }
+  .row-activity {
+    display: block;
+    margin: 0 0 var(--space-2);
+    color: var(--ink-muted);
+    max-width: 34rem;
+  }
   /* Secondary links inside a row sit above the row link. */
   .row-links a {
     position: relative;
@@ -364,6 +423,7 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     gap: var(--space-1) 0;
     margin: 0;
     font-size: var(--step--1);
+    font-weight: 400;
     color: var(--ink-muted);
   }
   .row-meta > span:not(.tag) + span::before {
@@ -374,19 +434,19 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
   .tag {
     display: inline-block;
     margin-right: var(--space-2);
-    padding: 0 0.4em;
+    padding: 0 0.45em;
     border: 1px solid var(--rule-strong);
     border-radius: var(--radius-1);
     font-size: var(--step--2);
-    font-weight: 650;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-weight: 600;
     line-height: 1.6;
     color: var(--ink-muted);
   }
   .row-links {
+    display: block;
     margin: var(--space-2) 0 0;
     font-size: var(--step--1);
+    font-weight: 400;
     color: var(--ink-muted);
   }
 
@@ -442,14 +502,10 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
   }
   .manual__title {
     font-size: var(--step-2);
-    margin-bottom: var(--space-1);
-  }
-  .manual__activity {
     margin-bottom: var(--space-2);
-    color: var(--ink-muted);
   }
 
-  /* ---------- Tools: a spec sheet (stacked label/value on phones) ---------- */
+  /* ---------- Tools: a spec sheet (one block per lesson on phones) ---------- */
   .spec {
     width: 100%;
     border-collapse: collapse;
@@ -464,62 +520,56 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .spec tbody,
-  .spec__row {
+  .spec tbody {
     display: block;
   }
   .spec__row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 var(--space-4);
-    padding-block: var(--space-4) var(--space-5);
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "fig status" "lesson lesson";
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-5);
     border-bottom: var(--hairline);
   }
   .spec__row > td,
   .spec__row > th {
     display: block;
-    padding: var(--space-2) 0;
+    padding: 0;
     text-align: left;
     font-weight: 400;
   }
-  .spec__row > td::before {
-    content: attr(data-label);
-    display: block;
-    font-size: var(--step--2);
-    font-weight: 650;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--ink-muted);
-  }
-  .spec__row > td.spec__fig {
+  .spec__row > .spec__fig {
+    grid-area: fig;
     font-family: var(--font-mono);
+    color: var(--ink);
+  }
+  .spec__row > .spec__fig::before {
+    content: "Fig. ";
   }
   .spec__row > .spec__lesson {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    padding-top: 0;
-    padding-bottom: var(--space-3);
+    grid-area: lesson;
+    min-width: 0;
   }
-  .spec__row > td.num {
-    text-align: left;
+  .spec__row > .spec__status {
+    grid-area: status;
+  }
+  .spec__row > .spec__desk,
+  .spec__desk-tag {
+    display: none;
   }
   .spec__lesson .row-link {
     display: block;
+    margin-bottom: var(--space-2);
     font-size: var(--step-2);
     font-weight: var(--weight-heading);
     letter-spacing: var(--tracking-heading);
     line-height: var(--leading-tight);
-    margin-bottom: var(--space-1);
   }
-  .spec__activity {
-    display: block;
+  .spec__lesson .row-activity {
     font-size: var(--step-0);
-    color: var(--ink-muted);
   }
-  .spec__lesson .tag {
-    margin-top: var(--space-2);
-  }
-  .spec td a {
+  .spec td a,
+  .spec th .row-links a {
     position: relative;
     z-index: 1;
   }
@@ -543,10 +593,8 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     justify-items: start;
   }
   .docket__no-label {
-    font-size: var(--step--2);
-    font-weight: 650;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-size: var(--step--1);
+    font-weight: 600;
     color: var(--ink-muted);
   }
   .docket__no-num {
@@ -568,11 +616,22 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     margin-bottom: var(--space-2);
   }
   .docket__case {
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-3);
+    color: var(--ink-muted);
+  }
+  .docket__question {
+    margin-bottom: var(--space-3);
     padding-left: var(--space-3);
     border-left: 2px solid var(--rule-strong);
     font-size: var(--step-0);
-    line-height: 1.45;
+    line-height: 1.5;
+    max-width: 36rem;
+  }
+  .docket__question-label {
+    display: block;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-muted);
   }
 
   @media (min-width: 48rem) {
@@ -595,7 +654,8 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     .spec th,
     .spec td,
     .spec__row > td,
-    .spec__row > th {
+    .spec__row > th,
+    .spec__row > .spec__desk {
       display: table-cell;
       padding: var(--space-4) var(--space-3);
       border-bottom: var(--hairline);
@@ -604,10 +664,8 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     }
     .spec__head th {
       padding-block: var(--space-2);
-      font-size: var(--step--2);
-      font-weight: 650;
-      letter-spacing: var(--tracking-label);
-      text-transform: uppercase;
+      font-size: var(--step--1);
+      font-weight: 600;
       color: var(--ink-muted);
       white-space: nowrap;
       border-bottom-color: var(--rule-strong);
@@ -620,19 +678,15 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     .spec td:last-child {
       padding-right: 0;
     }
-    .spec__row > td::before {
+    .spec__row > .spec__fig::before {
       content: none;
     }
     .spec__row > td.spec__fig {
-      width: 3.5rem;
-      padding-top: calc(var(--space-4) + 0.3em);
+      width: 3rem;
     }
-    .spec__row > .spec__lesson {
-      width: 34%;
-      padding-block: var(--space-4) var(--space-5);
-    }
-    .spec__row > td:not(.spec__fig) {
-      padding-top: calc(var(--space-4) + 0.3em);
+    .spec__row > td:not(.spec__lesson) {
+      padding-top: calc(var(--space-4) + 0.25em);
+      white-space: nowrap;
     }
     .spec__row > td.num,
     .spec__head th.num {
@@ -641,22 +695,25 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     .spec__lesson .row-link {
       font-size: var(--step-1);
     }
-    .spec__activity {
+    .spec__lesson .row-activity {
       font-size: var(--step--1);
+    }
+    .spec__phone-meta {
+      display: none;
+    }
+    .spec__desk-tag {
+      display: inline-block;
     }
 
     .manual__item {
-      grid-template-columns: 6.5rem 1fr auto;
+      grid-template-columns: 5.5rem 1fr auto;
       grid-template-areas: "num body status";
       align-items: baseline;
       gap: var(--space-5);
     }
-    .manual__num {
-      font-size: var(--step-0);
-    }
 
     .docket__item {
-      grid-template-columns: 5rem 1fr auto;
+      grid-template-columns: 4.5rem 1fr auto;
       grid-template-areas: "no body status";
       gap: var(--space-5);
     }
@@ -666,9 +723,25 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     }
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1000px) {
+    .sx {
+      grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+      column-gap: var(--space-8);
+      align-items: start;
+      padding-top: var(--space-6);
+    }
     .sx-head {
-      padding-block: var(--space-6) var(--space-7);
+      position: sticky;
+      top: calc(3.5rem + var(--space-6));
+    }
+    .sx-head__title {
+      font-size: var(--step-4);
+    }
+    .sx-head__question {
+      font-size: var(--step-1);
+    }
+    .sx-list {
+      padding-top: 0.6rem;
     }
   }
 </style>

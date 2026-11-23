@@ -1,6 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config/site";
+import { lessons } from "../core/content";
+
+// The classifier lesson's "How this works" panel is the clearest example of
+// the real code behind a demo. Only linked when that lesson is on this build.
+const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
 ---
 
 <Base title="About" runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
@@ -18,7 +23,15 @@ import { SITE } from "../config/site";
         <dt>The demos are real</dt>
         <dd>
           ELIZA’s rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
-          <em>How this works</em> panel with the code or equation it actually uses.
+          <em>How this works</em> panel with the code or equation it actually uses
+          {classifier ? (
+            <>
+              , like{" "}
+              <a href={`${classifier.url}#how-this-works`}>the one under the classifier in {classifier.data.title}</a>.
+            </>
+          ) : (
+            "."
+          )}
         </dd>
       </div>
       <div>
@@ -32,7 +45,7 @@ import { SITE } from "../config/site";
         <dt>Who wrote what</dt>
         <dd>
           Students wrote the lesson text. Model outputs appear only as labeled examples, and the{" "}
-          <em>Highlight AI Examples</em> switch in the footer outlines every one on the page.
+          <em>Outline AI-written examples</em> switch in the footer outlines every one on the page.
         </dd>
       </div>
       <div>

@@ -37,6 +37,9 @@ const ordered = SECTIONS.flatMap((section) => allLessons.filter((l) => l.data.se
 const index = ordered.findIndex((l) => l.data.id === lesson.data.id);
 const previous = ordered[index - 1];
 const next = ordered[index + 1];
+const nextLabel = next && next.data.section !== lesson.data.section
+  ? `Next in ${SECTION_INFO[next.data.section].name}:`
+  : "Next lesson";
 const { Content } = lesson;
 ---
 
@@ -44,8 +47,14 @@ const { Content } = lesson;
   <LessonView lesson={lesson.data} all={all} url={lesson.url}>
     <Content />
   </LessonView>
-  {(previous || next) && (
-    <nav class="column lesson-nav" aria-label="Adjacent lessons">
+    <nav class="column lesson-nav" aria-label="Lesson navigation">
+      <a class="lesson-nav__back" href={`/${lesson.data.section}/`}>Back to {secInfo.name}</a>
+      {!next && (
+        <div class="lesson-nav__finish">
+          <a class="button button--primary" href="/progress/">See your progress</a>
+          <a href="/cheat-sheet/">Cheat Sheet</a>
+        </div>
+      )}
       {previous && (
         <a class="lesson-nav__previous" href={previous.url} rel="prev">
           <span class="small muted"><span aria-hidden="true">← </span>Previous lesson</span>
@@ -54,12 +63,11 @@ const { Content } = lesson;
       )}
       {next && (
         <a class="lesson-nav__next" href={next.url} rel="next">
-          <span class="small muted">Next lesson<span aria-hidden="true"> →</span></span>
+          <span class="small muted">{nextLabel}<span aria-hidden="true"> →</span></span>
           <strong>{next.data.title}</strong>
         </a>
       )}
     </nav>
-  )}
 </Base>
 
 <style>
@@ -82,7 +90,7 @@ const { Content } = lesson;
     padding-top: var(--space-3);
     border-top: var(--hairline);
   }
-  .lesson-nav a {
+  .lesson-nav > a {
     display: grid;
     align-content: start;
     gap: var(--space-1);
@@ -98,5 +106,23 @@ const { Content } = lesson;
   .lesson-nav__next {
     grid-column: 2;
     text-align: right;
+  }
+  .lesson-nav__back,
+  .lesson-nav__finish {
+    grid-column: 1 / -1;
+  }
+  .lesson-nav__back:hover {
+    text-decoration: underline;
+  }
+  .lesson-nav__finish {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+  .lesson-nav__finish > a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
   }
 </style>

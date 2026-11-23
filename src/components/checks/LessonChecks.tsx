@@ -7,7 +7,7 @@
  *   - spot-the-misconception (tap wrong segment; reveals fix)
  *   - ruling (Ethics: Five Lenses + optional newEvidence; never uses dial or ✓/✗)
  */
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { Check } from "../../core/contracts/checks";
 import { LENS_LABELS, type Confidence, type Lens, type Section } from "../../core/contracts/vocab";
 import { scoreFactual } from "../../core/scoring";
@@ -88,6 +88,34 @@ interface SingleCheckProps {
   onDone: () => void;
 }
 
+function answerResult(revealed: boolean, correct: boolean, picked: boolean) {
+  if (!revealed) return undefined;
+  return correct ? "correct" : picked ? "wrong" : undefined;
+}
+
+interface FactualActionsProps {
+  selected: boolean;
+  ready: boolean;
+  showConfidence: boolean;
+  confidence: Confidence | null;
+  setConfidence: (value: Confidence) => void;
+  onSubmit: () => void;
+  answerHint?: string;
+}
+
+function FactualActions({ selected, ready, showConfidence, confidence, setConfidence, onSubmit, answerHint }: FactualActionsProps) {
+  return (
+    <div className="check-actions-boundary">
+      <CheckBar active docked={selected} hint={!ready ? (answerHint ?? (selected ? "Choose how sure you are" : "Pick an answer first")) : undefined}>
+        {showConfidence && <ConfidenceDial value={confidence} onChange={setConfidence} />}
+        <button type="button" className="button" data-variant="primary" disabled={!ready} onClick={onSubmit}>
+          Check answer
+        </button>
+      </CheckBar>
+    </div>
+  );
+}
+
 function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
   const payload = check.payload as { options: string[]; answer: number };
   const [choice, setChoice] = useState<number | null>(null);
@@ -128,7 +156,7 @@ function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
       <fieldset className="mc-list" disabled={revealed}>
         <legend className="visually-hidden">Your answer</legend>
         {payload.options.map((option, i) => (
-          <label key={option} className="mc-option">
+          <label key={option} className="mc-option" data-result={answerResult(revealed, i === payload.answer, i === choice)}>
             <input
               type="radio"
               name={`mc-${check.id}`}
@@ -140,18 +168,7 @@ function MultipleChoiceCheck({ check, lessonId, onDone }: SingleCheckProps) {
           </label>
         ))}
       </fieldset>
-      <CheckBar active={!revealed}>
-        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-        <button
-          type="button"
-          className="button"
-          data-variant="primary"
-          disabled={!canAnswer || revealed}
-          onClick={submit}
-        >
-          Check answer
-        </button>
-      </CheckBar>
+      {!revealed && <FactualActions selected={choice !== null} ready={canAnswer} showConfidence={check.confidence === true} confidence={confidence} setConfidence={setConfidence} onSubmit={submit} />}
       {revealed && (
         <FactualReveal
           correct={correct}
@@ -168,7 +185,7 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
     bins: string[];
     items: Array<{ label: string; bin: number }>;
   };
-  const [selectedItem, setSelectedItem] = useState<number>(0);
+  const [selectedItem, setSelectedItem] = useState<number | null>(null);
   const [assignments, setAssignments] = useState<Record<number, number>>({});
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -179,7 +196,7 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
     allPlaced && payload.items.every((item, idx) => assignments[idx] === item.bin);
 
   const assignToBin = (binIdx: number) => {
-    if (revealed) return;
+    if (revealed || selectedItem === null) return;
     const next = { ...assignments, [selectedItem]: binIdx };
     setAssignments(next);
     const nextUnassigned = payload.items.findIndex((_, i) => i > selectedItem && next[i] === undefined);
@@ -218,44 +235,40 @@ function SortCheck({ check, lessonId, onDone }: SingleCheckProps) {
               <button
                 type="button"
                 className="sort-item-btn"
+                data-result={answerResult(revealed, placedBin === item.bin, placedBin !== undefined)}
                 aria-pressed={isSelected}
                 disabled={revealed}
                 onClick={() => setSelectedItem(idx)}
               >
                 <span>{item.label}</span>
-                <span className={placedBin === undefined ? "sort-item-btn__tag" : "sort-item-btn__tag sort-item-btn__tag--assigned"}>
-                  {placedBin !== undefined ? payload.bins[placedBin] : "unassigned"}
-                </span>
+                {placedBin !== undefined && (
+                  <span className="sort-item-btn__tag sort-item-btn__tag--assigned">
+                    {payload.bins[placedBin]}
+                    {revealed && placedBin !== item.bin && ` → ${payload.bins[item.bin]}`}
+                  </span>
+                )}
               </button>
             </li>
           );
         })}
       </ul>
-      <div className="sort-bins" role="group" aria-label="Target buckets">
+      {!revealed && <div className="sort-bins" role="group" aria-label="Target buckets">
         {payload.bins.map((bin, bIdx) => (
           <button
             key={bin}
             type="button"
             className="button"
-            disabled={revealed}
+            disabled={selectedItem === null}
             onClick={() => assignToBin(bIdx)}
           >
             Put in {bin}
           </button>
         ))}
-      </div>
-      <CheckBar active={!revealed}>
-        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-        <button
-          type="button"
-          className="button"
-          data-variant="primary"
-          disabled={!canAnswer || revealed}
-          onClick={submit}
-        >
-          Check answer
-        </button>
-      </CheckBar>
+      </div>}
+      {!revealed && (
+        <FactualActions selected={allPlaced} ready={canAnswer} showConfidence={check.confidence === true} confidence={confidence} setConfidence={setConfidence} onSubmit={submit}
+          answerHint={!allPlaced ? (selectedItem === null ? "Pick an answer first" : "Place every item first") : undefined} />
+      )}
       {revealed && (
         <FactualReveal
           correct={correct}
@@ -309,7 +322,8 @@ function TapToMarkCheck({ check, lessonId, onDone }: SingleCheckProps) {
           <button
             key={seg}
             type="button"
-            className="segment-btn"
+            className="button segment-btn"
+            data-result={answerResult(revealed, payload.answer.includes(i), selected.includes(i))}
             aria-pressed={selected.includes(i)}
             disabled={revealed}
             onClick={() => toggle(i)}
@@ -318,18 +332,7 @@ function TapToMarkCheck({ check, lessonId, onDone }: SingleCheckProps) {
           </button>
         ))}
       </div>
-      <CheckBar active={!revealed}>
-        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-        <button
-          type="button"
-          className="button"
-          data-variant="primary"
-          disabled={!canAnswer || revealed}
-          onClick={submit}
-        >
-          Check answer
-        </button>
-      </CheckBar>
+      {!revealed && <FactualActions selected={selected.length > 0} ready={canAnswer} showConfidence={check.confidence === true} confidence={confidence} setConfidence={setConfidence} onSubmit={submit} />}
       {revealed && (
         <FactualReveal
           correct={correct}
@@ -376,7 +379,8 @@ function SpotMisconceptionCheck({ check, lessonId, onDone }: SingleCheckProps) {
           <button
             key={seg}
             type="button"
-            className="segment-btn"
+            className="button segment-btn"
+            data-result={answerResult(revealed, i === payload.wrong, i === picked)}
             aria-pressed={picked === i}
             disabled={revealed}
             onClick={() => setPicked(i)}
@@ -385,18 +389,7 @@ function SpotMisconceptionCheck({ check, lessonId, onDone }: SingleCheckProps) {
           </button>
         ))}
       </div>
-      <CheckBar active={!revealed}>
-        {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-        <button
-          type="button"
-          className="button"
-          data-variant="primary"
-          disabled={!canAnswer || revealed}
-          onClick={submit}
-        >
-          Check answer
-        </button>
-      </CheckBar>
+      {!revealed && <FactualActions selected={picked !== null} ready={canAnswer} showConfidence={check.confidence === true} confidence={confidence} setConfidence={setConfidence} onSubmit={submit} />}
       {revealed && (
         <FactualReveal
           correct={correct}
@@ -417,6 +410,14 @@ function EthicsRulingCheck({ check, lessonId, onDone }: SingleCheckProps) {
   const [finalCall, setFinalCall] = useState<string | null>(null);
   const [lensesPicked, setLensesPicked] = useState<Lens[]>([]);
   const [revealed, setRevealed] = useState(false);
+  const evidenceRef = useRef<HTMLParagraphElement>(null);
+  const outcomeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showNewEvidence) evidenceRef.current?.focus();
+  }, [showNewEvidence]);
+  useEffect(() => {
+    if (revealed) outcomeRef.current?.focus();
+  }, [revealed]);
 
   const toggleLens = (lens: Lens) => {
     if (revealed) return;
@@ -486,6 +487,7 @@ function EthicsRulingCheck({ check, lessonId, onDone }: SingleCheckProps) {
           <button
             type="button"
             className="button"
+            data-variant="primary"
             disabled={initialCall === null}
             onClick={() => {
               setShowNewEvidence(true);
@@ -494,12 +496,13 @@ function EthicsRulingCheck({ check, lessonId, onDone }: SingleCheckProps) {
           >
             Reveal new evidence
           </button>
+          {initialCall === null && <p className="small muted">Make your call first</p>}
         </div>
       )}
 
       {payload.newEvidence && showNewEvidence && (
         <div className="new-evidence">
-          <p>
+          <p ref={evidenceRef} tabIndex={-1}>
             <strong>New evidence:</strong> {payload.newEvidence}
           </p>
           <fieldset className="mc-list" disabled={revealed}>
@@ -519,20 +522,21 @@ function EthicsRulingCheck({ check, lessonId, onDone }: SingleCheckProps) {
         </div>
       )}
 
-      <div className="check-card__actions">
+      {!revealed && (!payload.newEvidence || showNewEvidence) && <div className="check-card__actions">
         <button
           type="button"
           className="button"
           data-variant="primary"
-          disabled={!readyForSubmit || revealed}
+          disabled={!readyForSubmit}
           onClick={submitRuling}
         >
           See real outcome
         </button>
-      </div>
+        {!readyForSubmit && <p className="small muted">{initialCall === null ? (lensesPicked.length ? "Make your call first" : "Make your call and pick a lens first") : "Pick at least one lens first"}</p>}
+      </div>}
 
       {revealed && (
-        <div className="check-reveal" role="status">
+        <div className="check-reveal" role="status" ref={outcomeRef} tabIndex={-1}>
           {initialCall !== effectiveFinal && (
             <p className="check-reveal__shifted">
               New evidence changed your call from <em>{initialCall}</em> to{" "}
@@ -563,8 +567,12 @@ function FactualReveal({
   explanation: string;
   earned: number;
 }) {
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    resultRef.current?.focus();
+  }, []);
   return (
-    <div className="check-reveal" role="status">
+    <div className="check-reveal" role="status" ref={resultRef} tabIndex={-1}>
       <p className="check-reveal__result">
         <span className="status" data-status={correct ? "ok" : "bad"}>
           {correct ? "✓ Right" : "✗ Not quite"}

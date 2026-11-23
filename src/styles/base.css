@@ -216,14 +216,13 @@ table {
 }
 
 /* ---------- Typographic primitives ---------- */
-/* Micro label: small caps-style, letter-spaced, muted. Use sparingly. */
+/* Small label above a heading: sentence case, small, muted. Tracked
+   uppercase is kept for one role only, the check counter ("Check 1 of 2"). */
 .eyebrow {
   display: block;
   margin: 0 0 var(--space-2);
-  font-size: var(--step--2);
-  font-weight: 650;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--step--1);
+  font-weight: 600;
   color: var(--ink-muted);
   line-height: 1.4;
 }
@@ -339,10 +338,8 @@ table {
   padding-left: 0;
 }
 .table thead th {
-  font-size: var(--step--2);
-  font-weight: 650;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--step--1);
+  font-weight: 600;
   color: var(--ink-muted);
   border-bottom-color: var(--rule-strong);
 }

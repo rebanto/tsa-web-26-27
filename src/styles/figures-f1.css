@@ -38,6 +38,15 @@
   padding: var(--space-2) var(--space-1);
   font-size: var(--step--1);
   line-height: 1.25;
+  border: 0;
+  border-bottom: 2px solid var(--rule-strong);
+  border-radius: 0;
+  background: transparent;
+}
+.f1-tabs .button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  background: transparent;
+  box-shadow: none;
 }
 .f1-tabs small {
   font-size: var(--step--2);
@@ -46,6 +55,15 @@
 }
 .f1-tabs .button[aria-selected="true"] small {
   color: var(--accent-strong);
+}
+.f1-eras .era-panel .button[data-variant="primary"]:enabled {
+  border-color: var(--rule-strong);
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+.f1-eras .era-panel .button[data-variant="primary"]:enabled:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
 }
 .eliza-log {
   list-style: none;

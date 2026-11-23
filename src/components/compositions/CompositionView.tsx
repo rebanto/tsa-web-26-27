@@ -2,7 +2,7 @@
  * WP2.1 Real implementations for the 6 shared figure compositions (360px first).
  * Replaces CompositionStub in LessonView while remaining usable on /dev/components/.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Composition } from "../../core/contracts/lesson";
 
 export interface CompositionViewProps {
@@ -216,6 +216,10 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
         { heading: "Step 2", fact: "Additional context changes the picture." },
       ];
   const [visibleCount, setVisibleCount] = useState(1);
+  const latestFact = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (visibleCount > 1) latestFact.current?.focus();
+  }, [visibleCount]);
 
   return (
     <div className="comp-box case-fold">
@@ -223,21 +227,24 @@ function CaseFold({ config }: { config: Record<string, unknown> }) {
         {steps.slice(0, visibleCount).map((s, idx) => (
           <li key={s.heading} className="case-timeline__item">
             <p className="case-timeline__step">Fact {idx + 1} of {steps.length}</p>
-            <h2 className="case-timeline__heading">{s.heading}</h2>
+            <h2 className="case-timeline__heading" tabIndex={-1} ref={idx === visibleCount - 1 ? latestFact : undefined}>{s.heading}</h2>
             <p>{s.fact}</p>
           </li>
         ))}
       </ol>
-      {visibleCount < steps.length && (
+      <div className="case-fold__actions">
+        <p className="small muted" role="status">{visibleCount} of {steps.length} facts shown</p>
+        {visibleCount < steps.length && (
         <button
           type="button"
           className="button"
           data-variant="primary"
           onClick={() => setVisibleCount((c) => Math.min(steps.length, c + 1))}
         >
-          Reveal next fact ({visibleCount}/{steps.length})
+          Reveal next fact
         </button>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -254,15 +261,20 @@ interface ToolSpec {
 }
 
 const TOOL_METHODS: Record<string, string> = {
-  all: "All methods",
   "looks-up-with-citations": "Looks up and cites",
   generates: "Generates",
   calculates: "Calculates",
 };
 
+const CHECK_NEEDS = [
+  { method: "generates", label: "Wording" },
+  { method: "looks-up-with-citations", label: "A source" },
+  { method: "calculates", label: "The math" },
+];
+
 function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
   const specs = Array.isArray(config.specs) ? (config.specs as ToolSpec[]) : null;
-  const [filter, setFilter] = useState<string>("all");
+  const [filter, setFilter] = useState<string | null>(null);
 
   if (!specs) {
     return (
@@ -276,45 +288,63 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
     );
   }
 
-  const methods = ["all", ...Array.from(new Set(specs.map((s) => s.answerMethod)))];
-  const shown = filter === "all" ? specs : specs.filter((s) => s.answerMethod === filter);
+  const methods = new Set(specs.map((tool) => tool.answerMethod));
+  const options = CHECK_NEEDS.filter(({ method }) => methods.has(method));
+  const matching = specs.filter((tool) => tool.answerMethod === filter);
 
   return (
     <div className="comp-box tool-guide">
-      <div className="comp-row tool-guide__filter" role="group" aria-label="Filter by how the tool gets answers">
-        {methods.map((m) => (
+      <h2 className="tool-guide__heading">What do you need to check?</h2>
+      <div className="comp-row tool-guide__filter" role="group" aria-label="What do you need to check?">
+        {options.map(({ method, label }) => (
           <button
-            key={m}
+            key={method}
             type="button"
             className="button"
-            aria-pressed={filter === m}
-            onClick={() => setFilter(m)}
+            aria-pressed={filter === method}
+            onClick={() => setFilter(method)}
           >
-            {TOOL_METHODS[m] ?? m}
+            {label}
           </button>
         ))}
+      </div>
+      <div className="tool-guide__matches" aria-live="polite">
+        {matching.length > 0 && (
+          <ul>
+            {matching.map((tool) => (
+              <li key={tool.name}>
+                <strong>{tool.name}</strong>
+                <span>{tool.bestForSchool.split(/(?<=\.)\s+/, 1)[0]} {tool.citations}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Cards on phone (360px), structured table from 900px up */}
       <ul className="spec-cards">
-        {shown.map((tool) => (
+        {specs.map((tool) => (
           <li key={tool.name} className="spec-card">
-            <div className="spec-card__head">
-              <h2>{tool.name}</h2>
-              <span className="small muted">{TOOL_METHODS[tool.answerMethod] ?? tool.answerMethod}</span>
-            </div>
-            <dl className="spec-card__facts">
-              <div><dt>School use</dt><dd>{tool.bestForSchool}</dd></div>
-              <div><dt>Free tier</dt><dd>{tool.freeTier}</dd></div>
-              <div><dt>Citations</dt><dd>{tool.citations}</dd></div>
-              <div><dt>Privacy</dt><dd>{tool.privacyNote}</dd></div>
-            </dl>
-            <p className="spec-card__checked">Checked <time dateTime={tool.checkedOn}>{tool.checkedOn}</time></p>
+            <details className="disclosure">
+              <summary className="spec-card__head">
+                <span>
+                  <strong>{tool.name}</strong>
+                  <span className="small muted">{TOOL_METHODS[tool.answerMethod] ?? tool.answerMethod} · Checked <time dateTime={tool.checkedOn}>{tool.checkedOn}</time></span>
+                </span>
+              </summary>
+              <dl className="spec-card__facts">
+                <div><dt>School use</dt><dd>{tool.bestForSchool}</dd></div>
+                <div><dt>Free tier</dt><dd>{tool.freeTier}</dd></div>
+                <div><dt>Citations</dt><dd>{tool.citations}</dd></div>
+                <div><dt>Privacy</dt><dd>{tool.privacyNote}</dd></div>
+              </dl>
+            </details>
           </li>
         ))}
       </ul>
 
-      <div className="spec-table-wrap">
+      <details className="disclosure spec-table-wrap">
+        <summary>Compare all tools</summary>
         <table className="table spec-table">
           <thead>
             <tr>
@@ -326,7 +356,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
             </tr>
           </thead>
           <tbody>
-            {shown.map((tool) => (
+            {specs.map((tool) => (
               <tr key={tool.name}>
                 <th scope="row">{tool.name}</th>
                 <td>{TOOL_METHODS[tool.answerMethod] ?? tool.answerMethod}</td>
@@ -343,7 +373,7 @@ function AnnotatedSpecimen({ config }: { config: Record<string, unknown> }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </details>
     </div>
   );
 }

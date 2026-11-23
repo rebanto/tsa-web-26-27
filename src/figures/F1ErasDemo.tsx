@@ -95,6 +95,7 @@ export function F1ErasDemo({
             type="button"
             className="button"
             aria-pressed={currentGuess === "rules"}
+            data-result={currentGuess ? currentCard.category === "rules" ? "correct" : currentGuess === "rules" ? "wrong" : undefined : undefined}
             onClick={() => handleSortPick("rules")}
           >
             Hand-written rules
@@ -103,6 +104,7 @@ export function F1ErasDemo({
             type="button"
             className="button"
             aria-pressed={currentGuess === "learned"}
+            data-result={currentGuess ? currentCard.category === "learned" ? "correct" : currentGuess === "learned" ? "wrong" : undefined : undefined}
             onClick={() => handleSortPick("learned")}
           >
             Learned from examples
@@ -124,6 +126,7 @@ export function F1ErasDemo({
             type="button"
             className="button"
             disabled={cardIdx === 0}
+            data-variant="quiet"
             onClick={() => setCardIdx((i) => Math.max(0, i - 1))}
           >
             Previous
@@ -224,6 +227,7 @@ export function F1ErasDemo({
               <label htmlFor="markov-start">
                 Start word:{" "}
                 <select
+                  className="input"
                   id="markov-start"
                   value={markovStart}
                   onChange={(e) => setMarkovStart(e.target.value)}

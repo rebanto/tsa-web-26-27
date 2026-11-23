@@ -57,10 +57,11 @@
   --unsure-wash: #f4ead6;
 
   /* ---- Type ---- */
-  --font-text: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  /* "Text Zero" supplies only a plain digit zero (fonts.css). */
+  --font-text: "Text Zero", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
   /* Modular scale, ratio 1.2 on phones (16px body). Desktop overrides below. */
-  --step--2: 0.75rem; /* 12px micro labels (uppercase, letter-spaced) */
+  --step--2: 0.75rem; /* 12px micro labels */
   --step--1: 0.875rem; /* 14px captions, meta, small UI */
   --step-0: 1rem; /* 16px body */
   --step-1: 1.2rem; /* 19px lead, h4 */

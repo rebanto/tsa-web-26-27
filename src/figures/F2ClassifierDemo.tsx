@@ -7,7 +7,7 @@
  * comes from src/figures/classifier.ts; nothing is precomputed or typed in.
  * Phone first: square chart full width, Break It options as a 2×2 grid.
  */
-import { useEffect, useId, useMemo, useReducer, useRef, useState, type Ref } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   BANG_CAP,
   CAPS_CAP,
@@ -44,6 +44,7 @@ export interface F2ClassifierDemoProps {
   sample?: boolean;
   /** Shown above the chart when the headlines are not yet the cleared dataset. */
   sampleNote?: string;
+  children?: ReactNode;
 }
 
 const DEFAULT_SAMPLE_NOTE =
@@ -87,7 +88,7 @@ const sy = (y: number) => 100 - sx(y);
 type FocusTarget = "result" | "predict" | "options" | "inspect" | "headline" | null;
 
 export function F2ClassifierDemo({
-  headlines = SAMPLE_HEADLINES, sample = SAMPLE_HEADLINES_ARE_PLACEHOLDERS, sampleNote,
+  headlines = SAMPLE_HEADLINES, sample = SAMPLE_HEADLINES_ARE_PLACEHOLDERS, sampleNote, children,
 }: F2ClassifierDemoProps) {
   const uid = useId();
   const trainPoints = useMemo(() => headlines.filter((h) => h.set === "train").map(toPoint), [headlines]);
@@ -112,6 +113,7 @@ export function F2ClassifierDemo({
   const ownRef = useRef<HTMLInputElement>(null);
   const predictRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const target = focusNext.current;
     if (!target) return;
@@ -245,7 +247,16 @@ export function F2ClassifierDemo({
 
       <div className="clf__layout">
         <div className="clf__chart-col">
-          <h2 className="clf__heading">The decision fence</h2>
+          <div className="clf__chart-head">
+            <h2 className="clf__heading">The decision fence</h2>
+            <a href={`#${uid}-table`} onClick={(event) => {
+              const table = tableRef.current;
+              if (!table) return;
+              event.preventDefault();
+              table.open = true;
+              table.querySelector("summary")?.focus();
+            }}>Show as table</a>
+          </div>
           <p className="clf__note">Select a dot to inspect its headlines. Flip a label to retrain and see the fence move.</p>
           <Chart
             id={uid}
@@ -273,7 +284,7 @@ export function F2ClassifierDemo({
               Model says clickbait
             </li>
             <li>
-              <span className="mono clf__key-count" aria-hidden="true">3</span>
+              <span className="clf__key-count" aria-hidden="true">3</span>
               Headlines on the same spot
             </li>
             {showTest && (
@@ -296,76 +307,16 @@ export function F2ClassifierDemo({
             )}
           </ul>
 
-          {spot.length > 0 && (
-            <section className="clf__detail" aria-labelledby={`${uid}-inspect`}>
-              <h3 id={`${uid}-inspect`} className="clf__result-title" ref={inspectRef} tabIndex={-1}>
-                {spot.length === 1 ? spot[0]!.text : `${spot.length} training headlines at this spot`}
-              </h3>
-              {spot.length > 1 && (
-                <ul className="clf__list">
-                  {spot.map((p) => (
-                    <li key={p.id}>
-                      <button
-                        type="button" className="clf__item" aria-pressed={selected === p.id}
-                        onClick={() => {
-                          if (selected === p.id) {
-                            headlineRef.current?.focus();
-                            return;
-                          }
-                          setSelected(p.id);
-                          focusNext.current = "headline";
-                        }}
-                      >
-                        {p.text}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {selectedPoint && spot.some((p) => p.id === selectedPoint.id) && (
-                <HeadlineDetail
-                  point={selectedPoint}
-                  seen={effective(selectedPoint)}
-                  model={model}
-                  flipped={flipped.includes(selectedPoint.id)}
-                  headlineRef={spot.length > 1 ? headlineRef : undefined}
-                  onFlip={() => toggleFlip(selectedPoint.id)}
-                />
-              )}
-            </section>
-          )}
-
           <dl className="clf__scores">
             <div>
               <dt>Headlines it trained on</dt>
-              <dd>
-                <ScoreText s={before.train} />
-                {first && (
-                  <>
-                    {" → "}
-                    <ScoreText s={first.train} />
-                  </>
-                )}
-              </dd>
+              <dd><ScoreText s={before.train} />{first && <> → <ScoreText s={first.train} /></>}</dd>
             </div>
             <div>
               <dt>New headlines it never saw</dt>
-              <dd>
-                <ScoreText s={before.test} />
-                {first && (
-                  <>
-                    {" → "}
-                    <ScoreText s={first.test} />
-                  </>
-                )}
-              </dd>
+              <dd><ScoreText s={before.test} />{first && <> → <ScoreText s={first.test} /></>}</dd>
             </div>
           </dl>
-
-          <label className="toggle clf__toggle">
-            <input type="checkbox" checked={showTest} onChange={(e) => setShowTest(e.target.checked)} />
-            <span>Show the new headlines on the chart</span>
-          </label>
         </div>
 
         <div className="clf__panel">
@@ -396,7 +347,9 @@ export function F2ClassifierDemo({
               ))}
             </div>
           </fieldset>
+        </div>
 
+        {option && <div className="clf__experiment">
           {option && !ran && (
             <fieldset className="clf__fieldset">
               <legend>
@@ -416,9 +369,12 @@ export function F2ClassifierDemo({
                   </label>
                 ))}
               </div>
-              <button type="button" className="button" data-variant="primary" disabled={!prediction} onClick={runIt}>
-                Run it
-              </button>
+              <div className="clf__actions">
+                <button type="button" className="button" data-variant="primary" disabled={!prediction} onClick={runIt}>
+                  Run it
+                </button>
+                {!prediction && <span className="check-hint">Pick an answer first</span>}
+              </div>
             </fieldset>
           )}
 
@@ -476,7 +432,52 @@ export function F2ClassifierDemo({
             </section>
           )}
 
-          <Weights model={model} />
+        </div>}
+
+        <div className="clf__inspect">
+          <label className="toggle clf__toggle">
+            <input type="checkbox" checked={showTest} onChange={(e) => setShowTest(e.target.checked)} />
+            <span>Show the new headlines on the chart</span>
+          </label>
+          {spot.length > 0 && (
+            <section className="clf__detail" aria-labelledby={`${uid}-inspect`}>
+              <h3 id={`${uid}-inspect`} className="clf__result-title" ref={inspectRef} tabIndex={-1}>
+                {spot.length === 1 ? spot[0]!.text : `${spot.length} training headlines at this spot`}
+              </h3>
+              {spot.length > 1 && (
+                <ul className="clf__list">
+                  {spot.map((p) => (
+                    <li key={p.id}>
+                      <button
+                        type="button" className="clf__item" aria-pressed={selected === p.id}
+                        onClick={() => {
+                          if (selected === p.id) {
+                            headlineRef.current?.focus();
+                            return;
+                          }
+                          setSelected(p.id);
+                          focusNext.current = "headline";
+                        }}
+                      >
+                        {p.text}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {selectedPoint && spot.some((p) => p.id === selectedPoint.id) && (
+                <HeadlineDetail
+                  point={selectedPoint}
+                  seen={effective(selectedPoint)}
+                  model={model}
+                  flipped={flipped.includes(selectedPoint.id)}
+                  headlineRef={spot.length > 1 ? headlineRef : undefined}
+                  onFlip={() => toggleFlip(selectedPoint.id)}
+                />
+              )}
+            </section>
+          )}
+
         </div>
       </div>
 
@@ -496,7 +497,7 @@ export function F2ClassifierDemo({
         <p className="clf__own-result">
           {ownP !== null && ownCall !== null && (
             <>
-              <Measured text={own} /> The model gives it <strong className="mono">{pctP(ownP)}</strong> clickbait, so it
+              <Measured text={own} /> The model gives it <strong>{pctP(ownP)}</strong> clickbait, so it
               says <strong>{labelName(ownCall)}</strong>. It&apos;s the ◆ on the chart. The model only sees these
               two numbers, never the words.
             </>
@@ -509,7 +510,7 @@ export function F2ClassifierDemo({
         </div>
       </div>
 
-      <details className="clf__details disclosure">
+      <details id={`${uid}-table`} ref={tableRef} className="clf__details disclosure">
         <summary>Show the chart as a table</summary>
         <div className="clf__table-wrap">
           <table className="clf__table">
@@ -562,6 +563,11 @@ export function F2ClassifierDemo({
           </table>
         </div>
       </details>
+      <details id="how-this-works" className="clf__details disclosure">
+        <summary>How this works</summary>
+        <Weights model={model} />
+        {children}
+      </details>
     </div>
   );
 }
@@ -583,8 +589,7 @@ function Measured({ text }: { text: string }) {
   const c = counts(text);
   return (
     <>
-      ALL-CAPS words: <span className="mono">{c.capsWords} of {c.words}</span>. “!” marks:{" "}
-      <span className="mono">{c.bangs}</span>.
+      ALL-CAPS words: {c.capsWords} of {c.words}. “!” marks: {c.bangs}.
     </>
   );
 }
@@ -618,7 +623,7 @@ function HeadlineDetail({
       </p>
       <p>
         Label{seen && seen.label !== point.label ? " in this training run" : ""}: <strong>{labelName(at.label)}</strong>.
-        Model: <span className="mono">{pctP(p)}</span> clickbait, so {labelName(call)}{" "}
+        Model: {pctP(p)} clickbait, so {labelName(call)}{" "}
         <span className="status" data-status={call === at.label ? "ok" : "bad"}>
           {call === at.label ? "✓ right" : "✗ wrong"}
         </span>
@@ -774,6 +779,7 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
   const contour = useMemo(() => (display.degree === 1 ? [] : fenceContour(display, GRID, LO, HI)), [display]);
   const fence = fenceSegment(display, LO, HI);
   const groups = groupByPosition(points);
+  const testGroups = groupByPosition(testPoints);
 
   const drawGroup = (g: Group, kind: "train" | "test" | "removed") => {
     const cx = sx(g.x);
@@ -783,24 +789,32 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
     const hasNormal = markers.some((p) => p.label === 0);
     const base = `clf__dot clf__dot--${kind}`;
     const size = kind === "test" ? 2.8 : 1.8;
-    const countOnLeft = cx > 90;
     return (
       <g key={`${kind}-${g.key}`}>
         {hasNormal && (
           <rect x={cx - size} y={cy - size} width={2 * size} height={2 * size} className={`${base} clf__dot--normal`} />
         )}
         {hasBait && <circle cx={cx} cy={cy} r={hasNormal && kind !== "test" ? 1.1 : size} className={`${base} clf__dot--bait`} />}
-        {g.members.length > 1 && (
-          <text x={cx + (countOnLeft ? -3.4 : 3.4)} y={cy + (kind === "test" ? 4.5 : -2.2)} textAnchor={countOnLeft ? "end" : "start"} className="clf__count">
-            {g.members.length}
-          </text>
-        )}
         {kind === "train" && g.members.some((p) => changed.has(p.id)) && (
           <circle cx={cx} cy={cy} r={3.2} className="clf__ring clf__ring--changed" />
         )}
         {kind !== "test" && g.members.some((p) => p.id === selected) && (
           <circle cx={cx} cy={cy} r={4.2} className="clf__ring clf__ring--selected" />
         )}
+      </g>
+    );
+  };
+
+  const drawCount = (group: Group, kind: "train" | "test") => {
+    if (group.members.length < 2) return null;
+    const markerX = sx(group.x);
+    const markerY = sy(group.y);
+    const badgeX = markerX + (markerX > 90 ? -4.7 : 4.7);
+    const badgeY = Math.min(97, markerY + (kind === "test" || markerY < 10 ? 4.5 : -4.5));
+    return (
+      <g key={`${kind}-${group.key}`} transform={`translate(${badgeX} ${badgeY})`}>
+        <rect x="-3.5" y="-2.7" width="7" height="5.4" rx="1.8" className="clf__count-badge" />
+        <text textAnchor="middle" dominantBaseline="central" className="clf__count">{group.members.length}</text>
       </g>
     );
   };
@@ -847,9 +861,13 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
               className="clf__fence"
             />
           )}
-          {groupByPosition(testPoints).map((g) => drawGroup(g, "test"))}
+          {testGroups.map((group) => drawGroup(group, "test"))}
           {groups.map((group) => drawGroup(group, group.members.every((p) => removed.has(p.id)) ? "removed" : "train"))}
           {own && <path d={`M ${ownX} ${ownY - 3} l 3 3 l -3 3 l -3 -3 z`} className="clf__own-mark" />}
+          <g aria-hidden="true">
+            {testGroups.map((group) => drawCount(group, "test"))}
+            {groups.map((group) => drawCount(group, "train"))}
+          </g>
         </svg>
         {groups.map((group) => (
           <button

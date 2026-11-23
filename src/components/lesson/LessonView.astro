@@ -13,6 +13,7 @@ import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import { recordedOutput } from "../../core/recorded";
+import { SECTIONS } from "../../core/contracts/vocab";
 import "../../styles/figures-f1.css";
 import "../../styles/classifier.css";
 import "../../styles/tokenizer.css";
@@ -33,6 +34,9 @@ interface Props {
 }
 const { lesson, all, url } = Astro.props;
 const { figure } = lesson;
+const figureNumber = `${SECTIONS.indexOf(lesson.section) + 1}.${lesson.order}`;
+const hasMatchmaker = lesson.id === "t1-tool-guide";
+const isClassifier = figure.composition === "custom" && figure.component === "F2ClassifierDemo";
 const sourceNotes = lesson.sources.map((id, index) => ({ id, number: index + 1 }));
 const foldSources = sourceNotes.length > 5;
 const cfg = figure.config as {
@@ -47,6 +51,7 @@ if (recording && !recording.logprobs) throw new Error(`${cfg.recording}: a next-
 const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs && {
   prompt: recording.prompt,
   modelName: recording.model.split("/").at(-1) ?? recording.model,
+  recordedReply: recording.output,
   positions: recording.logprobs.map((position) => ({
     token: position.token,
     top: position.top.map(({ token, p }) => ({ token, p })),
@@ -83,7 +88,8 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
     )}
   </div>
 
-  <figure class="figure wide lesson__figure">
+  {hasMatchmaker && <p class="column lesson__jump"><a href="#matchmaker">Try the Matchmaker ↓</a></p>}
+  <figure class="figure wide lesson__figure" id={hasMatchmaker ? "matchmaker" : undefined}>
     <div class="stage">
       {
         figure.composition === "custom" ? (
@@ -95,10 +101,12 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
               corpusLabel={cfg.corpusLabel}
               fan={fan}
             >
-              {recording && <ProvenanceCard output={recording} />}
+              {recording && <ProvenanceCard output={recording} hideOutput={Boolean(fan)} />}
             </F1ErasDemo>
           ) : figure.component === "F2ClassifierDemo" ? (
-            <F2ClassifierDemo client:visible />
+            <F2ClassifierDemo client:visible>
+              {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} bodyOnly />}
+            </F2ClassifierDemo>
           ) : figure.component === "F3TokensDemo" ? (
             <>
               <F3TokensDemo client:visible />
@@ -112,7 +120,7 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
                     </p>
                   </div>
                   <NextTokenFan client:visible {...fan}>
-                    <ProvenanceCard output={recording} />
+                    <ProvenanceCard output={recording} hideOutput />
                   </NextTokenFan>
                 </section>
               )}
@@ -124,9 +132,9 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
           <CompositionView client:visible composition={figure.composition} config={figure.config} />
         )
       }
-      {figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
+      {!isClassifier && figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
     </div>
-    <figcaption class="caption"><span class="caption__num">Fig. {figure.number}</span>· {figure.title}</figcaption>
+    <figcaption class="caption"><span class="caption__num">Fig. {figureNumber}</span>· {figure.title}</figcaption>
   </figure>
 
   <div class="column lesson__closing">
@@ -148,6 +156,17 @@ const fan: Omit<NextTokenFanProps, "children"> | undefined = recording?.logprobs
   }
   .lesson__prose > :global(:last-child) {
     margin-bottom: 0;
+  }
+  .lesson__jump {
+    margin: var(--space-3) auto 0;
+  }
+  .lesson__jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  #matchmaker {
+    scroll-margin-top: var(--space-7);
   }
   .lesson__sources {
     margin: var(--space-4) auto 0;

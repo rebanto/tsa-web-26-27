@@ -40,9 +40,9 @@ export function limitTokenText(text: string): string {
   return Array.from(text).slice(0, TOKEN_TEXT_LIMIT).join("");
 }
 
-export function showTokenText(text: string | null): string {
+export function showTokenText(text: string | null, spaceMarker = "␠"): string {
   if (text === null) return "UTF-8 fragment";
-  return text.replace(/ /g, "␠").replace(/\n/g, "↵").replace(/\r/g, "␍").replace(/\t/g, "⇥");
+  return text.replace(/ /g, spaceMarker).replace(/\n/g, "↵").replace(/\r/g, "␍").replace(/\t/g, "⇥");
 }
 
 export function hexBytes(bytes: readonly number[]): string {

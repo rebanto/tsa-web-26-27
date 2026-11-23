@@ -94,7 +94,7 @@ export function F3TokensDemo() {
                   aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
                   onClick={() => setSelectedIndex(index)}
                 >
-                  <span>{showTokenText(tile.text)}</span>
+                  <span>{showTokenText(tile.text, "_")}</span>
                   {showIds && <small>{tile.id}</small>}
                 </button>
               </li>
@@ -107,7 +107,7 @@ export function F3TokensDemo() {
             </p>
           )}
           <p className="tokens-note">
-            ␠ marks a space and ↵ marks a new line. A tile labeled “UTF-8 fragment” holds part of a character.
+            _ marks a space and ↵ marks a new line. A tile labeled “UTF-8 fragment” holds part of a character.
             Its bytes join with nearby tokens to recover the text.
           </p>
         </div>

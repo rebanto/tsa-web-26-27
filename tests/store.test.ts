@@ -166,12 +166,12 @@ describe("selectors", () => {
   });
 
   it("adds flat XP per ethics ruling", () => {
-    expect(totalXp(sampleProgressEvents)).toBe(100 + 0 + 100 + 77);
+    expect(totalXp(sampleProgressEvents)).toBe(9 * 100 + 1 * 77);
   });
 
   it("counts completion out of shipped lessons only", () => {
     const shipped = [
-      { id: "sample-fundamentals", section: "fundamentals" as const },
+      { id: "f1-rules-learned-eras", section: "fundamentals" as const },
       { id: "other", section: "fundamentals" as const },
     ];
     const result = completion(sampleProgressEvents, shipped);

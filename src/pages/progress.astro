@@ -6,7 +6,13 @@ import "../styles/progress.css";
 
 // The same lessons the header counts: shipped lessons in production, drafts
 // too on preview builds where they're playable.
-const list = lessons().map((l) => ({ id: l.data.id, section: l.data.section, title: l.data.title, url: l.url }));
+const list = lessons().map((l) => ({
+  id: l.data.id,
+  section: l.data.section,
+  title: l.data.title,
+  url: l.url,
+  checkIds: l.data.checks.map((check) => check.id),
+}));
 ---
 
 <Base title="Progress" runningHead={{ full: "Progress · XP, completion and calibration", short: "Progress" }}>

@@ -17,20 +17,27 @@ const whyLabel = f3 ? f3.data.title : "Fundamentals";
 <Base title="Page not found" runningHead={{ full: "Page not found", short: "Page not found" }}>
   <div class="nf">
     <header class="nf-head">
-      <h1>This page doesn’t exist</h1>
-      <p class="lede">The link may be old or mistyped. Nothing was ever published at this address.</p>
+      <h1>We couldn’t find a page at this address</h1>
+      <p class="lede">The link may be old or mistyped. Nothing was ever published here.</p>
       <a class="button button--primary" href="/">Go to Home</a>
-      <p class="nf-sections">
-        Or open a section:{" "}
-        {
-          SECTIONS.map((section, i) => (
-            <>
-              {i > 0 && <span aria-hidden="true"> · </span>}
-              <a href={`/${section}/`}>{SECTION_INFO[section].name}</a>
-            </>
-          ))
-        }
-      </p>
+      <nav class="nf-more" aria-label="Or open a section">
+        <p class="nf-more__label">Or open a section</p>
+        <ul>
+          {
+            SECTIONS.map((section) => (
+              <li>
+                <a href={`/${section}/`}>
+                  <span class="nf-more__name">{SECTION_INFO[section].name}</span>
+                  <span class="nf-more__q">{SECTION_INFO[section].question}</span>
+                  <span class="nf-more__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
     </header>
 
     <section class="nf-example" aria-labelledby="nf-example-title">
@@ -83,14 +90,54 @@ const whyLabel = f3 ? f3.data.title : "Fundamentals";
     line-height: 1.02;
     margin-bottom: var(--space-3);
   }
-  .nf-sections {
-    margin: var(--space-4) 0 0;
+  /* Recovery links: one comfortable row each. */
+  .nf-more {
+    margin-top: var(--space-6);
+    max-width: 30rem;
+  }
+  .nf-more__label {
+    margin: 0 0 var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .nf-more ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--hairline);
+  }
+  .nf-more a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    min-height: 3.25rem;
+    padding-block: var(--space-2);
+    border-bottom: var(--hairline);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nf-more__name {
+    font-weight: 650;
+  }
+  .nf-more__q {
+    grid-row: 2;
     font-size: var(--step--1);
     color: var(--ink-muted);
   }
-  .nf-sections a {
-    display: inline-block;
-    padding-block: var(--space-2);
+  .nf-more__arrow {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    color: var(--accent);
+    transition: transform var(--duration-1) var(--ease);
+  }
+  .nf-more a:hover .nf-more__name {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .nf-more a:hover .nf-more__arrow {
+    transform: translateX(3px);
   }
 
   .nf-example {

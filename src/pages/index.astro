@@ -48,18 +48,17 @@ const modelName = capture.model.split("/").at(-1);
       <p class="intro__note">No account needed. Your progress saves in this browser as you go.</p>
     </div>
 
-    <div class="intro__sections">
+    <div class="intro__sections" id="sections">
       <HomeSections client:idle entries={entries} />
+      <p class="intro__sample">
+        <span class="intro__sample-note">Curious where this goes after a few lessons?</span>
+        <SampleProfileLink client:idle />
+      </p>
     </div>
 
-    <div class="intro__warmup">
+    <div class="intro__warmup" id="warm-up">
       <HomeWarmup client:idle />
     </div>
-
-    <p class="intro__sample">
-      <SampleProfileLink client:idle />
-      <span class="intro__sample-note">See what Progress looks like after a few lessons, with labeled sample data.</span>
-    </p>
   </section>
 
   <section class="working" aria-labelledby="working-title">
@@ -122,7 +121,7 @@ const modelName = capture.model.split("/").at(-1);
         <p class="specimen__axis" aria-hidden="true"><span>0%</span><span>100%</span></p>
       </div>
       <figcaption id="working-caption" class="caption">
-        <span class="caption__num">Fig. 0</span>What {modelName} put after "{sentence}". Top three of every token in
+What {modelName} put after "{sentence}". Top three of every token in
         its vocabulary.
         <ProvenanceCard output={capture} hideOutput />
       </figcaption>
@@ -136,7 +135,7 @@ const modelName = capture.model.split("/").at(-1);
   /* ---------- First screen ---------- */
   .intro {
     display: grid;
-    grid-template-areas: "title" "sections" "warmup" "sample";
+    grid-template-areas: "title" "sections" "warmup";
     gap: var(--space-5);
     padding-top: var(--space-2);
   }
@@ -148,9 +147,6 @@ const modelName = capture.model.split("/").at(-1);
   }
   .intro__warmup {
     grid-area: warmup;
-  }
-  .intro__sample {
-    grid-area: sample;
   }
   .intro__title {
     max-width: 30ch;
@@ -168,20 +164,22 @@ const modelName = capture.model.split("/").at(-1);
   .intro__warmup :global(.comp-box) {
     margin: 0;
   }
+  /* One quiet line under the sections, part of the same column. */
   .intro__sample {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 var(--space-3);
-    margin: 0;
+    gap: 0 var(--space-2);
+    margin: var(--space-3) 0 0;
     max-width: none;
+    font-size: var(--step--1);
   }
   .intro__sample :global(.sample-link) {
-    margin-left: calc(-1 * var(--space-3));
+    padding-inline: 0;
+    font-size: var(--step--1);
   }
   .intro__sample-note {
     color: var(--ink-muted);
-    font-size: var(--step--1);
   }
 
   /* The three sections (HomeSections). Phone: one tap target per section. */
@@ -284,21 +282,10 @@ const modelName = capture.model.split("/").at(-1);
     font-weight: 650;
     letter-spacing: 0;
   }
-  .intro :global(.warmup__steps) {
-    display: inline-flex;
-    gap: 4px;
-  }
-  .intro :global(.warmup__step) {
-    width: 1rem;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--rule-strong);
-  }
-  .intro :global(.warmup__step[data-state="current"]) {
-    background: var(--accent);
-  }
-  .intro :global(.warmup__step[data-state="done"]) {
-    background: var(--ink);
+  .intro :global(.warmup__count) {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    white-space: nowrap;
   }
   .intro :global(.warmup__ask) {
     margin: 0 0 var(--space-3);
@@ -317,7 +304,19 @@ const modelName = capture.model.split("/").at(-1);
     letter-spacing: -0.005em;
   }
   .intro :global(.warmup .check-bar__inner > .button) {
+    flex: 1 1 auto;
+  }
+  .intro :global(.warmup .check-hint) {
     flex: 1 1 100%;
+    margin-top: calc(-1 * var(--space-2));
+    text-align: center;
+  }
+  .intro :global(.warmup__next-row) {
+    display: flex;
+    margin-top: var(--space-4);
+  }
+  .intro :global(.warmup__next-row > .button) {
+    flex: 1 1 auto;
   }
   .intro :global(.warmup__item) {
     text-wrap: balance;
@@ -490,10 +489,8 @@ const modelName = capture.model.split("/").at(-1);
       grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
       grid-template-areas:
         "title warmup"
-        "sections warmup"
-        "sample warmup"
-        ". warmup";
-      grid-template-rows: auto auto auto 1fr;
+        "sections warmup";
+      grid-template-rows: auto 1fr;
       column-gap: var(--space-7);
       row-gap: var(--space-5);
       padding-top: var(--space-4);
@@ -550,7 +547,7 @@ const modelName = capture.model.split("/").at(-1);
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       column-gap: var(--space-8);
       align-items: start;
-      margin-top: var(--space-9);
+      margin-top: var(--space-7);
     }
   }
   @media (min-width: 1200px) {

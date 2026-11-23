@@ -87,8 +87,8 @@ const layouts = [
       </ul>
     </div>
     <figcaption class="caption crowd__caption">
-      The same detectors were "near-perfect" on essays by US 8th graders. Same task, different writers. Source: Liang et
-      al., <cite>Patterns</cite>, 2023.
+      The same detectors were "near-perfect" on essays by US 8th graders. Same task, different writers.
+      <span class="crowd__source">Source: <a href="/references/#liang-2023">Liang et al., <cite>Patterns</cite>, 2023</a>.</span>
       <a class="crowd__link" href="/ethics/">Read the Ethics cases</a>
     </figcaption>
   </figure>
@@ -200,11 +200,16 @@ const layouts = [
   .crowd__caption {
     max-width: 44rem;
   }
+  /* One inline run: the source never splits from its label, and the link
+     keeps a tall tap area through padding that doesn't change line height. */
+  .crowd__source {
+    white-space: nowrap;
+  }
   .crowd__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
+    display: inline-block;
     margin-left: var(--space-2);
+    padding-block: var(--space-2);
+    margin-block: calc(-1 * var(--space-2));
     font-weight: 600;
   }
 </style>

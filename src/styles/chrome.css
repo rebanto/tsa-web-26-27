@@ -32,7 +32,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-2);
   min-height: 3.5rem;
 }
 
@@ -79,13 +79,26 @@ body {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap);
-  padding: 0 var(--space-3);
+  padding-inline: var(--space-2);
   border-radius: var(--radius-2);
   color: var(--ink-muted);
   font-size: var(--step--1);
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+/* The caret: says this opens. */
+.mobile-meter__summary::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 1px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.mobile-meter[open] .mobile-meter__summary::after {
+  transform: translateY(1px) rotate(225deg);
 }
 .mobile-meter__summary::-webkit-details-marker {
   display: none;
@@ -101,7 +114,7 @@ body {
 }
 .meter-segment {
   display: inline-block;
-  width: 1rem;
+  width: 0.75rem;
   height: 4px;
   border-radius: 2px;
   background: var(--rule-strong);
@@ -112,8 +125,68 @@ body {
   height: 100%;
   background: var(--accent);
 }
-.mobile-meter__total {
+.meter-segment[data-current] {
+  height: 6px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--ink-muted);
+}
+.mobile-meter__label {
+  color: var(--ink);
+}
+.mobile-meter__summary:focus-visible {
+  border-radius: var(--radius-2);
+}
+
+/* XP and the meter sit together on the right of the phone bar. */
+.mobile-status {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* The narrowest phones (360px): pack the bar so nothing passes the edge. */
+@media (max-width: 379px) {
+  .wordmark__name {
+    font-size: 1rem;
+  }
+  .wordmark {
+    gap: 0.375rem;
+  }
+  .mobile-status .xp-tally,
+  .mobile-meter__summary {
+    padding-inline: var(--space-1);
+  }
+  .meter-segment {
+    width: 0.5rem;
+  }
+}
+
+/* ---------- Running XP (phone bar and desktop nav) ---------- */
+.xp-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-2);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
   font-variant-numeric: tabular-nums;
+}
+.xp-tally:hover {
+  color: var(--ink);
+}
+.xp-tally__num {
+  color: var(--ink);
+  font-weight: 700;
+  transition: color var(--duration-2) var(--ease);
+}
+/* An answer just counted: the number takes the accent for a moment. */
+.xp-tally[data-bumped] .xp-tally__num {
+  color: var(--accent);
 }
 .mobile-meter__panel {
   position: absolute;
@@ -144,10 +217,19 @@ body {
 .mobile-meter__row a {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: var(--tap);
   color: var(--ink);
   font-weight: 650;
   text-decoration: none;
+}
+.mobile-meter__here {
+  color: var(--accent);
+  font-size: var(--step--2);
+  font-weight: 600;
+}
+.mobile-meter__row[data-current] a {
+  color: var(--accent);
 }
 .mobile-meter__count {
   color: var(--ink-muted);
@@ -299,10 +381,8 @@ body {
 }
 .site-footer__heading {
   margin: 0 0 var(--space-1);
-  font-size: var(--step--2);
-  font-weight: 650;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--step--1);
+  font-weight: 600;
   color: var(--ink-muted);
 }
 .site-footer__links {
@@ -352,7 +432,7 @@ body {
 /* ---------- Desktop ---------- */
 @media (min-width: 900px) {
   .tab-bar,
-  .mobile-meter {
+  .mobile-status {
     display: none;
   }
   .site-header {
@@ -415,6 +495,19 @@ body {
     height: 2px;
     background: var(--accent);
   }
+  /* Running XP closes the section group, after a hairline. */
+  .desktop-nav__xp {
+    align-items: center;
+    margin-left: var(--space-2);
+    padding-left: var(--space-3);
+  }
+  .desktop-nav__xp::before {
+    content: "";
+    width: 1px;
+    height: 1.25rem;
+    margin-right: var(--space-2);
+    background: var(--rule-strong);
+  }
   .desktop-nav__count {
     color: var(--ink-muted);
     font-size: 0.8125rem;
@@ -433,7 +526,7 @@ body {
       gap: var(--space-4);
     }
     .desktop-nav {
-      gap: var(--space-3);
+      gap: var(--space-2);
     }
     .desktop-nav__group {
       gap: 0;
@@ -451,5 +544,36 @@ body {
     grid-template-columns: minmax(16rem, 1.2fr) auto minmax(14rem, 1fr);
     align-items: start;
     gap: var(--space-7);
+  }
+}
+
+/* ---------- Print: the page content only, black on white ---------- */
+@media print {
+  .site-header,
+  .tab-bar,
+  .site-footer,
+  .draft-ribbon,
+  .sample-ribbon,
+  .running-head,
+  .skip-link {
+    display: none !important;
+  }
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+  html,
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+    line-height: 1.4;
+    padding: 0;
+  }
+  main {
+    padding: 0 !important;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 }

@@ -7,7 +7,7 @@
  * always on screen with the numbers. Probabilities are shown exactly as
  * recorded: never re-scaled, and the unlisted remainder is always shown.
  */
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export interface FanCandidate {
   token: string;
@@ -22,6 +22,7 @@ export interface NextTokenFanProps {
   positions: FanPosition[];
   /** Short model name for sentences such as "Qwen2.5-1.5B-Instruct gave it 57%". */
   modelName: string;
+  recordedReply?: string;
   /** The provenance card, rendered on the server. */
   children?: ReactNode;
 }
@@ -31,7 +32,7 @@ const END_TOKENS = new Set(["<|im_end|>", "<|endoftext|>", "<|eot_id|>"]);
 /** Makes invisible parts of a token visible: a leading space, a newline, the end marker. */
 export function showToken(token: string): string {
   if (END_TOKENS.has(token)) return "[end of reply]";
-  return token.replace(/ /g, "␣").replace(/\n/g, "↵");
+  return token.replace(/ /g, "_").replace(/\n/g, "↵");
 }
 
 export function percent(p: number): string {
@@ -40,11 +41,19 @@ export function percent(p: number): string {
   return p >= 0.001 ? `${(p * 100).toFixed(1)}%` : "<0.1%";
 }
 
-export function NextTokenFan({ prompt, positions, modelName, children }: NextTokenFanProps) {
+export function NextTokenFan({ prompt, positions, modelName, recordedReply, children }: NextTokenFanProps) {
   const name = useId();
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState(0);
+  const predictRef = useRef<HTMLFieldSetElement>(null);
+  const verdictRef = useRef<HTMLParagraphElement>(null);
+  const interacted = useRef(false);
+  useEffect(() => {
+    if (!interacted.current) return;
+    if (revealed) verdictRef.current?.focus();
+    else predictRef.current?.querySelector("input")?.focus();
+  }, [revealed]);
   const first = positions[0];
   if (!first) return null;
 
@@ -66,7 +75,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
       </p>
 
       {!revealed ? (
-        <fieldset className="fan__predict">
+        <fieldset className="fan__predict" ref={predictRef}>
           <legend>
             <strong>Predict.</strong> Which of these do you think the model rated most likely to come first?
           </legend>
@@ -88,15 +97,19 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             className="button"
             data-variant="primary"
             disabled={guess === null}
-            onClick={() => setRevealed(true)}
+            onClick={() => {
+              interacted.current = true;
+              setRevealed(true);
+            }}
           >
             Reveal the probabilities
           </button>
+          {guess === null && <p className="small muted fan__hint">Pick an answer first</p>}
         </fieldset>
       ) : (
         <>
           {step === 0 && guess !== null && guessP !== undefined && (
-            <p className="fan__verdict" role="status">
+            <p className="fan__verdict" role="status" ref={verdictRef} tabIndex={-1}>
               You picked <span className="mono">{showToken(guess)}</span>. {modelName} gave it{" "}
               <strong>{percent(guessP)}</strong>
               {guess === first.token ? ": its top choice." : `. Its top choice was ${showToken(first.token)} at ${percent(first.top[0]!.p)}.`}
@@ -140,7 +153,7 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
             </li>
           </ul>
           <p className="fan__note">
-            The model always wrote the most likely token (greedy decoding). ␣ marks a space that belongs to the token.
+            The model always wrote the most likely token (greedy decoding). _ marks a space that belongs to the token.
           </p>
 
           <div className="fan__controls">
@@ -169,6 +182,12 @@ export function NextTokenFan({ prompt, positions, modelName, children }: NextTok
         </>
       )}
       {children}
+      {revealed && recordedReply && (
+        <div className="fan__reply" data-ai-example>
+          <p className="fan__label">Recorded reply</p>
+          <blockquote className="mono">{recordedReply}</blockquote>
+        </div>
+      )}
     </div>
   );
 }

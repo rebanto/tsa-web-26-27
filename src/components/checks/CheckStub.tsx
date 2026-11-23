@@ -36,7 +36,7 @@ export function CheckStub({ check, grading }: CheckStubProps) {
         <fieldset className="mc-list" disabled={revealed}>
           <legend className="visually-hidden">Your answer</legend>
           {options.map((option, i) => (
-            <label key={option} className="mc-option">
+            <label key={option} className="mc-option" data-result={revealed && grading === "factual" ? (i === payload.answer ? "correct" : i === choice ? "wrong" : undefined) : undefined}>
               <input type="radio" name={check.id} checked={choice === i} onChange={() => setChoice(i)} />
               <span>{option}</span>
             </label>
@@ -45,18 +45,16 @@ export function CheckStub({ check, grading }: CheckStubProps) {
       ) : (
         <pre className="check-stub__payload">{JSON.stringify(check.payload, null, 2)}</pre>
       )}
-      <CheckBar active={!revealed}>
-        {grading === "factual" && check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-        <button
-          type="button"
-          className="button"
-          data-variant="primary"
-          disabled={!options || !canAnswer || revealed}
-          onClick={() => setRevealed(true)}
-        >
-          Check answer
-        </button>
-      </CheckBar>
+      {!revealed && (
+        <div className="check-actions-boundary">
+          <CheckBar active docked={choice !== null} hint={options && !canAnswer ? (choice === null ? "Pick an answer first" : "Choose how sure you are") : undefined}>
+            {grading === "factual" && check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} />}
+            <button type="button" className="button" data-variant="primary" disabled={!options || !canAnswer} onClick={() => setRevealed(true)}>
+              Check answer
+            </button>
+          </CheckBar>
+        </div>
+      )}
       {revealed && (
         <div className="check-stub__reveal" role="status">
           {grading === "factual" ? (

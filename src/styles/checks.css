@@ -1,12 +1,28 @@
-/* Check bar, confidence dial and stub styles. Phone first.
+/* Check bar, answer reveal, confidence dial and stub styles. Phone first.
  *
- * The check bar holds the dial (on confidence checks) and the answer button.
- * It wraps: dial and button sit side by side when there's room, stacked when
- * there isn't. While a check is active on a phone it sticks to the bottom of
- * the screen, just above the tab bar, in thumb reach. Its side padding follows
- * --bar-pad and its resting surface --bar-bg (the gutter and paper by
- * default; a .stage or .comp-box sets its own). Markup (CheckBar.tsx):
- *   .check-bar[data-active] > .check-bar__inner > (dial, button) */
+ * ---- Check bar (CheckBar.tsx) ----
+ *   .check-bar[data-active][data-docked] > .check-bar__inner > (dial, button, .check-hint)
+ * The bar holds the dial (on confidence checks) and the answer button. It
+ * wraps: dial and button side by side when there's room, stacked when not.
+ *
+ * It sits in normal flow, under its options, until its check has a selection
+ * (CheckBar `docked`). Only then, on a phone, does it dock to the bottom of
+ * the screen above the tab bar, in thumb reach. So it can never cover a
+ * question nobody has touched yet, and CheckBar scrolls the chosen answer
+ * clear of the bar when it docks. From 900px up it always sits inline.
+ * Side padding follows --bar-pad and the resting surface --bar-bg (gutter and
+ * paper by default; .stage and .comp-box set their own).
+ *
+ * ---- Answer reveal (after a factual answer is checked) ----
+ * Put data-result="correct" on the right option and data-result="wrong" on the
+ * picked wrong one: .mc-option, .option, .button (choice), .sort-item-btn,
+ * .segment-btn. The right one gets ✓ + green, the wrong pick ✗ + red, every
+ * other option in the same group dims. The correct option never looks
+ * disabled. Put the "why" right under the options, above any Next button.
+ *
+ * ---- "Pick an answer first" ----
+ * A button disabled until something is chosen gets a short hint beside it:
+ * <span class="check-hint">Pick an answer first</span> (CheckBar `hint`). */
 .check-bar {
   margin-block: var(--space-4) 0;
 }
@@ -22,23 +38,28 @@
 }
 .check-bar__inner > .button {
   flex: 0 0 auto;
-  min-width: 8rem;
-}
-/* With no dial, the button keeps its natural width at the start. */
-.check-bar__inner > .button:only-child {
   min-width: 9rem;
 }
+.check-hint {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+/* Once the button can be pressed, the hint has done its job. */
+.check-bar__inner > .button:enabled ~ .check-hint {
+  display: none;
+}
 
-/* Active on a phone: sticky above the tab bar. The bar takes the surface
-   it sits on (--bar-bg; a stage sets its own), so at rest it blends in. */
-.check-bar[data-active] {
+/* Docked on a phone: sticky above the tab bar. At rest it takes the surface
+   it sits on; once actually stuck it lifts onto white with the one shadow. */
+.check-bar[data-active][data-docked] {
   position: sticky;
   bottom: var(--tab-bar-h);
   z-index: 5;
   margin-inline: calc(-1 * var(--bar-pad, var(--gutter)));
   container-type: scroll-state;
 }
-.check-bar[data-active] > .check-bar__inner {
+.check-bar[data-active][data-docked] > .check-bar__inner {
   padding: var(--space-3) var(--bar-pad, var(--gutter));
   background: var(--bar-bg, var(--paper));
   border-top: 1px solid var(--rule);
@@ -47,38 +68,113 @@
     border-color var(--duration-2) var(--ease);
 }
 @supports (container-type: scroll-state) {
-  .check-bar[data-active] > .check-bar__inner {
+  .check-bar[data-active][data-docked] > .check-bar__inner {
     border-top-color: transparent;
   }
   @container scroll-state(stuck: bottom) {
-    .check-bar[data-active] > .check-bar__inner {
+    .check-bar[data-active][data-docked] > .check-bar__inner {
       background: var(--paper-raised);
       border-top-color: var(--rule);
       box-shadow: var(--shadow-float);
     }
   }
 }
-/* On phones the button spans the bar so it's easy to hit one-handed. */
-.check-bar[data-active] .check-bar__inner > .button {
+/* On phones the docked button spans the bar so it's easy to hit one-handed. */
+.check-bar[data-active][data-docked] .check-bar__inner > .button {
   flex: 1 1 100%;
 }
+/* Keyboard focus moving through options never lands behind a docked bar. */
+@media (max-width: 899px) {
+  html:has(.check-bar[data-active][data-docked]) {
+    scroll-padding-bottom: calc(var(--tab-bar-h) + 9rem);
+  }
+}
 @media (min-width: 900px) {
-  .check-bar[data-active] {
+  .check-bar[data-active][data-docked] {
     position: static;
     margin-inline: 0;
     container-type: normal;
   }
-  .check-bar[data-active] > .check-bar__inner {
+  .check-bar[data-active][data-docked] > .check-bar__inner {
     padding: 0;
     background: none;
     border: 0;
     box-shadow: none;
   }
-  .check-bar[data-active] .check-bar__inner > .button {
+  .check-bar[data-active][data-docked] .check-bar__inner > .button {
     flex: 0 0 auto;
   }
 }
 
+/* ---------- Answer reveal ---------- */
+/* :not(#_) lifts these above every selected / disabled / checked rule for the
+   same controls, whichever stylesheet defines it, without !important. */
+:is(.mc-option, .option, .button, .sort-item-btn, .segment-btn):is([data-result="correct"], [data-result="wrong"]):not(#_) {
+  position: relative;
+  opacity: 1;
+  color: var(--ink);
+  cursor: default;
+  transform: none;
+}
+:is(.mc-option, .option, .button, .sort-item-btn, .segment-btn)[data-result="correct"]:not(#_) {
+  border-color: var(--ok);
+  box-shadow: inset 0 0 0 1px var(--ok);
+  background: var(--ok-wash);
+}
+:is(.mc-option, .option, .button, .sort-item-btn, .segment-btn)[data-result="wrong"]:not(#_) {
+  border-color: var(--bad);
+  box-shadow: inset 0 0 0 1px var(--bad);
+  background: var(--bad-wash);
+}
+/* The mark: on option rows it replaces the key hint / radio ring. */
+:is(.mc-option, .option)[data-result]:not(#_)::before,
+:is(.mc-option, .option)[data-result]:not(#_) .option__key {
+  content: "✓";
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.0625rem;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: var(--ok);
+  color: var(--paper-raised);
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+:is(.mc-option, .option)[data-result="wrong"]:not(#_)::before,
+:is(.mc-option, .option)[data-result="wrong"]:not(#_) .option__key {
+  content: "✗";
+  background: var(--bad);
+}
+/* .option rows draw the key in a child, so hide its number under the mark. */
+.option[data-result]:not(#_) .option__key {
+  font-size: 0;
+}
+.option[data-result]:not(#_) .option__key::after {
+  content: "✓";
+  font-size: 0.875rem;
+}
+.option[data-result="wrong"]:not(#_) .option__key::after {
+  content: "✗";
+}
+/* Buttons, sort items and segments: the mark leads the label. */
+:is(.button, .sort-item-btn, .segment-btn)[data-result="correct"]:not(#_)::before {
+  content: "✓";
+  color: var(--ok);
+  font-weight: 700;
+  margin-right: 0.35em;
+}
+:is(.button, .sort-item-btn, .segment-btn)[data-result="wrong"]:not(#_)::before {
+  content: "✗";
+  color: var(--bad);
+  font-weight: 700;
+  margin-right: 0.35em;
+}
+/* Everything else in the answered group steps back. */
+:has(> [data-result]) > :is(.mc-option, .option, .button, .sort-item-btn, .segment-btn):not([data-result]),
+:has(> li > [data-result]) > li > :is(.mc-option, .option, .button, .sort-item-btn, .segment-btn):not([data-result]) {
+  opacity: 0.55;
+}
 /* Five segments never stretch wider than they need to. */
 .confidence-dial {
   max-width: 34rem;
