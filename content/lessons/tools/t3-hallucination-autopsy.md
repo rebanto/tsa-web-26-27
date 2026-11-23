@@ -4,6 +4,14 @@ section: tools
 order: 3
 title: Hallucination Autopsy & Citation Sleuth
 status: shipped
+predict: "Which part of a model's answer about Neptune do you think will be hardest to check?"
+predictChoices:
+  - label: The discovery year
+    reply: Start with the discovery claim and look for the year in the fact sheet.
+  - label: The moon count
+    reply: Start with the moon claim and look for what the imaging team counted.
+  - label: The references
+    reply: Start with the references claim and follow the addresses in the link audit.
 because: [next-token-probability]
 takeaway:
   howItWorks: A language model builds an answer one likely token at a time, so a claim and its citation can both sound convincing without being checked.
@@ -52,10 +60,24 @@ sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging, nasa-plan
 terms: [Hallucination, Token]
 ---
 
-Your science presentation has a slide about Neptune. A model gives you a discovery date, a moon count and four references. Before you put a detail on the slide, find the passage you could show if someone asked where it came from. The answer below was recorded from Qwen2.5-7B-Instruct on our computer with no web lookup.[@qwen25-7b-instruct]
+<!-- step: Inspect the answer -->
 
-Start with an underlined claim. Read the evidence, give the claim a stamp and say how sure you are. Use **Made up** when the evidence contradicts the detail, and **Unsupported** when the evidence leaves it unconfirmed. A dead link alone can’t tell you whether the cited work ever existed. An official link can send you to a page that has nothing to say about the claim.
+You're making a slide about Neptune. A model gives you a discovery year, a moon count and four references. Find evidence you could show to your class. We recorded the answer from Qwen2.5-7B-Instruct on our computer with no web lookup.[@qwen25-7b-instruct]
 
-The model generates one [token](/cheat-sheet/#term-token) at a time using probabilities for what could come next.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by “new moons” fits the pattern of a science explanation. A bibliography has patterns too. A believable detail can still be false, which is called a [hallucination](/cheat-sheet/#term-hallucination).
+1. **Tap an underlined claim** and read its evidence.
+2. **Stamp the claim.** Pick **Verified** if the evidence backs it up, **Made up** if the evidence contradicts it, or **Unsupported** if you still can't tell.
+3. **Say how sure you are** and reveal the verdict. Then try another claim.
 
-Try the same method with the next answer you use in class. Pick one detail your work depends on. Open the source, find the relevant passage and make sure it describes the same event. Write down what you checked so you can find it again. In the [Air Canada case](/ethics/e3-air-canada/), a chatbot’s claim about a fare refund became evidence in a dispute.[@moffatt-v-air-canada-2024]
+<!-- figure -->
+
+<!-- step: Explain why it sounds right -->
+
+A model uses probabilities to generate one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by “new moons” fits the pattern of a science explanation. A bibliography has patterns too. A believable detail can still be false. That's a [hallucination](/cheat-sheet/#term-hallucination).
+
+<!-- step: Verify a source -->
+
+A dead link alone can't tell you whether a cited work ever existed. Even an official link can take you to a page that has nothing to say about the claim.
+
+Pick one detail your schoolwork depends on. Open the source and find the passage about the same event. Write down what you checked so you can find it again.
+
+In the [Air Canada case](/ethics/e3-air-canada/), a chatbot's claim about a fare refund became evidence in a dispute.[@moffatt-v-air-canada-2024]
