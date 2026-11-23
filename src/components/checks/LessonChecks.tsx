@@ -23,7 +23,7 @@ import type { Check } from "../../core/contracts/checks";
 import { CONFIDENCE_LABELS, LENS_LABELS, type Confidence, type Lens, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP } from "../../core/scoring";
 import { ethicsProfile, factualRevealSummary, firstRulings } from "../../core/selectors";
-import { getClientStore, useProgressEvents } from "../../core/client-store";
+import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "./CheckBar";
 import { ConfidenceDial } from "./ConfidenceDial";
 import { answerKey } from "./answer-keys";
@@ -57,8 +57,7 @@ const FOCUSABLE = "input:not(:disabled), button:not(:disabled), a[href]";
 export function LessonChecks({ lessonId, section, checks, sources = {} }: LessonChecksProps) {
   // Answers always go into the learner's own profile, so completion is judged
   // there too, even while the labeled sample profile is on screen.
-  const { store } = useProgressEvents();
-  const events = store.mineEvents();
+  const events = useMineProgressEvents();
   const [completedLocally, setCompletedLocally] = useState<Record<string, boolean>>({});
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -680,8 +679,8 @@ export function FactualReveal({
   onNext: () => void;
   nextLabel: string;
 }) {
-  const { store } = useProgressEvents();
-  const summary = factualRevealSummary(store.mineEvents(), check.id, answeredAt);
+  const events = useMineProgressEvents();
+  const summary = factualRevealSummary(events, check.id, answeredAt);
   const ref = useFocusOnMount();
   const cal = summary.calibration;
 
@@ -732,8 +731,7 @@ export function EthicsReveal({
   onNext: () => void;
   nextLabel: string;
 }) {
-  const { store } = useProgressEvents();
-  const mine = store.mineEvents();
+  const mine = useMineProgressEvents();
   const first = firstRulings(mine).find((r) => r.checkId === check.id);
   const isFirst = first?.at === ruledAt;
   const profile = ethicsProfile(mine);

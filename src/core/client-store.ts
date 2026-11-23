@@ -31,6 +31,10 @@ export function getClientStore(): ProgressStore {
 
 const subscribeToStore = (notify: () => void) => getClientStore().subscribe(notify);
 
+export function useMineProgressEvents(): readonly ProgressEvent[] {
+  return useSyncExternalStore(subscribeToStore, () => getClientStore().mineEvents(), () => memoryStore.mineEvents());
+}
+
 export function useCanSaveProgress(): boolean {
   return useSyncExternalStore(subscribeToStore, () => canSaveProgress, () => true);
 }

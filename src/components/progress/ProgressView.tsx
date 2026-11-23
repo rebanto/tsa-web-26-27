@@ -14,7 +14,7 @@ import { useState } from "react";
 import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
 import { calibration, completion, ethicsProfile, firstAnswers, totalXp, type CalibrationBucket } from "../../core/selectors";
-import { useCanSaveProgress, useProgressEvents } from "../../core/client-store";
+import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 
@@ -344,7 +344,7 @@ function CalibrationChart({ buckets, provisional }: { buckets: CalibrationBucket
 /* ---------- Backup and restore ---------- */
 
 function Backup({ collapsed }: { collapsed: boolean }) {
-  const { store } = useProgressEvents();
+  const store = getClientStore();
   const [code, setCode] = useState("");
   const [copied, setCopied] = useState(false);
   const [input, setInput] = useState("");
@@ -365,7 +365,7 @@ function Backup({ collapsed }: { collapsed: boolean }) {
     }
   };
 
-  const mine = store.mineEvents();
+  const mine = useMineProgressEvents();
   const mineAnswers = firstAnswers(mine).length + rulingCount(mine);
   const mineLessons = completedIds(mine).size;
 
