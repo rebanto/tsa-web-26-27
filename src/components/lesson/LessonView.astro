@@ -19,6 +19,8 @@ import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { ClassPolicy } from "../../figures/ClassPolicy";
 import E1Authorship from "../../figures/E1Authorship.astro";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
+import T3HallucinationAutopsy from "../../figures/T3HallucinationAutopsy.astro";
+import T4ModelDetective from "../../figures/T4ModelDetective.astro";
 import T2PromptPairs from "../../figures/T2PromptPairs.astro";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
@@ -129,6 +131,10 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
           <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
         ) : figure.component === "T2PromptPairs" ? (
           <T2PromptPairs />
+        ) : figure.component === "T3HallucinationAutopsy" ? (
+          <T3HallucinationAutopsy />
+        ) : figure.component === "T4ModelDetective" ? (
+          <T4ModelDetective />
         ) : (
           <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
         )
