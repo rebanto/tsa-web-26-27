@@ -24,17 +24,17 @@ The three first lessons are chosen to prove the three sections' frames: F1 prove
 ## Milestones
 
 ### 2.1 Chrome and engine on preview · Mon Nov 23
-- [ ] **Phones:** compact top bar (name + three-segment progress meter; tap opens per-section counts), **bottom tab bar** (`Learn`, `Progress`, `Cheat Sheet`, `References`), safe-area insets ([mobile.md](../mobile.md#navigation-on-phones)).
-- [ ] **Desktop:** header with all 3 sections (sub-question subtitles in the menu), Progress, Glossary, About, References; counts out of **shipped** lessons only.
-- [ ] Running head (`Ethics · Case 2 of 4 · 2 checks`; phone `Ethics · 2/4`). Footer with About, References and the **Highlight AI Examples** switch. Sample Profile ribbon slot.
-- [ ] Lesson template: steps on one scrolling page, future steps dimmed not locked; phone stacked order with tap-to-expand inline source notes; margin notes from desktop widths; takeaway card at the end.
-- [ ] Section index template with three layout slots (Manual, Workbench, Casebook) and the sub-question subtitle.
-- [ ] Check engine with the generic types and the type registry; answer reveal (factual: answer + why + source + calibration update; ethics: outcome + counter-argument + profile update); one-key answers; no shake, buzzer or sound.
-- [ ] **Confidence dial inside the check bar** (sticky bottom on phones, inline on desktop).
-- [ ] **Scoring functions:** correctness XP separate from the confidence log score, with tests for no confidence-based XP and first-attempt counting. Store with `mine`/`sample` profiles, try/catch around storage, schema version.
-- [ ] Shared bits: `Term`, `Source`, provenance card, bottom sheet / side panel primitive.
-- [ ] All 6 compositions usable at 360px with tap alternatives for drags. Fallbacks can finish in WP3.4.
-- [ ] `How this works` panel, `Why it happens ←` / `Where this shows up →` links (generated from `mechanisms` / `because`), takeaway card.
+- [x] **Phones:** compact top bar (name + three-segment progress meter; tap opens per-section counts), **bottom tab bar** (`Learn`, `Progress`, `Cheat Sheet`, `References`), safe-area insets ([mobile.md](../mobile.md#navigation-on-phones)).
+- [x] **Desktop:** header with all 3 sections (sub-question subtitles in the menu), Progress, Glossary, About, References; counts out of **shipped** lessons only.
+- [x] Running head (`Ethics · Case 2 of 4 · 2 checks`; phone `Ethics · 2/4`). Footer with About, References and the **Highlight AI Examples** switch. Sample Profile ribbon slot.
+- [x] Lesson template: steps on one scrolling page, future steps dimmed not locked; phone stacked order with tap-to-expand inline source notes; margin notes from desktop widths; takeaway card at the end.
+- [x] Section index template with three layout slots (Manual, Workbench, Casebook) and the sub-question subtitle.
+- [x] Check engine with the generic types and the type registry; answer reveal (factual: answer + why + source + calibration update; ethics: outcome + counter-argument + profile update); one-key answers; no shake, buzzer or sound.
+- [x] **Confidence dial inside the check bar** (sticky bottom on phones, inline on desktop).
+- [x] **Scoring functions:** correctness XP separate from the confidence log score, with tests for no confidence-based XP and first-attempt counting. Store with `mine`/`sample` profiles, try/catch around storage, schema version.
+- [x] Shared bits: `Term`, `Source`, provenance card, bottom sheet / side panel primitive.
+- [x] All 6 compositions usable at 360px with tap alternatives for drags. Fallbacks can finish in WP3.4.
+- [x] `How this works` panel, `Why it happens ←` / `Where this shows up →` links (generated from `mechanisms` / `because`), takeaway card.
 
 **Done when:** a fixture lesson using every component is playable on a real phone in a preview deploy.
 
@@ -50,11 +50,11 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 **Done when:** F1's Transformer fan renders from recorded data with model + date shown.
 
 ### 2.3 Three lessons and three section indexes shipped · Tue Nov 24
-- [ ] **Fundamentals index (Manual):** numbered figure list (`Fig. 1.1`, …), `done of shipped`, `Where this shows up →` per entry.
+- [x] **Fundamentals index (Manual):** numbered figure list (`Fig. 1.1`, …), `done of shipped`, `Where this shows up →` per entry.
 - [ ] **F1 Rules, learned & 3 eras** (`4.1`): sort everyday tech into rules vs. learned (tap a card, then tap a bin); predict "Which era wrote this reply?" with the dial; ELIZA (~20-line regex, ours), Markov generator (cited corpus), Transformer fan (recorded). `How this works`: ELIZA's rules and the Markov counts. The ELIZA effect framed and sourced (Weizenbaum, 1976). The **warm-up cards** for Home come from this lesson's data.
-- [ ] **Tools index (Workbench):** comparison table (cards on phones), each row with its `Why it happens ←` mechanism.
+- [x] **Tools index (Workbench):** comparison table (cards on phones), each row with its `Why it happens ←` mechanism.
 - [ ] **T1 Tool Guide & Model Matchmaker** (`4.6`): real named tools by school task with cost, privacy and `checked on` dates, each saying *how* it gets its answer (generates, looks up with citations, calculates); 3 scenarios where you predict the best tool with the dial, including "Use no AI". `because: rules-vs-learned`.
-- [ ] **Ethics index (Casebook):** numbered docket, `done of shipped`.
+- [x] **Ethics index (Casebook):** numbered docket, `done of shipped`.
 - [ ] **Five Lenses + Case Folder frame:** facts in order → your call + lenses → outcome + strongest counter-argument → why it happened (the mechanism) → takeaway. On phones, a vertical timeline with lenses as chips.
 - [ ] **E3 Who's responsible? (Air Canada)** (`4.13`): the 2024 ruling with primary source; `because: next-token-probability`.
 - [ ] Each of the three passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson) and has a teammate's philosophy check.
@@ -62,10 +62,10 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 **Done when:** all three are `status: shipped` on production.
 
 ### 2.4 Site pages v1 · Tue Nov 24
-- [ ] **Home v1:** the plain sentence; three sections with sub-question subtitles; the compact three-section strip on phones; warm-up (4 cards with the dial, then the one-line readout); syllabus with live counts. Three sections above the fold at `1366×768`.
-- [ ] **Progress v1:** completion bars + XP (with `How this works` for the formula).
-- [ ] **Glossary/Cheat Sheet, About, References, 404:** first real versions. Short is fine; placeholder text isn't. References reads all `sources/*` files.
-- [ ] Uptime monitor on production, alerting the team.
+- [x] **Home v1:** the plain sentence; three sections with sub-question subtitles; the compact three-section strip on phones; warm-up (4 cards with the dial, then the one-line readout); syllabus with live counts. Three sections above the fold at `1366×768`.
+- [x] **Progress v1:** completion bars + XP (with `How this works` for the formula).
+- [x] **Glossary/Cheat Sheet, About, References, 404:** first real versions. Short is fine; placeholder text isn't. References reads all `sources/*` files.
+- [ ] Uptime monitor on production, alerting the team. The workflow is implemented and starts scheduling once it reaches the default branch.
 
 **Done when:** each page is live, on theme, and correct at 360px and `1366×768`.
 
@@ -83,5 +83,6 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 | 2026-11-21 | A, B, D–G | DL | Branch `wp2-walking-skeleton`: real chrome, check engine + compositions, section indexes, F1 ELIZA/Markov demo + draft F1/T1/E3 lessons, Home/Progress/Cheat Sheet/About/References/404 v1 | **Open:** Lane C (WP2.2 recording pipeline + F1 Transformer fan); human prose & verification on `f1-rules-learned-eras`, `t1-tool-guide`, `e3-air-canada` + sources before philosophy steward flips `status: shipped` |
 | 2026-11-21 | C | Codex (agent) | Recording script, strict response/probability validation, durable local receipts, raw archives, request/output hashes, provenance details and documented manual edits implemented with offline tests. Default command is a dry run; no live recordings created. | Complete secure key setup; choose/verify a compatible model; review prompts and make the first real captures; connect F1/F3 views. WP2.2 stays open. |
 | 2026-11-22 | C | Claude (agent) | Added a free `local` provider (Qwen2.5-1.5B-Instruct, Apache-2.0, pinned commit, float32 CPU, greedy) instead of a paid API. Captured `f1-next-token-school` and `f3-next-token-paris`; a re-run matched exactly. New `NextTokenFan` (predict → reveal → step through, remainder always shown) in F1's Transformer tab and under F3's tokenizer, each with its provenance card. | **Open:** content owner reviews the two captures and the fan copy; real-phone check of the fan at 360px. T2–T4/E1 captures are WP4/WP5 and are deliberately *not* made with this small model; see the decision in recording-specifications.md. |
+| 2026-11-23 | A, B, D–G | Codex (agent) | Integrated the shared WP2 code with the redesign and F2, kept the three section layouts, and restored live shipped-only counts and mechanism links. Local CI and both JS budgets pass. | Review the PR, play the fixture on a real phone, verify uptime after merge, and complete lesson and recording reviews before the production exit test. PR #8 supplies the calibration chart and Tools browser. |
 | 2026-11-23 | C–F | Codex (agent) | Claimed F1, T1 and E3 final prose, source verification and shipping checks (WP2.2–2.3). | E3 depends on F3 shipping. |
 | 2026-11-23 | C–F | Codex (agent) | Finalized lesson copy and checked the sources for F1, T1 and E3 in [PR #12](https://github.com/rebanto/tsa-web-26-27/pull/12). Reviewed the school and Paris recordings against their saved token probabilities and corrected the shared fan's wording. | E3 can ship once F3 ships on main and E3's own shipping checks pass. |

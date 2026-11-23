@@ -1,8 +1,11 @@
 /**
- * WP2.1 Real implementations for the 6 shared figure compositions (360px first).
- * Replaces CompositionStub in LessonView while remaining usable on /dev/components/.
+ * WP2.1 The 6 shared figure compositions, built at 360px first. Every one works
+ * by tap alone: nothing needs a drag, a hover or a keyboard (drag-a-threshold
+ * also drags, with tap and step-button alternatives). All six are playable on
+ * /dev/components/ in previews.
  */
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
+import { clampThreshold, passing, thresholdAt, thresholdKey, THRESHOLD_MAX, THRESHOLD_MIN } from "./threshold";
 import type { Composition } from "../../core/contracts/lesson";
 import { ToolBrowser } from "../tools/ToolBrowser";
 import type { ToolSpec } from "../../core/tool-catalog";
@@ -54,6 +57,7 @@ function RevealASplit({ config }: { config: Record<string, unknown> }) {
             type="button"
             className="button"
             aria-pressed={guess === b.label}
+            disabled={revealed}
             onClick={() => setGuess(b.label)}
           >
             {b.label}
@@ -72,8 +76,11 @@ function RevealASplit({ config }: { config: Record<string, unknown> }) {
       {revealed && (
         <ul className="split-bars">
           {rawBars.map((b) => (
-            <li key={b.label} className="split-bar">
-              <span className="split-bar__label">{b.label}</span>
+            <li key={b.label} className="split-bar" data-guess={guess === b.label || undefined}>
+              <span className="split-bar__label">
+                {b.label}
+                {guess === b.label && <span className="visually-hidden"> (your guess)</span>}
+              </span>
               <span className="split-bar__track" aria-hidden="true">
                 <span className="split-bar__fill" style={{ width: `${b.pct}%` }} />
               </span>
@@ -161,46 +168,80 @@ function TapToMarkFigure({ config }: { config: Record<string, unknown> }) {
   );
 }
 
+/**
+ * Move a line and watch which points pass. Drag the line (mouse or touch), or
+ * tap anywhere on the strip to put it there, or use the ±5 buttons, or the
+ * arrow keys on the focused strip. `touch-action: pan-y` keeps a vertical
+ * swipe scrolling the page instead of fighting the drag.
+ */
 function DragAThreshold({ config }: { config: Record<string, unknown> }) {
   const points = Array.isArray(config.points)
-    ? (config.points as number[])
+    ? (config.points as number[]).map(clampThreshold)
     : [15, 28, 42, 55, 70, 88];
-  const [threshold, setThreshold] = useState<number>(50);
-  const above = points.filter((p) => p >= threshold).length;
+  const label = typeof config.label === "string" ? config.label : "Decision threshold";
+  const [threshold, setThreshold] = useState<number>(
+    typeof config.start === "number" ? clampThreshold(config.start) : 50,
+  );
+  const dragging = useRef(false);
+  const above = passing(points, threshold);
+
+  const moveTo = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    setThreshold(thresholdAt(event.clientX, rect.left, rect.width));
+  };
 
   return (
     <div className="comp-box">
-      <label className="slider">
-        <span>
-          Decision threshold: <strong className="mono">{threshold}</strong>
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={threshold}
-          onChange={(e) => setThreshold(Number(e.target.value))}
-        />
-      </label>
-      <div className="comp-row">
-        <button
-          type="button"
-          className="button"
-          onClick={() => setThreshold((t) => Math.max(0, t - 5))}
-        >
-          −5
-        </button>
-        <button
-          type="button"
-          className="button"
-          onClick={() => setThreshold((t) => Math.min(100, t + 5))}
-        >
-          +5
-        </button>
-        <span className="mono">
-          {above} of {points.length} examples pass threshold
+      <p className="comp-box__lead">
+        {label}: <strong className="mono">{threshold}</strong>
+      </p>
+      <div
+        className="threshold"
+        role="slider"
+        tabIndex={0}
+        aria-label={label}
+        aria-valuemin={THRESHOLD_MIN}
+        aria-valuemax={THRESHOLD_MAX}
+        aria-valuenow={threshold}
+        aria-valuetext={`${threshold}: ${above} of ${points.length} pass`}
+        onPointerDown={(e) => {
+          dragging.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          moveTo(e);
+        }}
+        onPointerMove={(e) => dragging.current && moveTo(e)}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
+        onKeyDown={(e) => {
+          const next = thresholdKey(e.key, threshold);
+          if (next === null) return;
+          e.preventDefault();
+          setThreshold(next);
+        }}
+      >
+        {points.map((p, i) => (
+          <span key={`${p}-${i}`} className="threshold__point" data-pass={p >= threshold || undefined} style={{ left: `${p}%` }} />
+        ))}
+        <span className="threshold__line" style={{ left: `${threshold}%` }} aria-hidden="true">
+          <span className="threshold__handle" />
         </span>
       </div>
+      <p className="threshold__axis" aria-hidden="true">
+        <span>{THRESHOLD_MIN}</span>
+        <span>{THRESHOLD_MAX}</span>
+      </p>
+      <div className="comp-row">
+        <button type="button" className="button" onClick={() => setThreshold((t) => clampThreshold(t - 5))}>
+          −5
+        </button>
+        <button type="button" className="button" onClick={() => setThreshold((t) => clampThreshold(t + 5))}>
+          +5
+        </button>
+        <span className="mono" aria-live="polite">
+          {above} of {points.length} pass
+        </span>
+      </div>
+      <p className="check-card__hint">Drag the line, or tap where it should go.</p>
     </div>
   );
 }

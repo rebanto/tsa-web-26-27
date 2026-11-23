@@ -9,6 +9,8 @@
  */
 import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
+import LiveProgress from "../components/progress/LiveProgress.astro";
+import { figureLabel } from "../core/lesson-numbers";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
 import { recordedOutput } from "../core/recorded";
@@ -35,10 +37,17 @@ const register: Record<Section, { label: string; doing: string }> = {
   tools: { label: "The workbench", doing: "Put real tools side by side and test what they claim." },
   ethics: { label: "The casebook", doing: "Weigh the evidence in real cases, then make the call yourself." },
 };
-const lessonCount = (section: Section) => lessons(section).length;
+const allLessons = lessons();
+const numbered = allLessons.map(({ data }) => data);
+const course = SECTIONS.map((section) => {
+  const list = allLessons.filter(({ data }) => data.section === section);
+  const shipped = list.filter(({ data }) => data.status === "shipped");
+  return { section, info: SECTION_INFO[section], list, total: shipped.length, ids: shipped.map(({ data }) => data.id).join(" ") };
+});
 ---
 
 <Base>
+  <LiveProgress />
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__text">
       <h1 id="hero-title" class="hero__title">AI, with the working shown.</h1>
@@ -46,6 +55,19 @@ const lessonCount = (section: Section) => lessons(section).length;
         Short, hands-on lessons on how AI really works, how to use it well at school, and what it changes for
         people. Every answer an AI gives here comes with its probabilities, its sources and its model.
       </p>
+      <ul class="section-strip" aria-label="Course sections">
+        {course.map(({ section, info, ids, total }) => (
+          <li>
+            <a href={`/${section}/`}>
+              <strong>{info.name}</strong>
+              <span class="section-strip__count mono">
+                <span data-live-done data-lessons={ids}>0</span> of {total}<span class="visually-hidden"> done</span>
+              </span>
+              <span class="section-strip__question">{info.question}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
       <div class="hero__actions">
         <a class="button" data-variant="primary" href="/fundamentals/">Start with how it works</a>
         <SampleProfileLink client:idle />
@@ -126,9 +148,7 @@ const lessonCount = (section: Section) => lessons(section).length;
 
     <ol class="bands">
       {
-        SECTIONS.map((section, index) => {
-          const info = SECTION_INFO[section];
-          const n = lessonCount(section);
+        course.map(({ section, info, list, ids, total }, index) => {
           return (
             <li class="band" data-section={section}>
               <a class="band__link" href={`/${section}/`}>
@@ -140,22 +160,29 @@ const lessonCount = (section: Section) => lessons(section).length;
                 </span>
                 <span class="band__doing">
                   {register[section].doing}
-                  {n > 0 && (
-                    <span class="band__count mono">
-                      {n} {n === 1 ? "lesson" : "lessons"}
-                    </span>
-                  )}
+                  <span class="band__count mono">
+                    <span data-live-done data-lessons={ids}>0</span>
+                    {" "}of {total} done
+                  </span>
                 </span>
               </a>
 
-              {section === "fundamentals" && (
-                <ol class="mini mini--manual" aria-label="Figures in Fundamentals">
-                  <li><span class="mono">Fig. 4.1</span> Rules or learned?</li>
-                  <li><span class="mono">Fig. 4.2</span> Train a classifier, then break it</li>
-                  <li><span class="mono">Fig. 4.3</span> Tokens and the next word</li>
-                </ol>
+              {list.length > 0 && (
+                <ul class="mini mini--manual" aria-label={`${info.name} syllabus`}>
+                  {list.map(({ data, url }) => (
+                    <li>
+                      <span class="mono">{figureLabel(data, numbered)}</span>
+                      <div>
+                        <a href={url}>{data.title}</a>
+                        {data.status === "draft" && <span class="status" data-status="unsure">~ Draft</span>}
+                        <span class="status" data-status="ok" data-lesson-done={data.id} hidden>✓ Done</span>
+                        <div>{data.figure.title}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               )}
-              {section === "tools" && (
+              {section === "tools" && list.length === 0 && (
                 <dl class="mini mini--bench">
                   <div><dt>Cost</dt><dd>from the tool's own pricing page</dd></div>
                   <div><dt>Shows its sources?</dt><dd>tested, with an example</dd></div>
@@ -163,7 +190,7 @@ const lessonCount = (section: Section) => lessons(section).length;
                   <div><dt>Checked on</dt><dd class="mono">a real date, every row</dd></div>
                 </dl>
               )}
-              {section === "ethics" && (
+              {section === "ethics" && list.length === 0 && (
                 <div class="mini mini--case">
                   <p class="mini__docket mono">Case · 2024 BCCRT 149</p>
                   <p class="mini__case-title">Moffatt v. Air Canada</p>
@@ -203,6 +230,44 @@ const lessonCount = (section: Section) => lessons(section).length;
     display: flex;
     flex-wrap: wrap;
     gap: var(--tap-gap);
+  }
+
+  .section-strip {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+  }
+  .section-strip a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    height: 100%;
+    align-content: start;
+    align-items: baseline;
+    min-height: var(--tap);
+    border: 1px solid var(--control);
+    border-radius: var(--radius-1);
+    color: var(--ink);
+    font-size: var(--step--1);
+    line-height: var(--leading-tight);
+    text-decoration: none;
+    padding: var(--space-2);
+  }
+  .section-strip__count,
+  .section-strip__question {
+    color: var(--ink-muted);
+  }
+  .section-strip__question {
+    grid-column: 1 / -1;
+  }
+  .section-strip a:hover strong {
+    text-decoration: underline;
+  }
+  .section-strip a:hover {
+    color: var(--accent);
+    background: var(--accent-wash);
   }
 
   /* The specimen: a sheet of graph paper with the model's working on it. */
@@ -518,6 +583,11 @@ const lessonCount = (section: Section) => lessons(section).length;
     padding-block: var(--space-2);
     border-bottom: 1px dashed var(--rule);
   }
+  .mini--manual a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
   .mini--manual li:last-child {
     border-bottom: 0;
   }
@@ -621,6 +691,9 @@ const lessonCount = (section: Section) => lessons(section).length;
     }
   }
   @media (min-width: 1200px) {
+    .section-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
     .band__link {
       grid-template-columns: 3rem 1fr 1fr;
       align-items: start;

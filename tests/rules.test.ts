@@ -27,4 +27,16 @@ describe("code rules", () => {
   it("allows reading XP for display", () => {
     expect(checkRules([{ path: "src/components/Progress.tsx", text: "const xp = totalXp(events);" }])).toEqual([]);
   });
+
+  it("rejects shake, vibration and sound on answers", () => {
+    expect(checkRules([{ path: "src/components/checks/X.tsx", text: "navigator.vibrate(200);" }])).toHaveLength(1);
+    expect(checkRules([{ path: "src/components/checks/X.tsx", text: "new Audio('/buzz.mp3').play();" }])).toHaveLength(1);
+    expect(checkRules([{ path: "src/styles/checks.css", text: "@keyframes shake { from { transform: none } }" }])).toHaveLength(1);
+    expect(checkRules([{ path: "src/components/checks/X.tsx", text: "<audio src='x.mp3' />" }])).toHaveLength(1);
+  });
+
+  it("allows native audio in figures and words like shake in prose comments", () => {
+    expect(checkRules([{ path: "src/figures/Fakes.tsx", text: "<audio controls src={clip} />" }])).toEqual([]);
+    expect(checkRules([{ path: "src/components/checks/X.tsx", text: "// no shake, buzzer or sound" }])).toEqual([]);
+  });
 });
