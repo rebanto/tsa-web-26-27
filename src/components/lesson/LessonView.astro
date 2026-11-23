@@ -19,7 +19,8 @@ import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
-import { figureLabel } from "../../core/lesson-numbers";
+import { figureLabel, nextOnPath, pathPosition, partNumber } from "../../core/lesson-numbers";
+import { SECTION_INFO } from "../../core/contracts/vocab";
 import { citeSourcesInHtml, shortCitation } from "../../core/source-notes";
 import "../../styles/classifier.css";
 import "../../styles/tokenizer.css";
@@ -69,6 +70,9 @@ const checkSources = Object.fromEntries(
 );
 // `[@source-id]` in the prose becomes a numbered source note (margin note from 900px).
 const prose = citeSourcesInHtml(await Astro.slots.render("default"), findSource, `${lesson.section}/${lesson.id}.md`);
+const onPath = all.some((l) => l.id === lesson.id);
+const next = onPath ? nextOnPath(lesson, all) : undefined;
+const nextN = next ? pathPosition(next, all) : 0;
 const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) : `Fig. ${figure.number}`;
 ---
 
@@ -133,9 +137,65 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
   <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">
     <TakeawayCard takeaway={lesson.takeaway} />
   </div>
+
+  {onPath && (
+    <nav class="up-next" aria-label="Next on the course path">
+      {next ? (
+        <a class="up-next__link" href={next.url}>
+          <span class="up-next__kicker">
+            Up next · Lesson {nextN} of {all.length}
+            {next.section !== lesson.section && <> · Part {partNumber(next.section)}: {SECTION_INFO[next.section].name}</>}
+          </span>
+          <span class="up-next__title">{next.title}</span>
+          <span class="up-next__arrow" aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <a class="up-next__link" href="/progress/">
+          <span class="up-next__kicker">You've reached the end of the course</span>
+          <span class="up-next__title">See your progress</span>
+          <span class="up-next__arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+    </nav>
+  )}
 </article>
 
 <style>
+  /* End of every lesson: one obvious next step along the course path. */
+  .up-next {
+    margin-block: var(--space-6) var(--space-4);
+    max-width: var(--measure);
+  }
+  .up-next__link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-3);
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+  }
+  .up-next__link:hover {
+    background: color-mix(in srgb, var(--accent) 88%, black);
+  }
+  .up-next__kicker {
+    grid-column: 1;
+    font-size: var(--step--1);
+    opacity: 0.85;
+  }
+  .up-next__title {
+    grid-column: 1;
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: var(--leading-tight);
+  }
+  .up-next__arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: var(--step-2);
+  }
   .lesson__predict {
     padding: var(--space-3) var(--space-4);
     background: var(--accent-wash);
