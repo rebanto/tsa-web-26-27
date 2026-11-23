@@ -12,10 +12,16 @@ interface Props {
   hideOutput?: boolean;
   /** Keep the complete prompt visible when its wording is part of the example. */
   showPrompt?: boolean;
+  /** Preview length for an excerpt with an interactive attribution reveal. */
+  previewWords?: number;
   /** Exact spans of the recording that the surrounding figure lets learners inspect. */
   annotations?: { id: string; text: string }[];
 }
-const { output, hideOutput = false, showPrompt = false, annotations = [] } = Astro.props;
+const { output, hideOutput = false, showPrompt = false, previewWords, annotations = [] } = Astro.props;
+const words = output.output.split(/\s+/);
+const excerpt = previewWords && words.length > previewWords
+  ? `${words.slice(0, previewWords).join(" ")} …`
+  : undefined;
 let offset = 0;
 const annotated = annotations.map(({ id, text }) => {
   const start = output.output.indexOf(text, offset);
@@ -30,16 +36,16 @@ const annotated = annotations.map(({ id, text }) => {
 
 <figure class="prov" data-ai-example>
   {showPrompt && <p class="prov__prompt"><strong>Prompt sent to the model</strong><br /><span class="mono">{output.prompt}</span></p>}
-  {!hideOutput && <blockquote class="prov__output">{annotated.map(({ id, text, before }) => (
+  {!hideOutput && (excerpt ? <blockquote class="prov__output">{excerpt}</blockquote> : <blockquote class="prov__output">{annotated.map(({ id, text, before }) => (
     <Fragment>{before}<button type="button" class="prov__annotation" data-annotation={id} disabled>{text}</button></Fragment>
-  ))}{output.output.slice(offset)}</blockquote>}
-
+  ))}{output.output.slice(offset)}</blockquote>)}
   <slot />
-  <figcaption>
+  <figcaption data-authorship-origin={previewWords ? "" : undefined}>
     <details class="prov__details">
       <summary class="prov__label">
         <span>Recorded from <span class="mono">{output.model}</span> on <time datetime={output.date}>{output.date}</time></span>
       </summary>
+      {excerpt && <blockquote class="prov__output">{output.output}</blockquote>}
       <dl class="prov__meta">
         {!showPrompt && <><dt>Prompt</dt><dd class="mono">{output.prompt}</dd></>}
         <dt>Our edits</dt>

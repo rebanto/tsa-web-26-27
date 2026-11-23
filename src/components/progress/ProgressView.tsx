@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type SubmitEvent } from "react";
-import { CONFIDENCE_LABELS } from "../../core/contracts/vocab";
+import { CONFIDENCE_LABELS, LENS_LABELS } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, firstAnswers, xpBreakdown } from "../../core/selectors";
+import { calibration, ethicsProfile, firstAnswers, xpBreakdown } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
 import { CalibrationChart } from "./CalibrationChart";
 
@@ -12,6 +12,7 @@ export function ProgressView({ startUrl, children }: { startUrl: string; childre
   const [importMsg, setImportMsg] = useState("");
   const xp = xpBreakdown(events);
   const buckets = calibration(firstAnswers(events));
+  const ethics = ethicsProfile(events);
   const sample = activeProfile === "sample";
 
   function handleImport(event: SubmitEvent<HTMLFormElement>) {
@@ -93,6 +94,27 @@ export function ProgressView({ startUrl, children }: { startUrl: string; childre
             for a wrong answer. Confident mistakes cost more. A dash means there were no answers at that level.
           </p>
         </details>
+      </section>
+
+      <section className="progress-section" aria-labelledby="progress-ethics-title">
+        <h2 id="progress-ethics-title">Ethics Profile</h2>
+        {ethics.rulings === 0 ? (
+          <p>Finish an Ethics ruling to see which lenses you chose.</p>
+        ) : (
+          <>
+            <p>New evidence changed your call in {ethics.shifted} of {ethics.rulings} rulings.</p>
+            <table className="data-table">
+              <thead>
+                <tr><th scope="col">Lens</th><th scope="col">Times chosen</th></tr>
+              </thead>
+              <tbody>
+                {ethics.lenses.map(({ lens, count }) => (
+                  <tr key={lens}><th scope="row">{LENS_LABELS[lens]}</th><td>{count}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
       </section>
 
       <section className="progress-section" aria-labelledby="progress-backup-title">

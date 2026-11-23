@@ -266,7 +266,7 @@
   list-style: none;
   padding: 0 0 0 var(--space-4);
   margin: 0 0 var(--space-3);
-  border-left: 2px solid var(--control);
+  border-inline-start: 1px solid var(--rule);
   display: grid;
   gap: var(--space-3);
 }

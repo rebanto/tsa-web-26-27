@@ -16,6 +16,8 @@ import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
+import { ClassPolicy } from "../../figures/ClassPolicy";
+import E1Authorship from "../../figures/E1Authorship.astro";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import T3HallucinationAutopsy from "../../figures/T3HallucinationAutopsy.astro";
 import T4ModelDetective from "../../figures/T4ModelDetective.astro";
@@ -123,6 +125,10 @@ const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) 
               </section>
             )}
           </>
+        ) : figure.component === "E1Authorship" ? (
+          <E1Authorship lessonId={lesson.id} config={figure.config} />
+        ) : figure.component === "ClassPolicy" ? (
+          <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
         ) : figure.component === "T2PromptPairs" ? (
           <T2PromptPairs />
         ) : figure.component === "T3HallucinationAutopsy" ? (
