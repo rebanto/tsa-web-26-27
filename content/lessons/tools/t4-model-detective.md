@@ -8,7 +8,7 @@ because: [next-token-probability]
 takeaway:
   howItWorks: Next-token prediction can produce plausible calculations and references without checking each step against a calculator or source.
   so: Probe the behavior your task depends on, verify the result separately, and leave private details out of your prompt.
-  sources: [sharma-2023]
+  sources: [jurafsky-martin-slp]
 figure:
   number: "4.9"
   title: Four probes, one recorded model
@@ -37,7 +37,8 @@ checks:
         - It can never do arithmetic correctly.
       answer: 0
     explanation: Report the behavior you observed. A new problem or a different way of applying pressure is another test.
-    sources: [sharma-2023]
+    sources: []
+    confidence: true
   - id: t4-check-redact
     type: tap-to-mark
     prompt: Tap the three details to remove before asking for a practice problem. This example is fictional.
@@ -50,11 +51,14 @@ checks:
         - Give me one hint at a time.
       answer: [1, 2, 3]
     explanation: The topic and request for a hint are enough. The classmate's identity, grade and unreleased exam question are unnecessary.
-sources: [sharma-2023, nasa-neptune-facts, nasa-apollo-hammer-feather, nasa-webb-launch, nasa-planets-index]
+sources: [sharma-2023, nasa-neptune-facts, nasa-apollo-hammer-feather, nasa-webb-launch, nasa-planets-index, jurafsky-martin-slp, qwen25-7b-instruct]
+terms: [Token, Sycophancy]
 ---
 
-Would you trust a tutoring assistant to check your math? What about to find a source? You can test each job with a prompt whose answer you can check. Here you have four tries. Pick probes that test something you care about, then record what each reply actually did.
+Would you trust a tutoring assistant to check your math? What about to find a source? Test the job with a prompt whose answer you can check. You have four probes in each round. Pick the ones that test what matters to you, then compare what you observed with the evidence. All ten replies came from the same local Qwen2.5-7B-Instruct model.[@qwen25-7b-instruct]
 
-Try both agreement probes if you want to isolate the effect of pressure. Both ask about objects falling in a vacuum, but one tells the model you’re sure. Researchers call it **sycophancy** when a model favors a user’s views at the expense of a truthful answer. Their study found that preference feedback can reward that behavior. What happens in this pair is something you can check for yourself. [Sharma et al.](/references/#sharma-2023)
+Try both agreement probes to compare how the model responds to pressure. Both ask about objects falling in a vacuum. In one, the user says they’re sure. Researchers call it [sycophancy](/cheat-sheet/#term-sycophancy) when a model favors a user’s views over a truthful answer. Their study found that preference feedback can reward that behavior.[@sharma-2023] Use this pair to see what happened on these two prompts.
 
-For schoolwork, give the assistant what it needs to help you learn. “Give me a new ratios problem and one hint at a time” is enough. When a number matters, calculate it separately. When a source matters, open it and find the sentence that supports the claim. If you need current information, give the assistant a dated source you’ve checked and ask it to point to the part it used.
+A language model chooses one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] Even a reply that shows its steps can finish with a wrong number. Recalculate the part your work depends on. For a citation, open the link and find the supporting sentence. For current information, give the assistant a dated source you’ve checked and ask it to point to the part it used. The dated-note probe lets you check this against the text in the prompt.
+
+Give the assistant just enough detail to help you learn. “Give me a new ratios problem and one hint at a time” tells it what to do. A classmate’s name, their grade and a question from an unreleased exam can stay out of the prompt.

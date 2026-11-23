@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ConfidenceDial } from "../components/checks/ConfidenceDial";
 import type { Confidence } from "../core/contracts/vocab";
 
+// cspell:ignore Verrier Larissa Despina Thalassa
+
 const STAMPS = {
   verified: { label: "✓ Verified", status: "ok" },
   "made-up": { label: "✗ Made up", status: "bad" },
@@ -42,34 +44,52 @@ export interface Claim {
 
 type Decision = { stamp?: Stamp; confidence?: Confidence; submitted?: boolean };
 
-export function T3EvidenceDesk({ claims, children }: { claims: Claim[]; children: ReactNode }) {
-  const [active, setActive] = useState(0);
+export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[]]; children: ReactNode }) {
+  const [claim, setClaim] = useState(claims[0]);
   const [card, setCard] = useState<Card>(claims[0].card);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const sheet = useRef<HTMLDialogElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
+  const desktop = useRef<HTMLElement>(null);
   const group = useId();
-  const claim = claims[active];
   const decision = decisions[claim.id];
   const selectedStamp = decision?.stamp;
   const correct = selectedStamp === claim.verdict;
   const evidence = CARDS[card];
   const verdictCount = Object.values(decisions).filter((item) => item.submitted).length;
+  const focusAfterStamp = useRef<"verdict" | "stamp" | null>(null);
+
+  useEffect(() => {
+    const dialog = sheet.current;
+    const controller = new AbortController();
+    dialog?.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    }, { signal: controller.signal });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const desk = sheet.current?.open ? sheet.current : desktop.current;
+    if (focusAfterStamp.current === "verdict") desk?.querySelector<HTMLElement>("[data-verdict]")?.focus();
+    if (focusAfterStamp.current === "stamp") desk?.querySelector<HTMLInputElement>("[data-stamps] input")?.focus();
+    focusAfterStamp.current = null;
+  }, [decision?.submitted]);
 
   useEffect(() => {
     const annotated = transcript.current?.querySelectorAll<HTMLButtonElement>("button[data-annotation]");
     const controller = new AbortController();
     annotated?.forEach((button) => {
-      const index = claims.findIndex((item) => item.id === button.dataset.annotation);
-      button.setAttribute("aria-pressed", String(index === active));
+      const target = claims.find((item) => item.id === button.dataset.annotation);
+      if (!target) return;
+      button.setAttribute("aria-pressed", String(target.id === claim.id));
       button.addEventListener("click", () => {
-        setActive(index);
-        setCard(claims[index].card);
+        setClaim(target);
+        setCard(target.card);
         if (!window.matchMedia("(min-width: 900px)").matches) sheet.current?.showModal();
       }, { signal: controller.signal });
     });
     return () => controller.abort();
-  }, [active, claims]);
+  }, [claim.id, claims]);
 
   function updateDecision(change: Decision) {
     setDecisions((previous) => ({
@@ -98,7 +118,10 @@ export function T3EvidenceDesk({ claims, children }: { claims: Claim[]; children
               <p>{evidence.body}</p>
               <a className="investigation__link" href={`/references/#${evidence.source}`}>{evidence.sourceLabel}</a>
               {card === "paper" && (
-                <a className="investigation__link" href="/references/#nasa-voyager-2">NASA · Voyager 2 at Neptune</a>
+                <>
+                  <p>NASA’s short summary says five. Its detailed section lists six, so compare that section with the paper.</p>
+                  <a className="investigation__link" href="/references/#nasa-voyager-2">NASA · Voyager 2 at Neptune</a>
+                </>
               )}
             </>
           ) : (
@@ -114,16 +137,19 @@ export function T3EvidenceDesk({ claims, children }: { claims: Claim[]; children
           )}
         </div>
         {decision?.submitted && selectedStamp ? (
-          <div className="investigation__record" role="status">
+          <div className="investigation__record">
             <span className="status" data-status={STAMPS[claim.verdict].status}>{STAMPS[claim.verdict].label}</span>
-            <p>{correct ? "Your stamp matches." : `Your stamp was ${STAMPS[selectedStamp].label}.`} {claim.explanation}</p>
+            <p tabIndex={-1} data-verdict>
+              {correct ? "Your stamp matches." : `Your stamp was ${STAMPS[selectedStamp].label}.`} {claim.explanation}
+            </p>
             <button type="button" className="button" onClick={() => {
+              focusAfterStamp.current = "stamp";
               updateDecision({ stamp: undefined, confidence: undefined, submitted: false });
             }}>Restamp claim</button>
           </div>
         ) : (
           <div className="investigation__stamp">
-            <fieldset className="segmented investigation__choices">
+            <fieldset className="segmented investigation__choices" data-stamps>
               <legend>Stamp this claim</legend>
               {(Object.keys(STAMPS) as Stamp[]).map((stamp) => (
                 <label key={stamp}>
@@ -139,6 +165,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: Claim[]; children
               data-variant="primary"
               disabled={!selectedStamp || decision?.confidence === undefined}
               onClick={() => {
+                focusAfterStamp.current = "verdict";
                 setCard(claim.card);
                 updateDecision({ submitted: true });
               }}
@@ -156,16 +183,18 @@ export function T3EvidenceDesk({ claims, children }: { claims: Claim[]; children
         <p className="investigation__note" role="status">{verdictCount} of {claims.length} verdicts checked</p>
         {children}
       </div>
-      <section className="investigation__desktop-desk" aria-label="Evidence desk">
+      <section ref={desktop} className="investigation__desktop-desk" aria-label="Evidence desk">
         <h2>Evidence desk</h2>
         {desk("desktop")}
       </section>
-      <dialog ref={sheet} className="investigation__sheet" aria-labelledby="neptune-evidence">
-        <div className="investigation__sheet-head">
-          <h2 id="neptune-evidence">Evidence desk</h2>
-          <button type="button" className="button" onClick={() => sheet.current?.close()}>Close</button>
+      <dialog ref={sheet} className="investigation__sheet" aria-labelledby={`${group}-evidence`}>
+        <div className="investigation__sheet-panel">
+          <div className="investigation__sheet-head">
+            <h2 id={`${group}-evidence`}>Evidence desk</h2>
+            <button type="button" className="button" onClick={() => sheet.current?.close()}>Close</button>
+          </div>
+          {desk("sheet")}
         </div>
-        {desk("sheet")}
       </dialog>
     </div>
   );

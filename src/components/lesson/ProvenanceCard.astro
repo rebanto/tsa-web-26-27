@@ -10,8 +10,9 @@ interface Props {
   output: RecordedOutput;
   /** Hide the transcript when the recording is presented as a figure. */
   hideOutput?: boolean;
-  /** Exact spans of the recording that the surrounding figure lets learners inspect. */
+  /** Keep the complete prompt visible when its wording is part of the example. */
   showPrompt?: boolean;
+  /** Exact spans of the recording that the surrounding figure lets learners inspect. */
   annotations?: { id: string; text: string }[];
 }
 const { output, hideOutput = false, showPrompt = false, annotations = [] } = Astro.props;
@@ -105,10 +106,7 @@ const annotated = annotations.map(({ id, text }) => {
     text-underline-offset: 0.18em;
     cursor: pointer;
   }
-  .prov__annotation[aria-pressed="true"] {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
+  .prov__annotation[aria-pressed="true"] { border-color: var(--accent); text-decoration-thickness: 2px; }
   .prov__label {
     min-height: var(--tap);
     display: flex;

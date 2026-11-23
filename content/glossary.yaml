@@ -27,8 +27,12 @@
 
 - term: Token
   short: A piece of text that a tokenizer represents with a number.
-  lessons: [f3-tokens-next-word]
+  lessons: [f3-tokens-next-word, t3-hallucination-autopsy, t4-model-detective]
 
 - term: Hallucination
   short: A false or made-up detail in an AI response that can sound believable.
-  lessons: [f3-tokens-next-word]
+  lessons: [f3-tokens-next-word, t3-hallucination-autopsy]
+
+- term: Sycophancy
+  short: When a model favors agreeing with the user over giving a truthful answer.
+  lessons: [t4-model-detective]

@@ -4,7 +4,7 @@ import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { T3EvidenceDesk, type Claim } from "./T3EvidenceDesk";
 import "../styles/investigations.css";
 
-const claims: Claim[] = [
+const claims: [Claim, ...Claim[]] = [
   {
     id: "discovery",
     text: "Neptune was discovered in 1846",

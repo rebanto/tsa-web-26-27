@@ -5,9 +5,9 @@ import { OBSERVATIONS, PROBES, PROBE_LIMIT } from "./model-detective";
 import "../styles/investigations.css";
 ---
 
-<model-detective class="investigation investigation--detective" data-limit={PROBE_LIMIT}>
+<model-detective class="investigation investigation--detective">
+  <div class="investigation__meter" role="status">Probes left: <strong data-probes-left>{PROBE_LIMIT}</strong></div>
   <div class="investigation__deck">
-    <div class="investigation__meter" role="status">Probes left: <strong data-probes-left>{PROBE_LIMIT}</strong></div>
     <h2>Probe deck</h2>
     <div class="investigation__chips" role="group" aria-label="Choose four distinct probes">
       {PROBES.map(({ id, title }) => (
@@ -18,7 +18,7 @@ import "../styles/investigations.css";
   </div>
   <section class="investigation__transcript" aria-label="Probe transcript">
     <h2>Transcript</h2>
-    <p data-empty>Pick a probe to see its prompt and recorded reply.</p>
+    <p data-empty>Pick a probe to see its prompt and recorded reply. To test a calculation, for example, work it out first and compare the final number.</p>
     <ol class="investigation__transcript-list" data-transcript></ol>
     <button type="button" class="button" data-variant="primary" data-reveal disabled>Compare your findings</button>
     <p class="investigation__note" role="status" data-progress>Play four probes and mark an observation for each.</p>
@@ -34,8 +34,7 @@ import "../styles/investigations.css";
       <template data-recording={probe.id}>
         <li class="investigation__record" data-response={probe.id}>
           <h3 tabindex="-1">{probe.title}</h3>
-          <p class="investigation__prompt">{recording.prompt}</p>
-          <ProvenanceCard output={recording} />
+          <ProvenanceCard output={recording} showPrompt />
           <fieldset class="segmented investigation__choices">
             <legend>What did this reply do?</legend>
             {Object.entries(OBSERVATIONS).map(([id, label]) => (
@@ -45,6 +44,7 @@ import "../styles/investigations.css";
               </label>
             ))}
           </fieldset>
+          <button type="button" class="button investigation__restart" data-next-probe>Choose another probe</button>
           <template data-finding>
             <li>
               <strong>{probe.title} · {OBSERVATIONS[probe.observation]}</strong>
@@ -88,8 +88,11 @@ import "../styles/investigations.css";
         left.textContent = String(PROBE_LIMIT - played);
         empty.hidden = played > 0;
         progress.textContent = `${notes} of ${PROBE_LIMIT} observations recorded.`;
-        reveal.disabled = notes !== PROBE_LIMIT;
+        reveal.disabled = notes !== PROBE_LIMIT || !findings.hidden;
         reset.hidden = played === 0;
+        transcript.querySelectorAll<HTMLButtonElement>("[data-next-probe]").forEach((button, index) => {
+          button.hidden = played >= PROBE_LIMIT || index !== played - 1;
+        });
         buttons.forEach((button) => {
           const used = button.getAttribute("aria-pressed") === "true";
           button.disabled = used || played >= PROBE_LIMIT;
@@ -110,6 +113,11 @@ import "../styles/investigations.css";
       }
 
       transcript.addEventListener("change", update);
+      transcript.addEventListener("click", (event) => {
+        if (event.target instanceof HTMLButtonElement && event.target.hasAttribute("data-next-probe")) {
+          buttons.find((button) => !button.disabled)?.focus();
+        }
+      });
       reveal.addEventListener("click", () => {
         for (const row of transcript.children) {
           const selected = row.querySelector<HTMLInputElement>("input:checked")!;
@@ -120,7 +128,7 @@ import "../styles/investigations.css";
           row.querySelector("fieldset")!.disabled = true;
         }
         findings.hidden = false;
-        reveal.disabled = true;
+        reveal.hidden = true;
         const heading = findings.querySelector("h3")!;
         heading.tabIndex = -1;
         heading.focus();
@@ -131,9 +139,10 @@ import "../styles/investigations.css";
         transcript.replaceChildren();
         findingsList.replaceChildren();
         findings.hidden = true;
+        reveal.hidden = false;
         buttons.forEach((button) => button.setAttribute("aria-pressed", "false"));
         update();
-        buttons[0].focus();
+        buttons[0]?.focus();
       });
     }
   }

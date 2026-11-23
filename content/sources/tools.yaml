@@ -186,7 +186,7 @@
   accessed: "2026-11-23"
   usedIn: [t3-hallucination-autopsy, t4-model-detective]
   verified: true
-  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Discovery and Namesake says Galle found Neptune in 1846 after receiving Le Verrier's prediction."
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Discovery and Namesake confirms the year 1846 and that Galle found Neptune on his first night of searching."
 
 - id: nasa-voyager-2
   kind: web
@@ -204,7 +204,7 @@
   authors: [B. A. Smith, L. A. Soderblom, D. Banfield, et al.]
   year: 1989
   container: "Science 246 (4936), 1422–1449"
-  url: https://zenodo.org/record/1230992/files/article.pdf
+  url: https://pubmed.ncbi.nlm.nih.gov/17755997/
   accessed: "2026-11-23"
   usedIn: [t3-hallucination-autopsy]
   verified: true
