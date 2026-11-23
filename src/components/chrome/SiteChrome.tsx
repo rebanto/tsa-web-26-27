@@ -113,6 +113,13 @@ export function SiteHeader({ shipped, currentPath, runningHead }: SiteHeaderProp
             >
               Cheat Sheet
             </a>
+            <a
+              className="desktop-nav__link"
+              href="/references/"
+              aria-current={currentPath === "/references/" ? "page" : undefined}
+            >
+              References
+            </a>
           </nav>
 
           <button

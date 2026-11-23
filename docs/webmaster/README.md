@@ -18,6 +18,23 @@ Release boundaries are in [the roadmap](../roadmap.md); shared behavior is in [l
 - [plan-of-work-log.md](plan-of-work-log.md): the Plan of Work Log (required on the Reference Page)
 - [../principles.md](../principles.md): how we decide, and the taste rules
 
+## Release status · November 23, 2026
+
+All 11 P0 lessons (F1–F3, T1–T4 and E1–E4) are shipped on main. [WP8](work-packages/wp8-release-and-state.md) tracks the [browser QA sweep](qa-log-2026-11.md), [rating-form walk](presentation.md#make-every-rating-line-findable), [Resources and AI Reflection draft](ai-reflection-draft.md) and [interview pack draft](interview-pack.md).
+
+The team still needs to run WP7 with students and lock the check list, test real phones and a Chromebook, run blind judging, get the advisor's rules and paperwork sign-off, rehearse and submit in myGATSA. The final model calibration run waits for the WP7 lock. The production freeze, release tag and submission record follow those gates.
+
+### Export the reflection draft for review
+
+From the repository root with Python and Chrome installed, run the following:
+
+```powershell
+python -m pip install Markdown
+python -m markdown -x tables -e utf-8-sig -f "$env:TEMP/tsa-ai-reflection.html" docs/webmaster/ai-reflection-draft.md
+```
+
+Open the HTML in Chrome. Press **Ctrl+P**, choose **Save as PDF**, set Letter paper and turn off headers and footers. Verify the PDF is at most four pages and check for clipped text. Use the official form and approved content for the submission PDF.
+
 ## The challenge (exact wording)
 
 > You have been tasked with designing and developing an interactive Artificial Intelligence (AI) learning portal aimed at high school students (grades 9–12). The purpose of this site is to demystify AI by providing a foundational understanding of the technology, showcasing practical tools, and teaching techniques to leverage AI effectively and ethically in an academic setting.
@@ -75,7 +92,7 @@ Everything below comes from the *High School Competitive Events Guide for the 20
       - If a server-side model appears anywhere, put it behind a proxy with a spending cap and a cached fallback.
 12. **The paperwork and general rules have 20% traps.**
     - The repository's 2027–2028 event extract permits **individual entries, up to six participants**, one team per chapter. Confirm applicable attire requirements against the current General Rules; the event extract specifies TSA competition attire.
-    - **Citations (20% penalty if missed):** cite *every* outside image, font, quote, study, or library—even free ones—in MLA, APA, Chicago, or IEEE.
+    - **Citations:** cite *every* outside image, font, quote, study, or library—even free ones—in MLA, APA, Chicago, or IEEE.
     - The Reference Page needs:
       - every source used (cited cleanly in MLA/APA)
       - written permission for any copyrighted material
@@ -84,9 +101,9 @@ Everything below comes from the *High School Competitive Events Guide for the 20
       - our **Plan of Work Log** as a development record (date, task, time, initials); verify its submission role against the current forms/General Rules
       - every framework/library used
     - Website builders and CMS tools (Wix, Weebly, Squarespace, Webflow, WordPress) are a 20% rules violation. Multi-page real code only, built fresh this school year (don't reuse code from Zeit).
-13. **AI is allowed, but the content has to be ours.**
-    - The lowest Content score is for content that "lacks originality". Spelling and Grammar is its own line.
-    - **So:** write the lesson text ourselves. Generated filler reads as generic.
+13. **The event guide permits GenAI subject to the General Rules.**
+    - The Content line rewards original writing aligned with the site's purpose. The team lead authorized agent drafting and independent agent review.
+    - The Plan of Work Log and reflection identify where agents contributed and which claims were checked. The team and advisor still confirm the applicable rules and sign off.
 14. **The interview is about process and research.**
     - The guide stresses "web design methods and practices" and "research for the annual design topic."
     - The top engagement score describes the interview becoming "a conversation about the topic and solution."

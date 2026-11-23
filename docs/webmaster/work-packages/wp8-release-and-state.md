@@ -10,7 +10,7 @@
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
 | A. Release candidate | final recordings, badges, last fixes | 8.1 | |
-| B. QA sweep | devices, browsers, performance, a11y | 8.2 | |
+| B. QA sweep | devices, browsers, performance, a11y | 8.2 | Codex (agent), Nov 23 |
 | C. Blind judge test | recruit, run, fix | 8.2 | |
 | D. Paperwork + submission | checklist, permissions, reflection, log, submit | 8.2, 8.3 | |
 | E. Interview | pack, rehearsals, dress code | 8.4 | |
@@ -23,6 +23,7 @@
 - [ ] Remaining bug fixes merged; release candidate tagged.
 
 ### 8.2 QA and blind judges passed · Mon Nov 30
+- [x] Local production build and live-site browser sweep, rating-form walkthrough, internal links and JS budget. See the [QA log](../qa-log-2026-11.md) for scope and remaining gates.
 - [ ] **QA sweep** per [mobile.md](../mobile.md#testing): `320`/`360`/`390`/`768`/`1366×768`/`1440`; Chrome, Firefox, Edge, Safari incl. iOS Safari; a real iPhone and a mid-range Android; a one-handed pass through every P0 lesson on a phone; keyboard-only pass; screen-reader spot check; link checker clean.
 - [ ] Core Web Vitals measured on a phone over throttled 4G, with the actual numbers recorded in the QA log.
 - [ ] **Blind judge test:** 2–3 teachers/parents who've never seen the site score it with the real rating form, alone and timed, at least one on a phone. Afterward ask each: "What is this site's one idea?" If the answers aren't close to *you learn how it works, and the rest follows*, fix Home and the subtitles.
@@ -30,12 +31,14 @@
 - [ ] **Paperwork on the References page:** Student Copyright Checklist signed by the advisor (1-page PDF); written permission for any copyrighted material; Resources and AI Reflection PDF (specific and honest); Plan of Work Log compiled; every source and library cited.
 
 ### 8.3 Frozen and submission-ready · Mon Nov 30 (submit when `myGATSA` opens; deadline Fri Feb 12, 9:00 PM)
+- [x] [Manual production uptime smoke run](https://github.com/rebanto/tsa-web-26-27/actions/runs/45246901786) returned 200 for Home and Progress.
 - [ ] Code freeze; the production URL and commit hash recorded.
 - [ ] Submission in `myGATSA`, well before 9:00 PM. Screenshot of the confirmation saved.
 - [ ] Uptime monitor confirmed; domain and hosting paid through the summer; renewal dates written down.
 - [ ] A final check of the live site on a phone and a Chromebook after submission. Nothing merges to `main` until State results (use a branch for Nationals work).
 
 ### 8.4 Interview ready · Mon Nov 30 (pack and first mocks; refresher mock before Mar 17)
+- [x] [Draft interview pack](../interview-pack.md) covering all prompts and the one-page log. Team review and student playtest evidence are pending.
 - [ ] Roles split per [presentation.md](../presentation.md#roles) (split the speaking parts by who knows each area best; remap if fewer than 6 compete).
 - [ ] The 90-second opening, built on the idea (every behavior has a mechanism), ending in a handoff.
 - [ ] Prepared answers for every question in [presentation.md](../presentation.md#questions-to-prepare), each with one real playtest or research story.
@@ -55,3 +58,7 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | ask the advisor about the Copyright Checklist now; recruit blind judges in January |
+| 2026-11-23 | B/D | Codex (agent) | [QA evidence](../qa-log-2026-11.md), [rating walk](../presentation.md#make-every-rating-line-findable) and References citation/status updates in [PR #21](https://github.com/rebanto/tsa-web-26-27/pull/21). | Complete iPhone Safari, Android Chrome, Chromebook and screen-reader passes. Run timed blind judges and fix any gaps. |
+| 2026-11-23 | A | Codex (agent) | All 11 lessons are live. Candidate QA fixes are in review. | WP7 check lock first, then capture the named model comparison and tag the reviewed release. A teammate supplies badge art. |
+| 2026-11-23 | D | Codex (agent) | [Reflection draft](../ai-reflection-draft.md) and production uptime smoke run complete. | Advisor verifies General Rules, GenAI form, attire, permissions and Georgia upload rules and signs the checklist. Team rewrites and signs off on reflection, publishes PDFs and any permissions, freezes production, then submits in myGATSA and saves confirmation. |
+| 2026-11-23 | E | Codex (agent) | [Interview pack draft](../interview-pack.md) includes opening, all prepared answers and one-page log. | Assign speakers, add playtest results, rehearse and record mocks, confirm dress and laptop permission. |

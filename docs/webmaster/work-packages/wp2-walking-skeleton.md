@@ -56,7 +56,7 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 - [ ] **T1 Tool Guide & Model Matchmaker** (`4.6`): real named tools by school task with cost, privacy and `checked on` dates, each saying *how* it gets its answer (generates, looks up with citations, calculates); 3 scenarios where you predict the best tool with the dial, including "Use no AI". `because: rules-vs-learned`.
 - [x] **Ethics index (Casebook):** numbered docket, `done of shipped`.
 - [ ] **Five Lenses + Case Folder frame:** facts in order → your call + lenses → outcome + strongest counter-argument → why it happened (the mechanism) → takeaway. On phones, a vertical timeline with lenses as chips.
-- [ ] **E3 Who's responsible? (Air Canada)** (`4.13`): the 2024 ruling with primary source; `because: next-token-probability`.
+- [x] **E3 Who's responsible? (Air Canada)** (`4.13`): the 2024 ruling with primary source; `because: next-token-probability`.
 - [ ] Each of the three passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson) and has a teammate's philosophy check.
 
 **Done when:** all three are `status: shipped` on production.
@@ -71,7 +71,7 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 
 ## Exit test
 - [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → F3 → E3 → Progress, and every counter, XP total and calibration point is right.
-- [ ] Link checker, validation and JS budget green on production.
+- [x] Link checker, validation and JS budget green on production.
 
 ## Human-only work
 - F1, T1 and E3 prose, checks and takeaways; tool facts verified by hand; the E3 case write-up.
@@ -86,3 +86,4 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 | 2026-11-23 | A, B, D–G | Codex (agent) | Integrated the shared WP2 code with the redesign and F2, kept the three section layouts, and restored live shipped-only counts and mechanism links. Local CI and both JS budgets pass. | Review the PR, play the fixture on a real phone, verify uptime after merge, and complete lesson and recording reviews before the production exit test. PR #8 supplies the calibration chart and Tools browser. |
 | 2026-11-23 | C–F | Codex (agent) | Claimed F1, T1 and E3 final prose, source verification and shipping checks (WP2.2–2.3). | E3 depends on F3 shipping. |
 | 2026-11-23 | C–F | Codex (agent) | Finalized lesson copy and checked the sources for F1, T1 and E3 in [PR #12](https://github.com/rebanto/tsa-web-26-27/pull/12). Reviewed the school and Paris recordings against their saved token probabilities and corrected the shared fan's wording. | E3 can ship once F3 ships on main and E3's own shipping checks pass. |
+| 2026-11-23 | 2.2–2.4 | Codex (agent) | F1, T1 and E3 are shipped after independent agent reviews. Main CI passed and the [production uptime smoke check](https://github.com/rebanto/tsa-web-26-27/actions/runs/45246901786) returned 200 for Home and Progress. | A teammate still needs to walk the exit path on a real phone and school Chromebook. The smoke check confirms a manual workflow run. |
