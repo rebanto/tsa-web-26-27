@@ -18,10 +18,10 @@ The sub-question is *What does it change for people?* Tracing each harm to a mec
 
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
-| A. Lenses + Ethics Profile | `ethics.ruling` handling, `ethicsProfile` selector | 5.1 | |
-| B. E1 Human or AI? | excerpts, case file, permissions | 5.2 | |
-| C. E2 Fakes & consent | specimens, cues, robocall case | 5.3 | |
-| D. E4 Class AI Policy (capstone) | rules, stress tests, disclosure line, printable policy | 5.4 | |
+| A. Lenses + Ethics Profile | `ethics.ruling` handling, `ethicsProfile` selector | 5.1 |  Codex (agent), 2026-11-23 |
+| B. E1 Human or AI? | excerpts, case file, permissions | 5.2 |  Codex (agent), 2026-11-23 |
+| C. E2 Fakes & consent | specimens, cues, robocall case | 5.3 |  Codex (agent), 2026-11-23 |
+| D. E4 Class AI Policy (capstone) | rules, stress tests, disclosure line, printable policy | 5.4 |  Codex (agent), 2026-11-23 |
 
 ## Milestones
 
