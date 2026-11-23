@@ -20,7 +20,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 | --- | --- | --- | --- |
 | A. T3 Hallucination Autopsy (flagship) | claims, evidence cards, stamps | 4.1 | Codex (agent) |
 | B. T4 Model Detective | recorded probe deck, evidence check, redaction | 4.2 | Codex (agent) |
-| C. T2 Prompts & studying | prompt pairs, Coach vs. Shortcut | 4.3 | |
+| C. T2 Prompts & studying | prompt pairs, Coach vs. Shortcut | 4.3 | Codex (agent) |
 | D. Recordings + tool facts | batch 2, calibration dry run, tool re-check | 4.4 | |
 
 ## Milestones
@@ -41,10 +41,13 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [x] 2 checks; takeaway card.
 
 ### 4.3 T2 Prompts & studying with AI · Fri Nov 27 · figure `4.7`
-- [ ] Matched weak vs. strong prompt pairs with recorded outputs. Predict which gets the more useful answer before seeing it.
-- [ ] 3-turn recorded **Coach ("quiz me with hints")** vs. **Shortcut ("write my summary")** on AP Bio / Algebra, ending in a 1-question recall check.
-- [ ] Phone: `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs.
-- [ ] 2 checks; takeaway card.
+- [x] Matched weak vs. strong prompts with recorded replies. Guess which reply better explains the steps before revealing them.
+- [x] Compare the first recorded **Coach** and **Shortcut** replies to the same algebra problem, ending in a one-question recall check. The recording batch captured one turn per prompt.
+- [x] Phone: `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs.
+- [x] 2 checks; takeaway card.
+- [x] Link to shipped F3 for next-token prediction and verify the T2 sources.
+- [x] Validate keyboard and touch emulation, including the saved checks and XP. See [360px](../screenshots/t2/t2-mobile-360x800.png) and [1366px](../screenshots/t2/t2-desktop-1366x768.png).
+- [ ] Independent prose, takeaway and philosophy review, plus physical-phone verification, before shipping.
 
 ### 4.4 Recordings and tool facts · Wed Nov 25
 - [ ] Batch 2: everything T2–T4 and Ethics need (E1 excerpts if any are model-written, E2 specimens if recorded).
@@ -67,3 +70,5 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 | 2026-11-21 | all | — | package written | waits on WP2 |
 | 2026-11-23 | D · 4.4 | Codex (agent) | T2–T4 local captures ready for teammate review | Use the [actual probe results](../recording-specifications.md#batch-2-results-2026-11-23). The product calculation and Neptune citation supply observable flaws. Both agreement probes reject the false claim. Review T3 evidence and use the actual T2 replies before scripting any later turns. |
 | 2026-11-23 | A and B · 4.1 and 4.2 | Codex (agent) | Evidence desk, probe deck, prose, checks and sources implemented in [PR #14](https://github.com/rebanto/tsa-web-26-27/pull/14) | Review the prose and takeaways and check both figures on a physical phone before shipping. The probe reveal reports the observed outcomes, including correct replies and uncertainty. |
+| 2026-11-23 | C · 4.3 | Codex (agent) | T2 implemented as a draft in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15) | Independent philosophy review, Firefox and a physical phone check. F3 must ship before T2 can ship. |
+| 2026-11-23 | C · 4.3 | Codex (agent) | Integrated T2 with the course path and shipped F3 in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15). Finalized the article, checked its sources and completed the author philosophy pass. | Arrange independent review of the prose, takeaway and philosophy, and a physical-phone check. |

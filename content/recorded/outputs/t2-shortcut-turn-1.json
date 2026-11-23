@@ -4,8 +4,10 @@
     "model": "Qwen/Qwen2.5-7B-Instruct",
     "date": "2026-11-23",
     "prompt": "For my algebra notes, write the solution to 3x + 5 = 20, including a substitution check. Keep it under 140 words. This is a recorded demonstration, not a real graded assignment.",
-    "output": "To solve \\(3x + 5 = 20\\), first subtract 5 from both sides:\n\\[3x = 15\\]\nThen divide by 3:\n\\[x = 5\\]\n\nTo check, substitute \\(x = 5\\) back into the original equation:\n\\[3(5) + 5 = 15 + 5 = 20\\]\nThe solution checks out.",
-    "edits": [],
+    "output": "To solve 3x + 5 = 20, first subtract 5 from both sides:\n3x = 15\nThen divide by 3:\nx = 5\n\nTo check, substitute x = 5 back into the original equation:\n3(5) + 5 = 15 + 5 = 20\nThe solution checks out.",
+    "edits": [
+      "Display formatting only. Removed markup and used plain-text division."
+    ],
     "provenance": {
       "provider": "local",
       "endpoint": "transformers",
@@ -18,7 +20,7 @@
       "requestSha256": "68a70415fe7ea3d8e8da8fe89aa0d23137a241f47c2e809cf14bc9ea074ef702",
       "rawResponseSha256": "bd459c064f813c15a3ca76a6306afcb49989910ba2206311051c075b8f894049",
       "sourceOutputSha256": "e84d346fead4a5f481aee9899dde5099cbac8ae44b89e280d99e2eeb085073db",
-      "outputSha256": "e84d346fead4a5f481aee9899dde5099cbac8ae44b89e280d99e2eeb085073db",
+      "outputSha256": "4bd6dabf435e9ef6e00f22f1476c0c13c048f0ddbb4e7b9101c8484498a8f4b4",
       "maxOutputTokens": 384,
       "topLogprobs": 0,
       "temperature": 0

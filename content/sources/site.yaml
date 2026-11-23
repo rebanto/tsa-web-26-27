@@ -172,4 +172,4 @@
   accessed: "2026-11-23"
   usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, e1-false-accusations]
   verified: true
-  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the pinned Qwen repository identifies the model and Apache-2.0 license. The saved T3 and T4 provenance and recording specifications identify the matching revision and offline CPU capture."
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the pinned Qwen model repository and its LICENSE confirm the model and Apache-2.0 terms. All four T2 recording receipts report this revision, bfloat16 on CPU and greedy decoding. Also verified for T3/T4: the pinned Qwen repository identifies the model and Apache-2.0 license. The saved T3 and T4 provenance and recording specifications identify the matching revision and offline CPU capture."
