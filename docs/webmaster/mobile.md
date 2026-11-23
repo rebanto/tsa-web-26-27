@@ -89,6 +89,7 @@ Whoever builds a figure builds its phone layout first. The desktop layout is the
 | `4.13` Air Canada | case fold as a vertical timeline; lenses as chips | same, with facts and lenses side by side |
 | `4.14` Class AI Policy | rules as stacked switches with one-line descriptions; stress tests one at a time, then a summary; copy-to-clipboard disclosure; print/share the policy | rules and stress-test results side by side |
 | Progress | widgets stacked; calibration chart square with a `Table` toggle; badges in a 3-column grid | 2×2 widget grid |
+| Mixed Practice (P1) | one item at a time in the reading column, a 5-dot round meter, dial and `Check` in the docked check bar; summary as a stat, a ✓/✗ list with lesson links, and a 3-column confidence table that scrolls on its own if it must | same single column |
 | References | filter chips, one source per row, tap to expand | filters in a sidebar |
 
 ## Testing

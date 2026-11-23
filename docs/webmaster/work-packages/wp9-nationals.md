@@ -13,7 +13,7 @@
 | B. Fundamentals P1 | F4 Context window, F5 Temperature | 9.2 | F4 drafted 2026-11-23 (Claude agent) |
 | C. Tools P1 | T5 Prompt injection | 9.2 | |
 | D. Ethics P1 | E5 Bias in the data, E6 Energy & privacy receipt | 9.2 | |
-| E. Practice + re-verify | Mixed Practice page, facts, recordings | 9.2, 9.3 | |
+| E. Practice + re-verify | Mixed Practice page, facts, recordings | 9.2, 9.3 | Mixed Practice built 2026-11-23 (Claude agent) |
 | F. Release | QA, blind test, freeze, interview refresh | 9.4 | |
 
 ## Milestones
@@ -28,7 +28,7 @@
 - [ ] **T5 Prompt injection & AI defense** (`4.10`): recorded injection cases; patch a leaky system prompt without breaking normal help. `because: next-token-probability` (plus `context-window` once F4 ships).
 - [ ] **E5 Bias in the data** (`4.15`): COMPAS and automated grading / multilingual bias. `because: learning-from-data, tokens` (the Token Tax). No threshold slider.
 - [ ] **E6 Energy & privacy receipt** (`4.16`): sourced estimates with ranges, text vs. image vs. video; free vs. school account retention.
-- [ ] **Mixed Practice**: quick mixed checks across sections to sharpen calibration.
+- [ ] **Mixed Practice**: quick mixed checks across sections to sharpen calibration. *Built 2026-11-23 by Claude (agent) at `/practice/`. A round has up to five factual checks the learner has already answered in their lesson, missed ones first, spread across Fundamentals and Tools. Ethics rulings stay out because they have no right answer. Every item asks for confidence, and the summary compares it to accuracy for the round and for all practice. Answers record `practice.answered`: no XP, no Progress calibration point, no lesson completion. The rules are in [learning-rules.md](../learning-rules.md#mixed-practice). It is linked from Progress and from the end of the last lesson, not from the header. To close: a teammate's philosophy check and a real-phone pass of its [mobile.md](../mobile.md) row.*
 - [ ] Each one passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson), including a teammate's philosophy check and its [mobile.md](../mobile.md) phone layout (write the row first).
 
 ### 9.3 Re-verified · early May
@@ -50,3 +50,4 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | starts after State |
+| 2026-11-23 | E | Claude (agent) | Mixed Practice built (`/practice/`, `practice.answered` event, tests) | teammate philosophy check, real-phone pass |
