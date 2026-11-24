@@ -7,6 +7,7 @@ import { visiblePuzzles } from "../core/puzzles/catalog";
 import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSections";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
 import { HomePlan } from "../components/home/HomePlan";
+import HumanOrAiTeaser from "../components/play/HumanOrAiTeaser.astro";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
@@ -64,6 +65,8 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
     </div>
     <PuzzleBand client:load />
   </section>
+
+  <HumanOrAiTeaser />
 
   <div class="home-starter">
     <header class="home-section-head">
