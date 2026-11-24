@@ -16,9 +16,10 @@ export interface SheetProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  closeIcon?: boolean;
 }
 
-export function Sheet({ open, onClose, title, children }: SheetProps) {
+export function Sheet({ open, onClose, title, children, closeIcon = false }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const onCloseRef = useRef(onClose);
@@ -57,8 +58,8 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
           <h2 id={titleId} className="sheet__title">
             {title}
           </h2>
-          <button type="button" className="button" onClick={() => ref.current?.close()}>
-            Close
+          <button type="button" className="button" aria-label={closeIcon ? "Close" : undefined} onClick={() => ref.current?.close()}>
+            {closeIcon ? <span aria-hidden="true">×</span> : "Close"}
           </button>
         </div>
         <div className="sheet__body">{children}</div>
