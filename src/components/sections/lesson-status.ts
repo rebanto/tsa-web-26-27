@@ -1,54 +1,43 @@
-/**
- * Section index rows: fill in each lesson's status from saved progress.
- *
- * The page renders every row as "Not started" (the honest state before any
- * script runs), then this reads the same store the header reads, so the
- * sample profile and the learner's own profile show the same way everywhere.
- *
- * Markup it looks for:
- *   <span data-lesson-status="<lesson id>" data-checks="<check count>">Not started</span>
- *   <span data-section-done>0</span>   (lessons done in this section)
- */
 import { getClientStore } from "../../core/client-store";
-import type { ProgressEvent } from "../../core/contracts/events";
-
-type State = "todo" | "started" | "done";
-
-function summarize(events: readonly ProgressEvent[]) {
-  const completed = new Set<string>();
-  const answered = new Map<string, Set<string>>();
-  for (const event of events) {
-    if (event.type === "lesson.completed") completed.add(event.lessonId);
-    if (event.type === "check.answered" || event.type === "ethics.ruling") {
-      const set = answered.get(event.lessonId) ?? new Set<string>();
-      set.add(event.checkId);
-      answered.set(event.lessonId, set);
-    }
-  }
-  return { completed, answered };
-}
+import { sectionLearningState } from "../../core/section-learning";
 
 export function mountLessonStatus(): void {
+  const route = document.querySelector<HTMLElement>("[data-lesson-route]");
+  const section = route?.dataset.lessonRoute;
+  if (!route || (section !== "tools" && section !== "ethics")) return;
+
+  const tiles = Array.from(route.querySelectorAll<HTMLElement>("[data-tile]"), (tile) => ({
+    tile,
+    id: tile.dataset.tile!,
+    order: Number(tile.dataset.order),
+    status: tile.dataset.publication === "draft" ? "draft" as const : "shipped" as const,
+    label: tile.querySelector<HTMLElement>("[data-tile-status]")!,
+    action: tile.querySelector<HTMLAnchorElement>("[data-tile-action]")!,
+    actionLabel: tile.querySelector<HTMLElement>("[data-action-label]")!,
+    nextLabel: tile.querySelector<HTMLElement>("[data-next-label]")!,
+  }));
+  const count = route.querySelector<HTMLElement>("[data-route-done]");
+  const sample = route.querySelector<HTMLElement>("[data-route-sample]");
+  const meter = route.querySelector<HTMLProgressElement>("progress");
   const store = getClientStore();
-  const rows = [...document.querySelectorAll<HTMLElement>("[data-lesson-status]")];
-  const doneCounts = [...document.querySelectorAll<HTMLElement>("[data-section-done]")];
-  if (rows.length === 0) return;
 
   const render = () => {
-    const { completed, answered } = summarize(store.events());
-    let done = 0;
-    for (const el of rows) {
-      const id = el.dataset.lessonStatus ?? "";
-      const total = Number(el.dataset.checks) || 0;
-      const count = Math.min(answered.get(id)?.size ?? 0, total);
-      const state: State = completed.has(id) ? "done" : count > 0 ? "started" : "todo";
-      if (state === "done") done += 1;
-      el.dataset.state = state;
-      el.textContent =
-        state === "done" ? "✓ Done" : state === "started" ? `${count} of ${total} checks` : "Not started";
-      el.closest<HTMLElement>("[data-row]")?.setAttribute("data-state", state);
+    const state = sectionLearningState(section, tiles, store.events());
+    for (const { tile, id, label, action, actionLabel, nextLabel } of tiles) {
+      const done = state.completedIds.has(id);
+      const started = state.startedIds.has(id);
+      const next = id === state.next?.id;
+      tile.dataset.state = done ? "done" : started ? "started" : "todo";
+      tile.toggleAttribute("data-next", next);
+      nextLabel.hidden = !next;
+      label.textContent = done ? "✓ Complete" : started ? "In progress" : "Not started";
+      if (next) action.dataset.variant = "primary";
+      else delete action.dataset.variant;
+      actionLabel.textContent = next ? (started ? "Continue" : "Start lesson") : done ? "Review lesson" : started ? "Resume lesson" : "Open lesson";
     }
-    for (const el of doneCounts) el.textContent = String(done);
+    if (count && count.textContent !== String(state.done)) count.textContent = String(state.done);
+    if (sample) sample.hidden = store.active() !== "sample";
+    if (meter) meter.value = state.done;
   };
 
   render();

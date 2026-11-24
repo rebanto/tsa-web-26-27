@@ -49,8 +49,10 @@ interface Props {
   /** Every lesson on this build, for the mechanism links. */
   all: Ref[];
   url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
 }
-const { lesson, all, url } = Astro.props;
+const { lesson, all, url, previous, next } = Astro.props;
 const { figure } = lesson;
 const cfg = figure.config as {
   sortItems?: F1SortItem[];
@@ -94,16 +96,17 @@ const steps = [
 ];
 ---
 
-<article class="lesson" data-section={lesson.section} data-lesson={lesson.id}>
-  <header class="column lesson__intro">
+<article class="lesson" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
+  <header class="lesson__intro">
     <h1>{lesson.title}</h1>
     <nav class="gsteps" aria-label="Lesson steps">
-      <ol class="gsteps__list">
+      <ol class="gsteps__list" style={`--lesson-steps: ${steps.length}`}>
         {steps.map((step, i) => (
           <li>
             <a class="gsteps__link" href={`#${step.id}`} data-gstep-link={i} title={step.title}>
-              <span class="gsteps__n" aria-hidden="true">{i + 1}</span>
+              <span class="gsteps__n"><span class="visually-hidden">Step </span>{i + 1}<span class="visually-hidden">. </span></span>
               <span class="gsteps__title">{step.title}</span>
+              <span class="visually-hidden" data-step-status></span>
             </a>
           </li>
         ))}
@@ -130,7 +133,7 @@ const steps = [
   {proseSteps.map((step, i) => {
     const meta = steps[i + offset]!;
     return (
-      <section class="gstep" id={meta.id} data-gstep aria-labelledby={`${meta.id}-title`}>
+      <section class:list={["gstep", { "gstep--figure": step.figure }]} id={meta.id} data-gstep aria-labelledby={`${meta.id}-title`}>
         <div class="column">
           <p class="gstep__kicker">Step {i + offset + 1} of {steps.length}</p>
           <h2 class="gstep__title" id={`${meta.id}-title`} tabindex="-1">{meta.title}</h2>
@@ -217,7 +220,7 @@ const steps = [
         )}
         {step.after && <div class="column lesson__prose" set:html={step.after} />}
         <div class="column">
-          <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue hidden>Continue</button>
+          <button type="button" class="button gstep__continue" data-variant={step.figure ? undefined : "primary"} data-gstep-continue hidden>Continue</button>
         </div>
       </section>
     );
@@ -227,18 +230,47 @@ const steps = [
     <div class="column lesson__closing">
       <p class="gstep__kicker">Step {steps.length - 1} of {steps.length}</p>
       <h2 class="gstep__title" id="step-check-title" tabindex="-1">Check yourself</h2>
-      <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
-      <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue hidden>Continue</button>
+      <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} guided />
     </div>
   </section>
 
   <section class="gstep" id="step-recap" data-gstep aria-labelledby="step-recap-title">
     <div class="column lesson__closing">
       <p class="gstep__kicker">Step {steps.length} of {steps.length}</p>
-      <h2 class="gstep__title" id="step-recap-title" tabindex="-1">Recap</h2>
+      <h2 class="gstep__title" id="step-recap-title" tabindex="-1"><span data-recap-title>Recap</span></h2>
+      <dl class="lesson-summary" data-lesson-summary hidden>
+        <div data-summary-facts hidden>
+          <dt>Correct on the first try</dt>
+          <dd data-summary-right></dd>
+        </div>
+        <div data-summary-cases hidden>
+          <dt>Case rulings</dt>
+          <dd data-summary-rulings></dd>
+        </div>
+        <div>
+          <dt>XP earned</dt>
+          <dd data-summary-xp></dd>
+        </div>
+      </dl>
       <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">
         <TakeawayCard takeaway={lesson.takeaway} />
       </div>
+      {(next || previous) && (
+        <nav class="lesson-advance" aria-label="Lesson navigation">
+          {next ? (
+            <div class="lesson-advance__next">
+              <a class="button" data-variant="primary" href={next.url} rel="next" aria-describedby="next-lesson-title">Next lesson <span aria-hidden="true">→</span></a>
+              <span id="next-lesson-title">{next.title}</span>
+            </div>
+          ) : (
+            <div class="lesson-advance__next">
+              <a class="button" data-variant="primary" href="/practice/">Mixed practice <span aria-hidden="true">→</span></a>
+              <a href="/progress/">See your progress</a>
+            </div>
+          )}
+          {previous && <a class="lesson-advance__previous" href={previous.url} rel="prev" title={previous.title}>Previous lesson</a>}
+        </nav>
+      )}
       {lesson.predictChoices && (
         <p class="gstep__prediction" data-prediction-recap={lesson.id} data-choices={JSON.stringify(lesson.predictChoices.map((c) => c.label))} hidden />
       )}
@@ -263,9 +295,6 @@ const steps = [
   .lesson__closing,
   .lesson__figure {
     margin-inline: auto;
-  }
-  .lesson__intro {
-    margin-bottom: var(--space-5);
   }
   .lesson__prose > :global(:last-child) {
     margin-bottom: 0;

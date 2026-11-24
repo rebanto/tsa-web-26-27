@@ -215,3 +215,9 @@ Team lead feedback: lessons read as a wall of text, then one big dashboard, then
 - **Wrong answers branch.** A wrong multiple-choice answer shows "Not quite" with **Try again** or **Show the answer**. The answer and why stay hidden until one of them. Only the first answer earns XP or counts for calibration.
 - **Motion marks progress, quietly.** A small pop on the right answer, the reveal sliding in, XP rising. A wrong pick only fades in its ✗ mark: still no shake or buzzer. All of it is off under `prefers-reduced-motion`.
 - **Recap ends in a choice:** the takeaway, then "Where to next?" with Up next first and the mechanism links as other paths.
+
+## Lesson routes and stepper (2026-11-24)
+
+Tools and Ethics share numbered lesson tiles with a hook question, a small drawing of the activity, and saved progress. The meter counts published lessons, and the first unfinished lesson already started takes priority for the single primary action. Each tile keeps check counts, verification dates, and links to supporting lessons in Details.
+
+Guided lessons show one stage or check at a time. The segmented stepper names each step on desktop and uses numbers on phones. Show all steps restores the full reading view, which also works without JavaScript and in print. Answer feedback counts up earned XP when motion is enabled. The recap uses saved first answers and rulings to show the result and leads to the next lesson.
