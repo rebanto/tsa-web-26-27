@@ -11,6 +11,8 @@ import { ModelAnswerCapture } from "../../src/core/contracts/model-answers";
 import { recordedCatalogErrors } from "../../src/core/recorded-validation";
 import { CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan } from "./calibration-checks";
 import { recordingIntegrityErrors } from "./recording-integrity";
+import { TemperatureScanFile } from "../../src/core/contracts/temperature-scan";
+import { SCAN_FOLDER, scanIntegrityErrors } from "./temperature-scan";
 import {
   crossValidate,
   parseGlossary,
@@ -100,6 +102,26 @@ export function loadContent(root: string, { validateCalibration = true } = {}): 
       } else errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
     } catch {
       errors.push(`${rel(file)}: recording file is not readable JSON.`);
+    }
+  }
+
+  // F5 temperature scans: same provenance rules, their own contract.
+  const scanIds = new Set<string>();
+  for (const file of walk(join(root, SCAN_FOLDER), ".json")) {
+    try {
+      const parsed = TemperatureScanFile.safeParse(JSON.parse(readFileSync(file, "utf8")));
+      if (!parsed.success) {
+        errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
+        continue;
+      }
+      for (const record of parsed.data) {
+        recorded += 1;
+        errors.push(...scanIntegrityErrors(record));
+        if (scanIds.has(record.id) || outputs.some((output) => output.id === record.id)) errors.push(`Duplicate recorded output ID: ${record.id}`);
+        scanIds.add(record.id);
+      }
+    } catch {
+      errors.push(`${rel(file)}: temperature scan is not readable JSON.`);
     }
   }
 

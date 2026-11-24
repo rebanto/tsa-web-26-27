@@ -5,9 +5,11 @@
  * `data-ai-example` lets the footer's "Highlight AI Examples" switch find it.
  */
 import type { RecordedOutput } from "../../core/contracts/registry";
+import type { TemperatureScan } from "../../core/contracts/temperature-scan";
 
 interface Props {
-  output: RecordedOutput;
+  /** A recorded output, or an F5 temperature scan (its `output` is the greedy reply). */
+  output: RecordedOutput | TemperatureScan;
   /** Hide the transcript when the recording is presented as a figure. */
   hideOutput?: boolean;
   /** Keep the complete prompt visible when its wording is part of the example. */
@@ -18,6 +20,8 @@ interface Props {
   annotations?: { id: string; text: string }[];
 }
 const { output, hideOutput = false, showPrompt = false, previewWords, annotations = [] } = Astro.props;
+const scan = "scan" in output ? output : undefined;
+const list = (values: readonly number[]) => values.length < 2 ? values.join("") : `${values.slice(0, -1).join(", ")} and ${values.at(-1)}`;
 const words = output.output.split(/\s+/);
 const excerpt = previewWords && words.length > previewWords
   ? `${words.slice(0, previewWords).join(" ")} …`
@@ -71,8 +75,22 @@ const annotated = annotations.map(({ id, text }) => {
             <dt>Capture settings</dt>
             <dd>
               Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.
-              {output.provenance.temperature !== undefined && <> Temperature: {output.provenance.temperature}.</>}
+              {"temperature" in output.provenance && output.provenance.temperature !== undefined && <> Temperature: {output.provenance.temperature}.</>}
             </dd>
+            {scan && (
+              <>
+                <dt>Temperature scan</dt>
+                <dd>
+                  One forward pass gave {scan.scan.vocabularySize.toLocaleString("en-US")} scores for the first reply token.
+                  For each temperature ({list(scan.provenance.temperatures)}), the recorder divided every score by it, took the softmax
+                  in float64, listed the top {scan.provenance.topLogprobs} and summed the exact probability of all the others.
+                  The reply shown is greedy (temperature 0: always the top token).
+                  {scan.samples.length > 0 && <> Samples: {scan.provenance.sampleSeeds.length} draws at each of {list(scan.provenance.sampleTemperatures)}, with seeds {list(scan.provenance.sampleSeeds)}, sampling from the whole vocabulary (no top-k or top-p).</>}
+                </dd>
+                <dt>Greedy reply</dt>
+                <dd class="mono">{scan.output}</dd>
+              </>
+            )}
             <dt>Request SHA-256</dt>
             <dd class="mono">{output.provenance.requestSha256}</dd>
             <dt>Raw response SHA-256</dt>

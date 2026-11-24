@@ -1,0 +1,339 @@
+[
+  {
+    "id": "f5-temperature-paris",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "date": "2026-11-24",
+    "prompt": "Continue this sentence with one word only, with no introduction: The capital of France is",
+    "output": "Paris.",
+    "edits": [],
+    "scan": {
+      "vocabularySize": 151936,
+      "candidates": [
+        {
+          "token": "Paris",
+          "bytes": [
+            80,
+            97,
+            114,
+            105,
+            115
+          ],
+          "logit": 28.421222686767578
+        },
+        {
+          "token": "巴黎",
+          "bytes": [
+            229,
+            183,
+            180,
+            233,
+            187,
+            142
+          ],
+          "logit": 22.44412612915039
+        },
+        {
+          "token": " Paris",
+          "bytes": [
+            32,
+            80,
+            97,
+            114,
+            105,
+            115
+          ],
+          "logit": 21.444726943969727
+        },
+        {
+          "token": "PAR",
+          "bytes": [
+            80,
+            65,
+            82
+          ],
+          "logit": 19.148164749145508
+        },
+        {
+          "token": "The",
+          "bytes": [
+            84,
+            104,
+            101
+          ],
+          "logit": 18.922739028930664
+        }
+      ],
+      "rows": [
+        {
+          "temperature": 0.2,
+          "logNormalizer": 142.106113433838,
+          "logprobs": [
+            -1.1368683772161603e-13,
+            -29.88548278808605,
+            -34.88247871398937,
+            -46.365289688110465,
+            -47.492418289184684
+          ],
+          "p": [
+            0.9999999999998863,
+            1.0493001528356079e-13,
+            7.09139994079565e-16,
+            7.308201895414541e-21,
+            2.3675807748247484e-21
+          ],
+          "rest": 3.3379554123013775e-21
+        },
+        {
+          "temperature": 0.5,
+          "logNormalizer": 56.842452704916546,
+          "logprobs": [
+            -0.000007331381389974467,
+            -11.954200446615765,
+            -13.952998816977093,
+            -18.54612320662553,
+            -18.996974647055218
+          ],
+          "p": [
+            0.9999926686454845,
+            0.000006432158097105864,
+            8.7154458273086e-7,
+            8.821065170179074e-9,
+            5.619772540642162e-9
+          ],
+          "rest": 1.3210996590515114e-8
+        },
+        {
+          "temperature": 0.7,
+          "logNormalizer": 40.601996330773716,
+          "logprobs": [
+            -0.0002496353914551719,
+            -8.53895900341601,
+            -9.966672125102676,
+            -13.247475260565846,
+            -13.569512003729908
+          ],
+          "p": [
+            0.9997503957648666,
+            0.00019569387080060107,
+            0.00004693850932374381,
+            0.000001764796343128755,
+            0.0000012788977245540218
+          ],
+          "rest": 0.000003928160940932233
+        },
+        {
+          "temperature": 1,
+          "logNormalizer": 28.425212924963265,
+          "logprobs": [
+            -0.0039902381956871125,
+            -5.981086795812875,
+            -6.980485980993539,
+            -9.277048175817757,
+            -9.502473896032601
+          ],
+          "p": [
+            0.9960177122265339,
+            0.0025260794672926565,
+            0.000929851203370524,
+            0.00009354685017086998,
+            0.00007466688310658782
+          ],
+          "rest": 0.00035814336952416285
+        },
+        {
+          "temperature": 1.5,
+          "logNormalizer": 19.0008105202755,
+          "logprobs": [
+            -0.053328729097113836,
+            -4.038059767508573,
+            -4.70432589096235,
+            -6.235367354178495,
+            -6.385651167655057
+          ],
+          "p": [
+            0.9480683036137686,
+            0.017631648747664708,
+            0.009056016903573718,
+            0.00195890946855492,
+            0.001685570549149393
+          ],
+          "rest": 0.021599550717287523
+        }
+      ]
+    },
+    "samples": [
+      {
+        "temperature": 0.2,
+        "seed": 0,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 1,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 2,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 3,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 4,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 0,
+        "output": "Paris",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 1,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 2,
+        "output": "Paris",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 3,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 4,
+        "output": "Paris.",
+        "bytes": [
+          80,
+          97,
+          114,
+          105,
+          115,
+          46
+        ],
+        "finish": "stop"
+      }
+    ],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "modelDtype": "float32",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · float32 on cpu · temperature scan from one forward pass; greedy reply; seeded temperature sampling with no top-k or top-p · chat template: model default, including its default system message",
+      "responseId": "local-f6e5cf0cc6389389fc9fdd14",
+      "requestedModel": "Qwen/Qwen2.5-1.5B-Instruct",
+      "recordedAt": "2026-11-24T09:14:15.680Z",
+      "requestSha256": "a726fed3eeab79b82e9bbc087acb34139c8c434be21c0b208c893f06c5463d8c",
+      "rawResponseSha256": "bb63ab9ae123192bee18942c4a013bdc67c31f277b89b800899dfbf51ae43c9b",
+      "sourceOutputSha256": "bdff8c417ab50e95e95cce16035a3799c7e00104de4a7b3453f06728c620faf7",
+      "outputSha256": "bdff8c417ab50e95e95cce16035a3799c7e00104de4a7b3453f06728c620faf7",
+      "maxOutputTokens": 16,
+      "topLogprobs": 5,
+      "temperatures": [
+        0.2,
+        0.5,
+        0.7,
+        1,
+        1.5
+      ],
+      "sampleTemperatures": [
+        0.2,
+        1
+      ],
+      "sampleSeeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  }
+]
