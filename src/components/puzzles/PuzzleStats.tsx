@@ -4,6 +4,7 @@ import { formatTime, PUZZLE_LABELS } from "../../core/puzzles/labels";
 export function PuzzleStats({ stats }: { stats: PuzzleStatistics }) {
   return <dl className="pz-stat-strip">
     {[
+      ["Puzzle rating", stats.rating.toLocaleString("en-US")],
       ["Solved", stats.solved],
       ["Accuracy", stats.accuracy === null ? "—" : Math.round(stats.accuracy * 100) + "%"],
       ["Average time", stats.averageMs === null ? "—" : formatTime(stats.averageMs)],

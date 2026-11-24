@@ -12,8 +12,6 @@ export function mountLessonStatus(): void {
     order: Number(tile.dataset.order),
     status: tile.dataset.publication === "draft" ? "draft" as const : "shipped" as const,
     label: tile.querySelector<HTMLElement>("[data-tile-status]")!,
-    action: tile.querySelector<HTMLAnchorElement>("[data-tile-action]")!,
-    actionLabel: tile.querySelector<HTMLElement>("[data-action-label]")!,
     nextLabel: tile.querySelector<HTMLElement>("[data-next-label]")!,
   }));
   const count = route.querySelector<HTMLElement>("[data-route-done]");
@@ -23,7 +21,7 @@ export function mountLessonStatus(): void {
 
   const render = () => {
     const state = sectionLearningState(section, tiles, store.events());
-    for (const { tile, id, label, action, actionLabel, nextLabel } of tiles) {
+    for (const { tile, id, label, nextLabel } of tiles) {
       const done = state.completedIds.has(id);
       const started = state.startedIds.has(id);
       const next = id === state.next?.id;
@@ -31,10 +29,12 @@ export function mountLessonStatus(): void {
       tile.toggleAttribute("data-next", next);
       nextLabel.hidden = !next;
       label.textContent = done ? "✓ Complete" : started ? "In progress" : "Not started";
-      if (next) action.dataset.variant = "primary";
-      else delete action.dataset.variant;
-      actionLabel.textContent = next ? (started ? "Continue" : "Start lesson") : done ? "Review lesson" : started ? "Resume lesson" : "Open lesson";
     }
+    const orderedTiles = [...tiles].sort((left, right) => Number(right.id === state.next?.id) - Number(left.id === state.next?.id) || left.order - right.order);
+    const grid = orderedTiles[0]?.tile.parentElement;
+    if (grid) orderedTiles.forEach(({ tile }, index) => {
+      if (grid.children[index] !== tile) grid.insertBefore(tile, grid.children[index] ?? null);
+    });
     if (count && count.textContent !== String(state.done)) count.textContent = String(state.done);
     if (sample) sample.hidden = store.active() !== "sample";
     if (meter) meter.value = state.done;

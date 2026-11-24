@@ -30,6 +30,20 @@ const motifs: Record<string, string> = {
   "e5-bias-data": "M7 38h82M11 38V8m6 24 12-10 10 4 12-13 13 7 19-10m-45 28 9-7 12 1 12-9 12 1 M39 8v4m0 4v4m0 9v4",
   "e6-energy-privacy-receipt": "M10 8h76v31l-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-6 4z M17 16h8m-8 8h8m8-8h14m-14 8h24m-24 6h44",
 };
+const captions: Record<string, [string, string]> = {
+  "t1-tool-guide": ["Same task", "Three tools"],
+  "t2-prompts-studying": ["First prompt", "Revision"],
+  "t3-hallucination-autopsy": ["Claim", "Evidence"],
+  "t4-model-detective": ["Clues", "Model"],
+  "t5-prompt-injection": ["Input", "Guardrail"],
+  "e1-false-accusations": ["Excerpt", "Clues"],
+  "e2-fakes-consent": ["Recording", "Permission"],
+  "e3-air-canada": ["Chat reply", "Case record"],
+  "e4-class-ai-policy": ["Rules", "Add a rule"],
+  "e5-bias-data": ["Samples", "Compare"],
+  "e6-energy-privacy-receipt": ["Energy", "Privacy"],
+};
+const [input, output] = captions[id] ?? ["Input", "Result"];
 ---
 
 <li class="route-tile" data-tile={id} data-order={lesson.order} data-publication={status} data-next={next || undefined} data-state="todo">
@@ -38,22 +52,21 @@ const motifs: Record<string, string> = {
       <span class="route-tile__number">{label}</span>
       <span class="route-tile__next" data-next-label hidden={!next}>Next up</span>
     </div>
-    <svg class="route-tile__motif" width="96" height="48" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+  </div>
+  <h2><a href={url}>{title} <span aria-hidden="true">→</span></a></h2>
+  <p class="route-tile__hook">{hook}</p>
+  <div class="route-tile__diagram" aria-hidden="true">
+    <svg class="route-tile__motif" width="96" height="48" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
       <path d={motifs[id] ?? "M8 10h33v26H8z M54 10h33v26H54z M16 18h16m-16 8h12m34-8h16m-16 8h8"} />
     </svg>
+    <span>{input}</span><span>{output}</span>
   </div>
-  <h2 id={`title-${id}`}>{title}</h2>
-  <p class="route-tile__hook">{hook}</p>
   <div class="route-tile__meta">
     <span class="route-tile__mode">{mode}</span>
     {status === "draft" && <span>Draft</span>}
     <span class="route-tile__status" data-tile-status>Not started</span>
   </div>
   <div class="route-tile__actions">
-    <a class="button route-tile__open" href={url} data-tile-action data-variant={next ? "primary" : undefined} aria-labelledby={`action-${id} title-${id}`}>
-      <span id={`action-${id}`} data-action-label>{next ? "Start lesson" : "Open lesson"}</span>
-      <span aria-hidden="true">→</span>
-    </a>
     <details class="disclosure route-tile__details">
       <summary aria-label={`Details for ${title}`}>Details</summary>
       <div class="route-tile__details-body">

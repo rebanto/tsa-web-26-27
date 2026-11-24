@@ -1,11 +1,10 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useProgressEvents } from "../../core/client-store";
 import {
-  ATLAS_ROOT, ATLAS_START, FUNDAMENTALS_COURSES, atlasBranch, atlasLearningPath,
+  ATLAS_ROOT, FUNDAMENTALS_COURSES, atlasBranch, atlasLearningPath,
   atlasProgress, courseAncestors, courseChildren, searchCourses,
   type AtlasCourse, type AtlasLesson,
 } from "../../core/course-atlas";
-import { Sheet } from "../ui/Sheet";
 import { LearningPath } from "./LearningPath";
 import "../../styles/course-atlas.css";
 
@@ -14,12 +13,14 @@ const BRANCH_COUNT = courseChildren(ATLAS_ROOT).length;
 export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
   const id = useId();
   const { events, activeProfile } = useProgressEvents();
-  const [focus, setFocus] = useState(ATLAS_START);
-  const [selected, setSelected] = useState(ATLAS_START);
+  const [focus, setFocus] = useState(ATLAS_ROOT);
+  const [selected, setSelected] = useState("");
+  const [showPlanned, setShowPlanned] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const map = useRef<HTMLDivElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
 
   const path = atlasLearningPath(lessons, events);
   const published = new Map(path.map(({ lesson }) => [lesson.id, lesson]));
@@ -28,13 +29,30 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
   const openLessons = selectedCourse?.lessonIds.flatMap((lessonId) => published.get(lessonId) ?? []) ?? [];
   const completed = selectedCourse ? atlasProgress(selectedCourse.id, lessons, events).done : 0;
   const children = courseChildren(selected);
-  const matches = searchCourses(query);
+  const available = [...new Set(path.flatMap(({ course }) => course ?? []))];
+  const plannedCount = FUNDAMENTALS_COURSES.length - available.length;
+  const matches = searchCourses(query).filter((course) => showPlanned || isPublished(course))
+    .sort((left, right) => Number(isPublished(right)) - Number(isPublished(left)));
+
+  useEffect(() => {
+    if (!detailsOpen) return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.key !== "Escape") return;
+      setDetailsOpen(false);
+      if (closeButton.current?.closest("aside")?.contains(document.activeElement)) {
+        (map.current?.querySelector<HTMLButtonElement>('[aria-current="true"]') ?? search.current)?.focus();
+      }
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [detailsOpen]);
 
   function focusSelectedNode() {
     requestAnimationFrame(() => map.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus());
   }
 
   function goToBranch(courseId: string) {
+    setDetailsOpen(false);
     setFocus(courseId);
     setSelected(courseId);
     if (courseId === ATLAS_ROOT) {
@@ -54,8 +72,7 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
     setFocus(parents.at(-2)?.id ?? courseId);
     setQuery("");
     showCourse(courseId);
-    // The same sheet stays open when following a child course.
-    if (detailsOpen) sheet.current?.querySelector("button")?.focus();
+    requestAnimationFrame(() => closeButton.current?.focus());
   }
 
   function isPublished(course: AtlasCourse) {
@@ -70,12 +87,12 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
           type="button"
           className="atlas__node-label"
           aria-current={current ? "true" : undefined}
-          aria-haspopup="dialog"
+          aria-controls={detailsOpen ? `${id}-details` : undefined}
           aria-expanded={current && detailsOpen}
           onClick={() => showCourse(course.id)}
         >
           <strong>{course.title}</strong>
-          <span>{isPublished(course) ? "Published" : "Planned"}</span>
+          <span>{isPublished(course) ? "Lesson available" : "Planned"}</span>
         </button>
         {canDrill && courseChildren(course.id).length > 0 && (
           <button
@@ -111,11 +128,11 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
       >
         <summary>
           <span>Explore the full map</span>
-          <small>{FUNDAMENTALS_COURSES.length} courses</small>
+          <small>{path.length} {path.length === 1 ? "lesson" : "lessons"} available · {plannedCount} planned topics</small>
         </summary>
         <div className="atlas__explore-body">
           <div className="atlas__toolbar">
-            {focus !== ATLAS_ROOT && (
+            {showPlanned && focus !== ATLAS_ROOT && (
               <nav className="atlas__breadcrumbs" aria-label="Parent branches">
                 <button type="button" onClick={() => { setQuery(""); goToBranch(ATLAS_ROOT); }}>All branches</button>
                 {branch.parents.map((parent) => (
@@ -126,31 +143,46 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
                 ))}
               </nav>
             )}
-            <input
+            <label className="atlas__planned">
+              <input type="checkbox" checked={showPlanned} onChange={(event) => {
+                setShowPlanned(event.target.checked);
+                setFocus(ATLAS_ROOT);
+                setSelected("");
+                setDetailsOpen(false);
+              }} />
+              Show planned topics
+            </label>
+            <input ref={search}
               className="atlas__search"
               type="search"
               aria-label="Find a course"
               placeholder="Find a course"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => { if (event.key === "Escape") setQuery(""); }}
+              onKeyDown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }}
             />
           </div>
           {query.trim() ? (
             <div className="atlas__results">
-              <p role="status">{matches.length ? `${matches.length} matching course${matches.length === 1 ? "" : "s"}` : "No courses found. Try another search."}</p>
+              <p role="status">{matches.length ? `${matches.length} matching course${matches.length === 1 ? "" : "s"}` : showPlanned ? "No courses found. Try another search." : "No courses found. Try showing planned topics."}</p>
               {matches.length > 0 && (
                 <ul>
                   {matches.map((course) => (
                     <li key={course.id}>
-                      <button type="button" aria-haspopup="dialog" onClick={() => locateCourse(course.id)}>
+                      <button type="button" onClick={() => locateCourse(course.id)}>
                         <strong>{course.title}</strong>
-                        <span>{courseAncestors(course.id).slice(0, -1).map((parent) => parent.title).join(" / ") || "All branches"}</span>
+                        <span>{isPublished(course) ? "Lesson available" : "Planned"} · {courseAncestors(course.id).slice(0, -1).map((parent) => parent.title).join(" / ") || "All branches"}</span>
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
+            </div>
+          ) : !showPlanned ? (
+            <div className="atlas__map" ref={map} role="group" aria-label="Published courses">
+              <ul className="atlas__available">
+                {available.map((course) => <li key={course.id}>{courseNode(course, false)}</li>)}
+              </ul>
             </div>
           ) : (
             <div
@@ -186,18 +218,15 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
               )}
             </div>
           )}
-        </div>
-      </details>
-
-      <div className="atlas__details" ref={sheet}>
-        <Sheet
-          open={detailsOpen}
-          onClose={() => { setDetailsOpen(false); focusSelectedNode(); }}
-          title={selectedCourse?.title ?? "Course details"}
-          closeIcon
-        >
-          {selectedCourse && (
-            <>
+          {detailsOpen && selectedCourse && (
+            <aside className="atlas__details" id={`${id}-details`} aria-labelledby={`${id}-detail-title`}>
+              <div className="atlas__detail-head">
+                <h2 id={`${id}-detail-title`}>{selectedCourse.title}</h2>
+                <button ref={closeButton} type="button" className="button" aria-label="Close course details" onClick={() => {
+                  setDetailsOpen(false);
+                  focusSelectedNode();
+                }}><span aria-hidden="true">×</span></button>
+              </div>
               <div aria-live="polite">
                 <p className="atlas__detail-status">
                   {openLessons.length ? (completed === openLessons.length ? "✓ Complete" : "Published lesson") : "Planned — outline only"}
@@ -209,7 +238,7 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
                   {openLessons.length === 1 ? "Open lesson" : lesson.title} <span aria-hidden="true">→</span>
                 </a>
               ))}
-              {children.length > 0 && (
+              {showPlanned && children.length > 0 && (
                 <section className="atlas__subtopics" aria-labelledby={`${id}-subtopics`}>
                   <h3 id={`${id}-subtopics`}>Subtopics</h3>
                   <ul>
@@ -223,10 +252,10 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
                   </ul>
                 </section>
               )}
-            </>
+            </aside>
           )}
-        </Sheet>
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

@@ -93,14 +93,14 @@ describe("branch layout and progressive disclosure", () => {
     expect(atlasLearningPath([first, lesson], [firstDone, done]).map(({ state }) => state)).toEqual(["done", "done"]);
   });
 
-  it("renders one primary action and puts planned courses inside the collapsed map", () => {
+  it("renders one primary action and keeps planned courses out of the initial map", () => {
     const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: [lesson, first] }));
     expect(html).toContain(`href="${lesson.url}"`);
     expect(html).toContain(`data-variant="primary" href="${first.url}"`);
     expect(html.match(/data-variant="primary"/g)).toHaveLength(1);
     expect(html).not.toContain('href="/fundamentals/decision-trees/"');
-    expect(html).toContain('<details class="atlas__explore disclosure">');
-    expect(html).toContain('aria-current="true"');
-    expect(html).toContain(">Planned</span>");
+    expect(html).toContain('aria-label="Published courses"');
+    expect(html).toContain("Show planned topics");
+    expect(html).not.toContain(">Planned</span>");
   });
 });

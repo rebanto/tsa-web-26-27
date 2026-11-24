@@ -62,6 +62,17 @@ body:has(.lesson) { --lesson-width: 52rem; }
   .gsteps__link::before { inset-inline: 0; }
 }
 @media (max-width: 47.99rem) {
+  .running-head:has(+ main .lesson) { padding-top: var(--space-1); }
+  main:has(.lesson) { padding-top: var(--space-2); }
+  .lesson__intro h1 { margin-block-end: var(--space-3); font-size: var(--step-3); }
+  .gsteps__list {
+    grid-template-columns: repeat(var(--lesson-steps), minmax(0, 1fr));
+  }
+  .gsteps__link { min-width: 0; }
+  .gsteps__list > li:has([data-state="current"]) { grid-column: span 2; }
+  .gsteps__list:has([data-state="current"]) {
+    grid-template-columns: repeat(calc(var(--lesson-steps) + 1), minmax(0, 1fr));
+  }
   .gsteps__title {
     position: absolute;
     width: 1px;
@@ -69,6 +80,15 @@ body:has(.lesson) { --lesson-width: 52rem; }
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  .gsteps__link[data-state="current"] .gsteps__title {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    line-height: 1.05;
   }
 }
 .gsteps__all,
@@ -99,16 +119,9 @@ body:has(.lesson) { --lesson-width: 52rem; }
   background: var(--paper);
   scroll-margin-top: calc(var(--header-h, 3.5rem) + var(--space-3));
 }
-.gstep--figure {
-  max-width: var(--wide);
-  padding-inline: 0;
-  padding-block-start: 0;
-  border: 0;
-  background: transparent;
-}
-.gstep > .column { margin-inline: 0; }
-.gstep--figure > .column { max-width: var(--lesson-width); margin-inline: auto; }
-.gstep--figure .lesson__figure { margin-block: var(--space-4) var(--space-5); }
+.gstep > .column { max-width: none; margin-inline: 0; }
+.gstep .lesson__figure { margin-block: 0; }
+.gstep .lesson__figure .stage { margin-inline: 0; border-radius: var(--radius-2); }
 .gstep__kicker {
   margin: 0 0 var(--space-1);
   font-size: var(--step--1);
@@ -128,7 +141,7 @@ body:has(.lesson) { --lesson-width: 52rem; }
 .gstep[hidden], .gstep__continue[hidden], .gsteps__all[hidden],
 .lesson-summary[hidden], .lesson-summary > [hidden] { display: none; }
 @media (min-width: 40rem) {
-  .gstep:not(.gstep--figure) { padding: var(--space-5) var(--space-6); }
+  .gstep { padding: var(--space-5) var(--space-6); }
   .gstep__continue { width: auto; min-width: 9rem; }
 }
 

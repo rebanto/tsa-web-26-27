@@ -13,6 +13,7 @@ import { SHOW_DRAFTS } from "../config/build";
 import { lessons, sources } from "../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import type { Source } from "../core/contracts/registry";
+import "../styles/reference-pages.css";
 
 const all = sources();
 const onBuild = new Map(lessons().map((l) => [l.data.id, l]));
@@ -22,15 +23,19 @@ const sectionOf = (id: string): Section | undefined =>
   onBuild.get(id)?.data.section ?? PREFIX[/^([fte])\d/.exec(id)?.[1] ?? ""];
 
 const isTooling = (s: Source) => s.kind === "software" || s.kind === "font";
+const isSiteCredit = (s: Source) => s.usedIn.includes("site") && s.usedIn.every((id) => id === "site");
 const sortKey = (s: Source) => s.title.replace(/^The\s+/, "").toLowerCase();
-const citations = all.filter((s) => !isTooling(s)).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
-const tooling = all.filter(isTooling).sort((a, b) => a.title.localeCompare(b.title));
+const academic = (s: Source) => s.kind === "paper" || s.kind === "book" || s.kind === "dataset";
+const citations = all.filter((s) => !isSiteCredit(s)).sort((a, b) => Number(academic(b)) - Number(academic(a)) || sortKey(a).localeCompare(sortKey(b)));
+const credits = all.filter(isSiteCredit).sort((a, b) => a.title.localeCompare(b.title));
+const tooling = credits.filter(isTooling);
+const otherCredits = credits.filter((s) => !isTooling(s));
 
 /** The bibliography's groups; an empty group doesn't render. */
 const groups = [
   {
     id: "rf-sources",
-    title: "Sources",
+    title: "Lesson sources",
     intro: "",
     items: citations.filter((s) => s.kind !== "case" && !s.checkedOn),
   },
@@ -89,34 +94,30 @@ const counts = Object.fromEntries(
 ---
 
 <Base title="References" runningHead={{ full: "References · Sources and credits", short: "References" }}>
-  <header class="rf-head">
+  <header class="reference-mast">
     <h1>References</h1>
     <p class="lede">
-      Every source the lessons cite, with where it’s used. Tool facts carry the date we last checked them.
+      {citations.length} lesson sources and {credits.length} site credits. See where each source is used and when tool facts were last checked.
     </p>
-    <nav class="rf-jump" aria-label="On this page">
-      <ul>
+    <nav class="reference-jump" aria-label="On this page">
         {
           [
             ...groups.map((g) => ({ id: g.id, label: g.title })),
-            { id: "rf-tooling", label: "Software and fonts" },
+            { id: "rf-credits", label: "Site design & build credits" },
             { id: "rf-paperwork", label: "TSA documentation" },
           ].map((link) => (
-            <li>
               <a href={`#${link.id}`}>{link.label}</a>
-            </li>
           ))
         }
-      </ul>
     </nav>
   </header>
 
   <div class="rf-filters" id="rf-filters" data-rf-filters hidden>
-    <div class="chip-row" role="group" aria-label="Show sources used in">
-      <button type="button" class="chip" aria-pressed="true" data-filter="all">All sections</button>
+    <div class="segment-group" role="group" aria-label="Show sources used in">
+      <button type="button" aria-pressed="true" data-filter="all">All sections</button>
       {
         SECTIONS.map((sec) => (
-          <button type="button" class="chip" aria-pressed="false" data-filter={sec} disabled={counts[sec] === 0}>
+          <button type="button" aria-pressed="false" data-filter={sec} disabled={counts[sec] === 0}>
             {SECTION_INFO[sec].name}
           </button>
         ))
@@ -132,7 +133,7 @@ const counts = Object.fromEntries(
     groups.map((g) => (
       <section class="rf-block" aria-labelledby={g.id} data-rf-group>
         <h2 id={g.id} class="rf-h2">
-          {g.title} <span class="rf-count" data-rf-count>{g.items.length}</span>
+          {g.title} <span class="rf-count" data-rf-count>{g.items.length} {g.items.length === 1 ? "source" : "sources"}</span>
         </h2>
         {SHOW_DRAFTS && <p class="small muted">{g.items.filter((entry) => entry.verified).length} of {g.items.length} checked by a second reader</p>}
         {g.intro && <p class="small muted rf-block__intro">{g.intro}</p>}
@@ -195,9 +196,23 @@ const counts = Object.fromEntries(
     ))
   }
 
-  <section class="rf-block" aria-labelledby="rf-tooling">
-    <h2 id="rf-tooling" class="rf-h2">Software and fonts</h2>
-    <p class="small muted rf-block__intro">Everything the site is built with, and its license.</p>
+  <section class="rf-block" aria-labelledby="rf-credits">
+    <h2 id="rf-credits" class="rf-h2">Site design &amp; build credits <span class="rf-count">{credits.length} credits</span></h2>
+    <h3 class="rf-credit-heading">Design research &amp; project guidance</h3>
+    <ul class="rf-list">
+      {otherCredits.map((s) => (
+        <li class="rf-entry" id={s.id}>
+          <p class="rf-entry__cite">{s.url ? <a class="rf-entry__title" href={s.url}>{s.title}</a> : <span class="rf-entry__title">{s.title}</span>}</p>
+          <p class="rf-entry__meta">
+            {s.authors.length > 0 && <span>{authorList(s.authors)}</span>}
+            {s.year && <span>{s.year}</span>}
+            {s.url && <span>{host(s.url)}</span>}
+            {s.license && <span>{s.license}</span>}
+          </p>
+        </li>
+      ))}
+    </ul>
+    <h3 class="rf-credit-heading" id="rf-tooling">Software and fonts</h3>
     <table class="table rf-tooling">
       <thead>
         <tr>
@@ -241,7 +256,7 @@ const counts = Object.fromEntries(
 
 <script>
   const bar = document.querySelector<HTMLElement>("[data-rf-filters]");
-  const entries = [...document.querySelectorAll<HTMLElement>(".rf-entry")];
+  const entries = [...document.querySelectorAll<HTMLElement>("[data-rf-group] .rf-entry")];
   const groups = [...document.querySelectorAll<HTMLElement>("[data-rf-group]")];
   const status = document.querySelector<HTMLElement>("[data-rf-status]");
   if (bar) {
@@ -263,7 +278,7 @@ const counts = Object.fromEntries(
         const visible = group.querySelectorAll(".rf-entry:not([hidden])").length;
         const count = group.querySelector<HTMLElement>("[data-rf-count]");
         const none = group.querySelector<HTMLElement>("[data-rf-none]");
-        if (count) count.textContent = String(visible);
+        if (count) count.textContent = `${visible} ${visible === 1 ? "source" : "sources"}`;
         if (none) none.hidden = visible > 0;
       }
       for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.filter === filter));
@@ -291,46 +306,12 @@ const counts = Object.fromEntries(
 </script>
 
 <style>
-  .rf-head {
-    max-width: var(--column);
-    padding-top: var(--space-4);
-    margin-bottom: var(--space-6);
-  }
-  .rf-head h1 {
-    font-size: var(--step-5);
-    line-height: 1.02;
-    margin-bottom: var(--space-3);
-  }
-  .rf-head .lede {
-    margin-bottom: var(--space-3);
-  }
-  .rf-head__note {
-    margin: 0;
-  }
-
   .rf-block {
     max-width: 56rem;
     margin-bottom: var(--space-8);
   }
   .rf-block__intro {
     margin: var(--space-3) 0 var(--space-2);
-  }
-  /* Jump index: the page's groups as one quiet line of links. */
-  .rf-jump ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    list-style: none;
-    max-width: none;
-    font-size: var(--step--1);
-  }
-  .rf-jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-weight: 600;
   }
   .rf-filters {
     position: sticky;
@@ -353,9 +334,9 @@ const counts = Object.fromEntries(
   }
   .rf-search input {
     min-height: var(--tap);
-    max-width: 100%;
-    padding-inline: var(--space-2);
+    width: 100%;
   }
+  .rf-credit-heading { margin: var(--space-5) 0 0; }
   .rf-filters__status {
     margin: var(--space-2) 0 0;
   }
@@ -481,9 +462,6 @@ const counts = Object.fromEntries(
     }
   }
   @media (min-width: 900px) {
-    .rf-head {
-      padding-top: var(--space-5);
-    }
     .rf-filters { top: calc(3.5rem + 1px); }
     .rf-entry, .rf-block > h2 { scroll-margin-top: 12rem; }
   }

@@ -21,6 +21,7 @@ const info = SECTION_INFO[section];
 const all = allLessons.map(({ data, url }) => ({ ...data, url }));
 const published = list.filter(({ data }) => data.status === "shipped");
 const initial = sectionLearningState(section, list.map(({ data }) => data), []);
+const tiles = [...list].sort((left, right) => Number(right.data.id === initial.next?.id) - Number(left.data.id === initial.next?.id) || left.data.order - right.data.order);
 const hasDrafts = list.length > initial.total;
 const registry = sources();
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -53,7 +54,7 @@ function tileContent(lesson: Lesson) {
 
   {list.length > 0 ? (
     <ol class="lesson-route__grid" aria-label={`${info.name} lessons`}>
-      {list.map((lesson) => (
+      {tiles.map((lesson) => (
         <LessonTile lesson={lesson.data} url={lesson.url} next={lesson.data.id === initial.next?.id} {...tileContent(lesson)} />
       ))}
     </ol>

@@ -2,7 +2,7 @@
  * Site chrome (WP2.1):
  * - Phone: compact top bar with running XP and a "Sections" meter (three
  *   segments, the current section marked; tap for per-section counts) +
- *   fixed bottom tab bar (Learn, Progress, Cheat Sheet, References),
+ *   fixed bottom tab bar (Learn, Puzzles, Progress, More),
  *   safe-area aware.
  * - Desktop (≥ 900px): wordmark, the three sections with quiet done/total
  *   counts and running XP, then Progress, Cheat Sheet, References. The
@@ -15,6 +15,7 @@ import { SITE } from "../../config/site";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
 import { useHighlightAi, useProgressEvents } from "../../core/client-store";
+import { Sheet } from "../ui/Sheet";
 
 export interface SiteLessonRef {
   id: string;
@@ -274,27 +275,49 @@ function RunningHead({
 }
 
 export function MobileTabBar({ currentPath }: { currentPath: string }) {
+  const [moreOpen, setMoreOpen] = useState(false);
   const isLearn =
     currentPath === "/" ||
     currentPath.startsWith("/fundamentals/") ||
     currentPath.startsWith("/tools/") ||
-    currentPath.startsWith("/ethics/");
+    currentPath.startsWith("/ethics/") || currentPath.startsWith("/practice/");
+  const moreLinks = [
+    { href: "/cheat-sheet/", label: "Cheat Sheet" },
+    { href: "/references/", label: "References" },
+    { href: "/about/", label: "About" },
+  ];
+  const tabs = [
+    { href: "/#sections", label: "Learn", active: isLearn, icon: "M12 6v14m0-14C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1Z" },
+    { href: "/puzzles/", label: "Puzzles", active: currentPath.startsWith("/puzzles/"), icon: "M4 4h5a3 3 0 0 1 6 0h5v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6Z" },
+    { href: "/progress/", label: "Progress", active: currentPath.startsWith("/progress/"), icon: "M4 4v16h16M8 15l4-5 4 2 4-6" },
+  ];
 
   return (
     <nav className="tab-bar" aria-label="Phone navigation">
-      <a className="tab-bar__link" href="/#sections" aria-current={isLearn ? "page" : undefined}>
-        Learn
-      </a>
-      {UTILITY_LINKS.filter((link) => link.href !== "/puzzles/").map((link) => (
+      {tabs.map((link) => (
         <a
           key={link.href}
           className="tab-bar__link"
           href={link.href}
-          aria-current={currentPath.startsWith(link.href) ? "page" : undefined}
+          aria-current={link.active ? "page" : undefined}
         >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
           {link.label}
         </a>
       ))}
+      <button type="button" className="tab-bar__link" aria-haspopup="dialog" aria-expanded={moreOpen}
+        data-current={moreLinks.some(({ href }) => currentPath.startsWith(href)) || undefined}
+        onClick={() => setMoreOpen(true)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h1m6 0h1m6 0h1" /></svg>
+        More
+      </button>
+      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" closeIcon>
+        <ul className="tab-bar__more">
+          {moreLinks.map(({ href, label }) => <li key={href}>
+            <a href={href} aria-current={currentPath.startsWith(href) ? "page" : undefined}>{label}</a>
+          </li>)}
+        </ul>
+      </Sheet>
     </nav>
   );
 }

@@ -497,8 +497,8 @@
 
 .warmup.comp-box {
   --control-h: var(--tap);
-  max-width: var(--column);
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
 }
 
 .warmup__head {

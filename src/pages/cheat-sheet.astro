@@ -7,6 +7,7 @@
  * button with a print stylesheet that turns the page into a handout.
  */
 import Base from "../layouts/Base.astro";
+import "../styles/reference-pages.css";
 import { LessonGraph } from "../components/reference/LessonGraph";
 import "../styles/lesson-graph.css";
 import { glossary, lessons } from "../core/content";
@@ -33,11 +34,11 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
 ---
 
 <Base title="Cheat Sheet" runningHead={{ full: "Cheat Sheet · Takeaways and terms", short: "Cheat Sheet" }}>
-  <header class="cs-head">
+  <header class="reference-mast cs-head">
     <h1>Cheat Sheet</h1>
     <p class="lede">Every lesson’s takeaway in teaching order, then the terms the lessons use.</p>
     <div class="cs-tools">
-      <nav class="cs-jump" aria-label="On this page">
+      <nav class="reference-jump" aria-label="On this page">
         <a href="#takeaways">Takeaways</a>
         <a href="#terms">Terms</a>
         <a href="#connections-title">Lesson connections</a>
@@ -178,29 +179,12 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
 </script>
 
 <style>
-  .cs-head {
-    max-width: var(--column);
-    padding-top: var(--space-4);
-    margin-bottom: var(--space-6);
-  }
-  .cs-head h1 {
-    font-size: var(--step-5);
-    line-height: 1.02;
-    margin-bottom: var(--space-3);
-  }
   .cs-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2) var(--space-5);
-  }
-  .cs-jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-5);
-    font-size: var(--step--1);
-    font-weight: 650;
   }
   /* Small in-section index: track anchors, A–Z letters. */
   .cs-index {
@@ -230,11 +214,6 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
   }
   .cs-group {
     scroll-margin-top: var(--space-5);
-  }
-  .cs-jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
   }
 
   .cs-block {
@@ -366,9 +345,6 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
     }
   }
   @media (min-width: 900px) {
-    .cs-head {
-      padding-top: var(--space-5);
-    }
     .cs-group,
     .cs-term,
     .cs-block,
