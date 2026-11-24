@@ -38,6 +38,7 @@ figure:
       - text: "Headlines with the same measurements sit together. Select a dot to inspect the headlines there, then flip a label to retrain on the same measurements. You can also give a headline of your own a label and add it to training. After retraining, the chart glides to the new fence, or shows it right away when reduced motion is on."
       - text: "Mislabel changes clickbait labels to normal, aiming for 30% of all training labels, rounded to the nearest whole headline. It stops when it runs out of clickbait. Drop half keeps roughly the same proportion of each label. Add noise shifts the two measurements at random, keeping the dots inside the chart."
       - text: "Each Run retrains 20 times with numbered, repeatable draws. The chart shows the first draw. Every draw uses the same held-back headlines, and a difference of at most one right answer counts as about the same. The most frequent result decides the prediction. If results tie for most frequent, each tied result counts. The next 20 draws need a new prediction."
+      - text: "Why sample headlines? We measured 2,459 real news posts from the Webis-Clickbait-17 corpus the same way. ALL-CAPS words were more common in normal posts than in clickbait (45% against 31%), and fewer than 3% of either had a “!”. Trained on two thirds of them and tested on the rest, this fence scored 69%, no better than always guessing normal. These two measurements don't separate real clickbait, so the headlines here are samples we wrote to show how a fence learns from labels."
       - text: "Log loss measures the probabilities on the held-back headlines. For each headline, take the probability the model gave its true label, take the negative natural logarithm, then average across the headlines. A low probability for the true label adds a big penalty. Lower log loss is better. The result shows the median across the 20 draws."
   config: {}
 checks:
@@ -64,7 +65,7 @@ checks:
       answer: 1
     explanation: "A model can fit its training examples perfectly and still miss the pattern. Only examples held back from training show how it does on new ones."
     sources: [jurafsky-martin-slp]
-sources: [jurafsky-martin-slp]
+sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning"]
 ---
 
