@@ -44,4 +44,5 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   tokens: "Tokens",
   "next-token-probability": "Next-token probability",
   "context-window": "Context window",
+  temperature: "Temperature and sampling",
 };

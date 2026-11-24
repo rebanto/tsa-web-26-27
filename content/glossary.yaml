@@ -27,15 +27,19 @@
 
 - term: Token
   short: A piece of text that a tokenizer represents with a number.
-  lessons: [f3-tokens-next-word, t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective]
+  lessons: [f3-tokens-next-word, t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, f5-temperature]
 
 - term: Context window
   short: The maximum number of tokens a model can consider at once.
   lessons: [f4-context-window, t2-prompts-studying]
 
+- term: Temperature
+  short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token; high values spread the chances out.
+  lessons: [f5-temperature]
+
 - term: Hallucination
   short: A false or made-up detail in an AI response that can sound believable.
-  lessons: [f3-tokens-next-word, t3-hallucination-autopsy]
+  lessons: [f3-tokens-next-word, t3-hallucination-autopsy, f5-temperature]
 
 - term: Sycophancy
   short: When a model favors agreeing with the user over giving a truthful answer.

@@ -81,7 +81,7 @@ const annotated = annotations.map(({ id, text }) => {
               <>
                 <dt>Temperature scan</dt>
                 <dd>
-                  One forward pass gave {scan.scan.vocabularySize.toLocaleString("en-US")} scores for the first reply token.
+                  One forward pass gave {scan.scan.vocabularySize.toLocaleString("en-US")} scores for the first reply token, one per entry in the model&apos;s output.
                   For each temperature ({list(scan.provenance.temperatures)}), the recorder divided every score by it, took the softmax
                   in float64, listed the top {scan.provenance.topLogprobs} and summed the exact probability of all the others.
                   The reply shown is greedy (temperature 0: always the top token).
