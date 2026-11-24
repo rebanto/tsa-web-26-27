@@ -22,6 +22,20 @@ const list = coursePath(lessons().map((l) => ({
   <header class="pv-head">
     <h1>Progress</h1>
     <p class="lede">Follow your work through the course. No account needed.</p>
+    <p class="pv-practice-link"><a href="/practice/">Mixed practice →</a> a few checks at a time from lessons you’ve done.</p>
   </header>
   <ProgressView client:load lessons={list} model={modelCalibration()} />
 </Base>
+
+<style>
+  .pv-practice-link {
+    margin: calc(-1 * var(--space-3)) 0 var(--space-5);
+    color: var(--ink-muted);
+  }
+  .pv-practice-link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 650;
+  }
+</style>

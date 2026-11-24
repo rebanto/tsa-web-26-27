@@ -62,7 +62,15 @@ const { Content } = lesson;
           <span class="small muted">{nextLabel}<span aria-hidden="true"> →</span></span>
           <strong>{next.data.title}</strong>
         </a>
-      ) : <a class="lesson-nav__next" href="/progress/"><strong>See your progress →</strong></a>}
+      ) : (
+        <div class="lesson-nav__next lesson-nav__end">
+          <a href="/practice/">
+            <span class="small muted">End of the course<span aria-hidden="true"> →</span></span>
+            <strong>Mixed practice</strong>
+          </a>
+          <a href="/progress/" class="small">See your progress</a>
+        </div>
+      )}
     </nav>
 </Base>
 
@@ -104,4 +112,20 @@ const { Content } = lesson;
     text-align: right;
   }
   .lesson-nav__back { grid-column: 1 / -1; }
+  .lesson-nav__end {
+    display: grid;
+    justify-items: end;
+    align-content: start;
+    text-align: right;
+  }
+  .lesson-nav__end > a {
+    display: inline-grid;
+    align-content: center;
+    gap: var(--space-1);
+    min-height: var(--tap);
+    padding-block: var(--space-2);
+    line-height: 1.35;
+  }
+  .lesson-nav__end > a:first-child { text-decoration: none; }
+  .lesson-nav__end > a:first-child:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>
