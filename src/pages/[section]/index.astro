@@ -21,6 +21,7 @@ import { lessons, sources, type Lesson } from "../../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 
 import { figureLabel } from "../../core/lesson-numbers";
+import { CourseAtlas } from "../../components/fundamentals/CourseAtlas";
 
 export const getStaticPaths = (() =>
   SECTIONS.map((section) => ({
@@ -107,6 +108,10 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
 ---
 
 <Base title={info.name}>
+  {section === "fundamentals" ? <>
+    <CourseAtlas client:load lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, checks: lesson.data.checks.length }))} />
+    <noscript><section aria-label="Fundamentals lessons"><h2>Open a lesson</h2><p>The interactive course map needs JavaScript. These lessons are available without the map.</p><ul>{list.map((lesson) => <li><a href={lesson.url}>{lesson.data.title}</a>{lesson.data.status === "draft" && " (Draft)"}</li>)}</ul></section></noscript>
+  </> : <>
   <div class="sx" data-section={section}>
     <header class="sx-head">
       <h1 class="sx-head__title">{info.name}</h1>
@@ -137,47 +142,6 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
           <h2 id="sx-list-label" class="sx-list__label">
             {listLabel[section]}
           </h2>
-
-          {section === "fundamentals" && (
-            <ol class="manual">
-              {list.map((l) => {
-                const basis = buildsOn(l);
-                return (
-                  <li class="manual__item" data-row>
-                    <span class="manual__num">Fig. {figNum(l)}</span>
-                    <div class="manual__body">
-                      <h3 class="manual__title">
-                        <a class="row-link" href={l.url}>
-                          {l.data.title}
-                          <span class="row-link__arrow" aria-hidden="true">&nbsp;→</span>
-                        </a>
-                      </h3>
-                      <p class="row-activity">{activity(l)}</p>
-                      <p class="row-meta">
-                        {l.data.status === "draft" && <span class="tag">Draft</span>}
-                        <span>{MODE[l.data.figure.interaction]}</span>
-                        <span>{plural(l.data.checks.length, "check")}</span>
-                      </p>
-                      {basis.length > 0 && (
-                        <p class="row-links">
-                          Builds on{" "}
-                          {basis.map((b, i) => (
-                            <>
-                              {i > 0 && ", "}
-                              <a href={b.url}>{b.data.title}</a> (Fig. {figNum(b)})
-                            </>
-                          ))}
-                        </p>
-                      )}
-                    </div>
-                    <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
-                      Not started
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
 
           {section === "tools" && (
             <table class="spec">
@@ -300,6 +264,7 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
       )
     }
   </div>
+  </>}
 </Base>
 
 <script>
