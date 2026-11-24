@@ -11,7 +11,7 @@
  * - Skill badges (src/core/badges.ts): each rule in plain words, muted until earned
  * - Backup codes as a quiet utility at the bottom
  */
-import { useState } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
 import { calibration, completion, ethicsProfile, firstAnswers, totalXp, type CalibrationBucket } from "../../core/selectors";
@@ -45,26 +45,43 @@ function completedIds(events: readonly ProgressEvent[]): Set<string> {
 }
 
 export function ProgressView({ lessons }: ProgressViewProps) {
-  const { events, activeProfile, store } = useProgressEvents();
+  const live = useProgressEvents();
+  const { store } = live;
+  // Switching profiles replaces most of this page, which took 100–200 ms of
+  // layout and paint on a throttled phone profile. Rendering it from deferred
+  // values lets the browser paint the tap's immediate feedback (header and
+  // sample ribbon) first and fill in this page in the frame after.
+  const events = useDeferredValue(live.events);
+  const activeProfile = useDeferredValue(live.activeProfile);
   const canSave = useCanSaveProgress();
   const isSample = activeProfile === "sample";
 
-  const counts = completion(events, lessons);
-  const done = completedIds(events);
-  const next = lessons.find((lesson) => !done.has(lesson.id));
-  const profile = ethicsProfile(events);
-  const xp = totalXp(events);
-  const answers = firstAnswers(events);
-  const rightFirst = answers.filter((a) => a.correct).length;
-  const rulings = rulingCount(events);
-  const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
-  const checksAnswered = new Set(events.flatMap((event) =>
-    (event.type === "check.answered" || event.type === "ethics.ruling") && availableChecks.has(event.checkId)
-      ? [event.checkId]
-      : [],
-  )).size;
-  const lessonsDone = SECTIONS.reduce((sum, s) => sum + counts[s].done, 0);
-  const lessonsTotal = SECTIONS.reduce((sum, s) => sum + counts[s].total, 0);
+  const summary = useMemo(() => {
+    const counts = completion(events, lessons);
+    const done = completedIds(events);
+    const answers = firstAnswers(events);
+    const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
+    return {
+      counts,
+      done,
+      next: lessons.find((lesson) => !done.has(lesson.id)),
+      profile: ethicsProfile(events),
+      xp: totalXp(events),
+      answers,
+      rightFirst: answers.filter((a) => a.correct).length,
+      rulings: rulingCount(events),
+      availableChecks,
+      checksAnswered: new Set(events.flatMap((event) =>
+        (event.type === "check.answered" || event.type === "ethics.ruling") && availableChecks.has(event.checkId)
+          ? [event.checkId]
+          : [],
+      )).size,
+      lessonsDone: SECTIONS.reduce((sum, s) => sum + counts[s].done, 0),
+      lessonsTotal: SECTIONS.reduce((sum, s) => sum + counts[s].total, 0),
+    };
+  }, [events, lessons]);
+  const { counts, done, next, profile, xp, answers, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
+  const lessonIds = useMemo(() => lessons.map((l) => l.id), [lessons]);
   const isEmpty = events.length === 0 && !isSample;
 
   return (
@@ -209,7 +226,7 @@ export function ProgressView({ lessons }: ProgressViewProps) {
               </>
             )}
           </section>
-          <Badges events={events} lessonIds={lessons.map((l) => l.id)} />
+          <Badges events={events} lessonIds={lessonIds} />
         </>
       )}
 
@@ -218,7 +235,7 @@ export function ProgressView({ lessons }: ProgressViewProps) {
   );
 }
 
-function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lessonIds: readonly string[] }) {
+const Badges = memo(function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lessonIds: readonly string[] }) {
   const list = computeBadges(events, { lessonIds });
   const earned = list.filter((b) => b.earned).length;
   return (
@@ -244,7 +261,7 @@ function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lesso
       </ul>
     </section>
   );
-}
+});
 
 function Calibration({ buckets }: { buckets: CalibrationBucket[] }) {
   const [table, setTable] = useState(false);
