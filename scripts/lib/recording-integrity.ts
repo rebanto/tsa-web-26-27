@@ -16,9 +16,14 @@ export type LocalDtype = (typeof LOCAL_DTYPES)[number];
  */
 export type RecordingTarget = { provider: "openai" } | { provider: "local"; revision: string; dtype?: LocalDtype };
 
+/**
+ * `system` is an optional system message (T5 tests system prompts). Requests
+ * without one are byte-for-byte what they were before the field existed, so
+ * older captures keep their hashes.
+ */
 export function buildRecordingRequest(prompt: string, model: string, settings: {
   maxOutputTokens: number; topLogprobs: number; temperature?: number;
-}, target: RecordingTarget = { provider: "openai" }) {
+}, target: RecordingTarget = { provider: "openai" }, system?: string) {
   if (target.provider === "local") {
     if (settings.temperature !== undefined && settings.temperature !== 0) {
       throw new Error("The local provider records greedy decoding only (temperature 0).");
@@ -26,12 +31,16 @@ export function buildRecordingRequest(prompt: string, model: string, settings: {
     return {
       provider: "local" as const, model, revision: target.revision,
       ...(target.dtype === undefined ? {} : { dtype: target.dtype }),
-      messages: [{ role: "user" as const, content: prompt }],
+      messages: [
+        ...(system === undefined ? [] : [{ role: "system" as const, content: system }]),
+        { role: "user" as const, content: prompt },
+      ],
       max_new_tokens: settings.maxOutputTokens, top_logprobs: settings.topLogprobs, temperature: 0,
     };
   }
   return {
     model, input: prompt, max_output_tokens: settings.maxOutputTokens, store: false,
+    ...(system === undefined ? {} : { instructions: system }),
     ...(settings.temperature === undefined ? {} : { temperature: settings.temperature }),
     ...(settings.topLogprobs === 0 ? {} : { top_logprobs: settings.topLogprobs, include: ["message.output_text.logprobs"] }),
   };
@@ -49,7 +58,7 @@ export function recordingIntegrityErrors(record: RecordedOutput): string[] {
     : { provider: "openai" };
   let request: unknown;
   try {
-    request = buildRecordingRequest(record.prompt, record.provenance.requestedModel, record.provenance, target);
+    request = buildRecordingRequest(record.prompt, record.provenance.requestedModel, record.provenance, target, record.system);
   } catch (error) {
     return [...errors, `${record.id}: ${error instanceof Error ? error.message : "invalid capture settings."}`];
   }

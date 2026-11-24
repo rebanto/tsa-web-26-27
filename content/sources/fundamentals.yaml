@@ -79,7 +79,7 @@
   container: "3rd edition draft, August 19, 2026"
   url: https://web.stanford.edu/~jurafsky/slp3/
   accessed: "2026-11-23"
-  usedIn: [f1-rules-learned-eras, f2-train-and-break, f3-tokens-next-word, f4-context-window, f5-temperature]
+  usedIn: [f1-rules-learned-eras, f2-train-and-break, f3-tokens-next-word, f4-context-window, t5-prompt-injection, f5-temperature]
   verified: true
   note: "Background for F1 n-grams, F2 logistic regression and F3 tokenization, decoding and pretraining. F5: verified by Claude (agent) 2026-11-24 against the PDF of chapter 7 (draft of August 19, 2026): section 7.6.1 says greedy decoding always takes the highest-probability token and is deterministic; 7.6.2 says “the most common method for decoding in large language models involves sampling”; 7.6.3 says temperature sampling divides the logit by a temperature before the softmax, that τ < 1 raises the most probable tokens and lowers rare ones (as τ approaches 0 it becomes greedy), and that τ > 1 flattens the distribution; 7.6.4 covers top-k and top-p. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the August 19, 2026 draft. F3 uses chapter 2 section 2.4 for byte-pair tokenization and chapter 7 sections 7.6 and 7.7 for decoding and negative log loss (equation 7.54). Chapters 3 and 4 cover the topics used by F1 and F2."
 
@@ -96,14 +96,17 @@
 
 - id: webis-clickbait-17
   kind: dataset
-  title: Webis-Clickbait-17
-  authors: [Webis]
-  year: 2017
-  url: https://webis.de/data/webis-clickbait-17.html
-  accessed: "2026-11-21"
+  title: "Webis Clickbait Corpus 2017 (Webis-Clickbait-17)"
+  # cspell:words Potthast Gollub Wiegmann Komlossy Garces jsonl Zenodo Sebstian
+  authors: [Martin Potthast, Tim Gollub, Matti Wiegmann, Benno Stein, Matthias Hagen, Kristof Komlossy, Sebastian Schuster, Erika P. Garces Fernandez]
+  year: 2018
+  container: Zenodo
+  url: https://doi.org/10.5281/zenodo.5530410
+  accessed: "2026-11-24"
   usedIn: [f2-train-and-break]
-  verified: false
-  note: "Candidate only. Agent reviewed the corpus description and annotation scale. Download/license could not be verified; do not redistribute posts or linked articles yet. Public availability is not permission."
+  license: CC BY 4.0
+  verified: true
+  note: "Verified by Claude (agent), 2026-11-24, at the team lead's request: opened the Zenodo record (version 2, published 2018-06-11, CC BY 4.0, creators as listed there; Zenodo spells one name 'Sebstian') and the Webis page (38,517 posts from 27 US news publishers, each judged by five annotators). Downloaded clickbait17-train-170331.zip (md5 738075eaf9c4d3af9c16808f5d16ce00, 2,459 posts, 762 clickbait by the annotators' mean) and measured it with F2's own features and classifier (scripts/f2-real-headline-check.ts). ALL-CAPS words were more common in normal posts (45.3%) than in clickbait (31.1%), and '!' was rare in both (1.9% and 2.5%). Trained on two thirds, the fence scored 69.1% on the held-back posts, the same as always guessing 'normal'; on a balanced subset it scored 60.2% (posts) and 52.6% (article titles) against 50% for guessing. So F2 keeps its labeled sample headlines and cites this result in How this works. No posts are redistributed."
 
 - id: flores-200
   kind: dataset

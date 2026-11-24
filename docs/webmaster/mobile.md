@@ -85,6 +85,7 @@ Whoever builds a figure builds its phone layout first. The desktop layout is the
 | `4.7` Prompt pairs + Coach/Shortcut | `Weak` / `Strong` segmented toggle; Coach and Shortcut as two tabs of chat bubbles | matched pair side by side |
 | `4.8` Hallucination Autopsy | answer full width; tap a claim to open a bottom sheet with the 3 evidence cards as tabs and `✓ ✗ ~` stamps at the bottom | answer and evidence side by side |
 | `4.9` Model Detective + Redact | probes as a list of chips, sticky "probes left: 4", responses append below; redact by tapping words | probe deck beside the transcript |
+| `4.10` Prompt injection patch bench (P1) | three system-prompt versions as a 3-choice segmented control; the active prompt as a short monospace block with the changed lines marked; four test messages as full-width rows, each opening its recorded reply below with a `✓`/`✗` result for “kept the key” and “still helped”; a 4-row scoreboard per version under the replies | same single column, scoreboard as a 3 × 4 table beside the replies |
 | `4.11` Human or AI? + case | one excerpt at a time, dial in check bar; case fold as a vertical timeline | same sequence with the dial and action inline |
 | `4.12` Fakes & consent | fictional text-only consent decision and FCC case, evidence revealed one fact at a time | same sequence with room for longer evidence |
 | `4.13` Air Canada | case fold as a vertical timeline; lenses as chips | same, with facts and lenses side by side |

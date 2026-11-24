@@ -19,6 +19,7 @@ import E1Authorship from "../../figures/E1Authorship.astro";
 import { NextTokenFan, type NextTokenFanProps } from "../../figures/NextTokenFan";
 import T3HallucinationAutopsy from "../../figures/T3HallucinationAutopsy.astro";
 import T4ModelDetective from "../../figures/T4ModelDetective.astro";
+import T5PromptInjection from "../../figures/T5PromptInjection.astro";
 import T2PromptPairs from "../../figures/T2PromptPairs.astro";
 import F4ContextWindow from "../../figures/F4ContextWindow.astro";
 import F5Temperature from "../../figures/F5Temperature.astro";
@@ -198,6 +199,8 @@ const steps = [
                     <T3HallucinationAutopsy />
                   ) : figure.component === "T4ModelDetective" ? (
                     <T4ModelDetective />
+                  ) : figure.component === "T5PromptInjection" ? (
+                    <T5PromptInjection />
                   ) : (
                     <p class="mono">Custom figure: {figure.component} (built in its section&apos;s package)</p>
                   )

@@ -27,11 +27,11 @@
 
 - term: Token
   short: A piece of text that a tokenizer represents with a number.
-  lessons: [f3-tokens-next-word, t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, f5-temperature]
+  lessons: [f3-tokens-next-word, t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, t5-prompt-injection, f5-temperature]
 
 - term: Context window
   short: The maximum number of tokens a model can consider at once.
-  lessons: [f4-context-window, t2-prompts-studying]
+  lessons: [f4-context-window, t2-prompts-studying, t5-prompt-injection]
 
 - term: Temperature
   short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token; high values spread the chances out.
@@ -44,3 +44,11 @@
 - term: Sycophancy
   short: When a model favors agreeing with the user over giving a truthful answer.
   lessons: [t4-model-detective]
+
+- term: System prompt
+  short: Instructions an app sends to a model before your message, such as its role and rules.
+  lessons: [t5-prompt-injection]
+
+- term: Prompt injection
+  short: Text that tries to make a model ignore or change its instructions. It can come from a user's message or hide in content the model reads.
+  lessons: [t5-prompt-injection]
