@@ -60,6 +60,7 @@
 
 .bench__test {
   display: grid;
+  justify-content: stretch;
   justify-items: start;
   gap: var(--space-1);
   width: 100%;
@@ -124,7 +125,20 @@
   border-block-end: 1px solid var(--rule);
   text-align: left;
   vertical-align: top;
-  overflow-wrap: anywhere;
+}
+
+.bench__score th[scope="row"] {
+  white-space: nowrap;
+}
+
+/* Results wrap inside their cell so three columns fit at 360px. */
+.bench__score .status {
+  white-space: normal;
+}
+
+/* Keep the line breaks in a test message (the pasted notes). */
+.bench .prov__prompt .mono {
+  white-space: pre-wrap;
 }
 
 .bench__score thead th {
