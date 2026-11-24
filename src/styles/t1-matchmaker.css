@@ -273,3 +273,7 @@
     gap: var(--space-5);
   }
 }
+
+.tk .t1__verify-list ul {
+  max-width: none;
+}

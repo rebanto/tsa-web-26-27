@@ -31,7 +31,7 @@
 .t2w__eq {
   margin: var(--space-2) 0;
   font-family: var(--font-mono);
-  font-size: clamp(2rem, 8vw, 3rem);
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
@@ -46,7 +46,7 @@
 }
 @media (min-width: 900px) {
   .t2w__head {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
     gap: var(--space-7);
     align-items: end;
   }

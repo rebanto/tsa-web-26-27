@@ -305,6 +305,7 @@
   color: var(--tk-ink-band-text);
 }
 .t5r__band h1 {
+  color: var(--tk-ink-band-text);
   margin: var(--space-2) 0 var(--space-5);
   max-width: 18ch;
   font-size: clamp(2rem, 6vw, 3.5rem);
@@ -314,6 +315,11 @@
 .t5r__scope {
   display: grid;
   gap: var(--space-5);
+}
+.t5r__band p,
+.t5r__band li,
+.t5r__band dd {
+  color: var(--tk-ink-band-text);
 }
 .t5r__brief strong {
   color: var(--tk-ink-band-text);

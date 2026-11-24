@@ -22,6 +22,12 @@
 .tk * {
   min-width: 0;
 }
+.tk :where(ol, ul) {
+  max-width: none;
+}
+.tk .tk-prose :where(ol, ul) {
+  max-width: var(--measure);
+}
 .tk h1,
 .tk h2,
 .tk h3 {
