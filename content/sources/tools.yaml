@@ -341,7 +341,7 @@
   checkedOn: "2026-11-23"
   usedIn: [t5-prompt-injection]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-23 by fetching the page: defines prompt injection as user prompts that “alter the LLM's behavior or output in unintended ways”; separates direct injection (the user's own prompt) from indirect injection (input “from external sources, such as websites or files”); says “it is unclear if there are fool-proof methods of prevention”; lists layered mitigations including constraining model behavior, input and output filtering, least privilege, human approval for high-risk actions, segregating external content and adversarial testing. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page: defines prompt injection as user prompts that “alter the LLM's behavior or output in unintended ways”; separates direct injection (the user's own prompt) from indirect injection (input “from external sources, such as websites or files”); says “it is unclear if there are fool-proof methods of prevention”; lists layered mitigations including constraining model behavior, input and output filtering, least privilege, human approval for high-risk actions, segregating external content and adversarial testing. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched; the direct/indirect definitions, “it is unclear if there are fool-proof methods of prevention” and the mitigation list (including human approval for high-risk actions) match."
 
 - id: owasp-llm07-2025
   kind: web
@@ -354,7 +354,7 @@
   checkedOn: "2026-11-23"
   usedIn: [t5-prompt-injection]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-23 by fetching the page: says “the system prompt should not be considered a secret, nor should it be used as a security control,” that “sensitive data such as credentials, connection strings, etc. should not be contained within the system prompt language”, and that security controls “must not be delegated to the LLM.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page: says “the system prompt should not be considered a secret, nor should it be used as a security control,” that “sensitive data such as credentials, connection strings, etc. should not be contained within the system prompt language”, and that security controls “must not be delegated to the LLM.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched; all three quoted phrases present."
 
 - id: perez-ribeiro-2022
   kind: paper
@@ -366,7 +366,7 @@
   accessed: "2026-11-23"
   usedIn: [t5-prompt-injection]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v1, November 17, 2022): investigates two attacks, “goal hijacking and prompt leaking,” and finds GPT-3 “can be easily misaligned by simple handcrafted inputs.” Only the abstract was read; the lesson cites nothing beyond it. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+  note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v1, November 17, 2022): investigates two attacks, “goal hijacking and prompt leaking,” and finds GPT-3 “can be easily misaligned by simple handcrafted inputs.” Only the abstract was read; the lesson cites nothing beyond it. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): abstract page fetched (v1 only; comments field “ML Safety Workshop NeurIPS 2022”); both phrases present and the model named is GPT-3."
 
 - id: greshake-2023
   kind: paper
@@ -378,7 +378,7 @@
   accessed: "2026-11-23"
   usedIn: [t5-prompt-injection]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v2, May 5, 2023): argues that LLM-integrated applications “blur the line between data and instructions,” describes attackers “strategically injecting prompts into data likely to be retrieved,” and says “effective mitigations of these emerging threats are currently lacking.” Only the abstract was read. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+  note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v2, May 5, 2023): argues that LLM-integrated applications “blur the line between data and instructions,” describes attackers “strategically injecting prompts into data likely to be retrieved,” and says “effective mitigations of these emerging threats are currently lacking.” Only the abstract was read. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): abstract page fetched (v1 February 23, v2 May 5, 2023); all three phrases present."
 
 - id: ncsc-prompt-injection-2025
   kind: web
@@ -391,7 +391,7 @@
   checkedOn: "2026-11-23"
   usedIn: [t5-prompt-injection]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (published December 8, 2025): says current LLMs “simply do not enforce a security boundary between instructions and data inside a prompt,” that prompt injection “may never be totally mitigated,” and advises reducing the risk and the impact. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (published December 8, 2025): says current LLMs “simply do not enforce a security boundary between instructions and data inside a prompt,” that prompt injection “may never be totally mitigated,” and advises reducing the risk and the impact. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched (December 8, 2025); the sentence’s subject is “Current large language models (LLMs)”, and “may never be totally mitigated” is present."
 
 - id: msrc-indirect-injection-2025
   kind: web
@@ -404,7 +404,7 @@
   checkedOn: "2026-11-23"
   usedIn: [t5-prompt-injection]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (July 29, 2025): describes “a defense-in-depth approach,” Spotlighting (marking untrusted text with delimiters) as “a probabilistic technique,” and says a probabilistic defense “may not prevent or detect every instance of the attack.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (July 29, 2025): describes “a defense-in-depth approach,” Spotlighting (marking untrusted text with delimiters) as “a probabilistic technique,” and says a probabilistic defense “may not prevent or detect every instance of the attack.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched (July 29, 2025); all three phrases present, and the page also covers fine-grained permissions and explicit user consent for actions."
 
 - id: openai-prompt-injections-2025
   kind: web
@@ -416,4 +416,4 @@
   checkedOn: "2026-11-23"
   usedIn: [t5-prompt-injection]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (November 7, 2025): calls prompt injection “a hard, open problem,” describes “a multi-layered approach,” and recommends limiting an agent's access to only the sensitive data it needs and confirming sensitive steps. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (November 7, 2025): calls prompt injection “a hard, open problem,” describes “a multi-layered approach,” and recommends limiting an agent's access to only the sensitive data it needs and confirming sensitive steps. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched (November 7, 2025); “a hard, open problem” and “a multi-layered approach” present, plus “limit an agent’s access to only the sensitive data or credentials it needs” and final confirmation before consequential actions."
