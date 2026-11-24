@@ -145,3 +145,90 @@
   usedIn: [e2-fakes-consent]
   verified: true
   note: "Verified by Codex (agent), 2026-11-23, against the NeurIPS abstract and author manuscript metadata. The authors describe a system that learns speaker traits from examples and uses a reference recording to generate new speech in a speaker’s voice. The FCC decree does not identify the architecture used in its case."
+
+# E5 Bias in the data (draft). Opened and checked by Claude (agent) on 2026-11-23;
+# each note says exactly what was compared. A teammate still has to re-check.
+# cspell:ignore Chouldechova Northpointe Dieterich Mendoza Mullainathan Raghavan Ramineni Broward volarisgroup
+- id: propublica-machine-bias-2016
+  kind: article
+  title: "Machine Bias: There’s software used across the country to predict future criminals. And it’s biased against blacks."
+  authors: [Julia Angwin, Jeff Larson, Surya Mattu, Lauren Kirchner]
+  year: 2016
+  container: ProPublica (May 23, 2016)
+  url: https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing
+  accessed: "2026-11-23"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "Opened and checked by Claude (agent), 2026-11-23: byline and May 23, 2016 date; more than 7,000 people arrested in Broward County, Florida in 2013 and 2014, checked for new charges over two years; the table “Prediction Fails Differently for Black Defendants”: Labeled Higher Risk, But Didn’t Re-Offend, White 23.5%, African American 44.9%; Labeled Lower Risk, Yet Did Re-Offend, White 47.7%, African American 28.0%; Northpointe disputes the analysis; the company does not publicly disclose its calculations; 137 questions, race not among them; Broward uses the score in pretrial release hearings."
+
+- id: propublica-compas-method-2016
+  kind: article
+  title: How We Analyzed the COMPAS Recidivism Algorithm
+  authors: [Jeff Larson, Surya Mattu, Lauren Kirchner, Julia Angwin]
+  year: 2016
+  container: ProPublica (May 23, 2016)
+  url: https://www.propublica.org/article/how-we-analyzed-the-compas-recidivism-algorithm
+  accessed: "2026-11-23"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "Opened and checked by Claude (agent), 2026-11-23: recidivism defined as a new arrest within two years; scores 1–4 Low, 5–7 Medium, 8–10 High, with Medium and High grouped as higher risk; the two contingency tables (Black: Survived Low 990, High 805; Recidivated Low 532, High 1369; FP rate 44.85, FN rate 27.99, PPV 0.63. White: Survived Low 1139, High 349; Recidivated Low 461, High 505; FP rate 23.45, FN rate 47.72, PPV 0.59); “black defendants who scored higher did recidivate slightly more often than white defendants (63 percent vs. 59 percent)”; High-only cut point: 16 percent vs. 5 percent."
+
+- id: propublica-technical-response-2016
+  kind: article
+  title: Technical Response to Northpointe
+  authors: [Jeff Larson, Julia Angwin]
+  year: 2016
+  container: ProPublica (July 29, 2016)
+  url: https://www.propublica.org/article/technical-response-to-northpointe
+  accessed: "2026-11-23"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "Opened and checked by Claude (agent), 2026-11-23: byline and July 29, 2016 date; ProPublica “re-examined the data, considered the company’s criticisms, and stand by our conclusions”; replies to Northpointe’s base-rate and cut-point criticisms, including that with only “High” scores counted, black defendants who did not reoffend were three times as likely as white defendants to be classified high risk."
+
+- id: northpointe-response-2016
+  kind: article
+  title: "COMPAS Risk Scales: Demonstrating Accuracy Equity and Predictive Parity"
+  authors: [William Dieterich, Christina Mendoza, Tim Brennan]
+  year: 2016
+  container: Northpointe Inc. Research Department (July 8, 2016)
+  url: https://web.archive.org/web/20160802174744/http://go.volarisgroup.com/rs/430-MBX-989/images/ProPublica_Commentary_Final_070616.pdf
+  accessed: "2026-11-23"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "The original volarisgroup.com PDF link no longer serves the PDF; this is the Internet Archive copy captured 2016-08-02. Opened and checked by Claude (agent), 2026-11-23: title, authors, July 8, 2016 date; section 2.1: Northpointe “strongly reject[s]” the bias conclusion; with its predictive values, “Labeled Higher Risk, But Didn’t Re-Offend” is 37% for blacks vs. 41% for whites and “Labeled Lower Risk, Yet Did Re-Offend” is 35% vs. 29%; AUC for the general recidivism decile score 0.69 for blacks and 0.69 for whites; section 3.1: inputs include number of prior arrests and arrest rate, base rates of general recidivism 0.39 (whites) vs. 0.51 (blacks) in Sample B."
+
+- id: chouldechova-2017
+  kind: paper
+  title: "Fair Prediction with Disparate Impact: A Study of Bias in Recidivism Prediction Instruments"
+  authors: [Alexandra Chouldechova]
+  year: 2017
+  container: "Big Data, vol. 5, no. 2, pp. 153–163 (preprint arXiv:1610.07524)"
+  url: https://arxiv.org/abs/1610.07524
+  accessed: "2026-11-23"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "Opened and checked by Claude (agent), 2026-11-23, in the arXiv v1 text (Oct. 24, 2016); journal volume, issue and pages from the Crossref record for doi:10.1089/big.2016.0047 (the journal text itself was not opened). Section 2.1: equation 2.4, FPR = p/(1−p) · (1−PPV)/PPV · (1−FNR); “when the recidivism prevalence differs between two groups, a test-fair score cannot have equal false positive and negative rates across those groups”; “The recidivism rate among black defendants in the data is 51%, compared to 39% for White defendants”; uses ProPublica’s public Broward County data."
+
+- id: kleinberg-2016
+  kind: paper
+  title: Inherent Trade-Offs in the Fair Determination of Risk Scores
+  authors: [Jon Kleinberg, Sendhil Mullainathan, Manish Raghavan]
+  year: 2016
+  container: "arXiv:1609.05807v2 (Nov. 17, 2016)"
+  url: https://arxiv.org/abs/1609.05807
+  accessed: "2026-11-23"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "Opened and checked by Claude (agent), 2026-11-23, in the arXiv v2 text: abstract; the introduction’s summary of the COMPAS debate (asymmetric errors vs. equal calibration); conditions (A) calibration within groups, (B) balance for the negative class, (C) balance for the positive class; Theorem 1.1: all three hold only with perfect prediction or equal base rates."
+
+- id: ramineni-williamson-2018
+  kind: article
+  title: "Understanding Mean Score Differences Between the e-rater Automated Scoring Engine and Humans for Demographically Based Groups in the GRE General Test"
+  authors: [Chaitanya Ramineni, David Williamson]
+  year: 2018
+  container: "ETS Research Report Series, RR-18-12 (GRE Board Research Report GRE-18-01)"
+  url: https://doi.org/10.1002/ets2.12192
+  accessed: "2026-11-23"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "Opened and checked by Claude (agent), 2026-11-23, in the full text from ERIC (EJ1202928, files.eric.ed.gov/fulltext/EJ1202928.pdf): “e-rater is trained to maximize the prediction of human scores”; models built on 2009–2010 data on a training set with a human score as the criterion; 6-point scale; Table 6, argument prompts, mean e-rater minus human: overall −0.002 (n 115,071; 3.60 vs. 3.61), China 0.37 (4,923; 3.47 vs. 3.09), Taiwan −0.17 (761; 2.70 vs. 2.87), African American −0.13 (6,879; 3.06 vs. 3.19); abstract: the check-score model with discrepancy thresholds “prevented an adverse impact on the examinee score”; conclusion: e-rater appears to overvalue organization and development (influenced by essay length); alternative models reduced some subgroup differences but aggravated others."

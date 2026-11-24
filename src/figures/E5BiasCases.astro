@@ -1,0 +1,26 @@
+---
+/**
+ * E5 figure 4.15: Bias in the data, three case files. The Token Tax counts are
+ * read here, at build time, from F3's fixture (computed by the real
+ * cl100k_base encoder), so the island ships only four numbers.
+ */
+import tax from "../fixtures/token-tax.json";
+import { TOKEN_TAX_PASSAGE } from "./tokenizer-passage";
+import { E5BiasCasesDemo, type TokenCount } from "./E5BiasCasesDemo";
+import "../styles/bias-data.css";
+
+interface Props {
+  /** URL of the lesson that teaches tokens, when it is in this build. */
+  tokenLessonUrl?: string;
+}
+const { tokenLessonUrl } = Astro.props;
+
+const snapshots = tax.snapshots as Record<string, { text: string; ids: number[] }>;
+const tokenCounts: TokenCount[] = TOKEN_TAX_PASSAGE.versions.map((version) => {
+  const snapshot = snapshots[version.code];
+  if (!snapshot || snapshot.text !== version.text) throw new Error(`Token Tax fixture is stale for ${version.code}. Run npm run tokenizer:example.`);
+  return { name: version.name, lang: version.lang, tokens: snapshot.ids.length };
+});
+---
+
+<E5BiasCasesDemo client:visible tokenCounts={tokenCounts} tokenLessonUrl={tokenLessonUrl} />
