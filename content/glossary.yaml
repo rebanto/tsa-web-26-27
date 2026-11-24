@@ -49,9 +49,10 @@
   lessons: [e1-false-accusations]
 
 - term: Temperature
-  short: A setting that changes how a model picks its next token. At 0 it always takes the likeliest token; higher values give less likely tokens more of a chance.
+  short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token; high values spread the chances out.
   long: Unless a recording says otherwise, the model recordings on this site were made at temperature 0, so the same prompt gives the same reply. Each provenance card states the setting it used.
   seeAlso: [Token]
+  lessons: [f5-temperature]
 
 - term: AI disclosure (MLA and APA)
   short: A note that says which AI tool you used and what it did for your work.
@@ -60,7 +61,7 @@
 
 - term: Token
   short: A piece of text that a tokenizer represents with a number.
-  lessons: [f3-tokens-next-word, t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, t5-prompt-injection]
+  lessons: [f3-tokens-next-word, t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, t5-prompt-injection, f5-temperature]
 
 - term: Context window
   short: The maximum number of tokens a model can consider at once.
@@ -68,7 +69,7 @@
 
 - term: Hallucination
   short: A false or made-up detail in an AI response that can sound believable.
-  lessons: [f3-tokens-next-word, t3-hallucination-autopsy]
+  lessons: [f3-tokens-next-word, t3-hallucination-autopsy, f5-temperature]
 
 - term: Sycophancy
   short: When a model favors agreeing with the user over giving a truthful answer.

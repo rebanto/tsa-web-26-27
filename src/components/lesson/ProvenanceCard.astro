@@ -51,7 +51,7 @@ const annotated = annotations.map(({ id, text }) => {
       </summary>
       {excerpt && <blockquote class="prov__output">{output.output}</blockquote>}
       <dl class="prov__meta">
-        {output.system && <><dt>System prompt</dt><dd class="mono prov__system">{output.system}</dd></>}
+        {"system" in output && output.system && <><dt>System prompt</dt><dd class="mono prov__system">{output.system}</dd></>}
         {!showPrompt && <><dt>Prompt</dt><dd class="mono">{output.prompt}</dd></>}
         <dt>Our edits</dt>
         <dd>{output.edits.length ? output.edits.join(" ") : "None. This is the output exactly as recorded."}</dd>
@@ -75,14 +75,16 @@ const annotated = annotations.map(({ id, text }) => {
             )}
             <dt>Capture settings</dt>
             <dd>
-              Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.
+              {scan
+                ? <>Up to {output.provenance.maxOutputTokens} output tokens per reply; the top {output.provenance.topLogprobs} candidates by name for the first reply token.</>
+                : <>Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.</>}
               {"temperature" in output.provenance && output.provenance.temperature !== undefined && <> Temperature: {output.provenance.temperature}.</>}
             </dd>
             {scan && (
               <>
                 <dt>Temperature scan</dt>
                 <dd>
-                  One forward pass gave {scan.scan.vocabularySize.toLocaleString("en-US")} scores for the first reply token.
+                  One forward pass gave {scan.scan.vocabularySize.toLocaleString("en-US")} scores for the first reply token, one per entry in the model&apos;s output.
                   For each temperature ({list(scan.provenance.temperatures)}), the recorder divided every score by it, took the softmax
                   in float64, listed the top {scan.provenance.topLogprobs} and summed the exact probability of all the others.
                   The reply shown is greedy (temperature 0: always the top token).
