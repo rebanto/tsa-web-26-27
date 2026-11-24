@@ -65,7 +65,7 @@ checks:
     explanation: "A model can fit its training examples perfectly and still miss the pattern. Only examples held back from training show how it does on new ones."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp]
-terms: ["Machine learning"]
+terms: ["Machine learning", Classifier, Log loss]
 ---
 
 <!-- step: Meet the model -->
