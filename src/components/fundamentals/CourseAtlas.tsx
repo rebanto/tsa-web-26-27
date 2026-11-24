@@ -19,6 +19,7 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const map = useRef<HTMLDivElement>(null);
+  const details = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
 
@@ -39,13 +40,22 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
     function dismiss(event: KeyboardEvent) {
       if (event.defaultPrevented || event.key !== "Escape") return;
       setDetailsOpen(false);
-      if (closeButton.current?.closest("aside")?.contains(document.activeElement)) {
+      if (details.current?.contains(document.activeElement)) {
         (map.current?.querySelector<HTMLButtonElement>('[aria-current="true"]') ?? search.current)?.focus();
       }
     }
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
   }, [detailsOpen]);
+
+  useEffect(() => {
+    if (!detailsOpen || !window.matchMedia("(width < 45rem)").matches) return;
+    const currentNode = map.current?.querySelector('[aria-current="true"]');
+    if (currentNode && details.current &&
+        currentNode.getBoundingClientRect().bottom > details.current.getBoundingClientRect().top) {
+      currentNode.scrollIntoView({ block: "center" });
+    }
+  }, [selected, detailsOpen]);
 
   function focusSelectedNode() {
     requestAnimationFrame(() => map.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus());
@@ -158,7 +168,7 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
               aria-label="Find a course"
               placeholder="Find a course"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => { setQuery(event.target.value); setDetailsOpen(false); }}
               onKeyDown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }}
             />
           </div>
@@ -219,7 +229,7 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
             </div>
           )}
           {detailsOpen && selectedCourse && (
-            <aside className="atlas__details" id={`${id}-details`} aria-labelledby={`${id}-detail-title`}>
+            <aside ref={details} className="atlas__details" id={`${id}-details`} aria-labelledby={`${id}-detail-title`}>
               <div className="atlas__detail-head">
                 <h2 id={`${id}-detail-title`}>{selectedCourse.title}</h2>
                 <button ref={closeButton} type="button" className="button" aria-label="Close course details" onClick={() => {

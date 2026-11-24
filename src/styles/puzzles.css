@@ -130,7 +130,8 @@
 .pz-review-metrics { justify-content: space-between; padding-block: var(--space-3); border-block: var(--hairline); }
 .pz-review-metrics dd { font-size: var(--step-1); }
 .pz-dashboard, .pz-boards { margin-bottom: var(--space-7); }
-.pz-stat-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-5); padding-block: var(--space-2) var(--space-5); border-bottom: var(--hairline); }
+.pz-stat-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); margin: 0 0 var(--space-5); padding-block: var(--space-2) var(--space-5); border-bottom: var(--hairline); }
+.pz-dashboard .pz-stat-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 0; margin-bottom: 0; }
 .pz-stat-strip > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: var(--space-1); }
 .pz-stat-strip dd { margin: 0; font-variant-numeric: tabular-nums; }
 .pz-dashboard-grid { border-top: var(--hairline); padding-top: var(--space-5); }
@@ -138,7 +139,7 @@
 .pz-history figure { margin: var(--space-2) 0 0; }
 .pz-history svg { display: block; width: 100%; max-width: 36rem; }
 .pz-history svg line { stroke: var(--rule); }
-.pz-history svg text { fill: var(--ink-muted); font-size: 10px; }
+.pz-history svg text { fill: var(--ink-muted); font-size: 11px; }
 .pz-history svg path { stroke: var(--accent); stroke-width: 2; }
 .pz-history svg circle { fill: var(--accent); }
 .pz-log { font-size: var(--step--1); }
@@ -156,7 +157,10 @@
 .pz-archive [data-outcome="ok"] { color: var(--ok); }
 .pz-archive [data-outcome="miss"] { color: var(--bad); }
 .pz-board-tools { display: grid; align-items: start; justify-content: stretch; margin-bottom: var(--space-5); }
+.pz-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.pz-tabs > button { padding-inline: var(--space-2); }
 .pz-tabs small { display: block; margin-block-start: 0.15rem; font-weight: 500; color: var(--ink-muted); }
+.pz-scope { width: min(100%, 17rem); }
 .pz-scope select { width: 100%; }
 .pz-board-empty { padding: var(--space-5); background: var(--paper-sunk); border-radius: var(--radius-3); }
 .pz-board-empty h2 { margin: 0 0 var(--space-2); }
@@ -164,6 +168,7 @@
 .pz-rank { color: var(--ink-muted); }
 
 @media (min-width: 600px) {
+  .pz-history svg text { font-size: 10px; }
   .pz-mast { padding-block: var(--space-7) var(--space-4); margin-bottom: var(--space-6); }
   .pz-feature { grid-template-columns: minmax(0,1fr) minmax(0,0.85fr); padding: var(--space-6); min-height: 15rem; }
   .pz-preview { padding: var(--space-5); }
@@ -174,6 +179,7 @@
   .pz-review-answers, .pz-dashboard-grid { grid-template-columns: 1fr 1fr; }
   .pz-review-answers > div + div { padding-left: var(--space-4); border-left: var(--hairline); }
   .pz-board-empty { padding: var(--space-7); }
+  .pz-board-tools { grid-template-columns: minmax(0, 25rem) minmax(0, 17rem); justify-content: space-between; align-items: end; }
 }
 @media (min-width: 900px) {
   .pz-hub-top { grid-template-columns: minmax(0,2.65fr) minmax(0,1fr); gap: var(--space-7); }
@@ -189,18 +195,18 @@
   .pz-dashboard-grid { gap: var(--space-7); }
 }
 @media (max-width: 599px) {
-  .pz-mast { display: grid; gap: var(--space-2); }
-  .pz-board-tools { align-items: start; }
+  .pz-mast { display: grid; gap: var(--space-2); padding-block-start: var(--space-2); }
   .pz-scope { width: 100%; }
+  .pz-hub-top { gap: var(--space-4); }
   .pz-feature-copy { display: contents; }
-  .pz-feature { gap: var(--space-2); }
+  .pz-feature { gap: var(--space-2); padding: var(--space-4); }
+  .pz-feature h2 { max-width: none; }
   .pz-feature-copy .pz-kicker, .pz-feature-meta { margin: 0; }
   .pz-feature .button { grid-row: 5; justify-self: start; margin-top: var(--space-2); }
   .pz-preview { margin-top: var(--space-2); }
-  .pz-stat-strip { grid-template-columns: repeat(3, minmax(0,1fr)); }
-}
-
-@media (max-width: 599px) {
+  .pz-quick-links a[href="/puzzles/stats/"] { display: none; }
+  .pz-hub-top + .pz-library { margin-block-start: var(--space-5); }
+  .pz-stat-strip, .pz-dashboard .pz-stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pz-library-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
   .pz-library-filters select { width: 100%; padding-inline: var(--space-2); text-overflow: ellipsis; }
   .pz-skill-filter, .pz-library-list[data-expanded="false"] > [data-extra] { display: none; }

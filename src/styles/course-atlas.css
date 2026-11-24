@@ -320,16 +320,14 @@
 }
 
 .atlas__node[data-published="true"] {
-  border: 1px solid var(--accent);
-}
-
-.atlas__node[data-current="true"],
-.atlas__node[data-published="true"] {
-  background: var(--accent-wash);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
 }
 
 .atlas__node[data-current="true"] {
-  outline: 1px solid var(--accent);
+  border-color: var(--accent);
+  border-style: solid;
+  background: var(--accent-wash);
 }
 
 .atlas__node-label,
@@ -578,11 +576,18 @@
 }
 
 @media (max-width: 44.99rem) {
+  html:has(.atlas__explore[open] .atlas__details) {
+    --atlas-sheet-max: 42dvh;
+    scroll-padding-block-end: calc(var(--atlas-sheet-max) + var(--tab-bar-h) + var(--space-2));
+  }
+  .atlas__explore-body:has(.atlas__details) {
+    padding-block-end: calc(var(--space-4) + var(--atlas-sheet-max));
+  }
   .atlas__details {
     position: fixed;
     z-index: 5;
     inset: auto 0 var(--tab-bar-h);
-    max-height: 45dvh;
+    max-height: var(--atlas-sheet-max);
     overflow: auto;
     border-color: var(--rule-strong);
     border-end-start-radius: 0;

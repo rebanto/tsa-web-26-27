@@ -3,9 +3,9 @@
  * References: the bibliography, read from the same source registry as every
  * margin note, so the two can't drift. Each entry keeps its `#<source id>`
  * anchor (lesson <Source> links point at it) and says where it's used.
- * Citations come in up to three groups (sources, tool facts with the date
- * they were checked, legal cases), with a jump index at the top. Section
- * filter chips work with JavaScript and announce the filtered count; without
+ * Academic work leads the bibliography, followed by cases and dated tool
+ * facts. Site design and build credits are separate. Section filters
+ * work with JavaScript and announce the filtered count; without
  * it, everything shows. Verification status shows on preview builds only.
  */
 import Base from "../layouts/Base.astro";
@@ -25,8 +25,9 @@ const sectionOf = (id: string): Section | undefined =>
 const isTooling = (s: Source) => s.kind === "software" || s.kind === "font";
 const isSiteCredit = (s: Source) => s.usedIn.includes("site") && s.usedIn.every((id) => id === "site");
 const sortKey = (s: Source) => s.title.replace(/^The\s+/, "").toLowerCase();
-const academic = (s: Source) => s.kind === "paper" || s.kind === "book" || s.kind === "dataset";
-const citations = all.filter((s) => !isSiteCredit(s)).sort((a, b) => Number(academic(b)) - Number(academic(a)) || sortKey(a).localeCompare(sortKey(b)));
+const sourcePriority: Partial<Record<Source["kind"], number>> = { paper: 0, dataset: 1, book: 1 };
+const citations = all.filter((s) => !isSiteCredit(s))
+  .sort((a, b) => (sourcePriority[a.kind] ?? 2) - (sourcePriority[b.kind] ?? 2) || sortKey(a).localeCompare(sortKey(b)));
 const credits = all.filter(isSiteCredit).sort((a, b) => a.title.localeCompare(b.title));
 const tooling = credits.filter(isTooling);
 const otherCredits = credits.filter((s) => !isTooling(s));
@@ -40,16 +41,16 @@ const groups = [
     items: citations.filter((s) => s.kind !== "case" && !s.checkedOn),
   },
   {
-    id: "rf-tool-facts",
-    title: "Tool facts",
-    intro: "Pages about the tools in Tools & Techniques, each with the date a teammate last checked it.",
-    items: citations.filter((s) => s.kind !== "case" && s.checkedOn),
-  },
-  {
     id: "rf-cases",
     title: "Cases",
     intro: "The court and tribunal records behind the Ethics cases.",
     items: citations.filter((s) => s.kind === "case"),
+  },
+  {
+    id: "rf-tool-facts",
+    title: "Tool facts",
+    intro: "Pages about the tools in Tools & Techniques, each with the date a teammate last checked it.",
+    items: citations.filter((s) => s.kind !== "case" && s.checkedOn),
   },
 ].filter((g) => g.items.length > 0);
 
@@ -86,7 +87,7 @@ function usage(s: Source) {
     if (sec) pendingBySection.set(sec, (pendingBySection.get(sec) ?? 0) + 1);
   }
   const sections = new Set<Section>(lessonIds.map(sectionOf).filter((x) => x !== undefined));
-  return { shown, pending: [...pendingBySection], sections: [...sections], site: s.usedIn.includes("site") };
+  return { shown, pending: [...pendingBySection], sections: [...sections] };
 }
 const counts = Object.fromEntries(
   SECTIONS.map((sec) => [sec, citations.filter((s) => usage(s).sections.includes(sec)).length]),
@@ -97,7 +98,7 @@ const counts = Object.fromEntries(
   <header class="reference-mast">
     <h1>References</h1>
     <p class="lede">
-      {citations.length} lesson sources and {credits.length} site credits. See where each source is used and when tool facts were last checked.
+      {citations.length} lesson sources and {credits.length} site design and build credits.
     </p>
     <nav class="reference-jump" aria-label="On this page">
         {
@@ -112,89 +113,92 @@ const counts = Object.fromEntries(
     </nav>
   </header>
 
-  <div class="rf-filters" id="rf-filters" data-rf-filters hidden>
-    <div class="segment-group" role="group" aria-label="Show sources used in">
-      <button type="button" aria-pressed="true" data-filter="all">All sections</button>
-      {
-        SECTIONS.map((sec) => (
-          <button type="button" aria-pressed="false" data-filter={sec} disabled={counts[sec] === 0}>
-            {SECTION_INFO[sec].name}
-          </button>
-        ))
-      }
+  <div class="rf-bibliography">
+    <div class="rf-filters" id="rf-filters" data-rf-filters hidden>
+      <div class="segment-group" role="group" aria-label="Show sources used in">
+        <button type="button" aria-pressed="true" data-filter="all">All sections</button>
+        {
+          SECTIONS.map((sec) => (
+            <button type="button" aria-pressed="false" data-filter={sec} disabled={counts[sec] === 0}>
+              {SECTION_INFO[sec].name}
+            </button>
+          ))
+        }
+      </div>
+      <label class="rf-search">Search lesson sources <input type="search" data-rf-search placeholder="Title or author" /></label>
+      <p class="rf-filters__status small muted" role="status" data-rf-status>
+        Showing all {citations.length} lesson sources.
+      </p>
     </div>
-    <label class="rf-search">Search lesson sources <input type="search" data-rf-search placeholder="Title or author" /></label>
-    <p class="rf-filters__status small muted" role="status" data-rf-status>
-      Showing all {citations.length} sources.
-    </p>
-  </div>
 
-  {
-    groups.map((g) => (
-      <section class="rf-block" aria-labelledby={g.id} data-rf-group>
-        <h2 id={g.id} class="rf-h2">
-          {g.title} <span class="rf-count" data-rf-count>{g.items.length} {g.items.length === 1 ? "source" : "sources"}</span>
-        </h2>
-        {SHOW_DRAFTS && <p class="small muted">{g.items.filter((entry) => entry.verified).length} of {g.items.length} checked by a second reader</p>}
-        {g.intro && <p class="small muted rf-block__intro">{g.intro}</p>}
-        <ol class="rf-list">
-          {g.items.map((s) => {
-            const u = usage(s);
-            return (
-              <li class="rf-entry" id={s.id} data-sections={u.sections.join(" ")} data-search={[s.title, ...s.authors].join(" ")}>
-                <p class="rf-entry__cite">
-                  {s.url ? (
-                    <a class="rf-entry__title" href={s.url}>
-                      {s.title}
-                    </a>
-                  ) : (
-                    <span class="rf-entry__title">{s.title}</span>
-                  )}
-                </p>
-                <p class="rf-entry__meta">
-                  {s.authors.length > 0 && <span>{authorList(s.authors)}</span>}
-                  {s.container && <span>{s.container}</span>}
-                  {s.year && <span>{s.year}</span>}
-                  <span>{KIND[s.kind] ?? s.kind}</span>
-                  {s.url && <span>{host(s.url)}</span>}
-                  {s.checkedOn ? (
-                    <span>Checked {formatDate(s.checkedOn)}</span>
-                  ) : (
-                    s.accessed && <span>Accessed {formatDate(s.accessed)}</span>
-                  )}
-                  {SHOW_DRAFTS && s.verified && <span>✓ Verified</span>}
-                </p>
-                {(u.shown.length > 0 || u.pending.length > 0) && (
-                  <p class="rf-entry__used">
-                    <span class="rf-entry__used-label">Used in</span>{" "}
-                    {u.shown.map((l, i) => (
-                      <>
-                        {i > 0 && ", "}
-                        <a href={l.url}>{l.data.title}</a>
-                      </>
-                    ))}
-                    {u.pending.map(([sec, n], i) => (
-                      <>
-                        {u.shown.length > 0 || i > 0 ? ", " : ""}
-                        {n === 1 ? "a" : n} {SECTION_INFO[sec].name} {n === 1 ? "lesson" : "lessons"} still being
-                        written
-                      </>
-                    ))}
+    {
+      groups.map((g) => (
+        <section class="rf-block" aria-labelledby={g.id} data-rf-group>
+          <h2 id={g.id} class="rf-h2">
+            {g.title} <span class="rf-count" data-rf-count>{g.items.length} {g.items.length === 1 ? "source" : "sources"}</span>
+          </h2>
+          {SHOW_DRAFTS && <p class="small muted">{g.items.filter((entry) => entry.verified).length} of {g.items.length} checked by a second reader</p>}
+          {g.intro && <p class="small muted rf-block__intro">{g.intro}</p>}
+          <ol class="rf-list">
+            {g.items.map((s) => {
+              const u = usage(s);
+              return (
+                <li class="rf-entry" id={s.id} data-sections={u.sections.join(" ")} data-search={[s.title, ...s.authors].join(" ")}>
+                  <p class="rf-entry__cite">
+                    {s.url ? (
+                      <a class="rf-entry__title" href={s.url}>
+                        {s.title}
+                      </a>
+                    ) : (
+                      <span class="rf-entry__title">{s.title}</span>
+                    )}
                   </p>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        <p class="rf-none small muted" data-rf-none hidden>
-          No matching sources in this group.
-        </p>
-        <a class="rf-back small" href="#rf-filters" data-rf-back hidden>
-          Back to the filters
-        </a>
-      </section>
-    ))
-  }
+                  <p class="rf-entry__meta">
+                    {s.authors.length > 0 && <span>{authorList(s.authors)}</span>}
+                    {s.container && <span>{s.container}</span>}
+                    {s.year && <span>{s.year}</span>}
+                    <span>{KIND[s.kind] ?? s.kind}</span>
+                    {s.url && <span>{host(s.url)}</span>}
+                    {s.license && <span>{s.license}</span>}
+                    {s.checkedOn ? (
+                      <span>Checked {formatDate(s.checkedOn)}</span>
+                    ) : (
+                      s.accessed && <span>Accessed {formatDate(s.accessed)}</span>
+                    )}
+                    {SHOW_DRAFTS && s.verified && <span>✓ Verified</span>}
+                  </p>
+                  {(u.shown.length > 0 || u.pending.length > 0) && (
+                    <p class="rf-entry__used">
+                      <span class="rf-entry__used-label">Used in</span>{" "}
+                      {u.shown.map((l, i) => (
+                        <>
+                          {i > 0 && ", "}
+                          <a href={l.url}>{l.data.title}</a>
+                        </>
+                      ))}
+                      {u.pending.map(([sec, n], i) => (
+                        <>
+                          {u.shown.length > 0 || i > 0 ? ", " : ""}
+                          {n === 1 ? "a" : n} {SECTION_INFO[sec].name} {n === 1 ? "lesson" : "lessons"} still being
+                          written
+                        </>
+                      ))}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          <p class="rf-none small muted" data-rf-none hidden>
+            No matching sources in this group.
+          </p>
+          <a class="rf-back small" href="#rf-filters" data-rf-back hidden>
+            Back to the filters
+          </a>
+        </section>
+      ))
+    }
+  </div>
 
   <section class="rf-block" aria-labelledby="rf-credits">
     <h2 id="rf-credits" class="rf-h2">Site design &amp; build credits <span class="rf-count">{credits.length} credits</span></h2>
@@ -306,42 +310,43 @@ const counts = Object.fromEntries(
 </script>
 
 <style>
+  .rf-bibliography,
   .rf-block {
     max-width: 56rem;
+  }
+  .rf-block {
     margin-bottom: var(--space-8);
   }
   .rf-block__intro {
     margin: var(--space-3) 0 var(--space-2);
   }
   .rf-filters {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    max-width: 56rem;
+    display: grid;
+    align-items: end;
+    gap: var(--space-2) var(--space-4);
     margin-bottom: var(--space-5);
     padding-block: var(--space-3);
     background: var(--paper);
     border-bottom: var(--hairline);
     scroll-margin-top: 4rem;
   }
+  .rf-filters[hidden] { display: none; }
   .rf-search {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
+    display: grid;
+    gap: var(--space-1);
+    color: var(--ink-muted);
     font-size: var(--step--1);
+    font-weight: 600;
   }
   .rf-search input {
-    min-height: var(--tap);
     width: 100%;
+    font-size: var(--step-0);
+    font-weight: 400;
   }
   .rf-credit-heading { margin: var(--space-5) 0 0; }
   .rf-filters__status {
-    margin: var(--space-2) 0 0;
-  }
-  .rf-block {
-    scroll-margin-top: 9rem;
+    grid-column: 1 / -1;
+    margin: 0;
   }
   .rf-none {
     margin: var(--space-4) 0 0;
@@ -462,7 +467,13 @@ const counts = Object.fromEntries(
     }
   }
   @media (min-width: 900px) {
-    .rf-filters { top: calc(3.5rem + 1px); }
-    .rf-entry, .rf-block > h2 { scroll-margin-top: 12rem; }
+    .rf-filters {
+      position: sticky;
+      top: calc(3.5rem + 1px);
+      z-index: 3;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+    }
+    .rf-bibliography :is(.rf-entry, .rf-h2) { scroll-margin-top: 13rem; }
+    .rf-block:not([data-rf-group]) .rf-h2 { scroll-margin-top: var(--space-8); }
   }
 </style>

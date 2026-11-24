@@ -120,8 +120,6 @@ body:has(.lesson) { --lesson-width: 52rem; }
   scroll-margin-top: calc(var(--header-h, 3.5rem) + var(--space-3));
 }
 .gstep > .column { max-width: none; margin-inline: 0; }
-.gstep .lesson__figure { margin-block: 0; }
-.gstep .lesson__figure .stage { margin-inline: 0; border-radius: var(--radius-2); }
 .gstep__kicker {
   margin: 0 0 var(--space-1);
   font-size: var(--step--1);

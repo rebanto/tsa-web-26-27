@@ -18,12 +18,12 @@ const mode = figure.interaction;
 
 // Miniatures of the work each activity asks students to do.
 const motifs: Record<string, string> = {
-  "t1-tool-guide": "M5 7h22v32H5z M37 7h22v32H37z M69 7h22v32H69z M11 16h10m-10 7h6m-6 7h10m22-14h10m-10 7h10m-10 7h6m26-14h10m-10 7h6m-6 7h6",
+  "t1-tool-guide": "M9 16h29v16H9z M15 22h17m-17 4h11 M38 24h10m0-14v28m0-28h9m-9 14h9m-9 14h9 M57 4h30v12H57z M57 18h30v12H57z M57 32h30v12H57z M63 10h14m-14 14h17m-17 14h11",
   "t2-prompts-studying": "M4 8h38v12H17l-6 5v-5H4z M53 24h38v13H77v5l-6-5H53z M10 14h24m27 17h22M49 10v9m-4-4h8",
   "t3-hallucination-autopsy": "M8 6h45v35H8z M15 15h29m-29 8h18m-18 9h24m14-7h12m-12 7h8 M69 13h19v22H69z M73 24l4 4 7-9",
   "t4-model-detective": "M5 11h17m-17 12h17M5 35h17m0-24 15 12h12M22 23h15M22 35l15-12m12-12h23v24H49z m23-12h17m-30-4h4m-4 8h4",
   "t5-prompt-injection": "M5 10h42v26H5z M13 18h24m-24 10h17m31-9h25v17H61z m6 0v-6a6.5 6.5 0 0 1 13 0v6m-6 7v3",
-  "e1-false-accusations": "M11 8h47v32H11z M18 15h32m-32 7h21m-21 7h25 M58 20h14v20H25m38-27 7-7 13 13-7 7m0-13 6-6",
+  "e1-false-accusations": "M8 8h40v32H8z M15 16h26m-26 7h24m-24 7h19 M48 24h13m-4-4 4 4-4 4 M67 7v34m0-32h20l-4 6 4 6H67m6 8h14m-14 6h11",
   "e2-fakes-consent": "M4 24h9l5-9 6 16 6-22 6 28 6-18 4 5h9 M61 12h29v26H61z M66 25l6 5 12-12",
   "e3-air-canada": "M7 8h34v13H19l-5 5v-5H7z M51 5h34v36H51z M57 14h21m-21 7h14m-14 8h21m-39 3h9",
   "e4-class-ai-policy": "M12 8h56v32H12z M22 17l3 3 6-6m7 4h21m-37 9h8v8h-8z M38 31h21m22-8v14m-7-7h14",
@@ -59,7 +59,7 @@ const [input, output] = captions[id] ?? ["Input", "Result"];
     <svg class="route-tile__motif" width="96" height="48" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
       <path d={motifs[id] ?? "M8 10h33v26H8z M54 10h33v26H54z M16 18h16m-16 8h12m34-8h16m-16 8h8"} />
     </svg>
-    <span>{input}</span><span>{output}</span>
+    <div class="route-tile__diagram-labels"><span>{input}</span><span>{output}</span></div>
   </div>
   <div class="route-tile__meta">
     <span class="route-tile__mode">{mode}</span>

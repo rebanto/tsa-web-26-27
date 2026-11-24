@@ -308,7 +308,7 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
       <button type="button" className="tab-bar__link" aria-haspopup="dialog" aria-expanded={moreOpen}
         data-current={moreLinks.some(({ href }) => currentPath.startsWith(href)) || undefined}
         onClick={() => setMoreOpen(true)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h1m6 0h1m6 0h1" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h1.5m4.75 0h1.5m4.75 0H19" /></svg>
         More
       </button>
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" closeIcon>

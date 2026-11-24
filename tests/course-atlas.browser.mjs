@@ -71,6 +71,7 @@ try {
   await capture(desktop, "desktop-full", { fullPage: true });
 
   await desktop.getByText("Explore the full map").click();
+  assert.match(await desktop.locator(".atlas__explore > summary").textContent(), /4 lessons available · 50 planned topics/);
   const available = desktop.getByRole("group", { name: "Published courses" });
   const foundations = available.getByRole("button", { name: "AI Foundations Lesson available" });
   assert.equal(await available.locator(".atlas__node-label").count(), 4);
@@ -93,11 +94,23 @@ try {
   await otherDetails.waitFor({ state: "hidden" });
   await desktop.waitForFunction(() => globalThis.document.activeElement?.textContent.includes("Classification"));
 
+  const search = desktop.getByRole("searchbox", { name: "Find a course" });
+  await search.fill("context window");
+  assert.equal(await desktop.getByRole("button", { name: /Context windows.*Lesson available/ }).count(), 1);
+  await search.fill("decision trees");
+  assert.equal(await desktop.getByRole("button", { name: /Decision Trees/ }).count(), 0);
+  await search.clear();
+
   await desktop.getByRole("checkbox", { name: "Show planned topics" }).check();
   const overview = desktop.getByRole("group", { name: "All branches", exact: true });
   assert.equal(await overview.locator(".atlas__node-label").count(), 7);
   await noPageOverflow(desktop);
   await capture(desktop, "desktop-all-branches");
+  await overview.getByRole("button", { name: "Machine Learning Planned", exact: true }).click();
+  await desktop.getByRole("complementary", { name: "Machine Learning" }).waitFor();
+  assert.equal(await desktop.locator("dialog:modal").count(), 0);
+  await desktop.locator(".atlas__explore").evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await capture(desktop, "desktop-all-branches-selected");
   const drill = overview.getByRole("button", { name: "Show subtopics of Machine Learning" });
   await drill.press("Enter");
   const branch = desktop.getByRole("group", { name: "Machine Learning", exact: true });
@@ -110,7 +123,6 @@ try {
   await classification.waitFor({ state: "hidden" });
   await desktop.waitForFunction(() => globalThis.document.activeElement?.textContent.includes("Classification"));
 
-  const search = desktop.getByRole("searchbox", { name: "Find a course" });
   await search.fill("unmatched topic");
   assert.match(await desktop.getByRole("status").filter({ hasText: "No courses found" }).textContent(), /No courses found/);
   await search.press("Escape");
@@ -140,12 +152,29 @@ try {
   assert.equal((await phoneMap.boundingBox()).width, (await phone.getByRole("searchbox").boundingBox()).width);
   await phone.getByRole("button", { name: "AI Foundations Lesson available" }).click();
   const phoneSheet = phone.getByRole("complementary", { name: "AI Foundations" });
+  await phoneSheet.waitFor();
   const rectangle = await phoneSheet.boundingBox();
   assert.ok(rectangle && rectangle.x === 0 && rectangle.y > 0);
   const tabBar = await phone.getByRole("navigation", { name: "Phone navigation" }).boundingBox();
   assert.equal(Math.round(rectangle.y + rectangle.height), Math.round(tabBar.y));
+  const contextNode = phoneMap.getByRole("button", { name: "Context windows Lesson available" });
+  const contextBox = await contextNode.boundingBox();
+  assert.ok(contextBox.y + contextBox.height < rectangle.y, "The sheet leaves other published courses tappable.");
   await audit(phone);
   await capture(phone, "phone-bottom-sheet");
+  await contextNode.click();
+  await phone.getByRole("complementary", { name: "Context windows" }).getByRole("button", { name: "Close" }).click();
+  await phone.getByRole("checkbox", { name: "Show planned topics" }).check();
+  await phone.getByRole("button", { name: "Machine Learning Planned", exact: true }).click();
+  await phone.getByRole("complementary", { name: "Machine Learning" }).waitFor();
+  await audit(phone);
+  await capture(phone, "phone-all-branches-selected");
+  const evaluation = phone.getByRole("button", { name: "AI Evaluation Planned", exact: true });
+  await evaluation.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await evaluation.click();
+  await phone.getByRole("complementary", { name: "AI Evaluation" }).waitFor();
+  await phone.keyboard.press("Escape");
+  await phone.getByRole("complementary", { name: "AI Evaluation" }).waitFor({ state: "hidden" });
   await phone.close();
 
   const narrow = await pageAt(360, 640, true);

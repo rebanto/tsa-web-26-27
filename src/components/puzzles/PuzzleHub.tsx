@@ -20,8 +20,14 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
     .sort((a, b) => a.rating - b.rating);
   const last = new Map(attempts.map((a) => [a.puzzleId, a]));
   if (!next) return <p>The puzzle library is empty on this build.</p>;
-  const firstPuzzles = listed.filter((puzzle) => puzzle.id !== next.id).slice(0, 5);
-  const collapsedIds = new Set((listed.length > 5 ? firstPuzzles : listed).map((puzzle) => puzzle.id));
+  const hasMore = listed.length > 5;
+  const firstPuzzles = hasMore ? listed.filter((puzzle) => puzzle.id !== next.id).slice(0, 5) : listed;
+  const collapsedIds = new Set(firstPuzzles.map((puzzle) => puzzle.id));
+
+  function filterSkill(value: PuzzleType | "all") {
+    setSkill(value);
+    setExpanded(false);
+  }
 
   return <>
     <section className="pz-hub-top" aria-label="Play a puzzle">
@@ -47,7 +53,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
     <section className="pz-library" aria-labelledby="pz-library-heading">
       <div className="pz-section-head"><h2 id="pz-library-heading">Puzzle library</h2></div>
       <div className="pz-library-filters">
-        <select className="pz-skill-select" aria-label="Skill" value={skill} onChange={(event) => { setSkill(event.target.value as typeof skill); setExpanded(false); }}>
+        <select className="pz-skill-select" aria-label="Skill" value={skill} onChange={(event) => filterSkill(event.target.value as typeof skill)}>
           <option value="all">All skills</option>
           {PUZZLE_TYPES.map((type) => <option key={type} value={type}>{PUZZLE_LABELS[type].name}</option>)}
         </select>
@@ -57,8 +63,8 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
         <span className="pz-library-count" role="status">{listed.length} {listed.length === 1 ? "puzzle" : "puzzles"}</span>
       </div>
       <div className="segment-group pz-skill-filter" role="group" aria-label="Filter by skill">
-        <button aria-pressed={skill === "all"} onClick={() => setSkill("all")}>All skills</button>
-        {PUZZLE_TYPES.map((type) => <button key={type} aria-pressed={skill === type} onClick={() => setSkill(type)}>{PUZZLE_LABELS[type].name}</button>)}
+        <button type="button" aria-pressed={skill === "all"} onClick={() => filterSkill("all")}>All skills</button>
+        {PUZZLE_TYPES.map((type) => <button type="button" key={type} aria-pressed={skill === type} onClick={() => filterSkill(type)}>{PUZZLE_LABELS[type].name}</button>)}
       </div>
       <ul className="pz-library-list" id="pz-library-list" data-expanded={expanded}>
         {listed.map((p) => <li key={p.id} data-extra={!collapsedIds.has(p.id) || undefined}><a href={puzzleUrl(p.id)}>
@@ -67,8 +73,8 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
           <span aria-hidden="true" className="pz-go">↗</span>
         </a></li>)}
       </ul>
-      {listed.length > 5 && <button className="button pz-library-more" aria-controls="pz-library-list" aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}>{expanded ? "Show fewer" : `Show all ${listed.length}`}</button>}
+      {hasMore && <button type="button" className="button pz-library-more" aria-controls="pz-library-list" aria-expanded={expanded}
+        onClick={() => setExpanded((open) => !open)}>{expanded ? "Show fewer" : `Show all ${listed.length}`}</button>}
       {!listed.length && <p>No puzzles match those choices.</p>}
     </section>
   </>;
