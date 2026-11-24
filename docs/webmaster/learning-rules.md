@@ -55,4 +55,4 @@ XP is derived, not stored, so historical totals recalculate under the correctnes
 
 F3 must ship before E3 under the current link. Context windows, human-approval training, retrieval and voice/face generation still need accurately sourced teaching coverage before dependent lessons ship. Explain needed context in place until a reviewed Fundamentals home exists; do not add unverified mechanism ids or pretend a nearby mechanism explains it.
 
-No framework, host, name, roles, deadlines, Software Development concept or optional live-model service is approved by these shared-rule changes. See the [roadmap](../roadmap.md) for scope and open decisions.
+No framework, host, name, roles, deadlines or optional live-model service is approved by these shared-rule changes. See the [roadmap](../roadmap.md) for Webmaster scope and open decisions. The [Software Development roadmap](https://github.com/sreyassabbani/tsa-software-dev-26/blob/main/roadmap.md#software-development-is-a-separate-decision) tracks that entry’s concept decision.

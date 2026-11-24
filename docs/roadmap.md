@@ -31,7 +31,7 @@ Skill badges remain the next enhancement in the current spec. They are not a rea
 - The F1 Transformer probability display is unfinished. There is no team-trained browser Transformer yet.
 - Hosting is recorded as not connected. Production availability has not been verified.
 - The sample dashboard still uses development fixtures; the Ethics Profile, real badges and model comparison overlay are not complete.
-- Software Development has planning documents here, not an implemented separate application.
+- The [Software Development roadmap](https://github.com/sreyassabbani/tsa-software-dev-26/blob/main/roadmap.md#software-development-is-a-separate-decision) tracks that entry’s concept decision.
 
 ## Next completion target and its dependency
 
@@ -72,14 +72,6 @@ Before implementing a feature, name the learning objective, evidence of success,
 - **Accounts/social/multiplayer:** require persistence, identity/guest design, moderation where users can publish, and honest handling of a small player population. Never invent community statistics.
 - **Ratings and adaptation:** require a definition of what is measured and enough observations to justify recommendations or rankings. XP is not a validated skill rating.
 - **3D:** require a concrete learning benefit and a usable phone fallback before becoming a release dependency.
-
-## Software Development is a separate decision
-
-The supplied conversation includes (1) a discovery-based AI learning product and (2) **CONNECT**, using individual nonprofit stories/captures and follow-up impact to explore psychological distance. The repository later proposes (3) **rated debugging puzzles**. The available files do not establish which idea the team approved. This reconciliation **does not choose a winner or discard CONNECT**.
-
-Before Software Development coding, record the chosen audience, educational/training problem, measurable benefit and short demonstration. If CONNECT is selected, distinguish hypotheses about donor response from measured outcomes; consent, a real nonprofit partner, capture feasibility and verified updates are prerequisites, not completed work. If debugging is selected, validate that learners need the practice and that generated puzzles are fair. The AI portal remains the Webmaster entry unless the team explicitly changes that scope.
-
-Create a dedicated Software Development repository after that choice, before implementing that entry. Do not move or delete the existing planning documents as part of this reconciliation.
 
 ## How to choose the next task
 
