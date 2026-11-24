@@ -1,3 +1,4 @@
+import { completion } from "./selectors";
 import type { ProgressEvent } from "./contracts/events";
 import type { Section } from "./contracts/vocab";
 
@@ -29,8 +30,7 @@ export function sectionLearningState<T extends RouteLesson>(
     }
   }
 
-  const total = published.length;
-  const done = published.filter((lesson) => completedIds.has(lesson.id)).length;
+  const { done, total } = completion(events, published.map(({ id }) => ({ id, section })))[section];
   const unfinished = published.filter((lesson) => !completedIds.has(lesson.id));
   return {
     published,

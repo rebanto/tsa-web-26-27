@@ -24,10 +24,11 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import type { Check } from "../../core/contracts/checks";
 import { CONFIDENCE_LABELS, LENS_LABELS, type Confidence, type Lens, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP } from "../../core/scoring";
-import { ethicsProfile, factualRevealSummary, firstAnswers, firstRulings } from "../../core/selectors";
+import { ethicsProfile, factualRevealSummary, firstRulings } from "../../core/selectors";
 import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "./CheckBar";
 import { ConfidenceDial } from "./ConfidenceDial";
+import { CountUp } from "../puzzles/CountUp";
 import { answerKey } from "./answer-keys";
 import { usePracticeMode } from "./practice-mode";
 
@@ -745,7 +746,7 @@ function NextButton({ onNext, label }: { onNext: () => void; label: string }) {
 }
 
 function XpAward({ amount }: { amount: number }) {
-  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time. Review the answer to see why.";
+  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time — the review explains why.";
 }
 
 export function FactualReveal({
@@ -780,7 +781,6 @@ export function FactualReveal({
   const summary = factualRevealSummary(events, check.id, answeredAt);
   const ref = useFocusOnMount();
   // Practice answers are never first answers: no XP line, no Progress calibration update.
-  const streak = firstAnswers(events.filter((event) => event.at <= answeredAt)).reduce((run, event) => event.correct ? run + 1 : 0, 0);
   const cal = practice ? undefined : summary.calibration;
 
   return (
@@ -807,7 +807,7 @@ export function FactualReveal({
         {practice
           ? "Practice: no XP, and your Progress calibration chart stays as it was."
           : summary.first
-            ? <><XpAward amount={summary.xp} />{summary.xp > 0 && ` · Correct streak: ${streak}`}</>
+            ? <><XpAward amount={summary.xp} />{summary.streak && <> · Correct streak: <CountUp from={summary.streak - 1} to={summary.streak} /></>}</>
             : "No XP this time: only your first answer to a check counts."}
       </p>
       {cal && (

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { Section } from "../../core/contracts/vocab";
+import { useMineProgressEvents } from "../../core/client-store";
 import {
-  createLearningPlan, PACES, readLearningPlan, saveLearningPlan, subscribeLearningPlan,
+  nextLesson, createLearningPlan, PACES, readLearningPlan, saveLearningPlan, subscribeLearningPlan,
   type OnboardingChoices, type Pace,
 } from "../../core/onboarding";
 
@@ -12,15 +14,16 @@ const START_OPTIONS = [
 ] as const;
 
 interface Props {
-  firstLesson: string;
-  toolsLesson: string;
+  path: { id: string; section: Section; url: string }[];
 }
 
-export function Onboarding({ firstLesson, toolsLesson }: Props) {
+export function Onboarding({ path }: Props) {
   const [step, setStep] = useState(0);
   const [choices, setChoices] = useState<OnboardingChoices | null>(null);
   const previous = useSyncExternalStore(subscribeLearningPlan, readLearningPlan, () => null);
   const { pace, start } = choices ?? previous ?? { pace: "ten-minute", start: "beginning" };
+  const events = useMineProgressEvents();
+  const next = nextLesson(path, events, { start });
   const focusHeading = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -90,9 +93,9 @@ export function Onboarding({ firstLesson, toolsLesson }: Props) {
               Continue <span aria-hidden="true">→</span>
             </button>
           ) : (
-            <a className="button button--primary setup__next" href={start === "tools" ? toolsLesson : firstLesson}
+            <a className="button button--primary setup__next" href={next?.url ?? "/progress/"}
               onClick={() => saveLearningPlan(createLearningPlan({ pace, start }, new Date(), previous))}>
-              Start learning <span aria-hidden="true">→</span>
+              {next ? "Start learning" : "See progress"} <span aria-hidden="true">→</span>
             </a>
           )}
         </div>

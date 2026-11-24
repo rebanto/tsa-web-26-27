@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { ProgressView } from "../components/progress/ProgressView";
+import { modelCalibration } from "../core/recorded";
 import { lessons } from "../core/content";
 import "../styles/progress.css";
 import "../styles/puzzles.css";
@@ -22,5 +23,5 @@ const list = coursePath(lessons().map((l) => ({
 ---
 
 <Base title="Progress" description="Track lesson completion, puzzle rating, accuracy, badges and confidence calibration.">
-  <ProgressView client:load lessons={list} catalog={puzzleSummaries(visiblePuzzles(list.map((l) => l.url)))} />
+  <ProgressView client:load lessons={list} model={modelCalibration()} catalog={puzzleSummaries(visiblePuzzles(list.map((l) => l.url)))} />
 </Base>

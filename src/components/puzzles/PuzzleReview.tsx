@@ -45,7 +45,7 @@ export function PuzzleReview({ puzzle, attempt, averageMs, evidence, attribution
           </div>
         ))}
       </div>
-      {isExcerpt && attribution}
+      {isExcerpt && !puzzle.probabilities && attribution}
       <div className="pz-review-reason">
         <h3>Why it works</h3>
         <p>{puzzle.explanation}</p>

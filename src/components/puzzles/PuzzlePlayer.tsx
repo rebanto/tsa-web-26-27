@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useProgressEvents } from "../../core/client-store";
+import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { difficulty, formatTime, PUZZLE_LABELS, puzzleUrl } from "../../core/puzzles/labels";
 import { puzzleAttempts, puzzleRating } from "../../core/puzzles/rating";
 import { selectPuzzle } from "../../core/puzzles/selection";
@@ -15,7 +15,6 @@ const noSubscribe = () => () => {};
 const readAttemptId = () => new URLSearchParams(location.search).get("attempt");
 const readServerAttemptId = () => null;
 
-// A school device may open the preview over plain HTTP on a local network.
 function Timer({ startedAt }: { startedAt: number | null }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -35,7 +34,8 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
   attribution?: ReactNode;
   transcript?: ReactNode;
 }) {
-  const { events, activeProfile, store } = useProgressEvents();
+  const events = useMineProgressEvents();
+  const [saveError, setSaveError] = useState(false);
   const [syncError, setSyncError] = useState(false);
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -58,19 +58,32 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
   const label = PUZZLE_LABELS[puzzle.type].name;
 
   useEffect(() => {
-    if (activeProfile !== "mine") return;
     const frame = requestAnimationFrame(() => setStartedAt(performance.now()));
     return () => cancelAnimationFrame(frame);
-  }, [activeProfile]);
+  }, []);
+
+  function selectOption(id: string) {
+    setPicked((current) => {
+      if (!assembly) return [id];
+      if (current.includes(id) || current.length >= interaction.count) return current;
+      return [...current, id];
+    });
+  }
 
   useEffect(() => {
     function handle(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat || activeProfile !== "mine" || (requestedId && !attempt)) return;
-      const action = answerKey(event.key, { options: assembly ? 0 : options.length, revealed: !!attempt,
-        target: event.target instanceof HTMLElement ? event.target : null, modified: event.metaKey || event.altKey || event.ctrlKey || event.shiftKey });
+      if (event.defaultPrevented || event.repeat || event.isComposing || (requestedId && !attempt)) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest("dialog, [role='dialog'], header.site-header, footer, nav")) return;
+      const action = answerKey(event.key, {
+        options: Math.min(4, options.length),
+        revealed: !!attempt,
+        target,
+        modified: event.metaKey || event.altKey || event.ctrlKey || event.shiftKey,
+      });
       if (!action) return;
       event.preventDefault();
-      if (action.kind === "pick") setPicked([options[action.index]!.id]);
+      if (action.kind === "pick") selectOption(options[action.index]!.id);
       else if (action.kind === "submit") void submit();
       else window.location.assign(puzzleUrl(next?.id ?? puzzle.id));
     }
@@ -79,11 +92,18 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
   });
 
   async function submit() {
-    if (!ready || startedAt === null || locked.current || store.active() === "sample") return;
+    if (!ready || startedAt === null || locked.current) return;
     locked.current = true;
-    const attemptId = await saveAttempt(store, puzzle, picked, Math.round(performance.now() - startedAt), hintUsed, () => setSyncError(true)).catch((error: unknown) => { locked.current = false; throw error; });
-    setSubmittedId(attemptId);
-    window.history.replaceState(null, "", `?attempt=${attemptId}`);
+    setSaveError(false);
+    try {
+      const ms = Math.round(performance.now() - startedAt);
+      const attemptId = await saveAttempt(getClientStore(), puzzle, picked, ms, hintUsed, () => setSyncError(true));
+      setSubmittedId(attemptId);
+      window.history.replaceState(null, "", `?attempt=${attemptId}`);
+    } catch {
+      locked.current = false;
+      setSaveError(true);
+    }
   }
 
   return (
@@ -94,12 +114,9 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
             <p className="eyebrow">{label}</p>
             <h1>{puzzle.title}</h1>
           </div>
-          {activeProfile === "mine" && !requestedId && <Timer startedAt={startedAt} />}
+          {!requestedId && <Timer startedAt={startedAt} />}
         </header>
-        {activeProfile === "sample" ? <div className="pz-empty">
-          <h2>Play on your own record</h2><p>You’re viewing the sample student’s progress.</p>
-          <button className="button button--primary" onClick={() => store.setActive("mine")}>Switch to my progress</button>
-        </div> : attempt ? (
+        {attempt ? (
           <>
             <Suspense fallback={<p role="status">Opening review…</p>}><PuzzleReview fresh={!!submittedId} streak={summarizePuzzles(attempts.slice(0, attemptIndex + 1)).streak} puzzle={puzzle} attempt={attempt} averageMs={averageTime(attempts.slice(0, attemptIndex))}
               evidence={transcript} attribution={attribution} headingRef={submittedId ? (node) => node?.focus() : null} /></Suspense>
@@ -141,13 +158,11 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
                   ))}
                 </ol>}
                 <div className="pz-options" role="group" aria-label="Available prompt lines">
-                  {options.map(({ id, text }) => (
+                  {options.map(({ id, text }, index) => (
                     <button type="button" key={id} id={`${group}-${id}`} className="pz-option"
                       aria-disabled={picked.includes(id) || ready}
-                      onClick={() => {
-                        if (!picked.includes(id) && !ready) setPicked([...picked, id]);
-                      }}>
-                      <span className="pz-option-marker" aria-hidden="true">{picked.includes(id) ? "✓" : "+"}</span>
+                      onClick={() => selectOption(id)}>
+                      <span className="pz-option-marker" aria-hidden="true">{picked.includes(id) ? "✓" : index + 1}</span>
                       <span>{text}</span>
                     </button>
                   ))}
@@ -166,6 +181,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
               </fieldset>
             )}
             {attribution}
+            {saveError && <p role="alert">Your answer could not be saved. Check it again to retry.</p>}
             <div className="pz-actions">
               <button type="submit" className="button button--primary" disabled={!ready || startedAt === null}>Check answer</button>
               {!hintUsed && <button type="button" className="button button--quiet" onClick={() => setHintUsed(true)}>Get a hint{!isReplay && <small>Half rating gain</small>}</button>}

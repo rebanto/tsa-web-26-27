@@ -62,6 +62,8 @@ export interface FactualRevealSummary {
   /** False when the check was answered before: retries earn no XP and add no calibration point. */
   first: boolean;
   xp: number;
+  /** Consecutive right first answers through this check, when it earns XP. */
+  streak?: number;
   /** Present only when confidence was reported on this check's first answer. */
   calibration?: { confidence: Confidence; n: number; correct: number };
 }
@@ -72,11 +74,18 @@ export interface FactualRevealSummary {
  * first answer reported a confidence; an ordinary check never gets one.
  */
 export function factualRevealSummary(events: readonly ProgressEvent[], checkId: string, answeredAt: number): FactualRevealSummary {
-  const first = firstAnswers(events).find((a) => a.checkId === checkId);
+  const answers = firstAnswers(events);
+  const index = answers.findIndex((answer) => answer.checkId === checkId);
+  const first = answers[index];
   const isFirst = first !== undefined && first.at === answeredAt;
   const summary: FactualRevealSummary = { first: isFirst, xp: isFirst ? scoreFactual(first.correct) : 0 };
+  if (isFirst && first.correct) {
+    let streak = 1;
+    while (answers[index - streak]?.correct) streak++;
+    summary.streak = streak;
+  }
   if (isFirst && first.confidence !== undefined) {
-    const bucket = calibration(firstAnswers(events)).find((b) => b.confidence === first.confidence);
+    const bucket = calibration(answers).find((b) => b.confidence === first.confidence);
     if (bucket) summary.calibration = { confidence: first.confidence, n: bucket.n, correct: bucket.correct };
   }
   return summary;
@@ -107,19 +116,22 @@ export function ethicsProfile(events: readonly ProgressEvent[]): EthicsProfile {
 
 export interface SectionCompletion {
   done: number;
-  /** Shipped lessons only. Never unbuilt placeholders. */
+  /** Lessons playable on this build. */
   total: number;
 }
 
 export function completion(
   events: readonly ProgressEvent[],
-  shipped: readonly { id: string; section: Section }[],
+  lessons: readonly { id: string; section: Section }[],
 ): Record<Section, SectionCompletion> {
-  const completed = new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
   const result = Object.fromEntries(SECTIONS.map((s) => [s, { done: 0, total: 0 }])) as Record<Section, SectionCompletion>;
-  for (const lesson of shipped) {
-    result[lesson.section].total += 1;
-    if (completed.has(lesson.id)) result[lesson.section].done += 1;
+  const available = new Map(lessons.map(({ id, section }) => [id, section]));
+  for (const section of available.values()) result[section].total++;
+  const finished = new Set<string>();
+  for (const event of events) {
+    if (event.type !== "lesson.completed" || available.get(event.lessonId) !== event.section || finished.has(event.lessonId)) continue;
+    finished.add(event.lessonId);
+    result[event.section].done++;
   }
   return result;
 }

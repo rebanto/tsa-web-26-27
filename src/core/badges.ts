@@ -71,25 +71,6 @@ const CHECK_GROUPS = {
   "model-detective": ["t4-check-evidence", "t4-check-redact"],
 } satisfies Partial<Record<BadgeId, string[]>>;
 
-const RULES: Record<Exclude<BadgeId, keyof typeof CHECK_GROUPS>, (events: readonly ProgressEvent[], ctx: BadgeContext) => boolean> = {
-  "calibrated-thinker": (e) => {
-    const buckets = calibration(firstAnswers(e));
-    const n = buckets.reduce((sum, b) => sum + b.n, 0);
-    if (n < CALIBRATED_MIN_ANSWERS) return false;
-    const total = buckets.reduce((sum, b) => sum + (b.meanScore ?? 0) * b.n, 0);
-    return total / n >= CALIBRATED_MIN_SCORE;
-  },
-  "open-mind": (e) => firstRulings(e).some((r) => r.initialCall !== r.finalCall),
-  "policy-architect": (e) => {
-    const policy = firstRulings(e).filter((r) => r.checkId === "e4-ruling-writing" || r.checkId === "e4-ruling-evidence");
-    return policy.length === 2 && new Set(policy.flatMap((r) => r.lenses)).size >= POLICY_MIN_LENSES;
-  },
-  "course-complete": (e, { lessonIds }) => {
-    const done = completedLessons(e);
-    return lessonIds.length > 0 && lessonIds.every((id) => done.has(id));
-  },
-};
-
 export interface BadgeStatus extends BadgeSpec {
   earned: boolean;
   progress: number;
@@ -97,17 +78,29 @@ export interface BadgeStatus extends BadgeSpec {
 }
 
 export function badges(events: readonly ProgressEvent[], ctx: BadgeContext): BadgeStatus[] {
-  const correct = new Set(firstAnswers(events).filter((answer) => answer.correct).map((answer) => answer.checkId));
+  const answers = firstAnswers(events);
+  const correct = new Set(answers.filter((answer) => answer.correct).map((answer) => answer.checkId));
+  const buckets = calibration(answers);
+  const n = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
+  const score = buckets.reduce((sum, bucket) => sum + (bucket.meanScore ?? 0) * bucket.n, 0);
+  const rulings = firstRulings(events);
+  const policy = rulings.filter((r) => r.checkId === "e4-ruling-writing" || r.checkId === "e4-ruling-evidence");
+  const lenses = new Set(policy.flatMap((r) => r.lenses));
   const done = completedLessons(events);
+  // Multi-part badges count each specified requirement up to its threshold.
+  const progressByRule = {
+    "calibrated-thinker": [Math.min(n, CALIBRATED_MIN_ANSWERS) + Number(n > 0 && score / n >= CALIBRATED_MIN_SCORE), CALIBRATED_MIN_ANSWERS + 1],
+    "open-mind": [Number(rulings.some((r) => r.initialCall !== r.finalCall)), 1],
+    "policy-architect": [policy.length + Math.min(lenses.size, POLICY_MIN_LENSES), 2 + POLICY_MIN_LENSES],
+    "course-complete": [ctx.lessonIds.filter((id) => done.has(id)).length, Math.max(1, ctx.lessonIds.length)],
+  } as const satisfies Record<Exclude<BadgeId, keyof typeof CHECK_GROUPS>, readonly [number, number]>;
+
   return BADGES.map((spec) => {
-    if (Object.hasOwn(CHECK_GROUPS, spec.id)) {
-      const checks = CHECK_GROUPS[spec.id as keyof typeof CHECK_GROUPS];
-      const progress = checks.filter((id) => correct.has(id)).length;
-      return { ...spec, earned: progress === checks.length, progress, target: checks.length };
-    }
-    const earned = RULES[spec.id as keyof typeof RULES](events, ctx);
-    if (spec.id === "course-complete") return { ...spec, earned, progress: ctx.lessonIds.filter((id) => done.has(id)).length, target: Math.max(1, ctx.lessonIds.length) };
-    return { ...spec, earned, progress: Number(earned), target: 1 };
+    const checks = CHECK_GROUPS[spec.id as keyof typeof CHECK_GROUPS];
+    const [progress, target] = checks
+      ? [checks.filter((id) => correct.has(id)).length, checks.length]
+      : progressByRule[spec.id as keyof typeof progressByRule];
+    return { ...spec, earned: progress === target, progress, target };
   });
 }
 

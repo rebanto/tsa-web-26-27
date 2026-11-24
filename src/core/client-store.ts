@@ -42,8 +42,8 @@ export function getClientStore(): ProgressStore {
       importCode(code) { store.importCode(code); setActive("mine"); },
       subscribe(notify) {
         listeners.add(notify);
-        const unsub = store.subscribe(notify);
-        return () => { listeners.delete(notify); unsub(); };
+        const unsubscribe = store.subscribe(notify);
+        return () => { listeners.delete(notify); unsubscribe(); };
       },
     };
   }

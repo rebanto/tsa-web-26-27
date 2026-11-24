@@ -6,6 +6,7 @@ import {
   ETHICS_LEARNING_OUTCOMES,
   ETHICS_REVIEW_QUESTIONS,
 } from "../src/core/ethics-learning";
+import { completion } from "../src/core/selectors";
 import { sectionLearningState } from "../src/core/section-learning";
 
 const IDS = ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy"];
@@ -40,7 +41,9 @@ describe("Ethics learning path", () => {
     const state = sectionLearningState("ethics", input, [completed(IDS[0]!)]);
     expect(state.total).toBe(3);
     const preview = sectionLearningState("ethics", input, [completed(IDS[0]!)], true);
-    expect([preview.done, preview.total]).toEqual([1, 4]);
+    const header = completion([completed(IDS[0]!)], input.map(({ id }) => ({ id, section: "ethics" })));
+    expect(header.ethics).toEqual({ done: 1, total: 4 });
+    expect(preview).toMatchObject(header.ethics);
     expect(state.done).toBe(0);
     expect(state.next?.id).toBe(IDS[1]);
     expect(state.completedIds.has(IDS[0]!)).toBe(true);

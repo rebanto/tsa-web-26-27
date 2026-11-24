@@ -51,7 +51,11 @@ describe("puzzle catalog", () => {
     expect(answerKey("4", state)).toEqual({ kind: "pick", index: 3 });
     expect(answerKey("Enter", state)).toEqual({ kind: "submit" });
     expect(answerKey("Enter", { ...state, revealed: true })).toEqual({ kind: "next" });
-    expect(answerKey("2", { ...state, target: { tagName: "TEXTAREA" } })).toBeNull();
+    for (const target of [{ tagName: "TEXTAREA" }, { tagName: "INPUT", type: "date" }, { isContentEditable: true }]) {
+      expect(answerKey("2", { ...state, target })).toBeNull();
+      expect(answerKey("Enter", { ...state, target })).toBeNull();
+    }
+    expect(answerKey("Enter", { ...state, revealed: true, target: { tagName: "SUMMARY" } })).toBeNull();
   });
   it("rejects duplicate IDs, nonexistent solutions and unattributed claims", () => {
     expect(PuzzleCatalog.safeParse([first, first]).success).toBe(false);

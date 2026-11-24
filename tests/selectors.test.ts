@@ -59,8 +59,14 @@ describe("factual answer reveal", () => {
       calibration: { confidence: 0.75, n: 2, correct: 1 },
     });
     const ordinary = factualRevealSummary(events, "c", 3);
-    expect(ordinary).toEqual({ first: true, xp: FACTUAL_CORRECT_XP });
+    expect(ordinary).toEqual({ first: true, xp: FACTUAL_CORRECT_XP, streak: 1 });
     expect(ordinary.calibration).toBeUndefined();
+  });
+
+  it("shows the streak at the answer, ignoring retries and later activity", () => {
+    const events = [answer("a", 4, true), answer("a", 5, false), answer("b", 2, true), answer("c", 2, false)];
+    expect(factualRevealSummary(events, "b", 2).streak).toBe(2);
+    expect(factualRevealSummary(events, "a", 5).streak).toBeUndefined();
   });
 
   it("gives a retry no XP and no calibration point", () => {

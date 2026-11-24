@@ -647,12 +647,43 @@
   }
 }
 
-.daily-card { background: var(--paper-raised); border: 1px solid var(--rule-strong); padding: clamp(1rem, 3vw, 2rem); border-radius: var(--radius-3); }
-.daily-card__head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid var(--rule); padding-bottom: .65rem; }
-.daily-card__head a { font-weight: 700; color: var(--ink); }
-.daily-card__head span, .daily-band span { color: var(--ink-muted); font-size: .875rem; }
-.daily-card h2 { margin: 1rem 0; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.2; }
-.daily-card__choices, .daily-band { display: grid; gap: .4rem; }
-.daily-card__choices button { text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); border-radius: .35rem; min-height: 44px; padding: .55rem .8rem; }
-.daily-card__choices button:not(:disabled):hover, .daily-card__choices [data-picked] { background: var(--paper-sunk); border-color: var(--ink); }
-.daily-card [role=status] p { margin: .65rem 0; }
+.daily-card {
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+}
+.daily-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--hairline);
+}
+.daily-card__head a { color: var(--ink); font-weight: 650; }
+.daily-card__head span, .daily-band span { color: var(--ink-muted); font-size: var(--step--1); }
+.daily-card h2 { margin: var(--space-3) 0; font-size: var(--step-2); line-height: var(--leading-tight); }
+.daily-card__context { margin-block: var(--space-2) var(--space-3); }
+.daily-card__choices, .daily-band { display: grid; gap: var(--space-2); }
+.daily-card__choices button {
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  font: inherit;
+  line-height: 1.25;
+  text-align: start;
+  color: var(--ink);
+  cursor: pointer;
+}
+.daily-card__choices button:hover { background: var(--accent-wash); border-color: var(--accent); }
+.daily-card__feedback p { margin-block: var(--space-2); }
+.daily-card__feedback > p:first-child strong { color: var(--bad); }
+.daily-card__feedback[data-correct="true"] > p:first-child strong { color: var(--ok); }
+.daily-card__record { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--ink-muted); }
+.daily-card__record strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.daily-card__feedback > a { display: inline-flex; align-items: center; min-height: var(--tap); gap: var(--space-1); }

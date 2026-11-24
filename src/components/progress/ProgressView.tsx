@@ -1,16 +1,5 @@
-/**
- * cspell:ignore noninteractive
- * Progress (WP2.4), computed from saved events and a recorded model comparison:
- * - Totals: XP, lessons finished, checks answered (out of the checks on this
- *   build plus the Home warm-up), with the XP working shown underneath
- * - Completion per section, one segment per lesson that exists on this build
- * - Calibration as a chart (HTML labels, so text stays 12–13px at any width)
- *   with a chart/table switch beside the heading
- * - Empty state: one message, the warm-up, and the sample student. The one way
- *   into the sample is the button here; the way back is the ribbon's button.
- * - Skill badges (src/core/badges.ts): each rule in plain words, muted until earned
- * - Backup codes as a quiet utility at the bottom
- */
+// cspell:ignore noninteractive
+/** Progress is derived from the selected profile’s saved events. */
 import { memo, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
 import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
@@ -42,6 +31,7 @@ export interface ProgressViewProps {
   /** The lessons that count on this build: the same list the header counts. */
   lessons: ProgressLesson[];
   catalog: PuzzleSummary[];
+  model: ReturnType<typeof import("../../core/recorded").modelCalibration>;
 }
 
 function subscribePanel(notify: () => void) {
@@ -61,7 +51,7 @@ function completedIds(events: readonly ProgressEvent[]): Set<string> {
   return new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
 }
 
-export function ProgressView({ lessons, catalog }: ProgressViewProps) {
+export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
   const live = useProgressEvents();
   const { store } = live;
   // Switching profiles replaces most of this page, which took 100–200 ms of
@@ -104,6 +94,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const [lessonNames, setLessonNames] = useState(true);
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview");
+  const buckets = useMemo(() => calibration(answers), [answers]);
   const isEmpty = events.length === 0 && !isSample;
 
   return (
@@ -120,7 +111,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
       </header>
       {panel === "overview" && <>
       <div className="pv-resume">
-        {next ? <><div><span className="eyebrow">Next lesson</span><strong>{next.title}</strong>{isEmpty && <p>First milestone: finish this lesson and see it marked complete.</p>}</div>
+        {next ? <><div><span className="eyebrow">Next lesson</span><strong>{next.title}</strong>{isEmpty && <p>Finish this lesson to mark your first step on the module map.</p>}</div>
             <a className="button button--primary" href={next.url}>Open lesson →</a></>
           : <><strong>Course complete</strong><a className="button button--primary" href="/puzzles/">Play a puzzle →</a></>}
       </div>
@@ -205,7 +196,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
       </>}
       {panel === "badges" && <Badges events={events} lessonIds={lessonIds} />}
       {panel === "overview" && <>
-      {calibration(answers).some(({ n }) => n > 0) && <Calibration buckets={calibration(answers)} isSample={isSample} />}
+      {buckets.some(({ n }) => n > 0) && <Calibration buckets={buckets} model={model} isSample={isSample} />}
       <section className="pv-section" aria-labelledby="progress-ethics-title">
         <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
         {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
@@ -232,8 +223,7 @@ const Badges = memo(function Badges({ events, lessonIds }: { events: readonly Pr
     <section className="pv-section" aria-labelledby="pv-badges-title">
       <h2 id="pv-badges-title" className="pv-h2">Skill badges</h2>
       <p className="muted">
-        {earned} of {list.length} earned. Badges reward understanding, not clicks: right first answers, honest confidence,
-        and changing your mind when the evidence changes.
+        {earned} of {list.length} earned. Each row shows what earns the badge and how close you are.
       </p>
       <ul className="badge-list">
         {list.map((b) => (
@@ -253,16 +243,18 @@ const Badges = memo(function Badges({ events, lessonIds }: { events: readonly Pr
   );
 });
 
-function Calibration({ buckets, isSample = false }: {
+function Calibration({ buckets, model, isSample = false }: {
   buckets: CalibrationBucket[];
+  model: ProgressViewProps["model"];
   isSample?: boolean;
 }) {
   const [table, setTable] = useState(false);
   const total = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
-  const hasPoints = total > 0;
+  const hasPoints = total > 0 || (model?.n ?? 0) > 0;
   const learner = isSample ? "Sample student" : "You";
   const series = [
     { name: learner, kind: "learner", buckets },
+    ...(model ? [{ name: model.name, kind: "model", buckets: model.buckets }] : []),
   ];
 
   return (
@@ -288,7 +280,30 @@ function Calibration({ buckets, isSample = false }: {
               : total < 5 ? `Too early to see a pattern (${plural(total, "answer")}).`
               : `Based on ${plural(total, "first answer")} with a confidence rating.`}
           </p>
-
+          {model && (
+            <>
+              <ul className="pv-cal__legend small">
+                {total > 0 && <li><span className="pv-cal__swatch" aria-hidden="true" />{learner} (n = {total})</li>}
+                <li>
+                  <span className="pv-cal__swatch" data-model aria-hidden="true" />
+                  <span>
+                    {model.name} · {model.firstDate && <time dateTime={model.firstDate}>{model.firstDate}</time>}
+                    {model.lastDate && model.lastDate !== model.firstDate && <> to <time dateTime={model.lastDate}>{model.lastDate}</time></>}
+                    {" "}(n = {model.n})
+                  </span>
+                </li>
+              </ul>
+              <p className="small">
+                A point above the dashed line was right more often than its reported confidence; below it, less often.
+              </p>
+              <p className="small muted">
+                {model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"}
+                {model.failed > 0 && <> · {plural(model.failed, "failed capture")}</>}
+                {" "}· {plural(model.omitted, "check")} omitted.{" "}
+                <a href="/about/#calibration-recording">How it was recorded</a>
+              </p>
+            </>
+          )}
         </div>
         {hasPoints && (
           <div id="pv-cal-view" className="pv-cal__view">
