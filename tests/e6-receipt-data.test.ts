@@ -1,4 +1,4 @@
-// cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+// cspell:ignore Luccioni Jernite Strubell Delavande Pierrard Elsworth AnimateDiff gridline gridlines
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../scripts/lib/load-content";
@@ -37,12 +37,14 @@ describe("E6 energy numbers", () => {
     expect(Number(sum(PRINTED.animateDiffWh).toFixed(2))).toBe(PRINTED.videoLowestTotalWh);
     expect(sum(PRINTED.wan14bWh)).toBeGreaterThan(PRINTED.videoHighestTotalWh);
     expect(sum(PRINTED.wan14bWh)).toBeLessThan(PRINTED.videoHighestTotalWh + 1);
+    // The How this works panel prints the heaviest sum as 415.1 Wh.
+    expect(sum(PRINTED.wan14bWh)).toBeCloseTo(415.1, 10);
     expect(line("video-study")).toMatchObject({ low: 0.14, high: 415 });
   });
 
   it("Google's two figures are shown as its claim, not as a study", () => {
     expect(line("text-company")).toMatchObject({ by: "company", low: 0.1, high: 0.24 });
-    expect(line("text-company").label).toMatch(/claim/i);
+    expect(line("text-company").measured).toMatch(/Google’s own/);
   });
 
   it("every task has at least one line, and every value fits the labeled log scale", () => {

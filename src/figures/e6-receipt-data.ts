@@ -1,4 +1,4 @@
-// cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+// cspell:ignore Luccioni Jernite Strubell Delavande Pierrard Elsworth AnimateDiff gridline gridlines
 /**
  * E6 figure 4.16 data: the energy and privacy receipt. Every energy value is
  * one a source printed. The only change is the unit: Luccioni et al. report
@@ -71,7 +71,7 @@ export const ENERGY_LINES: EnergyLine[] = [
     label: "Small open text models",
     low: whPerUse(PRINTED.textGenerationKwhPer1000),
     value: "0.047 Wh on average",
-    measured: "Eight open models (GPT-2 and others, up to 6.7 billion parameters) on one lab GPU, each writing only 10 new tokens: a few words, far shorter than most chatbot answers.",
+    measured: "Eight open models (GPT-2 and others, up to 6.7 billion parameters) on one cloud GPU, each writing only 10 new tokens: a few words, far shorter than most chatbot answers.",
     sourceId: "luccioni-2024-power-hungry",
     credit: "Luccioni, Jernite & Strubell, FAccT 2024, Table 2",
   },
@@ -79,7 +79,7 @@ export const ENERGY_LINES: EnergyLine[] = [
     id: "text-company",
     task: "text",
     by: "company",
-    label: "Gemini text prompt (Google’s claim)",
+    label: "Gemini text prompt",
     low: PRINTED.geminiNarrowWh,
     high: PRINTED.geminiComprehensiveWh,
     value: "0.10 to 0.24 Wh",
@@ -95,7 +95,7 @@ export const ENERGY_LINES: EnergyLine[] = [
     low: whPerUse(PRINTED.imageGenerationKwhPer1000),
     high: whPerUse(PRINTED.leastEfficientImageKwhPer1000),
     value: "2.9 Wh on average, 11.49 Wh for the least efficient",
-    measured: "Eight open image generators (Stable Diffusion and similar) on one lab GPU, one image each. The low end is the average, not the most efficient model, which the paper doesn’t give.",
+    measured: "Eight open image generators (Stable Diffusion and similar) on one cloud GPU, one image each. The low end is the average, not the most efficient model, which the paper doesn’t give.",
     sourceId: "luccioni-2024-power-hungry",
     credit: "Luccioni, Jernite & Strubell, FAccT 2024, Table 2 and §4.1",
   },
@@ -107,7 +107,7 @@ export const ENERGY_LINES: EnergyLine[] = [
     low: PRINTED.videoLowestTotalWh,
     high: PRINTED.videoHighestTotalWh,
     value: "0.14 Wh to over 415 Wh",
-    measured: "Seven open video generators on one lab GPU, one clip each at default settings: from 16 small frames (AnimateDiff) to 81 frames at 720×1280 (WAN2.1, 14B). Commercial video tools publish no figure in these sources.",
+    measured: "Seven open video generators on one dedicated GPU, one clip each at default settings: from 16 frames at 512×512 (AnimateDiff) to 81 frames at 720×1280 (WAN2.1, 14B). These sources give no figure for commercial video tools.",
     sourceId: "delavande-2025-video-energy",
     credit: "Delavande, Pierrard & Luccioni, 2025, §5.2 and Table 4",
   },
@@ -171,9 +171,9 @@ export const PRIVACY: PrivacyCard[] = [
     plan: "Personal Google account",
     checkedOn: "2026-11-24",
     lines: [
-      { topic: "training", text: "A Gemini History setting decides whether your future chats train Google’s AI models. Temporary chats aren’t used for training.", sourceId: "gemini-apps-privacy-hub" },
+      { topic: "training", text: "A Gemini History setting decides whether your future chats train Google’s AI models. With it off, a chat you send feedback on can still be used. Temporary chats aren’t used for training.", sourceId: "gemini-apps-privacy-hub" },
       { topic: "kept", text: "History deletes itself after 18 months unless you pick 3 months, 36 months or never. With History off, chats are still kept about 2 months.", sourceId: "gemini-apps-privacy-hub" },
-      { topic: "people", text: "Yes, some chats. A chat a reviewer saw is kept up to 3 years, even if you delete it.", sourceId: "gemini-apps-privacy-hub" },
+      { topic: "people", text: "Yes, some chats, whatever your settings. A chat a reviewer saw is kept up to 3 years, even if you delete it.", sourceId: "gemini-apps-privacy-hub" },
       { topic: "choices", text: "Turn off training, use a temporary chat, or shorten auto-delete. Google asks you not to enter anything you wouldn’t want a reviewer to see.", sourceId: "gemini-apps-privacy-hub" },
     ],
   },
@@ -207,7 +207,7 @@ export const PRIVACY: PrivacyCard[] = [
     plan: "ChatGPT Edu (only if your school has a workspace)",
     checkedOn: "2026-11-24",
     lines: [
-      { topic: "training", text: "Not by default. OpenAI says it doesn’t train on Edu workspace content.", sourceId: "openai-data-controls" },
+      { topic: "training", text: "Not by default, OpenAI says.", sourceId: "openai-data-controls" },
       { topic: "kept", text: "The workspace can set its own retention rules.", sourceId: "openai-data-controls" },
       { topic: "people", text: "The pages we checked don’t say.", sourceId: "openai-data-controls", unknown: true },
       { topic: "choices", text: "You can’t delete a managed account yourself. Ask the workspace owner.", sourceId: "openai-data-controls" },

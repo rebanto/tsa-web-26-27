@@ -1,4 +1,4 @@
-// cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+// cspell:ignore Luccioni Jernite Strubell Delavande Pierrard Elsworth AnimateDiff gridline gridlines
 /**
  * E6 figure 4.16: the energy and privacy receipt. Two parts, one at a time:
  * published energy estimates on one log scale, and what four account types
@@ -163,14 +163,15 @@ function DataPart() {
               ))}
             </dl>
             <p className="receipt__credit">
-              Checked on <time dateTime={card.checkedOn}>{formatDate(card.checkedOn)}</time>:{" "}
-              {pages.map((id, i) => (
-                <span key={id}>
-                  {i > 0 && ", "}
-                  <a href={SOURCE_PAGES[id]!.url}>{SOURCE_PAGES[id]!.title}</a>
-                </span>
-              ))}
+              Checked on <time dateTime={card.checkedOn}>{formatDate(card.checkedOn)}</time>. Read the policy yourself:
             </p>
+            <ul className="receipt__pages">
+              {pages.map((id) => (
+                <li key={id}>
+                  <a href={SOURCE_PAGES[id]!.url}>{SOURCE_PAGES[id]!.title} →</a>
+                </li>
+              ))}
+            </ul>
           </section>
         );
       })}

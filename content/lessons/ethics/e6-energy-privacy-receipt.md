@@ -3,8 +3,8 @@ id: e6-energy-privacy-receipt
 section: ethics
 order: 6
 title: "The energy & privacy receipt"
-status: draft
-# cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+status: shipped
+# cspell:ignore Luccioni Jernite Strubell Delavande Elsworth AnimateDiff denoising gridline gridlines
 predict: "One text answer, one generated image, one short generated video: which takes the most electricity?"
 predictChoices:
   - label: "The text answer"
@@ -16,7 +16,7 @@ predictChoices:
   - label: "About the same"
     reply: "Watch the scale under the lines: each gridline is 10 times the one before."
 takeaway:
-  howItWorks: "A language model writes one token at a time, so a longer answer takes more passes; video generators refine every frame over many steps. Chats used for training become data a model learns from."
+  howItWorks: "A language model writes one token at a time, so a longer answer takes more passes; video generators refine a whole clip over many denoising steps. Chats used for training become data a model learns from."
   so: "Before you generate, ask whether you need it. Before you paste, check which account you’re signed in with and what it keeps."
   sources: [luccioni-2024-power-hungry, delavande-2025-video-energy, gemini-apps-privacy-hub, openai-data-controls]
 because: [next-token-probability, learning-from-data]
@@ -49,7 +49,7 @@ checks:
         - "Go ahead: one picture uses a small amount of energy"
         - "Generate only the pictures you can’t find or make another way"
         - "Use photos and drawings you have the rights to, and no generated pictures"
-      newEvidence: "The 2024 study ran open image models on one lab GPU: about 2.9 Wh per image on average, and 11.49 Wh for the least efficient model. Google’s published per-prompt figure covers text prompts only, so it says nothing about pictures."
+      newEvidence: "The 2024 study ran open image models on one cloud GPU: about 2.9 Wh per image on average, and 11.49 Wh for the least efficient model. Google’s published per-prompt figure covers text prompts only, so it says nothing about pictures."
     explanation: "Weigh what the pictures add to the talk against a cost that’s small for one picture but has no published number for the tool you’d use. Ask whether anyone can check the number, and whether the audience should know which pictures were generated."
     sources: [luccioni-2024-power-hungry, elsworth-2025-gemini-energy]
     outcome: "There’s no ruling to look up here, only evidence. In the 2024 study, image generation used the most energy of the ten tasks measured, on average over 60 times more than text generation. The researchers say their study is not representative of all deployment contexts."
@@ -90,7 +90,7 @@ Every AI answer runs on computers in a data center, and every chat is stored som
 
 A language model writes one token at a time. Each new token is another pass through the model, with everything written so far fed back in, so a longer answer takes more passes.[@luccioni-2024-power-hungry] That’s the next-word step from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/), repeated.
 
-Video generators work differently: they refine every frame over dozens of denoising steps. In one study, doubling a clip’s frames roughly quadrupled the computing, and every extra step added the same amount again.[@delavande-2025-video-energy] Google reports 0.24 Wh for its median text prompt, but says no independent third party has verified it.[@google-gemini-energy-blog-2025]
+Video generators work differently: they typically refine the whole clip over dozens of denoising steps. In one study, doubling a clip’s frames roughly quadrupled the computing, and each extra denoising step added the same fixed amount.[@delavande-2025-video-energy] Google reports 0.24 Wh for its median text prompt, but says no independent third party has verified it.[@google-gemini-energy-blog-2025]
 
 <!-- step: Where your chats go -->
 
