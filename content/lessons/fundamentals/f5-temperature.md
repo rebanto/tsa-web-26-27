@@ -92,7 +92,7 @@ terms: [Temperature, Token, Hallucination]
 
 The model from Lesson 3 gives every possible next [token](/cheat-sheet/#term-token) a score. A step called softmax turns the scores into chances. [Temperature](/cheat-sheet/#term-temperature) divides every score first. [@jurafsky-martin-slp]
 
-Below 1, the gaps between scores grow, so the top token gets even more likely. Above 1, the gaps shrink and rarer tokens gain. The order never changes. At 1.5, “are” still leads, but all the other tokens together get 72%. Each one is unlikely, but together they take most of the chance.
+Below 1, the gaps between scores grow, so the top token gets even more likely. Above 1, the gaps shrink: the top token loses chance, and the many rare tokens gain the most. The order never changes. At 1.5, “are” still leads, but all the other tokens together get 72%. Each one is unlikely, but together they take most of the chance.
 
 When the model is sure, like “Paris”, the top token stays far ahead even at 1.5.
 
