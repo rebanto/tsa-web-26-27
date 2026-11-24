@@ -1,5 +1,5 @@
 /**
- * WP2.4 Home 15-second warm-up ("Rules or Learned?"):
+ * WP2.4 Home warm-up ("Rules or Learned?"):
  * 4 cards, one at a time, with the Confidence Dial in the check bar, and a
  * one-line calibration readout after card 4. Answers count toward progress.
  * After a check: ✓ on the right choice, ✗ on a wrong pick, the why, then Next.
@@ -83,7 +83,7 @@ export function HomeWarmup() {
     <section id="warm-up" className="comp-box warmup" aria-labelledby="warmup-title">
       <div className="warmup__head">
         <h2 id="warmup-title" className="warmup__title">
-          Try one in 15 seconds
+          Try one now
         </h2>
         <span className="warmup__count">
           {finished ? "Done" : `Card ${index + 1} of ${WARMUP_CARDS.length}`}
