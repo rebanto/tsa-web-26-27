@@ -172,10 +172,10 @@ Each item: file → change → why (principle). Claim an item by putting your na
 - **P2** Lens chips: five bordered chips wrap to three rows at 360; a checklist (one per row) would scan faster.
 
 ### Progress / Practice
-- **P1** `ProgressView.tsx`: move "Next up" into the page head as the one primary action (button), remove the gray box. *One primary action per view.*
-- **P1** `PracticeRound.tsx`: sample-mode mismatch (see §3).
-- **P2** Progress badges: three columns at ≥1200px.
-- **P2** Ethics profile chips: plain list with counts right-aligned, no borders.
+- **P1** `ProgressView.tsx`: move "Next up" into the page head as the one primary action (button), remove the gray box. *One primary action per view.* **Done** (progress-practice design pass): "Continue: {lesson}" is the head's one filled button, with Mixed practice beside it and the sample link under them.
+- **P1** `PracticeRound.tsx`: sample-mode mismatch (see §3). **Done**: "Practice uses your own answers" with a switch back; decision in [learning-rules.md](learning-rules.md#mixed-practice).
+- **P2** Progress badges: three columns at ≥1200px. **Done**: full width, two columns from 640px, three from 1100px.
+- **P2** Ethics profile chips: plain list with counts right-aligned, no borders. **Done.**
 
 ### Cheat Sheet / References / About / 404
 - **P1** `references.astro`: 12,500px at 1366. Collapse long groups, or default the filter to the current section when arriving from a lesson.

@@ -17,8 +17,8 @@
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type { Check } from "../../core/contracts/checks";
-import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
-import { getClientStore, useMineProgressEvents } from "../../core/client-store";
+import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS, type Section } from "../../core/contracts/vocab";
+import { getClientStore, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { completedLessons } from "../../core/selectors";
 import {
   fixedInRound,
@@ -62,6 +62,7 @@ const noop = () => () => {};
 
 export function PracticeRound({ items, path }: PracticeRoundProps) {
   const events = useMineProgressEvents();
+  const { activeProfile } = useProgressEvents();
   // Saved answers only exist in the browser: render a neutral state until then.
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [round, setRound] = useState<Round | null>(null);
@@ -135,7 +136,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
             tabIndex={-1}
           >
             <p className="check-card__kicker" id={`practice-kicker-${item.checkId}`}>
-              Item {round.index + 1} of {round.items.length} · {SECTION_INFO[item.section].name} · {item.lessonTitle}
+              Item {round.index + 1} of {round.items.length} · {item.lessonTitle}
             </p>
             <CheckBody
               // Every practice item asks how sure you are: that's what the round practices.
@@ -155,6 +156,29 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
 
   if (round?.done) {
     return <RoundSummary round={round} items={items} headingRef={summaryRef} onAgain={start} />;
+  }
+
+  // The sample student is something to look at, not someone to be: a round
+  // always uses your own answers (learning-rules.md, "Mixed Practice"). Say
+  // so, rather than "Nothing to practice yet" under the sample's XP.
+  if (activeProfile === "sample") {
+    return (
+      <div className="practice-start">
+        <div className="pv-empty">
+          <p className="pv-empty__title">Practice uses your own answers.</p>
+          <p className="pv-empty__text">
+            You’re viewing the sample student, whose answers are only for looking at. Switch back to practice the checks
+            you’ve answered.
+          </p>
+          <div className="pv-actions">
+            <button type="button" className="button" data-variant="primary" onClick={() => getClientStore().setActive("mine")}>
+              Switch to my answers
+            </button>
+          </div>
+        </div>
+        <HowPracticeCounts />
+      </div>
+    );
   }
 
   const pool = practicePool(items, events);
@@ -186,8 +210,8 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
             {missed > 0 && <>, {missed} you missed last time</>}.
           </p>
           <p className="practice-start__text">
-            Each round mixes up to {ROUND_SIZE} from across the course, the ones you missed first. Say how sure you are
-            before you check; the summary shows how often you were right at each level.
+            A round mixes up to {ROUND_SIZE} from across the course, missed ones first. Say how sure you are before you
+            check, and the summary shows how often you were right at each level.
           </p>
           <div className="pv-actions">
             <button type="button" className="button" data-variant="primary" onClick={start}>
@@ -285,7 +309,7 @@ function RoundSummary({
               <span className="practice-items__body">
                 <span className="practice-items__prompt">{item.check.prompt}</span>
                 <span className="practice-items__meta">
-                  {t?.confidence !== undefined && <>You said {CONFIDENCE_LABELS[t.confidence]} · </>}
+                  {t?.confidence !== undefined && <span>You said {CONFIDENCE_LABELS[t.confidence]}<span className="visually-hidden">.</span></span>}
                   <a href={item.lessonUrl}>{item.lessonTitle}</a>
                 </span>
               </span>
@@ -327,15 +351,14 @@ function RoundSummary({
             </table>
           </div>
           <p className="practice-note">
-            Fewer than 5 answers at a level is too few to show a pattern. Across {plural(overall.rounds, "round")}{" "}
-            you’ve practiced {plural(overall.answered, "answer")}.
+            Fewer than 5 answers at a level is too few to show a pattern.
           </p>
         </>
       )}
 
       <p className="practice-note">
-        Practice earns no XP and stays out of your Progress calibration chart: only your first answer to each check in
-        its lesson counts there.
+        Practice never changes your XP or the calibration chart on Progress. Only your first answer in each lesson
+        counts there.
       </p>
       <div className="pv-actions">
         {anyAgain && (

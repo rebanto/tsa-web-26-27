@@ -14,8 +14,18 @@
   margin-bottom: var(--space-5);
 }
 
+/* The page head's actions: the next lesson is the one filled button. */
+.pv-head-actions {
+  max-width: var(--column);
+  margin-bottom: var(--space-6);
+}
+.pv-next {
+  text-align: start;
+  padding-block: var(--space-2);
+}
+/* A quiet text button: its label lines up with the column edge. */
 .pv-profile {
-  margin: 0 0 var(--space-5) calc(-1 * var(--space-3));
+  margin: var(--space-2) 0 0 calc(-1 * var(--space-3));
 }
 
 .pv-actions {
@@ -183,37 +193,42 @@
   padding-top: var(--space-4);
   border-top: var(--hairline);
 }
-.pv-cal__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
-}
-.pv-cal__head h2 {
-  margin: 0;
-}
 .pv-cal__body {
   display: grid;
   gap: var(--space-4);
 }
+.pv-cal__question {
+  font-size: var(--step-1);
+  line-height: var(--leading-tight);
+  margin-bottom: var(--space-3);
+}
 .pv-cal__view {
   min-width: 0;
 }
+/* The key: one row per series, its mark first, then what it is and its n. */
 .pv-cal__legend {
   list-style: none;
-  margin: var(--space-3) 0 var(--space-2);
+  margin: var(--space-4) 0 0;
   padding: 0;
+  max-width: none;
 }
 .pv-cal__legend li {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
   align-items: baseline;
-  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-top: var(--hairline);
+}
+.pv-cal__meta {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
 }
 .pv-cal__swatch {
   display: inline-block;
-  flex: 0 0 0.65rem;
-  height: 0.65rem;
+  width: 0.75rem;
+  height: 0.75rem;
   border-radius: 50%;
   background: var(--accent);
 }
@@ -333,9 +348,11 @@
   margin-top: var(--space-3);
   font-size: var(--step--1);
 }
-/* Chevron, color and hit area come from the shared .disclosure. */
+/* Chevron, color, size and hit area come from the shared .disclosure, so every
+   disclosure on Progress and Practice (these, and the backup) looks the same. */
 .pv-details > summary {
   display: inline-flex;
+  font-size: var(--step-0);
 }
 .pv-details[open] > summary {
   margin-bottom: var(--space-2);
@@ -373,14 +390,11 @@
   padding-top: var(--space-5);
   border-top: var(--hairline);
 }
-.pv-backup__title {
-  font-size: var(--step-1);
+.pv-backup > .pv-backup__title {
+  display: inline-flex;
+}
+.pv-backup[open] > .pv-backup__title {
   margin-bottom: var(--space-2);
-  width: fit-content;
-  min-height: var(--tap);
-  padding-block: var(--space-2);
-  font-weight: 650;
-  cursor: pointer;
 }
 .pv-backup__intro {
   font-size: var(--step--1);
@@ -486,13 +500,14 @@
   }
 }
 
-.pv-next, .pv-storage-note {
-  margin-block: var(--space-4);
+/* The one boxed note: a warning that progress won't be kept. */
+.pv-storage-note {
+  max-width: var(--column);
+  margin-block: 0 var(--space-5);
   padding: var(--space-3);
   background: var(--paper-sunk);
   border-radius: var(--radius-2);
 }
-.pv-next strong { margin-inline-end: var(--space-2); }
 .pv-table-scroll { overflow-x: auto; }
 .pv-chart[data-provisional] .pv-chart__point:not([data-model]) .pv-chart__dot {
   background: var(--paper-raised);
@@ -500,29 +515,48 @@
 }
 .pv-chart__point[data-upper] .pv-chart__n { translate: 0 0.75rem; }
 .pv-chart__point[data-upper][data-flip] .pv-chart__n { top: 0.375rem; }
+/* Ethics profile: a plain list, counts right-aligned, hairlines between rows. */
+.pv-lenses__label {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
 .pv-lenses {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  max-width: 24rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .pv-lenses > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border: var(--hairline);
-  border-radius: var(--radius-2);
+  padding-block: var(--space-2);
+  border-bottom: var(--hairline);
+}
+.pv-lenses__count {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
+/* Badges use the full page width: two columns, three on wide screens. */
 .badge-grid {
   list-style: none;
   margin: 0;
   padding: 0;
+  max-width: none;
   display: grid;
   gap: var(--space-2);
 }
 @media (min-width: 640px) {
   .badge-grid { grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
+}
+@media (min-width: 1100px) {
+  .badge-grid { grid-template-columns: repeat(3, 1fr); column-gap: var(--space-6); row-gap: var(--space-3); }
 }
 .badge {
   display: grid;

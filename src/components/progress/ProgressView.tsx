@@ -4,8 +4,12 @@
  * - Totals: XP, lessons finished, checks answered (out of the checks on this
  *   build plus the Home warm-up), with the XP working shown underneath
  * - Completion per section, one segment per lesson that exists on this build
- * - Calibration as a chart (HTML labels, so text stays 12–13px at any width)
- *   with a chart/table switch beside the heading
+ * - Page head actions: the next lesson as the page's one primary button, then
+ *   Mixed practice and the sample student. Hidden while viewing the sample:
+ *   the sample's next lesson isn't yours, and the ribbon is the way back.
+ * - Calibration as a chart (HTML labels, so text stays 12–13px at any width),
+ *   a legend that says what each series is and how many answers it rests on,
+ *   and the exact numbers as a table behind the page's one disclosure style
  * - Empty state: one message, the warm-up, and the sample student. The one way
  *   into the sample is the button here; the way back is the ribbon's button.
  * - Skill badges (src/core/badges.ts): each rule in plain words, muted until earned
@@ -105,9 +109,21 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
         </div>
       ) : (
         !isSample && (
-          <button type="button" className="button button--quiet pv-profile" onClick={() => store.setActive("sample")}>
-            See a sample student’s progress
-          </button>
+          <div className="pv-head-actions">
+            <div className="pv-actions">
+              {next && (
+                <a className="button pv-next" data-variant="primary" href={next.url}>
+                  {lessonsDone === 0 ? "Start" : "Continue"}: {next.title}
+                </a>
+              )}
+              <a className="button" data-variant={next ? undefined : "primary"} href="/practice/">
+                Mixed practice
+              </a>
+            </div>
+            <button type="button" className="button button--quiet pv-profile" onClick={() => store.setActive("sample")}>
+              See a sample student’s progress
+            </button>
+          </div>
         )
       )}
 
@@ -164,7 +180,6 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
               </details>
             </div>
           </section>
-          {next && <p className="pv-next"><strong>Next up</strong> <a href={next.url}>{next.title} →</a></p>}
 
           <section className="pv-section" aria-labelledby="pv-sections-title">
             <h2 id="pv-sections-title" className="pv-h2">
@@ -221,8 +236,14 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
             {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
               <>
                 <p>New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
-                <ul className="pv-lenses">
-                  {profile.lenses.map(({ lens, count }) => <li key={lens}>{LENS_LABELS[lens]} <strong>{count}</strong></li>)}
+                <p className="pv-lenses__label" id="pv-lenses-label">Lenses you weighed, most used first</p>
+                <ul className="pv-lenses" aria-labelledby="pv-lenses-label">
+                  {profile.lenses.map(({ lens, count }) => (
+                    <li key={lens}>
+                      <span>{LENS_LABELS[lens]}</span>
+                      <span className="pv-lenses__count">{plural(count, "ruling")}</span>
+                    </li>
+                  ))}
                 </ul>
               </>
             )}
@@ -232,7 +253,7 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
       )}
       {isEmpty && model && <Calibration buckets={calibration(answers)} model={model} />}
 
-      <Backup collapsed={isEmpty && canSave} />
+      <Backup collapsed={canSave} />
     </div>
   );
 }
@@ -270,7 +291,6 @@ function Calibration({ buckets, model, isSample = false }: {
   model: ProgressViewProps["model"];
   isSample?: boolean;
 }) {
-  const [table, setTable] = useState(false);
   const total = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
   const hasPoints = total > 0 || (model?.n ?? 0) > 0;
   const learner = isSample ? "Sample student" : "You";
@@ -278,58 +298,63 @@ function Calibration({ buckets, model, isSample = false }: {
     { name: learner, kind: "learner", buckets },
     ...(model ? [{ name: model.name, kind: "model", buckets: model.buckets }] : []),
   ];
+  // Every recorded reply is parsed, unparsed or failed: n is the parsed ones.
+  const modelReplies = model ? model.n + model.unparsed + model.failed : 0;
 
   return (
     <section className="pv-section pv-cal" aria-labelledby="pv-cal-title">
-      <div className="pv-cal__head">
-        <h2 id="pv-cal-title" className="pv-h2">Calibration</h2>
-        {hasPoints && (
-          <button
-            type="button"
-            className="button button--quiet button--small"
-            onClick={() => setTable(!table)}
-            aria-controls="pv-cal-view"
-          >
-            {table ? "Show as a chart" : "Show as a table"}
-          </button>
-        )}
-      </div>
+      <h2 id="pv-cal-title" className="pv-h2">Calibration</h2>
       <div className="pv-cal__body">
         <div>
-          <p>When you say you’re 75% sure, are you right about 75% of the time?</p>
-          <p className="small muted">
-            {total === 0 ? "Answer a check that asks how sure you are to see your calibration."
-              : total < 5 ? `Too early to see a pattern (${plural(total, "answer")}).`
-              : `Based on ${plural(total, "first answer")} with a confidence rating.`}
-          </p>
-          {model && (
-            <>
-              <ul className="pv-cal__legend small">
-                {total > 0 && <li><span className="pv-cal__swatch" aria-hidden="true" />{learner} (n = {total})</li>}
+          <p className="pv-cal__question">When you say you’re 75% sure, are you right about 75% of the time?</p>
+          {total < 5 && (
+            <p className="small muted">
+              {total === 0
+                ? "Answer a check that asks how sure you are to see your own points."
+                : "Too early to see a pattern: with this few answers, one more can move a point a long way."}
+            </p>
+          )}
+          {(total > 0 || model) && (
+            <ul className="pv-cal__legend">
+              {total > 0 && (
+                <li>
+                  <span className="pv-cal__swatch" aria-hidden="true" />
+                  <span>
+                    <strong>{learner}</strong>
+                    <span className="pv-cal__meta">{plural(total, "first answer")} with a confidence rating (n = {total})</span>
+                  </span>
+                </li>
+              )}
+              {model && (
                 <li>
                   <span className="pv-cal__swatch" data-model aria-hidden="true" />
                   <span>
-                    {model.name} · {model.firstDate && <time dateTime={model.firstDate}>{model.firstDate}</time>}
-                    {model.lastDate && model.lastDate !== model.firstDate && <> to <time dateTime={model.lastDate}>{model.lastDate}</time></>}
-                    {" "}(n = {model.n})
+                    <strong>{model.name}</strong>, a recorded AI model
+                    <span className="pv-cal__meta">
+                      Scored on {model.n} of {modelReplies} {modelReplies === 1 ? "reply" : "replies"} (n = {model.n}).
+                      {" "}{model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"} had no readable
+                      answer and confidence, so {model.unparsed === 1 ? "it’s" : "they’re"} left out
+                      {model.failed > 0 && <>; {plural(model.failed, "failed capture")}</>}
+                      {model.omitted > 0 && <>; {plural(model.omitted, "check")} omitted</>}.
+                    </span>
+                    <span className="pv-cal__meta">
+                      Recorded {model.firstDate && <time dateTime={model.firstDate}>{model.firstDate}</time>}
+                      {model.lastDate && model.lastDate !== model.firstDate && <> to <time dateTime={model.lastDate}>{model.lastDate}</time></>}
+                      {" "}· <a href="/about/#calibration-recording">How it was recorded</a>
+                    </span>
                   </span>
                 </li>
-              </ul>
-              <p className="small">
-                A point above the dashed line was right more often than its reported confidence; below it, less often.
-              </p>
-              <p className="small muted">
-                {model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"}
-                {model.failed > 0 && <> · {plural(model.failed, "failed capture")}</>}
-                {" "}· {plural(model.omitted, "check")} omitted.{" "}
-                <a href="/about/#calibration-recording">How it was recorded</a>
-              </p>
-            </>
+              )}
+            </ul>
           )}
         </div>
         {hasPoints && (
-          <div id="pv-cal-view" className="pv-cal__view">
-            {table ? <CalibrationTable series={series} /> : <CalibrationChart series={series} provisional={total < 5} />}
+          <div className="pv-cal__view">
+            <CalibrationChart series={series} provisional={total < 5} />
+            <details className="pv-details disclosure">
+              <summary>Show the numbers as a table</summary>
+              <CalibrationTable series={series} />
+            </details>
           </div>
         )}
       </div>
@@ -433,7 +458,8 @@ function CalibrationChart({ series, provisional }: { series: CalibrationSeries[]
         </div>
       </div>
       <figcaption className="small muted">
-        On the dashed line, the reported confidence matches the percent right. Each point shows right/answered.
+        On the dashed line, confidence matches the percent right. Above it: right more often than reported
+        (underconfident). Below it: right less often (overconfident). Labels show right/answered.
       </figcaption>
     </figure>
   );
