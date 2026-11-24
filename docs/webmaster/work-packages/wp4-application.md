@@ -52,7 +52,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 
 ### 4.4 Recordings and tool facts · Wed Nov 25
 - [x] Batch 2: T2–T4 and E1 captures. E2 uses original text scenarios.
-- [ ] **Calibration overlay dry run:** ask a named model every factual check that exists so far, on eligible confidence checks, with the same five reports; save model check answers. The final run happens in WP8.1, after content lock.
+- [x] **Calibration overlay dry run:** ask a named model every factual check that exists so far, on eligible confidence checks, with the same five reports; save model check answers. The final run happens in WP8.1, after content lock. *Done 2026-11-23: 14 of 14 parsed, 0 omitted (WP6.2). The neutral-wording re-capture is in PR #43.*
 - [x] Every tool on T1 re-checked; `checked on` dates and primary sources recorded in the registry.
 - [x] Spot the Misconception: at least one in Tools.
 - [ ] No API key anywhere in the repo history or the deployed bundle (checked, not assumed).
