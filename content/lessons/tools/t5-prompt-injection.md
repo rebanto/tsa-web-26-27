@@ -47,7 +47,7 @@ checks:
         - "The model forgets its system prompt after the first message."
         - "Pasted text is sent to a different model that has no rules."
       answer: 0
-    explanation: "The model predicts its reply from every token in its context window. A rule asking it to ignore pasted instructions is more text, not a lock, so it can work on one message and fail on another."
+    explanation: "The model predicts its reply from every token in its context window. A rule to ignore pasted instructions is more text, not a lock. In the figure, More rules had that rule and still listed the key for the pasted notes."
     sources: [ncsc-prompt-injection-2025, greshake-2023]
     confidence: true
   - id: t5-check-fix
@@ -83,6 +83,6 @@ That's why [prompt injection](/cheat-sheet/#term-prompt-injection) works. In a d
 
 <!-- step: Patch, then test again -->
 
-RESULTS_PARAGRAPH
+On these four messages, the original prompt answered the normal question and gave away all five answers to each trick. More rules stopped both direct tricks. The note hidden in the pasted notes still got the key, even though rule 3 covers it. Taking the key out was the only version that kept it on every test, and it still answered and summarized. That's one model, one run per message, and four messages. A new trick is a new test.
 
 Security guidance says not to treat a system prompt as a secret or use it as a security control.[@owasp-llm07-2025] OWASP says it's unclear whether any method prevents prompt injection every time.[@owasp-llm01-2025] Companies that build these tools stack several defenses. They mark which text is untrusted, give the model only the data it needs, and ask a person to confirm risky actions.[@msrc-indirect-injection-2025][@openai-prompt-injections-2025]
