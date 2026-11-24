@@ -203,6 +203,6 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
         {selectedCourse && courseAncestors(selected).length > 1 && <p className="atlas__parent">In <button type="button" onClick={() => focusBranch(selectedCourse.parentId)}>{FUNDAMENTALS_COURSES.find((item) => item.id === selectedCourse.parentId)?.title}</button></p>}
       </aside>
     </div>
-    <details className="atlas__how"><summary>How this map works</summary><p>Each topic is a separate course outline. Branches organize the curriculum; they are not an exclusive classification of AI methods or a requirement to finish every parent first. Only published lessons contribute to completion. Opening a node, expanding a branch or viewing planned content earns no XP and records no completion.</p></details>
+    <details className="atlas__how disclosure"><summary>How this map works</summary><p>Each topic is a separate course outline. Branches organize the curriculum; they are not an exclusive classification of AI methods or a requirement to finish every parent first. Only published lessons contribute to completion. Opening a node, expanding a branch or viewing planned content earns no XP and records no completion.</p></details>
   </div>;
 }
