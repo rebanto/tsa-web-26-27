@@ -4,15 +4,15 @@ section: ethics
 order: 5
 title: "Bias in the data"
 status: draft
-# cspell:ignore Chouldechova Northpointe Ramineni Broward
+# cspell:ignore COMPAS compas propublica Publica Dieterich erater Broward recidivated reoffend Kleinberg Mullainathan Raghavan Crossref fulltext NLLB outof petrov Chouldechova Northpointe Ramineni
 predict: "A risk score labels people “higher risk” or “lower risk.” What would make it fair to two groups?"
 predictChoices:
   - label: "Its “higher risk” label is right equally often in both groups"
     reply: "That’s the test Northpointe, the company behind COMPAS, used. In the first case file, see if COMPAS passes it, then switch to the other test."
-  - label: "People who stay out of trouble get wrongly flagged equally often"
+  - label: "People who stay out of trouble get wrongly flagged equally often in both groups"
     reply: "That’s the test ProPublica’s reporters used. In the first case file, see if COMPAS passes it, then switch to the other test."
-  - label: "It has to pass both tests"
-    reply: "Hold on to that. The first case file runs both tests on the same people."
+  - label: "Both of those"
+    reply: "Hold on to that. The first case file checks both on the same people."
 takeaway:
   howItWorks: "A score is built and checked on past records: arrests, human grades, or the text a tokenizer was built from. When groups differ in those records, its mistakes can differ by group."
   so: "Before you trust a score about people, ask which mistakes it makes, who bears them, and who chose the fairness test."
@@ -51,7 +51,7 @@ checks:
     explanation: "Weigh who is hurt by each kind of mistake: a person held or flagged who wouldn’t have been arrested again, or a person released who was. Ask who gets to see how the score works."
     sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016]
     outcome: "ProPublica re-examined the data and stood by its conclusions in July 2016. Northpointe’s report rejected the finding of racial bias and said COMPAS was equally accurate for both groups. Chouldechova and, separately, Kleinberg, Mullainathan and Raghavan showed that when two groups are arrested again at different rates, a score can’t meet both kinds of fairness at once, except in special cases. In 2016, Broward County used the scores in pretrial release hearings."
-    lenses: [benefits-costs, disclosure, verification]
+    lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "Equal error rates sound fairer, but reaching them here would make a “higher risk” label mean a different chance of arrest for Black and white defendants. Equal labels sound fairer, but then the people in the group arrested more often who stay out of trouble are flagged more often."
   - id: e5-ruling-auto-grader
     type: ruling
@@ -65,7 +65,7 @@ checks:
     explanation: "Think about who the grader learned from, who it might score differently, and how a student would ever find out."
     sources: [ramineni-williamson-2018]
     outcome: "In the GRE, e-rater checked a human rater’s score, and a large disagreement sent the essay to more review. ETS reports this prevented an adverse impact on test takers’ scores. When its researchers built the scorer in other ways, some group gaps shrank and others grew."
-    lenses: [benefits-costs, substitution, verification]
+    lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "A teacher checking every essay takes the time the grader was meant to save. Testing group by group needs enough essays from each group to tell a real gap from chance, and one school may not have them."
 sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016, ramineni-williamson-2018, petrov-2023, flores-200-dev-352]
 terms: ["Five Ethical Lenses"]

@@ -1,4 +1,4 @@
-// cspell:ignore Chouldechova Northpointe Ramineni
+// cspell:ignore COMPAS compas propublica Publica Dieterich erater Broward recidivated reoffend Kleinberg Mullainathan Raghavan Crossref fulltext NLLB outof petrov Chouldechova Northpointe Ramineni
 /**
  * E5 figure 4.15 data: published aggregate numbers only. No person here is
  * simulated. Every value is copied from the source named beside it, with the

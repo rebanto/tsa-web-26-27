@@ -148,7 +148,7 @@
 
 # E5 Bias in the data (draft). Opened and checked by Claude (agent) on 2026-11-23;
 # each note says exactly what was compared. A teammate still has to re-check.
-# cspell:ignore Chouldechova Northpointe Dieterich Mendoza Mullainathan Raghavan Ramineni Broward volarisgroup
+# cspell:ignore COMPAS compas propublica Publica Dieterich erater Broward recidivated reoffend Kleinberg Mullainathan Raghavan Crossref fulltext NLLB outof petrov Chouldechova Northpointe Ramineni Mendoza volarisgroup
 - id: propublica-machine-bias-2016
   kind: article
   title: "Machine Bias: There’s software used across the country to predict future criminals. And it’s biased against blacks."
