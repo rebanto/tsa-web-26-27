@@ -1,15 +1,51 @@
 ---
+/** T3 as an autopsy table: the recorded answer is the specimen, dissected claim by claim against evidence cards. */
 import type { WorkshopProps } from "../../components/tools/workshop";
-import FieldNotes from "../../components/tools/FieldNotes.astro";
-import WorkshopFooter from "../../components/tools/WorkshopFooter.astro";
-import EvidenceDesk from "../../figures/T3HallucinationAutopsy.astro";
-import "../../styles/workshop.css";
+import { proseByTitle } from "../../components/tools/workshop";
+import LessonClose from "../../components/tools/LessonClose.astro";
+import AutopsyTable from "../../figures/T3HallucinationAutopsy.astro";
+import { source } from "../../core/content";
+import { citeSourcesInHtml } from "../../core/source-notes";
+import "../../styles/tools.css";
+import "../../styles/t3-autopsy.css";
+
 type Props = WorkshopProps;
+const { lesson } = Astro.props;
+const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
 ---
-<article class="workshop evidence" data-lesson={Astro.props.lesson.id}>
-  <header class="file-head"><p class="wk-tag"><a href="/tools/">Field guide</a> / Evidence file 03</p><h1>The Neptune file</h1><p>A model gave you a discovery year, a moon count and four references. Which parts belong on your slide?</p></header>
-  <div class="file-band"><span>Exhibit A / Recorded answer</span><span>Subject: Neptune</span></div>
-  <p class="file-instruction">Select an underlined claim. Read its evidence, then give it a verdict.</p><EvidenceDesk />
-  <FieldNotes label="Citation sleuth’s notes"><slot /></FieldNotes>
-  <WorkshopFooter {...Astro.props} checkpoint="Which claims hold up?" />
+
+<article class="tk t3x" data-lesson={lesson.id}>
+  <header class="t3x__head">
+    <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>03 · Autopsy table</span></p>
+    <h1>{lesson.title}</h1>
+    <dl class="t3x__sheet">
+      <div><dt>Subject</dt><dd>Neptune, for a class slide</dd></div>
+      <div><dt>Specimen</dt><dd>One recorded model answer</dd></div>
+      <div><dt>Claims to test</dt><dd>3</dd></div>
+    </dl>
+  </header>
+
+  <section class="t3x__procedure" aria-labelledby="t3x-procedure">
+    <h2 id="t3x-procedure" class="visually-hidden">Procedure</h2>
+    <div class="tk-prose" set:html={prose.get("Inspect the answer")} />
+  </section>
+
+  <section class="t3x__table" aria-label={lesson.figure.title}>
+    <AutopsyTable />
+  </section>
+
+  <section class="t3x__findings" aria-label="Findings">
+    <div>
+      <p class="tk-tag">Cause</p>
+      <h2>Why a wrong claim sounds right</h2>
+      <div class="tk-prose" set:html={prose.get("Explain why it sounds right")} />
+    </div>
+    <div>
+      <p class="tk-tag">Procedure for next time</p>
+      <h2>Verify a source</h2>
+      <div class="tk-prose" set:html={prose.get("Verify a source")} />
+    </div>
+  </section>
+
+  <LessonClose {...Astro.props} tone="autopsy" checkpoint="Which claims hold up?" intro="Two questions about the evidence you just weighed." />
 </article>

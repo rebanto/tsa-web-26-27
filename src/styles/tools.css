@@ -1,0 +1,243 @@
+/*
+ * Tools section: pieces every Tools experience shares (tags, prose, the lesson
+ * close and navigation). Each lesson's own layout lives in its own file.
+ */
+.tk {
+  --tk-ink-band: #1d1c1a;
+  --tk-ink-band-text: #f3eee6;
+  --tk-ink-band-muted: #bbb4a9;
+  --tk-ink-band-rule: #3b3831;
+  display: grid;
+  gap: var(--space-7);
+  padding-block: var(--space-4) var(--space-8);
+  min-width: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .tk {
+    --tk-ink-band: #12110f;
+    --tk-ink-band-rule: #34312b;
+  }
+}
+.tk > *,
+.tk * {
+  min-width: 0;
+}
+.tk h1,
+.tk h2,
+.tk h3 {
+  text-wrap: balance;
+}
+
+.tk-tag {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.tk-tag a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: inherit;
+}
+.tk-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin: 0;
+}
+
+/* Lesson prose placed inside an experience. */
+.tk-prose {
+  max-width: var(--measure);
+}
+.tk-prose > :first-child {
+  margin-top: 0;
+}
+.tk-prose > :last-child {
+  margin-bottom: 0;
+}
+.tk-prose ol,
+.tk-prose ul {
+  padding-inline-start: 1.25rem;
+}
+.tk-prose li + li {
+  margin-top: var(--space-2);
+}
+.tk-prose code {
+  overflow-wrap: anywhere;
+}
+/* Source notes stay inline here (the guided layout puts them in a margin). */
+@media (min-width: 1100px) {
+  .tk .source-note__toggle {
+    display: inline;
+  }
+  .tk .source-note__marker {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .tk .source-note__marker::after {
+    content: "";
+  }
+  .tk .source-note__body {
+    display: none;
+    float: none;
+    width: auto;
+    margin: var(--space-2) 0;
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--accent);
+    background: var(--paper-raised);
+  }
+  .tk .source-note__toggle:checked ~ .source-note__body {
+    display: block;
+  }
+}
+
+/* ---------- Lesson close: checks, takeaway, sources, navigation ---------- */
+.tk-close {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  border-top: 2px solid var(--ink);
+}
+.tk-close__head h2 {
+  margin: 0;
+  font-size: var(--step-3);
+  letter-spacing: var(--tracking-heading);
+}
+.tk-close__brief:empty {
+  display: none;
+}
+.tk-close__head p:not(.tk-tag) {
+  margin: var(--space-2) 0 0;
+  max-width: var(--measure);
+  color: var(--ink-muted);
+}
+.tk-close__checks {
+  max-width: var(--column);
+}
+.tk-close__checks .lesson-checks > h2 {
+  display: none;
+}
+@media (min-width: 900px) {
+  .tk-close {
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.2fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+  .tk-close__head {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+.tk-after {
+  display: grid;
+  gap: var(--space-5);
+}
+.tk-after__takeaway {
+  padding: var(--space-5);
+  border-radius: var(--radius-3);
+  background: var(--paper-sunk);
+  transition: opacity 200ms var(--ease);
+}
+.tk-after__takeaway[data-upcoming] {
+  opacity: 0.55;
+}
+.tk-after__so {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-1);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+}
+.tk-after__how {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.tk-after__refs {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.tk-after__refs .mech {
+  margin: 0;
+}
+.tk-after__sources ul {
+  padding-inline-start: 1.25rem;
+}
+.tk-after__sources li + li {
+  margin-top: var(--space-2);
+}
+.tk-after__checked {
+  margin: 0;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+@media (min-width: 900px) {
+  .tk-after {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+}
+
+.tk-nav {
+  display: grid;
+  gap: var(--space-3);
+}
+.tk-nav a {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.tk-nav a:hover {
+  border-color: var(--ink);
+  background: var(--paper-raised);
+}
+.tk-nav a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.tk-nav small {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.tk-nav span {
+  font-weight: var(--weight-strong);
+}
+.tk-nav__next {
+  text-align: end;
+}
+.tk-nav__next span::after {
+  content: " →";
+}
+.tk-nav__prev span::before {
+  content: "← ";
+}
+@media (min-width: 600px) {
+  .tk-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk *,
+  .tk *::before,
+  .tk *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

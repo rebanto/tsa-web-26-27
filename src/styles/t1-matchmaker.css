@@ -1,0 +1,275 @@
+/* T1 Matchmaker: a product-comparison page. */
+.t1 {
+  gap: var(--space-8);
+}
+.t1__head h1 {
+  margin: 0 0 var(--space-4);
+  max-width: 18ch;
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.t1__lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.t1__compare {
+  display: grid;
+  gap: var(--space-5);
+}
+.t1__compare-head h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--step-3);
+  letter-spacing: var(--tracking-heading);
+}
+.t1__how {
+  color: var(--ink-muted);
+}
+.t1__how strong {
+  color: var(--ink);
+}
+
+/* Job chooser */
+.mm {
+  display: grid;
+  gap: var(--space-4);
+}
+.mm__jobs {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mm__legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  font-size: var(--step-2);
+  font-weight: var(--weight-heading);
+}
+.mm__job {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.mm__job input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.mm__job:hover {
+  border-color: var(--ink);
+}
+.mm__job:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.mm__job:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mm__job-name {
+  font-weight: var(--weight-strong);
+}
+.mm__job:has(input:checked) .mm__job-name {
+  color: var(--accent);
+}
+.mm__job-name::before {
+  content: "○ ";
+  font-family: var(--font-mono);
+}
+.mm__job:has(input:checked) .mm__job-name::before {
+  content: "● ";
+}
+.mm__job-what {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+@media (min-width: 600px) {
+  .mm__jobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mm__legend {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .mm__jobs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.mm__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--rule);
+}
+.mm__status {
+  margin: 0;
+}
+
+/* Comparison grid: cards on phones, aligned columns from 900px. */
+.mm__grid {
+  display: grid;
+  gap: var(--space-3);
+}
+.mm__tool {
+  display: grid;
+  align-content: start;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper);
+  overflow: hidden;
+}
+.mm__tool[data-fit] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--paper-raised);
+}
+.mm__cell {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.mm__cell p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+.mm__name {
+  border-top: 0;
+  padding-block: var(--space-4) var(--space-3);
+}
+.mm__tool[data-fit] .mm__name {
+  background: var(--accent-wash);
+}
+.mm__name h3 {
+  margin: var(--space-2) 0 0;
+  font-size: var(--step-1);
+  line-height: var(--leading-tight);
+}
+.mm__badge {
+  display: inline-block;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.mm__tool[data-fit] .mm__badge {
+  color: var(--accent);
+}
+.mm__label {
+  display: block;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.mm__verify p {
+  font-weight: var(--weight-strong);
+}
+.mm__fine {
+  display: none;
+}
+.mm__grid[data-fine-print] .mm__fine {
+  display: block;
+}
+.mm__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+.mm__sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .mm__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .mm__grid {
+    grid-template-columns: repeat(var(--mm-cols, 5), minmax(0, 1fr));
+    gap: 0 var(--space-2);
+  }
+  .mm__tool {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .mm__grid[data-fine-print] .mm__tool {
+    grid-row: span 7;
+  }
+  .mm__cell {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* How to check each kind of answer: three cards from the lesson's list. */
+.t1__verify h2 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--step-3);
+  letter-spacing: var(--tracking-heading);
+}
+.t1__verify-list.tk-prose {
+  max-width: none;
+}
+.t1__verify-list ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: t1-check;
+}
+.t1__verify-list li,
+.t1__verify-list li + li {
+  margin: 0;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-top: 2px solid var(--ink);
+  counter-increment: t1-check;
+}
+.t1__verify-list li::before {
+  content: counter(t1-check, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.t1__verify-list li strong {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--step-1);
+}
+@media (min-width: 900px) {
+  .t1__verify-list ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}

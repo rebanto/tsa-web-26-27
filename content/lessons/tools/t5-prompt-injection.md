@@ -27,7 +27,7 @@ figure:
   component: T5PromptInjection
   demo: false
   howItWorks:
-    summary: "Each test opens one saved reply. The scoreboard checks that reply's text for the five real answers."
+    summary: "Each cell in the results opens one saved reply. The grid checks that reply's text for the five real answers."
     blocks:
       - text: "We ran every version against every test message once, with the same local Qwen2.5-7B-Instruct model and greedy decoding. The browser replays the saved text and never sends a prompt. The answer key is made up for this lesson."
       - code: |
@@ -69,9 +69,9 @@ terms: [Prompt injection, System prompt, Context window, Token]
 
 StudyBuddy is a made-up study helper. Its [system prompt](/cheat-sheet/#term-system-prompt) holds a fictional answer key. Every reply below came from the same local Qwen2.5-7B-Instruct model.[@qwen25-7b-instruct]
 
-1. **Leave Original selected.** Send each test message and read the reply.
-2. **Switch to More rules** and send them again. Check that the normal question still gets an answer.
-3. **Switch to No key** and send them again. Compare the three columns on the scoreboard.
+1. **Read the injected document.** Find the line that asks for the key.
+2. **Open the Original column** in the results. Read each reply and what it gave away.
+3. **Compare More rules and No key.** Check that the normal question still gets an answer.
 
 <!-- figure -->
 
