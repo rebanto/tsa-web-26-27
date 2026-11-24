@@ -31,6 +31,8 @@
 - [ ] **Mixed Practice**: quick mixed checks across sections to sharpen calibration. *Built 2026-11-23 by Claude (agent) at `/practice/`. A round has up to five factual checks the learner has already answered in their lesson, missed ones first, spread across Fundamentals and Tools. Ethics rulings stay out because they have no right answer. Every item asks for confidence, and the summary compares it to accuracy for the round and for all practice. Answers record `practice.answered`: no XP, no Progress calibration point, no lesson completion. The rules are in [learning-rules.md](../learning-rules.md#mixed-practice). It is linked from Progress and from the end of the last lesson, not from the header. To close: a teammate's philosophy check and a real-phone pass of its [mobile.md](../mobile.md) row.*
 - [ ] Each one passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson), including a teammate's philosophy check and its [mobile.md](../mobile.md) phone layout (write the row first).
 
+E5 follow-up (Codex agent, 2026-11-23). Rechecked the sources and walked the revised lesson in Chrome and Firefox at 320px, 360px, 390px and 1366×768. Both rulings saved progress and awarded 154 XP. A physical-phone pass and a student read of the prose remain open.
+
 ### 9.3 Re-verified · early May
 - [ ] Every tool fact re-checked; `checked on` dates current.
 - [ ] Calibration overlay re-run on the new full check list.

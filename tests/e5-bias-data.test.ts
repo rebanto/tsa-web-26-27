@@ -4,7 +4,6 @@ import { encode } from "gpt-tokenizer/encoding/cl100k_base";
 import {
   COMPAS_COUNTS,
   COMPAS_VIEWS,
-  EQUATION_INPUTS,
   ERATER_ARGUMENT_GAPS,
   REARREST_RATE,
   formatGap,
@@ -47,14 +46,17 @@ describe("E5 COMPAS numbers", () => {
     }
   });
 
-  it("Chouldechova's equation 2.4 reproduces ProPublica's false positive rates from the published inputs", () => {
+  it("Chouldechova's equation 2.4 matches row division with exact fractions from the published counts", () => {
     for (const g of GROUPS) {
-      const { p, ppv, fnr, publishedFpr } = EQUATION_INPUTS[g];
-      expect(Math.abs(impliedFalsePositiveRate(p, ppv, fnr) - publishedFpr)).toBeLessThan(0.01);
+      const { survived, recidivated } = COMPAS_COUNTS[g];
+      const arrests = recidivated.low + recidivated.high;
+      const noArrests = survived.low + survived.high;
+      const prevalence = arrests / (arrests + noArrests);
+      const highLabelReliability = recidivated.high / (recidivated.high + survived.high);
+      const missedArrestRate = recidivated.low / arrests;
+      expect(impliedFalsePositiveRate(prevalence, highLabelReliability, missedArrestRate))
+        .toBeCloseTo(survived.high / noArrests, 12);
     }
-    // The How this works panel prints these two results.
-    expect(impliedFalsePositiveRate(0.51, 0.63, 0.28).toFixed(2)).toBe("0.44");
-    expect(impliedFalsePositiveRate(0.39, 0.59, 0.48).toFixed(2)).toBe("0.23");
   });
 });
 

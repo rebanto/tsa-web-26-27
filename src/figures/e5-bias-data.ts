@@ -29,7 +29,7 @@ export const REARREST_RATE: Record<Group, number> = { black: 0.51, white: 0.39 }
 export type Side = "propublica" | "northpointe";
 
 export interface CompasQuestion {
-  /** The same words both sides used for the two error types. */
+  /** The shared error type, phrased in terms of the recorded outcome. */
   label: string;
   /** Who is in the denominator, in plain words. */
   outOf: string;
@@ -53,8 +53,8 @@ export const COMPAS_VIEWS: Record<Side, CompasView> = {
     sourceId: "propublica-machine-bias-2016",
     divides: "rows",
     questions: [
-      { label: "Labeled higher risk, but didn’t re-offend", outOf: "out of everyone who didn’t re-offend", pct: { black: 44.9, white: 23.5 }, decimals: 1 },
-      { label: "Labeled lower risk, yet did re-offend", outOf: "out of everyone who did re-offend", pct: { black: 28.0, white: 47.7 }, decimals: 1 },
+      { label: "Labeled higher risk, no new arrest", outOf: "out of everyone with no new arrest", pct: { black: 44.9, white: 23.5 }, decimals: 1 },
+      { label: "Labeled lower risk, then arrested again", outOf: "out of everyone arrested again", pct: { black: 28.0, white: 47.7 }, decimals: 1 },
     ],
   },
   // Dieterich, Mendoza & Brennan (2016), section 2.1, Northpointe's Main Findings.
@@ -63,8 +63,8 @@ export const COMPAS_VIEWS: Record<Side, CompasView> = {
     sourceId: "northpointe-response-2016",
     divides: "columns",
     questions: [
-      { label: "Labeled higher risk, but didn’t re-offend", outOf: "out of everyone labeled higher risk", pct: { black: 37, white: 41 }, decimals: 0 },
-      { label: "Labeled lower risk, yet did re-offend", outOf: "out of everyone labeled lower risk", pct: { black: 35, white: 29 }, decimals: 0 },
+      { label: "Labeled higher risk, no new arrest", outOf: "out of everyone labeled higher risk", pct: { black: 37, white: 41 }, decimals: 0 },
+      { label: "Labeled lower risk, then arrested again", outOf: "out of everyone labeled lower risk", pct: { black: 35, white: 29 }, decimals: 0 },
     ],
   },
 };
@@ -92,12 +92,6 @@ export const pct = (part: number, whole: number): number => (100 * part) / whole
 export function impliedFalsePositiveRate(p: number, ppv: number, fnr: number): number {
   return (p / (1 - p)) * ((1 - ppv) / ppv) * (1 - fnr);
 }
-
-/** Inputs to equation 2.4 as ProPublica's methodology printed them (PPV, FN rate) and Chouldechova (p). */
-export const EQUATION_INPUTS: Record<Group, { p: number; ppv: number; fnr: number; publishedFpr: number }> = {
-  black: { p: 0.51, ppv: 0.63, fnr: 0.2799, publishedFpr: 0.4485 },
-  white: { p: 0.39, ppv: 0.59, fnr: 0.4772, publishedFpr: 0.2345 },
-};
 
 export const formatPct = (value: number, decimals: number): string => `${value.toFixed(decimals)}%`;
 export const formatGap = (gap: number): string => `${gap > 0 ? "+" : gap < 0 ? "−" : ""}${Math.abs(gap).toFixed(gap !== 0 && Math.abs(gap) < 0.01 ? 3 : 2)}`;
