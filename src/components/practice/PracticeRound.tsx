@@ -209,7 +209,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
 
 function HowPracticeCounts() {
   return (
-    <details className="pv-details practice-rules">
+    <details className="pv-details disclosure practice-rules">
       <summary>How practice counts</summary>
       <dl className="pv-rules">
         <dt>XP</dt>
@@ -316,8 +316,8 @@ function RoundSummary({
                   return (
                     <tr key={level}>
                       <th scope="row">{CONFIDENCE_LABELS[level]}</th>
-                      <td className="mono">{r.n > 0 ? `${r.correct} of ${r.n} right` : "–"}</td>
-                      <td className="mono">
+                      <td>{r.n > 0 ? `${r.correct} of ${r.n} right` : "–"}</td>
+                      <td>
                         {o.correct} of {o.n} right
                       </td>
                     </tr>

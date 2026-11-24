@@ -29,7 +29,7 @@ export function ToolBrowser({ specs, initialTask = "all" }: { specs: ToolSpec[];
               <p className="tool-browser__method">{ANSWER_METHODS[tool.answerMethod] ?? tool.answerMethod}</p>
               <p>{bestUse}</p>
               <p className="tool-browser__verification"><strong>How to verify</strong> {tool.citations}</p>
-              <details>
+              <details className="disclosure">
                 <summary>Access, privacy and sources<span className="visually-hidden"> for {tool.name}</span></summary>
                 <dl className="tool-browser__facts">
                   <div>
