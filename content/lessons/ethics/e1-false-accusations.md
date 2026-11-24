@@ -70,7 +70,7 @@ checks:
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "A live explanation gives the teacher direct evidence, but speaking under pressure may test fluency or confidence as much as the writing skill."
 sources: [liang-2023, al-ali-2026, keller-story-of-my-life, washington-up-from-slavery, franklin-autobiography-library]
-terms: ["Five Ethical Lenses"]
+terms: ["Five Ethical Lenses", Classifier, False positive, "Perplexity (text measure)"]
 ---
 
 <!-- step: Face the flag -->
