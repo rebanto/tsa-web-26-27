@@ -5,7 +5,7 @@
  * reveal four bars. Counts come from the real encoder: the precomputed fixture
  * before the vocabulary loads, the live engine after. Nothing is typed in.
  */
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import tax from "../fixtures/token-tax.json";
 import { hexBytes, showTokenText, type TokenizerEngine, type TokenSnapshot } from "./tokenizer-model";
 import { TOKEN_TAX_PASSAGE as PASSAGE, mostTokens, timesEnglish, tokenTaxRow, type TokenTaxRow } from "./tokenizer-passage";
@@ -47,9 +47,51 @@ function TaxDetail({ row, snapshot }: { row: TokenTaxRow; snapshot: TokenSnapsho
   );
 }
 
-export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
+/**
+ * The first layout of Devanagari and Hangul makes the browser find and shape
+ * fallback fonts. On a 4× throttled phone profile that took about 130 ms of
+ * layout inside the "Compare languages" tap. Measuring the same sentences on
+ * a canvas while the page is idle fills the same font caches without drawing
+ * anything, one sentence per idle period so no single task gets long.
+ */
+function useWarmTextShaping(element: { current: HTMLElement | null }, texts: readonly string[]) {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const idle = window.requestIdleCallback?.bind(window) ?? ((callback: () => void) => window.setTimeout(callback, 200));
+    const cancel = window.cancelIdleCallback?.bind(window) ?? window.clearTimeout.bind(window);
+    let context: CanvasRenderingContext2D | null | undefined;
+    let fonts: string[] = [];
+    let index = 0;
+    let handle = idle(function warmNext() {
+      const node = element.current;
+      if (!node) return;
+      if (context === undefined) {
+        context = document.createElement("canvas").getContext("2d");
+        const style = getComputedStyle(node);
+        const mono = style.getPropertyValue("--font-mono").trim();
+        // The sentences use the text face; their token tiles use the mono face.
+        fonts = [style.fontFamily, mono].filter(Boolean).map((family) => `${style.fontSize} ${family}`);
+      }
+      if (!context) return;
+      const text = texts[index++];
+      if (text === undefined) return;
+      for (const font of fonts) {
+        context.font = font;
+        context.measureText(text);
+      }
+      handle = idle(warmNext);
+    });
+    return () => cancel(handle);
+  }, [element, texts]);
+}
+
+const PASSAGE_TEXTS = PASSAGE.versions.map((version) => version.text);
+
+export const F3TokenTax = memo(function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
   const name = useId();
   const heading = useRef<HTMLHeadingElement>(null);
+  const section = useRef<HTMLElement>(null);
+  useWarmTextShaping(section, PASSAGE_TEXTS);
   const [guess, setGuess] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -64,7 +106,7 @@ export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
   const focusResult = useCallback((element: HTMLParagraphElement | null) => element?.focus(), []);
 
   return (
-    <section className="tax" aria-labelledby={`${name}-title`}>
+    <section className="tax" aria-labelledby={`${name}-title`} ref={section}>
       <h2 className="tax__title" id={`${name}-title`} tabIndex={-1} ref={heading}>Token Tax: four versions of a sentence</h2>
       <ul className="tax__texts">
         {PASSAGE.versions.map((version) => (
@@ -142,4 +184,4 @@ export function F3TokenTax({ engine }: { engine: TokenizerEngine | null }) {
       </p>
     </section>
   );
-}
+});
