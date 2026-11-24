@@ -13,6 +13,10 @@ export const SECTIONS = ["fundamentals", "tools", "ethics"] as const;
 export const Section = z.enum(SECTIONS);
 export type Section = z.infer<typeof Section>;
 
+export const PUZZLE_TYPES = ["prediction", "debugging", "prompt-repair", "hallucination", "model-behavior"] as const;
+export const PuzzleType = z.enum(PUZZLE_TYPES);
+export type PuzzleType = z.infer<typeof PuzzleType>;
+
 /** The sub-question each section answers. One source for every subtitle. */
 export const SECTION_INFO: Record<Section, { name: string; question: string; role: string }> = {
   fundamentals: {

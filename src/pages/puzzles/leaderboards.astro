@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import PuzzleNav from "../../components/puzzles/PuzzleNav.astro";
+import { Leaderboards } from "../../components/puzzles/Leaderboards";
+import { visiblePuzzles, puzzleSummaries } from "../../core/puzzles/catalog";
+import { lessons } from "../../core/content";
+import "../../styles/puzzles.css";
+const catalog = puzzleSummaries(visiblePuzzles(lessons().map(({ url }) => url)));
+---
+<Base title="Puzzle leaderboards">
+  <header class="pz-mast"><h1>Leaderboards</h1><PuzzleNav /></header>
+  <Leaderboards client:load catalog={catalog} />
+</Base>

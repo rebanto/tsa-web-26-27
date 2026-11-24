@@ -72,6 +72,7 @@ function XpTally({ xp, className }: { xp: number; className: string }) {
 }
 
 const UTILITY_LINKS = [
+  { href: "/puzzles/", label: "Puzzles" },
   { href: "/progress/", label: "Progress" },
   { href: "/cheat-sheet/", label: "Cheat Sheet" },
   { href: "/references/", label: "References" },
@@ -132,7 +133,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                 );
               })}
               <li className="desktop-nav__xp">
-                <XpTally xp={xp} className="xp-tally" />
+                {xp > 0 && <XpTally xp={xp} className="xp-tally" />}
               </li>
             </ul>
             <ul className="desktop-nav__group desktop-nav__group--utility">
@@ -141,7 +142,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                   <a
                     className="desktop-nav__link"
                     href={link.href}
-                    aria-current={currentPath === link.href ? "page" : undefined}
+                    aria-current={currentPath.startsWith(link.href) ? "page" : undefined}
                   >
                     {link.label}
                   </a>
@@ -151,7 +152,8 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
           </nav>
 
           <div className="mobile-status">
-            <XpTally xp={xp} className="xp-tally" />
+            <a className="mobile-puzzles" href="/puzzles/" aria-current={currentPath.startsWith("/puzzles/") ? "page" : undefined}>Puzzles</a>
+            {xp > 0 && <XpTally xp={xp} className="xp-tally" />}
             <details className="mobile-meter" ref={meterRef}>
               <summary
                 className="mobile-meter__summary"
@@ -283,12 +285,12 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
       <a className="tab-bar__link" href="/#sections" aria-current={isLearn ? "page" : undefined}>
         Learn
       </a>
-      {UTILITY_LINKS.map((link) => (
+      {UTILITY_LINKS.filter((link) => link.href !== "/puzzles/").map((link) => (
         <a
           key={link.href}
           className="tab-bar__link"
           href={link.href}
-          aria-current={currentPath === link.href ? "page" : undefined}
+          aria-current={currentPath.startsWith(link.href) ? "page" : undefined}
         >
           {link.label}
         </a>
