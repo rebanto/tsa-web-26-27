@@ -12,7 +12,7 @@
 | A. Feedback | State judge feedback, triage | 9.1 | |
 | B. Fundamentals P1 | F4 Context window, F5 Temperature | 9.2 | F4 drafted 2026-11-23 (Claude agent) |
 | C. Tools P1 | T5 Prompt injection | 9.2 | |
-| D. Ethics P1 | E5 Bias in the data, E6 Energy & privacy receipt | 9.2 | |
+| D. Ethics P1 | E5 Bias in the data, E6 Energy & privacy receipt | 9.2 | E5 drafted 2026-11-23 (Claude agent) |
 | E. Practice + re-verify | Mixed Practice page, facts, recordings | 9.2, 9.3 | |
 | F. Release | QA, blind test, freeze, interview refresh | 9.4 | |
 
@@ -26,7 +26,7 @@
 - [ ] **F4 Context window spotlight** (`4.4`): a 45-token window over a short school chat; older rules slide out. Adds mechanism `context-window`; T2 and T4 add it to `because`. *Drafted 2026-11-23 by Claude (agent) as `f4-context-window` (draft, visible on PR previews only). T4 doesn't discuss the context window today, so only T2 gains the `because` link when F4 ships. To ship: a philosophy check by a teammate or agent that didn't write it, then flip `status`, add `context-window` to T2's `because`, and add F4 to the glossary's Context window entry.*
 - [ ] **F5 Temperature** (`4.5`): a slider over recorded distributions; the bars flatten.
 - [ ] **T5 Prompt injection & AI defense** (`4.10`): recorded injection cases; patch a leaky system prompt without breaking normal help. `because: next-token-probability` (plus `context-window` once F4 ships).
-- [ ] **E5 Bias in the data** (`4.15`): COMPAS and automated grading / multilingual bias. `because: learning-from-data, tokens` (the Token Tax). No threshold slider.
+- [ ] **E5 Bias in the data** (`4.15`): COMPAS and automated grading / multilingual bias. `because: learning-from-data, tokens` (the Token Tax). No threshold slider. *Drafted 2026-11-23 by Claude (agent) as `e5-bias-data` (draft, visible on PR previews only). Three case files built from published aggregates only: ProPublica's COMPAS counts read two ways (ProPublica's and Northpointe's percentages, with Chouldechova's re-arrest rates and the impossibility result), ETS's e-rater vs. human score gaps (Ramineni & Williamson 2018, Table 6), and F3's Token Tax counts. Two rulings with all five lenses. Sources opened and checked by the authoring agent; to ship: a philosophy check by a teammate or agent that didn't write it (including a re-check of each source note), a real-phone pass, then flip `status`.*
 - [ ] **E6 Energy & privacy receipt** (`4.16`): sourced estimates with ranges, text vs. image vs. video; free vs. school account retention.
 - [ ] **Mixed Practice**: quick mixed checks across sections to sharpen calibration.
 - [ ] Each one passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson), including a teammate's philosophy check and its [mobile.md](../mobile.md) phone layout (write the row first).
