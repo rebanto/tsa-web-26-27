@@ -9,13 +9,13 @@ predict: "A risk score labels people “higher risk” or “lower risk.” What
 predictChoices:
   - label: "Its “higher risk” label is right equally often in both groups"
     reply: "That’s the test Northpointe, the company behind COMPAS, used. In the first case file, see if COMPAS passes it, then switch to the other test."
-  - label: "People who stay out of trouble get wrongly flagged equally often in both groups"
+  - label: "Among people with no new arrest, both groups are wrongly flagged equally often"
     reply: "That’s the test ProPublica’s reporters used. In the first case file, see if COMPAS passes it, then switch to the other test."
   - label: "Both of those"
     reply: "Hold on to that. The first case file checks both on the same people."
 takeaway:
-  howItWorks: "A score is built and checked on past records: arrests, human grades, or the text a tokenizer was built from. When groups differ in those records, its mistakes can differ by group."
-  so: "Before you trust a score about people, ask which mistakes it makes, who bears them, and who chose the fairness test."
+  howItWorks: "Arrest records shape how a risk score is evaluated. Human grades shape what an essay scorer learns. Training text shapes which pieces a tokenizer uses."
+  so: "Before you trust a score about people, ask which records were used, who bears the mistakes, and who chose the fairness test."
   sources: [chouldechova-2017, ramineni-williamson-2018, petrov-2023]
 because: [learning-from-data, tokens]
 figure:
@@ -26,16 +26,16 @@ figure:
   component: E5BiasCases
   demo: false
   howItWorks:
-    summary: "Every number is quoted from its source; the figure only draws it. One equation from Chouldechova (2017) shows why the two COMPAS counts can't both come out equal."
+    summary: "The COMPAS charts use published rates. Both teams count the same people as mistakes, then divide by different totals."
     blocks:
-      - text: "ProPublica divides each row of its table: of the people who weren't arrested again, how many were labeled higher risk? Northpointe divides each column: of the people labeled higher risk, how many weren't arrested again? The bold cell is the top of both fractions."
+      - text: "For wrongly flagged Black defendants, ProPublica divided 805 by 1,795 (everyone with no new arrest). Northpointe divided 805 by 2,174 (everyone labeled higher risk). The outlined cell supplies the 805 in both calculations."
       - code: "false positive rate = p / (1 − p) × (1 − PPV) / PPV × (1 − FNR)"
         lang: text
         caption: "Chouldechova's equation 2.4. p: share arrested again. PPV: share of “higher risk” labels that were right. FNR: share of people arrested again who were labeled lower risk."
-      - code: "Black: 0.51 / 0.49 × 0.37 / 0.63 × 0.72 ≈ 0.44\nWhite: 0.39 / 0.61 × 0.41 / 0.59 × 0.52 ≈ 0.23"
+      - code: "Black: 805 / 1,795 ≈ 44.85%\nWhite: 349 / 1,488 ≈ 23.45%"
         lang: text
-        caption: "Published inputs: p from Chouldechova, PPV (0.63 and 0.59) and FNR (28% and 48%) from ProPublica's methodology. The results match ProPublica's 44.9% and 23.5% up to rounding. With PPV about equal and p different, the two error rates can't both be equal across groups."
-      - text: "The essay bars are e-rater's average score minus the human average from Ramineni and Williamson's Table 6, drawn from a zero line. The token bars are counts from the same tokenizer fixture as Fig. 4.3. tests/e5-bias-data.test.ts recomputes ProPublica's and Northpointe's percentages from ProPublica's counts and checks this equation."
+        caption: "Putting the exact fractions for p, PPV and FNR from the tables into the equation gives these same divisions. ProPublica's article reports 44.9% and 23.5%."
+      - text: "The essay bars show the average score gap listed in Ramineni and Williamson's Table 6. The token bars reuse Fundamentals lesson 3's counts for the four FLORES-200 translations."
   config: {}
 checks:
   - id: e5-ruling-risk-test
@@ -45,14 +45,14 @@ checks:
     payload:
       options:
         - "Northpointe’s: a “higher risk” label is right equally often in each group"
-        - "ProPublica’s: people who aren’t arrested again are wrongly flagged equally often in each group"
+        - "ProPublica’s: each kind of mistake happens equally often in both groups, among people with the same arrest outcome"
         - "If it can’t pass both, the county shouldn’t use it"
-      newEvidence: "With only COMPAS’s “High” label counted as higher risk, ProPublica found Black defendants who weren’t arrested again were labeled high risk three times as often as white defendants (16% vs. 5%). Northpointe found the scores separated people who were and weren’t arrested again equally well in both groups (a measure called AUC: 0.69 for each)."
+      newEvidence: "With only COMPAS’s “High” label counted as higher risk, ProPublica still found a gap among defendants with no new arrest (16% flagged for Black defendants and 5% for white defendants). Northpointe found almost the same ability to rank people by risk of re-arrest in each group (AUC rounded to 0.69 for each)."
     explanation: "Weigh who is hurt by each kind of mistake: a person held or flagged who wouldn’t have been arrested again, or a person released who was. Ask who gets to see how the score works."
     sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016]
-    outcome: "ProPublica re-examined the data and stood by its conclusions in July 2016. Northpointe’s report rejected the finding of racial bias and said COMPAS was equally accurate for both groups. Chouldechova and, separately, Kleinberg, Mullainathan and Raghavan showed that when two groups are arrested again at different rates, a score whose labels are right equally often can’t also make both kinds of mistake equally often, except in special cases. In 2016, Broward County used the scores in pretrial release hearings."
+    outcome: "ProPublica re-examined the data and stood by its conclusions in July 2016. Northpointe rejected its finding of racial bias and pointed to similar predictive values and similar ability to rank risk in both groups. In Broward County, the scores were used to help inform decisions about pretrial release."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
-    counterArgument: "Equal error rates sound fairer, but reaching them here would make a “higher risk” label mean a different chance of arrest for Black and white defendants. Equal labels sound fairer, but then both kinds of mistake can’t be equal across groups. Here, Black defendants who weren’t arrested again were flagged almost twice as often."
+    counterArgument: "Matching both error rates can make the same label mean a different chance of re-arrest. Matching what the higher-risk label means can leave a gap in who gets wrongly flagged or missed."
   - id: e5-ruling-auto-grader
     type: ruling
     theme: fairness
@@ -64,7 +64,7 @@ checks:
         - "Use it for practice feedback only, never for grades"
     explanation: "Think about who the grader learned from, who it might score differently, and how a student would ever find out."
     sources: [ramineni-williamson-2018]
-    outcome: "In the GRE, e-rater checked a human rater’s score, and a large disagreement sent the essay to more review. ETS reports this prevented an adverse impact on test takers’ scores. When its researchers built the scorer in other ways, some group gaps shrank and others grew."
+    outcome: "In the version of the GRE that ETS studied, e-rater checked a human rater’s score. A large disagreement sent the essay to additional human raters. ETS reports that this protected reported scores from the group gaps it observed. Other versions of the scorer narrowed some gaps and widened others."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "A teacher checking every essay takes the time the grader was meant to save. Testing group by group needs enough essays from each group to tell a real gap from chance, and one school may not have them."
 sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016, ramineni-williamson-2018, petrov-2023, flores-200-dev-352]
@@ -73,9 +73,9 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Same data, two answers -->
 
-In 2016, ProPublica reporters took the COMPAS risk scores of people arrested in Broward County, Florida, and checked who was arrested again within two years.[@propublica-machine-bias-2016] They reported that the score was biased against Black defendants. Northpointe, the company behind COMPAS, said it wasn't.[@northpointe-response-2016]
+In 2016, ProPublica compared COMPAS scores in Broward County, Florida, with new arrests within two years. It reported bias against Black defendants.[@propublica-machine-bias-2016] Northpointe, the company behind COMPAS, disputed that finding.[@northpointe-response-2016]
 
-Two more case files follow: a program that grades essays, and the tokenizer from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/).
+Then compare essay scores and the counts from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/).
 
 <!-- step: Open the case files -->
 
@@ -87,12 +87,12 @@ Two more case files follow: a program that grades essays, and the tokenizer from
 
 <!-- step: Why both can be true -->
 
-Here, 51% of Black defendants and 39% of white defendants were arrested again.[@chouldechova-2017] When those rates differ, a score whose “higher risk” label is right equally often in both groups can't also make both kinds of mistake equally often. If it misses people who re-offend equally often in both groups, then in the group arrested more often, people who stay out of trouble get flagged more often. Kleinberg and colleagues proved a general version.[@kleinberg-2016]
+In this sample, 51% of Black defendants and 39% of white defendants were arrested again.[@chouldechova-2017] If a higher-risk label is equally reliable in both groups and is sometimes right and sometimes wrong, different re-arrest rates mean at least one of the two error rates has to differ. Kleinberg and colleagues proved a related trade-off for scores that give a probability.[@kleinberg-2016]
 
 So the math can't choose the test. Which mistake matters more, and who bears it, is a question for the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses).
 
 <!-- step: Grades and languages -->
 
-ETS trained its e-rater program to predict the scores human raters gave.[@ramineni-williamson-2018] It scored argument essays from test takers in China higher than humans did, and essays from African American test takers lower. The researchers’ review suggested it overvalued organization and development, which rise with essay length.
+ETS trained e-rater to predict human scores. In one study its average for argument essays written at test centers in China was above the human average. For African American test takers, it was below. ETS researchers found that e-rater appeared to give extra weight to organization and development, features linked to essay length.[@ramineni-williamson-2018]
 
-A tokenizer's pieces come from the text it was built from. Where a service charges per token, users of some languages pay at least 2.5 times more than English users for the same task.[@petrov-2023]
+The text used to train a tokenizer shapes its vocabulary. If billing is per token, a translation that takes twice as many tokens costs twice as much to process as input.[@petrov-2023]
