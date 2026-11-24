@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { WARMUP_CARDS, WARMUP_CHOICES, WARMUP_QUESTION } from "../../src/components/home/warmup-cards";
 import { getCheckType } from "../../src/core/contracts/checks";
 import type { CalibrationRetry, ModelAnswerCapture, ModelCheckAnswer } from "../../src/core/contracts/model-answers";
-import { CONFIDENCE_LEVELS } from "../../src/core/contracts/vocab";
+import { CONFIDENCE_LEVELS, type Confidence } from "../../src/core/contracts/vocab";
 import type { LessonEntry } from "../../src/core/validate";
 
 export const CALIBRATION_FILE = "content/recorded/model-answers/qwen25-7b-instruct.json";
@@ -21,9 +21,9 @@ const liveStateOmissions: ReadonlyMap<string, string> = new Map();
 
 // The five reports exactly as the prompt names them. "33%" also names the "about 33%"
 // report (the dry run's replies used it). Any other wording stays unparsed.
-const reports = new Map<string, number>([
+const reports = new Map<string, Confidence>([
   ...CONFIDENCE_LEVELS.map((level) => [level === 1 / 3 ? "about 33%" : `${Math.round(level * 100)}%`, level] as const),
-  ["33%", 1 / 3],
+  ["33%", CONFIDENCE_LEVELS[1]],
 ]);
 
 function textCheck(checkId: string, question: string, options: readonly string[], answer: number): TextCheck {
