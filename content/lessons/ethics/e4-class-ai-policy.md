@@ -56,7 +56,7 @@ checks:
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "A full rewrite may give the teacher a clean record of the student's interpretation. It also costs time and can discard sound measurements the student already recorded."
 sources: [unesco-student-ai-framework-2024, nist-genai-profile-2024, liang-2023, moffatt-v-air-canada-2024, mla-ai-disclosure, apa-ai-disclosure]
-terms: ["Five Ethical Lenses"]
+terms: ["Five Ethical Lenses", "AI disclosure (MLA and APA)"]
 ---
 
 <!-- step: Pick the skill to protect -->

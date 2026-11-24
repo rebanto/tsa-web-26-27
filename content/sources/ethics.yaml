@@ -122,6 +122,18 @@
   verified: true
   note: "Verified by Codex (agent), 2026-11-23, against the MLA staff article dated August 13, 2025. It explains how to describe the role of AI in a work in addition to citing generated material."
 
+- id: mla-cite-generative-ai
+  kind: web
+  title: "How do I cite generative AI in MLA style? (Updated and Revised)"
+  authors: [Modern Language Association]
+  year: 2025
+  container: MLA Style Center
+  url: https://style.mla.org/citing-generative-ai-updated-revised/
+  accessed: "2026-11-24"
+  usedIn: [site]
+  verified: true
+  note: "Verified by Claude (agent), 2026-11-24, for the Cheat Sheet's AI disclosure term: the page (published August 13, 2025) supersedes the March 2023 post. It does not recommend treating the AI tool as an author, puts a description of what was generated in the Title of Source, the tool in the Title of Container, then the model version, the company and the date the content was generated."
+
 - id: apa-ai-disclosure
   kind: web
   title: "Citing generative AI in APA Style: Part 1—Reference formats"
