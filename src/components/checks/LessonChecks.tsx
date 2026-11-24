@@ -30,6 +30,7 @@ import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "./CheckBar";
 import { ConfidenceDial } from "./ConfidenceDial";
 import { answerKey } from "./answer-keys";
+import { usePracticeMode } from "./practice-mode";
 
 /** A registry source, resolved on the server so the reveal can name it. */
 export interface CheckSource {
@@ -145,7 +146,7 @@ function CheckCard({
   );
 }
 
-interface SingleCheckProps {
+export interface SingleCheckProps {
   check: Check;
   lessonId: string;
   sources: CheckSource[];
@@ -156,7 +157,8 @@ interface SingleCheckProps {
   cardRef: RefObject<HTMLDivElement | null>;
 }
 
-function CheckBody(props: SingleCheckProps) {
+/** One check's body. Mixed Practice renders it inside a `PracticeMode` provider. */
+export function CheckBody(props: SingleCheckProps) {
   const { check } = props;
   if (check.type === "ruling") return <EthicsRulingCheck {...props} />;
   if (check.type === "sort") return <SortCheck {...props} />;
@@ -220,6 +222,12 @@ function recordFactual(check: Check, lessonId: string, correct: boolean, confide
   return at;
 }
 
+/** Lesson answers record `check.answered`; inside a practice round the round records them. */
+function useRecordFactual(): typeof recordFactual {
+  const practice = usePracticeMode();
+  return practice ? practice.record : recordFactual;
+}
+
 function KeyHint({ options, verb = "choose" }: { options: number; verb?: string }) {
   return (
     <p className="check-card__keys">
@@ -253,6 +261,7 @@ function SubmitBar({
 }
 
 function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRef }: SingleCheckProps) {
+  const record = useRecordFactual();
   const payload = check.payload as { options: string[]; answer: number };
   const [choice, setChoice] = useState<number | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
@@ -262,13 +271,14 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
   const canAnswer = choice !== null && (check.confidence !== true || confidence !== null);
   const correct = choice === payload.answer;
 
+  const practice = usePracticeMode();
   const [tries, setTries] = useState(0);
   const [gaveUp, setGaveUp] = useState(false);
   // A wrong answer branches: try again or see the answer. Everything shows once it's right or shown.
   const full = correct || gaveUp;
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(recordFactual(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct, confidence));
     onDone();
   };
   const retry = () => {
@@ -282,7 +292,11 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
   return (
     <div>
       <p className="check-card__prompt">{check.prompt}</p>
-      {tries > 0 && !revealed && <p className="check-card__retry">Second try: pick again. Only your first answer earns XP.</p>}
+      {tries > 0 && !revealed && (
+        <p className="check-card__retry">
+          {practice ? "Second try: pick again. Your practice record keeps your first try." : "Second try: pick again. Only your first answer earns XP."}
+        </p>
+      )}
       <KeyHint options={payload.options.length} />
       <fieldset className="mc-list" disabled={revealed}>
         <legend className="visually-hidden">Your answer</legend>
@@ -318,6 +332,7 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
 }
 
 function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRef }: SingleCheckProps) {
+  const record = useRecordFactual();
   const payload = check.payload as { bins: string[]; items: Array<{ label: string; bin: number }> };
   const [selectedItem, setSelectedItem] = useState<number>(0);
   const [assignments, setAssignments] = useState<Record<number, number>>({});
@@ -341,7 +356,7 @@ function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRe
 
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(recordFactual(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct, confidence));
     onDone();
   };
   // Number keys put the selected item in that bin.
@@ -412,6 +427,7 @@ function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRe
 }
 
 function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRef }: SingleCheckProps) {
+  const record = useRecordFactual();
   const payload = check.payload as { segments: string[]; answer: number[] };
   const [selected, setSelected] = useState<number[]>([]);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
@@ -428,7 +444,7 @@ function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, c
 
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(recordFactual(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct, confidence));
     onDone();
   };
   useAnswerKeys(cardRef, { options: payload.segments.length, revealed, onPick: toggle, onSubmit: submit, onNext });
@@ -461,6 +477,7 @@ function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, c
 }
 
 function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRef }: SingleCheckProps) {
+  const record = useRecordFactual();
   const payload = check.payload as { segments: string[]; wrong: number; fix: string };
   const [picked, setPicked] = useState<number | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
@@ -472,7 +489,7 @@ function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, next
 
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(recordFactual(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct, confidence));
     onDone();
   };
   useAnswerKeys(cardRef, { options: payload.segments.length, revealed, onPick: (i) => !revealed && setPicked(i), onSubmit: submit, onNext });
@@ -673,9 +690,11 @@ function SourceLine({ sources }: { sources: CheckSource[] }) {
 }
 
 function NextButton({ onNext, label }: { onNext: () => void; label: string }) {
+  // Lesson checks continue down the page; a practice round moves on to its next item.
+  const practice = usePracticeMode();
   return (
     <button type="button" className="button check-reveal__next" onClick={onNext}>
-      {label} ↓
+      {label} {practice ? "→" : "↓"}
     </button>
   );
 }
@@ -708,9 +727,11 @@ export function FactualReveal({
   nextLabel: string;
 }) {
   const events = useMineProgressEvents();
+  const practice = usePracticeMode();
   const summary = factualRevealSummary(events, check.id, answeredAt);
   const ref = useFocusOnMount();
-  const cal = summary.calibration;
+  // Practice answers are never first answers: no XP line, no Progress calibration update.
+  const cal = practice ? undefined : summary.calibration;
 
   return (
     <div className="check-reveal" role="status" tabIndex={-1} ref={ref}>
@@ -733,7 +754,11 @@ export function FactualReveal({
         </>
       )}
       <p className="check-reveal__meta mono">
-        {summary.first ? <span className="check-reveal__xp">+{summary.xp} XP</span> : "No XP this time: only your first answer to a check counts."}
+        {practice
+          ? "Practice: no XP, and your Progress calibration chart stays as it was."
+          : summary.first
+            ? <span className="check-reveal__xp">+{summary.xp} XP</span>
+            : "No XP this time: only your first answer to a check counts."}
       </p>
       {cal && (
         <p className="check-reveal__calibration">
