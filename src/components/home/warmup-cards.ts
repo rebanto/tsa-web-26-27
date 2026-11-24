@@ -1,7 +1,15 @@
+export type WarmupPick = "rules" | "learned";
+
+export const WARMUP_QUESTION = "Does it follow rules a person wrote, or patterns it learned from examples?";
+export const WARMUP_CHOICES = [
+  { value: "rules", label: "Hand-written rules" },
+  { value: "learned", label: "Learned from examples" },
+] as const;
+
 interface WarmupCard {
   id: string;
   label: string;
-  answer: "rules" | "learned";
+  answer: WarmupPick;
   why: string;
 }
 

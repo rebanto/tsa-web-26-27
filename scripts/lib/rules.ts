@@ -25,7 +25,10 @@ export function checkRules(files: readonly SourceFile[]): string[] {
     }
 
     // 2. Anything that pulls recorded output in must render it through the provenance card.
-    const importsRecorded = /from\s+["'][^"']*core\/recorded(?:\.ts)?["']/.test(text);
+    // The Progress loader exports only derived bucket statistics and attribution.
+    const importsRecorded = /from\s+["'][^"']*core\/recorded(?:\.ts)?["']/.test(
+      text.replace(/import\s*\{\s*modelCalibration\s*,?\s*\}\s*from\s*["'][^"']*core\/recorded(?:\.ts)?["']/g, ""),
+    );
     if (importsRecorded && !isCard && !PROVENANCE_CARD.test(text)) {
       errors.push(`${path}: uses recorded model output without ProvenanceCard. Every model output shows its model and date.`);
     }

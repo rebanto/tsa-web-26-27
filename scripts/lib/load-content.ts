@@ -6,8 +6,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import matter from "gray-matter";
 import { parse as parseYaml } from "yaml";
-import { ModelCheckAnswer, RecordedOutput } from "../../src/core/contracts/registry";
+import { RecordedOutput } from "../../src/core/contracts/registry";
+import { ModelAnswerCapture } from "../../src/core/contracts/model-answers";
 import { recordedCatalogErrors } from "../../src/core/recorded-validation";
+import { CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan } from "./calibration-checks";
 import { recordingIntegrityErrors } from "./recording-integrity";
 import {
   crossValidate,
@@ -38,7 +40,7 @@ export interface LoadResult {
   counts: { lessons: number; sources: number; terms: number; recorded: number };
 }
 
-export function loadContent(root: string): LoadResult {
+export function loadContent(root: string, { validateCalibration = true } = {}): LoadResult {
   const errors: string[] = [];
   const rel = (p: string) => relative(root, p).replace(/\\/g, "/");
   function readYaml(file: string): { ok: true; data: unknown } | { ok: false } {
@@ -88,30 +90,48 @@ export function loadContent(root: string): LoadResult {
 
   let recorded = 0;
   const outputs: RecordedOutput[] = [];
-  const answers: ModelCheckAnswer[] = [];
-  for (const [folder, schema] of [
-    ["content/recorded/outputs", RecordedOutput],
-    ["content/recorded/model-answers", ModelCheckAnswer],
-  ] as const) {
-    for (const file of walk(join(root, folder), ".json")) {
+  for (const file of walk(join(root, "content/recorded/outputs"), ".json")) {
+    try {
+      const parsed = RecordedOutput.array().safeParse(JSON.parse(readFileSync(file, "utf8")));
+      if (parsed.success) {
+        recorded += parsed.data.length;
+        outputs.push(...parsed.data);
+        parsed.data.forEach((record) => errors.push(...recordingIntegrityErrors(record)));
+      } else errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
+    } catch {
+      errors.push(`${rel(file)}: recording file is not readable JSON.`);
+    }
+  }
+
+  for (const file of walk(join(root, "content/recorded/model-answers"), ".json")) {
+    if (rel(file) !== CALIBRATION_FILE) {
+      errors.push(`${rel(file)}: unexpected model calibration file.`);
+      continue;
+    }
+    let raw: unknown;
+    try {
+      raw = JSON.parse(readFileSync(file, "utf8"));
+    } catch {
+      errors.push(`${rel(file)}: calibration capture is not readable JSON.`);
+      continue;
+    }
+    const parsed = ModelAnswerCapture.safeParse(raw);
+    if (!parsed.success) {
+      errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
+      continue;
+    }
+    recorded += parsed.data.answers.length;
+    if (validateCalibration) {
       try {
-        const parsed = schema.array().safeParse(JSON.parse(readFileSync(file, "utf8")));
-        if (parsed.success) {
-          recorded += parsed.data.length;
-          if (folder === "content/recorded/outputs") {
-            const items = parsed.data as RecordedOutput[];
-            outputs.push(...items);
-            items.forEach((record) => errors.push(...recordingIntegrityErrors(record)));
-          } else answers.push(...parsed.data as ModelCheckAnswer[]);
-        } else errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
-      } catch {
-        errors.push(`${rel(file)}: recording file is not readable JSON.`);
+        errors.push(...calibrationCaptureErrors(parsed.data, calibrationPlan(lessons)));
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : "Invalid calibration plan.");
       }
     }
   }
 
   const bundle = { lessons, sources, glossary };
-  errors.push(...recordedCatalogErrors(outputs, answers));
+  errors.push(...recordedCatalogErrors(outputs));
   errors.push(...crossValidate(bundle));
   return { bundle, errors, counts: { lessons: lessons.length, sources: sources.length, terms: glossary.length, recorded } };
 }

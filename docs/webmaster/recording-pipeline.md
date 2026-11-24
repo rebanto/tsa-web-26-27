@@ -65,6 +65,43 @@ Both illustrate the spec's warning: "one word only" still produced several token
 
 The team lead requested one additional F3 capture using the same prompt format and settings as the Paris run. The manifest is [f3-next-token-mars.json](../../scripts/recordings/f3-next-token-mars.json). Codex waited for 13.6 GiB of available physical memory, reused the local recorder environment, and executed the manifest once offline. The model supplied a name for a person walking on Mars. The completed capture is displayed unchanged through ProvenanceCard, with NASA's independent evidence next to it.
 
+## Calibration checks
+
+Progress compares first learner answers with a recorded run of Qwen2.5-7B-Instruct at the commit above, using bfloat16 on the CPU and greedy decoding (temperature 0). The plan includes the four Home warm-up cards and every shipped factual check marked `confidence: true`. It presents the learner-facing wording and options in order. The model replies with a single option number and one of the same five confidence reports. This is the model's stated confidence in its choice.
+
+```sh
+npm run record -- --calibration --dry-run
+npm run record -- --calibration --execute
+npm run validate
+```
+
+Use the local environment and cache from the setup above. Set `HF_HUB_OFFLINE=1` once the pinned weights are cached to run the capture offline. The dry run lists every prompt and identifies any checks omitted because their live figure state cannot be put into text.
+
+The [capture directory](../../content/recorded/model-answers/) holds the exact prompts, unedited replies, capture dates, grading against the lesson answer keys and the omissions with reasons. Replies must end normally and contain exactly one allowed option number and report, such as `2, 75%`. The reply code `33%` maps to one third. A reply that fails these checks stays in the capture as unparsed. A failed attempt has a reason instead of a reply. Only parsed replies enter the chart's sample size.
+
+Each prompt gets one attempt. After a question or its choices change, rerun the command to capture the changed prompt and preserve all unchanged results. A changed answer key alone regrades the saved choice. CI compares the capture against the current shipped checks, Home cards and answer keys (`npm run validate` and `tests/calibration-recording.test.ts` fail on a stale prompt). The final release run must cover the check list locked in WP7.
+
+Raw responses and receipts stay in `.recordings/calibration/`, keyed by check and request fingerprint. The recorder runs one item at a time. A resumed run reuses any saved response. If the runner fails, the receipt records why and prevents an automatic retry of the item. A run that finds a `pending` receipt with no reply stops and asks for review.
+
+**One exception: a crash with no output.** If the computer crashed or restarted during an attempt and no reply was saved, that one check may be captured once more:
+
+```sh
+npm run record -- --calibration --execute --retry-interrupted CHECK_ID --reason "What stopped the first attempt."
+```
+
+The first receipt is kept as `<check>-<fingerprint>.interrupted.receipt` with the reason. The saved answer carries `retry: { firstAttemptStarted, reason }`, so the record shows it was a second attempt. A check gets one retry. A reply that was saved, including an unparsed one, is never retried.
+
+### Calibration capture (2026-11-23 evening, dated 2026-11-24 UTC)
+
+The plan had 14 items: the four Home warm-up cards and 10 shipped factual confidence checks (F2, F3 ×2, F4, T1 ×3, T3 ×2, T4). No check was omitted: each states the figure facts it needs in its own question. Codex ran the capture and the Claude agent finished it. The model ran offline from the cached pinned weights, one item at a time.
+
+- All 14 replies parsed. The model reported "about 33%" for every item and was right on 11 of 14 (79%), so on this list it was underconfident.
+- Wrong: `warmup-calculator` and `warmup-thermostat` (chose "Learned from examples" for a rule-based device), and `f4-check-outside` (chose "All of it").
+- `warmup-calculator` is a second attempt. The first attempt (started 23:57 UTC) produced no output because Windows rebooted. Its receipt is kept as `.interrupted.receipt`, and the answer carries the `retry` note.
+- Caveat: the format line names `33%` as the code for one third, so the instruction mentions 33% twice. That may have anchored the model's choice of report. Each prompt was captured once, and none was re-run to change the result. A change to the prompt wording would need a full re-capture and review before the WP8.1 run.
+
+**Memory:** the 7B model in bfloat16 takes about 15 GB of RAM on this 32 GB computer, and it took about 10 minutes to load from disk. Run nothing else heavy during a capture: no builds, preview servers, browsers or second model process.
+
 ## OpenAI provider (paid, unused)
 
 ## Commands
@@ -102,7 +139,6 @@ Provenance records the provider response ID, requested model, capture time, requ
 - Only completed assistant text responses are published. Incomplete responses, refusals, missing requested probabilities, malformed fields or token bytes that fail to reconstruct the output stop the capture. Any received raw response stays local for review.
 - Candidate probabilities are `exp(logprob)` from the API. A top-k list may sum to less than one. It is not re-scaled to 100%; the unlisted probability mass belongs to other tokens.
 - CI validates schemas, duplicate output IDs/model answers, token bytes, edit rules, output hashes and prompt/settings fingerprints. Real content requires provenance. Legacy synthetic development fixtures can still use the old shape outside `content/recorded/`.
-- The pipeline currently captures text/probability specimens. Automatic model-answer grading for the calibration overlay is later WP4/WP8 work and is not claimed as implemented.
 
 ## Manual edits
 

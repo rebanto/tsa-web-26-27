@@ -1,6 +1,7 @@
 """Free, offline model capture for the recording pipeline (WP2.2).
 
 Reads one request (JSON) on stdin and writes one raw response (JSON) on stdout.
+Calibration uses --stream to send one JSON request per line and reuse the model.
 Called by `npm run record -- --provider local ...`; not meant to be run by hand.
 
 - Runs an open-weights model on this computer. No API, no account, no cost.
@@ -22,6 +23,7 @@ import math
 import sys
 import time
 
+from functools import lru_cache
 from pathlib import Path
 
 import torch
@@ -56,15 +58,8 @@ def candidate(tokenizer, token_id: int, logprob: float):
     return entry
 
 
-def main() -> None:
-    request = json.loads(sys.stdin.read())
-    if request.get("temperature", 0) != 0:
-        raise SystemExit("The local provider only supports greedy decoding (temperature 0).")
-    torch.manual_seed(0)
-    torch.use_deterministic_algorithms(True)
-
-    model_id, revision = request["model"], request["revision"]
-    dtype = request.get("dtype", "float32")
+@lru_cache(maxsize=1)
+def load_model(model_id, revision, dtype):
     if dtype not in DTYPES:
         raise SystemExit(f"Unsupported dtype {dtype!r}; use one of {sorted(DTYPES)}.")
     # Resolve the exact pinned commit to a folder (downloading it once if needed),
@@ -77,6 +72,18 @@ def main() -> None:
     if model.dtype != DTYPES[dtype]:
         raise SystemExit(f"Loaded {model.dtype}, expected {DTYPES[dtype]}.")
     model.eval()
+    return tokenizer, model
+
+
+def capture(request):
+    if request.get("temperature", 0) != 0:
+        raise SystemExit("The local provider only supports greedy decoding (temperature 0).")
+    torch.manual_seed(0)
+    torch.use_deterministic_algorithms(True)
+
+    model_id, revision = request["model"], request["revision"]
+    dtype = request.get("dtype", "float32")
+    tokenizer, model = load_model(model_id, revision, dtype)
 
     ids = tokenizer.apply_chat_template(request["messages"], add_generation_prompt=True, return_tensors="pt")
     stop_ids = {tokenizer.eos_token_id, *tokenizer.convert_tokens_to_ids(["<|im_end|>", "<|endoftext|>"])}
@@ -111,7 +118,7 @@ def main() -> None:
             if not (entry["logprob"] <= 0 and math.isfinite(entry["logprob"])):
                 raise SystemExit("A probability fell outside (0, 1].")
 
-    response = {
+    return {
         "object": "local.response",
         "id": "local-" + hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()[:24],
         "model": model_id,
@@ -131,7 +138,16 @@ def main() -> None:
         "output_text": text,
         "logprobs": positions,
     }
-    sys.stdout.write(json.dumps(response, ensure_ascii=False))
+
+
+def main() -> None:
+    if sys.argv[1:] == ["--stream"]:
+        for line in sys.stdin:
+            response = capture(json.loads(line))
+            print(json.dumps(response, ensure_ascii=False), flush=True)
+    else:
+        response = capture(json.loads(sys.stdin.read()))
+        sys.stdout.write(json.dumps(response, ensure_ascii=False))
 
 
 if __name__ == "__main__":
