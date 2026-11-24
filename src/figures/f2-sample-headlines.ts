@@ -1,12 +1,17 @@
 /**
  * SAMPLE headlines for the draft F2 figure.
  *
- * Written for this draft so the classifier can be built and tested before the
- * real labeled dataset is cleared. They are not real news and not from any
- * dataset. The planned source is Webis-Clickbait-17 (`webis-clickbait-17` in
- * content/sources/fundamentals.yaml), whose license is still unverified.
- * Replace these with a cleared, cited subset before F2 ships; the figure shows
- * a "sample" label while `SAMPLE_HEADLINES_ARE_PLACEHOLDERS` is true.
+ * Written for this lesson. They are not real news and not from any dataset;
+ * the figure shows a "sample" label while `SAMPLE_HEADLINES_ARE_PLACEHOLDERS`
+ * is true.
+ *
+ * Why not real headlines (decided 2026-11-23, measured 2026-11-24): the
+ * planned source, Webis-Clickbait-17 (`webis-clickbait-17` in
+ * content/sources/fundamentals.yaml), is CC BY 4.0, but on its 2,459-post
+ * training set these two measurements don't separate clickbait. The fence
+ * scores no better than always guessing "normal", and ALL-CAPS words are more
+ * common in normal posts. `scripts/f2-real-headline-check.ts` reproduces the
+ * numbers; How this works in the lesson states them.
  *
  * Some headlines are deliberately hard: clickbait with no caps or "!", and
  * normal news with an acronym (NASA, AI) or a quoted "!". Two measurements
