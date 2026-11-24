@@ -48,6 +48,8 @@ npm run record -- --provider local --model Qwen/Qwen2.5-1.5B-Instruct --revision
 
 A manifest can be a bare list of jobs or `{ "target": { "provider": "local", "model", "revision", "dtype" }, "jobs": [...] }`. With a target, a flag may repeat a value but not change it, so a typo can't silently swap models. `dtype` is `float32` or `bfloat16`. When a manifest names it, it becomes part of the request (so it is covered by `requestSha256`) and is stored as `provenance.modelDtype`. The first F1/F3 captures predate this field. Their requests have no `dtype` and the runner's default (float32) applies, so their hashes and integrity checks are unchanged.
 
+A job may set an optional `system` message (added for T5, which tests system prompts). The local runner sends it as the chat's system message in place of the model's default one, and the OpenAI provider would send it as `instructions`. It is part of the request, so `requestSha256` covers it, and the record stores it as `system`, which the provenance card shows. Jobs without it send exactly the same request as before, so older captures keep their hashes.
+
 The local provider refuses sampling (any temperature other than 0) and any revision that isn't a full 40-character commit. It also refuses a runner that reports different weights or a different number format than requested. Provenance records `provider: local`, `endpoint: transformers`, the commit, the number format and the runtime, and the provenance card shows them. Only local-runner errors are printed in full, because they can't contain a key.
 
 **Windows note:** transformers 4.57.3 fails to load a tokenizer by name when `HF_HUB_OFFLINE=1`. The runner avoids this by resolving the pinned commit to its snapshot folder and loading only from that folder.

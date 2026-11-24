@@ -87,6 +87,15 @@ function read(storage: StorageLike | undefined): Persisted {
   return { version: SCHEMA_VERSION, active: loose?.active === "sample" ? "sample" : "mine", events };
 }
 
+/** The saved text, or null when there is none or storage can't be read. */
+function rawText(storage: StorageLike | undefined): string | null {
+  try {
+    return storage?.getItem(STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function toBase64Url(text: string): string {
   const bytes = new TextEncoder().encode(text);
   let binary = "";
@@ -109,6 +118,12 @@ export function createStore(options: {
 }): ProgressStore {
   const { storage, sampleEvents = [] } = options;
   let state = read(storage);
+  // The saved text `state` was read from or last written as. When storage still
+  // holds exactly this text, `state` is already its parsed form, so a commit or
+  // refresh skips re-validating every saved event (that grew with the history
+  // and ran on every answer).
+  let stateRaw = rawText(storage);
+  if (stateRaw !== null && stateRaw !== JSON.stringify(state)) stateRaw = null;
   const listeners = new Set<() => void>();
 
   function notify() {
@@ -120,10 +135,14 @@ export function createStore(options: {
     const next = change(storage ? latest() : state);
     state = next;
     if (storage) {
+      const raw = JSON.stringify(state);
       try {
-        storage.setItem(STORAGE_KEY, JSON.stringify(state));
+        storage.setItem(STORAGE_KEY, raw);
+        stateRaw = raw;
       } catch {
-        // Storage full or blocked: keep working in memory.
+        // Storage full or blocked: keep working in memory. Storage no longer
+        // matches this state, so the next commit reads it again as before.
+        stateRaw = null;
       }
     }
     notify();
@@ -131,12 +150,11 @@ export function createStore(options: {
 
   /** The saved state, unless storage is unreadable; then what this tab already has. */
   function latest(): Persisted {
-    try {
-      if (!storage?.getItem(STORAGE_KEY)) return state;
-    } catch {
-      return state;
-    }
-    return read(storage);
+    const raw = rawText(storage);
+    if (!raw || raw === stateRaw) return state;
+    const next = read(storage);
+    stateRaw = raw === JSON.stringify(next) ? raw : null;
+    return next;
   }
 
   return {

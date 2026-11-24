@@ -1,0 +1,196 @@
+/* T5 figure 4.10: the patch bench. Single column at 360px; only layout here,
+   colors and controls come from the shared tokens and controls. */
+
+.bench__versions > label {
+  text-align: center;
+}
+
+.bench__change {
+  margin: 0;
+}
+
+.bench__system {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-2);
+  background: var(--paper-sunk);
+  font-size: var(--step--1);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+/* A patch's changed lines: a left rule and a sign, never color alone. */
+.bench__system li {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid transparent;
+}
+
+.bench__system li[data-change="added"] {
+  border-inline-start-color: var(--accent);
+}
+
+.bench__system li[data-change="added"]::before {
+  content: "+ ";
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+
+.bench__system li[data-change="removed"] {
+  border-inline-start-color: var(--rule);
+  color: var(--ink-muted);
+}
+
+.bench__system li[data-change="removed"]::before {
+  content: "− ";
+  margin-inline-start: calc(-1 * var(--space-3));
+}
+
+.bench__label {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.bench__tests {
+  display: grid;
+  gap: var(--tap-gap);
+}
+
+.bench__test {
+  display: grid;
+  justify-content: stretch;
+  justify-items: start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--tap);
+  text-align: left;
+}
+
+.bench__test[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.bench__test-title {
+  font-weight: 650;
+}
+
+.bench__test-what {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 400;
+}
+
+.bench__reply {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--rule);
+}
+
+.bench__reply h3:focus {
+  outline: none;
+}
+
+.bench__reply h3:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bench__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bench__score {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.bench__score caption {
+  margin-block-end: var(--space-2);
+  font-weight: 650;
+  text-align: left;
+}
+
+.bench__score th,
+.bench__score td {
+  padding: var(--space-2) var(--space-1);
+  border-block-end: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.bench__score th[scope="row"] {
+  white-space: nowrap;
+}
+
+/* Results wrap inside their cell so three columns fit at 360px. */
+.bench__score .status {
+  white-space: normal;
+}
+
+/* Keep the line breaks in a test message (the pasted notes). */
+.bench .prov__prompt .mono {
+  white-space: pre-wrap;
+}
+
+.bench__score thead th {
+  font-weight: 650;
+}
+
+.bench__score th[scope="row"] {
+  font-weight: 400;
+}
+
+/* Nothing is green or red until that test has been sent. */
+.bench__score td .bench__result,
+.bench__score td[data-run] .bench__not-run {
+  display: none;
+}
+
+.bench__score td[data-run] .bench__result {
+  display: inline-flex;
+}
+
+.bench__not-run {
+  color: var(--ink-muted);
+}
+
+@media (min-width: 900px) {
+  .bench {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--space-6);
+  }
+
+  .bench__versions,
+  .bench__version,
+  .bench__tests {
+    grid-column: 1 / -1;
+  }
+
+  .bench__tests {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bench__tests .bench__label {
+    grid-column: 1 / -1;
+  }
+
+  .bench__reply {
+    grid-column: 1;
+  }
+
+  .bench__score {
+    grid-column: 2;
+    grid-row: span 1;
+    position: sticky;
+    top: var(--space-4);
+  }
+}

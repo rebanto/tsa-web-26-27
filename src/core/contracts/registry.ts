@@ -132,6 +132,8 @@ export const RecordedOutput = z.strictObject({
   model: z.string().min(1),
   date: IsoDate,
   prompt: z.string().min(1),
+  /** The system message sent before the prompt, when the capture used one. */
+  system: z.string().min(1).optional(),
   output: z.string(),
   /** Every manual edit we made, in plain words. Shown by the provenance card. */
   edits: z.array(z.string()).default([]),
