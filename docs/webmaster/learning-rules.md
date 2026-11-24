@@ -30,9 +30,23 @@ Each figure declares its learning job with `interaction`: `explore`, `experiment
 
 The exact reward amounts are product settings. Neither 100 nor 77 has been shown to improve learning. Revisit amounts after testing; do not describe XP as demonstrated mastery.
 
+## Mixed Practice
+
+Decided 2026-11-23 (WP9, lane E). Mixed Practice at `/practice/` is short rounds of factual checks mixed across the course. Its job is to practice saying how sure you are, so it stays out of everything the lessons count.
+
+- **Only checks you've answered in their lesson.** A round draws from factual checks in the lessons on this build that already have a first answer (`check.answered`). A check you haven't met stays out. Otherwise a round would show a lesson's answer before your scored first try, which would let you collect XP and an inflated calibration point later. It would also mark the check as done in its lesson. A new learner sees "Nothing to practice yet" and a link to the next lesson.
+- **Ethics rulings stay out.** They have no right answer to be sure of, and repeating a ruling counts for nothing.
+- **Practice answers are a separate event.** `practice.answered` (`round`, `lessonId`, `checkId`, `confidence`, `correct`) goes through the Zod event contract like every other event. It carries no XP field. XP, the Progress calibration chart, completion, badges and the answer reveal's first-answer summary read only `check.answered`, so a practice answer never earns XP, never adds a calibration point and never completes a lesson. Tests in `tests/practice.test.ts` hold this.
+- **Every practice item asks how sure you are**, including checks that don't use the dial in their lesson. This applies the dial rule above: confidence judgment is the purpose of a round, and the summary uses it straight away. The lesson check itself is unchanged.
+- **One try per item counts for the round.** A wrong multiple-choice answer still offers **Try again** or **Show the answer**. Only the first try in each round is recorded.
+- **Which items are picked** (`pickPracticeRound` in `src/core/practice.ts`): five at most. Missed items come first: your latest answer was wrong, which means the lesson's first answer if you haven't practiced the check, or your latest practice try if you have. Next come checks that were right in the lesson but not yet practiced, then practiced ones, longest ago first. Items with the same priority are spread across sections, then lessons. A seed breaks any remaining ties.
+- **The practice record is separate.** The round summary shows right/answered for the round, how many checks missed in the lesson are now right, and a table of how often you were right at each confidence level, for this round and all practice. It notes that fewer than five answers at a level is too few to show a pattern. The record never appears in Progress's XP or calibration chart.
+
 ## Saved progress compatibility
 
 Existing version-1 events with confidence 50%, 75% or 95% remain valid. New ordinary-check events may omit confidence; new reports add 25% and one third. Export/import and profile switching retain the same format and existing event history.
+
+Practice answers (`practice.answered`) are a newer event type in the same version-1 format. An older app version drops them when it reads saved progress, and keeps every other event. It also rejects a backup code that contains them.
 
 XP is derived, not stored, so historical totals recalculate under the correctness rule. Completion history and reported confidence are preserved. Older app versions cannot read the newly added confidence reports or events without confidence; use the updated app to import new backups.
 

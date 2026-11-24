@@ -38,13 +38,38 @@ export const EthicsRuling = z.strictObject({
   finalCall: z.string().min(1),
 });
 
+/**
+ * A Mixed Practice answer (learning-rules.md, "Mixed Practice"). Deliberately a
+ * separate type from `check.answered`: it never earns XP, never feeds the
+ * Progress calibration chart and never counts toward lesson completion.
+ * `round` is when the round started, so a round's answers group together.
+ * Only the first try at each item in a round is recorded.
+ */
+export const PracticeAnswered = z.strictObject({
+  type: z.literal("practice.answered"),
+  at: Timestamp,
+  round: Timestamp,
+  lessonId: Id,
+  checkId: Id,
+  /** Every practice item asks how sure you are; absent only if a future item type can't. */
+  confidence: Confidence.optional(),
+  correct: z.boolean(),
+});
+
 export const BadgeEarned = z.strictObject({
   type: z.literal("badge.earned"),
   at: Timestamp,
   badgeId: Id,
 });
 
-export const ProgressEvent = z.discriminatedUnion("type", [CheckAnswered, LessonCompleted, EthicsRuling, BadgeEarned]);
+export const ProgressEvent = z.discriminatedUnion("type", [
+  CheckAnswered,
+  LessonCompleted,
+  EthicsRuling,
+  BadgeEarned,
+  PracticeAnswered,
+]);
 export type ProgressEvent = z.infer<typeof ProgressEvent>;
 export type CheckAnsweredEvent = z.infer<typeof CheckAnswered>;
 export type EthicsRulingEvent = z.infer<typeof EthicsRuling>;
+export type PracticeAnsweredEvent = z.infer<typeof PracticeAnswered>;
