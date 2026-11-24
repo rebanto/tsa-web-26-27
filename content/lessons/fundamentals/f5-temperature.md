@@ -1,5 +1,5 @@
 ---
-# cspell:ignore softmax logits logit logsumexp multinomial
+# cspell:ignore softmax logits logit logsumexp multinomial probs
 id: f5-temperature
 section: fundamentals
 order: 5
