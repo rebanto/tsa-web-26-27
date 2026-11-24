@@ -105,7 +105,7 @@
   "overrides": [
     {
       "filename": "src/core/backend/database.types.ts",
-      "words": ["fkey"]
+      "words": ["fkey", "Postgrest"]
     }
   ]
 }

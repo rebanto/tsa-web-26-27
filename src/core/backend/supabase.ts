@@ -2,6 +2,8 @@ import type { RealtimeChannel, Session, SupabaseClient } from "@supabase/supabas
 import type { Database } from "./database.types";
 
 type Client = SupabaseClient<Database>;
+type PlayerProfile = Pick<Database["public"]["Tables"]["profiles"]["Row"], "nickname" | "friend_code">;
+type NicknameResult = Database["public"]["Functions"]["set_nickname"]["Returns"][number];
 
 let clientPromise: Promise<Client> | undefined;
 let signInPromise: Promise<Session> | undefined;
@@ -59,7 +61,11 @@ async function withClient<T>(
 }
 
 export function setNickname(nickname: string) {
-  return withClient((client) => client.rpc("set_nickname", { p_nickname: nickname }).single());
+  return withClient((client) => client.rpc("set_nickname", { p_nickname: nickname }).single<NicknameResult>());
+}
+
+export function getPlayerProfile() {
+  return withClient((client) => client.from("profiles").select("nickname, friend_code").maybeSingle<PlayerProfile>());
 }
 
 export interface PuzzleAttempt {
@@ -91,6 +97,14 @@ export function getFastestSolves(puzzleId: string, limit = 20) {
 
 export function getFriendsLeaderboard(limit = 20) {
   return withClient((client) => client.rpc("get_friends_leaderboard", { p_limit: limit }));
+}
+
+export function getRankedSolves(puzzleId: string, friendsOnly: boolean, limit = 20) {
+  return withClient((client) => client.rpc("get_ranked_solves", {
+    p_puzzle_id: puzzleId,
+    p_friends_only: friendsOnly,
+    p_limit: limit,
+  }));
 }
 
 export function addFriendByCode(friendCode: string) {

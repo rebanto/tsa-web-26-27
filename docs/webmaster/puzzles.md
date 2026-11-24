@@ -30,9 +30,9 @@ The [progress event](../../src/core/contracts/events.ts) stores the puzzle and a
 
 Solved counts distinct puzzles with a correct answer. Accuracy, average time and streaks use every submitted attempt. The skill breakdown shows counts as well as observed accuracy. It highlights tied highest and lowest skills only when there are different measured accuracies. The rating chart plots rated attempts in insertion order, with an exact text log.
 
-The Local board ranks correct, unassisted solves on this device, including replays. It lists the ten fastest solves and the fastest solve for each puzzle. Both open the original review. Friends and Global currently show their availability state.
+The Local board ranks correct, unassisted solves on this device, including replays. It lists the ten fastest solves and the fastest solve for each puzzle. Both open the original review. The Friends and Global boards show online ratings or each player's best correct, unassisted solve time for the selected puzzle.
 
-The [LeaderboardProvider interface](../../src/core/puzzles/leaderboard.ts) takes asynchronous `submitAttempt`, `getFriends` and `getGlobal` calls. Reads take `"overall"` for rating or `{ puzzleId }` for solve time. The default adapter performs no network requests. A future authenticated adapter can report sign-in required, unavailable competition, or real ranked results. Use the stable attempt ID for idempotent submissions and verify competitive results server-side before ranking them. Local play saves before online submission.
+The [LeaderboardProvider interface](../../src/core/puzzles/leaderboard.ts) handles score submission, friend codes, and board reads. Reads take `"overall"` for rating or `{ puzzleId }` for solve time. Local play saves before online submission. Friends and Global show “Coming soon” when the [Supabase settings](backend.md) are unset.
 
 ## Lesson review
 

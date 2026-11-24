@@ -28,10 +28,12 @@ describe("optional Supabase backend", () => {
     const calls = [
       backend.signInAnonymously(),
       backend.setNickname("PuzzleOwl"),
+      backend.getPlayerProfile(),
       backend.submitAttempt({ puzzleId: "pattern", correct: true, ms: 1000, hintUsed: false }),
       backend.getGlobalLeaderboard(),
       backend.getFastestSolves("pattern"),
       backend.getFriendsLeaderboard(),
+      backend.getRankedSolves("pattern", true),
       backend.addFriendByCode("0123456789"),
       backend.joinWeeklyLeague(),
       backend.getLeagueStandings(1),
