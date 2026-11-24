@@ -1,0 +1,17 @@
+---
+import type { Lesson } from "../../core/content";
+import { stations } from "./workshop";
+import "../../styles/workshop.css";
+interface Props { list: Lesson[]; path: {id: string; section: string}[] }
+const {list, path} = Astro.props;
+---
+<article class="workshop wk-index" data-lesson-route="tools" data-course-path={JSON.stringify(path)}>
+  <header class="inventory-head"><div><p class="wk-tag">Student field guide / Section 02</p><h1>Tools &amp;<br/>Techniques</h1><p>Pick the job you need to do. Each station gives you something to compare, test, or verify.</p></div>
+    <aside class="inventory-slip"><p class="wk-tag">Workshop record</p><p class="inventory-count"><span data-route-done>0</span><span> / {String(list.length).padStart(2, "0")}</span></p><p>Stations complete<span data-route-sample hidden> · Sample profile</span></p><progress aria-label="Workshop completion" value="0" max={list.length}></progress><a href="/progress/">View progress →</a></aside>
+  </header>
+  <div class="inventory-label"><span>Station directory</span><span>Choose by task</span></div>
+  <ol class="inventory-list">{list.map(({data, url}) => {
+    const station = stations[data.id]!;
+    return <li data-tile={data.id} data-publication={data.status} data-order={data.order}><a href={url}><span class="inventory-no">{String(data.order).padStart(2, "0")}</span><span><small>{station.kind}{data.status === "draft" && " · Draft"}</small><strong>{station.job}</strong></span><span class="inventory-detail">{station.detail}</span><span class="inventory-state"><span data-tile-status>Not started</span><b data-next-label hidden>Up next</b></span><span aria-hidden="true">↗</span></a></li>;
+  })}</ol>
+</article>

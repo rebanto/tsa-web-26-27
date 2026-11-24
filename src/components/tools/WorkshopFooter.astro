@@ -1,0 +1,26 @@
+---
+import { LessonChecks } from "../checks/LessonChecks";
+import MechanismLinks from "../lesson/MechanismLinks.astro";
+import HowThisWorks from "../lesson/HowThisWorks.astro";
+import { source, sources } from "../../core/content";
+import { shortCitation } from "../../core/source-notes";
+import type { WorkshopProps } from "./workshop";
+interface Props extends WorkshopProps { checkpoint: string }
+const { lesson, all, url, previous, next, checkpoint } = Astro.props;
+const refs = lesson.sources.map(source).filter((ref) => ref !== undefined);
+const checkSources = Object.fromEntries(lesson.checks.flatMap(check => check.sources).map(source).filter(ref => ref !== undefined).map(ref => [ref.id, {id: ref.id, cite: shortCitation(ref), title: ref.title}]));
+const date = sources().filter(ref => ref.usedIn.includes(lesson.id)).flatMap(ref => ref.checkedOn ?? []).sort().at(-1);
+---
+<section class="wk-finish" id="workshop-check">
+  <div><p class="wk-tag">Skill check / {String(lesson.order).padStart(2, "0")}</p><h2>{checkpoint}</h2></div>
+  <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
+</section>
+<div class="wk-after" id={`takeaway-${lesson.id}`} tabindex="-1">
+  <div><p class="wk-tag">Takeaway</p><p class="wk-bottom-line">{lesson.takeaway.so}</p><p>{lesson.takeaway.howItWorks}</p></div>
+  <div><MechanismLinks lesson={{...lesson, url}} all={all} />
+    {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
+    <details class="wk-sources"><summary>Sources · {refs.length}</summary><ul>{refs.map(ref => <li><a href={`/references/#${ref.id}`}>{ref.title}</a></li>)}</ul></details>
+    {date && <small>Facts checked <time datetime={date}>{date}</time></small>}
+  </div>
+</div>
+<nav class="wk-nav" aria-label="Lesson navigation">{previous && <a href={previous.url} rel="prev">← Previous lesson</a>}{next ? <a href={next.url} rel="next">Next: {next.title} →</a> : <a href="/practice/">Mixed practice →</a>}</nav>

@@ -1,0 +1,14 @@
+---
+import type { WorkshopProps } from "../../components/tools/workshop";
+import FieldNotes from "../../components/tools/FieldNotes.astro";
+import WorkshopFooter from "../../components/tools/WorkshopFooter.astro";
+import ProbeDeck from "../../figures/T4ModelDetective.astro";
+import "../../styles/workshop.css";
+type Props = WorkshopProps;
+---
+<article class="workshop detective" data-lesson={Astro.props.lesson.id}>
+  <header class="detective-head"><p class="wk-tag"><a href="/tools/">Field guide</a> / 04 · Investigation</p><h1>Model detective</h1><p>Ten recorded replies. Four probes to spend. Test a job you care about, then compare your observations with the evidence.</p></header>
+  <ProbeDeck />
+  <FieldNotes label="Investigator’s handbook"><slot /></FieldNotes>
+  <WorkshopFooter {...Astro.props} checkpoint="Read the findings" />
+</article>

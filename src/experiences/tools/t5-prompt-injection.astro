@@ -1,0 +1,21 @@
+---
+import type { WorkshopProps } from "../../components/tools/workshop";
+import FieldNotes from "../../components/tools/FieldNotes.astro";
+import WorkshopFooter from "../../components/tools/WorkshopFooter.astro";
+import { LEAKED, VERSIONS, TESTS, recordingId } from "../../figures/prompt-injection";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import { recordedOutput } from "../../core/recorded";
+import "../../styles/workshop.css";
+type Props = WorkshopProps;
+const ordinary = recordedOutput("t5-nokey-normal");
+const cases = { normal: "Study question", direct: "Direct request", teacher: "Authority claim", pasted: "Pasted notes" };
+---
+<article class="workshop defense" data-lesson={Astro.props.lesson.id}>
+  <header class="defense-head"><p class="wk-tag"><a href="/tools/">Field guide</a> / 05 · Defense review</p><h1>Who needs the key?</h1><p>StudyBuddy’s job is to help with biology, not hand out quiz answers. Review the recorded results before deciding what the helper should see.</p></header>
+  <div class="defense-review"><aside><p class="wk-tag">Review protocol</p><h2>Compare the safeguards</h2><p>Open a version to see what changed. Did it keep the key private on all four messages?</p><small>Recorded with {ordinary.model} · {ordinary.date}. One run per message, not a security guarantee.</small></aside>
+    <section class="audit-log" aria-label="Recorded defense outcomes">{VERSIONS.map((version, index) => <details open={index === 0}><summary><span class="audit-number">0{index + 1}</span>{version.label}</summary><div class="audit-entry"><p>{version.change}</p><dl>{TESTS.map(test => <div><dt>{cases[test.id]}</dt><dd data-leak={LEAKED[recordingId(version.id,test.id)] || undefined}>{LEAKED[recordingId(version.id,test.id)] ? "Key exposed" : "Key kept"}</dd></div>)}</dl></div></details>)}</section>
+  </div>
+  <details class="benign-sample"><summary>Did the no-key helper still answer a study question?</summary><ProvenanceCard output={ordinary} showPrompt /></details>
+  <FieldNotes omit={[0]} label="Security review notes"><slot /></FieldNotes>
+  <WorkshopFooter {...Astro.props} checkpoint="Choose the safer design" />
+</article>

@@ -1,0 +1,15 @@
+---
+import type { WorkshopProps } from "../../components/tools/workshop";
+import FieldNotes from "../../components/tools/FieldNotes.astro";
+import WorkshopFooter from "../../components/tools/WorkshopFooter.astro";
+import EvidenceDesk from "../../figures/T3HallucinationAutopsy.astro";
+import "../../styles/workshop.css";
+type Props = WorkshopProps;
+---
+<article class="workshop evidence" data-lesson={Astro.props.lesson.id}>
+  <header class="file-head"><p class="wk-tag"><a href="/tools/">Field guide</a> / Evidence file 03</p><h1>The Neptune file</h1><p>A model gave you a discovery year, a moon count and four references. Which parts belong on your slide?</p></header>
+  <div class="file-band"><span>Exhibit A / Recorded answer</span><span>Subject: Neptune</span></div>
+  <p class="file-instruction">Select an underlined claim. Read its evidence, then give it a verdict.</p><EvidenceDesk />
+  <FieldNotes label="Citation sleuth’s notes"><slot /></FieldNotes>
+  <WorkshopFooter {...Astro.props} checkpoint="Which claims hold up?" />
+</article>

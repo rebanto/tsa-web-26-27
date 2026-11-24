@@ -27,7 +27,7 @@ figure:
   howItWorks:
     summary: The page matches each stamp against a verdict written from the evidence.
     blocks:
-      - text: The underlines point to exact spans in the saved reply. The page keeps a stamp and confidence choice for each claim, then compares the stamp with that claim's documented verdict. The recordings and lookup results were collected before you opened the page.
+      - text: The underlines point to exact spans in the saved reply. The page keeps a stamp for each claim, then compares it with that claim's documented verdict. The recordings and lookup results were collected before you opened the page.
       - code: "correct = selectedStamp === claim.verdict"
         lang: text
 checks:
@@ -66,7 +66,7 @@ You're making a slide about Neptune. A model gives you a discovery year, a moon 
 
 1. **Tap an underlined claim** and read its evidence.
 2. **Stamp the claim.** Pick **Verified** if the evidence backs it up, **Made up** if the evidence contradicts it, or **Unsupported** if you still can't tell.
-3. **Say how sure you are** and reveal the verdict. Then try another claim.
+3. **Reveal the verdict.** Then try another claim.
 
 <!-- figure -->
 

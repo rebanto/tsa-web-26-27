@@ -1,0 +1,14 @@
+---
+import type { WorkshopProps } from "../../components/tools/workshop";
+import FieldNotes from "../../components/tools/FieldNotes.astro";
+import WorkshopFooter from "../../components/tools/WorkshopFooter.astro";
+import PromptPairs from "../../figures/T2PromptPairs.astro";
+import "../../styles/workshop.css";
+type Props = WorkshopProps;
+---
+<article class="workshop bench" data-lesson={Astro.props.lesson.id}>
+  <header class="bench-head"><div><p class="wk-tag"><a href="/tools/">Field guide</a> / 02 · Prompt workbench</p><h1>One equation,<br/>four prompts.</h1><p>Can you ask for help without handing over the part you need to practice?</p></div><div class="equation"><small>Fixed input / Algebra</small><b>3<i>x</i> + 5 = 20</b></div></header>
+  <div class="bench-stage"><PromptPairs /></div>
+  <FieldNotes label="Study notes"><slot /></FieldNotes>
+  <WorkshopFooter {...Astro.props} checkpoint="Try a step from memory" />
+</article>

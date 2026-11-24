@@ -1,6 +1,4 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ConfidenceDial } from "../components/checks/ConfidenceDial";
-import type { Confidence } from "../core/contracts/vocab";
 
 // cspell:ignore Verrier Larissa Despina Thalassa
 
@@ -39,7 +37,7 @@ export interface Claim {
   explanation: string;
 }
 
-type Decision = { stamp?: Stamp; confidence?: Confidence; submitted?: boolean };
+type Decision = { stamp?: Stamp; submitted?: boolean };
 
 function EvidenceCard({ card }: { card: Card }) {
   const evidence = CARDS[card];
@@ -73,7 +71,7 @@ function EvidenceCard({ card }: { card: Card }) {
 }
 
 export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[]]; children: ReactNode }) {
-  const [claim, setClaim] = useState<Claim>();
+  const [claim, setClaim] = useState<Claim>(claims[0]);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const sheet = useRef<HTMLDialogElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
@@ -138,7 +136,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
             </p>
             <button type="button" className="button" onClick={() => {
               focusAfterStamp.current = "stamp";
-              updateDecision({ stamp: undefined, confidence: undefined, submitted: false });
+              updateDecision({ stamp: undefined, submitted: false });
             }}>Restamp claim</button>
           </div>
         ) : (
@@ -152,12 +150,11 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
                 </label>
               ))}
             </fieldset>
-            <ConfidenceDial value={decision?.confidence ?? null} onChange={(confidence) => updateDecision({ confidence })} />
             <button
               type="button"
               className="button"
               data-variant="primary"
-              disabled={!selectedStamp || decision?.confidence === undefined}
+              disabled={!selectedStamp}
               onClick={() => {
                 focusAfterStamp.current = "verdict";
                 updateDecision({ submitted: true });

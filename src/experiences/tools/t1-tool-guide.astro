@@ -1,0 +1,18 @@
+---
+import type { WorkshopProps } from "../../components/tools/workshop";
+import { ToolBrowser } from "../../components/tools/ToolBrowser";
+import FieldNotes from "../../components/tools/FieldNotes.astro";
+import WorkshopFooter from "../../components/tools/WorkshopFooter.astro";
+import type { ToolSpec } from "../../core/tool-catalog";
+import "../../styles/tool-browser.css";
+import "../../styles/workshop.css";
+type Props = WorkshopProps;
+const { lesson } = Astro.props;
+const catalog = lesson.figure.config as { specs: ToolSpec[]; initialTask: string };
+---
+<article class="workshop finder" data-lesson={lesson.id}>
+  <header class="finder-head"><p class="wk-tag"><a href="/tools/">Field guide</a> / 01 · Tool finder</p><h1>What do you need to check?</h1><p>You have ten minutes before class. Start with the job, not the brand.</p></header>
+  <div class="finder-stage"><p class="wk-tag">Directory / {catalog.specs.length} tools</p><ToolBrowser client:load specs={catalog.specs} initialTask={catalog.initialTask} /></div>
+  <FieldNotes label="Using the directory"><slot /></FieldNotes>
+  <WorkshopFooter {...Astro.props} checkpoint="Match the assignment" />
+</article>
