@@ -28,4 +28,10 @@ This supports the required ethical-use section and visible learning progress. It
 
 - Sol authored and tested the pure learning-state helper independently of the page component.
 - Initial full CI passed: 289 tests, content/rules, lint, typecheck, spelling, build, internal links and initial JavaScript budget.
-- Final independent review and browser results are recorded with the release below when completed.
+- Opus 5.5 independently approved commit `0b55cc6` after checking the four real lesson files and ClassPolicy figure. Its suggested resume-target, verification-link, wording and heading fixes were applied. Continue now prioritizes a started unfinished lesson; a regression test covers starting E3 first.
+- Final full CI passed 290 tests. After removing obsolete index metadata, lint, typecheck, production build, internal links and JavaScript budget were rechecked.
+- Chromium checks at 360px and 1366px: no horizontal overflow; keyboard disclosure; all five lens questions; viewing/expanding writes no progress; unfinished E3 resumes; all-complete state offers the policy review; sample profile remains labeled without overwriting personal events.
+- Completed both E1 rulings through the existing UI. Returning to Ethics showed 1/4 complete and Continue linked E2. Progress reported one changed call out of two rulings and Verification 2. No console errors were reported.
+- With JavaScript disabled, all four lesson links and the native disclosure worked; E1 opened successfully.
+- Saved screenshots: [phone](screenshots/ethics-learning/phone.png), [desktop](screenshots/ethics-learning/desktop.png). These are browser emulations, not physical-device or student-learning evidence.
+- Hosted checks and production verification are release gates; do not infer their results from local CI.

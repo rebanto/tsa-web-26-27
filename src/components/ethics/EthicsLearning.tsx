@@ -19,13 +19,13 @@ export function EthicsLearning({ lessons }: { lessons: EthicsLessonRef[] }) {
         <p className="ethics-learning__eyebrow">Part 3 · Responsible AI use</p>
         <h1>Ethics</h1>
         <p className="ethics-learning__intro">When should you use AI, and what remains your responsibility?</p>
-        <p>Explore four cases about evidence, consent and learning. Weigh what happened, make a decision and reconsider it when the facts change.</p>
+        <p>Explore evidence, consent and learning. Weigh what happened, make a decision and reconsider it when the facts change.</p>
         {state.total > 0 && <>
           <p className="ethics-learning__progress" role="status">
             {state.done} of {state.total} lessons complete{activeProfile === "sample" ? " · Sample profile" : ""}
           </p>
           {target && <a className="button button--primary" href={target.url}>
-            {state.allComplete ? "Review your class policy" : state.startedIds.size > 0 ? "Continue learning" : "Start learning"}
+            {state.allComplete ? review?.id === "e4-class-ai-policy" ? "Review your class policy" : "Review a lesson" : state.startedIds.size > 0 ? "Continue learning" : "Start learning"}
             <span aria-hidden="true"> →</span>
           </a>}
         </>}
@@ -66,7 +66,7 @@ export function EthicsLearning({ lessons }: { lessons: EthicsLessonRef[] }) {
               return lesson ? [lesson] : [];
             });
             return <li key={item.id}>
-              <h3>{item.question}</h3>
+              <p className="ethics-learning__lens-question">{item.question}</p>
               <p>{item.detail}</p>
               {related.length > 0 && <p className="ethics-learning__related">Explore in {related.map((lesson, index) => <span key={lesson.id}>
                 {index > 0 && " · "}<a href={lesson.url}>{lesson.title}</a>

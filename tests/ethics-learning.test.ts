@@ -64,14 +64,19 @@ describe("Ethics learning path", () => {
     expect(state.startedIds).toEqual(new Set([IDS[1], IDS[2]]));
     expect(state.done).toBe(0);
     expect(state.completedIds.size).toBe(0);
-    expect(state.next?.id).toBe(IDS[0]);
+    expect(state.next?.id).toBe(IDS[1]);
   });
 
-  it("continues the earliest unfinished lesson even if a later one was started", () => {
+  it("continues a started lesson before suggesting an earlier unstarted lesson", () => {
     const state = ethicsLearningState(lessons, [completed(IDS[0]!), ruling, completed(IDS[3]!)]);
-    expect(state.next?.id).toBe(IDS[1]);
+    expect(state.next?.id).toBe(IDS[2]);
     expect(state.done).toBe(2);
     expect(state.startedIds).toEqual(new Set([IDS[0], IDS[2], IDS[3]]));
+  });
+
+  it("returns to E3 when it is the only started lesson", () => {
+    expect(ethicsLearningState(lessons, [ruling]).next?.id).toBe(IDS[2]);
+    expect(ethicsLearningState(lessons, [ruling, completed(IDS[2]!)]).next?.id).toBe(IDS[0]);
   });
 
   it("has no next lesson only once every published lesson is complete", () => {
