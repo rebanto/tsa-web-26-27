@@ -4,6 +4,14 @@ section: fundamentals
 order: 1
 title: "Rules, learned & 3 eras"
 status: shipped
+predict: "Two different messages start with ‘I am’. What will ELIZA do with them?"
+predictChoices:
+  - label: "Use the same rule"
+    reply: "Watch for the rule label when you change the words after ‘I am’."
+  - label: "Use a different rule"
+    reply: "Try a second ‘I am’ message and compare the rule labels."
+  - label: "It depends on what I type"
+    reply: "Change the ending first, then change the opening. See which change matters."
 takeaway:
   howItWorks: "ELIZA fills in templates, our Markov model counts word pairs, and the recorded Transformer uses learned patterns to predict the next token."
   so: "When a reply sounds thoughtful, ask what produced it and what evidence you can check."
@@ -66,10 +74,23 @@ sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp, q
 terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 ---
 
-Type “I feel worried about my test” in the ELIZA tab. The demo turns your words into a question. Try starting with “I am” and see which rule it uses. Joseph Weizenbaum's [1966 paper](/references/#weizenbaum-1966) describes how the original ELIZA broke sentences apart and put replies together using written rules. Our [rule-based system](/cheat-sheet/#term-rule-based-system) lets you see a small version of that idea.
+<!-- step: Try three ways to write a reply -->
 
-Weizenbaum [later recalled](/references/#weizenbaum-1976) that his secretary asked him to leave the room after a few exchanges with ELIZA. The [ELIZA effect](/cheat-sheet/#term-eliza-effect) is the tendency to read human understanding into a computer's words. A well-timed question can make a template feel personal.
+1. In **ELIZA**, send “I feel worried about my test.” Then send two messages starting with “I am” and compare the rule labels.
+2. In **Markov**, start with “her” and generate a reply. Look at the counts for the first word it could add.
+3. In **Transformer**, guess the next piece of text in the recorded Qwen reply. Reveal the chances, then step through it.
+4. Open **Sort** and try telling written rules apart from patterns learned from examples.
 
-Switch to Markov and start with “her.” In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), “sister” follows “her” twice. Our [Markov chain](/cheat-sheet/#term-markov-chain) uses the current word to look up its possible followers. Give it a different paragraph and the same counting rule will give it a different table. [See how word-pair counts turn into chances.](/references/#jurafsky-martin-slp)
+<!-- figure -->
 
-In the Transformer tab, you can step through a recorded reply from [Qwen](/references/#qwen25-1-5b-instruct). During [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word or punctuation. [See how language models use earlier text.](/references/#jurafsky-martin-slp)
+<!-- step: Spot the written rule -->
+
+Joseph Weizenbaum's original ELIZA used written rules to break sentences apart and put replies together. When our small [rule-based demo](/cheat-sheet/#term-rule-based-system) sees “I feel,” it turns your words into a question. [@weizenbaum-1966]
+
+Weizenbaum later recalled that his secretary asked him to leave after a few exchanges with ELIZA. A well-timed question can make a template feel personal. That's the [ELIZA effect](/cheat-sheet/#term-eliza-effect), the tendency to read human understanding into a computer's words. [@weizenbaum-1976]
+
+<!-- step: Compare counts with training -->
+
+In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), “sister” follows “her” twice. Our [Markov chain](/cheat-sheet/#term-markov-chain) uses the current word to look up what could come next. Change the paragraph and the same counting rule gives you a different table. [@jurafsky-martin-slp]
+
+The Transformer recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
