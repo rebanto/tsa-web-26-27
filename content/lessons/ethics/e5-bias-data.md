@@ -3,7 +3,7 @@ id: e5-bias-data
 section: ethics
 order: 5
 title: "Bias in the data"
-status: draft
+status: shipped
 # cspell:ignore COMPAS compas propublica Publica Dieterich erater Broward recidivated reoffend Kleinberg Mullainathan Raghavan Crossref fulltext NLLB outof petrov Chouldechova Northpointe Ramineni
 predict: "A risk score labels people “higher risk” or “lower risk.” What would make it fair to two groups?"
 predictChoices:
@@ -26,15 +26,15 @@ figure:
   component: E5BiasCases
   demo: false
   howItWorks:
-    summary: "Every number is quoted from its source; the figure only draws it. One equation from Chouldechova (2017) shows why the two COMPAS counts can't agree."
+    summary: "Every number is quoted from its source; the figure only draws it. One equation from Chouldechova (2017) shows why the two COMPAS counts can't both come out equal."
     blocks:
-      - text: "ProPublica divides each row of its table: of the people who weren't arrested again, how many were labeled higher risk? Northpointe divides each column: of the people labeled higher risk, how many weren't arrested again? The bold cell is on top in both."
+      - text: "ProPublica divides each row of its table: of the people who weren't arrested again, how many were labeled higher risk? Northpointe divides each column: of the people labeled higher risk, how many weren't arrested again? The bold cell is the top of both fractions."
       - code: "false positive rate = p / (1 − p) × (1 − PPV) / PPV × (1 − FNR)"
         lang: text
         caption: "Chouldechova's equation 2.4. p: share arrested again. PPV: share of “higher risk” labels that were right. FNR: share of people arrested again who were labeled lower risk."
       - code: "Black: 0.51 / 0.49 × 0.37 / 0.63 × 0.72 ≈ 0.44\nWhite: 0.39 / 0.61 × 0.41 / 0.59 × 0.52 ≈ 0.23"
         lang: text
-        caption: "Published inputs: p from Chouldechova, PPV (0.63 and 0.59) and FNR (28% and 48%) from ProPublica's methodology. The results match ProPublica's 44.9% and 23.5% up to rounding. With PPV about equal and p different, the false positive rates have to differ."
+        caption: "Published inputs: p from Chouldechova, PPV (0.63 and 0.59) and FNR (28% and 48%) from ProPublica's methodology. The results match ProPublica's 44.9% and 23.5% up to rounding. With PPV about equal and p different, the two error rates can't both be equal across groups."
       - text: "The essay bars are e-rater's average score minus the human average from Ramineni and Williamson's Table 6, drawn from a zero line. The token bars are counts from the same tokenizer fixture as Fig. 4.3. tests/e5-bias-data.test.ts recomputes ProPublica's and Northpointe's percentages from ProPublica's counts and checks this equation."
   config: {}
 checks:
@@ -50,9 +50,9 @@ checks:
       newEvidence: "With only COMPAS’s “High” label counted as higher risk, ProPublica found Black defendants who weren’t arrested again were labeled high risk three times as often as white defendants (16% vs. 5%). Northpointe found the scores separated people who were and weren’t arrested again equally well in both groups (a measure called AUC: 0.69 for each)."
     explanation: "Weigh who is hurt by each kind of mistake: a person held or flagged who wouldn’t have been arrested again, or a person released who was. Ask who gets to see how the score works."
     sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016]
-    outcome: "ProPublica re-examined the data and stood by its conclusions in July 2016. Northpointe’s report rejected the finding of racial bias and said COMPAS was equally accurate for both groups. Chouldechova and, separately, Kleinberg, Mullainathan and Raghavan showed that when two groups are arrested again at different rates, a score can’t meet both kinds of fairness at once, except in special cases. In 2016, Broward County used the scores in pretrial release hearings."
+    outcome: "ProPublica re-examined the data and stood by its conclusions in July 2016. Northpointe’s report rejected the finding of racial bias and said COMPAS was equally accurate for both groups. Chouldechova and, separately, Kleinberg, Mullainathan and Raghavan showed that when two groups are arrested again at different rates, a score whose labels are right equally often can’t also make both kinds of mistake equally often, except in special cases. In 2016, Broward County used the scores in pretrial release hearings."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
-    counterArgument: "Equal error rates sound fairer, but reaching them here would make a “higher risk” label mean a different chance of arrest for Black and white defendants. Equal labels sound fairer, but then the people in the group arrested more often who stay out of trouble are flagged more often."
+    counterArgument: "Equal error rates sound fairer, but reaching them here would make a “higher risk” label mean a different chance of arrest for Black and white defendants. Equal labels sound fairer, but then both kinds of mistake can’t be equal across groups. Here, Black defendants who weren’t arrested again were flagged almost twice as often."
   - id: e5-ruling-auto-grader
     type: ruling
     theme: fairness
@@ -73,7 +73,7 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Same data, two answers -->
 
-In 2016, ProPublica reporters took the COMPAS risk scores of people arrested in Broward County, Florida, and checked who was arrested again within two years.[@propublica-machine-bias-2016] They reported that the score was biased against Black defendants. Northpointe, the company that sells COMPAS, said it wasn't.[@northpointe-response-2016]
+In 2016, ProPublica reporters took the COMPAS risk scores of people arrested in Broward County, Florida, and checked who was arrested again within two years.[@propublica-machine-bias-2016] They reported that the score was biased against Black defendants. Northpointe, the company behind COMPAS, said it wasn't.[@northpointe-response-2016]
 
 Two more case files follow: a program that grades essays, and the tokenizer from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/).
 
@@ -87,12 +87,12 @@ Two more case files follow: a program that grades essays, and the tokenizer from
 
 <!-- step: Why both can be true -->
 
-Here, 51% of Black defendants and 39% of white defendants were arrested again.[@chouldechova-2017] When those rates differ, a score can't pass both tests. If “higher risk” is right equally often for both groups, then in the group arrested more often, people who stay out of trouble get flagged more often. Kleinberg and colleagues proved a general version.[@kleinberg-2016]
+Here, 51% of Black defendants and 39% of white defendants were arrested again.[@chouldechova-2017] When those rates differ, a score whose “higher risk” label is right equally often in both groups can't also make both kinds of mistake equally often. If it misses people who re-offend equally often in both groups, then in the group arrested more often, people who stay out of trouble get flagged more often. Kleinberg and colleagues proved a general version.[@kleinberg-2016]
 
 So the math can't choose the test. Which mistake matters more, and who bears it, is a question for the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses).
 
 <!-- step: Grades and languages -->
 
-ETS trained its e-rater program to predict the scores human raters gave.[@ramineni-williamson-2018] It scored argument essays from test takers in China higher than humans did, and essays from African American test takers lower. Its researchers concluded it overvalued organization and development, which grow with essay length.
+ETS trained its e-rater program to predict the scores human raters gave.[@ramineni-williamson-2018] It scored argument essays from test takers in China higher than humans did, and essays from African American test takers lower. The researchers’ review suggested it overvalued organization and development, which rise with essay length.
 
 A tokenizer's pieces come from the text it was built from. Where a service charges per token, users of some languages pay at least 2.5 times more than English users for the same task.[@petrov-2023]
