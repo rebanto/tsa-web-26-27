@@ -67,7 +67,7 @@
   container: Advances in Neural Information Processing Systems 36 (NeurIPS 2023)
   url: https://arxiv.org/abs/2305.15425
   accessed: "2026-11-21"
-  usedIn: [f3-tokens-next-word]
+  usedIn: [f3-tokens-next-word, e5-bias-data]
   verified: true
   note: "The paper measures tokenizer-specific differences across translations. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the NeurIPS 2023 paper, including the FLORES-200 comparison and variation across encoders in section 4. The introduction supports the context and per-token cost claims."
 
@@ -151,7 +151,7 @@
   container: "FLORES-200 Evaluation Benchmark, dev split; cite as NLLB Team et al. (2022), No Language Left Behind: Scaling Human-Centered Machine Translation, arXiv:2207.04672"
   url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
   accessed: "2026-11-22"
-  usedIn: [f3-tokens-next-word]
+  usedIn: [f3-tokens-next-word, e5-bias-data]
   license: CC BY-SA 4.0
   verified: true
   note: >-

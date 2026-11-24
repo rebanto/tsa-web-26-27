@@ -21,6 +21,7 @@ import T3HallucinationAutopsy from "../../figures/T3HallucinationAutopsy.astro";
 import T4ModelDetective from "../../figures/T4ModelDetective.astro";
 import T2PromptPairs from "../../figures/T2PromptPairs.astro";
 import F4ContextWindow from "../../figures/F4ContextWindow.astro";
+import E5BiasCases from "../../figures/E5BiasCases.astro";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
 import { figureLabel } from "../../core/lesson-numbers";
@@ -182,6 +183,8 @@ const steps = [
                     </F3TokensDemo>
                   ) : figure.component === "F4ContextWindow" ? (
                     <F4ContextWindow />
+                  ) : figure.component === "E5BiasCases" ? (
+                    <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
                   ) : figure.component === "E1Authorship" ? (
                     <E1Authorship lessonId={lesson.id} config={figure.config} />
                   ) : figure.component === "ClassPolicy" ? (

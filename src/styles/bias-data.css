@@ -1,0 +1,85 @@
+/* E5 figure 4.15: Bias in the data. Built at 360px first. Uses only existing tokens. */
+.bias { display: grid; gap: var(--space-4); }
+.bias__cases > label,
+.bias__sides > label { min-width: 6.5rem; }
+.bias__case { display: grid; gap: var(--space-3); min-width: 0; }
+.bias__title { margin: 0; font-size: var(--step-1); text-wrap: balance; }
+.bias__lead,
+.bias__q,
+.bias__base { margin: 0; }
+.bias__question { display: grid; gap: var(--space-2); }
+.bias__outof { color: var(--ink-muted); }
+
+.bias__bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.bias__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+}
+.bias__name { font-size: var(--step--1); line-height: var(--leading-tight); }
+.bias__n { display: block; color: var(--ink-muted); }
+.bias__track {
+  position: relative;
+  height: 0.875rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-1);
+  overflow: hidden;
+}
+.bias__fill { display: block; height: 100%; background: var(--ink-muted); }
+.bias__value { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--step--1); }
+
+/* Gaps: bars grow left or right from a zero line in the middle. */
+.bias__track--gap::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  border-left: 1px solid var(--ink);
+}
+.bias__track--gap .bias__fill { position: absolute; inset-block: 0; }
+.bias__track--gap .bias__fill[data-dir="up"] { left: 50%; }
+.bias__track--gap .bias__fill[data-dir="down"] { right: 50%; }
+
+.bias__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 calc(4.5rem + var(--space-2)) 0 calc(7.5rem + var(--space-2));
+  font-size: var(--step--2);
+  color: var(--ink-muted);
+}
+
+.bias__tables { display: grid; gap: var(--space-3); }
+.bias__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.bias__table caption { text-align: left; font-weight: 650; padding-bottom: var(--space-1); }
+.bias__table th,
+.bias__table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  line-height: var(--leading-tight);
+}
+.bias__table th[scope="row"] { text-align: left; font-weight: 600; }
+.bias__table thead th { font-weight: 600; vertical-align: bottom; }
+.bias__table [data-shade] { background: var(--accent-wash); }
+.bias__table [data-both] { font-weight: 750; color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent); }
+
+.bias__note,
+.bias__credit { margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
+
+@media (min-width: 600px) {
+  .bias__tables { grid-template-columns: 1fr 1fr; }
+  .bias__bar { grid-template-columns: 11rem minmax(0, 1fr) 4.5rem; }
+  .bias__axis { margin-inline-start: calc(11rem + var(--space-2)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bias__fill { transition: width var(--duration-2) var(--ease); }
+}
