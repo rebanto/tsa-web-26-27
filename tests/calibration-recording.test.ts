@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ModelAnswerCapture, ModelCheckAnswer } from "../src/core/contracts/model-answers";
-import { CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan, gradeCalibrationReply, parseCalibrationReply } from "../scripts/lib/calibration-checks";
+import { CALIBRATION_DRY_RUN_DIR, CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan, gradeCalibrationReply, parseCalibrationReply } from "../scripts/lib/calibration-checks";
 import { loadContent } from "../scripts/lib/load-content";
 
 const captureTarget = {
@@ -15,12 +16,12 @@ const date = "2026-11-23";
 
 describe("calibration recording", () => {
   it.each([
-    ["1, 25%", 0.25], ["1, 33%", 1 / 3], ["1, 50%", 0.5], ["1, 75%", 0.75], ["1, 95%", 0.95],
+    ["1, 25%", 0.25], ["1, about 33%", 1 / 3], ["1, 33%", 1 / 3], ["1, 50%", 0.5], ["1, 75%", 0.75], ["1, 95%", 0.95],
   ])("parses %s as the matching confidence report", (reply, confidence) => {
     expect(parseCalibrationReply(reply, 2)).toEqual({ option: 0, confidence });
   });
 
-  it.each(["", "0, 75%", "3, 75%", "1, 100%", "1, 0.75", "1, 33.3%", "1,\n75%", "1, 75% because", "1, 75%\n2, 95%"])(
+  it.each(["", "0, 75%", "3, 75%", "1, 100%", "1, 0.75", "1, 33.3%", "1, About 33%", "1, about 25%", "1, about one third", "1,\n75%", "1, 75% because", "1, 75%\n2, 95%"])(
     "leaves %j unparsed",
     (reply) => expect(parseCalibrationReply(reply, 2)).toBeNull(),
   );
@@ -74,6 +75,28 @@ describe("calibration recording", () => {
     expect(calibrationCaptureErrors(saved, { checks: [{ ...check, answer: 1 }], omitted: [] })).toEqual([
       expect.stringContaining("current answer key"),
     ]);
+  });
+
+  it("names each report once, in the learner's order, with no example reply", () => {
+    const { bundle } = loadContent(process.cwd(), { validateCalibration: false });
+    for (const { prompt } of calibrationPlan(bundle.lessons).checks) {
+      const instructions = prompt.slice(prompt.lastIndexOf("\n\n") + 2);
+      expect(instructions.match(/\d+%/g)).toEqual(["25%", "33%", "50%", "75%", "95%"]);
+      expect(instructions).toContain("25%, about 33%, 50%, 75%, or 95%");
+    }
+  });
+
+  it("keeps the first run on record as a dry run, off the chart", () => {
+    const files = readdirSync(CALIBRATION_DRY_RUN_DIR);
+    expect(files).toEqual(["qwen25-7b-instruct-2026-11-24-dry-run.json"]);
+    const dryRun = ModelAnswerCapture.parse(JSON.parse(readFileSync(join(CALIBRATION_DRY_RUN_DIR, files[0]!), "utf8")));
+    expect(dryRun.answers).toHaveLength(14);
+    expect(dryRun.answers.every((answer) => answer.status === "parsed" && answer.confidence === 1 / 3)).toBe(true);
+    // The chart reads only content/recorded/model-answers/, which holds just the current run.
+    expect(readdirSync("content/recorded/model-answers").filter((name) => name.endsWith(".json"))).toEqual(["qwen25-7b-instruct.json"]);
+    const current = ModelAnswerCapture.parse(JSON.parse(readFileSync(CALIBRATION_FILE, "utf8")));
+    const prompts = new Set(dryRun.answers.map(({ prompt }) => prompt));
+    expect(current.answers.some(({ prompt }) => prompts.has(prompt))).toBe(false);
   });
 
   it("keeps every recorded prompt in sync with the current shipped questions and choices", () => {
