@@ -360,6 +360,25 @@ describe("free local provider", () => {
     expect(() => convertResponse(greedy, legacy, localResponse({ runtime }), now)).toThrow(/number format/);
   });
 
+  it("sends an optional system message, stores it, and leaves requests without one unchanged", () => {
+    const withSystem: RecordingJob = { ...greedy, system: "Fixture system message, not a real recording." };
+    expect(requestFor(greedy, model, local)).toHaveProperty("messages", [{ role: "user", content: greedy.prompt }]);
+    const request = requestFor(withSystem, model, local);
+    expect(request).toHaveProperty("messages", [
+      { role: "system", content: withSystem.system },
+      { role: "user", content: withSystem.prompt },
+    ]);
+    expect(requestFor(withSystem, model)).toMatchObject({ instructions: withSystem.system });
+    expect(requestFor(greedy, model)).not.toHaveProperty("instructions");
+    const record = convertResponse(withSystem, request, localResponse(), now);
+    expect(record.system).toBe(withSystem.system);
+    expect(recordingIntegrityErrors(record)).toEqual([]);
+    expect(recordingIntegrityErrors({ ...record, system: "A quietly different system message" }).join()).toMatch(/request provenance/);
+    const withoutSystem = { ...record };
+    delete withoutSystem.system;
+    expect(recordingIntegrityErrors(withoutSystem).join()).toMatch(/request provenance/);
+  });
+
   it("keeps the committed 1.5B float32 captures valid without a dtype field", () => {
     const folder = fileURLToPath(new URL("../content/recorded/outputs/", import.meta.url));
     for (const id of ["f1-next-token-school", "f3-next-token-paris"]) {
