@@ -13,6 +13,7 @@ import {
   RecordingManifest, RecordingPlan, assertFreshPlan, captureOne, convertResponse, editRecording,
   openAiTransport, requestFor, targetFor, type RecordingJob,
 } from "../scripts/lib/recording-pipeline";
+import { TemperatureScanManifest } from "../scripts/lib/temperature-scan";
 
 const directories: string[] = [];
 const now = new Date("2026-11-21T12:00:00Z");
@@ -234,7 +235,16 @@ describe("explicit execution boundary", () => {
     const files = readdirSync(folder).filter((file) => file.endsWith(".json"));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
-      const { jobs, target } = RecordingManifest.parse(JSON.parse(readFileSync(join(folder, file), "utf8")));
+      const data: unknown = JSON.parse(readFileSync(join(folder, file), "utf8"));
+      // F5's temperature-scan manifests have their own schema but share the ID space.
+      if ((data as { kind?: unknown }).kind === "temperature-scan") {
+        for (const planned of TemperatureScanManifest.parse(data).jobs) {
+          expect(ids.has(planned.id), `${file}: repeated recording ID ${planned.id}`).toBe(false);
+          ids.add(planned.id);
+        }
+        continue;
+      }
+      const { jobs, target } = RecordingManifest.parse(data);
       for (const planned of jobs) {
         expect(ids.has(planned.id), `${file}: repeated recording ID ${planned.id}`).toBe(false);
         ids.add(planned.id);

@@ -26,4 +26,4 @@ Every Week-1 decision, with its status. **Proposed** means it's built in so work
 
 To decide an item: change its status to **Decided (date)**, keep or change the choice, and update the file listed under "Where it lives."
 
-Release scope is reconciled in [the roadmap](../roadmap.md). “Implemented” records this code alignment, not team sign-off or proven learning benefit. Brand, hosting, roles, exact point amounts, source verification, missing mechanism coverage and the Software Development concept remain open as described there.
+Release scope is reconciled in [the roadmap](../roadmap.md). “Implemented” records this code alignment, not team sign-off or proven learning benefit. Brand, hosting, roles, exact point amounts, source verification, and missing mechanism coverage remain open as described there. The [Software Development roadmap](https://github.com/sreyassabbani/tsa-software-dev-26/blob/main/roadmap.md#software-development-is-a-separate-decision) tracks that entry’s concept decision.

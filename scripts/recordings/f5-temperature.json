@@ -1,0 +1,30 @@
+{
+  "kind": "temperature-scan",
+  "target": {
+    "provider": "local",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "dtype": "float32"
+  },
+  "settings": {
+    "topLogprobs": 5,
+    "temperatures": [0.2, 0.5, 0.7, 1, 1.5],
+    "maxOutputTokens": 16,
+    "sampleTemperatures": [0.2, 1],
+    "sampleSeeds": [0, 1, 2, 3, 4]
+  },
+  "jobs": [
+    {
+      "id": "f5-temperature-learn",
+      "prompt": "Continue this sentence with one word only, with no introduction: Students learn best when they"
+    },
+    {
+      "id": "f5-temperature-subject",
+      "prompt": "Continue this sentence with one word only, with no introduction: My favorite school subject is"
+    },
+    {
+      "id": "f5-temperature-paris",
+      "prompt": "Continue this sentence with one word only, with no introduction: The capital of France is"
+    }
+  ]
+}

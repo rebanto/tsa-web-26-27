@@ -1,0 +1,94 @@
+---
+/**
+ * F5 figure 4.5: Temperature. Three recorded temperature scans of the same
+ * pinned model, each inside its own ProvenanceCard. The prompt picker is plain
+ * radio buttons (CSS shows the matching panel), the slider is a small island,
+ * and every number is also printed in a table, so the figure works without
+ * JavaScript and without the slider.
+ */
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { recordedTemperatureScan } from "../core/recorded";
+import { F5TemperatureDemo } from "./F5TemperatureDemo";
+import { F5_PROMPTS, showTemperature, temperatureView } from "./f5-temperature";
+import { percent, showToken } from "./NextTokenFanFormat";
+import "../styles/temperature.css";
+
+interface Props {
+  lessonId: string;
+}
+const { lessonId } = Astro.props;
+const panels = F5_PROMPTS.map(({ id, label }) => {
+  const scan = recordedTemperatureScan(id);
+  const sampleTemperatures = [...new Set(scan.samples.map((s) => s.temperature))];
+  return { id, label, scan, view: temperatureView(scan), sampleTemperatures };
+});
+---
+
+<div class="temp-fig">
+  <fieldset class="segmented temp-fig__prompts">
+    <legend>Prompt</legend>
+    {panels.map(({ id, label }, i) => (
+      <label>
+        <input type="radio" name="f5-prompt" value={id} checked={i === 0} />
+        <span>{label}…</span>
+      </label>
+    ))}
+  </fieldset>
+
+  {panels.map(({ id, scan, view, sampleTemperatures }) => (
+    <section class="temp-fig__panel" data-panel={id} aria-label={`Recording: ${scan.prompt}`}>
+      <ProvenanceCard output={scan} showPrompt hideOutput>
+        <F5TemperatureDemo client:visible lessonId={lessonId} {...view} />
+
+        <details class="disclosure temp-fig__more">
+          <summary>All recorded numbers as a table</summary>
+          <div class="temp-fig__scroll">
+            <table class="table temp-fig__table">
+              <caption>Chance of each first token, by temperature</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Token</th>
+                  {view.rows.map((row) => <th scope="col" class="num">{showTemperature(row.temperature)}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {view.candidates.map((token, i) => (
+                  <tr>
+                    <th scope="row" class="mono">{showToken(token)}</th>
+                    {view.rows.map((row) => <td class="num mono">{percent(row.p[i]!)}</td>)}
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row">All other tokens</th>
+                  {view.rows.map((row) => <td class="num mono">{percent(row.rest)}</td>)}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        {scan.samples.length > 0 && (
+          <details class="disclosure temp-fig__more">
+            <summary>Five recorded draws at {sampleTemperatures.map(showTemperature).join(" and at ")}</summary>
+            <p class="temp-fig__note">
+              Samples, not the only possible replies. Each draw picked every token at random by its chance, using a fixed seed so
+              it can be repeated. Greedy (temperature 0) always gives <span class="mono">{scan.output}</span>
+            </p>
+            <div class="temp-fig__samples">
+              {sampleTemperatures.map((t) => (
+                <div>
+                  <h4 class="temp-fig__samples-title">Temperature {showTemperature(t)}</h4>
+                  <ol class="temp-fig__draws">
+                    {scan.samples.filter((s) => s.temperature === t).map((s) => (
+                      <li><span class="mono">{s.output}</span> <span class="temp-fig__seed">seed {s.seed}</span></li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+      </ProvenanceCard>
+    </section>
+  ))}
+</div>

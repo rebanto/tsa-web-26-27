@@ -63,7 +63,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("embeddings", "Embeddings", "language-ai", "Explore numerical representations of tokens and their relationships."),
   course("transformers", "Transformers", "language-ai", "Follow information through an educational Transformer."),
   course("attention", "Attention", "transformers", "Inspect how tokens combine information from other positions."),
-  course("sampling", "Sampling & temperature", "transformers", "Compare ways to select a token from output probabilities."),
+  course("sampling", "Sampling & temperature", "transformers", "Compare ways to select a token from output probabilities.", "f5-temperature"),
   course("hallucinations", "Hallucinations", "language-ai", "Distinguish plausible generated text from supported claims."),
 
   course("pixels", "Pixels & features", "computer-vision", "Change an image and inspect the information represented by its pixels."),
