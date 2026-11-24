@@ -11,9 +11,10 @@ import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
 import "../styles/home.css";
+import "../components/home/home-course.css";
 
 const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
-const candidates = dailyCandidates(visiblePuzzles(path.map(({url}) => url)));
+const candidates = dailyCandidates(visiblePuzzles(path.map(({ url }) => url)));
 const buildDay = Date.now();
 const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   section,
@@ -38,18 +39,37 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   </section>
 
   <section class="home-sections" id="sections" aria-labelledby="sections-title">
-    <h2 id="sections-title">Explore the course</h2>
+    <header class="home-section-head">
+      <h2 id="sections-title">Three ways to learn AI</h2>
+      <p>See how a model works, try the tools, then weigh the consequences.</p>
+    </header>
     <HomeSections client:idle entries={entries} />
   </section>
 
-  <section class="home-puzzles" aria-labelledby="home-puzzles-title">
-    <div>
-      <h2 id="home-puzzles-title">Puzzles</h2>
-      <p>Short challenges. Predict an output, debug a model, repair a prompt or spot a hallucination.</p>
-      <a class="home-puzzles__link" href="/puzzles/">Explore puzzles <span aria-hidden="true">→</span></a>
+  <section class="home-arena" aria-labelledby="home-puzzles-title">
+    <div class="home-arena__intro">
+      <h2 id="home-puzzles-title">Puzzle arena</h2>
+      <p>Predict an output, debug a model, or spot a hallucination.</p>
+      <a class="home-arena__link" href="/puzzles/">Explore puzzles <span aria-hidden="true">→</span></a>
+      <svg class="home-arena__art" aria-hidden="true" viewBox="0 0 420 250" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+        <path d="m5 191 158-91 252 145m-339-95 158 91m-79-137 158 91m-171 24 158-91m-94 126 158-91" opacity=".45" />
+        <path d="m69 129 94-54 94 54-94 54z" fill="var(--arena-art-base)" />
+        <path d="M69 129v19l94 54 94-54v-19m-94 54v19m0-127v108m-47-81 94 54m0-54-94 54" />
+        <path d="m207 80 72-42 72 42-72 42z" fill="var(--arena-art-base)" />
+        <path d="M207 80v20l72 42 72-42V80m-72 42v20m-36-83 72 42m0-42-72 42" />
+        <path d="m243 59 36-21 36 21-36 21z" fill="currentColor" />
+        <path d="M163 75V27l58 34v48l-58-34z" fill="var(--arena-art-base)" />
+        <path d="m183 47 18 11v14l-9 4v7m0 8v2" stroke-width="3" stroke-linecap="round" />
+      </svg>
     </div>
-    <PuzzleBand client:load candidates={candidates} buildDay={buildDay} />
+    <PuzzleBand client:load />
   </section>
 
-  <HomeWarmup client:idle />
+  <div class="home-starter">
+    <header class="home-section-head">
+      <h2>Rules or learned?</h2>
+      <p>Not everything that looks smart is AI. Can you tell the difference?</p>
+    </header>
+    <HomeWarmup client:idle />
+  </div>
 </Base>

@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildLessonGraph, graphNeighbors, type GraphLesson } from "../src/core/lesson-graph";
 import { filterTools, type ToolSpec } from "../src/core/tool-catalog";
 import { ToolBrowser } from "../src/components/tools/ToolBrowser";
-import { CalibrationChart } from "../src/components/progress/CalibrationChart";
-import { calibration, completion, ethicsProfile } from "../src/core/selectors";
+import { completion, ethicsProfile } from "../src/core/selectors";
 import { sampleStudentEvents } from "../src/fixtures/sample-progress";
 
 describe("reference-based features use actual content and progress", () => {
@@ -35,16 +34,6 @@ describe("reference-based features use actual content and progress", () => {
     const profile = ethicsProfile(sampleStudentEvents);
     expect(profile).toMatchObject({ shifted: 1, rulings: 2 });
     expect(profile.lenses).toContainEqual({ lens: "verification", count: 2 });
-  });
-
-  it("leaves unobserved confidence buckets empty, including ordinary answers", () => {
-    const buckets = calibration([{ correct: true }]);
-    const html = renderToStaticMarkup(createElement(CalibrationChart, { buckets, label: "You" }));
-    expect(html).toContain("No answers with a confidence choice yet");
-    expect(html).not.toContain('class="calibration__dot"');
-    const observed = renderToStaticMarkup(createElement(CalibrationChart, { buckets: calibration([{ confidence: 0.75, correct: false }]), label: "You" }));
-    expect(observed.match(/class="calibration__dot"/g)).toHaveLength(1);
-    expect(observed).toContain("right 0 of 1");
   });
 });
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { dailyPuzzle } from "../../core/puzzles/daily";
-import { puzzleAttempts, puzzleRating } from "../../core/puzzles/rating";
+import { puzzleAttempts } from "../../core/puzzles/rating";
+import { totalXp } from "../../core/selectors";
 import { PUZZLE_LABELS, puzzleUrl } from "../../core/puzzles/labels";
 import { saveAttempt } from "../../core/puzzles/save-attempt";
 import type { Puzzle } from "../../core/puzzles/schema";
@@ -89,8 +90,25 @@ function Round({ puzzle, today }: { puzzle: Puzzle; today: string }) {
     </section>
   );
 }
-export function PuzzleBand(props: Props) {
-  const { puzzle } = useDaily(props);
-  const attempts = puzzleAttempts(useMineProgressEvents());
-  return <div className="daily-band">{attempts.length ? <><span>Your puzzle rating</span><strong>{puzzleRating(attempts)}</strong></> : puzzle && <><span>Today’s starter puzzle</span><a href={puzzleUrl(puzzle.id)}>{puzzle.title} →</a></>}</div>;
+export function PuzzleBand() {
+  const events = useMineProgressEvents();
+  const stats = summarizePuzzles(puzzleAttempts(events));
+  const xp = totalXp(events);
+
+  return (
+    <dl className="home-scoreboard" aria-label="Your progress">
+      <div className="home-scoreboard__rating">
+        <dt>Your puzzle rating</dt>
+        <dd><strong>{stats.rating.toLocaleString("en-US")}</strong><span>{stats.attempts ? "Only first attempts affect rating" : "Starting rating · play to move it"}</span></dd>
+      </div>
+      <div>
+        <dt>Course XP</dt>
+        <dd><strong>{xp.toLocaleString("en-US")}</strong><span>From checks and rulings</span></dd>
+      </div>
+      <div>
+        <dt>Solve streak</dt>
+        <dd><strong>{stats.streak.toLocaleString("en-US")}</strong><span>Correct puzzles in a row</span></dd>
+      </div>
+    </dl>
+  );
 }

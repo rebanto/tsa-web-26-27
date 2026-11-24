@@ -5,7 +5,6 @@ import "../src/checks";
 import { Check } from "../src/core/contracts/checks";
 import { EthicsReveal, FactualReveal, LessonChecks, stepStates } from "../src/components/checks/LessonChecks";
 import { getClientStore } from "../src/core/client-store";
-import { ConfidenceDial } from "../src/components/checks/ConfidenceDial";
 
 const factualCases = [
   { type: "multiple-choice", payload: { options: ["A", "B", "C"], answer: 0 } },
@@ -14,22 +13,14 @@ const factualCases = [
   { type: "spot-the-misconception", payload: { segments: ["One", "Two"], wrong: 0, fix: "Correction" } },
 ];
 
-describe("confidence controls in real check renderers", () => {
-  it.each(factualCases)("makes the dial opt-in for $type", ({ type, payload }) => {
+describe("shared check controls", () => {
+  it.each(factualCases)("keeps the submit control for $type with or without legacy metadata", ({ type, payload }) => {
     for (const confidence of [undefined, true] as const) {
       const check = Check.parse({ id: "check-a", type, payload, prompt: "Try this", explanation: "Why", confidence });
       const html = renderToStaticMarkup(createElement(LessonChecks, { lessonId: "lesson-a", section: "fundamentals", checks: [check] }));
-      expect(html.includes("How sure are you?")).toBe(confidence === true);
+      expect(html).toContain("Check answer");
+      expect(html).not.toContain("How sure are you?");
     }
-  });
-
-  it("offers five unselected reports without labeling 50% as a guess", () => {
-    const html = renderToStaticMarkup(createElement(ConfidenceDial, { value: null, onChange: () => {} }));
-    expect(html.match(/type="radio"/g)).toHaveLength(5);
-    expect(html).toContain("About 33%");
-    expect(html).toContain("25%");
-    expect(html).not.toContain("Guess");
-    expect(html).not.toContain("checked");
   });
 
   it("keeps ethical rulings separate from correctness and confidence controls", () => {
@@ -77,24 +68,24 @@ describe("lesson steps and answer reveals", () => {
     expect(html).toMatch(/mc-option__key[^>]*>1</);
   });
 
-  it("reveals answer, why, source and XP, and calibration only when confidence was reported", () => {
+  it("reveals answer, why, source and XP for old and new answers", () => {
     const store = getClientStore();
-    store.record({ type: "check.answered", at: 1001, lessonId: "lesson-a", checkId: "with-dial", confidence: 0.75, correct: false });
-    store.record({ type: "check.answered", at: 1002, lessonId: "lesson-a", checkId: "no-dial", correct: true });
+    store.record({ type: "check.answered", at: 1001, lessonId: "lesson-a", checkId: "historical", confidence: 0.75, correct: false });
+    store.record({ type: "check.answered", at: 1002, lessonId: "lesson-a", checkId: "current", correct: true });
     const props = { correct: false, answer: "Right one", sources: [sources["src-a"]], onNext: () => {}, nextLabel: "Next" };
 
-    const withDial = renderToStaticMarkup(createElement(FactualReveal, { ...props, check: mc("with-dial", true), answeredAt: 1001 }));
-    expect(withDial).toContain("✗ Not quite");
-    expect(withDial).toContain("Right one");
-    expect(withDial).toContain("Because of the mechanism.");
-    expect(withDial).toContain('href="/references/#src-a"');
-    expect(withDial).toContain("No XP this time");
-    expect(withDial).not.toContain("+0 XP");
-    expect(withDial).toContain("Calibration:");
-    expect(withDial).toContain("75%");
+    const historical = renderToStaticMarkup(createElement(FactualReveal, { ...props, check: mc("historical", true), answeredAt: 1001 }));
+    expect(historical).toContain("✗ Not quite");
+    expect(historical).toContain("Right one");
+    expect(historical).toContain("Because of the mechanism.");
+    expect(historical).toContain('href="/references/#src-a"');
+    expect(historical).toContain("No XP this time");
+    expect(historical).not.toContain("+0 XP");
+    expect(historical).not.toContain("Calibration:");
+    expect(historical).not.toContain("75%");
 
     const ordinary = renderToStaticMarkup(
-      createElement(FactualReveal, { ...props, correct: true, check: mc("no-dial"), answeredAt: 1002 }),
+      createElement(FactualReveal, { ...props, correct: true, check: mc("current"), answeredAt: 1002 }),
     );
     expect(ordinary).toContain("Correct streak:");
     expect(ordinary).toContain("+100 XP");

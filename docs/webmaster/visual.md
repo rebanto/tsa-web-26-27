@@ -223,3 +223,7 @@ Team lead feedback: lessons read as a wall of text, then one big dashboard, then
 Tools and Ethics share numbered lesson tiles with a hook question, a small drawing of the activity, and saved progress. The meter counts published lessons, and the first unfinished lesson already started takes priority for the single primary action. Each tile keeps check counts, verification dates, and links to supporting lessons in Details.
 
 Guided lessons show one stage or check at a time. The segmented stepper names each step on desktop and uses numbers on phones. Show all steps restores the full reading view, which also works without JavaScript and in print. Answer feedback counts up earned XP when motion is enabled. The recap uses saved first answers and rulings to show the result and leads to the next lesson.
+
+## 2026-11-24 · Site backgrounds
+
+The page shell uses light and dark linework. Waves mark Home, a branching network marks Fundamentals, prompt brackets mark Tools, and speech bubbles mark Ethics. Puzzles uses stacked boards, while individual puzzles and lesson review use a path of checkpoints. Other pages use circuit traces. The lines sit behind the content while reading cards and interactive panels use solid surfaces. The lines settle into place on load. Reduced motion keeps them still, and forced colors hides the decoration.
