@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { PuzzleAttempted } from "../src/core/contracts/events";
 import { PUZZLE_TYPES } from "../src/core/contracts/vocab";
 import { puzzleCatalog, visiblePuzzles } from "../src/core/puzzles/catalog";
+import { dailyCandidates, dailyPuzzle } from "../src/core/puzzles/daily";
+import { answerKey } from "../src/components/checks/answer-keys";
 import { difficulty } from "../src/core/puzzles/labels";
 import { leaderboardProvider, localLeaderboard } from "../src/core/puzzles/leaderboard";
 import { buildAttempt, puzzleAttempts, updateRating } from "../src/core/puzzles/rating";
@@ -30,6 +32,26 @@ describe("puzzle catalog", () => {
       for (const p of items) expect(p.interaction.options.map((o) => o.id)).toEqual(expect.arrayContaining(p.solution));
     }
     expect(visiblePuzzles([])).toEqual([]);
+  });
+  it("rotates playable starter choices by UTC day across time zones", () => {
+    const candidates = dailyCandidates(puzzleCatalog);
+    expect(candidates.length).toBeGreaterThan(1);
+    for (const puzzle of candidates) {
+      expect(difficulty(puzzle.rating)).toBe("Starter");
+      expect(puzzle.interaction.kind).toBe("choose");
+      expect(puzzle.interaction.options.length).toBeLessThanOrEqual(4);
+    }
+    const morning = dailyPuzzle(new Date("2026-11-24T00:01Z"), candidates);
+    expect(dailyPuzzle(new Date("2026-11-24T18:00-05:00"), candidates)).toBe(morning);
+    expect(dailyPuzzle(new Date("2026-11-24T19:00-05:00"), candidates)).not.toBe(morning);
+    expect(dailyPuzzle(new Date(0), [])).toBeUndefined();
+  });
+  it("supports numbered puzzle choices, keyboard checking and advancing without intercepting typing", () => {
+    const state = { options: 4, revealed: false };
+    expect(answerKey("4", state)).toEqual({ kind: "pick", index: 3 });
+    expect(answerKey("Enter", state)).toEqual({ kind: "submit" });
+    expect(answerKey("Enter", { ...state, revealed: true })).toEqual({ kind: "next" });
+    expect(answerKey("2", { ...state, target: { tagName: "TEXTAREA" } })).toBeNull();
   });
   it("rejects duplicate IDs, nonexistent solutions and unattributed claims", () => {
     expect(PuzzleCatalog.safeParse([first, first]).success).toBe(false);

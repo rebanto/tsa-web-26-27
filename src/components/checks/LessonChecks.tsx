@@ -24,7 +24,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import type { Check } from "../../core/contracts/checks";
 import { CONFIDENCE_LABELS, LENS_LABELS, type Confidence, type Lens, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP } from "../../core/scoring";
-import { ethicsProfile, factualRevealSummary, firstRulings } from "../../core/selectors";
+import { ethicsProfile, factualRevealSummary, firstAnswers, firstRulings } from "../../core/selectors";
 import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "./CheckBar";
 import { ConfidenceDial } from "./ConfidenceDial";
@@ -745,28 +745,7 @@ function NextButton({ onNext, label }: { onNext: () => void; label: string }) {
 }
 
 function XpAward({ amount }: { amount: number }) {
-  const digits = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const number = digits.current;
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!number || amount === 0 || reduceMotion.matches) return;
-    const start = performance.now();
-    let frame: number;
-    const draw = (now: number) => {
-      const progress = reduceMotion.matches ? 1 : Math.min(1, (now - start) / 360);
-      number.textContent = String(Math.round(amount * (1 - (1 - progress) ** 2)));
-      if (progress < 1) frame = requestAnimationFrame(draw);
-    };
-    draw(start);
-    return () => cancelAnimationFrame(frame);
-  }, [amount]);
-
-  return (
-    <span className="check-reveal__xp">
-      <span aria-hidden="true">+<span ref={digits}>{amount}</span> XP</span>
-      <span className="visually-hidden">{amount} XP earned</span>
-    </span>
-  );
+  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time. Review the answer to see why.";
 }
 
 export function FactualReveal({
@@ -801,6 +780,7 @@ export function FactualReveal({
   const summary = factualRevealSummary(events, check.id, answeredAt);
   const ref = useFocusOnMount();
   // Practice answers are never first answers: no XP line, no Progress calibration update.
+  const streak = firstAnswers(events.filter((event) => event.at <= answeredAt)).reduce((run, event) => event.correct ? run + 1 : 0, 0);
   const cal = practice ? undefined : summary.calibration;
 
   return (
@@ -827,7 +807,7 @@ export function FactualReveal({
         {practice
           ? "Practice: no XP, and your Progress calibration chart stays as it was."
           : summary.first
-            ? <XpAward amount={summary.xp} />
+            ? <><XpAward amount={summary.xp} />{summary.xp > 0 && ` · Correct streak: ${streak}`}</>
             : "No XP this time: only your first answer to a check counts."}
       </p>
       {cal && (

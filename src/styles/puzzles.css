@@ -216,3 +216,7 @@
 @media (min-width: 900px) {
   .pz-mast { padding-top: var(--space-5); }
 }
+
+.probability-list > div { display: grid; grid-template-columns: minmax(5rem, 1fr) minmax(4rem, 2fr) 4rem; align-items: center; gap: .5rem; padding: .25rem; }
+.probability-list meter { width: 100%; }
+.probability-list [data-picked] { background: var(--paper-sunk); font-weight: 700; }

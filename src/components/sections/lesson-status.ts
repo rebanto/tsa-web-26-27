@@ -1,3 +1,5 @@
+import { nextLesson, readLearningPlan, subscribeLearningPlan } from "../../core/onboarding";
+import type { Section } from "../../core/contracts/vocab";
 import { getClientStore } from "../../core/client-store";
 import { sectionLearningState } from "../../core/section-learning";
 
@@ -21,12 +23,14 @@ export function mountLessonStatus(): void {
   const meter = route.querySelector<HTMLProgressElement>("progress");
   const store = getClientStore();
 
+  const path = JSON.parse(route.dataset.coursePath!) as {id: string; section: Section}[];
   const render = () => {
-    const state = sectionLearningState(section, tiles, store.events());
+    const state = sectionLearningState(section, tiles, store.events(), true);
+    const resume = nextLesson(path, store.events(), readLearningPlan());
     for (const { tile, id, label, action, actionLabel, nextLabel } of tiles) {
       const done = state.completedIds.has(id);
       const started = state.startedIds.has(id);
-      const next = id === state.next?.id;
+      const next = id === resume?.id;
       tile.dataset.state = done ? "done" : started ? "started" : "todo";
       tile.toggleAttribute("data-next", next);
       nextLabel.hidden = !next;
@@ -42,4 +46,5 @@ export function mountLessonStatus(): void {
 
   render();
   store.subscribe(render);
+  subscribeLearningPlan(render);
 }

@@ -1,13 +1,13 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useProgressEvents } from "../../core/client-store";
 import { difficulty, formatTime, PUZZLE_LABELS, puzzleUrl } from "../../core/puzzles/labels";
-import { buildAttempt, puzzleAttempts, puzzleRating } from "../../core/puzzles/rating";
+import { puzzleAttempts, puzzleRating } from "../../core/puzzles/rating";
 import { selectPuzzle } from "../../core/puzzles/selection";
-import { averageTime } from "../../core/puzzles/stats";
+import { averageTime, summarizePuzzles } from "../../core/puzzles/stats";
 import type { Puzzle, PuzzleSummary } from "../../core/puzzles/schema";
 import { answerKey } from "../checks/answer-keys";
 import { RatingChip } from "./RatingChip";
-import { leaderboardProvider } from "../../core/puzzles/leaderboard";
+import { saveAttempt } from "../../core/puzzles/save-attempt";
 
 const PuzzleReview = lazy(() => import("./PuzzleReview").then((mod) => ({ default: mod.PuzzleReview })));
 
@@ -16,15 +16,6 @@ const readAttemptId = () => new URLSearchParams(location.search).get("attempt");
 const readServerAttemptId = () => null;
 
 // A school device may open the preview over plain HTTP on a local network.
-function newAttemptId(): string {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6]! & 15) | 64;
-  bytes[8] = (bytes[8]! & 63) | 128;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
-}
-
 function Timer({ startedAt }: { startedAt: number | null }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -72,41 +63,25 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
     return () => cancelAnimationFrame(frame);
   }, [activeProfile]);
 
-  function pickWithKey(event: KeyboardEvent<HTMLInputElement>) {
-    const action = answerKey(event.key, {
-      options: options.length, revealed: false, target: event.currentTarget,
-      modified: event.metaKey || event.ctrlKey || event.altKey,
-    });
-    if (action?.kind !== "pick") return;
-    event.preventDefault();
-    const id = options[action.index]!.id;
-    setPicked([id]);
-    event.currentTarget.form?.querySelector<HTMLInputElement>(`input[value="${id}"]`)?.focus();
-  }
+  useEffect(() => {
+    function handle(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || activeProfile !== "mine" || (requestedId && !attempt)) return;
+      const action = answerKey(event.key, { options: assembly ? 0 : options.length, revealed: !!attempt,
+        target: event.target instanceof HTMLElement ? event.target : null, modified: event.metaKey || event.altKey || event.ctrlKey || event.shiftKey });
+      if (!action) return;
+      event.preventDefault();
+      if (action.kind === "pick") setPicked([options[action.index]!.id]);
+      else if (action.kind === "submit") void submit();
+      else window.location.assign(puzzleUrl(next?.id ?? puzzle.id));
+    }
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  });
 
   async function submit() {
     if (!ready || startedAt === null || locked.current || store.active() === "sample") return;
     locked.current = true;
-    const attemptId = newAttemptId();
-    const at = Date.now();
-    const ms = Math.round(performance.now() - startedAt);
-    const save = () => store.record((current) => buildAttempt(puzzle, puzzleAttempts(current), {
-      at, ms, attemptId, answer: picked,
-      correct: picked.every((id, i) => id === puzzle.solution[i]),
-      hintUsed,
-    }));
-    // Two open puzzles can finish together. Serialize the read/derive/write
-    // across tabs wherever the browser supports Web Locks.
-    try {
-      if (navigator.locks) await navigator.locks.request("show-your-work-puzzle-rating", save);
-      else save();
-    } catch (error) {
-      // Some embedded browsers expose Web Locks but deny access to them.
-      if (error instanceof DOMException && error.name === "SecurityError") save();
-      else { locked.current = false; throw error; }
-    }
-    const saved = puzzleAttempts(store.mineEvents()).find((item) => item.attemptId === attemptId);
-    if (saved) void leaderboardProvider.submitAttempt(saved).catch(() => setSyncError(true));
+    const attemptId = await saveAttempt(store, puzzle, picked, Math.round(performance.now() - startedAt), hintUsed, () => setSyncError(true)).catch((error: unknown) => { locked.current = false; throw error; });
     setSubmittedId(attemptId);
     window.history.replaceState(null, "", `?attempt=${attemptId}`);
   }
@@ -126,7 +101,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
           <button className="button button--primary" onClick={() => store.setActive("mine")}>Switch to my progress</button>
         </div> : attempt ? (
           <>
-            <Suspense fallback={<p role="status">Opening review…</p>}><PuzzleReview puzzle={puzzle} attempt={attempt} averageMs={averageTime(attempts.slice(0, attemptIndex))}
+            <Suspense fallback={<p role="status">Opening review…</p>}><PuzzleReview fresh={!!submittedId} streak={summarizePuzzles(attempts.slice(0, attemptIndex + 1)).streak} puzzle={puzzle} attempt={attempt} averageMs={averageTime(attempts.slice(0, attemptIndex))}
               evidence={transcript} attribution={attribution} headingRef={submittedId ? (node) => node?.focus() : null} /></Suspense>
             {syncError && <p role="status">Saved on this device. Online submission was unavailable.</p>}
             <div className="pz-actions pz-review-actions">
@@ -183,7 +158,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
                 aria-labelledby={`${group}-prompt`} data-ai-example={puzzle.recording?.display === "options" || undefined}>
                 {options.map(({ id, text }, index) => (
                   <label key={id} className="pz-option">
-                    <input type="radio" name={group} value={id} onKeyDown={pickWithKey} checked={picked[0] === id} onChange={() => setPicked([id])} />
+                    <input type="radio" name={group} value={id} checked={picked[0] === id} onChange={() => setPicked([id])} />
                     <span className="pz-option-marker" aria-hidden="true">{index + 1}</span>
                     <span>{text}</span>
                   </label>

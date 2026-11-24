@@ -39,6 +39,8 @@ describe("Ethics learning path", () => {
     const input = [{ ...lessons[0]!, status: "draft" as const }, ...lessons.slice(1)];
     const state = sectionLearningState("ethics", input, [completed(IDS[0]!)]);
     expect(state.total).toBe(3);
+    const preview = sectionLearningState("ethics", input, [completed(IDS[0]!)], true);
+    expect([preview.done, preview.total]).toEqual([1, 4]);
     expect(state.done).toBe(0);
     expect(state.next?.id).toBe(IDS[1]);
     expect(state.completedIds.has(IDS[0]!)).toBe(true);

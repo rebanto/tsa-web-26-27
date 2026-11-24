@@ -1,6 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import HomePreview from "../components/home/HomePreview.astro";
+import { DailyCard, PuzzleBand } from "../components/home/DailyCard";
+import { CourseResume } from "../components/lesson/CourseResume";
+import { dailyCandidates } from "../core/puzzles/daily";
+import { visiblePuzzles } from "../core/puzzles/catalog";
 import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSections";
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
 import { HomePlan } from "../components/home/HomePlan";
@@ -9,7 +12,9 @@ import { lessons } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
 import "../styles/home.css";
 
-const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, label: data.title, order: data.order, section: data.section, url })));
+const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
+const candidates = dailyCandidates(visiblePuzzles(path.map(({url}) => url)));
+const buildDay = Date.now();
 const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   section,
   name: SECTION_INFO[section].name,
@@ -22,16 +27,14 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__copy">
       <h1 id="home-title">Learn AI by<br />doing it.</h1>
-      <p>Hands-on AI lessons and quick puzzles.</p>
+      <p>Train a classifier, predict the next word, and test what models get wrong.</p>
       <div class="home-hero__actions">
-        <a class="button button--primary home-hero__start" href="/start/" data-home-start data-path={JSON.stringify(path)}>
-          Get started <span aria-hidden="true">→</span>
-        </a>
+        <CourseResume client:load path={path} home />
         <SampleProfileLink client:load />
       </div>
       <HomePlan client:load path={path} />
     </div>
-    <HomePreview entries={entries} />
+    <DailyCard client:load candidates={candidates} buildDay={buildDay} />
   </section>
 
   <section class="home-sections" id="sections" aria-labelledby="sections-title">
@@ -45,95 +48,8 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
       <p>Short challenges. Predict an output, debug a model, repair a prompt or spot a hallucination.</p>
       <a class="home-puzzles__link" href="/puzzles/">Explore puzzles <span aria-hidden="true">→</span></a>
     </div>
-    <dl class="home-puzzles__scores" aria-label="Example puzzle round">
-      <div>
-        <dt>Example timer</dt>
-        <dd data-example-timer>0:00</dd>
-      </div>
-      <div>
-        <dt>Puzzle rating</dt>
-        <dd>Unrated</dd>
-      </div>
-    </dl>
+    <PuzzleBand client:load candidates={candidates} buildDay={buildDay} />
   </section>
 
   <HomeWarmup client:idle />
 </Base>
-
-<script>
-  import { getClientStore } from "../core/client-store";
-  import { planPath, readLearningPlan, subscribeLearningPlan } from "../core/onboarding";
-  import type { Section } from "../core/contracts/vocab";
-  import { completion, completedLessons, totalXp } from "../core/selectors";
-
-  type PathEntry = { id: string; url: string; label: string; section: Section };
-  const start = document.querySelector<HTMLAnchorElement>("[data-home-start]");
-  const path = JSON.parse(start?.dataset.path ?? "[]") as PathEntry[];
-  const store = getClientStore();
-  const stats = document.querySelectorAll<HTMLElement>("[data-preview-section]");
-  const xp = document.querySelector<HTMLElement>("[data-preview-xp]");
-
-  function updatePreview() {
-    const events = store.events();
-    const counts = completion(events, path);
-    const done = completedLessons(events);
-    const ordered = planPath(path, readLearningPlan()?.start ?? "beginning");
-    const next = ordered.find((lesson) => !done.has(lesson.id));
-    for (const row of stats) {
-      const section = row.dataset.previewSection as Section;
-      if (section === next?.section) row.setAttribute("aria-current", "step");
-      else row.removeAttribute("aria-current");
-      const count = row.querySelector("[data-preview-done]");
-      if (count) count.textContent = String(counts[section].done);
-      const meter = row.querySelector<HTMLProgressElement>("progress");
-      if (meter) meter.value = counts[section].done;
-    }
-    if (xp) xp.textContent = String(totalXp(events));
-  }
-
-  function applyOnboarding() {
-    const plan = readLearningPlan();
-    if (!start || path.length === 0) return;
-    if (!plan) {
-      if (start.hasAttribute("data-continue")) {
-        start.removeAttribute("data-continue");
-        start.href = "/start/";
-        start.textContent = "Get started";
-      }
-      return;
-    }
-    const done = completedLessons(store.events());
-    const ordered = planPath(path, plan.start);
-    const next = ordered.find((lesson) => !done.has(lesson.id));
-    start.href = next?.url ?? "/progress/";
-    start.textContent = next ? "Continue" : "See your progress";
-    start.dataset.continue = "Continue";
-    start.dataset.path = JSON.stringify(ordered);
-    // The shared handler keeps the Continue destination current as progress changes.
-    void import("../scripts/live-progress");
-  }
-
-  applyOnboarding();
-  updatePreview();
-  store.subscribe(updatePreview);
-  subscribeLearningPlan(() => {
-    applyOnboarding();
-    updatePreview();
-  });
-
-  // This is a labeled demonstration. Actual puzzle timing belongs to the puzzle route.
-  const display = document.querySelector<HTMLElement>("[data-example-timer]");
-  if (display && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      observer.disconnect();
-      const started = performance.now();
-      const interval = window.setInterval(() => {
-        const elapsed = Math.min(8, Math.floor((performance.now() - started) / 1000));
-        display.textContent = `0:0${elapsed}`;
-        if (elapsed === 8) window.clearInterval(interval);
-      }, 1000);
-    });
-    observer.observe(display);
-  }
-</script>

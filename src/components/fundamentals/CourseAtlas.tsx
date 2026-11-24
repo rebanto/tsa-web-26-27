@@ -1,3 +1,5 @@
+import { nextLesson } from "../../core/onboarding";
+import { CourseResume, useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
 import { useId, useRef, useState } from "react";
 import { useProgressEvents } from "../../core/client-store";
 import {
@@ -11,7 +13,7 @@ import "../../styles/course-atlas.css";
 
 const BRANCH_COUNT = courseChildren(ATLAS_ROOT).length;
 
-export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
+export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; coursePath: ResumeEntry[] }) {
   const id = useId();
   const { events, activeProfile } = useProgressEvents();
   const [focus, setFocus] = useState(ATLAS_START);
@@ -21,12 +23,14 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
   const map = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
 
-  const path = atlasLearningPath(lessons, events);
+  const plan = useLearningPlan();
+  const resume = nextLesson(coursePath, events, plan);
+  const path = atlasLearningPath(lessons, events, true, resume?.id ?? null);
   const published = new Map(path.map(({ lesson }) => [lesson.id, lesson]));
   const branch = atlasBranch(focus);
   const selectedCourse = FUNDAMENTALS_COURSES.find((course) => course.id === selected);
   const openLessons = selectedCourse?.lessonIds.flatMap((lessonId) => published.get(lessonId) ?? []) ?? [];
-  const completed = selectedCourse ? atlasProgress(selectedCourse.id, lessons, events).done : 0;
+  const completed = selectedCourse ? atlasProgress(selectedCourse.id, lessons, events, false, true).done : 0;
   const children = courseChildren(selected);
   const matches = searchCourses(query);
 
@@ -98,6 +102,7 @@ export function CourseAtlas({ lessons }: { lessons: AtlasLesson[] }) {
         <p>How does AI learn from examples and make predictions?</p>
       </header>
 
+      {resume && resume.section !== "fundamentals" && <CourseResume path={coursePath} />}
       <LearningPath path={path} sample={activeProfile === "sample"} />
 
       <details

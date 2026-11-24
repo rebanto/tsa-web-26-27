@@ -16,6 +16,7 @@ export const Puzzle = z.strictObject({
     z.strictObject({ kind: z.literal("choose"), layout: z.enum(["list", "tokens", "claims"]), options: Options }),
     z.strictObject({ kind: z.literal("assemble"), count: z.int().min(2).max(6), options: Options }),
   ]),
+  probabilities: z.array(z.strictObject({ id: Id, value: z.number().min(0).max(1) })).optional(),
   solution: z.array(Id).min(1).max(6),
   explanation: Text,
   hint: Text,

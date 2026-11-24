@@ -3,10 +3,11 @@ import { SHOW_DRAFTS } from "../../config/build";
 import { sources, type Lesson } from "../../core/content";
 import { SECTION_INFO } from "../../core/contracts/vocab";
 import { ETHICS_LEARNING_OUTCOMES } from "../../core/ethics-learning";
-import { lessonNoun, sectionPosition } from "../../core/lesson-numbers";
+import { coursePath, lessonNoun, sectionPosition } from "../../core/lesson-numbers";
 import { whyItHappens } from "../../core/mechanisms";
 import { sectionLearningState } from "../../core/section-learning";
 import EthicsQuestions from "../ethics/EthicsQuestions.astro";
+import { CourseResume } from "../lesson/CourseResume";
 import LessonTile from "./LessonTile.astro";
 import "../../styles/lesson-route.css";
 
@@ -20,8 +21,8 @@ const { section, list, allLessons } = Astro.props;
 const info = SECTION_INFO[section];
 const all = allLessons.map(({ data, url }) => ({ ...data, url }));
 const published = list.filter(({ data }) => data.status === "shipped");
-const initial = sectionLearningState(section, list.map(({ data }) => data), []);
-const hasDrafts = list.length > initial.total;
+const initial = sectionLearningState(section, list.map(({ data }) => data), [], true);
+const path = coursePath(all).map(({id, section}) => ({id, section}));
 const registry = sources();
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -39,22 +40,23 @@ function tileContent(lesson: Lesson) {
 }
 ---
 
-<div class="lesson-route" data-lesson-route={section}>
+<div class="lesson-route" data-lesson-route={section} data-course-path={JSON.stringify(path)}>
   <header class="lesson-route__head">
     <div>
       <h1>{info.name}</h1>
       <p>{info.question}</p>
     </div>
     {initial.total > 0 && <div class="lesson-route__progress">
-      <p aria-live="polite"><strong><span data-route-done>0</span> of {initial.total}</strong> {hasDrafts && "published "}lessons complete<span data-route-sample hidden> · Sample profile</span></p>
+      <p aria-live="polite"><strong><span data-route-done>0</span> of {initial.total}</strong> lessons complete<span data-route-sample hidden> · Sample profile</span></p>
       <progress aria-label="Section completion" value="0" max={initial.total}></progress>
     </div>}
   </header>
 
+  <CourseResume client:load path={coursePath(all).map(({ id, title, section, url }) => ({ id, title, section, url }))} />
   {list.length > 0 ? (
     <ol class="lesson-route__grid" aria-label={`${info.name} lessons`}>
       {list.map((lesson) => (
-        <LessonTile lesson={lesson.data} url={lesson.url} next={lesson.data.id === initial.next?.id} {...tileContent(lesson)} />
+        <LessonTile lesson={lesson.data} url={lesson.url} next={lesson.data.id === path[0]?.id} {...tileContent(lesson)} />
       ))}
     </ol>
   ) : <p>These lessons are being reviewed. <a href="/">Return home</a>.</p>}

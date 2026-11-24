@@ -6,7 +6,7 @@
  * Also exports the one-click link to the sample student's progress.
  */
 import { useEffect, useRef, useState } from "react";
-import type { Confidence } from "../../core/contracts/vocab";
+import { CONFIDENCE_LABELS, type Confidence } from "../../core/contracts/vocab";
 import { scoreFactual } from "../../core/scoring";
 import { getClientStore } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "../checks/CheckBar";
@@ -104,7 +104,7 @@ export function HomeWarmup() {
                 disabled={revealed}
                 data-result={
                   revealed
-                    ? choice.value === card.answer
+                    ? correct && choice.value === card.answer
                       ? "correct"
                       : choice.value === pick
                         ? "wrong"
@@ -133,7 +133,8 @@ export function HomeWarmup() {
                   <span className="status" data-status={correct ? "ok" : "bad"}>
                     <span aria-hidden="true">{correct ? "✓" : "✗"}</span> {correct ? "Right" : "Not quite"}
                   </span>
-                  <span className="check-reveal__xp">{xpNote}</span>
+                  <span>{confidence !== null && `You chose ${CONFIDENCE_LABELS[confidence]}.`}</span>
+                  <span className={counted && correct ? "check-reveal__xp" : undefined}>{xpNote}</span>
                 </p>
                 <p>{card.why}</p>
               </>
@@ -187,10 +188,7 @@ export function SampleProfileLink() {
   return (
     <a
       className="button button--quiet sample-link"
-      href="/progress/"
-      onClick={() => {
-        getClientStore().setActive("sample");
-      }}
+      href="/progress/?profile=sample"
     >
       See sample progress
     </a>

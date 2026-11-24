@@ -158,7 +158,7 @@ export function NextTokenFan({
                 <span className="fan__p mono">{percent(remainder)}</span>
               </li>
             </ul>
-            {shown.some((candidate) => candidate.token.startsWith(" ")) && <p className="fan__note">␣ marks a space.</p>}
+            {shown.some((candidate) => candidate.token.startsWith(" ")) && <p className="fan__note">[space] marks a space.</p>}
           </div>
 
           {!checkStep && positions.length > 1 && (

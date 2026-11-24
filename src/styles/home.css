@@ -646,3 +646,13 @@
     gap: var(--space-9);
   }
 }
+
+.daily-card { background: var(--paper-raised); border: 1px solid var(--rule-strong); padding: clamp(1rem, 3vw, 2rem); border-radius: var(--radius-3); }
+.daily-card__head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid var(--rule); padding-bottom: .65rem; }
+.daily-card__head a { font-weight: 700; color: var(--ink); }
+.daily-card__head span, .daily-band span { color: var(--ink-muted); font-size: .875rem; }
+.daily-card h2 { margin: 1rem 0; font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.2; }
+.daily-card__choices, .daily-band { display: grid; gap: .4rem; }
+.daily-card__choices button { text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule-strong); border-radius: .35rem; min-height: 44px; padding: .55rem .8rem; }
+.daily-card__choices button:not(:disabled):hover, .daily-card__choices [data-picked] { background: var(--paper-sunk); border-color: var(--ink); }
+.daily-card [role=status] p { margin: .65rem 0; }

@@ -131,10 +131,10 @@ export function atlasBranch(focus = ATLAS_START) {
 
 type PathState = "done" | "next" | "ahead";
 
-export function atlasLearningPath(lessons: readonly AtlasLesson[], events: readonly ProgressEvent[]) {
+export function atlasLearningPath(lessons: readonly AtlasLesson[], events: readonly ProgressEvent[], includeDrafts = false, nextId?: string | null) {
   const done = completedLessons(events);
-  const published = lessons.filter((lesson) => lesson.status === "shipped").sort((a, b) => a.order - b.order);
-  const next = published.find((lesson) => !done.has(lesson.id));
+  const published = lessons.filter((lesson) => includeDrafts || lesson.status === "shipped").sort((a, b) => a.order - b.order);
+  const next = published.find((lesson) => nextId === undefined ? !done.has(lesson.id) : lesson.id === nextId);
   return published.map((lesson) => {
     const course = FUNDAMENTALS_COURSES.find((item) => item.lessonIds.includes(lesson.id));
     const state: PathState = done.has(lesson.id) ? "done" : lesson === next ? "next" : "ahead";
@@ -143,10 +143,10 @@ export function atlasLearningPath(lessons: readonly AtlasLesson[], events: reado
 }
 
 /** Own-course and whole-branch completion stay separate. Planned courses add no denominator. */
-export function atlasProgress(id: string, lessons: readonly AtlasLesson[], events: readonly ProgressEvent[], branch = false) {
+export function atlasProgress(id: string, lessons: readonly AtlasLesson[], events: readonly ProgressEvent[], branch = false, includeDrafts = false) {
   const items = branch ? [FUNDAMENTALS_COURSES.find((item) => item.id === id), ...courseDescendants(id)] : [FUNDAMENTALS_COURSES.find((item) => item.id === id)];
   const ids = new Set(items.flatMap((item) => item?.lessonIds ?? []));
-  const published = lessons.filter((lesson) => ids.has(lesson.id) && lesson.status === "shipped");
+  const published = lessons.filter((lesson) => ids.has(lesson.id) && (includeDrafts || lesson.status === "shipped"));
   const doneIds = completedLessons(events);
   return { total: published.length, done: published.filter((lesson) => doneIds.has(lesson.id)).length };
 }

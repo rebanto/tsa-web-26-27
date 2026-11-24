@@ -125,7 +125,7 @@ const steps = [
         ) : (
           <p class="callout"><strong class="callout__label">Predict first.</strong> {lesson.predict}</p>
         )}
-        <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue hidden>Continue</button>
+        <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue data-prediction-next hidden>{lesson.predictChoices?.length ? "Skip prediction" : "Continue"}</button>
       </div>
     </section>
   )}

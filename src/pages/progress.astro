@@ -2,10 +2,10 @@
 import Base from "../layouts/Base.astro";
 import { ProgressView } from "../components/progress/ProgressView";
 import { lessons } from "../core/content";
-import { modelCalibration } from "../core/recorded";
 import "../styles/progress.css";
 import "../styles/puzzles.css";
 import { visiblePuzzles, puzzleSummaries } from "../core/puzzles/catalog";
+import { FUNDAMENTALS_COURSES } from "../core/course-atlas";
 import { coursePath } from "../core/lesson-numbers";
 
 // The same lessons the header counts: shipped lessons in production, drafts
@@ -15,11 +15,12 @@ const list = coursePath(lessons().map((l) => ({
   order: l.data.order,
   section: l.data.section,
   title: l.data.title,
+  branch: FUNDAMENTALS_COURSES.find((course) => course.lessonIds.includes(l.data.id))?.title,
   url: l.url,
   checkIds: l.data.checks.map((check) => check.id),
 })));
 ---
 
 <Base title="Progress" description="Track lesson completion, puzzle rating, accuracy, badges and confidence calibration.">
-  <ProgressView client:load lessons={list} model={modelCalibration()} catalog={puzzleSummaries(visiblePuzzles(list.map((l) => l.url)))} />
+  <ProgressView client:load lessons={list} catalog={puzzleSummaries(visiblePuzzles(list.map((l) => l.url)))} />
 </Base>
