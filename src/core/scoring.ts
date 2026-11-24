@@ -1,5 +1,5 @@
 /**
- * XP and calibration have separate jobs. Confidence never changes XP.
+ * Check XP and scoring for historical calibration records.
  * Point amounts are provisional product settings, not claims about learning.
  */
 import type { Confidence } from "./contracts/vocab";

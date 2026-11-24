@@ -1,15 +1,12 @@
 /**
  * cspell:ignore noninteractive
  * Mixed Practice (WP9): short rounds of factual checks you've already answered
- * in lessons, mixed across sections, to practice saying how sure you are.
+ * in lessons, mixed across sections.
  * Rules (learning-rules.md, "Mixed Practice"):
  * - only checks with a first answer in their lesson, so a round never shows a
  *   lesson's answer before your scored try and never completes a lesson
- * - every item asks how sure you are; the summary compares that to how often
- *   you were right, this round and across all practice
- * - answers record `practice.answered`: no XP, nothing in Progress's
- *   calibration chart, no lesson completion. Only the first try at each item
- *   in a round is recorded; "Try again" still works for learning
+ * - Practice answers count toward the round. Each item records the first try,
+ *   and "Try again" stays available for learning.
  *
  * The checks render through the lesson check engine (CheckBody) inside a
  * PracticeMode provider, so they look and work exactly like lesson checks,
@@ -17,7 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type { Check } from "../../core/contracts/checks";
-import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { getClientStore, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { completedLessons } from "../../core/selectors";
 import {
@@ -73,7 +70,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
   const roundAt = round?.at;
   const recorder = useMemo<PracticeRecorder>(
     () => ({
-      record: (check, lessonId, correct, confidence) => {
+      record: (check, lessonId, correct) => {
         const at = Date.now();
         // A second try is for learning; the record keeps the first.
         if (roundAt === undefined || recorded.current.has(check.id)) return at;
@@ -84,7 +81,6 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
           round: roundAt,
           lessonId,
           checkId: check.id,
-          ...(confidence !== null ? { confidence } : {}),
           correct,
         });
         return at;
@@ -143,8 +139,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
               Item {round.index + 1} of {round.items.length} · {SECTION_INFO[item.section].name} · {item.lessonTitle}
             </p>
             <CheckBody
-              // Every practice item asks how sure you are: that's what the round practices.
-              check={{ ...item.check, confidence: true }}
+              check={item.check}
               lessonId={item.lessonId}
               sources={item.sources}
               onDone={() => {}}
@@ -191,8 +186,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
             {missed > 0 && <>, {missed} you missed last time</>}.
           </p>
           <p className="practice-start__text">
-            Each round mixes up to {ROUND_SIZE} from across the course, the ones you missed first. Say how sure you are
-            before you check; the summary shows how often you were right at each level.
+            Each round mixes up to {ROUND_SIZE} checks from across the course, starting with the ones you missed.
           </p>
           <div className="pv-actions">
             <button type="button" className="button" data-variant="primary" onClick={start}>
@@ -219,15 +213,10 @@ function HowPracticeCounts() {
       <dl className="pv-rules">
         <dt>XP</dt>
         <dd>None. XP comes only from your first answer to each check in its lesson.</dd>
-        <dt>Calibration</dt>
-        <dd>
-          Practice gets its own record, shown after each round. The chart on Progress still uses only first answers in
-          lessons, so practicing can’t move it.
-        </dd>
         <dt>Which checks</dt>
         <dd>
           Only ones you’ve answered in their lesson, so practice never gives away an answer before your first try and
-          never finishes a lesson for you. Ethics rulings stay out: there’s no right answer to be sure of.
+          never finishes a lesson for you. Rounds use factual checks.
         </dd>
       </dl>
     </details>
@@ -247,10 +236,8 @@ function RoundSummary({
 }) {
   const events = useMineProgressEvents();
   const thisRound = practiceRecord(events, round.at);
-  const overall = practiceRecord(events);
   const fixed = fixedInRound(events, round.at).length;
   const tries = new Map(practiceAnswers(events).filter((a) => a.round === round.at).map((a) => [a.checkId, a]));
-  const levels = CONFIDENCE_LEVELS.filter((_, i) => overall.buckets[i]!.n > 0);
   const anyAgain = practicePool(items, events).length > 0;
 
   return (
@@ -290,7 +277,6 @@ function RoundSummary({
               <span className="practice-items__body">
                 <span className="practice-items__prompt">{item.check.prompt}</span>
                 <span className="practice-items__meta">
-                  {t?.confidence !== undefined && <>You said {CONFIDENCE_LABELS[t.confidence]} · </>}
                   <a href={item.lessonUrl}>{item.lessonTitle}</a>
                 </span>
               </span>
@@ -299,48 +285,8 @@ function RoundSummary({
         })}
       </ol>
 
-      {levels.length > 0 && (
-        <>
-          <h3 className="practice-h3">How sure you were vs. how often you were right</h3>
-          {/* Keyboard users need to reach the horizontal scroll area at narrow widths. */}
-          {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
-          <div className="pv-table-scroll" tabIndex={0} role="region" aria-label="Practice calibration table">
-            <table className="table practice-table">
-              <thead>
-                <tr>
-                  <th scope="col">You said</th>
-                  <th scope="col">This round</th>
-                  <th scope="col">All practice</th>
-                </tr>
-              </thead>
-              <tbody>
-                {levels.map((level) => {
-                  const i = CONFIDENCE_LEVELS.indexOf(level);
-                  const r = thisRound.buckets[i]!;
-                  const o = overall.buckets[i]!;
-                  return (
-                    <tr key={level}>
-                      <th scope="row">{CONFIDENCE_LABELS[level]}</th>
-                      <td>{r.n > 0 ? `${r.correct} of ${r.n} right` : "–"}</td>
-                      <td>
-                        {o.correct} of {o.n} right
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <p className="practice-note">
-            Fewer than 5 answers at a level is too few to show a pattern. Across {plural(overall.rounds, "round")}{" "}
-            you’ve practiced {plural(overall.answered, "answer")}.
-          </p>
-        </>
-      )}
-
       <p className="practice-note">
-        Practice earns no XP and stays out of your Progress calibration chart: only your first answer to each check in
-        its lesson counts there.
+        XP comes from the first answer to each check in its lesson.
       </p>
       <div className="pv-actions">
         {anyAgain && (

@@ -2,14 +2,12 @@
  * WP2.1 Check Engine. Renders every generic check type (src/checks/generic.ts):
  *   - multiple-choice, sort (tap an item, then tap its bin), tap-to-mark,
  *     spot-the-misconception: factual, graded ✓ / ✗
- *   - ruling (Ethics): your call + lenses + optional new evidence; never graded,
- *     never uses the dial
+ *   - ruling (Ethics): your call, lenses and optional new evidence
  *
  * Guided lessons show one check at a time and keep the others mounted.
  *
  * Answer reveal (visual.md §5):
- *   - factual: the right answer, why, the source, XP, and a calibration update
- *     only when this answer reported a confidence
+ *   - factual: the right answer, why, the source and XP
  *   - ethics: the real outcome, the strongest counter-argument, and the
  *     learner's Ethics Profile update
  * Reveals move a little (a pop on a right answer, the reveal sliding in; a wrong
@@ -22,12 +20,11 @@
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Check } from "../../core/contracts/checks";
-import { CONFIDENCE_LABELS, LENS_LABELS, type Confidence, type Lens, type Section } from "../../core/contracts/vocab";
+import { LENS_LABELS, type Lens, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP } from "../../core/scoring";
 import { ethicsProfile, factualRevealSummary, firstRulings } from "../../core/selectors";
 import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "./CheckBar";
-import { ConfidenceDial } from "./ConfidenceDial";
 import { CountUp } from "../puzzles/CountUp";
 import { answerKey } from "./answer-keys";
 import { usePracticeMode } from "./practice-mode";
@@ -251,14 +248,13 @@ function useAnswerKeys(cardRef: RefObject<HTMLElement | null>, handlers: KeyHand
 }
 
 /** Records a factual answer once and returns when it was recorded. */
-function recordFactual(check: Check, lessonId: string, correct: boolean, confidence: Confidence | null): number {
+function recordFactual(check: Check, lessonId: string, correct: boolean): number {
   const at = Date.now();
   getClientStore().record({
     type: "check.answered",
     at,
     lessonId,
     checkId: check.id,
-    ...(check.confidence === true && confidence !== null ? { confidence } : {}),
     correct,
   });
   return at;
@@ -279,16 +275,10 @@ function KeyHint({ options, verb = "choose" }: { options: number; verb?: string 
 }
 
 function SubmitBar({
-  check,
-  confidence,
-  setConfidence,
   revealed,
   answerReady,
   submit,
 }: {
-  check: Check;
-  confidence: Confidence | null;
-  setConfidence: (c: Confidence) => void;
   revealed: boolean;
   answerReady: boolean;
   submit: () => void;
@@ -296,8 +286,7 @@ function SubmitBar({
   if (revealed) return null;
   return (
     <CheckBar active>
-      {check.confidence === true && <ConfidenceDial value={confidence} onChange={setConfidence} disabled={revealed} />}
-      <CheckAnswerButton onClick={submit} hint={!answerReady ? "Finish choosing your answer first" : check.confidence && confidence === null ? "Choose how sure you are" : undefined} />
+      <CheckAnswerButton onClick={submit} hint={!answerReady ? "Finish choosing your answer first" : undefined} />
     </CheckBar>
   );
 }
@@ -306,11 +295,10 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
   const record = useRecordFactual();
   const payload = check.payload as { options: string[]; answer: number };
   const [choice, setChoice] = useState<number | null>(null);
-  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [answeredAt, setAnsweredAt] = useState<number | null>(null);
   const revealed = answeredAt !== null;
 
-  const canAnswer = choice !== null && (check.confidence !== true || confidence !== null);
+  const canAnswer = choice !== null;
   const correct = choice === payload.answer;
 
   const practice = usePracticeMode();
@@ -320,12 +308,11 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
   const full = correct || gaveUp;
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(record(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct));
     onDone();
   };
   const retry = () => {
     setChoice(null);
-    setConfidence(null);
     setAnsweredAt(null);
     setTries((n) => n + 1);
     cardRef.current?.focus({ preventScroll: true });
@@ -355,7 +342,7 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
           </label>
         ))}
       </fieldset>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={choice !== null} submit={submit} />
+      <SubmitBar revealed={revealed} answerReady={canAnswer} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -379,12 +366,11 @@ function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRe
   const payload = check.payload as { bins: string[]; items: Array<{ label: string; bin: number }> };
   const [selectedItem, setSelectedItem] = useState<number>(0);
   const [assignments, setAssignments] = useState<Record<number, number>>({});
-  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [answeredAt, setAnsweredAt] = useState<number | null>(null);
   const revealed = answeredAt !== null;
 
   const allPlaced = payload.items.every((_, idx) => assignments[idx] !== undefined);
-  const canAnswer = allPlaced && (check.confidence !== true || confidence !== null);
+  const canAnswer = allPlaced;
   const correct = allPlaced && payload.items.every((item, idx) => assignments[idx] === item.bin);
 
   const assignToBin = (binIdx: number) => {
@@ -399,7 +385,7 @@ function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRe
 
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(record(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct));
     onDone();
   };
   // Number keys put the selected item in that bin.
@@ -445,7 +431,7 @@ function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRe
           </button>
         ))}
       </div>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={allPlaced} submit={submit} />
+      <SubmitBar revealed={revealed} answerReady={canAnswer} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -473,7 +459,6 @@ function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, c
   const record = useRecordFactual();
   const payload = check.payload as { segments: string[]; answer: number[] };
   const [selected, setSelected] = useState<number[]>([]);
-  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [answeredAt, setAnsweredAt] = useState<number | null>(null);
   const revealed = answeredAt !== null;
 
@@ -481,13 +466,13 @@ function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, c
     if (revealed) return;
     setSelected((prev) => (prev.includes(idx) ? prev.filter((x) => x !== idx) : [...prev, idx]));
   };
-  const canAnswer = selected.length > 0 && (check.confidence !== true || confidence !== null);
+  const canAnswer = selected.length > 0;
   const answerSet = new Set(payload.answer);
   const correct = selected.length === answerSet.size && selected.every((v) => answerSet.has(v));
 
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(record(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct));
     onDone();
   };
   useAnswerKeys(cardRef, { options: payload.segments.length, revealed, onPick: toggle, onSubmit: submit, onNext });
@@ -503,7 +488,7 @@ function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, c
           </button>
         ))}
       </div>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={selected.length > 0} submit={submit} />
+      <SubmitBar revealed={revealed} answerReady={canAnswer} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -523,16 +508,15 @@ function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, next
   const record = useRecordFactual();
   const payload = check.payload as { segments: string[]; wrong: number; fix: string };
   const [picked, setPicked] = useState<number | null>(null);
-  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [answeredAt, setAnsweredAt] = useState<number | null>(null);
   const revealed = answeredAt !== null;
 
-  const canAnswer = picked !== null && (check.confidence !== true || confidence !== null);
+  const canAnswer = picked !== null;
   const correct = picked === payload.wrong;
 
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(record(check, lessonId, correct, confidence));
+    setAnsweredAt(record(check, lessonId, correct));
     onDone();
   };
   useAnswerKeys(cardRef, { options: payload.segments.length, revealed, onPick: (i) => !revealed && setPicked(i), onSubmit: submit, onNext });
@@ -548,7 +532,7 @@ function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, next
           </button>
         ))}
       </div>
-      <SubmitBar check={check} confidence={confidence} setConfidence={setConfidence} revealed={revealed} answerReady={picked !== null} submit={submit} />
+      <SubmitBar revealed={revealed} answerReady={canAnswer} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal
           check={check}
@@ -780,8 +764,6 @@ export function FactualReveal({
   const practice = usePracticeMode();
   const summary = factualRevealSummary(events, check.id, answeredAt);
   const ref = useFocusOnMount();
-  // Practice answers are never first answers: no XP line, no Progress calibration update.
-  const cal = practice ? undefined : summary.calibration;
 
   return (
     <div className="check-reveal" role="status" tabIndex={-1} ref={ref}>
@@ -805,19 +787,11 @@ export function FactualReveal({
       )}
       <p className="check-reveal__meta">
         {practice
-          ? "Practice: no XP, and your Progress calibration chart stays as it was."
+          ? "Practice answers count toward this round."
           : summary.first
             ? <><XpAward amount={summary.xp} />{summary.streak && <> · Correct streak: <CountUp from={summary.streak - 1} to={summary.streak} /></>}</>
             : "No XP this time: only your first answer to a check counts."}
       </p>
-      {cal && (
-        <p className="check-reveal__calibration">
-          <strong>Calibration:</strong> you said {CONFIDENCE_LABELS[cal.confidence]}. Of your first answers at{" "}
-          {CONFIDENCE_LABELS[cal.confidence]}, you&apos;ve got{" "}
-          {cal.correct} of {cal.n}{" "}
-          right{cal.n < 5 ? " (too few to show a pattern yet)" : ""}. <a href="/progress/">See your calibration</a>
-        </p>
-      )}
       <div className="check-reveal__actions">
         {onRetry && (
           <button type="button" className="button" data-variant="primary" onClick={onRetry}>

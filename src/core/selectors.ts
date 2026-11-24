@@ -59,20 +59,14 @@ export function totalXp(events: readonly ProgressEvent[]): number {
 }
 
 export interface FactualRevealSummary {
-  /** False when the check was answered before: retries earn no XP and add no calibration point. */
+  /** False when the check was answered before: retries earn zero XP. */
   first: boolean;
   xp: number;
   /** Consecutive right first answers through this check, when it earns XP. */
   streak?: number;
-  /** Present only when confidence was reported on this check's first answer. */
-  calibration?: { confidence: Confidence; n: number; correct: number };
 }
 
-/**
- * What an answer reveal says about XP and calibration, read from the saved
- * events after the answer was recorded. Calibration appears only when the
- * first answer reported a confidence; an ordinary check never gets one.
- */
+/** XP and streak for the answer reveal, derived after the answer is recorded. */
 export function factualRevealSummary(events: readonly ProgressEvent[], checkId: string, answeredAt: number): FactualRevealSummary {
   const answers = firstAnswers(events);
   const index = answers.findIndex((answer) => answer.checkId === checkId);
@@ -83,10 +77,6 @@ export function factualRevealSummary(events: readonly ProgressEvent[], checkId: 
     let streak = 1;
     while (answers[index - streak]?.correct) streak++;
     summary.streak = streak;
-  }
-  if (isFirst && first.confidence !== undefined) {
-    const bucket = calibration(answers).find((b) => b.confidence === first.confidence);
-    if (bucket) summary.calibration = { confidence: first.confidence, n: bucket.n, correct: bucket.correct };
   }
   return summary;
 }

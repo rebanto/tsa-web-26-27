@@ -1,9 +1,9 @@
 // cspell:ignore noninteractive
 /** Progress is derived from the selected profile’s saved events. */
 import { memo, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
-import { CONFIDENCE_LABELS, LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { calibration, completion, ethicsProfile, firstAnswers, totalXp, type CalibrationBucket } from "../../core/selectors";
+import { completion, ethicsProfile, firstAnswers, totalXp } from "../../core/selectors";
 import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
@@ -31,7 +31,6 @@ export interface ProgressViewProps {
   /** The lessons that count on this build: the same list the header counts. */
   lessons: ProgressLesson[];
   catalog: PuzzleSummary[];
-  model: ReturnType<typeof import("../../core/recorded").modelCalibration>;
 }
 
 function subscribePanel(notify: () => void) {
@@ -51,7 +50,7 @@ function completedIds(events: readonly ProgressEvent[]): Set<string> {
   return new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
 }
 
-export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
+export function ProgressView({ lessons, catalog }: ProgressViewProps) {
   const live = useProgressEvents();
   const { store } = live;
   // Switching profiles replaces most of this page, which took 100–200 ms of
@@ -75,7 +74,6 @@ export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
       next: nextLesson(lessons, events, isSample ? null : plan),
       profile: ethicsProfile(events),
       xp: totalXp(events),
-      answers,
       rightFirst: answers.filter((a) => a.correct).length,
       rulings: rulingCount(events),
       availableChecks,
@@ -88,13 +86,12 @@ export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
       lessonsTotal: SECTIONS.reduce((sum, s) => sum + counts[s].total, 0),
     };
   }, [events, lessons, plan, isSample]);
-  const { counts, done, next, profile, xp, answers, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
+  const { counts, done, next, profile, xp, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
   const lessonIds = useMemo(() => lessons.map((l) => l.id), [lessons]);
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const [lessonNames, setLessonNames] = useState(true);
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview");
-  const buckets = useMemo(() => calibration(answers), [answers]);
   const isEmpty = events.length === 0 && !isSample;
 
   return (
@@ -161,8 +158,6 @@ export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
                 {ETHICS_STEP_XP} XP for each ruling you make, whatever you decide. Rulings aren’t graded right or
                 wrong.
               </dd>
-              <dt>How sure you said you were</dt>
-              <dd>Never changes XP. It only feeds the calibration chart below.</dd>
             </dl>
           </details>
         </div>
@@ -196,7 +191,6 @@ export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
       </>}
       {panel === "badges" && <Badges events={events} lessonIds={lessonIds} />}
       {panel === "overview" && <>
-      {buckets.some(({ n }) => n > 0) && <Calibration buckets={buckets} model={model} isSample={isSample} />}
       <section className="pv-section" aria-labelledby="progress-ethics-title">
         <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
         {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
@@ -217,7 +211,7 @@ export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
 }
 
 const Badges = memo(function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lessonIds: readonly string[] }) {
-  const list = computeBadges(events, { lessonIds });
+  const list = computeBadges(events, { lessonIds }).filter((badge) => badge.id !== "calibrated-thinker" || badge.earned);
   const earned = list.filter((b) => b.earned).length;
   return (
     <section className="pv-section" aria-labelledby="pv-badges-title">
@@ -242,180 +236,6 @@ const Badges = memo(function Badges({ events, lessonIds }: { events: readonly Pr
     </section>
   );
 });
-
-function Calibration({ buckets, model, isSample = false }: {
-  buckets: CalibrationBucket[];
-  model: ProgressViewProps["model"];
-  isSample?: boolean;
-}) {
-  const [table, setTable] = useState(false);
-  const total = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
-  const hasPoints = total > 0 || (model?.n ?? 0) > 0;
-  const learner = isSample ? "Sample student" : "You";
-  const series = [
-    { name: learner, kind: "learner", buckets },
-    ...(model ? [{ name: model.name, kind: "model", buckets: model.buckets }] : []),
-  ];
-
-  return (
-    <section className="pv-section pv-cal" aria-labelledby="pv-cal-title">
-      <div className="pv-cal__head">
-        <h2 id="pv-cal-title" className="pv-h2">Calibration</h2>
-        {hasPoints && (
-          <button
-            type="button"
-            className="button button--quiet button--small"
-            onClick={() => setTable(!table)}
-            aria-controls="pv-cal-view"
-          >
-            {table ? "Show as a chart" : "Show as a table"}
-          </button>
-        )}
-      </div>
-      <div className="pv-cal__body">
-        <div>
-          <p>When you say you’re 75% sure, are you right about 75% of the time?</p>
-          <p className="small muted">
-            {total === 0 ? "Answer a check that asks how sure you are to see your calibration."
-              : total < 5 ? `Too early to see a pattern (${plural(total, "answer")}).`
-              : `Based on ${plural(total, "first answer")} with a confidence rating.`}
-          </p>
-          {model && (
-            <>
-              <ul className="pv-cal__legend small">
-                {total > 0 && <li><span className="pv-cal__swatch" aria-hidden="true" />{learner} (n = {total})</li>}
-                <li>
-                  <span className="pv-cal__swatch" data-model aria-hidden="true" />
-                  <span>
-                    {model.name} · {model.firstDate && <time dateTime={model.firstDate}>{model.firstDate}</time>}
-                    {model.lastDate && model.lastDate !== model.firstDate && <> to <time dateTime={model.lastDate}>{model.lastDate}</time></>}
-                    {" "}(n = {model.n})
-                  </span>
-                </li>
-              </ul>
-              <p className="small">
-                A point above the dashed line was right more often than its reported confidence; below it, less often.
-              </p>
-              <p className="small muted">
-                {model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"}
-                {model.failed > 0 && <> · {plural(model.failed, "failed capture")}</>}
-                {" "}· {plural(model.omitted, "check")} omitted.{" "}
-                <a href="/about/#calibration-recording">How it was recorded</a>
-              </p>
-            </>
-          )}
-        </div>
-        {hasPoints && (
-          <div id="pv-cal-view" className="pv-cal__view">
-            {table ? <CalibrationTable series={series} /> : <CalibrationChart series={series} provisional={total < 5} />}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-interface CalibrationSeries {
-  name: string;
-  kind: string;
-  buckets: CalibrationBucket[];
-}
-
-function CalibrationTable({ series }: { series: CalibrationSeries[] }) {
-  return (
-    <>
-      {/* Keyboard users need to reach the horizontal scroll area at narrow widths. */}
-      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
-      <div className="pv-table-scroll" tabIndex={0} role="region" aria-label="Calibration table">
-        <table className="table pv-table" aria-label="Calibration by confidence level">
-          <thead>
-            <tr>
-              <th scope="col">Confidence</th>
-              <th scope="col" className="num">Answers</th>
-              <th scope="col" className="num">Right</th>
-              <th scope="col" className="num">Right %</th>
-              <th scope="col" className="num">Score</th>
-            </tr>
-          </thead>
-          {series.map(({ kind, name, buckets }) => (
-            <tbody key={kind}>
-              <tr><th scope="rowgroup" colSpan={5}>{name}</th></tr>
-              {buckets.map((b) => (
-                <tr key={b.confidence}>
-                  <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
-                  <td className="num">{b.n}</td>
-                  <td className="num">{b.correct}</td>
-                  <td className="num">{b.accuracy === null ? "–" : `${Math.round(b.accuracy * 100)}%`}</td>
-                  <td className="num">{b.meanScore === null ? "–" : b.meanScore.toFixed(1)}</td>
-                </tr>
-              ))}
-            </tbody>
-          ))}
-        </table>
-      </div>
-      <p className="small muted">
-        The score averages <code>100 × (1 + log₂₀ p)</code> for each confidence level, where p is the reported chance
-        of what actually happened. Confident mistakes score lowest.
-      </p>
-    </>
-  );
-}
-
-const TICKS = [0, 25, 50, 75, 100];
-
-function CalibrationChart({ series, provisional }: { series: CalibrationSeries[]; provisional: boolean }) {
-  const points = series.flatMap(({ name, kind, buckets }) =>
-    buckets.flatMap((b) => b.accuracy === null ? [] : [{ ...b, accuracy: b.accuracy, name, kind }]),
-  );
-  const maxN = Math.max(1, ...points.filter((b) => b.kind === "learner").map((b) => b.n));
-  const label = `Calibration chart. ${points.map((b) =>
-    `${b.name} reported ${CONFIDENCE_LABELS[b.confidence]} and got ${b.correct} of ${b.n} right.`,
-  ).join(" ")}`;
-
-  return (
-    <figure className="pv-chart" data-provisional={provisional || undefined}>
-      <div role="img" aria-label={label}>
-        <div aria-hidden="true">
-          <p className="pv-chart__axis">How often the answers were right</p>
-          <div className="pv-chart__plot">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-              <line className="pv-chart__ideal" x1="0" y1="100" x2="100" y2="0" vectorEffect="non-scaling-stroke" />
-            </svg>
-            {TICKS.map((tick) => (
-              <div className="pv-chart__grid" key={tick} style={{ bottom: `${tick}%` }} data-minor={tick % 50 > 0 || undefined}>
-                <span className="pv-chart__tick-y">{tick}%</span>
-              </div>
-            ))}
-            {TICKS.map((tick) => (
-              <span className="pv-chart__tick-x" key={tick} style={{ left: `${tick}%` }} data-minor={tick % 50 > 0 || undefined}>
-                {tick}%
-              </span>
-            ))}
-            {points.map((b) => (
-              <span
-                key={`${b.kind}-${b.confidence}`}
-                className="pv-chart__point"
-                data-model={b.kind === "model" || undefined}
-                data-flip={b.kind === "learner" && b.confidence > 0.8 || undefined}
-                data-upper={b.kind === "learner" && b.accuracy >= 0.9 || undefined}
-                style={{ left: `${b.confidence * 100}%`, bottom: `${b.accuracy * 100}%` }}
-              >
-                <span className="pv-chart__dot" style={b.kind === "learner" ? { width: `${10 + 10 * Math.sqrt(b.n / maxN)}px` } : undefined} />
-                <span className="pv-chart__n">
-                  {b.correct}/{b.n}
-                </span>
-              </span>
-            ))}
-          </div>
-          <p className="pv-chart__axis pv-chart__axis--x">Reported confidence</p>
-        </div>
-      </div>
-      <figcaption className="small muted">
-        On the dashed line, the reported confidence matches the percent right. Each point shows right/answered.
-      </figcaption>
-    </figure>
-  );
-}
 
 /* ---------- Backup and restore ---------- */
 

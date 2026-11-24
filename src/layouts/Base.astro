@@ -37,7 +37,9 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 // lessons in production; drafts too on previews, where they're playable.
 const siteLessons = lessons().map((l) => ({ id: l.data.id, section: l.data.section }));
 const currentPath = Astro.url.pathname;
-const pageSection = currentPath.split("/")[1] || "home";
+const [, area, subpage] = currentPath.split("/");
+const isPuzzlePlay = area === "puzzles" && !!subpage && subpage !== "stats" && subpage !== "leaderboards";
+const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home";
 ---
 
 <!doctype html>
@@ -48,7 +50,7 @@ const pageSection = currentPath.split("/")[1] || "home";
     <meta name="description" content={description} />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#faf9f6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />

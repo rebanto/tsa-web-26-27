@@ -51,16 +51,14 @@ describe("XP breakdown", () => {
 });
 
 describe("factual answer reveal", () => {
-  it("adds a calibration update only when the first answer reported confidence", () => {
+  it("uses correctness for answers with and without legacy confidence values", () => {
     const events = [answer("a", 1, true, 0.75), answer("b", 2, false, 0.75), answer("c", 3, true)];
     expect(factualRevealSummary(events, "b", 2)).toEqual({
       first: true,
       xp: 0,
-      calibration: { confidence: 0.75, n: 2, correct: 1 },
     });
     const ordinary = factualRevealSummary(events, "c", 3);
     expect(ordinary).toEqual({ first: true, xp: FACTUAL_CORRECT_XP, streak: 1 });
-    expect(ordinary.calibration).toBeUndefined();
   });
 
   it("shows the streak at the answer, ignoring retries and later activity", () => {
@@ -69,7 +67,7 @@ describe("factual answer reveal", () => {
     expect(factualRevealSummary(events, "a", 5).streak).toBeUndefined();
   });
 
-  it("gives a retry no XP and no calibration point", () => {
+  it("gives a retry no XP", () => {
     const events = [answer("a", 1, false, 0.95), answer("a", 2, true, 0.95)];
     expect(factualRevealSummary(events, "a", 2)).toEqual({ first: false, xp: 0 });
   });

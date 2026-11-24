@@ -14,7 +14,7 @@ import "../styles/home.css";
 import "../components/home/home-course.css";
 
 const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
-const candidates = dailyCandidates(visiblePuzzles(path.map(({url}) => url)));
+const candidates = dailyCandidates(visiblePuzzles(path.map(({ url }) => url)));
 const buildDay = Date.now();
 const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   section,
@@ -40,7 +40,6 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
 
   <section class="home-sections" id="sections" aria-labelledby="sections-title">
     <header class="home-section-head">
-      <span class="home-kicker">The course</span>
       <h2 id="sections-title">Three ways to learn AI</h2>
       <p>See how a model works, try the tools, then weigh the consequences.</p>
     </header>
@@ -49,11 +48,10 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
 
   <section class="home-arena" aria-labelledby="home-puzzles-title">
     <div class="home-arena__intro">
-      <span class="home-kicker">Puzzle arena</span>
-      <h2 id="home-puzzles-title">Put it to the test.</h2>
-      <p>Predict an output, debug a model, or spot a hallucination. One short challenge at a time.</p>
+      <h2 id="home-puzzles-title">Puzzle arena</h2>
+      <p>Predict an output, debug a model, or spot a hallucination.</p>
       <a class="home-arena__link" href="/puzzles/">Explore puzzles <span aria-hidden="true">→</span></a>
-      <svg class="home-arena__art" aria-hidden="true" viewBox="0 0 420 232" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <svg class="home-arena__art" aria-hidden="true" viewBox="0 0 420 250" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
         <path d="m5 191 158-91 252 145m-339-95 158 91m-79-137 158 91m-171 24 158-91m-94 126 158-91" opacity=".45" />
         <path d="m69 129 94-54 94 54-94 54z" fill="var(--arena-art-base)" />
         <path d="M69 129v19l94 54 94-54v-19m-94 54v19m0-127v108m-47-81 94 54m0-54-94 54" />
@@ -69,7 +67,6 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
 
   <div class="home-starter">
     <header class="home-section-head">
-      <span class="home-kicker">Quick start</span>
       <h2>Rules or learned?</h2>
       <p>Not everything that looks smart is AI. Can you tell the difference?</p>
     </header>
