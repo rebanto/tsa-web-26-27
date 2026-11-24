@@ -346,7 +346,9 @@ const counts = Object.fromEntries(
       const searching = query() !== "";
       for (const g of groups) {
         const shown = g.items.filter(matches);
-        const fold = !g.open && !searching && shown.length > FOLD_AT;
+        // While searching, citation groups show every match; the software table keeps its fold.
+        const unfold = g.open || (searching && g.items.some((it) => it.dataset.sections !== undefined));
+        const fold = !unfold && shown.length > FOLD_AT;
         for (const item of g.items) {
           const i = shown.indexOf(item);
           item.hidden = i === -1 || (fold && i >= SHOW_FIRST);
@@ -354,7 +356,7 @@ const counts = Object.fromEntries(
         if (g.count) g.count.textContent = String(shown.length);
         if (g.none) g.none.hidden = shown.length > 0;
         if (g.more) {
-          g.more.hidden = searching || shown.length <= FOLD_AT;
+          g.more.hidden = (unfold && !g.open) || shown.length <= FOLD_AT;
           g.more.setAttribute("aria-expanded", String(g.open));
           g.more.textContent = g.open ? "Show fewer" : `Show all ${shown.length} ${g.more.dataset.noun ?? ""}`.trim();
         }
@@ -379,7 +381,7 @@ const counts = Object.fromEntries(
         g.open = !g.open;
         apply();
         // Closing a long list can leave the button far above; bring it back.
-        if (!g.open) g.more?.scrollIntoView({ block: "nearest" });
+        if (!g.open) g.more?.scrollIntoView({ block: "center" });
       });
     }
 
@@ -413,12 +415,23 @@ const counts = Object.fromEntries(
     padding-bottom: var(--space-4);
     border-bottom: var(--hairline);
   }
+  /* One row at 360: segments size to their words, and the long name wraps. */
   .rf-filter {
+    flex-wrap: nowrap;
     max-width: 34rem;
+  }
+  /* The shared legend floats to sit on its own row in a wrapping bar; here the
+     bar doesn't wrap, so let the legend render as a real legend above it. */
+  .rf-filter > legend:not(.visually-hidden) {
+    float: none;
+    margin-bottom: var(--space-2);
   }
   .rf-filter > label {
     flex: 1 1 auto;
     min-width: min-content;
+  }
+  .rf-filter > label:first-of-type {
+    min-width: 3.5rem;
   }
   .rf-search {
     display: grid;

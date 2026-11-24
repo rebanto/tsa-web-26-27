@@ -178,9 +178,9 @@ Each item: file → change → why (principle). Claim an item by putting your na
 - **P2** Ethics profile chips: plain list with counts right-aligned, no borders.
 
 ### Cheat Sheet / References / About / 404
-- **P1** `references.astro`: 12,500px at 1366. Collapse long groups, or default the filter to the current section when arriving from a lesson.
-- **P2** `cheat-sheet.astro`: widen the takeaway grid at ≥1200px or add a sticky A–Z rail in the empty right column.
-- **P2** `references.astro`: filter chips → the shared segmented control.
+- **P1** `references.astro`: 12,500px at 1366. Collapse long groups, or default the filter to the current section when arriving from a lesson. **Done** (reference-pages pass): groups fold to six rows; a `#source` link opens its group.
+- **P2** `cheat-sheet.astro`: widen the takeaway grid at ≥1200px or add a sticky A–Z rail in the empty right column. **Done** (reference-pages pass): shared "On this page" rail in `reference-pages.css`.
+- **P2** `references.astro`: filter chips → the shared segmented control. **Done** (reference-pages pass).
 
 ### Header / footer / nav
 - **P1** `SiteChrome.tsx`: `0 XP` reads as a fourth nav item; move it to the right group or show it only once it's non-zero.
