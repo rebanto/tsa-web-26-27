@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   public: {
     Tables: {
       friendships: {
@@ -15,7 +20,6 @@ export type Database = {
           friend_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           friend_id: string
@@ -52,7 +56,6 @@ export type Database = {
           round_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           correct: boolean
           created_at?: string
@@ -78,7 +81,6 @@ export type Database = {
           week_start: string
           weekly_xp: number
         }
-        ComputedFields: never
         Insert: {
           league_id: number
           user_id: string
@@ -114,7 +116,6 @@ export type Database = {
           tier: string
           week_start: string
         }
-        ComputedFields: never
         Insert: {
           league_id?: never
           tier: string
@@ -131,22 +132,21 @@ export type Database = {
         Row: {
           puzzle_id: string
           session_id: string
-          state: NonNullable<Json>
+          state: Json
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           puzzle_id: string
           session_id?: string
-          state: NonNullable<Json>
+          state: Json
           updated_at?: string
           user_id: string
         }
         Update: {
           puzzle_id?: string
           session_id?: string
-          state?: NonNullable<Json>
+          state?: Json
           updated_at?: string
           user_id?: string
         }
@@ -168,7 +168,6 @@ export type Database = {
           nickname: string
           puzzle_rating: number
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           friend_code?: string
@@ -193,7 +192,6 @@ export type Database = {
           id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           body: string
           challenge_id: string
@@ -225,7 +223,6 @@ export type Database = {
           submission_id: string
           voter_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           score: number
@@ -267,7 +264,6 @@ export type Database = {
           rating_before: number
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           correct: boolean
           created_at?: string
@@ -360,8 +356,15 @@ export type Database = {
           vote_count: number
         }[]
       }
+      get_ranked_solves: {
+        Args: { p_friends_only: boolean; p_limit?: number; p_puzzle_id: string }
+        Returns: {
+          ms: number
+          nickname: string
+        }[]
+      }
       join_weekly_league: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           league_id: number
           tier: string
@@ -380,10 +383,7 @@ export type Database = {
           puzzle_rating: number
         }[]
       }
-      stop_live_session: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      stop_live_session: { Args: never; Returns: undefined }
       submit_attempt: {
         Args: {
           p_correct: boolean

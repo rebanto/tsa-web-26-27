@@ -1,6 +1,14 @@
 # Show Your Work backend
 
-The Astro site can be built and used with both Supabase settings unset. Online tools load the SDK when first used. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel before building to enable them. Use the project's API URL and publishable key. The repository's `.env.example` shows the variable names. Keep the database password and any secret or service-role key on the administration side.
+The hosted Supabase project is **Webmaster 26-27** (`kmnotlbxvlvqjkgpurlj`) in the **Webmaster** organization (`zyprvtmoiuopqozwlwhh`). It runs on Supabase Free in `us-east-1` with both checked-in migrations applied. Enable Anonymous Sign-Ins in the dashboard before turning on the hosted boards. The Local board and puzzle progress work with both settings unset.
+
+### Vercel setup
+
+1. In Supabase, open the Webmaster 26-27 project. Enable **Anonymous Sign-Ins** under **Authentication → Sign In / Providers**. Copy the project URL from the **Connect** dialog and the publishable key from **Project Settings → API Keys**.
+2. In Vercel, open the site's **Settings → Environment Variables**. Set `PUBLIC_SUPABASE_URL` to the project URL and `PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the publishable key for Production. Set them for Preview if previews should use the same leaderboard. Use `.env.example` as the template for a local `.env`.
+3. Redeploy the site so Astro reads the values at build time. Open the Global tab or complete a puzzle to start the anonymous session and choose a nickname. The first online action loads the SDK.
+
+Keep the database password and secret or service-role keys in the Supabase project administration settings.
 
 ## Data and privacy
 
@@ -15,11 +23,13 @@ The application tables store no email addresses, real-name fields, or IP address
 
 ## Database access
 
-Every application table has row-level security. An unauthenticated client has no application table or RPC access. Signed-in anonymous players can read and change their own profile nickname, insert their own puzzle attempts, and read friendship edges touching their account. Other reads and writes use narrowly scoped RPCs. Global and fastest-solve boards return nicknames and scores or timings. The friends board is scoped to the caller, and a league's standings are restricted to its members. Private database functions serve the RPCs and enforce caller identity. The Realtime publication includes `live_sessions`, and spectators subscribe to sanitized events on private Broadcast channels.
+Every application table has row-level security. An unauthenticated client has no application table or RPC access. Signed-in anonymous players can read and change their own profile nickname, insert their own puzzle attempts, and read friendship edges touching their account. Other reads and writes use narrowly scoped RPCs. The Global and Friends boards rank by online rating overall and by each player's best correct, unassisted solve time for a selected puzzle. The Friends board includes the caller and their friends. League standings are restricted to league members. Private database functions serve the RPCs and enforce caller identity. The Realtime publication includes `live_sessions`, and spectators subscribe to sanitized events on private Broadcast channels.
 
 If a public setting is missing, the client wrappers return `null`. When configured, they surface backend errors to the caller. Call `signInAnonymously` before online actions and `setNickname` before using features that require a player profile.
 
 ## Migrations and hosted settings
+
+The connector recorded `20261124203751_webmaster_backend.sql` and `20261124204011_leaderboard_and_rls.sql`. The follow-up adjusted the RLS policies flagged by the Performance advisor and added the ranked-solve endpoint. The Security and Performance advisors currently report informational findings for RPC-only tables and indexes on the new project.
 
 1. Use the Supabase connector to apply the checked-in SQL from `supabase/migrations/` to the intended project. With an already linked Supabase CLI, use `supabase db push`. Check migration history first and use one method for each migration. If the connector records a different timestamp, match the filename prefix to the recorded version before future CLI pushes.
 2. Under **Authentication → Sign In / Providers**, enable anonymous sign-ins. Disable email, phone, and other identity providers and keep manual linking disabled. The public wrapper accepts a CAPTCHA token if the project enables bot protection.

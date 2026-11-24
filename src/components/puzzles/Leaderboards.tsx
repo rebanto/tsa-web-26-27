@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, type SubmitEvent } from "react";
 import { useProgressEvents } from "../../core/client-store";
 import type { PuzzleAttemptedEvent } from "../../core/contracts/events";
 import { leaderboardProvider, localLeaderboard, type OnlineBoard } from "../../core/puzzles/leaderboard";
@@ -18,6 +18,45 @@ function Records({ rows, titles }: { rows: PuzzleAttemptedEvent[]; titles: Map<s
   </li>)}</ol>;
 }
 
+function AddFriend({ friendCode, onAdded }: { friendCode: string; onAdded: () => void }) {
+  const [code, setCode] = useState("");
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    setMessage("");
+    try {
+      const nickname = await leaderboardProvider.addFriendByCode(code);
+      if (!nickname) {
+        setMessage("Choose a nickname to add friends.");
+        return;
+      }
+      setCode("");
+      setMessage(`Added ${nickname}.`);
+      onAdded();
+    } catch (error) {
+      setMessage(error && typeof error === "object" && "code" in error && error.code === "22023"
+        ? "That code doesn’t match another player."
+        : "Couldn’t add your friend. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <div>
+    <p>Your friend code is <strong>{friendCode}</strong>. Share it with people you want to compete with.</p>
+    <form className="pz-board-tools" onSubmit={submit}>
+      <label className="pz-scope">Friend code <input value={code} onChange={(event) => setCode(event.target.value)}
+        autoComplete="off" spellCheck={false} required pattern="[A-Fa-f0-9]{10}" title="Ten letters A–F or digits" /></label>
+      <button type="submit" className="button" disabled={pending}>{pending ? "Adding friend…" : "Add friend"}</button>
+    </form>
+    {message && <p role="status">{message}</p>}
+  </div>;
+}
+
 function OnlineResults({ tab, scope }: { tab: "Friends" | "Global"; scope: string }) {
   const [data, setData] = useState<OnlineBoard | "error" | null>(null);
   const [retry, setRetry] = useState(0);
@@ -30,14 +69,21 @@ function OnlineResults({ tab, scope }: { tab: "Friends" | "Global"; scope: strin
   }, [scope, tab, retry]);
   if (!data) return <p role="status">Loading scores…</p>;
   if (data === "error") return <div role="status"><p>Scores couldn’t be loaded.</p><button className="button" onClick={() => { setData(null); setRetry(retry + 1); }}>Try again</button></div>;
+  if (data.status === "sign-in-required") return <div className="pz-board-empty">
+    <h2>Choose a nickname to compete</h2>
+    <button type="button" className="button" onClick={() => { setData(null); setRetry(retry + 1); }}>Choose nickname</button>
+  </div>;
   if (data.status !== "ready") return <div className="pz-board-empty">
-    <h2>{data.status === "sign-in-required" ? "Sign in to compete" : tab === "Friends" ? "Friends leaderboard coming soon" : "Global leaderboard coming soon"}</h2>
+    <h2>{tab === "Friends" ? "Friends leaderboard coming soon" : "Global leaderboard coming soon"}</h2>
     <p>{tab === "Friends" ? "Your friends’ scores will appear here when accounts are connected." : "Online rankings will appear here when competition opens."}</p>
     <a className="pz-link" href="/puzzles/">Play a puzzle →</a>
   </div>;
-  return data.rows.length ? <ol className="pz-board-rows">{data.rows.map((row, i) => <li key={i}>
-    <span>{i + 1}</span><span>{row.player}</span><strong>{data.metric === "rating" ? row.value : formatTime(row.value)}</strong>
-  </li>)}</ol> : <p>No scores on this board yet.</p>;
+  return <>
+    {data.friendCode && <AddFriend friendCode={data.friendCode} onAdded={() => setRetry((current) => current + 1)} />}
+    {data.rows.length ? <ol className="pz-board-rows">{data.rows.map((row, i) => <li key={row.player}>
+      <span>{i + 1}</span><span>{row.player}</span><strong>{data.metric === "rating" ? row.value : formatTime(row.value)}</strong>
+    </li>)}</ol> : <p>No scores on this board yet.</p>}
+  </>;
 }
 
 export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
