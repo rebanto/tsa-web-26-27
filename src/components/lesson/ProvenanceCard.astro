@@ -47,6 +47,7 @@ const annotated = annotations.map(({ id, text }) => {
       </summary>
       {excerpt && <blockquote class="prov__output">{output.output}</blockquote>}
       <dl class="prov__meta">
+        {output.system && <><dt>System prompt</dt><dd class="mono prov__system">{output.system}</dd></>}
         {!showPrompt && <><dt>Prompt</dt><dd class="mono">{output.prompt}</dd></>}
         <dt>Our edits</dt>
         <dd>{output.edits.length ? output.edits.join(" ") : "None. This is the output exactly as recorded."}</dd>
@@ -135,6 +136,7 @@ const annotated = annotations.map(({ id, text }) => {
     margin: 0 0 var(--space-2);
     overflow-wrap: anywhere;
   }
+  .prov__system { white-space: pre-wrap; }
   :global([data-highlight-ai]) .prov:not(:global(.specimen__recording *, .fan__recording *)) {
     outline: 3px dashed var(--accent);
     outline-offset: 4px;
