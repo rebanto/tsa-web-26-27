@@ -42,7 +42,7 @@ describe("E6 energy numbers", () => {
 
   it("Google's two figures are shown as its claim, not as a study", () => {
     expect(line("text-company")).toMatchObject({ by: "company", low: 0.1, high: 0.24 });
-    expect(line("text-company").label).toMatch(/claim/i);
+    expect(line("text-company").measured).toMatch(/Google’s own/);
   });
 
   it("every task has at least one line, and every value fits the labeled log scale", () => {
