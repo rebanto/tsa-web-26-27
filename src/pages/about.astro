@@ -55,9 +55,13 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
           confidence choices you see. It runs on our own computer and always picks its most likely next token. The model
           reports how sure it is in its reply. Each prompt gets one reply, scored with the course answer key. We send a
           prompt again only if the computer crashed before any reply came back, and the record says so. Only replies
-          with a valid choice and confidence appear on the chart. Treat this first recording as a dry run: Qwen chose
-          “about 33%” for every item, and our instructions named 33% twice, which may have nudged it there. We plan to
-          record the whole list again with clearer instructions and keep this run on record.
+          with a valid choice and confidence appear on the chart. Our first recording was a dry run: Qwen chose
+          “about 33%” for all 14 items, and our instructions named 33% twice, which may have nudged it there. We kept
+          that run on record but took it off the chart. The chart now shows a second run of the same 14 items, in which
+          the instructions name each of the five choices once, in the order you see them, with no example answer. Only 6
+          of its 14 replies had a valid choice and confidence. All 6 were right, but 6 answers is too few to show a
+          pattern. The other 8 left out the option number or put it in the wrong place. We kept them as they are and
+          left them off the chart.
           <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md#calibration-checks">
             Read the recording method
           </a>.

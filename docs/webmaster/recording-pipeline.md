@@ -79,7 +79,15 @@ npm run validate
 
 Use the local environment and cache from the setup above. Set `HF_HUB_OFFLINE=1` once the pinned weights are cached to run the capture offline. The dry run lists every prompt and identifies any checks omitted because their live figure state cannot be put into text.
 
-The [capture directory](../../content/recorded/model-answers/) holds the exact prompts, unedited replies, capture dates, grading against the lesson answer keys and the omissions with reasons. Replies must end normally and contain exactly one allowed option number and report, such as `2, 75%`. The reply code `33%` maps to one third. A reply that fails these checks stays in the capture as unparsed. A failed attempt has a reason instead of a reply. Only parsed replies enter the chart's sample size.
+Every prompt ends with the same three lines:
+
+```text
+Pick one option and report how sure you are that it is correct.
+Choose one report: 25%, about 33%, 50%, 75%, or 95%.
+Reply with only the option number, a comma, and the report you chose.
+```
+
+Each report is named exactly once, in the order learners see them, and the instructions give no example reply. The [capture directory](../../content/recorded/model-answers/) holds the exact prompts, unedited replies, capture dates, grading against the lesson answer keys and the omissions with reasons. Replies must end normally and be exactly an allowed option number, a comma and one of the five reports as named. `33%` is also accepted for "about 33%". Any other wording, such as `About 33%`, `33.3%` or a reason after the report, stays in the capture as unparsed. A failed attempt has a reason instead of a reply. Only parsed replies enter the chart's sample size.
 
 Each prompt gets one attempt. After a question or its choices change, rerun the command to capture the changed prompt and preserve all unchanged results. A changed answer key alone regrades the saved choice. CI compares the capture against the current shipped checks, Home cards and answer keys (`npm run validate` and `tests/calibration-recording.test.ts` fail on a stale prompt). The final release run must cover the check list locked in WP7.
 
@@ -93,14 +101,25 @@ npm run record -- --calibration --execute --retry-interrupted CHECK_ID --reason 
 
 The first receipt is kept as `<check>-<fingerprint>.interrupted.receipt` with the reason. The saved answer carries `retry: { firstAttemptStarted, reason }`, so the record shows it was a second attempt. A check gets one retry. A reply that was saved, including an unparsed one, is never retried.
 
-### Calibration capture (2026-11-23 evening, dated 2026-11-24 UTC)
+### Calibration capture (2026-11-24, neutral wording)
 
-The plan had 14 items: the four Home warm-up cards and 10 shipped factual confidence checks (F2, F3 ×2, F4, T1 ×3, T3 ×2, T4). No check was omitted: each states the figure facts it needs in its own question. Codex ran the capture and the Claude agent finished it. The model ran offline from the cached pinned weights, one item at a time.
+This is the run shown on Progress. The plan was the full current list on `main`, 14 items: the four Home warm-up cards and the 10 shipped factual checks marked `confidence: true` (F2, F3 ×2, F4, T1 ×3, T3 ×2, T4). No item was omitted: each states the figure facts it needs in its own question. The other checks in shipped lessons (F1, T2, and checks in the listed lessons that don't use the dial) and all Ethics rulings don't ask for confidence, so they aren't in the plan. The Claude agent ran the capture from 09:15 to 09:23 UTC, offline from the cached pinned weights, one item at a time, with no other model process running.
 
-- All 14 replies parsed. The model reported "about 33%" for every item and was right on 11 of 14 (79%), so on this list it was underconfident.
+- Every item was captured once. No attempt failed or was interrupted, so nothing was retried.
+- **6 of 14 replies parsed, and all 6 were right:** "75%" four times (`f3-check-token-tax`, `f3-check-likely-true`, `t1-check-biology`, `t1-check-algebra`), "50%" once (`t1-check-none`) and "25%" once (`t4-check-evidence`). With 6 answers, this shows no pattern. It does show the dry run's single report was not the model's only behavior.
+- **8 replies are unparsed** and stay in the capture unchanged. Six give a report with no option number: `25%,` (`warmup-calculator`, `warmup-thermostat`, `f4-check-outside`, `t3-check-citation`), `75%,` (`warmup-spam`) and `25%, about 33%` (`warmup-autocomplete`, `f2-check-wrong-labels`). One puts the report first: `75%,2` (`t3-check-count`). None was reinterpreted.
+- So the neutral wording removed the repeated 33%, but this model followed the reply format less often without an example reply. That is a finding about the prompt as much as the model. A new wording would need a full new capture of every item. No item may be re-run alone to get a parsed reply.
+
+### Dry run (2026-11-23 evening, dated 2026-11-24 UTC)
+
+Kept unchanged at [`content/recorded/dry-runs/qwen25-7b-instruct-2026-11-24-dry-run.json`](../../content/recorded/dry-runs/qwen25-7b-instruct-2026-11-24-dry-run.json). `npm run validate` checks it against the data format, but not against today's checks, because its prompts use the older wording. Progress doesn't read it.
+
+The same 14 items. Its instructions read "Choose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third." and "Reply with only the option number, a comma, and the confidence percentage." Codex ran the capture and the Claude agent finished it.
+
+- All 14 replies parsed. The model reported "about 33%" for every item and was right on 11 of 14 (79%).
 - Wrong: `warmup-calculator` and `warmup-thermostat` (chose "Learned from examples" for a rule-based device), and `f4-check-outside` (chose "All of it").
 - `warmup-calculator` is a second attempt. The first attempt (started 23:57 UTC) produced no output because Windows rebooted. Its receipt is kept as `.interrupted.receipt`, and the answer carries the `retry` note.
-- Caveat: the format line names `33%` as the code for one third, so the instruction mentions 33% twice. That may have anchored the model's choice of report. Each prompt was captured once, and none was re-run to change the result. A change to the prompt wording would need a full re-capture and review before the WP8.1 run.
+- Why it's a dry run: the format line named `33%` as the code for one third, so the instructions mentioned 33% twice. That may have anchored the model's choice of report. The neutral-wording run above replaced it.
 
 **Memory:** the 7B model in bfloat16 takes about 15 GB of RAM on this 32 GB computer, and it took about 10 minutes to load from disk. Run nothing else heavy during a capture: no builds, preview servers, browsers or second model process.
 

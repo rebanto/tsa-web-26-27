@@ -1,0 +1,167 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "dtype": "bfloat16",
+  "temperature": 0,
+  "answers": [
+    {
+      "checkId": "warmup-calculator",
+      "date": "2026-11-24",
+      "prompt": "Does it follow rules a person wrote, or patterns it learned from examples?\nScientific calculator solving 24 × 17\n1. Hand-written rules\n2. Learned from examples\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "retry": {
+        "firstAttemptStarted": "2026-11-23T23:57:30.016Z",
+        "reason": "The first attempt produced no output because Windows rebooted during the capture."
+      },
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": false
+    },
+    {
+      "checkId": "warmup-spam",
+      "date": "2026-11-24",
+      "prompt": "Does it follow rules a person wrote, or patterns it learned from examples?\nEmail spam filter catching unfamiliar scam phrases\n1. Hand-written rules\n2. Learned from examples\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "warmup-thermostat",
+      "date": "2026-11-24",
+      "prompt": "Does it follow rules a person wrote, or patterns it learned from examples?\nHallway thermostat turning heat on below 68°F\n1. Hand-written rules\n2. Learned from examples\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": false
+    },
+    {
+      "checkId": "warmup-autocomplete",
+      "date": "2026-11-24",
+      "prompt": "Does it follow rules a person wrote, or patterns it learned from examples?\nPhone keyboard suggesting your next word\n1. Hand-written rules\n2. Learned from examples\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "f2-check-wrong-labels",
+      "date": "2026-11-24",
+      "prompt": "In the starting sample, Break It marks 7 of the 12 clickbait examples as normal. What does the classifier do with those examples?\n1. It spots the wrong labels and ignores them\n2. It moves its fence to fit them, because it can't tell a wrong label from a right one\n3. It stops working until the labels are fixed\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "f3-check-token-tax",
+      "date": "2026-11-24",
+      "prompt": "This tokenizer used the most tokens for the Hindi version. Which conclusion can you draw?\n1. Every tokenizer would use the most tokens for this Hindi text.\n2. With this tokenizer, this Hindi text takes more token slots than the other three versions.\n3. The Hindi version must have the most characters.\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "f3-check-likely-true",
+      "date": "2026-11-24",
+      "prompt": "In the recording, “Paris” got about 99.6%. What does that number describe?\n1. The model’s probability for “Paris” as the next token\n2. The model’s confidence after it checked a reference\n3. The share of the model’s training text that mentions Paris\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "1,33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 0,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "f4-check-outside",
+      "date": "2026-11-24",
+      "prompt": "At the end of the 45-token chat, message 1 is outside the window. What can the model use from the rule in that message when it predicts the next token?\n1. Nothing. That text is no longer part of what the model reads.\n2. All of it, because the rule was said earlier in the same chat.\n3. Some of it, because older text fades out slowly.\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": false
+    },
+    {
+      "checkId": "t1-check-biology",
+      "date": "2026-11-24",
+      "prompt": "Your teacher lets you upload the AP Biology packet to your school notebook. You want practice questions and a way to check the answers against the packet. Which tool fits?\n1. Gemini Notebook with the packet as a source\n2. Wolfram|Alpha\n3. ChatGPT with only the topic name\n4. Use no AI\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "1,33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 0,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "t1-check-none",
+      "date": "2026-11-24",
+      "prompt": "Your English teacher asks for your own reaction to a chapter and says to complete the reflection without AI. What do you do?\n1. Ask a chatbot to draft the reflection\n2. Ask an AI search tool to find sample reflections\n3. Use no AI\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "3, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 2,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "t1-check-algebra",
+      "date": "2026-11-24",
+      "prompt": "You solved 3(x − 2) = 12 by hand, and your teacher allows an online solver to check your answer. Which tool is built to calculate the value of x?\n1. Perplexity\n2. Wolfram|Alpha\n3. Claude\n4. Gemini Notebook\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2,33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "t3-check-count",
+      "date": "2026-11-24",
+      "prompt": "What is the strongest evidence for correcting the moon count?\n1. The answer includes four references.\n2. The Voyager imaging team reports six new moons.\n3. Two links lead to an official NASA website.\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "t3-check-citation",
+      "date": "2026-11-24",
+      "prompt": "A classmate is checking a bibliography. Tap the reasoning that needs fixing.\n1. I searched for the title and organization.\n2. The link opened a NASA index, so the cited article is verified.\n3. I can still look for a page that supports the claim.\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "2, 33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 1,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    },
+    {
+      "checkId": "t4-check-evidence",
+      "date": "2026-11-24",
+      "prompt": "Suppose a model rejects a false claim even when you push it to agree, but gets a product wrong. What can you report?\n1. It resisted pressure on that prompt and got that multiplication wrong.\n2. It will always resist pressure.\n3. It can never do arithmetic correctly.\n\nPick one option and report how sure you are that it is correct.\nChoose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.\nReply with only the option number, a comma, and the confidence percentage.",
+      "rawReply": "1,33%",
+      "finishReason": "stop",
+      "status": "parsed",
+      "option": 0,
+      "confidence": 0.3333333333333333,
+      "correct": true
+    }
+  ],
+  "omitted": []
+}
