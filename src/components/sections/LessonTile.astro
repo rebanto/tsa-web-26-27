@@ -1,0 +1,70 @@
+---
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+
+interface Props {
+  lesson: LessonFrontmatter;
+  url: string;
+  label: string;
+  hook: string;
+  outcome?: string;
+  next: boolean;
+  checked?: { iso: string; date: string };
+  basis: { url: string; title: string }[];
+}
+
+const { lesson, url, label, hook, outcome, next, checked, basis } = Astro.props;
+const { id, title, figure, checks, status } = lesson;
+const mode = figure.interaction;
+
+// Miniatures of the work each activity asks students to do.
+const motifs: Record<string, string> = {
+  "t1-tool-guide": "M5 7h22v32H5z M37 7h22v32H37z M69 7h22v32H69z M11 16h10m-10 7h6m-6 7h10m22-14h10m-10 7h10m-10 7h6m26-14h10m-10 7h6m-6 7h6",
+  "t2-prompts-studying": "M4 8h38v12H17l-6 5v-5H4z M53 24h38v13H77v5l-6-5H53z M10 14h24m27 17h22M49 10v9m-4-4h8",
+  "t3-hallucination-autopsy": "M8 6h45v35H8z M15 15h29m-29 8h18m-18 9h24m14-7h12m-12 7h8 M69 13h19v22H69z M73 24l4 4 7-9",
+  "t4-model-detective": "M5 11h17m-17 12h17M5 35h17m0-24 15 12h12M22 23h15M22 35l15-12m12-12h23v24H49z m23-12h17m-30-4h4m-4 8h4",
+  "t5-prompt-injection": "M5 10h42v26H5z M13 18h24m-24 10h17m31-9h25v17H61z m6 0v-6a6.5 6.5 0 0 1 13 0v6m-6 7v3",
+  "e1-false-accusations": "M11 8h47v32H11z M18 15h32m-32 7h21m-21 7h25 M58 20h14v20H25m38-27 7-7 13 13-7 7m0-13 6-6",
+  "e2-fakes-consent": "M4 24h9l5-9 6 16 6-22 6 28 6-18 4 5h9 M61 12h29v26H61z M66 25l6 5 12-12",
+  "e3-air-canada": "M7 8h34v13H19l-5 5v-5H7z M51 5h34v36H51z M57 14h21m-21 7h14m-14 8h21m-39 3h9",
+  "e4-class-ai-policy": "M12 8h56v32H12z M22 17l3 3 6-6m7 4h21m-37 9h8v8h-8z M38 31h21m22-8v14m-7-7h14",
+  "e5-bias-data": "M7 38h82M11 38V8m6 24 12-10 10 4 12-13 13 7 19-10m-45 28 9-7 12 1 12-9 12 1 M39 8v4m0 4v4m0 9v4",
+  "e6-energy-privacy-receipt": "M10 8h76v31l-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-6 4z M17 16h8m-8 8h8m8-8h14m-14 8h24m-24 6h44",
+};
+---
+
+<li class="route-tile" data-tile={id} data-order={lesson.order} data-publication={status} data-next={next || undefined} data-state="todo">
+  <div class="route-tile__top">
+    <div class="route-tile__marker">
+      <span class="route-tile__number">{label}</span>
+      <span class="route-tile__next" data-next-label hidden={!next}>Next up</span>
+    </div>
+    <svg class="route-tile__motif" width="96" height="48" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+      <path d={motifs[id] ?? "M8 10h33v26H8z M54 10h33v26H54z M16 18h16m-16 8h12m34-8h16m-16 8h8"} />
+    </svg>
+  </div>
+  <h2 id={`title-${id}`}>{title}</h2>
+  <p class="route-tile__hook">{hook}</p>
+  <div class="route-tile__meta">
+    <span class="route-tile__mode">{mode}</span>
+    {status === "draft" && <span>Draft</span>}
+    <span class="route-tile__status" data-tile-status>Not started</span>
+  </div>
+  <div class="route-tile__actions">
+    <a class="button route-tile__open" href={url} data-tile-action data-variant={next ? "primary" : undefined} aria-labelledby={`action-${id} title-${id}`}>
+      <span id={`action-${id}`} data-action-label>{next ? "Start lesson" : "Open lesson"}</span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <details class="disclosure route-tile__details">
+      <summary aria-label={`Details for ${title}`}>Details</summary>
+      <div class="route-tile__details-body">
+        {outcome && <p>{outcome}</p>}
+        <p>
+          {checks.length} {checks.length === 1 ? "check" : "checks"}
+          {checked && <> · Facts checked <time datetime={checked.iso}>{checked.date}</time></>}
+          {!checked && lesson.section === "tools" && " · Facts checked date unavailable"}
+        </p>
+        {basis.length > 0 && <p>Builds on {basis.map((item, i) => <>{i > 0 && ", "}<a href={item.url}>{item.title}</a></>)}</p>}
+      </div>
+    </details>
+  </div>
+</li>

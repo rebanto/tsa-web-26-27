@@ -1,14 +1,4 @@
-import type { ProgressEvent } from "./contracts/events";
 import type { Lens } from "./contracts/vocab";
-
-export interface EthicsLessonRef {
-  id: string;
-  title: string;
-  url: string;
-  order: number;
-  status: "draft" | "shipped";
-  checks: number;
-}
 
 /** Landing-page learning goals; lesson titles, URLs and teaching content stay separate. */
 export const ETHICS_LEARNING_OUTCOMES: Readonly<Record<string, { question: string; outcome: string }>> = {
@@ -78,39 +68,3 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     lessonIds: ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy", "e5-bias-data", "e6-energy-privacy-receipt"],
   },
 ];
-
-/**
- * Completion means a published Ethics lesson emitted its existing completion event.
- * Answers and judgments can mark a lesson started, never completed on their own.
- * Drafts and events outside the supplied published Ethics lessons are excluded.
- */
-export function ethicsLearningState(lessons: readonly EthicsLessonRef[], events: readonly ProgressEvent[]) {
-  const published = [...new Map(lessons.filter((lesson) => lesson.status === "shipped").map((lesson) => [lesson.id, lesson])).values()]
-    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
-  const publishedIds = new Set(published.map((lesson) => lesson.id));
-  const completedIds = new Set<string>();
-  const startedIds = new Set<string>();
-
-  for (const event of events) {
-    if (event.type === "lesson.completed") {
-      if (event.section !== "ethics" || !publishedIds.has(event.lessonId)) continue;
-      completedIds.add(event.lessonId);
-      startedIds.add(event.lessonId);
-    } else if ((event.type === "check.answered" || event.type === "ethics.ruling") && publishedIds.has(event.lessonId)) {
-      startedIds.add(event.lessonId);
-    }
-  }
-
-  const total = published.length;
-  const done = completedIds.size;
-  return {
-    published,
-    done,
-    total,
-    next: published.find((lesson) => startedIds.has(lesson.id) && !completedIds.has(lesson.id))
-      ?? published.find((lesson) => !completedIds.has(lesson.id)),
-    allComplete: total > 0 && done === total,
-    completedIds,
-    startedIds,
-  };
-}

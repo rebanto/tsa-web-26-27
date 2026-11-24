@@ -37,46 +37,21 @@ const runningHead = {
 };
 const ordered = coursePath(allLessons.map((entry) => ({ ...entry.data, entry }))).map(({ entry }) => entry);
 const index = ordered.findIndex((l) => l.data.id === lesson.data.id);
-const previous = ordered[index - 1];
-const next = ordered[index + 1];
-const nextLabel = next && next.data.section !== lesson.data.section
-  ? `Next in ${SECTION_INFO[next.data.section].name}`
-  : "Next lesson";
+const lessonLink = (entry: Lesson | undefined) => entry && ({ url: entry.url, title: entry.data.title });
+const previous = lessonLink(ordered[index - 1]);
+const next = lessonLink(ordered[index + 1]);
 const { Content } = lesson;
 ---
 
 <Base title={lesson.data.title} runningHead={runningHead} noindex={draft}>
-  <LessonView lesson={lesson.data} all={all} url={lesson.url}>
+  <LessonView lesson={lesson.data} all={all} url={lesson.url} previous={previous} next={next}>
     <Content />
   </LessonView>
-    <nav class="column lesson-nav" aria-label="Lesson navigation">
-      <a class="lesson-nav__back" href={`/${lesson.data.section}/`}>Back to {secInfo.name}</a>
-      {previous && (
-        <a class="lesson-nav__previous" href={previous.url} rel="prev">
-          <span class="small muted"><span aria-hidden="true">← </span>Previous lesson</span>
-          <strong>{previous.data.title}</strong>
-        </a>
-      )}
-      {next ? (
-        <a class="lesson-nav__next" href={next.url} rel="next">
-          <span class="small muted">{nextLabel}<span aria-hidden="true"> →</span></span>
-          <strong>{next.data.title}</strong>
-        </a>
-      ) : (
-        <div class="lesson-nav__next lesson-nav__end">
-          <a href="/practice/">
-            <span class="small muted">End of the course<span aria-hidden="true"> →</span></span>
-            <strong>Mixed practice</strong>
-          </a>
-          <a href="/progress/" class="small">See your progress</a>
-        </div>
-      )}
-    </nav>
 </Base>
 
 <style>
   :global(body:has(.lesson) .running-head .page) {
-    max-width: calc(var(--column) + 2 * var(--gutter));
+    max-width: calc(var(--lesson-width) + 2 * var(--gutter));
   }
   :global(#main:has(> .lesson)) {
     padding-top: var(--space-4);
@@ -86,46 +61,4 @@ const { Content } = lesson;
       padding-top: var(--space-5);
     }
   }
-  .lesson-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-    margin: 0 auto;
-    padding-top: var(--space-3);
-    border-top: var(--hairline);
-  }
-  .lesson-nav > a {
-    display: grid;
-    align-content: start;
-    gap: var(--space-1);
-    min-height: var(--tap);
-    padding-block: var(--space-2);
-    line-height: 1.35;
-    text-decoration: none;
-  }
-  .lesson-nav a:hover strong {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .lesson-nav__next {
-    grid-column: 2;
-    text-align: right;
-  }
-  .lesson-nav__back { grid-column: 1 / -1; }
-  .lesson-nav__end {
-    display: grid;
-    justify-items: end;
-    align-content: start;
-    text-align: right;
-  }
-  .lesson-nav__end > a {
-    display: inline-grid;
-    align-content: center;
-    gap: var(--space-1);
-    min-height: var(--tap);
-    padding-block: var(--space-2);
-    line-height: 1.35;
-  }
-  .lesson-nav__end > a:first-child { text-decoration: none; }
-  .lesson-nav__end > a:first-child:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 </style>

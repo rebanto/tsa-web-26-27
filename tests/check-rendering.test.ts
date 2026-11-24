@@ -88,14 +88,15 @@ describe("lesson steps and answer reveals", () => {
     expect(withDial).toContain("Right one");
     expect(withDial).toContain("Because of the mechanism.");
     expect(withDial).toContain('href="/references/#src-a"');
-    expect(withDial).toContain("+0 XP");
+    expect(withDial).toContain("0 XP earned");
     expect(withDial).toContain("Calibration:");
     expect(withDial).toContain("75%");
 
     const ordinary = renderToStaticMarkup(
       createElement(FactualReveal, { ...props, correct: true, check: mc("no-dial"), answeredAt: 1002 }),
     );
-    expect(ordinary).toContain("+100 XP");
+    expect(ordinary).toMatch(/aria-hidden="true">\+<span>100<\/span> XP/);
+    expect(ordinary).toContain("100 XP earned");
     expect(ordinary).not.toContain("Calibration:");
   });
 
@@ -114,7 +115,7 @@ describe("lesson steps and answer reveals", () => {
     expect(html).toContain("Your Ethics Profile");
     expect(html).toContain("Verification");
     expect(html).toContain("New evidence changed your call");
-    expect(html).toContain("+77 XP");
+    expect(html).toContain("77 XP earned");
     expect(html).not.toMatch(/[✓✗]/);
   });
 });

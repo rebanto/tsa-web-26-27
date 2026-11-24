@@ -1,0 +1,41 @@
+---
+import type { Lesson } from "../../core/content";
+import { ETHICS_REVIEW_QUESTIONS } from "../../core/ethics-learning";
+
+interface Props { lessons: Lesson[] }
+const { lessons } = Astro.props;
+---
+
+<aside class="route-ethics" aria-label="Ethical lenses and decision history">
+  <details class="disclosure">
+    <summary>Five questions to ask about AI use</summary>
+    <ul>
+      {ETHICS_REVIEW_QUESTIONS.map((item) => {
+        const related = lessons.filter(({ data }) => item.lessonIds.includes(data.id));
+        return <li>
+          <p><strong>{item.question}</strong> {item.detail}</p>
+          {related.length > 0 && <p class="small muted">Explore in {related.map(({ url, data }, i) => <>{i > 0 && " · "}<a href={url}>{data.title}</a></>)}</p>}
+        </li>;
+      })}
+    </ul>
+  </details>
+  <a href="/progress/">See how your decisions changed <span aria-hidden="true">→</span></a>
+</aside>
+
+<style>
+  .route-ethics {
+    margin-top: var(--space-5);
+    padding-block-start: var(--space-2);
+    border-top: var(--hairline);
+    font-size: var(--step--1);
+  }
+  .route-ethics summary { width: fit-content; }
+  .route-ethics li > p { margin-block-end: var(--space-1); }
+  .route-ethics li + li { margin-top: var(--space-3); }
+  .route-ethics > a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+  }
+</style>
