@@ -1,0 +1,77 @@
+---
+/**
+ * F2 experience: a lab bench. The classifier fills the stage; the lesson prose
+ * sits beside it as lab notes (hypothesis, setup, procedure, observations),
+ * and the checks close it as the lab's conclusions.
+ */
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
+import { SAMPLE_HEADLINES } from "../../figures/f2-sample-headlines";
+import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
+import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
+import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
+import "../../styles/classifier.css";
+import "../../styles/fundamentals-lessons.css";
+import "../../styles/fx-lab.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+const { lesson, all, url, previous, next } = Astro.props;
+const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+const training = SAMPLE_HEADLINES.filter((h) => h.set === "train").length;
+const heldBack = SAMPLE_HEADLINES.filter((h) => h.set === "test").length;
+---
+
+<article class="lesson fx fx-lab" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
+  <header class="fx-lab__head">
+    <p class="fx-lab__stamp"><span>Lab {lesson.order}</span></p>
+    <h1>{lesson.title}</h1>
+    <dl class="fx-lab__spec">
+      <div><dt>Model</dt><dd>Logistic regression: 3 weights, 10 when overfit</dd></div>
+      <div><dt>Inputs</dt><dd>ALL-CAPS share, “!” count</dd></div>
+      <div><dt>Training set</dt><dd>{training} sample headlines</dd></div>
+      <div><dt>Held back</dt><dd>{heldBack} sample headlines</dd></div>
+    </dl>
+  </header>
+
+  <div class="fx-lab__bench">
+    <section class="fx-lab__note fx-lab__note--hypothesis" aria-labelledby="lab-hypothesis">
+      <h2 class="fx-lab__label" id="lab-hypothesis"><span>01</span> Hypothesis</h2>
+      <div class="fx-predict">
+        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
+      </div>
+    </section>
+
+    <div class="fx-lab__notes">
+      <section class="fx-lab__note" aria-labelledby="lab-setup">
+        <h2 class="fx-lab__label" id="lab-setup"><span>02</span> Setup</h2>
+        <div class="fx-prose" set:html={stepHtml(steps, "Setup")} />
+      </section>
+      <section class="fx-lab__note" aria-labelledby="lab-procedure">
+        <h2 class="fx-lab__label" id="lab-procedure"><span>03</span> Procedure</h2>
+        <div class="fx-prose fx-lab__procedure" set:html={stepHtml(steps, "Procedure")} />
+      </section>
+    </div>
+
+    <section class="fx-lab__stage" aria-label={`Fig. ${lesson.figure.number}: ${lesson.figure.title}`}>
+      <p class="fx-lab__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
+      <F2ClassifierDemo client:visible>
+        {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} bodyOnly />}
+      </F2ClassifierDemo>
+    </section>
+
+    <section class="fx-lab__note fx-lab__note--obs" aria-labelledby="lab-observations">
+      <h2 class="fx-lab__label" id="lab-observations"><span>04</span> Observations</h2>
+      <div class="fx-prose" set:html={stepHtml(steps, "Observations")} />
+    </section>
+  </div>
+
+  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="lab" heading="Conclusions" lede="Answer from what you saw on the bench." />
+</article>

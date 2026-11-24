@@ -9,8 +9,6 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CheckAnswerButton } from "../components/checks/CheckBar";
-import { ConfidenceDial } from "../components/checks/ConfidenceDial";
-import { CONFIDENCE_LABELS, type Confidence } from "../core/contracts/vocab";
 import { NextTokenFanCheck } from "./NextTokenFanCheck";
 import { isEndToken, percent, showToken, type FanCandidate, type FanPosition } from "./NextTokenFanFormat";
 
@@ -24,8 +22,6 @@ export interface NextTokenFanProps {
   positions: FanPosition[];
   /** Short model name for sentences such as "Qwen2.5-1.5B-Instruct gave it 57%". */
   modelName: string;
-  /** Ask how sure the learner is (the shared dial) before the fan opens. Not saved or scored. */
-  confidence?: boolean;
   /** After the last token, ask which step checked the fact (F3's hallucination step). */
   checkStep?: boolean;
   /** The provenance card, rendered on the server. */
@@ -35,12 +31,11 @@ export interface NextTokenFanProps {
 }
 
 export function NextTokenFan({
-  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children, comparison,
+  prompt, positions, modelName, checkStep = false, children, comparison,
 }: NextTokenFanProps) {
   const name = useId();
   const promptDisplay = useRef<HTMLParagraphElement>(null);
   const [guess, setGuess] = useState<string | null>(null);
-  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -67,7 +62,6 @@ export function NextTokenFan({
   // Alphabetical, so the order of the choices gives nothing away.
   const options = checkStep ? position : first;
   const choices = [...options.top].sort((a, b) => a.token.localeCompare(b.token));
-  const needsConfidence = askConfidence && step === 0;
   const shown = position.top;
   const listed = shown.reduce((sum, candidate) => sum + candidate.p, 0);
   const remainder = Math.max(0, 1 - listed);
@@ -107,14 +101,12 @@ export function NextTokenFan({
               </label>
             ))}
           </div>
-          {needsConfidence && <ConfidenceDial value={confidence} onChange={setConfidence} />}
           <CheckAnswerButton
-            hint={guess === null ? "Pick a token first" : needsConfidence && confidence === null ? "Choose how sure you are" : undefined}
+            hint={guess === null ? "Pick a token first" : undefined}
             onClick={() => setRevealed(true)}
           >
             Reveal the probabilities
           </CheckAnswerButton>
-          {needsConfidence && <p className="fan__note">Your guess stays on this page. It is not saved or scored.</p>}
         </fieldset>
       ) : (
         <>
@@ -122,7 +114,7 @@ export function NextTokenFan({
             <p className="fan__verdict" role="status" tabIndex={checkStep ? -1 : undefined}
               ref={isLast ? undefined : focusReadout}>
               You picked <span className="mono">{showToken(guess)}</span>
-              {needsConfidence && confidence !== null && <>, {CONFIDENCE_LABELS[confidence]} sure</>}. {modelName} gave it{" "}
+. {modelName} gave it{" "}
               <strong>{percent(guessP)}</strong>
               {guess === top.token ? ": its top choice." : `. Its top choice was ${showToken(top.token)} at ${percent(top.p)}.`}
             </p>
@@ -229,7 +221,6 @@ export function NextTokenFan({
                 setPlaying(false);
                 setRevealed(false);
                 setGuess(null);
-                setConfidence(null);
               }}
             >
               Start over

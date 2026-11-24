@@ -41,9 +41,9 @@ describe("F3 lesson contract", () => {
     expect(recording.edits).toEqual([]);
   });
 
-  it("has exactly two confidence checks, and a model check names the recording's model and date", () => {
+  it("has two checks without a confidence step, and a model check names the recording's model and date", () => {
     expect(lesson.checks).toHaveLength(2);
-    expect(lesson.checks.filter((check) => check.confidence === true)).toHaveLength(2);
+    expect(lesson.checks.filter((check) => check.confidence === true)).toHaveLength(0);
     const modelChecks = lesson.checks.filter((check) => check.model);
     expect(modelChecks.length).toBeGreaterThan(0);
     for (const check of modelChecks) {
@@ -66,23 +66,16 @@ describe("F3 lesson contract", () => {
 });
 
 describe("next-word fan for F3", () => {
-  it("asks for the dial before the fan opens when F3 turns it on", () => {
+  it("asks for a guess before the fan opens, with no confidence step", () => {
     const html = renderToStaticMarkup(createElement(NextTokenFan, {
       ...fanProps,
-      confidence: true,
       checkStep: true,
       children: createElement("blockquote", null, recording.output),
     }));
-    expect(html).toContain("How sure are you?");
+    expect(html).not.toContain("How sure are you?");
     expect(html).toMatch(/<button[^>]*aria-disabled="true"[^>]*>Reveal the probabilities/);
     expect(html).not.toContain("Did anything check the fact?");
     expect(html).not.toContain("<blockquote>");
-  });
-
-  it("keeps the shared fan unchanged for other lessons (F1)", () => {
-    const html = renderToStaticMarkup(createElement(NextTokenFan, fanProps));
-    expect(html).not.toContain("How sure are you?");
-    expect(html).not.toContain("not saved or scored");
   });
 
   it("asks which step checked the fact before showing the loop", () => {

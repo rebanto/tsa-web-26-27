@@ -5,28 +5,11 @@
  * build time, so the island ships no vocabulary and the worked state is
  * correct before any script loads.
  */
-import { encode } from "gpt-tokenizer/encoding/cl100k_base";
-import ranks from "gpt-tokenizer/bpeRanks/cl100k_base";
-import type { ChatTurn } from "./context-window";
 import { F4ContextWindowDemo } from "./F4ContextWindowDemo";
-import { F4_CHAT, F4_RESTATED } from "./f4-chat";
+import { chatTokens } from "./context-window-tokens";
 import "../styles/context-window.css";
 
-const utf8 = new TextEncoder();
-const strict = new TextDecoder("utf-8", { fatal: true });
-const pieces = (text: string): string[] =>
-  encode(text, { disallowedSpecial: new Set<string>() }).map((id) => {
-    const entry = ranks[id];
-    const bytes = typeof entry === "string" ? utf8.encode(entry) : Uint8Array.from(entry ?? []);
-    try {
-      return strict.decode(bytes);
-    } catch {
-      return "�"; // Never reached by this English sample; tested.
-    }
-  });
-
-const turns: ChatTurn[] = F4_CHAT.map((t) => ({ speaker: t.speaker, tokens: pieces(t.text), ...("rule" in t && t.rule ? { rule: true } : {}) }));
-const restated: ChatTurn = { speaker: "Student", tokens: pieces(F4_RESTATED) };
+const { turns, restated } = chatTokens();
 ---
 
 <F4ContextWindowDemo client:visible turns={turns} restated={restated} />

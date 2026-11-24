@@ -5,22 +5,6 @@
   min-width: 0;
 }
 
-.atlas__heading {
-  margin-block: var(--space-2) var(--space-6);
-}
-
-.atlas__heading h1 {
-  margin-bottom: var(--space-2);
-  font-size: var(--step-5);
-}
-
-.atlas__heading p {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: var(--step-1);
-  line-height: var(--leading-tight);
-}
-
 .atlas__path-head {
   display: flex;
   flex-wrap: wrap;
@@ -45,104 +29,6 @@
 .atlas__step-goal {
   color: var(--ink-muted);
   font-size: var(--step--1);
-}
-
-.atlas__path {
-  max-width: none;
-  margin: var(--space-2) 0 0;
-  padding: 0;
-}
-
-.atlas__step {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--waypoint) minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-4);
-  padding-bottom: var(--space-4);
-}
-
-.atlas__step:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--waypoint) / 2) auto calc(var(--waypoint) / -2) calc(var(--waypoint) / 2);
-  border-inline-start: 1px solid var(--accent);
-}
-
-.atlas__step[data-later]:not(:last-child)::before {
-  border-color: var(--control);
-  border-inline-start-style: dashed;
-}
-
-.atlas__trail {
-  display: none;
-}
-
-.atlas__marker {
-  display: grid;
-  place-items: center;
-  position: relative;
-  z-index: 1;
-  width: var(--waypoint);
-  height: var(--waypoint);
-  border: 1px dashed var(--control);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink-muted);
-  font-weight: var(--weight-strong);
-}
-
-.atlas__step[data-state="next"] .atlas__marker {
-  border: 2px solid var(--accent);
-  background: var(--accent-wash);
-  color: var(--accent);
-}
-
-.atlas__step[data-state="done"] .atlas__marker {
-  border: 1px solid var(--accent);
-  color: var(--accent);
-}
-
-.atlas__step h3 {
-  margin: 0;
-  font-size: var(--step-1);
-  line-height: var(--leading-tight);
-  text-wrap: wrap;
-}
-
-.atlas__step h3 a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  margin-block: calc((var(--tap) - 1.2em) / -2);
-  color: var(--ink);
-  text-decoration-color: var(--control);
-}
-
-.atlas__step h3 a:hover {
-  color: var(--accent);
-  text-decoration-color: currentColor;
-}
-
-.atlas__step-state {
-  margin: 0 0 var(--space-1);
-  line-height: 1.2;
-}
-
-.atlas__step[data-state="next"] .atlas__step-state {
-  color: var(--accent);
-  font-weight: var(--weight-strong);
-}
-
-.atlas__step-goal {
-  margin: var(--space-2) 0 0;
-  max-width: 28ch;
-  line-height: 1.45;
-}
-
-.atlas__step .button {
-  margin-top: var(--space-3);
-  min-height: var(--tap);
 }
 
 .atlas__explore {
@@ -429,62 +315,11 @@
 }
 
 @media (min-width: 45rem) {
-  .atlas__heading {
-    margin-block: var(--space-5) var(--space-8);
-  }
-
-  .atlas__path {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: var(--space-5);
-    margin-top: var(--space-5);
-  }
-
-  .atlas__step {
-    display: block;
-    padding: 0 var(--space-4) 0 0;
-  }
-
-  .atlas__step:nth-child(even) {
-    padding-top: var(--space-6);
-  }
-
-  .atlas__step:not(:last-child)::before {
-    content: none;
-  }
-
-  .atlas__trail {
-    display: block;
-    position: absolute;
-    inset: calc(var(--waypoint) / 2) auto auto calc(var(--waypoint) / 2);
-    width: 100%;
-    height: var(--space-6);
-    pointer-events: none;
-    overflow: visible;
-  }
-
-  .atlas__step:nth-child(even) .atlas__trail {
-    transform: scaleY(-1);
-  }
-
-  .atlas__step:nth-child(4n) .atlas__trail {
-    display: none;
-  }
-
   .atlas__trail path,
   .atlas__fan path {
     fill: none;
     stroke: var(--accent);
     stroke-width: 1.5px;
-  }
-
-  .atlas__step[data-later] .atlas__trail path {
-    stroke: var(--control);
-    stroke-dasharray: 3 4;
-  }
-
-  .atlas__step-copy {
-    margin-top: var(--space-3);
   }
 
   .atlas__explore {
@@ -593,4 +428,133 @@
     border-end-start-radius: 0;
     border-end-end-radius: 0;
   }
+}
+
+/* ---- Fundamentals index: the lab. A schematic heading and the learning path as benches. ---- */
+.atlas__heading {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-2) var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 3px solid var(--ink);
+}
+.atlas__kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--accent);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.atlas__heading h1 { margin: 0; font-size: var(--step-5); letter-spacing: var(--tracking-display); line-height: 1; }
+.atlas__heading .atlas__lede { margin: 0; max-width: 34rem; color: var(--ink-muted); font-size: var(--step-1); line-height: var(--leading-tight); }
+.atlas__spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+.atlas__spec li { display: flex; align-items: baseline; gap: var(--space-2); }
+.atlas__spec strong { font-family: var(--font-mono); }
+
+.atlas__path {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.atlas__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+}
+.atlas__step[data-state="next"] { border: 2px solid var(--accent); padding: calc(var(--space-3) - 1px); }
+.atlas__step[data-state="done"] { background: var(--paper); }
+.atlas__sketch {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 2;
+  padding: var(--space-1);
+  border-radius: var(--radius-2);
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+.atlas__sketch svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sk-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sk-heavy { stroke-width: 3; }
+.sk-thin { stroke-width: 1.5; stroke: var(--bad); }
+.sk-accent { stroke: var(--accent); stroke-width: 2.5; }
+.sk-fill { fill: var(--ink); }
+.sk-paper { fill: var(--paper-raised); stroke: currentColor; stroke-width: 1.5; }
+.sk-soft { fill: var(--rule-strong); }
+.sk-wash { fill: var(--accent-wash); }
+.sk-accent-stroke { stroke: var(--accent); stroke-width: 2; }
+.sk-gone { fill: none; stroke: var(--control); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.sk-frame { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.atlas__step-copy { min-width: 0; }
+.atlas__step-copy small { display: block; color: var(--ink-muted); font-size: var(--step--1); }
+.atlas__marker {
+  display: inline-block;
+  margin-inline-end: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.atlas__step-state { margin: 0 0 var(--space-1); color: var(--ink-muted); font-size: var(--step--1); line-height: 1.4; }
+.atlas__step[data-state="next"] .atlas__step-state { color: var(--accent); font-weight: var(--weight-strong); }
+.atlas__step[data-state="done"] .atlas__step-state { color: var(--ok); }
+.atlas__step h3 { margin: var(--space-1) 0 0; font-size: var(--step-1); line-height: var(--leading-tight); text-wrap: balance; overflow-wrap: break-word; }
+.atlas__step h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-block: calc((var(--tap) - 1.2em) / -2);
+  color: var(--ink);
+  text-decoration-color: var(--control);
+}
+.atlas__step h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-3); }
+.atlas__step:has(h3 a:hover) { border-color: var(--control); }
+.atlas__step h3 a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.atlas__step h3 a:focus-visible { outline: none; }
+.atlas__step:has(h3 a:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.atlas__step-goal { margin: var(--space-2) 0 0; max-width: 40ch; color: var(--ink-muted); font-size: var(--step--1); line-height: 1.45; }
+.atlas__step .button { margin-top: var(--space-3); min-height: var(--tap); }
+
+@media (min-width: 45rem) {
+  .atlas__path { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
+  .atlas__step { grid-template-columns: minmax(0, 1fr); align-content: start; padding: var(--space-4); }
+  .atlas__step[data-state="next"] { padding: calc(var(--space-4) - 1px); }
+  .atlas__sketch { padding: var(--space-3) var(--space-4); }
+}
+@media (min-width: 64rem) {
+  .atlas__path { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* The benches are joined in order by a rail behind them. */
+  .atlas__path { position: relative; }
+  .atlas__step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 3.5rem;
+    right: calc(-1 * var(--space-4) - 1px);
+    width: calc(var(--space-4) + 1px);
+    border-top: 2px solid var(--ink);
+  }
+  .atlas__step[data-later]:not(:last-child)::before { border-top-style: dashed; border-top-color: var(--control); }
 }
