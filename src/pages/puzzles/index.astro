@@ -8,9 +8,9 @@ import "../../styles/puzzles.css";
 
 const puzzles = visiblePuzzles(lessons().map(({ url }) => url));
 const catalog = puzzleSummaries(puzzles);
-const previews = Object.fromEntries(puzzles.map((p) => [p.id, p.id === "students-learn" ? p.context!.split(": ").at(-1)!.split("\n")[0]! : p.prompt]));
+const previews = Object.fromEntries(puzzles.map((p) => [p.id, p.prompt]));
 ---
-<Base title="Puzzles" description="Short AI challenges in prediction, debugging, prompt repair, hallucination spotting and model behavior.">
+<Base title="Puzzles" description="Short AI skill puzzles: fact-check answers, trace citations, fix prompts, hunt hidden instructions, count tokens and audit data.">
   <header class="pz-mast"><h1>Puzzles</h1><PuzzleNav /></header>
   <PuzzleHub client:load catalog={catalog} previews={previews} />
   <noscript><p>Enable JavaScript to play and keep your puzzle record.</p></noscript>

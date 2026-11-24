@@ -13,8 +13,11 @@ export const SECTIONS = ["fundamentals", "tools", "ethics"] as const;
 export const Section = z.enum(SECTIONS);
 export type Section = z.infer<typeof Section>;
 
-export const PUZZLE_TYPES = ["fact-check", "citation-trail", "prompt-surgery", "verify", "context-budget", "token-lab", "data-audit", "privacy-edit"] as const;
-export const PuzzleType = z.enum([...PUZZLE_TYPES, "prediction", "debugging", "prompt-repair", "hallucination", "model-behavior"]);
+export const PUZZLE_TYPES = ["fact-check", "citation-check", "prompt-surgery", "injection-hunt", "verify", "context-budget", "token-lab", "data-audit", "privacy-triage"] as const;
+/** Families retired in the skill-based redesign. Old saved attempts still parse. */
+export const RETIRED_PUZZLE_TYPES = ["prediction", "debugging", "prompt-repair", "hallucination", "model-behavior"] as const;
+export const CurrentPuzzleType = z.enum(PUZZLE_TYPES);
+export const PuzzleType = z.enum([...PUZZLE_TYPES, ...RETIRED_PUZZLE_TYPES]);
 export type PuzzleType = z.infer<typeof PuzzleType>;
 
 /** The sub-question each section answers. One source for every subtitle. */

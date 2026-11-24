@@ -8,6 +8,7 @@ import type { Puzzle, PuzzleSummary } from "../../core/puzzles/schema";
 import { answerKey } from "../checks/answer-keys";
 import { RatingChip } from "./RatingChip";
 import { saveAttempt } from "../../core/puzzles/save-attempt";
+import { Evidence, isReady, nextPicked, PuzzleBoard } from "./PuzzleBoard";
 
 const PuzzleReview = lazy(() => import("./PuzzleReview").then((mod) => ({ default: mod.PuzzleReview })));
 
@@ -15,7 +16,10 @@ const noSubscribe = () => () => {};
 const readAttemptId = () => new URLSearchParams(location.search).get("attempt");
 const readServerAttemptId = () => null;
 
-function Timer({ startedAt }: { startedAt: number | null }) {
+export type { SourceLink } from "./PuzzleBoard";
+import type { SourceLink } from "./PuzzleBoard";
+
+function Timer({ startedAt, par }: { startedAt: number | null; par: number }) {
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     if (startedAt === null) return;
@@ -23,13 +27,19 @@ function Timer({ startedAt }: { startedAt: number | null }) {
     const interval = window.setInterval(tick, 250);
     return () => window.clearInterval(interval);
   }, [startedAt]);
-  return <div className="pz-timer"><span>Time</span><strong role="timer">{formatTime(elapsed)}</strong></div>;
+  return (
+    <div className="pz-timer" data-over={elapsed > par * 1000 || undefined}>
+      <span>Time</span><strong role="timer">{formatTime(elapsed)}</strong>
+      <small>Par {formatTime(par * 1000)}</small>
+    </div>
+  );
 }
 
-export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attribution, transcript }: {
+export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evidence, attribution, transcript }: {
   puzzle: Puzzle;
   catalog: PuzzleSummary[];
   lessonTitle: string;
+  sources?: SourceLink[];
   evidence?: ReactNode;
   attribution?: ReactNode;
   transcript?: ReactNode;
@@ -52,22 +62,17 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
   const isReplay = attempts.some(({ puzzleId }) => puzzleId === puzzle.id);
   const next = selectPuzzle(catalog, attempts, puzzle.id);
   const { interaction } = puzzle;
-  const assembly = interaction.kind === "assemble";
-  const options = interaction.options;
-  const ready = picked.length === (assembly ? interaction.count : 1);
+  const ready = isReady(puzzle, picked);
   const label = PUZZLE_LABELS[puzzle.type].name;
+  const numbered = interaction.kind === "choose" || interaction.kind === "order";
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setStartedAt(performance.now()));
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  function selectOption(id: string) {
-    setPicked((current) => {
-      if (!assembly) return [id];
-      if (current.includes(id) || current.length >= interaction.count) return current;
-      return [...current, id];
-    });
+  function pick(id: string, bin?: string) {
+    setPicked((current) => nextPicked(puzzle, current, id, bin));
   }
 
   useEffect(() => {
@@ -76,14 +81,14 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target?.closest("dialog, [role='dialog'], header.site-header, footer, nav")) return;
       const action = answerKey(event.key, {
-        options: Math.min(4, options.length),
+        options: numbered ? Math.min(9, interaction.options.length) : 0,
         revealed: !!attempt,
         target,
         modified: event.metaKey || event.altKey || event.ctrlKey || event.shiftKey,
       });
       if (!action) return;
       event.preventDefault();
-      if (action.kind === "pick") selectOption(options[action.index]!.id);
+      if (action.kind === "pick") pick(interaction.options[action.index]!.id);
       else if (action.kind === "submit") void submit();
       else window.location.assign(puzzleUrl(next?.id ?? puzzle.id));
     }
@@ -107,25 +112,25 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
   }
 
   return (
-    <div className="pz-player">
+    <div className="pz-player" data-family={puzzle.type}>
       <div className="pz-player-main">
         <header className="pz-player-head">
           <div>
             <p className="eyebrow">{label}</p>
             <h1>{puzzle.title}</h1>
           </div>
-          {!requestedId && <Timer startedAt={startedAt} />}
+          {!requestedId && <Timer startedAt={startedAt} par={puzzle.par} />}
         </header>
         {attempt ? (
           <>
             <Suspense fallback={<p role="status">Opening review…</p>}><PuzzleReview fresh={!!submittedId} streak={summarizePuzzles(attempts.slice(0, attemptIndex + 1)).streak} puzzle={puzzle} attempt={attempt} averageMs={averageTime(attempts.slice(0, attemptIndex))}
-              evidence={transcript} attribution={attribution} headingRef={submittedId ? (node) => node?.focus() : null} /></Suspense>
+              sources={sources} evidence={transcript} attribution={attribution} headingRef={submittedId ? (node) => node?.focus() : null} /></Suspense>
             {syncError && <p role="status">Saved on this device. Online submission was unavailable.</p>}
             <div className="pz-actions pz-review-actions">
               {next
                 ? <a className="button button--primary" href={puzzleUrl(next.id)}>Next puzzle <span aria-hidden="true">→</span></a>
                 : <a className="button button--primary" href={puzzleUrl(puzzle.id)}>Play again</a>}
-              <a className="pz-link" href={puzzle.lesson}>Learn in the lesson <span aria-hidden="true">→</span></a>
+              <a className="pz-link" href={puzzle.lesson}>Learn it in the lesson <span aria-hidden="true">→</span></a>
             </div>
           </>
         ) : requestedId ? (
@@ -135,51 +140,12 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
             <a className="button button--primary" href={puzzleUrl(puzzle.id)}>Play this puzzle</a>
           </div>
         ) : (
-          <form className="pz-solve" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+          <form className="pz-solve" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
             <h2 id={`${group}-prompt`}>{puzzle.prompt}</h2>
-            {puzzle.context && <div className="pz-context"><span>{puzzle.type === "prediction" || assembly ? "Prompt" : "Case notes"}</span><p>{puzzle.context}</p></div>}
+            {puzzle.context && <div className="pz-context"><span>{interaction.kind === "order" && puzzle.type === "prompt-surgery" ? "Prompt so far" : "Case notes"}</span><p>{puzzle.context}</p></div>}
+            <Evidence puzzle={puzzle} />
             {evidence}
-            {assembly ? (
-              <div className="pz-assembly">
-                <p className="pz-assembly-count" aria-live="polite">{picked.length} of {interaction.count} lines in your prompt</p>
-                {!!picked.length && <ol className="pz-order">
-                  {picked.map((id, index) => (
-                    <li key={id}>
-                      <button type="button" className="pz-order-remove"
-                        onClick={() => {
-                          setPicked((previous) => previous.filter((item) => item !== id));
-                          document.getElementById(`${group}-${id}`)?.focus();
-                        }}>
-                        <span>{options.find((item) => item.id === id)?.text}</span>
-                        <span aria-hidden="true">×</span>
-                        <span className="visually-hidden"> Remove line {index + 1}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>}
-                <div className="pz-options" role="group" aria-label="Available prompt lines">
-                  {options.map(({ id, text }, index) => (
-                    <button type="button" key={id} id={`${group}-${id}`} className="pz-option"
-                      aria-disabled={picked.includes(id) || ready}
-                      onClick={() => selectOption(id)}>
-                      <span className="pz-option-marker" aria-hidden="true">{picked.includes(id) ? "✓" : index + 1}</span>
-                      <span>{text}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <fieldset className="pz-options" data-layout={interaction.layout}
-                aria-labelledby={`${group}-prompt`} data-ai-example={puzzle.recording?.display === "options" || undefined}>
-                {options.map(({ id, text }, index) => (
-                  <label key={id} className="pz-option">
-                    <input type="radio" name={group} value={id} checked={picked[0] === id} onChange={() => setPicked([id])} />
-                    <span className="pz-option-marker" aria-hidden="true">{index + 1}</span>
-                    <span>{text}</span>
-                  </label>
-                ))}
-              </fieldset>
-            )}
+            <PuzzleBoard puzzle={puzzle} picked={picked} onPick={pick} labelledBy={`${group}-prompt`} />
             {attribution}
             {saveError && <p role="alert">Your answer could not be saved. Check it again to retry.</p>}
             <div className="pz-actions">
@@ -196,8 +162,10 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, evidence, attributi
         <RatingChip rating={puzzleRating(attempts)} />
         <dl>
           <div><dt>Difficulty</dt><dd>{difficulty(puzzle.rating)} · {puzzle.rating}</dd></div>
+          <div><dt>Par</dt><dd>{formatTime(puzzle.par * 1000)}</dd></div>
           <div><dt>Attempt</dt><dd>{(attempt ? attempt.rated : !isReplay) ? "Rated" : "Unrated replay"}</dd></div>
         </dl>
+        <p className="pz-skill-line">{PUZZLE_LABELS[puzzle.type].action}</p>
         <a className="pz-link" href={puzzle.lesson}>{lessonTitle} <span aria-hidden="true">→</span></a>
         {!!requestedId && <a className="pz-link" href="/puzzles/stats/#match-archive">Match archive <span aria-hidden="true">→</span></a>}
       </aside>

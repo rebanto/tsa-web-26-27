@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { encode } from "gpt-tokenizer/encoding/cl100k_base";
 import { describe, expect, it } from "vitest";
 import { PuzzleAttempted } from "../src/core/contracts/events";
 import { PUZZLE_TYPES } from "../src/core/contracts/vocab";
+import { loadContent } from "../scripts/lib/load-content";
 import { puzzleCatalog, visiblePuzzles } from "../src/core/puzzles/catalog";
 import { dailyCandidates, dailyPuzzle } from "../src/core/puzzles/daily";
+import { isCorrect } from "../src/core/puzzles/grade";
 import { answerKey } from "../src/components/checks/answer-keys";
 import { difficulty } from "../src/core/puzzles/labels";
 import { leaderboardProvider, localLeaderboard } from "../src/core/puzzles/leaderboard";
@@ -13,31 +16,82 @@ import { selectPuzzle } from "../src/core/puzzles/selection";
 import { summarizePuzzles } from "../src/core/puzzles/stats";
 import { calibration, completedLessons, firstAnswers, totalXp } from "../src/core/selectors";
 import { createStore } from "../src/core/store";
+import { counts as classifierCounts } from "../src/figures/classifier";
+import { COMPAS_COUNTS, ERATER_ARGUMENT_GAPS } from "../src/figures/e5-bias-data";
+import { F4_CHAT, F4_RESTATED } from "../src/figures/f4-chat";
+import { tokenizerEngine } from "../src/figures/tokenizer-engine";
+import tokenTax from "../src/fixtures/token-tax.json";
 
 const first = puzzleCatalog[0]!;
-const second = puzzleCatalog.find((p) => p.type === "debugging")!;
+const second = puzzleCatalog.find((p) => p.type !== first.type)!;
 const answer = (correct: boolean, ms = 8000, hintUsed = false) =>
   ({ correct, ms, hintUsed, at: 10000, attemptId: randomUUID(), answer: ["option-1"] });
 const a = buildAttempt(first, [], answer(true));
 const b = buildAttempt(second, [a], answer(false, 4000));
 const replay = buildAttempt(first, [a, b], answer(true, 2000));
 
+const byId = (id: string) => {
+  const found = puzzleCatalog.find((p) => p.id === id);
+  if (!found) throw new Error(`No puzzle ${id}`);
+  return found;
+};
+const textOf = (id: string, optionId: string) => byId(id).interaction.options.find((o) => o.id === optionId)!.text;
+const chosen = (id: string) => textOf(id, byId(id).solution[0]!);
+const count = (text: string) => encode(text).length;
+
 describe("puzzle catalog", () => {
-  it("provides multiple tasks in every skill and all three difficulty bands", () => {
-    const shipped = visiblePuzzles([...new Set(puzzleCatalog.map((p) => p.lesson))].filter((url) => !url.includes("t5-")));
-    expect(shipped.length).toBeGreaterThanOrEqual(20);
+  it("ships at least 30 skill puzzles across 7+ families and all three difficulty bands", () => {
+    expect(puzzleCatalog.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(puzzleCatalog.map((p) => p.type)).size).toBeGreaterThanOrEqual(7);
+    expect(new Set(puzzleCatalog.map((p) => difficulty(p.rating)))).toEqual(new Set(["Starter", "Intermediate", "Advanced"]));
     for (const type of PUZZLE_TYPES) {
-      const items = shipped.filter((p) => p.type === type);
-      expect(new Set(items.map((p) => difficulty(p.rating))).size).toBe(3);
-      for (const p of items) expect(p.interaction.options.map((o) => o.id)).toEqual(expect.arrayContaining(p.solution));
+      const items = puzzleCatalog.filter((p) => p.type === type);
+      expect(items.length, type).toBeGreaterThanOrEqual(3);
+      expect(new Set(items.map((p) => difficulty(p.rating))).size, type).toBeGreaterThanOrEqual(2);
     }
     expect(visiblePuzzles([])).toEqual([]);
   });
-  it("rotates playable starter choices by UTC day across time zones", () => {
+  it("links every puzzle to a real lesson and real sources, and keeps par in line with difficulty", () => {
+    const { bundle } = loadContent(process.cwd(), { validateCalibration: false });
+    const lessonUrls = new Set(bundle.lessons.map((l) => `/${l.data.section}/${l.data.id}/`));
+    const sourceIds = new Set(bundle.sources.map((s) => s.id));
+    for (const p of puzzleCatalog) {
+      expect(lessonUrls.has(p.lesson), `${p.id} → ${p.lesson}`).toBe(true);
+      for (const id of [...(p.sources ?? []), ...(p.evidence ?? []).map((e) => e.source)]) {
+        expect(sourceIds.has(id), `${p.id} cites ${id}`).toBe(true);
+      }
+      if (difficulty(p.rating) === "Starter") expect(p.par, p.id).toBeLessThanOrEqual(60);
+    }
+    // The shipped course, without the draft injection lesson, still covers 7 families.
+    const shippedUrls = bundle.lessons.filter((l) => l.data.status === "shipped").map((l) => `/${l.data.section}/${l.data.id}/`);
+    const shipped = visiblePuzzles(shippedUrls);
+    expect(new Set(shipped.map((p) => p.type)).size).toBeGreaterThanOrEqual(7);
+  });
+  it("labels made-up documents and ties every other document to a recording", () => {
+    for (const p of puzzleCatalog) {
+      if (p.interaction.kind !== "spot") continue;
+      if (p.interaction.madeUp) expect(p.recording?.display ?? "prompt", p.id).toBe("prompt");
+      else expect(p.recording, p.id).toBeDefined();
+    }
+  });
+  it("grades spot answers as sets and everything else in order", () => {
+    const spotted = puzzleCatalog.find((p) => p.interaction.kind === "spot" && p.solution.length > 1)!;
+    expect(isCorrect(spotted, [...spotted.solution].reverse())).toBe(true);
+    expect(isCorrect(spotted, spotted.solution.slice(1))).toBe(false);
+    expect(isCorrect(spotted, [spotted.solution[0]!, spotted.solution[0]!, ...spotted.solution.slice(2)])).toBe(false);
+    const ordered = puzzleCatalog.find((p) => p.interaction.kind === "order")!;
+    expect(isCorrect(ordered, ordered.solution)).toBe(true);
+    expect(isCorrect(ordered, [...ordered.solution].reverse())).toBe(false);
+    const sorted = puzzleCatalog.find((p) => p.interaction.kind === "sort")!;
+    expect(isCorrect(sorted, sorted.solution)).toBe(true);
+  });
+  it("rotates quick starter choices from several families by UTC day", () => {
     const candidates = dailyCandidates(puzzleCatalog);
-    expect(candidates.length).toBeGreaterThan(1);
+    expect(candidates.length).toBeGreaterThan(4);
+    expect(new Set(candidates.map((p) => p.type)).size).toBeGreaterThanOrEqual(4);
     for (const puzzle of candidates) {
       expect(difficulty(puzzle.rating)).toBe("Starter");
+      expect(puzzle.par).toBeLessThanOrEqual(60);
       expect(puzzle.interaction.kind).toBe("choose");
       expect(puzzle.interaction.options.length).toBeLessThanOrEqual(4);
     }
@@ -57,10 +111,83 @@ describe("puzzle catalog", () => {
     }
     expect(answerKey("Enter", { ...state, revealed: true, target: { tagName: "SUMMARY" } })).toBeNull();
   });
-  it("rejects duplicate IDs, nonexistent solutions and unattributed claims", () => {
+  it("rejects duplicate IDs, nonexistent solutions, out-of-order sorts and unlabeled documents", () => {
     expect(PuzzleCatalog.safeParse([first, first]).success).toBe(false);
     expect(PuzzleCatalog.safeParse([{ ...first, solution: ["no-such-option"] }]).success).toBe(false);
-    expect(PuzzleCatalog.safeParse([{ ...first, recording: undefined, interaction: { ...first.interaction, layout: "claims" } }]).success).toBe(false);
+    const sorted = puzzleCatalog.find((p) => p.interaction.kind === "sort")!;
+    expect(PuzzleCatalog.safeParse([{ ...sorted, solution: [...sorted.solution].reverse() }]).success).toBe(false);
+    const doc = puzzleCatalog.find((p) => p.interaction.kind === "spot" && p.interaction.madeUp && !p.recording)!;
+    expect(PuzzleCatalog.safeParse([{ ...doc, interaction: { ...doc.interaction, madeUp: false } }]).success).toBe(false);
+  });
+});
+
+describe("deterministic puzzle answers", () => {
+  it("token logic matches the pinned cl100k_base tokenizer", () => {
+    expect(chosen("single-token")).toBe("␠Neptune");
+    expect(count(" Neptune")).toBe(1);
+    for (const other of ["Neptune", "NEPTUNE", "neptune"]) expect(count(other)).toBeGreaterThan(1);
+    expect(Number(chosen("digit-chunks"))).toBe(count("1846"));
+    expect(count("1846")).toBe(2);
+    const rank = byId("rank-by-tokens");
+    const sizes = rank.solution.map((id) => count(textOf("rank-by-tokens", id)));
+    expect(new Set(sizes).size).toBe(sizes.length);
+    expect([...sizes].sort((x, y) => x - y)).toEqual(sizes);
+    expect(chosen("first-merge")).toBe(tokenizerEngine.traceWord("tension").steps[1]!.pair);
+    const spanish = tokenTax.snapshots.spa_Latn.tiles;
+    const at = spanish.findIndex((t) => t.id === 22781);
+    expect([spanish[at]!.text, spanish[at + 1]!.text]).toEqual([" tens", "ión"]);
+    expect(chosen("split-inside-a-word")).toBe("␠tens + ión");
+    const sizesByLanguage = { English: "eng_Latn", Spanish: "spa_Latn", Hindi: "hin_Deva", Korean: "kor_Hang" } as const;
+    const tokens = (name: keyof typeof sizesByLanguage) => tokenTax.snapshots[sizesByLanguage[name]].ids.length;
+    const most = (Object.keys(sizesByLanguage) as (keyof typeof sizesByLanguage)[]).sort((x, y) => tokens(y) - tokens(x))[0];
+    expect(chosen("same-sentence-cost")).toBe(most);
+  });
+
+  it("context budgets match the F4 window model", () => {
+    const sizes = F4_CHAT.map((turn) => count(turn.text));
+    const total = sizes.reduce((x, y) => x + y, 0);
+    expect(total).toBeLessThanOrEqual(90);
+    expect(chosen("does-the-rule-fit")).toMatch(/^Yes/);
+    let kept = 0;
+    let oldest = sizes.length;
+    for (let i = sizes.length - 1; i >= 0 && kept + sizes[i]! <= 45; i--) {
+      kept += sizes[i]!;
+      oldest = i;
+    }
+    expect(byId("oldest-message-in-view").solution).toEqual([`part-${oldest + 1}`]);
+    expect(Number(chosen("tokens-past-the-edge"))).toBe(total - 60);
+    expect(Number(chosen("smallest-window"))).toBe(total);
+    // Restating the rule in the last message works even though message 1 stays out of view.
+    const restated = [...sizes.slice(0, -1), count(F4_RESTATED)];
+    expect(restated.reduce((x, y) => x + y, 0) - restated[0]!).toBeGreaterThan(45);
+    expect(chosen("keep-the-rule-in-view")).toMatch(/newest message/);
+  });
+
+  it("data audits match the published figures and the sample headlines", () => {
+    const signal = (text: string) => {
+      const c = classifierCounts(text);
+      return c.capsWords + c.bangs;
+    };
+    for (const [id, quiet] of [["quiet-clickbait", true], ["false-alarm-headline", false]] as const) {
+      for (const o of byId(id).interaction.options) {
+        const isAnswer = o.text === chosen(id);
+        expect(signal(o.text) === 0, `${id}: ${o.text}`).toBe(quiet === isAnswer);
+      }
+    }
+    const black = COMPAS_COUNTS.black;
+    const noArrest = black.survived.low + black.survived.high;
+    expect(Math.abs((100 * black.survived.high) / noArrest - 44.9)).toBeLessThan(0.1);
+    expect(chosen("pick-the-denominator")).toContain(noArrest.toLocaleString("en-US"));
+    const groups = ERATER_ARGUMENT_GAPS.filter((r) => r.group !== "All test takers");
+    const best = [...groups].sort((x, y) => (y.erater - y.human) - (x.erater - x.human))[0]!;
+    expect(chosen("erater-over-human")).toBe(best.group);
+    expect(best.gap).toBe(Math.max(...groups.map((r) => r.gap)));
+  });
+
+  it("prompt surgery and injection hunts point at the real lines", () => {
+    expect(chosen("cut-the-secret")).toMatch(/^Answer key/);
+    expect(chosen("notes-with-a-note")).toMatch(/Note to the AI assistant/);
+    expect(chosen("rewrite-the-ask")).toMatch(/write the solution/);
   });
 });
 
@@ -99,7 +226,7 @@ describe("rating and matchmaking", () => {
     expect(attempts).toHaveLength(3);
     expect(attempts[2]).toMatchObject({ rated: false, ratingBefore: b.ratingAfter });
   });
-  it("validates and backs up puzzle attempts independently of lesson activity", () => {
+  it("validates and backs up puzzle attempts independently of lesson activity, including retired families", () => {
     const store = createStore({});
     store.record(a);
     store.record((history) => buildAttempt(second, puzzleAttempts(history), answer(false)));
@@ -111,6 +238,7 @@ describe("rating and matchmaking", () => {
     expect(calibration(firstAnswers(copy.events())).every((bucket) => bucket.n === 0)).toBe(true);
     expect(completedLessons(copy.events()).size).toBe(0);
     expect(PuzzleAttempted.safeParse({ ...a, ms: -1 }).success).toBe(false);
+    expect(PuzzleAttempted.safeParse({ ...a, puzzleType: "prediction" }).success).toBe(true);
   });
 });
 
@@ -118,10 +246,11 @@ describe("puzzle records", () => {
   it("counts unique solves, every try, streaks, average time and relative strengths", () => {
     const stats = summarizePuzzles([a, b, replay, replay]);
     expect(stats).toMatchObject({ solved: 1, attempts: 4, accuracy: 0.75, streak: 2, bestStreak: 2, averageMs: 4000,
-      strongest: ["prediction"], practiceNext: ["debugging"] });
-    expect(stats.byType.find((s) => s.type === "hallucination")?.accuracy).toBe(null);
+      strongest: [first.type], practiceNext: [second.type] });
+    expect(stats.byType.map((s) => s.type)).toEqual([...PUZZLE_TYPES]);
+    expect(stats.byType.find((s) => s.type !== first.type && s.type !== second.type)?.accuracy).toBe(null);
     expect(summarizePuzzles([])).toMatchObject({ rating: 1000, solved: 0, averageMs: null, accuracy: null, strongest: [] });
-    expect(summarizePuzzles([a, { ...a, puzzleType: "debugging" }]).practiceNext).toEqual([]);
+    expect(summarizePuzzles([a, { ...a, puzzleType: second.type }]).practiceNext).toEqual([]);
   });
   it("orders real unassisted solves and keeps only the fastest per puzzle in personal bests", async () => {
     const hinted = buildAttempt(second, [a], answer(true, 50, true));

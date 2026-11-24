@@ -2,6 +2,7 @@ import type { ProgressStore } from "../store";
 import type { Puzzle } from "./schema";
 import { buildAttempt, puzzleAttempts } from "./rating";
 import { leaderboardProvider } from "./leaderboard";
+import { isCorrect } from "./grade";
 
 function newAttemptId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -18,7 +19,7 @@ export async function saveAttempt(store: ProgressStore, puzzle: Puzzle, picked: 
 
   const save = () => store.record((current) => buildAttempt(puzzle, puzzleAttempts(current), {
     at, ms, attemptId, answer: picked,
-    correct: picked.length === puzzle.solution.length && picked.every((id, i) => id === puzzle.solution[i]),
+    correct: isCorrect(puzzle, picked),
     hintUsed,
   }));
   // Two open puzzles can finish together. Serialize the read/derive/write

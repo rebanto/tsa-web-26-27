@@ -1,11 +1,21 @@
 import type { PuzzleType } from "../contracts/vocab";
 
+/** Names for every family, including retired ones that still appear in old saved attempts. */
 export const PUZZLE_LABELS: Record<PuzzleType, { name: string; action: string }> = {
-  prediction: { name: "Prediction", action: "Pick the next token or output." },
-  debugging: { name: "Debugging", action: "Find the step that goes wrong." },
-  "prompt-repair": { name: "Prompt repair", action: "Build a prompt that does the job." },
-  hallucination: { name: "Hallucination spotting", action: "Catch a false claim or unsupported citation." },
-  "model-behavior": { name: "Model behavior", action: "Choose a test that reveals how the model responds." },
+  "fact-check": { name: "Fact check", action: "Mark each claim against a checked source." },
+  "citation-check": { name: "Citation check", action: "Spot the citation you can’t trace." },
+  "prompt-surgery": { name: "Prompt surgery", action: "Fix the prompt behind a bad output." },
+  "injection-hunt": { name: "Injection hunt", action: "Find the hidden instruction in a document." },
+  verify: { name: "Verify it", action: "Pick the check that settles a claim." },
+  "context-budget": { name: "Context budget", action: "Work out what still fits in the window." },
+  "token-lab": { name: "Token logic", action: "Reason through how the tokenizer splits text." },
+  "data-audit": { name: "Data audit", action: "Find the skew in a data sample." },
+  "privacy-triage": { name: "Privacy triage", action: "Decide what stays out of a prompt." },
+  prediction: { name: "Prediction (retired)", action: "Retired family." },
+  debugging: { name: "Debugging (retired)", action: "Retired family." },
+  "prompt-repair": { name: "Prompt repair (retired)", action: "Retired family." },
+  hallucination: { name: "Hallucination spotting (retired)", action: "Retired family." },
+  "model-behavior": { name: "Model behavior (retired)", action: "Retired family." },
 };
 
 export function difficulty(rating: number): string {
