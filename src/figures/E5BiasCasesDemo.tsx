@@ -73,8 +73,8 @@ function RiskScores() {
     <section className="bias__case" aria-labelledby={`${name}-title`}>
       <h3 className="bias__title" id={`${name}-title`}>COMPAS risk scores · Broward County, Florida</h3>
       <p className="bias__lead">
-        The same defendants and the same scores. “Re-offend” means a new arrest within two years. “Higher risk” means
-        COMPAS’s Medium or High label.
+        Both teams used the same scores and looked for new arrests within two years. “Higher risk” combines COMPAS’s
+        Medium and High labels. Arrest records measure who was arrested, and miss offenses that did not lead to an arrest.
       </p>
 
       <fieldset className="segmented bias__sides">
@@ -87,21 +87,31 @@ function RiskScores() {
         ))}
       </fieldset>
 
-      {view.questions.map((q) => (
+      {view.questions.map((q, index) => (
         <div key={q.label} className="bias__question">
           <p className="bias__q">
             <strong>{q.label}</strong> <span className="bias__outof">{q.outOf}</span>
           </p>
           <ul className="bias__bars">
-            {GROUPS.map((g) => (
-              <li key={g} className="bias__bar">
-                <span className="bias__name">{GROUP_NAME[g]}</span>
-                <span className="bias__track" aria-hidden="true">
-                  <span className="bias__fill" style={{ width: `${q.pct[g]}%` }} />
-                </span>
-                <span className="bias__value mono">{formatPct(q.pct[g], q.decimals)}</span>
-              </li>
-            ))}
+            {GROUPS.map((g) => {
+              const { survived, recidivated } = COMPAS_COUNTS[g];
+              const outcomes = index === 0 ? survived : recidivated;
+              const rating = index === 0 ? "high" : "low";
+              const total = view.divides === "rows"
+                ? outcomes.low + outcomes.high
+                : survived[rating] + recidivated[rating];
+              return (
+                <li key={g} className="bias__bar">
+                  <span className="bias__name">
+                    {GROUP_NAME[g]} <span className="bias__n mono">n = {total.toLocaleString("en-US")}</span>
+                  </span>
+                  <span className="bias__track" aria-hidden="true">
+                    <span className="bias__fill" style={{ width: `${q.pct[g]}%` }} />
+                  </span>
+                  <span className="bias__value mono">{formatPct(q.pct[g], q.decimals)}</span>
+                </li>
+              );
+            })}
             <Axis labels={["0%", "100%"]} />
           </ul>
         </div>
@@ -113,8 +123,8 @@ function RiskScores() {
         ))}
       </div>
       <p className="bias__note">
-        Shaded: the people {view.name} divided by for “labeled higher risk, but didn’t re-offend.” Outlined: the people both
-        sides counted as wrongly labeled higher risk. {view.divides === "rows" ? "ProPublica divides across a row: what happened." : "Northpointe divides down a column: what the label said."}
+        The shaded {view.divides === "rows" ? "row" : "column"} gives {view.name}’s total for the first comparison.
+        The outline marks the count both sides divide by their own total.
       </p>
 
       <p className="bias__base">
@@ -161,14 +171,14 @@ function CountTable({ group, divides, side }: { group: Group; divides: "rows" | 
       </thead>
       <tbody>
         <tr>
-          <th scope="row" data-shade={shadeRow || undefined}>Didn’t re-offend</th>
+          <th scope="row" data-shade={shadeRow || undefined}>No new arrest</th>
           <td className="mono" data-shade={shadeRow || undefined}>{c.survived.low.toLocaleString("en-US")}{shadeRow && counted}</td>
           <td className="mono" data-shade="" data-both="">
             {c.survived.high.toLocaleString("en-US")}<span className="visually-hidden"> (in both sides’ counts)</span>
           </td>
         </tr>
         <tr>
-          <th scope="row">Did re-offend</th>
+          <th scope="row">Arrested again</th>
           <td className="mono">{c.recidivated.low.toLocaleString("en-US")}</td>
           <td className="mono" data-shade={!shadeRow || undefined}>{c.recidivated.high.toLocaleString("en-US")}{!shadeRow && counted}</td>
         </tr>
@@ -209,8 +219,8 @@ function EssayScores() {
         <Axis labels={["−0.5", "0", "+0.5"]} />
       </ul>
       <p className="bias__note">
-        In the GRE, e-rater checked a human rater’s score instead of replacing it. ETS reports that this prevented an
-        adverse impact on test takers’ scores.
+        These averages come from the version of the GRE where a large gap between e-rater and a human score triggered
+        another human review.
       </p>
       <p className="bias__credit">Ramineni and Williamson, ETS Research Report RR-18-12 (2018), Table 6. Models built on 2009–2010 essays.</p>
     </section>
@@ -224,7 +234,7 @@ function TokenCounts({ rows, lessonUrl }: { rows: TokenCount[]; lessonUrl?: stri
     <section className="bias__case" aria-labelledby={`${name}-title`}>
       <h3 className="bias__title" id={`${name}-title`}>Token counts · one sentence, four languages</h3>
       <p className="bias__lead">
-        The same sentence about a floating needle, split by the cl100k_base tokenizer. More tokens use more of a
+        Four translations of a sentence about a floating needle, split by the cl100k_base tokenizer. More tokens use more of a
         model’s context window and cost more where a service charges per token.
       </p>
       <ul className="bias__bars">
