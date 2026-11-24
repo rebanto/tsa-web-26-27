@@ -32,6 +32,10 @@ export const ETHICS_LEARNING_OUTCOMES: Readonly<Record<string, { question: strin
     question: "Can a score be fair to two groups at once?",
     outcome: "Ask which mistakes a score makes, who bears them, and who chose the fairness test.",
   },
+  "e6-energy-privacy-receipt": {
+    question: "What does one AI request cost, and who keeps your chat?",
+    outcome: "Compare sourced energy estimates for text, images and video, and check what your account keeps and trains on.",
+  },
 };
 
 export interface EthicsReviewQuestion {
@@ -47,13 +51,13 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     id: "benefits-costs",
     question: "Who benefits, and who could be harmed?",
     detail: "Consider the people affected, including those who bear the cost of a mistake.",
-    lessonIds: ["e1-false-accusations", "e3-air-canada", "e5-bias-data"],
+    lessonIds: ["e1-false-accusations", "e3-air-canada", "e5-bias-data", "e6-energy-privacy-receipt"],
   },
   {
     id: "consent",
     question: "Did the people involved agree?",
     detail: "Check what information or identity is being reused and whether permission covers this specific use.",
-    lessonIds: ["e2-fakes-consent", "e4-class-ai-policy"],
+    lessonIds: ["e2-fakes-consent", "e4-class-ai-policy", "e6-energy-privacy-receipt"],
   },
   {
     id: "disclosure",
@@ -71,7 +75,7 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     id: "verification",
     question: "What evidence needs checking?",
     detail: "Look for independent support and explain what would change your conclusion.",
-    lessonIds: ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy", "e5-bias-data"],
+    lessonIds: ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy", "e5-bias-data", "e6-energy-privacy-receipt"],
   },
 ];
 
