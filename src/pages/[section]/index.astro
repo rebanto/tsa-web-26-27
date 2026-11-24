@@ -84,8 +84,8 @@ const formatDate = (iso: string) =>
 
 <Base title={info.name}>
   {section === "fundamentals" ? <>
-    <CourseAtlas client:load lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, checks: lesson.data.checks.length }))} />
-    <noscript><section aria-label="Fundamentals lessons"><h2>Open a lesson</h2><p>The interactive course map needs JavaScript. These lessons are available without the map.</p><ul>{list.map((lesson) => <li><a href={lesson.url}>{lesson.data.title}</a>{lesson.data.status === "draft" && " (Draft)"}</li>)}</ul></section></noscript>
+    <CourseAtlas client:load lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, order: lesson.data.order }))} />
+    <noscript><style is:inline>.atlas__explore { display: none; }</style></noscript>
   </> : section === "ethics" ? <EthicsLearning client:load lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, order: lesson.data.order, status: lesson.data.status, checks: lesson.data.checks.length }))} /> : <>
   <div class="sx" data-section={section}>
     <header class="sx-head">
