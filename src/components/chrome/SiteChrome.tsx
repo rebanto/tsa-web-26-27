@@ -74,6 +74,7 @@ function XpTally({ xp, className }: { xp: number; className: string }) {
 
 const UTILITY_LINKS = [
   { href: "/puzzles/", label: "Puzzles" },
+  { href: "/play/", label: "Human or AI?" },
   { href: "/progress/", label: "Progress" },
   { href: "/cheat-sheet/", label: "Cheat Sheet" },
   { href: "/references/", label: "References" },
@@ -282,6 +283,7 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
     currentPath.startsWith("/tools/") ||
     currentPath.startsWith("/ethics/") || currentPath.startsWith("/practice/");
   const moreLinks = [
+    { href: "/play/", label: "Human or AI?" },
     { href: "/cheat-sheet/", label: "Cheat Sheet" },
     { href: "/references/", label: "References" },
     { href: "/about/", label: "About" },

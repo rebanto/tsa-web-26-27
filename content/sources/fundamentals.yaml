@@ -53,11 +53,11 @@
   year: 1865
   container: "Macmillan (1865); Project Gutenberg eBook 11, Millennium Fulcrum Edition 3.0"
   url: "https://ftp.gwdg.de/pub/misc/gutenberg/1/11/11-pdf.pdf"
-  usedIn: [f1-rules-learned-eras]
+  usedIn: [f1-rules-learned-eras, play-human-or-ai]
   license: "Public domain in the United States"
   accessed: "2026-11-23"
   verified: true
-  note: "Opening paragraph used for F1's Markov chain count table. Verified by Codex (agent) 2026-11-23 at the team lead's request: Compared the demo corpus with Chapter I of Project Gutenberg eBook #11 (Millennium Fulcrum Edition 3.0, German academic mirror). The demo preserves the opening paragraph's words and omits the dialogue quotation marks."
+  note: "Opening paragraph used for F1's Markov chain count table. Verified by Codex (agent) 2026-11-23 at the team lead's request: Compared the demo corpus with Chapter I of Project Gutenberg eBook #11 (Millennium Fulcrum Edition 3.0, German academic mirror). The demo preserves the opening paragraph's words and omits the dialogue quotation marks. Human or AI? (/play/) shows the same F1 corpus text, with the quotation marks still omitted and labelled as such."
 
 - id: petrov-2023
   kind: paper
@@ -154,7 +154,7 @@
   container: "FLORES-200 Evaluation Benchmark, dev split; cite as NLLB Team et al. (2022), No Language Left Behind: Scaling Human-Centered Machine Translation, arXiv:2207.04672"
   url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
   accessed: "2026-11-22"
-  usedIn: [f3-tokens-next-word, e5-bias-data]
+  usedIn: [f3-tokens-next-word, e5-bias-data, play-human-or-ai]
   license: CC BY-SA 4.0
   verified: true
   note: >-

@@ -1,0 +1,196 @@
+/* Human or AI? (/play/) and its Home teaser. Site tokens only: paper, ink, one accent,
+   status colors after an answer, always with a ✓ or ✗ or a shape cue. */
+
+.hoa-mast { padding-block: var(--space-6) var(--space-4); border-bottom: 1px solid var(--ink); margin-bottom: var(--space-5); }
+.hoa-mast h1 { font-size: var(--step-5); line-height: 1; margin: 0; letter-spacing: var(--tracking-display); }
+.hoa-mast__kicker, .hoa-teaser__kicker, .hoa-end__kicker {
+  margin: 0 0 var(--space-2); color: var(--ink-muted); font-size: var(--step--1); font-weight: 600;
+}
+
+.hoa { max-width: 46rem; margin-inline: auto; scroll-margin-top: var(--space-4); }
+.hoa :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.hoa [tabindex="-1"]:focus { outline: none; }
+
+/* ---- Intro ---- */
+.hoa-intro { padding-block: var(--space-4) var(--space-6); }
+.hoa-intro__title { font-size: var(--step-4); line-height: var(--leading-heading); letter-spacing: var(--tracking-display); margin: 0 0 var(--space-3); max-width: 18ch; text-wrap: balance; }
+.hoa-intro__lede { font-size: var(--step-1); line-height: 1.45; color: var(--ink-muted); max-width: 36rem; margin: 0 0 var(--space-5); }
+.hoa-keys { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; padding: 0; margin: 0 0 var(--space-5); color: var(--ink-muted); font-size: var(--step--1); }
+.hoa-keys li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.hoa-intro__go, .hoa-end__go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.hoa-start { min-height: 52px; padding-inline: var(--space-6); font-size: var(--step-1); }
+.hoa-best { color: var(--ink-muted); font-size: var(--step--1); font-weight: 600; }
+
+/* ---- HUD ---- */
+.hoa-hud { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.hoa-steps { display: flex; gap: 4px; list-style: none; padding: 0; margin: 0; }
+.hoa-steps li {
+  flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--rule);
+  transition: background-color var(--duration-2) var(--ease), box-shadow var(--duration-2) var(--ease);
+}
+.hoa-steps li[data-state="current"] { background: var(--ink); }
+.hoa-steps li[data-state="ok"] { background: var(--ok); }
+/* Wrong steps are hollow, so the bar reads without color. */
+.hoa-steps li[data-state="bad"] { background: transparent; box-shadow: inset 0 0 0 2px var(--bad); }
+.hoa-hud__stats { display: flex; gap: var(--space-5); margin: 0; }
+.hoa-stat dt { color: var(--ink-muted); font-size: var(--step--2); font-weight: 600; letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.hoa-stat dd { margin: 0; font-size: var(--step-2); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hoa-stat[data-hot] dd { color: var(--accent); }
+.hoa-stat--crowd { margin-inline-start: auto; text-align: end; }
+.hoa-live { display: inline-flex; align-items: center; gap: var(--space-2); justify-content: flex-end; }
+.hoa-live[data-status="online"]::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+}
+.hoa-live[data-status="offline"] { color: var(--ink-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .hoa-stat__value[data-bump] { animation: hoa-bump 240ms var(--ease); }
+}
+@keyframes hoa-bump { 40% { transform: translateY(-3px); } }
+
+/* ---- Card ---- */
+.hoa-card {
+  background: var(--paper-raised); border: 1px solid var(--rule-strong); border-radius: var(--radius-3);
+  padding: var(--space-5) var(--space-4); min-width: 0;
+}
+.hoa-card[data-answer="human"] { border-color: var(--ink); }
+.hoa-card[data-answer="ai"] { border-color: var(--accent); }
+.hoa-card__count { margin: 0 0 var(--space-3); font-size: var(--step--1); font-weight: 700; color: var(--ink); }
+.hoa-card__count span { color: var(--ink-muted); font-weight: 600; }
+.hoa-card__text {
+  margin: 0; padding: 0; border: 0; font-size: var(--step-1); line-height: 1.5; color: var(--ink);
+  overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty;
+}
+.hoa-card__text[data-long] { font-size: var(--step-0); line-height: var(--leading-body); }
+@media (prefers-reduced-motion: no-preference) {
+  .hoa-card__text { animation: hoa-in var(--duration-2) var(--ease); }
+  .hoa-reveal { animation: hoa-in 240ms var(--ease); }
+}
+@keyframes hoa-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---- Reveal ---- */
+.hoa-reveal { display: grid; gap: var(--space-4); margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--hairline); }
+.hoa-verdict {
+  display: flex; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2); font-size: var(--step-1); line-height: 1.3;
+}
+.hoa-verdict[data-correct="true"] { background: var(--ok-wash); color: var(--ok); }
+.hoa-verdict[data-correct="false"] { background: var(--bad-wash); color: var(--bad); }
+.hoa-verdict strong { font-weight: 750; }
+.hoa-verdict__mark { font-size: var(--step-3); line-height: 1; font-weight: 700; }
+.hoa-crowd { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; color: var(--ink-muted); font-size: var(--step--1); line-height: 1.45; }
+.hoa-crowd[data-kind="live"] { color: var(--ink); font-size: var(--step-0); }
+.hoa-crowd__pct { font-size: var(--step-4); line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+.hoa-origin { display: grid; gap: var(--space-1); }
+.hoa-origin p { margin: 0; }
+.hoa-origin__who { font-weight: 650; overflow-wrap: anywhere; }
+.hoa-origin__meta { color: var(--ink-muted); font-size: var(--step--1); line-height: 1.45; }
+.hoa-origin__prompt summary, .hoa-tells summary, .hoa-recordings summary {
+  display: inline-flex; align-items: center; min-height: var(--tap); cursor: pointer; font-weight: 650; color: var(--accent);
+}
+.hoa-origin__prompt p { color: var(--ink-muted); font-size: var(--step--1); overflow-wrap: anywhere; }
+.hoa-tells { border-top: var(--hairline); }
+.hoa-tells ul { margin: 0 0 var(--space-3); padding-inline-start: 1.2em; display: grid; gap: var(--space-2); }
+.hoa-caution {
+  margin: 0; padding: var(--space-3) var(--space-4); background: var(--unsure-wash); color: var(--ink);
+  border-radius: var(--radius-2); font-size: var(--step--1); line-height: 1.5;
+}
+
+/* ---- Answer buttons: sticky above the phone tab bar, one thumb ---- */
+.hoa-actions {
+  position: sticky; bottom: calc(var(--tab-bar-h) + var(--space-2)); z-index: 2;
+  margin-top: var(--space-4); padding: var(--space-2); background: var(--paper);
+  border-radius: var(--radius-3); box-shadow: var(--shadow-float);
+}
+.hoa-choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.hoa-choice {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3);
+  min-height: 64px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-2);
+  border: 2px solid var(--ink); background: var(--paper-raised); color: var(--ink);
+  font: inherit; font-size: var(--step-2); font-weight: 750; cursor: pointer;
+  transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease), transform var(--duration-1) var(--ease);
+  touch-action: manipulation;
+}
+.hoa-choice:hover { background: var(--ink); color: var(--paper); }
+.hoa-choice:active { transform: translateY(1px); }
+.hoa-choice kbd, .hoa-next kbd { font-size: var(--step--2); color: inherit; border-color: currentColor; opacity: 0.75; }
+.hoa-next { width: 100%; min-height: 64px; font-size: var(--step-1); gap: var(--space-3); }
+@media (pointer: coarse) { .hoa-choice kbd, .hoa-next kbd { display: none; } }
+@media (min-width: 900px) {
+  .hoa-card { padding: var(--space-6); }
+  .hoa-actions { position: static; padding: 0; background: none; box-shadow: none; }
+  .hoa-next { width: auto; min-width: 16rem; }
+}
+
+/* ---- End ---- */
+.hoa-end { padding-block: var(--space-2) var(--space-6); }
+.hoa-score { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2); }
+.hoa-score strong { font-size: clamp(4.5rem, 18vw, 7.5rem); line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.hoa-score > span { font-size: var(--step-4); font-weight: 650; color: var(--ink-muted); }
+.hoa-score__best { margin-inline-start: var(--space-3); font-style: normal; font-weight: 700; color: var(--accent); font-size: var(--step-0); }
+.hoa-end__line { font-size: var(--step-1); line-height: 1.4; max-width: 34rem; margin: 0 0 var(--space-5); text-wrap: pretty; }
+.hoa-end__stats { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-6); margin: 0 0 var(--space-4); padding-block: var(--space-4); border-block: var(--hairline); }
+.hoa-end__stats dt { color: var(--ink-muted); font-size: var(--step--1); font-weight: 600; }
+.hoa-end__stats dd { margin: var(--space-1) 0 0; font-size: var(--step-3); font-weight: 700; line-height: 1.1; }
+.hoa-end__note { color: var(--ink-muted); margin: 0 0 var(--space-5); }
+
+.hoa-share { margin: var(--space-6) 0; display: grid; gap: var(--space-3); }
+.hoa-share__card {
+  display: grid; gap: var(--space-2); max-width: 24rem; padding: var(--space-5);
+  background: var(--paper-sunk); border: 1px solid var(--rule-strong); border-radius: var(--radius-3);
+}
+.hoa-share__card p { margin: 0; }
+.hoa-share__brand { font-weight: 750; font-size: var(--step-0); }
+.hoa-share__score { font-size: var(--step-5); font-weight: 750; line-height: 1; letter-spacing: var(--tracking-display); }
+.hoa-share__score span { color: var(--ink-muted); font-size: var(--step-2); }
+.hoa-share__marks { display: flex; gap: 6px; flex-wrap: wrap; }
+.hoa-share__marks span { width: 18px; height: 18px; border-radius: var(--radius-1); }
+.hoa-share__marks span[data-correct="true"] { background: var(--ok); }
+.hoa-share__marks span[data-correct="false"] { box-shadow: inset 0 0 0 2px var(--bad); }
+.hoa-share__meta { color: var(--ink-muted); font-size: var(--step--1); }
+.hoa-share__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.hoa-share__actions .button { min-height: var(--tap); }
+.hoa-share__note { color: var(--ink-muted); font-size: var(--step--1); }
+
+.hoa-recap__title { font-size: var(--step-2); margin: 0 0 var(--space-3); }
+.hoa-recap { list-style: none; padding: 0; margin: 0 0 var(--space-6); border-top: var(--hairline); }
+.hoa-recap li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); border-bottom: var(--hairline); }
+.hoa-recap__mark { font-weight: 750; font-size: var(--step-1); line-height: 1.3; }
+.hoa-recap li[data-correct="true"] .hoa-recap__mark { color: var(--ok); }
+.hoa-recap li[data-correct="false"] .hoa-recap__mark { color: var(--bad); }
+.hoa-recap__body { display: grid; gap: var(--space-1); min-width: 0; }
+.hoa-recap__text { overflow-wrap: anywhere; }
+.hoa-recap__meta { color: var(--ink-muted); font-size: var(--step--1); overflow-wrap: anywhere; }
+.hoa-end__lesson { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 650; }
+
+/* ---- About ---- */
+.hoa-about { max-width: 46rem; margin: var(--space-8) auto 0; padding-top: var(--space-5); border-top: 1px solid var(--ink); }
+.hoa-about h2 { font-size: var(--step-3); margin: 0 0 var(--space-4); }
+.hoa-about h3 { font-size: var(--step-0); margin: 0 0 var(--space-2); }
+.hoa-about__cols { display: grid; gap: var(--space-5); margin-bottom: var(--space-6); }
+.hoa-about__cols p { margin: 0; color: var(--ink-muted); }
+.hoa-sources { margin: 0 0 var(--space-5); padding-inline-start: 1.2em; display: grid; gap: var(--space-2); }
+.hoa-sources li { overflow-wrap: anywhere; }
+.hoa-recordings__list { display: grid; gap: var(--space-4); margin-top: var(--space-3); }
+@media (min-width: 900px) {
+  .hoa-about__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---- Home teaser ---- */
+.hoa-teaser {
+  display: grid; gap: var(--space-5); align-items: center; padding: var(--space-5);
+  background: var(--paper-sunk); border-radius: var(--radius-3); min-width: 0;
+}
+.hoa-teaser__title { font-size: var(--step-4); line-height: 1; letter-spacing: var(--tracking-display); margin: 0 0 var(--space-3); }
+.hoa-teaser__lede { margin: 0 0 var(--space-4); color: var(--ink-muted); max-width: 30rem; }
+.hoa-teaser__go { min-height: var(--tap); }
+.hoa-teaser__sample { margin: 0; padding: var(--space-4); background: var(--paper-raised); border: 1px solid var(--rule-strong); border-radius: var(--radius-3); min-width: 0; }
+.hoa-teaser__sample blockquote { margin: 0 0 var(--space-4); padding: 0; border: 0; font-size: var(--step-1); line-height: 1.45; overflow-wrap: anywhere; }
+.hoa-teaser__sample figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.hoa-teaser__chip {
+  display: inline-flex; align-items: center; min-height: 32px; padding-inline: var(--space-4);
+  border: 2px solid var(--ink); border-radius: var(--radius-2); font-weight: 750;
+}
+.hoa-teaser__hint { color: var(--ink-muted); font-size: var(--step--1); }
+@media (min-width: 900px) {
+  .hoa-teaser { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); padding: var(--space-6); }
+}
