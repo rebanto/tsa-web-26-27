@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | A. Feedback | State judge feedback, triage | 9.1 | |
 | B. Fundamentals P1 | F4 Context window, F5 Temperature | 9.2 | F4 independently reviewed and marked shipped 2026-11-23 (Codex agent) |
-| C. Tools P1 | T5 Prompt injection | 9.2 | |
+| C. Tools P1 | T5 Prompt injection | 9.2 | T5 drafted 2026-11-23 (Claude agent); needs an independent philosophy check |
 | D. Ethics P1 | E5 Bias in the data, E6 Energy & privacy receipt | 9.2 | |
 | E. Practice + re-verify | Mixed Practice page, facts, recordings | 9.2, 9.3 | |
 | F. Release | QA, blind test, freeze, interview refresh | 9.4 | |
@@ -25,7 +25,7 @@
 ### 9.2 P1 lessons shipped · mid-April to early May
 - [x] **F4 Context window spotlight** (`4.4`): predict what fits in 45 tokens, compare with 90, and restate the original rule to bring it back into view. Drafted by Claude and independently reviewed by Codex. T2 links to F4 via `context-window`, and the Context window glossary entry points to both lessons.
 - [ ] **F5 Temperature** (`4.5`): a slider over recorded distributions; the bars flatten.
-- [ ] **T5 Prompt injection & AI defense** (`4.10`): recorded injection cases; patch a leaky system prompt without breaking normal help. `because: next-token-probability` (plus `context-window` once F4 ships).
+- [ ] **T5 Prompt injection & AI defense** (`4.10`): recorded injection cases; patch a leaky system prompt without breaking normal help. `because: next-token-probability, context-window`. Drafted by Claude (`status: draft`): a patch bench with three system-prompt versions × four test messages (normal, two direct injections, one indirect injection in pasted notes), all 12 replies captured once with the pinned local Qwen2.5-7B-Instruct ([manifest](../../../scripts/recordings/t5-injection-cases.json)). Waiting on the independent philosophy check and a physical-phone pass.
 - [ ] **E5 Bias in the data** (`4.15`): COMPAS and automated grading / multilingual bias. `because: learning-from-data, tokens` (the Token Tax). No threshold slider.
 - [ ] **E6 Energy & privacy receipt** (`4.16`): sourced estimates with ranges, text vs. image vs. video; free vs. school account retention.
 - [ ] **Mixed Practice**: quick mixed checks across sections to sharpen calibration.
@@ -50,3 +50,4 @@
 | Date | Lane | Who | State | Next step |
 | --- | --- | --- | --- | --- |
 | 2026-11-21 | all | — | package written | starts after State |
+| 2026-11-23 | C | Claude (agent) | T5 drafted, recordings captured | independent philosophy check, phone pass |
