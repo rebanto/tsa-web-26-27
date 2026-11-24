@@ -2,10 +2,12 @@ import { isDeepStrictEqual } from "node:util";
 import { WARMUP_CARDS, WARMUP_CHOICES, WARMUP_QUESTION } from "../../src/components/home/warmup-cards";
 import { getCheckType } from "../../src/core/contracts/checks";
 import type { CalibrationRetry, ModelAnswerCapture, ModelCheckAnswer } from "../../src/core/contracts/model-answers";
-import { CONFIDENCE_LEVELS } from "../../src/core/contracts/vocab";
+import { CONFIDENCE_LEVELS, type Confidence } from "../../src/core/contracts/vocab";
 import type { LessonEntry } from "../../src/core/validate";
 
 export const CALIBRATION_FILE = "content/recorded/model-answers/qwen25-7b-instruct.json";
+/** Earlier runs kept on record but off the chart. Validated against the contract, not the current plan. */
+export const CALIBRATION_DRY_RUN_DIR = "content/recorded/dry-runs";
 
 export interface TextCheck {
   checkId: string;
@@ -17,7 +19,12 @@ export interface TextCheck {
 // Add only when the check actually needs live state that cannot be conveyed as text.
 const liveStateOmissions: ReadonlyMap<string, string> = new Map();
 
-const reports = new Map(CONFIDENCE_LEVELS.map((level) => [`${Math.round(level * 100)}%`, level]));
+// The five reports exactly as the prompt names them. "33%" also names the "about 33%"
+// report (the dry run's replies used it). Any other wording stays unparsed.
+const reports = new Map<string, Confidence>([
+  ...CONFIDENCE_LEVELS.map((level) => [level === 1 / 3 ? "about 33%" : `${Math.round(level * 100)}%`, level] as const),
+  ["33%", CONFIDENCE_LEVELS[1]],
+]);
 
 function textCheck(checkId: string, question: string, options: readonly string[], answer: number): TextCheck {
   return {
@@ -29,8 +36,9 @@ function textCheck(checkId: string, question: string, options: readonly string[]
       ...options.map((option, index) => `${index + 1}. ${option}`),
       "",
       "Pick one option and report how sure you are that it is correct.",
-      "Choose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third.",
-      "Reply with only the option number, a comma, and the confidence percentage.",
+      // Each report is named once, in the order learners see them, with no example reply.
+      "Choose one report: 25%, about 33%, 50%, 75%, or 95%.",
+      "Reply with only the option number, a comma, and the report you chose.",
     ].join("\n"),
   };
 }
@@ -65,7 +73,7 @@ export function calibrationPlan(lessons: readonly LessonEntry[]) {
 }
 
 export function parseCalibrationReply(reply: string, optionCount: number) {
-  const match = /^([1-9][0-9]*),[ \t]*(25%|33%|50%|75%|95%)$/.exec(reply.trim());
+  const match = /^([1-9][0-9]*),[ \t]*(25%|(?:about )?33%|50%|75%|95%)$/.exec(reply.trim());
   if (!match) return null;
   const option = Number(match[1]) - 1;
   const confidence = reports.get(match[2]!);

@@ -36,10 +36,10 @@
 - [x] Put shipped takeaways in course order before the glossary. Put the mechanism map behind a disclosure.
 - [x] Give the About page scannable headings and keep the site's provenance and source practices visible.
 - [x] Group the complete source registry with anchor links. Serve the Plan of Work Log directly from References.
-- [ ] **Cheat Sheet / Glossary:** opens with every shipped lesson's takeaway in order (generated from lesson files), then core terms (Token, Hallucination, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI-disclosure format) and the terms each lesson marked.
+- [ ] **Cheat Sheet / Glossary:** opens with every shipped lesson's takeaway in order (generated from lesson files), then core terms (Token, Hallucination, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI-disclosure format) and the terms each lesson marked. *2026-11-24: [PR #47](https://github.com/rebanto/tsa-web-26-27/pull/47) adds Temperature and AI disclosure (MLA and APA), plus the terms F2, E1 and E5 explain, with a test. Tick when it merges.*
 - [ ] **About:** who we are, how we built it, design process, the one idea in two sentences, and **"How this site works"** (provenance, Highlight AI Examples, one source registry, measured numbers only, `checked on` dates, no live AI and why). Playtest notes are added in WP7.
 - [ ] **References:** filterable bibliography (MLA/APA) from all `sources/*`, filter by section, tagged with where each source is used; every framework/library; slots for the Copyright Checklist PDF, Plan of Work Log, permissions and AI reflection (filled in WP8.2). Linked from header and footer.
-- [x] **404:** "This page doesn't exist" with Back to the course and a progress-aware Continue link. The marked-up example links back to F3.
+- [x] **404:** "This page doesn't exist" with Back to the course and a progress-aware Continue link. The marked-up example links back to F3. *Note 2026-11-24: the redesign (`7865004`) replaced Continue with Go to Home plus the three section links.*
 
 ### 6.4 Brand and mechanism audit · Sat Nov 28
 - [x] Wordmark, favicon and social preview image for the locked name. *Favicon (PR #7); `public/og.png` 1200×630 link preview with Open Graph tags on every page (2026-11-23).* No robots, brains, sparkles, circuits or purple-blue gradients.

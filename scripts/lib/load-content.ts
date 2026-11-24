@@ -9,7 +9,7 @@ import { parse as parseYaml } from "yaml";
 import { RecordedOutput } from "../../src/core/contracts/registry";
 import { ModelAnswerCapture } from "../../src/core/contracts/model-answers";
 import { recordedCatalogErrors } from "../../src/core/recorded-validation";
-import { CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan } from "./calibration-checks";
+import { CALIBRATION_DRY_RUN_DIR, CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan } from "./calibration-checks";
 import { recordingIntegrityErrors } from "./recording-integrity";
 import {
   crossValidate,
@@ -127,6 +127,17 @@ export function loadContent(root: string, { validateCalibration = true } = {}): 
       } catch (error) {
         errors.push(error instanceof Error ? error.message : "Invalid calibration plan.");
       }
+    }
+  }
+
+  // Dry runs stay on record unchanged. Their prompts are older wording, so they are
+  // checked against the contract only, never against the current plan.
+  for (const file of walk(join(root, CALIBRATION_DRY_RUN_DIR), ".json")) {
+    try {
+      const parsed = ModelAnswerCapture.safeParse(JSON.parse(readFileSync(file, "utf8")));
+      if (!parsed.success) errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
+    } catch {
+      errors.push(`${rel(file)}: dry-run capture is not readable JSON.`);
     }
   }
 

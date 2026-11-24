@@ -53,6 +53,7 @@ The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the 
 | `content/glossary.yaml` | Cheat Sheet terms |
 | `content/recorded/outputs/*.json` | recorded model outputs (from the recording pipeline, WP2.2) |
 | `content/recorded/model-answers/*.json` | a model's answers to our factual checks (calibration overlay) |
+| `content/recorded/dry-runs/*.json` | earlier calibration runs kept on record, off the chart |
 | `src/core/contracts/` | the shared contracts as Zod schemas (frozen at WP1.3; changes need a second teammate's review) |
 | `src/core/` | validation, scoring, selectors, store, content loading |
 | `src/checks/` | check types: `generic.ts` plus one file per section-specific type |
