@@ -41,12 +41,16 @@ const lessonLink = (entry: Lesson | undefined) => entry && ({ url: entry.url, ti
 const previous = lessonLink(ordered[index - 1]);
 const next = lessonLink(ordered[index + 1]);
 const { Content } = lesson;
+// Per-lesson experiences: a lesson can replace the shared guided layout with its own page,
+// at src/experiences/<section>/<lesson-id>.astro. It receives the same props as LessonView.
+const experiences = import.meta.glob<{ default: typeof LessonView }>("../../experiences/*/*.astro", { eager: true });
+const Experience = experiences[`../../experiences/${lesson.data.section}/${lesson.data.id}.astro`]?.default ?? LessonView;
 ---
 
 <Base title={lesson.data.title} runningHead={runningHead} noindex={draft}>
-  <LessonView lesson={lesson.data} all={all} url={lesson.url} previous={previous} next={next}>
+  <Experience lesson={lesson.data} all={all} url={lesson.url} previous={previous} next={next}>
     <Content />
-  </LessonView>
+  </Experience>
 </Base>
 
 <style>
