@@ -18,9 +18,9 @@
 
 ### 6.1 Home, final · Fri Nov 27
 - [x] One plain sentence saying what the site is; three sections with their sub-questions (*How does it actually work? · How do you use it well? · What does it change for people?*).
-- [ ] **15-second warm-up**: 4 cards with the dial, then the one-line readout ("You said Certain 3 times and were right 2"). Finishing it ticks Fundamentals progress and offers the rest of F1, Tools or Ethics.
-- [ ] **Foldout syllabus**: every **shipped** lesson with a one-line sample of its activity and live `0 of N` counts; three sections above the fold at `1366×768`.
-- [ ] **Phone order** ([mobile.md](../mobile.md#home-on-a-phone)): sentence → three-section strip → warm-up → syllabus → Preview Sample Student Profile.
+- [ ] **15-second warm-up**: 4 cards with the dial, then the one-line readout ("You said Certain 3 times and were right 2"). Finishing it ticks Fundamentals progress and offers the rest of F1, Tools or Ethics. *Checked 2026-11-23: cards, dial and readout work; XP goes up. **Open:** the Fundamentals bar stays at 0, because warm-up answers use `lessonId: home-warmup`, which isn't a lesson. Decide whether XP counts as "ticks progress" or the warm-up should count toward F1.*
+- [ ] **Foldout syllabus**: every **shipped** lesson with a one-line sample of its activity and live `0 of N` counts; three sections above the fold at `1366×768`. *Checked 2026-11-23: all 12 shipped lessons and live counts, all three sections above the fold (Ethics ends at about 650px). **Open:** lessons show titles only, no activity sample; adding a line per lesson would push Ethics below the fold. Team call.*
+- [x] **Phone order** ([mobile.md](../mobile.md#home-on-a-phone)): sentence → three-section strip → warm-up → syllabus → Preview Sample Student Profile. *Checked 2026-11-23 at 360×740: the strip folds the syllabus open per section, then the warm-up.*
 
 ### 6.2 Progress and Sample Profile · Sat Nov 28
 - [x] **Course completion + XP:** shared course rows with lesson completion marks and counts per Part, followed by XP. Explain the reward math and the separate confidence score.
@@ -45,7 +45,7 @@
 - [x] Wordmark, favicon and social preview image for the locked name. *Favicon (PR #7); `public/og.png` 1200×630 link preview with Open Graph tags on every page (2026-11-23).* No robots, brains, sparkles, circuits or purple-blue gradients.
 - [ ] Optional mascot: drawn by a teammate and shown to 5 honest people. Ship without it if it doesn't land.
 - [x] Badge art brief to the teammate who draws (art due WP8.1). *Superseded 2026-11-23: an agent drew flat line marks; a teammate may still redraw them.*
-- [ ] **Mechanism map audit:** generate the map of every `because` link. Every Tools and Ethics lesson points at a shipped mechanism, every mechanism has downstream lessons, and [philosophy.md](../philosophy.md#the-mechanism-map) matches.
+- [ ] **Mechanism map audit:** generate the map of every `because` link. Every Tools and Ethics lesson points at a shipped mechanism, every mechanism has downstream lessons, and [philosophy.md](../philosophy.md#the-mechanism-map) matches. *2026-11-23: `npm run mechanism-map` generates the map and philosophy.md now shows it. Every Tools and Ethics lesson points at a shipped mechanism. **Open:** `tokens` (F3) has no downstream lesson. Options: T4 adds `tokens` with a sourced sentence on how numbers split into tokens, or the team accepts `tokens` as a prerequisite reached through `next-token-probability`.*
 - [ ] Walk both spine paths (F3 → T3 → E3, F2/F3 → E1) on a phone and a Chromebook in under five minutes.
 
 ## Exit test (feature complete)
@@ -63,3 +63,4 @@
 | 2026-11-21 | all | — | package written | waits on WP2 |
 | 2026-11-23 | B, C and T1 figure | Codex (agent) | Course-path Progress, task-only tool browser and calm supporting pages. Independent F2 philosophy review and copy corrections. | Add the recorded calibration series when data is available, complete the remaining Glossary and About content, supply the TSA PDFs, and run the physical-device pass. |
 | 2026-11-23 | 6.1–6.4 | Codex (agent) | All 11 lessons and supporting pages are live. Verified Continue, completion, XP, calibration and profile isolation. The release branch adds a sample Ethics case and explicit References paperwork statuses. | Confirm both spine walks and the warm-up on real devices. Complete badge art, the WP7-locked model comparison, the About playtest note and the approved PDFs and permissions. |
+| 2026-11-23 | D (6.4), A (6.1 check) | Claude (agent) | Mechanism map generated from lesson files (`npm run mechanism-map`, with tests) and pasted into philosophy.md, replacing an outdated diagram (it had E2 under F1, T4 under F2 and no F4). Verified Home at 1366×768 and 360px. | **Decisions needed:** `tokens` has no downstream lesson; warm-up doesn't move the Fundamentals bar; syllabus has titles but no activity samples. **Human-written glossary still missing two 6.3 core terms:** Temperature, and the MLA/APA AI-disclosure format (sources `mla-ai-disclosure`, `apa-ai-disclosure` are ready). |

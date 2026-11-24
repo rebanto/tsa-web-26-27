@@ -35,14 +35,17 @@ Read in order, the subtitles state the site's argument: **how it works → how t
 
 ### The mechanism map
 
+Generated from the lesson files by `npm run mechanism-map` (2026-11-23, all 12 lessons shipped). Each mechanism, the lesson that teaches it, and the lessons whose `Why it happens ←` link points back to it:
+
 ```
- F1 rules vs. learned ──┬──> T1 how tools get answers ──> E2 fakes
-                        │
- F2 learning from data ─┼──> T4 failure modes ───────────> E1 detectors
-                        │                                    ^
- F3 tokens + next word ─┴──> T2 prompts, T3 hallucination ─┴─> E3 Air Canada
-                                                          all ──> E4 policy
+rules-vs-learned (F1)        ──>  T1
+learning-from-data (F2)      ──>  E1, E2, E4
+tokens (F3)                  ──>  (none)
+next-token-probability (F3)  ──>  E1, E3, E4, T2, T3, T4
+context-window (F4)          ──>  T2
 ```
+
+Rerun the command after changing any lesson's `mechanisms` or `because`, and paste its output here. It fails if a mechanism isn't taught or a Tools/Ethics lesson traces back to nothing, and it warns when a mechanism has no downstream lesson. **Open (WP6.4):** `tokens` has no downstream lesson yet; see the WP6 handoff log.
 
 **Spine walkthroughs** for judges and the interview: **F3 → T3 → E3** (how a model produces a confident falsehood → catch it claim by claim → a tribunal decides who pays), and **F2/F3 → E1** (a detector is a classifier → it flags non-native writers).
 

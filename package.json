@@ -23,7 +23,9 @@
     "check:budget": "tsx scripts/check-budget.ts",
     "check:performance": "lhci autorun --config=lighthouse.config.mjs",
     "performance:summary": "tsx scripts/lighthouse-summary.ts",
-    "ci": "npm run validate && npm run rules && npm run lint && npm run typecheck && npm run test && npm run spell && npm run build && npm run check:links && npm run check:budget"
+    "ci": "npm run validate && npm run rules && npm run lint && npm run typecheck && npm run test && npm run spell && npm run build && npm run check:links && npm run check:budget && npm run check:secrets",
+    "check:secrets": "tsx scripts/check-secrets.ts",
+    "mechanism-map": "tsx scripts/mechanism-map.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.4",
