@@ -28,6 +28,10 @@ export const ETHICS_LEARNING_OUTCOMES: Readonly<Record<string, { question: strin
     question: "When does AI help replace your own learning?",
     outcome: "Write rules for AI help and disclosure, then test difficult examples involving learning and classmates’ data.",
   },
+  "e5-bias-data": {
+    question: "Can a score be fair to two groups at once?",
+    outcome: "Ask which mistakes a score makes, who bears them, and who chose the fairness test.",
+  },
 };
 
 export interface EthicsReviewQuestion {
@@ -43,7 +47,7 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     id: "benefits-costs",
     question: "Who benefits, and who could be harmed?",
     detail: "Consider the people affected, including those who bear the cost of a mistake.",
-    lessonIds: ["e1-false-accusations", "e3-air-canada"],
+    lessonIds: ["e1-false-accusations", "e3-air-canada", "e5-bias-data"],
   },
   {
     id: "consent",
@@ -67,7 +71,7 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     id: "verification",
     question: "What evidence needs checking?",
     detail: "Look for independent support and explain what would change your conclusion.",
-    lessonIds: ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy"],
+    lessonIds: ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy", "e5-bias-data"],
   },
 ];
 

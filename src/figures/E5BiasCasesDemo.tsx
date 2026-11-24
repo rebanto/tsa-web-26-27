@@ -209,8 +209,8 @@ function EssayScores() {
         <Axis labels={["−0.5", "0", "+0.5"]} />
       </ul>
       <p className="bias__note">
-        In the GRE, e-rater checked a human rater’s score instead of replacing it. ETS reports that this kept the gaps
-        from harming anyone’s reported score.
+        In the GRE, e-rater checked a human rater’s score instead of replacing it. ETS reports that this prevented an
+        adverse impact on test takers’ scores.
       </p>
       <p className="bias__credit">Ramineni and Williamson, ETS Research Report RR-18-12 (2018), Table 6. Models built on 2009–2010 essays.</p>
     </section>
