@@ -16,10 +16,10 @@ The selected layout combines the first two: one reading column, four questions, 
 | --- | --- |
 | AI help versus replacing assessed work | E4: write a class policy and test five school situations. |
 | Verification and uncertainty | E1: detector evidence; E2: verify messages; E3: chatbot advice versus policy; E4: lab-report evidence. |
-| Privacy and consent | E2: voice reuse and permission; E4: classmates' grades; E6 (draft): what personal and school accounts keep and train on. |
+| Privacy and consent | E2: voice reuse and permission; E4: classmates' grades; E6: what personal and school accounts keep and train on. |
 | Fairness and accusations | E1: independent evidence and fair review; E4: false detector flag. |
 | Accountability and disclosure | E3: responsibility for incorrect automated advice; E4: disclose assistance. |
-| Environmental cost | E6 (draft): sourced energy estimates for a text answer, an image and a short video, each saying what it measured. |
+| Environmental cost | E6: sourced energy estimates for a text answer, an image and a short video, each saying what it measured. |
 
 Navigation copy lives in `src/core/ethics-learning.ts`. It summarizes existing lessons and does not add assessed content or change lesson status. Only published lessons contribute to the index count. Opening the page, expanding questions, answering one check or making one ruling does not complete a lesson.
 

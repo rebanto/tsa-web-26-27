@@ -37,6 +37,8 @@ describe("E6 energy numbers", () => {
     expect(Number(sum(PRINTED.animateDiffWh).toFixed(2))).toBe(PRINTED.videoLowestTotalWh);
     expect(sum(PRINTED.wan14bWh)).toBeGreaterThan(PRINTED.videoHighestTotalWh);
     expect(sum(PRINTED.wan14bWh)).toBeLessThan(PRINTED.videoHighestTotalWh + 1);
+    // The How this works panel prints the heaviest sum as 415.1 Wh.
+    expect(sum(PRINTED.wan14bWh)).toBeCloseTo(415.1, 10);
     expect(line("video-study")).toMatchObject({ low: 0.14, high: 415 });
   });
 
