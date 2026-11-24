@@ -49,9 +49,10 @@
   lessons: [e1-false-accusations]
 
 - term: Temperature
-  short: A setting that changes how a model picks its next token. At 0 it always takes the likeliest token; higher values give less likely tokens more of a chance.
+  short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token; high values spread the chances out.
   long: Unless a recording says otherwise, the model recordings on this site were made at temperature 0, so the same prompt gives the same reply. Each provenance card states the setting it used.
   seeAlso: [Token]
+  lessons: [f5-temperature]
 
 - term: AI disclosure (MLA and APA)
   short: A note that says which AI tool you used and what it did for your work.
@@ -65,10 +66,6 @@
 - term: Context window
   short: The maximum number of tokens a model can consider at once.
   lessons: [f4-context-window, t2-prompts-studying, t5-prompt-injection]
-
-- term: Temperature
-  short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token; high values spread the chances out.
-  lessons: [f5-temperature]
 
 - term: Hallucination
   short: A false or made-up detail in an AI response that can sound believable.
