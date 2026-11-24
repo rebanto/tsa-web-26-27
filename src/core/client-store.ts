@@ -22,7 +22,7 @@ export function getClientStore(): ProgressStore {
     // Another tab saved progress: pick it up so this tab neither shows stale
     // numbers nor writes over the newer history.
     window.addEventListener("storage", (event) => {
-      if (event.key === STORAGE_KEY || event.key === null) store.refresh();
+      if (event.key?.startsWith(STORAGE_KEY) || event.key === null) store.refresh();
     });
     browserStore = store;
   }

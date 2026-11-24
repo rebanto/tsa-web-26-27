@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import { ProfileView } from "../components/account/ProfileView";
+import { lessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
+const list = coursePath(lessons().filter((lesson) => lesson.data.status === "shipped").map((lesson) => ({ id: lesson.data.id, order: lesson.data.order, section: lesson.data.section, title: lesson.data.title, url: lesson.url, checkIds: lesson.data.checks.map((check) => check.id) })));
+---
+<Base title="Your profile" noindex>
+  <ProfileView client:load lessons={list} />
+  <noscript><p>Sign-in and saved progress need JavaScript. <a href="/fundamentals/">Explore the public lessons.</a></p></noscript>
+</Base>

@@ -10,6 +10,7 @@ import monoFont from "@fontsource-variable/atkinson-hyperlegible-mono/files/atki
 import "../styles/controls.css";
 import "../styles/checks.css";
 import "../styles/chrome.css";
+import "../styles/account.css";
 import "../styles/components.css";
 import "../styles/tool-browser.css";
 import { SITE } from "../config/site";
@@ -98,6 +99,7 @@ const currentPath = Astro.url.pathname;
             <p class="site-footer__heading">Site</p>
             <ul class="site-footer__links">
               <li><a href="/progress/">Progress</a></li>
+              <li><a href="/profile/">Your profile</a></li>
               <li><a href="/cheat-sheet/">Cheat Sheet</a></li>
               <li><a href="/references/">References and sources</a></li>
               <li><a href="/about/">About</a></li>
@@ -111,6 +113,11 @@ const currentPath = Astro.url.pathname;
       </div>
     </footer>
     <MobileTabBar currentPath={currentPath} />
+    <script>
+      // Optional accounts: does nothing unless a Supabase project is configured.
+      import { startAccounts } from "../core/accounts";
+      void startAccounts();
+    </script>
   </body>
 </html>
 

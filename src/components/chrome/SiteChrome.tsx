@@ -15,6 +15,7 @@ import { SITE } from "../../config/site";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
 import { useHighlightAi, useProgressEvents } from "../../core/client-store";
+import { ProfileLink } from "../account/ProfileLink";
 
 export interface SiteLessonRef {
   id: string;
@@ -72,7 +73,7 @@ function XpTally({ xp, className }: { xp: number; className: string }) {
 }
 
 const UTILITY_LINKS = [
-  { href: "/progress/", label: "Progress" },
+  { href: "/profile/", label: "Profile" },
   { href: "/cheat-sheet/", label: "Cheat Sheet" },
   { href: "/references/", label: "References" },
 ] as const;
@@ -138,19 +139,20 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
             <ul className="desktop-nav__group desktop-nav__group--utility">
               {UTILITY_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a
+                  {link.href === "/profile/" ? <ProfileLink /> : <a
                     className="desktop-nav__link"
                     href={link.href}
                     aria-current={currentPath === link.href ? "page" : undefined}
                   >
                     {link.label}
-                  </a>
+                  </a>}
                 </li>
               ))}
             </ul>
           </nav>
 
           <div className="mobile-status">
+            <ProfileLink />
             <XpTally xp={xp} className="xp-tally" />
             <details className="mobile-meter" ref={meterRef}>
               <summary

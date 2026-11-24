@@ -1,0 +1,8 @@
+---
+import Base from "../../layouts/Base.astro";
+import { SignInCallback } from "../../components/account/SignInCallback";
+---
+<Base title="Sign in" noindex>
+  <SignInCallback client:load />
+  <noscript><p>Sign-in needs JavaScript. <a href="/fundamentals/">You can still explore lessons.</a></p></noscript>
+</Base>

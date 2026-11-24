@@ -473,12 +473,14 @@ function Backup({ collapsed }: { collapsed: boolean }) {
           {confirming && (
             <div className="pv-confirm" role="alert">
               <p>
-                This replaces the progress saved in this browser ({plural(mineAnswers, "check")} answered,{" "}
-                {plural(mineLessons, "lesson")} finished) with the progress in the code.
+                {store.owner() ? "This adds the code’s progress to your signed-in account. Existing work is kept." : <>
+                  This replaces the progress saved in this browser ({plural(mineAnswers, "check")} answered,{" "}
+                  {plural(mineLessons, "lesson")} finished) with the progress in the code.
+                </>}
               </p>
               <div className="pv-actions">
                 <button type="button" className="button" onClick={restore}>
-                  Replace my progress
+                  {store.owner() ? "Add to my account" : "Replace my progress"}
                 </button>
                 <button type="button" className="button button--quiet" onClick={() => setConfirming(false)}>
                   Keep what I have

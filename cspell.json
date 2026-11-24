@@ -93,6 +93,12 @@
     "vmax",
     "annot",
     "wght",
-    "nums"
+    "nums",
+    "Supabase",
+    "supabase",
+    "SUPABASE",
+    "unconfigured",
+    "pkce",
+    "PKCE"
   ]
 }

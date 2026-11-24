@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import { ProgressEvent } from "./contracts/events";
+import { mergeProgress } from "./account-data";
 
 export const STORAGE_KEY = "progress:v1";
 /** Where unreadable saved progress is kept, untouched, before anything overwrites it. */
@@ -32,6 +33,12 @@ export interface StorageLike {
 }
 
 export interface ProgressStore {
+  /** null is the original guest history; authenticated owners have isolated caches. */
+  owner(): string | null;
+  setOwner(owner: string | null): void;
+  guestEvents(): readonly ProgressEvent[];
+  /** Merge validated cloud events without replacing newer local answers. */
+  mergeEvents(events: readonly ProgressEvent[]): void;
   /** Events of the active profile. */
   events(): readonly ProgressEvent[];
   /** The learner's own events, whichever profile is shown. */
@@ -52,11 +59,11 @@ function emptyState(): Persisted {
   return { version: SCHEMA_VERSION, active: "mine", events: [] };
 }
 
-function read(storage: StorageLike | undefined): Persisted {
+function read(storage: StorageLike | undefined, key = STORAGE_KEY): Persisted {
   if (!storage) return emptyState();
   let raw: string | null;
   try {
-    raw = storage.getItem(STORAGE_KEY);
+    raw = storage.getItem(key);
   } catch {
     return emptyState();
   }
@@ -73,7 +80,8 @@ function read(storage: StorageLike | undefined): Persisted {
   // Never let one bad event silently erase a learner's history: keep the raw
   // text aside once, then recover every event that is still valid.
   try {
-    if (storage.getItem(BACKUP_KEY) === null) storage.setItem(BACKUP_KEY, raw);
+    const backupKey = key === STORAGE_KEY ? BACKUP_KEY : `${key}:unreadable`;
+    if (storage.getItem(backupKey) === null) storage.setItem(backupKey, raw);
   } catch {
     // Storage full or blocked: recovery below still works in memory.
   }
@@ -109,6 +117,9 @@ export function createStore(options: {
 }): ProgressStore {
   const { storage, sampleEvents = [] } = options;
   let state = read(storage);
+  let owner: string | null = null;
+  let storageKey = STORAGE_KEY;
+  const cached = new Map<string, Persisted>();
   const listeners = new Set<() => void>();
 
   function notify() {
@@ -121,7 +132,7 @@ export function createStore(options: {
     state = next;
     if (storage) {
       try {
-        storage.setItem(STORAGE_KEY, JSON.stringify(state));
+        storage.setItem(storageKey, JSON.stringify(state));
       } catch {
         // Storage full or blocked: keep working in memory.
       }
@@ -132,14 +143,34 @@ export function createStore(options: {
   /** The saved state, unless storage is unreadable; then what this tab already has. */
   function latest(): Persisted {
     try {
-      if (!storage?.getItem(STORAGE_KEY)) return state;
+      if (!storage?.getItem(storageKey)) return state;
     } catch {
       return state;
     }
-    return read(storage);
+    return read(storage, storageKey);
   }
 
   return {
+    owner: () => owner,
+    setOwner: (nextOwner) => {
+      if (nextOwner !== null) z.uuid().parse(nextOwner);
+      if (nextOwner === owner) return;
+      cached.set(storageKey, state);
+      owner = nextOwner;
+      storageKey = owner === null ? STORAGE_KEY : `${STORAGE_KEY}:account:${owner}`;
+      let saved: string | null = null;
+      try { saved = storage?.getItem(storageKey) ?? null; } catch { /* Use the in-memory cache. */ }
+      state = saved ? read(storage, storageKey) : cached.get(storageKey) ?? emptyState();
+      notify();
+    },
+    guestEvents: () => owner === null ? state.events : read(storage).events.length > 0 ? read(storage).events : cached.get(STORAGE_KEY)?.events ?? [],
+    mergeEvents: (events) => {
+      // Validate the entire batch before touching either persisted or in-memory state.
+      const valid = events.map((event) => ProgressEvent.parse(event));
+      const combined = mergeProgress(latest().events, valid);
+      if (JSON.stringify(combined) === JSON.stringify(state.events)) return;
+      commit((current) => ({ ...current, events: mergeProgress(current.events, valid) }));
+    },
     events: () => (state.active === "sample" ? sampleEvents : state.events),
     mineEvents: () => state.events,
     active: () => state.active,
@@ -158,7 +189,7 @@ export function createStore(options: {
       }
       const parsed = ExportPayload.safeParse(payload);
       if (!parsed.success) throw new Error("That progress code is damaged or from a different version.");
-      commit((current) => ({ ...current, active: "mine", events: parsed.data.events }));
+      commit((current) => ({ ...current, active: "mine", events: owner === null ? parsed.data.events : mergeProgress(current.events, parsed.data.events) }));
     },
     subscribe: (listener) => {
       listeners.add(listener);
