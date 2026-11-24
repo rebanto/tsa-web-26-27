@@ -13,8 +13,11 @@ export interface PredictChoiceProps {
 }
 
 const key = (lessonId: string) => `syw:predict:${lessonId}`;
+const sessionPredictions = new Map<string, number>();
 
 export function readPrediction(lessonId: string): number | null {
+  const session = sessionPredictions.get(lessonId);
+  if (session !== undefined) return session;
   try {
     const raw = localStorage.getItem(key(lessonId));
     return raw === null ? null : Number(raw);
@@ -23,23 +26,25 @@ export function readPrediction(lessonId: string): number | null {
   }
 }
 
-export function PredictChoice({ lessonId, question, choices }: PredictChoiceProps) {
+function subscribe(onChange: () => void) {
+  document.addEventListener("syw:predicted", onChange);
+  return () => document.removeEventListener("syw:predicted", onChange);
+}
+
+export function usePrediction(lessonId: string) {
   // Read from this browser after hydration; the server renders no choice.
-  const saved = useSyncExternalStore(
-    (onChange) => {
-      document.addEventListener("syw:predicted", onChange);
-      return () => document.removeEventListener("syw:predicted", onChange);
-    },
-    () => readPrediction(lessonId),
-    () => null,
-  );
+  return useSyncExternalStore(subscribe, () => readPrediction(lessonId), () => null);
+}
+
+export function PredictChoice({ lessonId, question, choices }: PredictChoiceProps) {
+  const saved = usePrediction(lessonId);
   const picked = saved !== null && saved >= 0 && saved < choices.length ? saved : null;
 
   function choose(i: number) {
     try {
       localStorage.setItem(key(lessonId), String(i));
     } catch {
-      // Private mode: the choice can't be kept.
+      sessionPredictions.set(lessonId, i);
     }
     document.dispatchEvent(new CustomEvent("syw:predicted", { detail: { lessonId, choice: i } }));
   }

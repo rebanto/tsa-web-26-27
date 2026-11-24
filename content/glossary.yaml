@@ -31,7 +31,7 @@
 
 - term: Context window
   short: The maximum number of tokens a model can consider at once.
-  lessons: [t2-prompts-studying]
+  lessons: [f4-context-window, t2-prompts-studying]
 
 - term: Hallucination
   short: A false or made-up detail in an AI response that can sound believable.
