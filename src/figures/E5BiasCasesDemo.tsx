@@ -1,4 +1,4 @@
-// cspell:ignore Chouldechova Northpointe Ramineni
+// cspell:ignore COMPAS compas propublica Publica Dieterich erater Broward recidivated reoffend Kleinberg Mullainathan Raghavan Crossref fulltext NLLB outof petrov Chouldechova Northpointe Ramineni
 /**
  * E5 figure 4.15: three case files, one at a time. Every number is a published
  * aggregate (src/figures/e5-bias-data.ts) or a count from F3's real tokenizer
@@ -102,10 +102,10 @@ function RiskScores() {
                 <span className="bias__value mono">{formatPct(q.pct[g], q.decimals)}</span>
               </li>
             ))}
+            <Axis labels={["0%", "100%"]} />
           </ul>
         </div>
       ))}
-      <p className="bias__axis mono" aria-hidden="true"><span>0%</span><span>100%</span></p>
 
       <div className="bias__tables">
         {GROUPS.map((g) => (
@@ -113,7 +113,7 @@ function RiskScores() {
         ))}
       </div>
       <p className="bias__note">
-        Shaded: the people {view.name} divided by for “labeled higher risk, but didn’t re-offend.” Bold: the people both
+        Shaded: the people {view.name} divided by for “labeled higher risk, but didn’t re-offend.” Outlined: the people both
         sides counted as wrongly labeled higher risk. {view.divides === "rows" ? "ProPublica divides across a row: what happened." : "Northpointe divides down a column: what the label said."}
       </p>
 
@@ -127,6 +127,21 @@ function RiskScores() {
         Re-arrest rates: Chouldechova (2017). The formula inside COMPAS is not public.
       </p>
     </section>
+  );
+}
+
+/** The scale under a bar chart, in the same grid as the bars so it lines up at every width. */
+function Axis({ labels }: { labels: string[] }) {
+  return (
+    <li className="bias__bar bias__axis-row" aria-hidden="true">
+      <span />
+      <span className="bias__axis mono">
+        {labels.map((l) => (
+          <span key={l}>{l}</span>
+        ))}
+      </span>
+      <span />
+    </li>
   );
 }
 
@@ -191,8 +206,8 @@ function EssayScores() {
             </span>
           </li>
         ))}
+        <Axis labels={["−0.5", "0", "+0.5"]} />
       </ul>
-      <p className="bias__axis bias__axis--gap mono" aria-hidden="true"><span>−0.5</span><span>0</span><span>+0.5</span></p>
       <p className="bias__note">
         In the GRE, e-rater checked a human rater’s score instead of replacing it. ETS reports that this kept the gaps
         from harming anyone’s reported score.
@@ -219,15 +234,18 @@ function TokenCounts({ rows, lessonUrl }: { rows: TokenCount[]; lessonUrl?: stri
             <span className="bias__track" aria-hidden="true">
               <span className="bias__fill" style={{ width: `${(row.tokens / max) * 100}%` }} />
             </span>
-            <span className="bias__value mono">{row.tokens} tokens</span>
+            <span className="bias__value mono">
+              {row.tokens}
+              <span className="visually-hidden"> tokens</span>
+            </span>
           </li>
         ))}
+        <Axis labels={["0", `${max} tokens`]} />
       </ul>
-      <p className="bias__axis mono" aria-hidden="true"><span>0</span><span>{max}</span></p>
       <p className="bias__credit">
-        FLORES-200 dev set, sentence 352, NLLB Team (2022), CC BY-SA 4.0. Counted with the same tokenizer as{" "}
-        {lessonUrl ? <a href={lessonUrl}>Fundamentals lesson 3</a> : "Fundamentals lesson 3"}, where you can try it.
+        FLORES-200 dev set, sentence 352, NLLB Team (2022), CC BY-SA 4.0. Counted with the same tokenizer as Fundamentals lesson 3.
       </p>
+      {lessonUrl && <a className="bias__link" href={lessonUrl}>Try the tokenizer in lesson 3 →</a>}
     </section>
   );
 }
