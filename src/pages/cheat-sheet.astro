@@ -103,6 +103,8 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
       {
         terms.map((item) => {
           const taught = item.lessons.map((id) => lessonById.get(id)).filter((l) => l !== undefined);
+          // Lessons on this build that mark the term but aren't where it's taught.
+          const usedIn = all.filter((l) => l.data.terms.includes(item.term) && !item.lessons.includes(l.data.id));
           return (
             <div class="cs-term" id={`term-${slug(item.term)}`}>
               <dt>
@@ -113,12 +115,23 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
               <dd>
                 <p class="cs-term__short">{item.short}</p>
                 {item.long && <p>{item.long}</p>}
-                {(taught.length > 0 || item.seeAlso.length > 0) && (
+                {(taught.length > 0 || usedIn.length > 0 || item.seeAlso.length > 0) && (
                   <p class="cs-term__meta">
                     {taught.length > 0 && (
                       <span>
                         Taught in{" "}
                         {taught.map((l, i) => (
+                          <>
+                            {i > 0 && ", "}
+                            <a href={l.url}>{l.data.title}</a>
+                          </>
+                        ))}
+                      </span>
+                    )}
+                    {usedIn.length > 0 && (
+                      <span>
+                        {taught.length > 0 ? "Also used in" : "Used in"}{" "}
+                        {usedIn.map((l, i) => (
                           <>
                             {i > 0 && ", "}
                             <a href={l.url}>{l.data.title}</a>
