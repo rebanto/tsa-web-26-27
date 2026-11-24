@@ -4,7 +4,8 @@
 .atlas__heading { display: flex; justify-content: space-between; gap: var(--space-6); align-items: start; margin-bottom: var(--space-6); }
 .atlas__heading h1 { font-size: var(--step-5); margin: 0 0 var(--space-2); }
 .atlas__heading p { margin-bottom: var(--space-2); }
-.atlas__eyebrow { font-family: var(--font-mono); font-size: var(--step--2); color: var(--ink-muted); }
+/* Same role as .eyebrow everywhere else: text face, sentence case, muted. */
+.atlas__eyebrow { font-size: var(--step--1); font-weight: 600; line-height: 1.4; color: var(--ink-muted); }
 .atlas__progress { width: min(100%, 21rem); flex-shrink: 0; font-size: var(--step--1); }
 .atlas__progress p { margin: 0; }
 .atlas__progress strong { display: block; font-size: var(--step-2); font-variant-numeric: tabular-nums; }
@@ -16,14 +17,14 @@
 .atlas__progress small { color: var(--ink-muted); }
 .atlas__overview { margin-bottom: var(--space-4); }
 .atlas__phone-branch { display: none; }
-.atlas__root { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-3); margin: auto; width: fit-content; max-width: 100%; border: 1px solid var(--control); border-radius: var(--radius-3); padding: var(--space-3) var(--space-5); background: var(--paper); }
+.atlas__root { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-3); margin: auto; width: fit-content; max-width: 100%; border: 1px solid var(--rule-strong); border-radius: var(--radius-3); padding: var(--space-3) var(--space-5); background: var(--paper-raised); }
 .atlas__root-mark { color: var(--accent); font-size: var(--step-3); }
 .atlas__root strong { font-size: var(--step-1); }
 .atlas__root small { color: var(--ink-muted); font-size: var(--step--2); }
 .atlas__overview-lines { display: block; width: 100%; height: 44px; overflow: visible; }
 .atlas__overview-lines path { fill: none; stroke: color-mix(in srgb, var(--accent) 42%, var(--control)); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .atlas__branches { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); }
-.atlas__branches button { display: flex; gap: var(--space-2); align-items: start; padding: var(--space-3) var(--space-2); min-height: 100px; min-width: 0; background: var(--paper); border: 1px solid var(--control); border-radius: var(--radius-2); text-align: left; font-size: var(--step--1); }
+.atlas__branches button { display: flex; gap: var(--space-2); align-items: start; padding: var(--space-3) var(--space-2); min-height: 100px; min-width: 0; background: var(--paper-raised); border: 1px solid var(--rule-strong); border-radius: var(--radius-2); text-align: left; font-size: var(--step--1); }
 .atlas__branches button > span:last-child { min-width: 0; }
 .atlas__branches strong { display: block; line-height: 1.25; }
 .atlas__branches small { display: block; font-size: var(--step--2); color: var(--ink-muted); margin-top: var(--space-2); }
@@ -36,8 +37,14 @@
 .atlas__search label { display: block; font-size: var(--step--1); margin-bottom: var(--space-1); }
 .atlas__search input { width: 100%; height: var(--tap, 44px); min-height: 44px; padding: 8px 12px; border: 1px solid var(--control); border-radius: var(--radius-2); background: var(--paper-raised); }
 .atlas__view { display: flex; gap: var(--space-1); }
-.atlas__view button, .atlas__map-tools button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--control); border-radius: var(--radius-1); background: var(--paper); }
-.atlas__view button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* Map / List is a two-way switch: the shared segmented look (one joined control,
+   the selected half in the accent wash), not an ink-filled button. */
+.atlas__view { gap: 0; }
+.atlas__view button, .atlas__map-tools button { min-height: var(--control-h); padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-2); background: var(--paper-raised); font-weight: 600; }
+.atlas__view button:hover, .atlas__map-tools button:hover:not(:disabled) { border-color: var(--control); }
+.atlas__view button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.atlas__view button:last-child { border-start-start-radius: 0; border-end-start-radius: 0; margin-inline-start: -1px; }
+.atlas__view button[aria-pressed="true"] { position: relative; background: var(--accent-wash); color: var(--accent-strong); border-color: var(--accent); }
 .atlas__results { margin-bottom: var(--space-4); padding-block: var(--space-3); border-block: 1px solid var(--rule-strong); }
 .atlas__results p { font-size: var(--step--1); margin-bottom: var(--space-2); }
 .atlas__results ul { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
@@ -59,25 +66,27 @@
 .atlas__map-tools p span { color: var(--ink-muted); font-weight: 400; font-size: var(--step--2); }
 .atlas__map-tools > div { display: flex; align-items: center; gap: 4px; }
 .atlas__map-tools button { padding: 4px 10px; font-size: var(--step--1); }
-.atlas__map-tools output { min-width: 3rem; text-align: center; font: var(--step--2) var(--font-mono); }
-.atlas__viewport { height: 520px; max-width: 100%; overflow: auto; cursor: grab; overscroll-behavior: contain; background-color: var(--paper); background-image: linear-gradient(var(--atlas-grid) 1px, transparent 1px), linear-gradient(90deg, var(--atlas-grid) 1px, transparent 1px); background-size: 20px 20px; touch-action: pan-x pan-y; }
+.atlas__map-tools output { min-width: 3rem; text-align: center; font-size: var(--step--1); color: var(--ink-muted); }
+/* The map is something you manipulate, so it sits on the sunk stage like every
+   figure. No graph paper: tokens.css retired it. */
+.atlas__viewport { height: 520px; max-width: 100%; overflow: auto; cursor: grab; overscroll-behavior: contain; background-color: var(--paper-sunk); touch-action: pan-x pan-y; }
 .atlas__viewport:active { cursor: grabbing; }
 .atlas__scaled { position: relative; }
 .atlas__canvas { position: relative; transform-origin: top left; }
 .atlas__connections { position: absolute; inset: 0; max-width: none; pointer-events: none; }
 .atlas__connections path { fill: none; stroke: color-mix(in srgb, var(--accent) 40%, var(--control)); stroke-width: 1.5px; }
 .atlas__connections circle { fill: var(--paper); stroke: var(--accent); stroke-width: 1.5px; }
-.atlas__node { position: absolute; border: 1px solid var(--control); border-radius: var(--radius-2); background: var(--paper); }
+.atlas__node { position: absolute; border: 1px solid var(--rule-strong); border-radius: var(--radius-2); background: var(--paper-raised); }
 .atlas__node[data-selected] { background: var(--accent-wash); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .atlas__select { display: flex; flex-direction: column; justify-content: center; align-items: start; gap: 4px; width: 100%; height: 100%; padding: 10px 36px 10px 14px; background: none; border: 0; border-radius: inherit; text-align: left; font-size: 16px; line-height: 1.25; }
 .atlas__select strong { font-size: 17px; font-weight: 650; }
-.atlas__select small { color: var(--ink-muted); font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.atlas__select small { color: var(--ink-muted); font-size: var(--step--2); font-weight: 600; }
 .atlas__select > span { color: var(--ink-muted); font-size: 12px; }
 .atlas__expand { position: absolute; right: 2px; top: 30px; width: 32px; height: 44px; border: 0; background: transparent; color: var(--accent); font-size: 22px; }
 .atlas__map-footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3); border-top: 1px solid var(--rule-strong); }
 .atlas__map-footer > p { font-size: var(--step--2); color: var(--ink-muted); margin: 0; text-align: right; }
 .atlas__map-footer > p > span { display: inline-block; margin-left: var(--space-3); }
-.atlas__mini { display: block; position: relative; width: 130px; flex-shrink: 0; padding: 4px; border: 1px solid var(--control); border-radius: var(--radius-1); background: var(--paper); }
+.atlas__mini { display: block; position: relative; width: 130px; flex-shrink: 0; padding: 4px; border: 1px solid var(--rule-strong); border-radius: var(--radius-2); background: var(--paper-raised); }
 .atlas__mini svg { display: block; width: 100%; height: 62px; }
 .atlas__mini line { stroke: var(--control); stroke-width: 8px; }
 .atlas__mini rect { fill: var(--paper); stroke: var(--control); stroke-width: 5px; }
@@ -87,7 +96,7 @@
 .atlas__detail h2 { font-size: var(--step-3); margin-bottom: var(--space-3); overflow-wrap: anywhere; }
 .atlas__detail > p { font-size: var(--step--1); margin-bottom: var(--space-3); }
 .atlas__detail h3 { font-size: var(--step--1); margin: var(--space-4) 0 var(--space-2); }
-.atlas__course-state { font-family: var(--font-mono); color: var(--ink-muted); padding-block: var(--space-2); border-block: 1px solid var(--rule); }
+.atlas__course-state { font-size: var(--step--1); color: var(--ink-muted); padding-block: var(--space-2); border-block: 1px solid var(--rule); }
 .atlas__planned-note { color: var(--ink-muted); }
 .atlas__lesson-links, .atlas__related { list-style: none; padding: 0; margin: 0 0 var(--space-4); }
 .atlas__lesson-links li small { display: block; color: var(--ink-muted); font-size: var(--step--2); margin-top: var(--space-1); }
@@ -96,8 +105,7 @@
 .atlas__related button { border: 0; background: none; min-height: 44px; width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; font-size: var(--step--1); }
 .atlas__related button:hover { color: var(--accent); }
 .atlas__parent { margin-top: var(--space-3); }
-.atlas__how { margin-top: var(--space-6); border-top: 1px solid var(--rule-strong); padding-block: var(--space-3); font-size: var(--step--1); }
-.atlas__how summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; }
+.atlas__how { margin-top: var(--space-6); border-top: var(--hairline); padding-block: var(--space-3); }
 .atlas__how p { max-width: var(--measure); color: var(--ink-muted); margin-top: var(--space-2); }
 .atlas__list h2 { font-size: var(--step-2); margin-block: var(--space-3); }
 .atlas__course-list { list-style: none; padding: 0 0 0 var(--space-3); margin: 0; border-left: 1px solid var(--rule-strong); }

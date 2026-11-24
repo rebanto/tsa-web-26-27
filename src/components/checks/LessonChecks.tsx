@@ -753,7 +753,7 @@ export function FactualReveal({
           <SourceLine sources={sources} />
         </>
       )}
-      <p className="check-reveal__meta mono">
+      <p className="check-reveal__meta">
         {practice
           ? "Practice: no XP, and your Progress calibration chart stays as it was."
           : summary.first
@@ -764,9 +764,7 @@ export function FactualReveal({
         <p className="check-reveal__calibration">
           <strong>Calibration:</strong> you said {CONFIDENCE_LABELS[cal.confidence]}. Of your first answers at{" "}
           {CONFIDENCE_LABELS[cal.confidence]}, you&apos;ve got{" "}
-          <span className="mono">
-            {cal.correct} of {cal.n}
-          </span>{" "}
+          {cal.correct} of {cal.n}{" "}
           right{cal.n < 5 ? " (too few to show a pattern yet)" : ""}. <a href="/progress/">See your calibration</a>
         </p>
       )}
@@ -838,19 +836,17 @@ export function EthicsReveal({
         <ul className="check-reveal__lenses">
           {profile.lenses.map(({ lens, count }) => (
             <li key={lens}>
-              {LENS_LABELS[lens]} <span className="mono">{count}</span>
+              {LENS_LABELS[lens]} <span className="check-reveal__count">{count}</span>
             </li>
           ))}
         </ul>
         <p>
           New evidence changed your call in{" "}
-          <span className="mono">
-            {profile.shifted} of {profile.rulings}
-          </span>{" "}
+          {profile.shifted} of {profile.rulings}{" "}
           {profile.rulings === 1 ? "ruling" : "rulings"}. There is no right or wrong call here.
         </p>
       </div>
-      <p className="check-reveal__meta mono">
+      <p className="check-reveal__meta">
         {isFirst ? `+${ETHICS_STEP_XP} XP, the same for any position` : "No XP this time: a case counts once."}
       </p>
       <NextButton onNext={onNext} label={nextLabel} />

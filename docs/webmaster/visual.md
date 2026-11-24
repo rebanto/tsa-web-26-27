@@ -194,6 +194,7 @@ The site had grown crowded: heavy ink borders and offset shadows on everything, 
 - **Say each thing once.** The header's running head names the section and lesson; the figure has one caption with one number (`Fig. section.order`); no "You are here" or key hints on screen (keyboard hints appear only while a keyboard user is inside a check; the current check carries `aria-current="step"`).
 - **Header is one row.** The three sections (with counts), Progress and Cheat Sheet. About and References live in the footer; sub-questions are tooltips and appear on the section pages.
 - **The confidence dial is one row of five** at every width.
+- **One component per job** (2026-11-24): one disclosure (`.disclosure`), one eyebrow (`.eyebrow`), mono only for data, `--control` borders only where the border is the control. Full rules and the open punch list: [design-audit-2026-11-24.md](design-audit-2026-11-24.md#7-design-system-tightening).
 
 ## One course path (2026-11-23)
 

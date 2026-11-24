@@ -688,9 +688,23 @@
 /* Lesson steps (one scrolling page). The current step gets the accent rule;
  * later steps are lightly dimmed with token colors (never opacity, so text
  * keeps AA contrast) and stay fully usable: nothing is locked. */
-.lesson-step[data-step="current"] {
-  border-color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
+.lesson-step {
+  position: relative;
+}
+/* The current check: a 3px accent rule in the gutter, left of the column's
+ * edge, so it never runs through the text it marks or gets broken up by the
+ * option rows' backgrounds. The hairline above stays a hairline. */
+.check-card.lesson-step[data-step="current"]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-5) var(--space-6);
+  inset-inline-start: calc(-1 * var(--space-3));
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.lesson-checks .check-card.lesson-step[data-step="current"]:last-child::before {
+  inset-block-end: 0;
 }
 
 .lesson-step[data-step="upcoming"],
@@ -727,9 +741,21 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  /* Keep rows in place when switching between keyboard and pointer. */
+  /* Shown only while a keyboard user is inside the check (visual.md, "Say
+     each thing once"), on the counter's row so nothing moves when it appears. */
   .check-card__keys {
     display: block;
+    visibility: hidden;
+    position: absolute;
+    inset-block-start: var(--space-5);
+    inset-inline-end: 0;
+    margin: 0;
+    font-size: var(--step--2);
+    line-height: 1.4;
+  }
+  .check-card:focus-visible .check-card__keys,
+  .check-card:has(:focus-visible) .check-card__keys {
+    visibility: visible;
   }
 }
 
@@ -760,6 +786,10 @@
 .check-reveal__lenses {
   margin: var(--space-1) 0 var(--space-3);
   padding-left: var(--space-5);
+}
+
+.check-reveal__count {
+  font-weight: 650;
 }
 
 .check-reveal__fix {

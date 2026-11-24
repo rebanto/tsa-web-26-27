@@ -57,7 +57,7 @@ export function EthicsLearning({ lessons }: { lessons: EthicsLessonRef[] }) {
         <p className="ethics-learning__note">Your reasoning matters. Ethical decisions aren’t ranked against other students.</p>
       </section> : <p>These lessons are being reviewed. <a href="/">Return home</a>.</p>}
 
-      {state.total > 0 && <details className="ethics-learning__questions">
+      {state.total > 0 && <details className="ethics-learning__questions disclosure">
         <summary>Five questions to ask about AI use</summary>
         <ul>
           {ETHICS_REVIEW_QUESTIONS.map((item) => {

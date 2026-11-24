@@ -6,13 +6,18 @@
 .lesson__head h1 { margin-block-end: var(--space-4); }
 
 .gsteps { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+/* The circles line up with the title's left edge (the links' inner padding
+   hangs into the margin), and a 7-step lesson fits one row at 360px. */
 .gsteps__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
+  gap: 0;
+  margin: 0 0 0 calc(-1 * var(--space-2));
   padding: 0;
   list-style: none;
+}
+@media (min-width: 600px) {
+  .gsteps__list { gap: var(--space-1); }
 }
 .gsteps__link {
   display: inline-flex;
@@ -20,7 +25,7 @@
   gap: var(--space-2);
   min-height: var(--tap);
   min-width: var(--tap);
-  padding-inline: var(--space-1);
+  padding-inline: var(--space-2);
   border-radius: var(--radius-2);
   color: var(--ink-muted);
   text-decoration: none;
@@ -60,9 +65,20 @@
   white-space: nowrap;
 }
 .gsteps__title { white-space: nowrap; }
+/* On phones the step heading right below names the current step; the list
+   shows numbers only so it stays on one row. */
+@media (max-width: 599px) {
+  .gsteps__link[data-state="current"] .gsteps__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .gsteps__all {
   min-height: var(--tap);
-  padding: 0 var(--space-2);
+  padding: 0;
   border: 0;
   background: none;
   color: var(--accent);
@@ -128,12 +144,14 @@
   gap: var(--space-3);
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--control);
+  /* Labelled by its own text: --rule-strong, like .mc-option (tokens.css).
+     The native radio inside keeps the --control ring. */
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-2);
   background: var(--paper-raised);
   cursor: pointer;
 }
-.predict__choice:hover { border-color: var(--ink-muted); }
+.predict__choice:hover { border-color: var(--control); }
 .predict__choice:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); }
 .predict__choice:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 .predict__choice input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; margin: 0; }

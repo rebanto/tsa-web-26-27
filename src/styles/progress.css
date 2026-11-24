@@ -333,16 +333,9 @@
   margin-top: var(--space-3);
   font-size: var(--step--1);
 }
+/* Chevron, color and hit area come from the shared .disclosure. */
 .pv-details > summary {
   display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  color: var(--accent);
-  font-weight: 650;
-  cursor: pointer;
-}
-.pv-details > summary:hover {
-  color: var(--accent-strong);
 }
 .pv-details[open] > summary {
   margin-bottom: var(--space-2);
