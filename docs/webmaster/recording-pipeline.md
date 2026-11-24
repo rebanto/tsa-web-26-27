@@ -81,7 +81,7 @@ The [capture directory](../../content/recorded/model-answers/) holds the exact p
 
 Each prompt is captured once. After a question or its choices change, rerun the command to capture the changed prompt and preserve all unchanged replies. A changed answer key alone regrades the saved choice. CI compares the capture against the current shipped checks, Home cards and answer keys. The final release run must cover the check list locked in WP7.
 
-Raw responses and receipts stay in `.recordings/calibration/`, keyed by check and request fingerprint. A resumed run reuses any saved response. If a receipt has no raw response, review where the run stopped before resuming that item.
+Raw responses and receipts stay in `.recordings/calibration/`, keyed by check and request fingerprint. The recorder runs one item at a time. A resumed run reuses any saved response. If the runner fails, the receipt records why and prevents an automatic retry of the item.
 
 ## OpenAI provider (paid, unused)
 

@@ -60,15 +60,19 @@ export async function captureCalibration(root: string, execute: boolean) {
       } else {
         session ??= localRecordingSession(root);
         mkdirSync(archive, { recursive: true });
-        writeFileSync(stem + ".receipt", JSON.stringify({ request, startedAt: new Date().toISOString() }), { flag: "wx" });
+        const receiptPath = stem + ".receipt";
+        const receipt = { request, startedAt: new Date().toISOString() };
+        writeFileSync(receiptPath, JSON.stringify({ ...receipt, state: "pending" }), { flag: "wx" });
         try {
           raw = await session.capture(request);
         } catch (cause) {
-          const detail = cause instanceof Error ? ` ${cause.message}` : "";
-          throw new Error(`${check.checkId}: capture stopped. Review the receipt before attempting recovery.${detail}`, { cause });
+          const reason = cause instanceof Error ? cause.message : "Local model did not return a reply.";
+          writeFileSync(receiptPath, JSON.stringify({ ...receipt, state: "failed", reason }));
+          throw new Error(`${check.checkId}: capture stopped. Review the failed receipt. ${reason}`, { cause });
         }
         writeFileSync(rawPath + ".pending", JSON.stringify(raw), { flag: "wx" });
         renameSync(rawPath + ".pending", rawPath);
+        writeFileSync(receiptPath, JSON.stringify({ ...receipt, state: "complete" }));
       }
       const response = parseLocalResponse(request, raw);
       const date = new Date(response.created_at * 1000).toISOString().slice(0, 10);
