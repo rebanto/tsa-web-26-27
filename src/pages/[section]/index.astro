@@ -1,20 +1,5 @@
 ---
-/**
- * Section index pages. One system, three registers (visual.md §1): the
- * sections differ by structure, never by font or color.
- *   - Fundamentals: a manual's list of figures (figure number in the margin)
- *   - Tools & Techniques: a spec sheet, one row per lesson, comparable columns
- *   - Ethics: a docket of numbered cases, each with the question it puts to you
- * From 1000px the section's title, question and progress sit in a left column
- * beside the list, so a short list never leaves the page half empty.
- *
- * Every row: figure number (Fig. S.N: S = section, N = lesson order), the title
- * as a link, one student-facing line (the lesson's predict prompt, else its
- * first short check question, else the figure title), what you do, the number
- * of checks, "Builds on" when another lesson on this build teaches the idea it
- * rests on, and a status filled in from saved progress (lesson-status.ts).
- * There is no time estimate in the lesson data, so none is shown.
- */
+/** Section-specific learning indexes: Fundamentals atlas, Tools comparison, Ethics learning questions. */
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import { lessons, sources, type Lesson } from "../../core/content";
@@ -22,6 +7,7 @@ import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab
 
 import { figureLabel } from "../../core/lesson-numbers";
 import { CourseAtlas } from "../../components/fundamentals/CourseAtlas";
+import { EthicsLearning } from "../../components/ethics/EthicsLearning";
 
 export const getStaticPaths = (() =>
   SECTIONS.map((section) => ({
@@ -37,21 +23,12 @@ const info = SECTION_INFO[section];
 const allLessons = lessons();
 const numberedLessons = allLessons.map(({ data }) => data);
 const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
-const noun = section === "ethics" ? "case" : "lesson";
+const noun = "lesson";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const countLabel = plural(list.length, noun);
 
-const blurb: Record<Section, string> = {
-  fundamentals:
-    "Each lesson opens one working part of an AI system on a figure you can change, so you can see why it behaves the way it does.",
-  tools: "Real tools compared on the jobs students actually use them for. Every tool fact carries the date we checked it.",
-  ethics: "Real cases where an AI system changed what happened to someone. You read the record and make the call.",
-};
-const listLabel: Record<Section, string> = {
-  fundamentals: "List of figures",
-  tools: "Lessons compared",
-  ethics: "Case docket",
-};
+const blurb = "Real tools compared on the jobs students actually use them for. Every tool fact carries the date we checked it.";
+const listLabel = "Lessons compared";
 
 /** What the learner does in the figure, as a verb. */
 const MODE: Record<string, string> = {
@@ -103,20 +80,18 @@ const formatDate = (iso: string) =>
     timeZone: "UTC",
   });
 
-/** "Case Docket: Moffatt v. Air Canada (…)" reads as the case name alone in a docket. */
-const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
 ---
 
 <Base title={info.name}>
   {section === "fundamentals" ? <>
     <CourseAtlas client:load lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, checks: lesson.data.checks.length }))} />
     <noscript><section aria-label="Fundamentals lessons"><h2>Open a lesson</h2><p>The interactive course map needs JavaScript. These lessons are available without the map.</p><ul>{list.map((lesson) => <li><a href={lesson.url}>{lesson.data.title}</a>{lesson.data.status === "draft" && " (Draft)"}</li>)}</ul></section></noscript>
-  </> : <>
+  </> : section === "ethics" ? <EthicsLearning client:load lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, order: lesson.data.order, status: lesson.data.status, checks: lesson.data.checks.length }))} /> : <>
   <div class="sx" data-section={section}>
     <header class="sx-head">
       <h1 class="sx-head__title">{info.name}</h1>
       <p class="sx-head__question">{info.question}</p>
-      <p class="sx-head__blurb">{blurb[section]}</p>
+      <p class="sx-head__blurb">{blurb}</p>
       {
         list.length > 0 && (
           <p class="sx-head__count">
@@ -140,7 +115,7 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
       ) : (
         <section class="sx-list" aria-labelledby="sx-list-label">
           <h2 id="sx-list-label" class="sx-list__label">
-            {listLabel[section]}
+            {listLabel}
           </h2>
 
           {section === "tools" && (
@@ -210,56 +185,6 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
             </table>
           )}
 
-          {section === "ethics" && (
-            <ol class="docket">
-              {list.map((l, idx) => {
-                const basis = buildsOn(l);
-                const question = l.data.checks[0]?.prompt;
-                return (
-                  <li class="docket__item" data-row>
-                    <span class="docket__no">
-                      <span class="docket__no-label">Case</span>
-                      <span class="docket__no-num">{idx + 1}</span>
-                    </span>
-                    <div class="docket__body">
-                      <h3 class="docket__title">
-                        <a class="row-link" href={l.url}>
-                          {l.data.title}
-                          <span class="row-link__arrow" aria-hidden="true">&nbsp;→</span>
-                        </a>
-                      </h3>
-                      <p class="docket__case">{caseName(l.data.figure.title)}</p>
-                      {question && (
-                        <p class="docket__question">
-                          <span class="docket__question-label">The question</span>
-                          {question}
-                        </p>
-                      )}
-                      <p class="row-meta">
-                        {l.data.status === "draft" && <span class="tag">Draft</span>}
-                        <span>{MODE[l.data.figure.interaction]} the case</span>
-                        <span>{plural(l.data.checks.length, l.data.checks.every((c) => c.type === "ruling") ? "ruling" : "check")}</span>
-                      </p>
-                      {basis.length > 0 && (
-                        <p class="row-links">
-                          Builds on{" "}
-                          {basis.map((b, i) => (
-                            <>
-                              {i > 0 && ", "}
-                              <a href={b.url}>{b.data.title}</a> (Fig. {figNum(b)})
-                            </>
-                          ))}
-                        </p>
-                      )}
-                    </div>
-                    <span class="lesson-status" data-lesson-status={l.data.id} data-checks={l.data.checks.length}>
-                      Not started
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
         </section>
       )
     }
@@ -437,8 +362,7 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
   }
 
   /* ---------- Fundamentals: a manual's list of figures ---------- */
-  .manual,
-  .docket {
+  .manual {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -542,66 +466,6 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
     z-index: 1;
   }
 
-  /* ---------- Ethics: a docket of numbered cases ---------- */
-  .docket {
-    border-top: 3px double var(--ink);
-  }
-  .docket__item {
-    display: grid;
-    grid-template-columns: 3.5rem 1fr;
-    grid-template-areas: "no body" "no status";
-    gap: var(--space-3) var(--space-4);
-    padding-block: var(--space-5);
-    border-bottom: var(--hairline);
-  }
-  .docket__no {
-    grid-area: no;
-    display: grid;
-    align-content: start;
-    justify-items: start;
-  }
-  .docket__no-label {
-    font-size: var(--step--1);
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-  .docket__no-num {
-    font-size: var(--step-4);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: var(--tracking-display);
-  }
-  .docket__body {
-    grid-area: body;
-    min-width: 0;
-  }
-  .docket__item > .lesson-status {
-    grid-area: status;
-    justify-self: start;
-  }
-  .docket__title {
-    font-size: var(--step-2);
-    margin-bottom: var(--space-2);
-  }
-  .docket__case {
-    margin-bottom: var(--space-3);
-    color: var(--ink-muted);
-  }
-  .docket__question {
-    margin-bottom: var(--space-3);
-    padding-left: var(--space-3);
-    border-left: 2px solid var(--rule-strong);
-    font-size: var(--step-0);
-    line-height: 1.5;
-    max-width: 36rem;
-  }
-  .docket__question-label {
-    display: block;
-    font-size: var(--step--1);
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-
   @media (min-width: 48rem) {
     /* Spec sheet becomes a real comparison table. */
     .spec__head {
@@ -680,15 +544,6 @@ const caseName = (title: string) => title.replace(/^Case Docket:\s*/i, "");
       gap: var(--space-5);
     }
 
-    .docket__item {
-      grid-template-columns: 4.5rem 1fr auto;
-      grid-template-areas: "no body status";
-      gap: var(--space-5);
-    }
-    .docket__item > .lesson-status {
-      align-self: start;
-      margin-top: 0.15rem;
-    }
   }
 
   @media (min-width: 1000px) {
