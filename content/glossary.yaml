@@ -50,7 +50,7 @@
 
 - term: Temperature
   short: A setting that changes how a model picks its next token. At 0 it always takes the likeliest token; higher values give less likely tokens more of a chance.
-  long: Every model recording on this site was made at temperature 0, so its provenance card says “Temperature 0” and the same prompt gives the same reply.
+  long: Unless a recording says otherwise, the model recordings on this site were made at temperature 0, so the same prompt gives the same reply. Each provenance card states the setting it used.
   seeAlso: [Token]
 
 - term: AI disclosure (MLA and APA)
