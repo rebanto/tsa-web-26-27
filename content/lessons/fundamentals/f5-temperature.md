@@ -43,7 +43,7 @@ figure:
       - text: "The model’s output has 151,936 entries but its tokenizer uses 151,665 of them. The rest are unused slots. Their tiny share is counted in All other tokens, because the softmax covers every score, as the model’s own generation does."
       - code: |-
           generator = torch.Generator().manual_seed(int(seed))
-          torch.multinomial(torch.softmax(step / t, dim=0), 1, generator=g)
+          torch.multinomial(torch.softmax(step / t, dim=0), 1, generator=generator)
         lang: python
         caption: "The recorded draws. At each step, pick one token at random by its chance at temperature t. A fixed seed makes each draw repeatable. Pure temperature sampling: no top-k or top-p cutoff."
       - text: "At temperature 0 the recorder does not sample: it always takes the top token (greedy decoding), as in Lesson 3. Each reply restarts from the prompt, and the recorder checks that its first scores match the scan bit for bit."
@@ -54,7 +54,7 @@ checks:
     prompt: "For “Students learn best when they…”, you slide from 0.2 to 1.5. What happens to the five listed tokens?"
     payload:
       options:
-        - "They keep the same order, but the gaps between them shrink."
+        - "They keep the same order, but the top token’s lead shrinks."
         - "The least likely one moves to the top."
         - "They all end up with the same chance."
       answer: 0
@@ -92,12 +92,12 @@ terms: [Temperature, Token, Hallucination]
 
 The model from Lesson 3 gives every possible next [token](/cheat-sheet/#term-token) a score. A step called softmax turns the scores into chances. [Temperature](/cheat-sheet/#term-temperature) divides every score first. [@jurafsky-martin-slp]
 
-Below 1, the gaps between scores grow, so the top token gets even more likely. Above 1, the gaps shrink: the top token loses chance, and the many rare tokens gain the most. The order never changes. At 1.5, “are” still leads, but all the other tokens together get 72%. Each one is unlikely, but together they take most of the chance.
+Below 1, the gaps between scores grow, so the top token gets even more likely. Above 1, the gaps shrink: the top token loses chance, and the many rare tokens gain. The order never changes. At 1.5, “are” still leads, but all the other tokens together get 72%. Each one is unlikely, but together they take most of the chance.
 
 When the model is sure, like “Paris”, the top token stays far ahead even at 1.5.
 
 <!-- step: Roll the dice -->
 
-Most language model apps don’t always take the top token. They sample: they pick each next token at random, by its chance. [@jurafsky-martin-slp] [@hf-generation-strategies] So the same prompt can get different replies. At temperature 0, our recorder always takes the top token instead, so its replies repeat.
+The most common way to choose the next token is to sample: pick it at random, by its chance. [@jurafsky-martin-slp] [@hf-generation-strategies] So the same prompt can get different replies. At temperature 0, our recorder always takes the top token instead, so its replies repeat.
 
-Qwen’s default settings sample at temperature 0.7 and keep only its most likely tokens. [@qwen25-1-5b-generation-config] [@hf-generation-config] A low temperature makes a reply more repeatable, not more true. A likely reply can still be a [hallucination](/cheat-sheet/#term-hallucination), so check facts against a source.
+Qwen’s default settings sample at temperature 0.7 and keep only its most likely tokens. [@qwen25-1-5b-generation-config] [@hf-generation-config] A low temperature makes a reply more repeatable, but it doesn’t make the reply true. A likely reply can still be a [hallucination](/cheat-sheet/#term-hallucination), so check facts against a source.

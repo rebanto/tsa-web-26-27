@@ -75,7 +75,9 @@ const annotated = annotations.map(({ id, text }) => {
             )}
             <dt>Capture settings</dt>
             <dd>
-              Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.
+              {scan
+                ? <>Up to {output.provenance.maxOutputTokens} output tokens per reply; the top {output.provenance.topLogprobs} candidates by name for the first reply token.</>
+                : <>Up to {output.provenance.maxOutputTokens} output tokens; up to {output.provenance.topLogprobs} candidate probabilities per token.</>}
               {"temperature" in output.provenance && output.provenance.temperature !== undefined && <> Temperature: {output.provenance.temperature}.</>}
             </dd>
             {scan && (
