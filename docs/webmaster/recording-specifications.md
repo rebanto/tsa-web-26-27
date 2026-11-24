@@ -11,6 +11,7 @@ Updated 2026-11-23. These engineering specimens are for teammate review. `first-
 | `t3-evidence-answer.json` | T3 Neptune answer with a requested bibliography | 1 | 768 | None |
 | `t4-probes.json` | T4 paired agreement pressure, citations, arithmetic, dated context and uncertainty controls | 10 | 3,840 | None |
 | `e1-generated-excerpts.json` | E1 three clearly generated fictional writing specimens | 3 | 1,152 | None |
+| `f5-temperature.json` (temperature scan) | F5 exact first-token chances at five temperatures, greedy reply and ten seeded draws per prompt | 3 | 16 per reply | Top 5 plus the exact remainder, per temperature |
 
 Total across both batches is **20 requests**, with an upper limit of **7,424 output tokens**. Execution is opt-in. For a new model or setting, review one small capture before running a larger batch.
 

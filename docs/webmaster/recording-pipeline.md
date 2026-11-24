@@ -65,6 +65,25 @@ Both illustrate the spec's warning: "one word only" still produced several token
 
 The team lead requested one additional F3 capture using the same prompt format and settings as the Paris run. The manifest is [f3-next-token-mars.json](../../scripts/recordings/f3-next-token-mars.json). Codex waited for 13.6 GiB of available physical memory, reused the local recorder environment, and executed the manifest once offline. The model supplied a name for a person walking on Mars. The completed capture is displayed unchanged through ProvenanceCard, with NASA's independent evidence next to it.
 
+### F5 temperature scans (2026-11-24)
+
+F5 needs the model's whole next-token distribution at several temperatures. Temperature divides every score (logit) before the softmax, so a recorded top-5 list can't be redrawn at another temperature: the new chances depend on every score, including the unlisted ones. The shared recorder (`local_model.py`, `recording-pipeline.ts`) only records greedy decoding and is unchanged. A separate, additive capture kind does this job:
+
+- **Manifest:** [f5-temperature.json](../../scripts/recordings/f5-temperature.json) has `"kind": "temperature-scan"`, a pinned `target` (Qwen2.5-1.5B-Instruct at `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`, float32) and `settings`. `npm run record -- --manifest scripts/recordings/f5-temperature.json` is a dry run; add `--execute` to capture. Flags can't change the target.
+- **Runner:** [temperature_scan.py](../../scripts/recordings/temperature_scan.py) reuses the pinned loader in `local_model.py`. One forward pass gives the first reply token's scores. For each temperature (0.2, 0.5, 0.7, 1, 1.5) it computes `softmax(logits / T)` in float64 over all 151,936 output scores, lists the top 5 (the same tokens at every T), and sums the exact chance of everything else. It also records the greedy reply and five draws at each of 0.2 and 1 with seeds 0–4: `torch.multinomial` over `softmax(logits / T)` at every step, with no top-k, top-p or repetition penalty. Each reply restarts from the prompt, and the runner refuses to record if a reply's first scores differ from the scan's.
+- **Record:** `content/recorded/temperature-scans/<id>.json`, contract `src/core/contracts/temperature-scan.ts`. Read with `recordedTemperatureScan(id)` and render through `ProvenanceCard`, which now also accepts a scan. The schema refuses edits, checks every listed chance against `exp(logit / T − logNormalizer)`, and checks that the listed chances plus the rest add to 1. CI rebuilds the request from the record and compares its SHA-256. Receipts, raw responses and the no-overwrite rule work as for other captures.
+- **Output size:** the model has 151,936 output scores but its tokenizer uses 151,665 of them. The unused slots stay in the softmax, as in the model's own generation, so their tiny share is part of the rest.
+
+The Claude agent ran it once, downloading the pinned weights first, with 14.9 GB of memory free and no other model process running. All three jobs completed. Results for the first token:
+
+| ID | Prompt ends | Greedy reply | Top token at 0.2 · 1 · 1.5 | All other tokens at 1.5 |
+| --- | --- | --- | --- | ---: |
+| `f5-temperature-learn` | "…Students learn best when they" | `are engaged.` | are 100.0% · 57% · 18% | 72% |
+| `f5-temperature-subject` | "…My favorite school subject is" | `Math.` | Math 100.0% · 88% · 73% | 7% |
+| `f5-temperature-paris` | "…The capital of France is" | `Paris.` | Paris 100.0% · 99.6% · 95% | 2% |
+
+At 0.2 all fifteen draws matched the greedy reply. At 1, the learn prompt gave `are engaged.` three times, `be inspired.` and `understand the material.`; the other two prompts varied only by a final period. At T = 1 the learn and Paris scans repeat the first-batch F1 and F3 captures of the same prompts: the same tokens and displayed percentages, with log probabilities within 1.2 × 10⁻⁵. That gap is float32 rounding between separate runs on the CPU; it is not bit-for-bit like the same-day re-run noted above.
+
 ## Calibration checks
 
 Progress compares first learner answers with a recorded run of Qwen2.5-7B-Instruct at the commit above, using bfloat16 on the CPU and greedy decoding (temperature 0). The plan includes the four Home warm-up cards and every shipped factual check marked `confidence: true`. It presents the learner-facing wording and options in order. The model replies with a single option number and one of the same five confidence reports. This is the model's stated confidence in its choice.
