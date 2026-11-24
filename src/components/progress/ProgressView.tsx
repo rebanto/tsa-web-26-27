@@ -145,7 +145,7 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
                   </>
                 )}
               </p>
-              <details className="pv-details">
+              <details className="pv-details disclosure">
                 <summary>How XP is counted</summary>
                 <dl className="pv-rules">
                   <dt>Factual checks</dt>

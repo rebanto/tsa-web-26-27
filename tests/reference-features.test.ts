@@ -67,8 +67,8 @@ describe("tool catalog filters", () => {
     const html = renderToStaticMarkup(createElement(ToolBrowser, { specs: tools }));
     expect(html).toContain("<h3>Example Solver</h3>");
     expect(html).toContain("<p>Check algebra.</p>");
-    expect(html).toMatch(/<details>.*Ask your teacher about access\..*<\/details>/);
-    expect(html).toMatch(/<details>.*2026-11-22.*<\/details>/);
+    expect(html).toMatch(/<details[^>]*>.*Ask your teacher about access\..*<\/details>/);
+    expect(html).toMatch(/<details[^>]*>.*2026-11-22.*<\/details>/);
     expect(html).toContain('href="/references/#example-terms"');
   });
 });
