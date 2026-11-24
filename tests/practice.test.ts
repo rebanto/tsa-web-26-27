@@ -221,7 +221,8 @@ describe("practice.answered events", () => {
   it("can't carry XP or an unsupported confidence, and need a round", () => {
     expect(ProgressEvent.safeParse({ ...event, xp: 100 }).success).toBe(false);
     expect(ProgressEvent.safeParse({ ...event, confidence: 0.99 }).success).toBe(false);
-    const { round: _round, ...noRound } = event;
+    const noRound: Record<string, unknown> = { ...event };
+    delete noRound.round;
     expect(ProgressEvent.safeParse(noRound).success).toBe(false);
   });
 
