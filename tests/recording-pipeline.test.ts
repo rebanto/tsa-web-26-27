@@ -198,7 +198,7 @@ describe("durable capture and manual edits", () => {
     const record = convertResponse(job, requestFor(job, model), response(), now);
     writeFileSync(join(root, "content/recorded/outputs/other-file.json"), JSON.stringify([record]));
     expect(() => assertFreshPlan(root, [job])).toThrow(/already exists/);
-    expect(recordedCatalogErrors([record, record], [])).toHaveLength(1);
+    expect(recordedCatalogErrors([record, record])).toHaveLength(1);
   });
 
   it("documents edits, preserves the original hash and removes stale probabilities", async () => {

@@ -2,18 +2,18 @@
  * Recorded model outputs and model check answers, loaded at build time.
  *
  * Rule (enforced by `npm run rules`): only this file reads content/recorded/,
- * and any component that imports from here must also import ProvenanceCard,
- * so every model output on the site carries its model and date.
+ * and components that render raw outputs must use ProvenanceCard.
  */
-import { ModelCheckAnswer, RecordedOutput } from "./contracts/registry";
+import { RecordedOutput } from "./contracts/registry";
+import { ModelAnswerCapture } from "./contracts/model-answers";
 import { recordedCatalogErrors } from "./recorded-validation";
+import { calibration } from "./selectors";
 
 const outputFiles = import.meta.glob<unknown>("/content/recorded/outputs/*.json", { eager: true, import: "default" });
 const answerFiles = import.meta.glob<unknown>("/content/recorded/model-answers/*.json", { eager: true, import: "default" });
 
 const outputList = Object.values(outputFiles).flatMap((data) => RecordedOutput.array().parse(data));
-const answers = Object.values(answerFiles).flatMap((data) => ModelCheckAnswer.array().parse(data));
-const errors = recordedCatalogErrors(outputList, answers);
+const errors = recordedCatalogErrors(outputList);
 if (errors.length) throw new Error(errors.join("\n"));
 const outputs = new Map(outputList.map((output) => [output.id, output] as const));
 
@@ -23,6 +23,21 @@ export function recordedOutput(id: string): RecordedOutput {
   return output;
 }
 
-export function modelCheckAnswers(): ModelCheckAnswer[] {
-  return answers;
+/** Only bucket statistics and attribution go to the Progress island. */
+export function modelCalibration() {
+  const [raw] = Object.values(answerFiles);
+  if (raw === undefined) return null;
+  const capture = ModelAnswerCapture.parse(raw);
+  const parsed = capture.answers.filter((answer) => answer.status === "parsed");
+  const dates = [...new Set(capture.answers.map((answer) => answer.date))].sort();
+  return {
+    name: capture.model.split("/")[1]!,
+    firstDate: dates[0],
+    lastDate: dates.at(-1),
+    buckets: calibration(parsed),
+    n: parsed.length,
+    unparsed: capture.answers.filter((answer) => answer.status === "unparsed").length,
+    failed: capture.answers.filter((answer) => answer.status === "failed").length,
+    omitted: capture.omitted.length,
+  };
 }

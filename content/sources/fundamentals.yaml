@@ -67,9 +67,9 @@
   container: Advances in Neural Information Processing Systems 36 (NeurIPS 2023)
   url: https://arxiv.org/abs/2305.15425
   accessed: "2026-11-21"
-  usedIn: [f3-tokens-next-word]
+  usedIn: [f3-tokens-next-word, e5-bias-data]
   verified: true
-  note: "The paper measures tokenizer-specific differences across translations. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the NeurIPS 2023 paper, including the FLORES-200 comparison and variation across encoders in section 4. The introduction supports the context and per-token cost claims."
+  note: "The paper measures tokenizer-specific differences across translations. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the NeurIPS 2023 paper, including the FLORES-200 comparison and variation across encoders in section 4. The introduction supports the context and per-token cost claims. Re-verified by an independent reviewer agent (Claude, a separate session that did not draft E5), 2026-11-23: for E5, downloaded arXiv 2305.15425 and matched “at least 2.5 times more for the same task as users of English” and “heavily influenced by the biases of the corpus source”."
 
 - id: jurafsky-martin-slp
   kind: book
@@ -151,7 +151,7 @@
   container: "FLORES-200 Evaluation Benchmark, dev split; cite as NLLB Team et al. (2022), No Language Left Behind: Scaling Human-Centered Machine Translation, arXiv:2207.04672"
   url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
   accessed: "2026-11-22"
-  usedIn: [f3-tokens-next-word]
+  usedIn: [f3-tokens-next-word, e5-bias-data]
   license: CC BY-SA 4.0
   verified: true
   note: >-
@@ -170,6 +170,10 @@
     Attribution shown in Fig. 4.3: FLORES-200 dev set, sentence 352, NLLB Team (2022), CC BY-SA 4.0; English from
     Wikijunior: Big Book of Fun Science Experiments (Wikibooks). Spanish omits the needle material, Hindi retains steel
     and uses a transliteration of “surface tension,” and Korean says iron needle. All four describe the same phenomenon.
+    Re-verified for E5 by an independent reviewer agent (Claude, a separate session that did not draft E5), 2026-11-23:
+    the dataset was not downloaded again; tests/e5-bias-data.test.ts re-encoded the four fixture texts with cl100k_base
+    and got the 14 / 20 / 57 / 26 tokens E5 shows, and the figure throws at build time if a fixture text differs from
+    src/figures/tokenizer-passage.ts.
     Verified by Codex (agent) 2026-11-23 at the team lead's request: matched the official archive SHA-256, S3 version and Last-Modified header, four file hashes and
     unmodified row bytes, and metadata row 352. Checked the English sentence under Physics on Wikijunior, the dataset's
     CC BY-SA 4.0 license, and the Re-use section of Wikimedia's Terms of Use, which permits attribution by linking the original page.

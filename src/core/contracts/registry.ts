@@ -2,7 +2,7 @@
  * Source registry, glossary terms and recorded model outputs (WP1.3).
  */
 import { z } from "zod";
-import { Confidence, Id, IsoDate } from "./vocab";
+import { Id, IsoDate } from "./vocab";
 
 export const SOURCE_KINDS = [
   "book",
@@ -162,12 +162,3 @@ export const RecordedOutput = z.strictObject({
 export type RecordedOutput = z.infer<typeof RecordedOutput>;
 
 /** A model's answer to one of our factual checks, for the calibration overlay. */
-export const ModelCheckAnswer = z.strictObject({
-  checkId: Id,
-  model: z.string().min(1),
-  date: IsoDate,
-  answer: z.unknown(),
-  confidence: Confidence,
-  correct: z.boolean(),
-});
-export type ModelCheckAnswer = z.infer<typeof ModelCheckAnswer>;

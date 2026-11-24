@@ -1,6 +1,6 @@
 /**
  * cspell:ignore noninteractive
- * Progress (WP2.4), computed entirely from saved events by src/core/selectors:
+ * Progress (WP2.4), computed from saved events and a recorded model comparison:
  * - Totals: XP, lessons finished, checks answered (out of the checks on this
  *   build plus the Home warm-up), with the XP working shown underneath
  * - Completion per section, one segment per lesson that exists on this build
@@ -32,6 +32,7 @@ export interface ProgressLesson {
 export interface ProgressViewProps {
   /** The lessons that count on this build: the same list the header counts. */
   lessons: ProgressLesson[];
+  model: ReturnType<typeof import("../../core/recorded").modelCalibration>;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -44,7 +45,7 @@ function completedIds(events: readonly ProgressEvent[]): Set<string> {
   return new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
 }
 
-export function ProgressView({ lessons }: ProgressViewProps) {
+export function ProgressView({ lessons, model }: ProgressViewProps) {
   const { events, activeProfile, store } = useProgressEvents();
   const canSave = useCanSaveProgress();
   const isSample = activeProfile === "sample";
@@ -197,7 +198,7 @@ export function ProgressView({ lessons }: ProgressViewProps) {
             </ul>
           </section>
 
-          <Calibration buckets={calibration(answers)} />
+          <Calibration buckets={calibration(answers)} model={model} isSample={isSample} />
           <section className="pv-section" aria-labelledby="progress-ethics-title">
             <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
             {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
@@ -212,6 +213,7 @@ export function ProgressView({ lessons }: ProgressViewProps) {
           <Badges events={events} lessonIds={lessons.map((l) => l.id)} />
         </>
       )}
+      {isEmpty && model && <Calibration buckets={calibration(answers)} model={model} />}
 
       <Backup collapsed={isEmpty && canSave} />
     </div>
@@ -246,15 +248,25 @@ function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lesso
   );
 }
 
-function Calibration({ buckets }: { buckets: CalibrationBucket[] }) {
+function Calibration({ buckets, model, isSample = false }: {
+  buckets: CalibrationBucket[];
+  model: ProgressViewProps["model"];
+  isSample?: boolean;
+}) {
   const [table, setTable] = useState(false);
   const total = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
+  const hasPoints = total > 0 || (model?.n ?? 0) > 0;
+  const learner = isSample ? "Sample student" : "You";
+  const series = [
+    { name: learner, kind: "learner", buckets },
+    ...(model ? [{ name: model.name, kind: "model", buckets: model.buckets }] : []),
+  ];
 
   return (
     <section className="pv-section pv-cal" aria-labelledby="pv-cal-title">
       <div className="pv-cal__head">
         <h2 id="pv-cal-title" className="pv-h2">Calibration</h2>
-        {total > 0 && (
+        {hasPoints && (
           <button
             type="button"
             className="button button--quiet button--small"
@@ -265,24 +277,56 @@ function Calibration({ buckets }: { buckets: CalibrationBucket[] }) {
           </button>
         )}
       </div>
-      {total > 0 ? (
-        <div className="pv-cal__body">
-          <div>
-            <p>When you say you’re 75% sure, are you right about 75% of the time?</p>
-            <p className="small muted">{total < 5 ? `Too early to see a pattern (${plural(total, "answer")}).` : `Based on ${plural(total, "first answer")} with a confidence rating.`}</p>
-          </div>
-          <div id="pv-cal-view" className="pv-cal__view">
-            {table ? <CalibrationTable buckets={buckets} /> : <CalibrationChart buckets={buckets} provisional={total < 5} />}
-          </div>
+      <div className="pv-cal__body">
+        <div>
+          <p>When you say you’re 75% sure, are you right about 75% of the time?</p>
+          <p className="small muted">
+            {total === 0 ? "Answer a check that asks how sure you are to see your calibration."
+              : total < 5 ? `Too early to see a pattern (${plural(total, "answer")}).`
+              : `Based on ${plural(total, "first answer")} with a confidence rating.`}
+          </p>
+          {model && (
+            <>
+              <ul className="pv-cal__legend small">
+                {total > 0 && <li><span className="pv-cal__swatch" aria-hidden="true" />{learner} (n = {total})</li>}
+                <li>
+                  <span className="pv-cal__swatch" data-model aria-hidden="true" />
+                  <span>
+                    {model.name} · {model.firstDate && <time dateTime={model.firstDate}>{model.firstDate}</time>}
+                    {model.lastDate && model.lastDate !== model.firstDate && <> to <time dateTime={model.lastDate}>{model.lastDate}</time></>}
+                    {" "}(n = {model.n})
+                  </span>
+                </li>
+              </ul>
+              <p className="small">
+                A point above the dashed line was right more often than its reported confidence; below it, less often.
+              </p>
+              <p className="small muted">
+                {model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"}
+                {model.failed > 0 && <> · {plural(model.failed, "failed capture")}</>}
+                {" "}· {plural(model.omitted, "check")} omitted.{" "}
+                <a href="/about/#calibration-recording">How it was recorded</a>
+              </p>
+            </>
+          )}
         </div>
-      ) : (
-        <p className="muted">Answer a check that asks how sure you are to see your calibration.</p>
-      )}
+        {hasPoints && (
+          <div id="pv-cal-view" className="pv-cal__view">
+            {table ? <CalibrationTable series={series} /> : <CalibrationChart series={series} provisional={total < 5} />}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
 
-function CalibrationTable({ buckets }: { buckets: CalibrationBucket[] }) {
+interface CalibrationSeries {
+  name: string;
+  kind: string;
+  buckets: CalibrationBucket[];
+}
+
+function CalibrationTable({ series }: { series: CalibrationSeries[] }) {
   return (
     <>
       {/* Keyboard users need to reach the horizontal scroll area at narrow widths. */}
@@ -291,29 +335,32 @@ function CalibrationTable({ buckets }: { buckets: CalibrationBucket[] }) {
         <table className="table pv-table" aria-label="Calibration by confidence level">
           <thead>
             <tr>
-              <th scope="col">You said</th>
+              <th scope="col">Confidence</th>
               <th scope="col" className="num">Answers</th>
               <th scope="col" className="num">Right</th>
               <th scope="col" className="num">Right %</th>
               <th scope="col" className="num">Score</th>
             </tr>
           </thead>
-          <tbody>
-            {buckets.map((b) => (
-              <tr key={b.confidence}>
-                <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
-                <td className="num">{b.n}</td>
-                <td className="num">{b.correct}</td>
-                <td className="num">{b.accuracy === null ? "–" : `${Math.round(b.accuracy * 100)}%`}</td>
-                <td className="num">{b.meanScore === null ? "–" : b.meanScore.toFixed(1)}</td>
-              </tr>
-            ))}
-          </tbody>
+          {series.map(({ kind, name, buckets }) => (
+            <tbody key={kind}>
+              <tr><th scope="rowgroup" colSpan={5}>{name}</th></tr>
+              {buckets.map((b) => (
+                <tr key={b.confidence}>
+                  <th scope="row">{CONFIDENCE_LABELS[b.confidence]}</th>
+                  <td className="num">{b.n}</td>
+                  <td className="num">{b.correct}</td>
+                  <td className="num">{b.accuracy === null ? "–" : `${Math.round(b.accuracy * 100)}%`}</td>
+                  <td className="num">{b.meanScore === null ? "–" : b.meanScore.toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
       <p className="small muted">
-        The score averages <code>100 × (1 + log₂₀ p)</code> for each confidence level, where p is the chance
-        you gave to what actually happened. Confident mistakes score lowest.
+        The score averages <code>100 × (1 + log₂₀ p)</code> for each confidence level, where p is the reported chance
+        of what actually happened. Confident mistakes score lowest.
       </p>
     </>
   );
@@ -321,18 +368,20 @@ function CalibrationTable({ buckets }: { buckets: CalibrationBucket[] }) {
 
 const TICKS = [0, 25, 50, 75, 100];
 
-function CalibrationChart({ buckets, provisional }: { buckets: CalibrationBucket[]; provisional: boolean }) {
-  const points = buckets.filter((b) => b.accuracy !== null);
-  const maxN = Math.max(1, ...points.map((b) => b.n));
-  const label = `Calibration chart. ${points
-    .map((b) => `Said ${CONFIDENCE_LABELS[b.confidence]} and got ${b.correct} of ${b.n} right.`)
-    .join(" ")}`;
+function CalibrationChart({ series, provisional }: { series: CalibrationSeries[]; provisional: boolean }) {
+  const points = series.flatMap(({ name, kind, buckets }) =>
+    buckets.flatMap((b) => b.accuracy === null ? [] : [{ ...b, accuracy: b.accuracy, name, kind }]),
+  );
+  const maxN = Math.max(1, ...points.filter((b) => b.kind === "learner").map((b) => b.n));
+  const label = `Calibration chart. ${points.map((b) =>
+    `${b.name} reported ${CONFIDENCE_LABELS[b.confidence]} and got ${b.correct} of ${b.n} right.`,
+  ).join(" ")}`;
 
   return (
     <figure className="pv-chart" data-provisional={provisional || undefined}>
       <div role="img" aria-label={label}>
         <div aria-hidden="true">
-          <p className="pv-chart__axis">How often you were right</p>
+          <p className="pv-chart__axis">How often the answers were right</p>
           <div className="pv-chart__plot">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
               <line className="pv-chart__ideal" x1="0" y1="100" x2="100" y2="0" vectorEffect="non-scaling-stroke" />
@@ -349,25 +398,25 @@ function CalibrationChart({ buckets, provisional }: { buckets: CalibrationBucket
             ))}
             {points.map((b) => (
               <span
-                key={b.confidence}
+                key={`${b.kind}-${b.confidence}`}
                 className="pv-chart__point"
-                data-flip={b.confidence > 0.8 || undefined}
-                data-upper={(b.accuracy ?? 0) >= 0.9 || undefined}
-                style={{ left: `${b.confidence * 100}%`, bottom: `${(b.accuracy ?? 0) * 100}%` }}
+                data-model={b.kind === "model" || undefined}
+                data-flip={b.kind === "learner" && b.confidence > 0.8 || undefined}
+                data-upper={b.kind === "learner" && b.accuracy >= 0.9 || undefined}
+                style={{ left: `${b.confidence * 100}%`, bottom: `${b.accuracy * 100}%` }}
               >
-                <span className="pv-chart__dot" style={{ width: `${10 + 10 * Math.sqrt(b.n / maxN)}px` }} />
+                <span className="pv-chart__dot" style={b.kind === "learner" ? { width: `${10 + 10 * Math.sqrt(b.n / maxN)}px` } : undefined} />
                 <span className="pv-chart__n">
                   {b.correct}/{b.n}
                 </span>
               </span>
             ))}
           </div>
-          <p className="pv-chart__axis pv-chart__axis--x">How sure you said you were</p>
+          <p className="pv-chart__axis pv-chart__axis--x">Reported confidence</p>
         </div>
       </div>
       <figcaption className="small muted">
-        Each dot is one confidence level, labeled right/answered. On the dashed line you were right as often as
-        you said; below it, you were overconfident. Bigger dots hold more answers.
+        On the dashed line, the reported confidence matches the percent right. Each point shows right/answered.
       </figcaption>
     </figure>
   );
