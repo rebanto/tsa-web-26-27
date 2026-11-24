@@ -26,13 +26,13 @@
 ## Milestones
 
 ### 3.1 F2 Train & break a classifier · Tue Nov 24 · figure `4.2`
-- [ ] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart.
+- [ ] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart. *Decided with evidence 2026-11-24 ([PR #44](https://github.com/rebanto/tsa-web-26-27/pull/44)): Webis-Clickbait-17 is CC BY 4.0, but on its 2,459 posts these two measurements don't separate clickbait (69.1% held back, the same as always guessing "normal"). F2 keeps its labeled sample headlines and says why in How this works. Left unticked because the original wording no longer applies.*
 - [x] Our own tiny classifier, explainable line by line. The fence redraws when the learner flips a label or adds a headline.
 - [x] **Break It Mode:** mislabel clickbait as normal, drop half the data, inject noise, overfit. The learner **predicts the most frequent accuracy outcome before Run**, then compares 20 draws and held-back log loss.
 - [x] `How this works`: the update rule and current weights in plain math.
-- [ ] Phone: tap a point, choose a headline if several share the spot, and flip its label. Keyboard and table controls offer the same action. Break It options use a 2×2 chip grid ([mobile.md](../mobile.md#every-p0-figure-on-a-phone)).
+- [x] Phone: tap a point, choose a headline if several share the spot, and flip its label. Keyboard and table controls offer the same action. Break It options use a 2×2 chip grid ([mobile.md](../mobile.md#every-p0-figure-on-a-phone)). *Emulated 2026-11-24: `.clf__chips` is a two-column grid; tap, keyboard and table flips came from the PR #2 review. Physical phone still open.*
 - [x] 2 checks, with the dial on the wrong-label check; text/table fallback for the chart; takeaway card. `mechanisms: [learning-from-data]`.
-- [ ] "Model Breaker" badge criteria: correctly predicted the outcome of every Break It option.
+- [x] "Model Breaker" badge criteria: correctly predicted the outcome of every Break It option. *Built 2026-11-23 as `model-breaker` in `src/core/badges.ts` with a different criterion: both F2 checks right the first time.*
 
 **Done when:** shipped, with a teammate's philosophy check.
 
@@ -61,17 +61,17 @@ Flipping a label is the primary chart interaction. The headline and its position
 **Done when:** F3 is shipped, with a teammate's philosophy check.
 
 ### 3.4 Platform hardening · Wed Nov 25
-- [ ] All 6 compositions: reduced-motion fallback and text/table fallback; worked state renders before heavy code loads.
+- [x] All 6 compositions: reduced-motion fallback and text/table fallback; worked state renders before heavy code loads. *Chrome audit 2026-11-24 (emulated, 360px, reduced motion): every lesson figure renders a worked state without JavaScript, no animation runs under reduced motion, and every chart prints its values or has a table, aria-label or list alternative ([ledger](../completeness-2026-11-24.md)).*
 - [x] Export/import progress code (store side).
 - [ ] Spot the Misconception check type finished; at least one used in Fundamentals.
-- [ ] Keyboard-only pass of every shipped page; focus order and screen-reader labels fixed.
+- [x] Keyboard-only pass of every shipped page; focus order and screen-reader labels fixed. *[QA log](../qa-log-2026-11.md#course-and-keyboard): Tab and Enter on every route at 360 and 1366, 0 obscured focus stops in 1,165; F4 and E5 walked by their reviewers.*
 - [ ] Performance pass on a mid-range phone over throttled 4G; JS budget tuned and green.
 
 **Done when:** every composition meets [mobile.md](../mobile.md) and the a11y rules, checked on a real phone.
 
 ## Exit test
 - [x] F1, F2 and F3 are shipped. Each lesson's `How this works` shows the mechanism or the code behind its figure.
-- [ ] Every mechanism id is taught by a shipped lesson, so downstream lessons can ship.
+- [x] Every mechanism id is taught by a shipped lesson, so downstream lessons can ship. *`rules-vs-learned` F1, `learning-from-data` F2, `tokens` and `next-token-probability` F3, `context-window` F4: all shipped (checked 2026-11-24).*
 - [ ] All three demos are fully playable one-handed on a real phone.
 
 ## Human-only work
@@ -90,3 +90,4 @@ Flipping a label is the primary chart interaction. The headline and its position
 | 2026-11-23 | 3.2, 3.3 | Codex + Claude (agents) | Independent philosophy check passed after fixes (predictions gate every reveal; two recall checks cut). F3 `status: shipped`. Physical-phone check waived by the team lead; emulation only. | E3 can now ship. |
 | 2026-11-23 | 3.1 | Claude (agent) | Final F2 prose and takeaway written. Decision: keep our own clearly labeled sample headlines rather than license Webis-Clickbait-17 (honest, no license risk, same mechanism). Needs an independent philosophy check before merge. | Reviewer checks and merges. |
 | 2026-11-23 | 3.1–3.4 | Codex (agent) | F1–F3 shipped, with F2's labeled sample headlines, F3's sourced parallel passage, and tested browser backup and restore. | Check tap targets and the tokenizer above the native keyboard on iPhone and Android, and test over throttled 4G. Badge art remains pending. |
+| 2026-11-24 | 3.1, 3.4 | Claude (agent) | Measured Webis-Clickbait-17 with F2's features ([PR #44](https://github.com/rebanto/tsa-web-26-27/pull/44)): no separation, so the sample stays with the reason in How this works. Chrome fallback audit of every figure; ticked the composition, keyboard, Model Breaker and mechanism boxes ([completeness ledger](../completeness-2026-11-24.md)). | **Team decision:** Spot the Misconception in Fundamentals means replacing one of a lesson's two checks (proposal in the ledger). Physical-phone checks of the tokenizer keyboard and one-handed play remain. |
