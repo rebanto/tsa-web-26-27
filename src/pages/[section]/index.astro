@@ -23,21 +23,12 @@ const info = SECTION_INFO[section];
 const allLessons = lessons();
 const numberedLessons = allLessons.map(({ data }) => data);
 const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
-const noun = section === "ethics" ? "case" : "lesson";
+const noun = "lesson";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const countLabel = plural(list.length, noun);
 
-const blurb: Record<Section, string> = {
-  fundamentals:
-    "Each lesson opens one working part of an AI system on a figure you can change, so you can see why it behaves the way it does.",
-  tools: "Real tools compared on the jobs students actually use them for. Every tool fact carries the date we checked it.",
-  ethics: "Real cases where an AI system changed what happened to someone. You read the record and make the call.",
-};
-const listLabel: Record<Section, string> = {
-  fundamentals: "List of figures",
-  tools: "Lessons compared",
-  ethics: "Case docket",
-};
+const blurb = "Real tools compared on the jobs students actually use them for. Every tool fact carries the date we checked it.";
+const listLabel = "Lessons compared";
 
 /** What the learner does in the figure, as a verb. */
 const MODE: Record<string, string> = {
@@ -100,7 +91,7 @@ const formatDate = (iso: string) =>
     <header class="sx-head">
       <h1 class="sx-head__title">{info.name}</h1>
       <p class="sx-head__question">{info.question}</p>
-      <p class="sx-head__blurb">{blurb[section]}</p>
+      <p class="sx-head__blurb">{blurb}</p>
       {
         list.length > 0 && (
           <p class="sx-head__count">
@@ -124,7 +115,7 @@ const formatDate = (iso: string) =>
       ) : (
         <section class="sx-list" aria-labelledby="sx-list-label">
           <h2 id="sx-list-label" class="sx-list__label">
-            {listLabel[section]}
+            {listLabel}
           </h2>
 
           {section === "tools" && (

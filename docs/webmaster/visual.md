@@ -23,7 +23,7 @@ The three registers are **roles**, not looks:
 | --- | --- | --- | --- | --- | --- |
 | Fundamentals (*How does it actually work?*) | **the manual** | inspects how something works | a list of numbered figures ("Fig. 1.1", "Fig. 1.2", …) | token tiles | Teenage Engineering manuals, Distill.pub figures |
 | Tools & Techniques (*How do you use it well?*) | **the workbench** | compares and operates | a comparison table | the claim-by-claim fact-check | nutrition labels, spec sheets |
-| Ethics (*What does it change for people?*) | **the casebook** | weighs evidence | a docket of numbered cases | what changed your mind | court dockets, case timelines |
+| Ethics (*What does it change for people?*) | **the casebook** | weighs evidence | a plain list of learning questions with saved completion | what changed your mind | court dockets, case timelines |
 
 **Shared:** everything else, meaning the grid, type family, controls, answer-reveal pattern, progress chrome and navigation. Three separate widget vocabularies would mean maintaining three sites.
 

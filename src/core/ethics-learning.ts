@@ -26,7 +26,7 @@ export const ETHICS_LEARNING_OUTCOMES: Readonly<Record<string, { question: strin
   },
   "e4-class-ai-policy": {
     question: "When does AI help replace your own learning?",
-    outcome: "Write classroom rules that protect the assessed skill, privacy and disclosure, then test difficult examples.",
+    outcome: "Write rules for AI help and disclosure, then test difficult examples involving learning and classmates’ data.",
   },
 };
 
@@ -67,7 +67,7 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     id: "verification",
     question: "What evidence needs checking?",
     detail: "Look for independent support and explain what would change your conclusion.",
-    lessonIds: ["e1-false-accusations", "e3-air-canada"],
+    lessonIds: ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy"],
   },
 ];
 
@@ -99,7 +99,8 @@ export function ethicsLearningState(lessons: readonly EthicsLessonRef[], events:
     published,
     done,
     total,
-    next: published.find((lesson) => !completedIds.has(lesson.id)),
+    next: published.find((lesson) => startedIds.has(lesson.id) && !completedIds.has(lesson.id))
+      ?? published.find((lesson) => !completedIds.has(lesson.id)),
     allComplete: total > 0 && done === total,
     completedIds,
     startedIds,
