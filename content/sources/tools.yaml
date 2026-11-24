@@ -269,11 +269,11 @@
   title: "Data controls in ChatGPT"
   authors: [OpenAI]
   url: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt"
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
-  usedIn: [t1-tool-guide, t4-model-detective]
+  accessed: "2026-11-24"
+  checkedOn: "2026-11-24"
+  usedIn: [t1-tool-guide, t4-model-detective, e6-energy-privacy-receipt]
   verified: true
-  note: "Personal ChatGPT Free, Plus and Pro workspaces share data by default. Data Controls lets users turn off Improve the model for everyone. Verified by Codex (agent) 2026-11-23 at the team lead's request: The Data Controls help page confirms personal workspace defaults and the setting for model improvement."
+  note: "Personal ChatGPT Free, Plus and Pro workspaces share data by default. Data Controls lets users turn off Improve the model for everyone. Verified by Codex (agent) 2026-11-23 at the team lead's request: The Data Controls help page confirms personal workspace defaults and the setting for model improvement. Rechecked by Claude (agent) 2026-11-24 for E6 in Chrome (page said “Updated: 9 hours ago”): “On personal workspaces with ChatGPT Free, Plus, or Pro, data sharing is enabled by default. You can turn off Improve the model for everyone”; “By default, OpenAI does not use content from ChatGPT Business, Enterprise, Edu, or ChatGPT for Healthcare workspaces to train its models”; “Managed workspaces can also have organization-level retention, Memory, compliance, and access settings”; “Self-service account deletion is not available in managed workspaces”; feedback (thumbs up or down) means “the entire conversation associated with that feedback may be used to train OpenAI models”. The page does not say whether people review chats."
 
 - id: wolfram-algebra-examples
   kind: web
