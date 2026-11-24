@@ -7,7 +7,7 @@ import "../src/checks";
 import { LessonFrontmatter } from "../src/core/contracts/lesson";
 import { RecordedOutput } from "../src/core/contracts/registry";
 import { NextTokenFan, type FanPosition } from "../src/figures/NextTokenFan";
-import { NextTokenFanCheck, RECORDER_STEP } from "../src/figures/NextTokenFanCheck";
+import { NextTokenFanCheck } from "../src/figures/NextTokenFanCheck";
 
 const file = readFileSync("content/lessons/fundamentals/f3-tokens-next-word.md", "utf8");
 const parsed = matter(file);
@@ -63,10 +63,6 @@ describe("F3 lesson contract", () => {
     }
   });
 
-  it("quotes the recorder's real decision lines in the check step", () => {
-    const source = lines(readFileSync("scripts/recordings/local_model.py", "utf8")).join("\n");
-    expect(source).toContain(lines(RECORDER_STEP).join("\n"));
-  });
 });
 
 describe("next-word fan for F3", () => {

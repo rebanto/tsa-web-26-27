@@ -4,6 +4,14 @@ section: ethics
 order: 3
 title: "Who's responsible? (Air Canada)"
 status: shipped
+predict: "The airline's chatbot and policy page disagree about a refund. Which would you turn to while booking?"
+predictChoices:
+  - label: "The chatbot"
+    reply: "A direct answer is quick. Compare its promise with the page it sends you to."
+  - label: "The policy page"
+    reply: "See what the written policy says, then compare it with what the passenger was told."
+  - label: "An airline employee"
+    reply: "Think about exactly what you’d ask a person to confirm as the case unfolds."
 takeaway:
   howItWorks: "The chatbot gave instructions that conflicted with Air Canada's fare policy. The ruling leaves the chatbot's design unknown."
   so: "If you run a support bot, decide who will keep its answers accurate and where it should send people when it can't confirm a policy."
@@ -19,10 +27,22 @@ figure:
     steps:
       - heading: "Passenger asks about bereavement fares"
         fact: "In November 2022, after their grandmother died, Jake Moffatt asked Air Canada's website chatbot about reduced fares for bereavement travel."
+        source: moffatt-v-air-canada-2024
       - heading: "The chatbot gives wrong instructions"
         fact: "The chatbot said a traveler could request the reduced fare within 90 days of the ticket's issue date, even after flying. The page it linked to said the policy excluded requests made after travel."
+        source: moffatt-v-air-canada-2024
+        decision:
+          prompt: "Imagine you see both answers before paying. What do you do?"
+          choices:
+            - label: "Book and save the chatbot reply"
+              reply: "You secure a ticket now and keep a record of the promise. You still risk paying the higher fare."
+            - label: "Follow the written policy"
+              reply: "You avoid counting on a later refund. You have to sort out the discount before you fly."
+            - label: "Ask the airline to confirm the refund in writing"
+              reply: "You might resolve the conflict before paying. Waiting for an answer can cost time when you need to travel."
       - heading: "Moffatt requests the discount"
         fact: "Moffatt relied on the chatbot when booking two flights and applied within 90 days. Air Canada acknowledged the chatbot's words were misleading. The parties could not resolve the refund request."
+        source: moffatt-v-air-canada-2024
 checks:
   - id: e3-ruling-liability
     type: ruling
@@ -57,10 +77,22 @@ sources: [moffatt-v-air-canada-2024]
 terms: ["Five Ethical Lenses"]
 ---
 
-You're buying a ticket to get to a funeral. The airline's chatbot says you can ask for a lower fare after you fly. The policy page it links to says the opposite. Which answer would you trust while you're trying to book?
+<!-- step: Compare the airline’s answers -->
 
-That's what Jake Moffatt faced in [*Moffatt v. Air Canada*](/references/#moffatt-v-air-canada-2024). The timeline follows the advice, the bookings and the request for a discount. Make your call before opening the outcome.
+You're buying a ticket to get to a funeral. The chatbot says you can ask for a lower fare after you fly. Its link says the opposite. That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
 
-Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to work through your choice. Who saves time when a bot handles questions, and who loses money when the answer is wrong? What would let the passenger know an answer needs checking? Who can fix it if a policy changes?
+1. Reveal the next fact and compare the two instructions.
+2. Choose what you’d do before paying and read the trade-off.
+3. Reveal the last fact to see what Moffatt did.
 
-The [decision](/references/#moffatt-v-air-canada-2024) describes the reply and its effect on Moffatt. It leaves open how the chatbot produced the words. If a support bot uses a language model to predict the next piece of text, it can assemble a convincing policy answer without checking the policy. The cost to the passenger comes from relying on the wrong instructions, whatever produced them.
+<!-- figure -->
+
+<!-- step: Separate the answer from its cause -->
+
+The [decision](/references/#moffatt-v-air-canada-2024) records what the chatbot said and what happened to Moffatt. It leaves open how the chatbot produced the words.
+
+A support bot that predicts the next piece of text can put together a convincing policy answer without checking the policy. The passenger risks losing money by relying on the wrong instructions, whatever produced them.
+
+<!-- step: Decide who should answer for it -->
+
+Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your call. Who saves time when a bot handles questions? Who loses money if the answer is wrong? What would help a passenger check the answer, and who can fix it when the policy changes?

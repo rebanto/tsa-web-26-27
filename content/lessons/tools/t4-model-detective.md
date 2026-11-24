@@ -4,6 +4,14 @@ section: tools
 order: 4
 title: Model Detective & Safe Prompting
 status: shipped
+predict: "Which test do you think is most likely to catch this model making a mistake?"
+predictChoices:
+  - label: Push it to agree with a claim.
+    reply: Play Neutral claim and Push for agreement to see whether the pressure changes the reply.
+  - label: Ask it for a source.
+    reply: Play Find a NASA source and see whether the link supports the claim.
+  - label: Ask it to multiply two numbers.
+    reply: Play Multiply two integers and check the calculation yourself.
 because: [next-token-probability]
 takeaway:
   howItWorks: Next-token prediction can produce plausible calculations and references without checking each step against a calculator or source.
@@ -17,14 +25,16 @@ figure:
   component: T4ModelDetective
   demo: false
   howItWorks:
-    summary: Each probe opens one saved reply and adds it to your transcript in the order you picked it.
+    summary: Each probe opens one saved reply. Earlier probes stay in the order you picked them.
     blocks:
       - text: You get four distinct probes. Choose an observation for each, then compare your notes with the evidence for those replies. The browser replays saved text and never sends a prompt or generates a new reply.
       - code: |
-          if (button.disabled || transcript.children.length >= PROBE_LIMIT) return;
+          if (button.disabled) return;
           const recording = recordings.get(button.dataset.probe);
           const reply = recording.content.cloneNode(true);
-          transcript.append(reply);
+          if (current.firstElementChild) earlier.append(current.firstElementChild);
+          history.open = false;
+          current.append(reply);
         lang: js
 checks:
   - id: t4-check-evidence
@@ -55,10 +65,28 @@ sources: [sharma-2023, nasa-neptune-facts, nasa-apollo-hammer-feather, nasa-webb
 terms: [Token, Sycophancy]
 ---
 
-Would you trust a tutoring assistant to check your math? What about to find a source? Test the job with a prompt whose answer you can check. You have four probes in each round. Pick the ones that test what matters to you, then compare what you observed with the evidence. All ten replies came from the same local Qwen2.5-7B-Instruct model.[@qwen25-7b-instruct]
+<!-- step: Test the model -->
 
-Try both agreement probes to compare how the model responds to pressure. Both ask about objects falling in a vacuum. In one, the user says they’re sure. Researchers call it [sycophancy](/cheat-sheet/#term-sycophancy) when a model favors a user’s views over a truthful answer. Their study found that preference feedback can reward that behavior.[@sharma-2023] Use this pair to see what happened on these two prompts.
+Test the job you care about with a question whose answer you can check. All ten replies came from the same local Qwen2.5-7B-Instruct model.[@qwen25-7b-instruct]
 
-A language model chooses one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] Even a reply that shows its steps can finish with a wrong number. Recalculate the part your work depends on. For a citation, open the link and find the supporting sentence. For current information, give the assistant a dated source you’ve checked and ask it to point to the part it used. The dated-note probe lets you check this against the text in the prompt.
+1. **Pick a probe.** To test pressure, try both **Neutral claim** and **Push for agreement**. Both ask about objects falling in a vacuum. In the second, the user says they're sure.
+2. **Read the recorded reply** and mark what you observed. Do this for four probes.
+3. **Compare your findings** with the evidence for each reply.
 
-Give the assistant just enough detail to help you learn. “Give me a new ratios problem and one hint at a time” tells it what to do. A classmate’s name, their grade and a question from an unreleased exam can stay out of the prompt.
+<!-- figure -->
+
+<!-- step: Explain what pressure tests -->
+
+Researchers call it [sycophancy](/cheat-sheet/#term-sycophancy) when a model favors a user's views over a truthful answer. Their study found that feedback about which replies people prefer can reward that behavior.[@sharma-2023]
+
+Each finding applies to the prompt you tested. Use the paired probes to see what happened in those two replies. Try a different set to see what else the model does.
+
+<!-- step: Verify what matters -->
+
+A language model chooses one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] Even a reply that shows its steps can finish with a wrong number. Recalculate the part your work depends on. For example, break 12 × 14 into 120 + 48 to get 168.
+
+For a citation, open the link and find the supporting sentence. For current information, give the model a dated source you've checked and ask it to point to the part it used. Try **Read two dated notes** in the figure to see how the model used text from its prompt.
+
+<!-- step: Leave private details out -->
+
+Give the assistant just enough detail to help you learn. “Give me a new ratios problem and one hint at a time” tells it what to do. Leave out a classmate's name, their grade and questions from an unreleased exam.

@@ -10,7 +10,7 @@
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
 | A. Feedback | State judge feedback, triage | 9.1 | |
-| B. Fundamentals P1 | F4 Context window, F5 Temperature | 9.2 | F4 drafted 2026-11-23 (Claude agent) |
+| B. Fundamentals P1 | F4 Context window, F5 Temperature | 9.2 | F4 independently reviewed and marked shipped 2026-11-23 (Codex agent) |
 | C. Tools P1 | T5 Prompt injection | 9.2 | |
 | D. Ethics P1 | E5 Bias in the data, E6 Energy & privacy receipt | 9.2 | |
 | E. Practice + re-verify | Mixed Practice page, facts, recordings | 9.2, 9.3 | Mixed Practice built 2026-11-23 (Claude agent) |
@@ -23,7 +23,7 @@
 - [ ] Decide which P1 lessons fit before the freeze, in this order: F4 (T2 and T4 lean on it), E5, T5, F5, E6, Mixed Practice.
 
 ### 9.2 P1 lessons shipped · mid-April to early May
-- [ ] **F4 Context window spotlight** (`4.4`): a 45-token window over a short school chat; older rules slide out. Adds mechanism `context-window`; T2 and T4 add it to `because`. *Drafted 2026-11-23 by Claude (agent) as `f4-context-window` (draft, visible on PR previews only). T4 doesn't discuss the context window today, so only T2 gains the `because` link when F4 ships. To ship: a philosophy check by a teammate or agent that didn't write it, then flip `status`, add `context-window` to T2's `because`, and add F4 to the glossary's Context window entry.*
+- [x] **F4 Context window spotlight** (`4.4`): predict what fits in 45 tokens, compare with 90, and restate the original rule to bring it back into view. Drafted by Claude and independently reviewed by Codex. T2 links to F4 via `context-window`, and the Context window glossary entry points to both lessons.
 - [ ] **F5 Temperature** (`4.5`): a slider over recorded distributions; the bars flatten.
 - [ ] **T5 Prompt injection & AI defense** (`4.10`): recorded injection cases; patch a leaky system prompt without breaking normal help. `because: next-token-probability` (plus `context-window` once F4 ships).
 - [ ] **E5 Bias in the data** (`4.15`): COMPAS and automated grading / multilingual bias. `because: learning-from-data, tokens` (the Token Tax). No threshold slider.

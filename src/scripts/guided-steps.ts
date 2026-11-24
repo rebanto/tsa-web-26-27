@@ -32,11 +32,6 @@ function init(article: HTMLElement) {
 
   let reached = Math.min(steps.length - 1, Math.max(0, Number(read(reachedKey) ?? 0) || 0));
   if (read(ALL_KEY) === "1") reached = steps.length - 1;
-  // A link into the middle of a lesson opens everything up to that point.
-  const hashTarget = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-  const hashStep = hashTarget ? steps.findIndex((s) => s.contains(hashTarget)) : -1;
-  if (hashStep > reached) reached = hashStep;
-
   function render() {
     steps.forEach((step, i) => {
       step.hidden = i > reached;
@@ -45,6 +40,8 @@ function init(article: HTMLElement) {
     });
     links.forEach((link, i) => {
       link.dataset.state = i < reached ? "done" : i === reached ? "current" : "upcoming";
+      if (i === reached) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
     });
     if (showAll) showAll.hidden = reached === steps.length - 1;
   }
@@ -58,6 +55,22 @@ function init(article: HTMLElement) {
       step.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
       step.querySelector<HTMLElement>(".gstep__title")?.focus({ preventScroll: true });
     }
+  }
+
+  // A link into a hidden step works both on arrival and during the lesson.
+  function revealHashTarget() {
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    const index = steps.findIndex((step) => step.contains(target));
+    if (index < 0) return;
+    if (index > reached) reveal(index, false);
+    target.scrollIntoView();
   }
 
   steps.forEach((step, i) => {
@@ -95,7 +108,8 @@ function init(article: HTMLElement) {
   document.addEventListener("syw:predicted", showPrediction);
 
   render();
-  if (hashTarget) hashTarget.scrollIntoView();
+  revealHashTarget();
+  window.addEventListener("hashchange", revealHashTarget);
 }
 
 document.querySelectorAll<HTMLElement>("article.lesson[data-lesson]").forEach(init);
