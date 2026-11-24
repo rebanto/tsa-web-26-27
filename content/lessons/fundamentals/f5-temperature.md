@@ -1,0 +1,103 @@
+---
+# cspell:ignore softmax logits logit logsumexp multinomial probs
+id: f5-temperature
+section: fundamentals
+order: 5
+title: "Temperature: how random is the next word?"
+status: draft
+predict: "The model finishes “Students learn best when they…”. You raise the temperature from 0.2 to 1.5. What happens to its chances for the next token?"
+predictChoices:
+  - label: "The top token gets even more likely"
+    reply: "Slide from 0.2 to 1.5 and watch the tallest bar."
+  - label: "The chances spread out"
+    reply: "Slide from 0.2 to 1.5 and compare the top bar with All other tokens."
+  - label: "Nothing changes"
+    reply: "Slide from 0.2 to 1.5 and check whether any percentage moves."
+mechanisms: [temperature]
+takeaway:
+  howItWorks: "Temperature divides the model’s scores before they become chances. A low value makes the top token even more likely. A high value spreads the chances toward rarer tokens."
+  so: "A high temperature gives more varied replies and a low one more repeatable replies. Neither makes a claim true, so check facts either way."
+  sources: [jurafsky-martin-slp]
+figure:
+  number: "4.5"
+  title: "Temperature reshapes the next-token chances"
+  interaction: experiment
+  composition: custom
+  component: F5Temperature
+  demo: false
+  howItWorks:
+    summary: "No model runs in your browser, and the browser computes no probabilities. We ran Qwen2.5-1.5B-Instruct once per prompt on our own computer and recorded the exact chances at each temperature. The slider only switches between those recorded rows."
+    blocks:
+      - code: |-
+          logits, _ = first_logits(model, ids)
+          for temperature in request["temperatures"]:
+              scaled = logits / float(temperature)
+              normalizer = torch.logsumexp(scaled, dim=0)
+              logprobs = scaled - normalizer
+              probs = torch.exp(logprobs)
+              rest = float(probs[others].sum())
+        lang: python
+        caption: "scripts/recordings/temperature_scan.py. One forward pass gives one score (logit) per entry in the model’s output. For each temperature, divide every score by it and take the softmax over all of them, in float64. Keep the top 5 and add up the exact chance of everything else."
+      - text: "In symbols: p(token) = exp(score ÷ T) ÷ Σ exp(score ÷ T), summed over all 151,936 scores. Dividing every score by the same positive T never changes their order; only the gaps between them shrink (T > 1) or grow (T < 1)."
+      - text: "A top-5 list from one temperature can’t be redrawn at another: the new chances depend on every score, including the ones not listed. That is why each temperature is recorded, never re-scaled here. The tests check every recorded chance against its score and temperature, and that the listed chances plus the rest add to 1."
+      - text: "The model’s output has 151,936 entries but its tokenizer uses 151,665 of them. The rest are unused slots. Their tiny share is counted in All other tokens, because the softmax covers every score, as the model’s own generation does."
+      - code: |-
+          generator = torch.Generator().manual_seed(int(seed))
+          torch.multinomial(torch.softmax(step / t, dim=0), 1, generator=generator)
+        lang: python
+        caption: "The recorded draws. At each step, pick one token at random by its chance at temperature t. A fixed seed makes each draw repeatable. Pure temperature sampling: no top-k or top-p cutoff."
+      - text: "At temperature 0 the recorder does not sample: it always takes the top token (greedy decoding), as in Lesson 3. Each reply restarts from the prompt, and the recorder checks that its first scores match the scan bit for bit."
+  config: {}
+checks:
+  - id: f5-check-order
+    type: multiple-choice
+    prompt: "For “Students learn best when they…”, you slide from 0.2 to 1.5. What happens to the five listed tokens?"
+    payload:
+      options:
+        - "They keep the same order, but the top token’s lead shrinks."
+        - "The least likely one moves to the top."
+        - "They all end up with the same chance."
+      answer: 0
+    explanation: "Temperature divides every score by the same number, so the order never changes. At 1.5, “are” still leads with 18%, but the others close in, and all other tokens together get 72%."
+    sources: [jurafsky-martin-slp]
+    model: Qwen/Qwen2.5-1.5B-Instruct
+    date: "2026-11-24"
+    confidence: true
+  - id: f5-check-true
+    type: multiple-choice
+    prompt: "Lesson 3’s Mars reply was recorded at temperature 0 and still named a person. What does a low temperature tell you about a reply?"
+    payload:
+      options:
+        - "The model stuck to its most likely tokens. The claim still needs a source."
+        - "The claim is accurate, because a low temperature removes mistakes."
+        - "The model checked a reference before it replied."
+      answer: 0
+    explanation: "A low temperature makes the model pick its likeliest tokens more often. Likely isn’t the same as true: nobody has walked on Mars yet."
+    sources: [jurafsky-martin-slp, nasa-mars-exploration]
+    model: Qwen/Qwen2.5-1.5B-Instruct
+    date: "2026-11-23"
+sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, qwen25-1-5b-generation-config, hf-generation-strategies, hf-generation-config, nasa-mars-exploration]
+terms: [Temperature, Token, Hallucination]
+---
+
+<!-- step: Turn up the temperature -->
+
+1. Leave **Students learn best when they…** picked. Slide **Temperature** from 0.2 to 1.5. Watch the top bar and **All other tokens**.
+2. Pick **The capital of France is…** and slide again.
+3. Open **Five recorded draws** and compare the replies at 0.2 and at 1.
+
+<!-- figure -->
+
+<!-- step: Divide the scores -->
+
+The model from Lesson 3 gives every possible next [token](/cheat-sheet/#term-token) a score. A step called softmax turns the scores into chances. [Temperature](/cheat-sheet/#term-temperature) divides every score first. [@jurafsky-martin-slp]
+
+Below 1, the gaps between scores grow, so the top token gets even more likely. Above 1, the gaps shrink: the top token loses chance, and the many rare tokens gain. The order never changes. At 1.5, “are” still leads, but all the other tokens together get 72%. Each one is unlikely, but together they take most of the chance.
+
+When the model is sure, like “Paris”, the top token stays far ahead even at 1.5.
+
+<!-- step: Roll the dice -->
+
+The most common way to choose the next token is to sample: pick it at random, by its chance. [@jurafsky-martin-slp] [@hf-generation-strategies] So the same prompt can get different replies. At temperature 0, our recorder always takes the top token instead, so its replies repeat.
+
+Qwen’s default settings sample at temperature 0.7 and keep only its most likely tokens. [@qwen25-1-5b-generation-config] [@hf-generation-config] A low temperature makes a reply more repeatable, but it doesn’t make the reply true. A likely reply can still be a [hallucination](/cheat-sheet/#term-hallucination), so check facts against a source.

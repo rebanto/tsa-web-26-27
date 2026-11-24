@@ -98,6 +98,12 @@
     "vmax",
     "annot",
     "wght",
-    "nums"
+    "nums",
+    "logit",
+    "logits",
+    "logsumexp",
+    "multinomial",
+    "probs",
+    "softmax"
   ]
 }
