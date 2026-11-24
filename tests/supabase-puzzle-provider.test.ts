@@ -8,7 +8,7 @@ vi.mock("../src/core/backend/supabase");
 const prompt = vi.fn();
 const profile = { nickname: "PuzzleOwl", friend_code: "ABCDEF1122" };
 const attempt = buildAttempt({
-  id: "pattern", title: "Pattern", type: "prediction", rating: 1200,
+  id: "pattern", title: "Pattern", type: "fact-check", rating: 1200,
 }, [], {
   at: 1700000000000, ms: 900, attemptId: "dc56d45d-6ff6-4b49-a818-005932e520be",
   answer: ["option"], correct: true, hintUsed: false,

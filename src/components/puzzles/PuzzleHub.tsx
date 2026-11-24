@@ -39,8 +39,8 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
           <a className="button button--primary" href={puzzleUrl(next.id)}>Start puzzle <span aria-hidden="true">→</span></a>
         </div>
         <div className="pz-preview">
-          <span className="pz-preview-label">{next.id === "students-learn" ? "Prompt excerpt" : "Your challenge"}</span>
-          <p>{previews[next.id]} {next.id === "students-learn" && <span className="pz-blank" aria-label="missing token">?</span>}</p>
+          <span className="pz-preview-label">Your challenge</span>
+          <p>{previews[next.id]}</p>
         </div>
       </div>
       <div className="pz-scorecard">

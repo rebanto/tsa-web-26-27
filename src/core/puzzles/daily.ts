@@ -1,12 +1,19 @@
 import { difficulty } from "./labels";
 import type { Puzzle } from "./schema";
 
+/** Longest daily puzzle, in seconds. The home card is a quick starter. */
+export const DAILY_PAR = 60;
+
 export function dailyCandidates(puzzles: readonly Puzzle[]) {
-  // The hero has no transcript drawer. Only offer prompts that stand on their own.
-  return puzzles.filter(({ rating, interaction, recording }) =>
+  // The home card shows the prompt, context and buttons, with no transcript
+  // drawer or evidence cards. Only offer one-decision puzzles that stand alone.
+  return puzzles.filter(({ rating, par, context, interaction, recording, evidence }) =>
     difficulty(rating) === "Starter"
+    && par <= DAILY_PAR
     && interaction.kind === "choose"
     && interaction.options.length <= 4
+    && !evidence
+    && !context?.includes("\n")
     && (!recording || recording.display === "review"));
 }
 
