@@ -6,16 +6,28 @@
  */
 import { RecordedOutput } from "./contracts/registry";
 import { ModelAnswerCapture } from "./contracts/model-answers";
+import { TemperatureScanFile, type TemperatureScan } from "./contracts/temperature-scan";
 import { recordedCatalogErrors } from "./recorded-validation";
 import { calibration } from "./selectors";
 
 const outputFiles = import.meta.glob<unknown>("/content/recorded/outputs/*.json", { eager: true, import: "default" });
+const scanFiles = import.meta.glob<unknown>("/content/recorded/temperature-scans/*.json", { eager: true, import: "default" });
 const answerFiles = import.meta.glob<unknown>("/content/recorded/model-answers/*.json", { eager: true, import: "default" });
 
 const outputList = Object.values(outputFiles).flatMap((data) => RecordedOutput.array().parse(data));
 const errors = recordedCatalogErrors(outputList);
 if (errors.length) throw new Error(errors.join("\n"));
 const outputs = new Map(outputList.map((output) => [output.id, output] as const));
+
+const scans = new Map(Object.values(scanFiles).flatMap((data) => TemperatureScanFile.parse(data)).map((scan) => [scan.id, scan] as const));
+for (const id of scans.keys()) if (outputs.has(id)) throw new Error(`Duplicate recorded output ID: ${id}`);
+
+/** F5: exact next-token distributions at several temperatures, from one forward pass. */
+export function recordedTemperatureScan(id: string): TemperatureScan {
+  const scan = scans.get(id);
+  if (!scan) throw new Error(`No temperature scan "${id}" in content/recorded/temperature-scans/.`);
+  return scan;
+}
 
 export function recordedOutput(id: string): RecordedOutput {
   const output = outputs.get(id);

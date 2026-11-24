@@ -1,0 +1,336 @@
+[
+  {
+    "id": "f5-temperature-subject",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "date": "2026-11-24",
+    "prompt": "Continue this sentence with one word only, with no introduction: My favorite school subject is",
+    "output": "Math.",
+    "edits": [],
+    "scan": {
+      "vocabularySize": 151936,
+      "candidates": [
+        {
+          "token": "Math",
+          "bytes": [
+            77,
+            97,
+            116,
+            104
+          ],
+          "logit": 27.830930709838867
+        },
+        {
+          "token": "math",
+          "bytes": [
+            109,
+            97,
+            116,
+            104
+          ],
+          "logit": 25.761884689331055
+        },
+        {
+          "token": "Physics",
+          "bytes": [
+            80,
+            104,
+            121,
+            115,
+            105,
+            99,
+            115
+          ],
+          "logit": 21.158329010009766
+        },
+        {
+          "token": "History",
+          "bytes": [
+            72,
+            105,
+            115,
+            116,
+            111,
+            114,
+            121
+          ],
+          "logit": 21.00747299194336
+        },
+        {
+          "token": "history",
+          "bytes": [
+            104,
+            105,
+            115,
+            116,
+            111,
+            114,
+            121
+          ],
+          "logit": 20.986621856689453
+        }
+      ],
+      "rows": [
+        {
+          "temperature": 0.2,
+          "logNormalizer": 139.1546856944343,
+          "logprobs": [
+            -0.00003214523997030483,
+            -10.345262247779033,
+            -33.36304064438548,
+            -34.11732073471751,
+            -34.22157641098704
+          ],
+          "p": [
+            0.9999678552766824,
+            0.00003214472331604747,
+            3.2405262858746484e-15,
+            1.5241786277310135e-15,
+            1.373277177824434e-15
+          ],
+          "rest": 8.503913378101468e-17
+        },
+        {
+          "temperature": 0.5,
+          "logNormalizer": 55.67769365783085,
+          "logprobs": [
+            -0.015832238153116407,
+            -4.153924279168741,
+            -13.36103563781132,
+            -13.662747673944132,
+            -13.704449944451945
+          ],
+          "p": [
+            0.9842924329214986,
+            0.01570267374075419,
+            0.0000015753459833995575,
+            0.0000011650486945255226,
+            0.0000011174626381371165
+          ],
+          "rest": 0.0000010354804322089495
+        },
+        {
+          "temperature": 0.7,
+          "logNormalizer": 39.80947794864049,
+          "logprobs": [
+            -0.05100550601353859,
+            -3.0067855353104136,
+            -9.58329364862654,
+            -9.798802245864263,
+            -9.82858958194127
+          ],
+          "p": [
+            0.950273438299606,
+            0.04945038005452894,
+            0.0000688697410342131,
+            0.00005551805660646277,
+            0.00005388870903080507
+          ],
+          "rest": 0.00009790513919108125
+        },
+        {
+          "temperature": 1,
+          "logNormalizer": 27.95624856310533,
+          "logprobs": [
+            -0.12531785326646272,
+            -2.194363873774275,
+            -6.797919553095564,
+            -6.9487755711619705,
+            -6.969626706415877
+          ],
+          "p": [
+            0.8822164426363822,
+            0.11142942214211018,
+            0.0011160947099296149,
+            0.000959809653120099,
+            0.000940003737714718
+          ],
+          "rest": 0.0033382271207428736
+        },
+        {
+          "temperature": 1.5,
+          "logNormalizer": 18.874249574967877,
+          "logprobs": [
+            -0.3202957684086307,
+            -1.6996597820805057,
+            -4.768696901628033,
+            -4.8692675803389704,
+            -4.883168337174908
+          ],
+          "p": [
+            0.725934296886814,
+            0.1827456868350604,
+            0.008491438132781793,
+            0.007678987470145685,
+            0.007572982216159772
+          ],
+          "rest": 0.0675766084590394
+        }
+      ]
+    },
+    "samples": [
+      {
+        "temperature": 0.2,
+        "seed": 0,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 1,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 2,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 3,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 4,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 0,
+        "output": "Math",
+        "bytes": [
+          77,
+          97,
+          116,
+          104
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 1,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 2,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 3,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 4,
+        "output": "Math.",
+        "bytes": [
+          77,
+          97,
+          116,
+          104,
+          46
+        ],
+        "finish": "stop"
+      }
+    ],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "modelDtype": "float32",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · float32 on cpu · temperature scan from one forward pass; greedy reply; seeded temperature sampling with no top-k or top-p · chat template: model default, including its default system message",
+      "responseId": "local-012e49913b6f00bac67e1843",
+      "requestedModel": "Qwen/Qwen2.5-1.5B-Instruct",
+      "recordedAt": "2026-11-24T09:14:00.718Z",
+      "requestSha256": "aad07ef7570bed6a7522333742595ad5d15048286c02a35628bef84ad023bfaa",
+      "rawResponseSha256": "d73f9dbde2b005ccce5f65ae70ff6d2379394111acbb8ff76cd0a9b1691cad30",
+      "sourceOutputSha256": "78cdb9735a25a7e64ac9b13dc7b31788864fd6534070591c5e6d6f71ff165d5e",
+      "outputSha256": "78cdb9735a25a7e64ac9b13dc7b31788864fd6534070591c5e6d6f71ff165d5e",
+      "maxOutputTokens": 16,
+      "topLogprobs": 5,
+      "temperatures": [
+        0.2,
+        0.5,
+        0.7,
+        1,
+        1.5
+      ],
+      "sampleTemperatures": [
+        0.2,
+        1
+      ],
+      "sampleSeeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  }
+]

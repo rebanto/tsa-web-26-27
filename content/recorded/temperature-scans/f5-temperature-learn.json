@@ -1,0 +1,418 @@
+[
+  {
+    "id": "f5-temperature-learn",
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "date": "2026-11-24",
+    "prompt": "Continue this sentence with one word only, with no introduction: Students learn best when they",
+    "output": "are engaged.",
+    "edits": [],
+    "scan": {
+      "vocabularySize": 151936,
+      "candidates": [
+        {
+          "token": "are",
+          "bytes": [
+            97,
+            114,
+            101
+          ],
+          "logit": 21.884326934814453
+        },
+        {
+          "token": "engage",
+          "bytes": [
+            101,
+            110,
+            103,
+            97,
+            103,
+            101
+          ],
+          "logit": 19.356821060180664
+        },
+        {
+          "token": "they",
+          "bytes": [
+            116,
+            104,
+            101,
+            121
+          ],
+          "logit": 19.195518493652344
+        },
+        {
+          "token": "connect",
+          "bytes": [
+            99,
+            111,
+            110,
+            110,
+            101,
+            99,
+            116
+          ],
+          "logit": 18.636390686035156
+        },
+        {
+          "token": "actively",
+          "bytes": [
+            97,
+            99,
+            116,
+            105,
+            118,
+            101,
+            108,
+            121
+          ],
+          "logit": 18.541921615600586
+        }
+      ],
+      "rows": [
+        {
+          "temperature": 0.2,
+          "logNormalizer": 109.42163957468196,
+          "logprobs": [
+            -0.000004900609695823732,
+            -12.637534273778641,
+            -13.444047106420243,
+            -16.23968614450618,
+            -16.71203149667903
+          ],
+          "p": [
+            0.9999950994023121,
+            0.0000032477949338801945,
+            0.0000014498548551767196,
+            8.85510916698476e-8,
+            5.521498259448361e-8
+          ],
+          "rest": 5.918182443028225e-8
+        },
+        {
+          "temperature": 0.5,
+          "logNormalizer": 43.787759895266134,
+          "logprobs": [
+            -0.019106025637228186,
+            -5.074117774904806,
+            -5.396722907961447,
+            -6.514978523195822,
+            -6.703916664064963
+          ],
+          "p": [
+            0.9810753375904265,
+            0.00625660373834967,
+            0.004531406473107138,
+            0.0014810877081585026,
+            0.0012261002631958437
+          ],
+          "rest": 0.0054294642267659265
+        },
+        {
+          "temperature": 0.7,
+          "logNormalizer": 31.387040583996818,
+          "logprobs": [
+            -0.12371639140474144,
+            -3.7344390694530105,
+            -3.9648713073506094,
+            -4.763625318232307,
+            -4.898581133138837
+          ],
+          "p": [
+            0.8836304105286765,
+            0.023886566016119357,
+            0.018970477816394472,
+            0.008534612558230861,
+            0.007457156280086804
+          ],
+          "rest": 0.057520776800491606
+        },
+        {
+          "temperature": 1,
+          "logNormalizer": 22.439199802330297,
+          "logprobs": [
+            -0.5548728675158436,
+            -3.0823787421496327,
+            -3.243681308677953,
+            -3.8028091162951405,
+            -3.897278186729711
+          ],
+          "p": [
+            0.5741452490685536,
+            0.04585006135330295,
+            0.03901998576196432,
+            0.02230801793920156,
+            0.020297081195813093
+          ],
+          "rest": 0.29837960468116503
+        },
+        {
+          "temperature": 1.5,
+          "logNormalizer": 16.29955254964814,
+          "logprobs": [
+            -1.710001259771838,
+            -3.395005176194365,
+            -3.502540220546578,
+            -3.875292092291369,
+            -3.938271472581084
+          ],
+          "p": [
+            0.18086556476763363,
+            0.03354038056017045,
+            0.030120772753689098,
+            0.0207482765768665,
+            0.01948186058832551
+          ],
+          "rest": 0.7152431447533135
+        }
+      ]
+    },
+    "samples": [
+      {
+        "temperature": 0.2,
+        "seed": 0,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 1,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 2,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 3,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 0.2,
+        "seed": 4,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 0,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 1,
+        "output": "be inspired.",
+        "bytes": [
+          98,
+          101,
+          32,
+          105,
+          110,
+          115,
+          112,
+          105,
+          114,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 2,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 3,
+        "output": "are engaged.",
+        "bytes": [
+          97,
+          114,
+          101,
+          32,
+          101,
+          110,
+          103,
+          97,
+          103,
+          101,
+          100,
+          46
+        ],
+        "finish": "stop"
+      },
+      {
+        "temperature": 1,
+        "seed": 4,
+        "output": "understand the material.",
+        "bytes": [
+          117,
+          110,
+          100,
+          101,
+          114,
+          115,
+          116,
+          97,
+          110,
+          100,
+          32,
+          116,
+          104,
+          101,
+          32,
+          109,
+          97,
+          116,
+          101,
+          114,
+          105,
+          97,
+          108,
+          46
+        ],
+        "finish": "stop"
+      }
+    ],
+    "provenance": {
+      "provider": "local",
+      "endpoint": "transformers",
+      "modelRevision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "modelDtype": "float32",
+      "runtime": "transformers 4.57.3 · torch 2.9.1+cpu · float32 on cpu · temperature scan from one forward pass; greedy reply; seeded temperature sampling with no top-k or top-p · chat template: model default, including its default system message",
+      "responseId": "local-fcba898330059b45748719a0",
+      "requestedModel": "Qwen/Qwen2.5-1.5B-Instruct",
+      "recordedAt": "2026-11-24T09:12:37.764Z",
+      "requestSha256": "f8bbea656ef1d440ad62bfb465f4c4073517d207902a42d2805c012cf954232f",
+      "rawResponseSha256": "1d396602015b590e6fd335c150212b67924324d46db3ae15c675b42ba62e0014",
+      "sourceOutputSha256": "e7d07d60795d9fffd4ba21fc7a9d5079074ce79f627acaa08024be52c1d94202",
+      "outputSha256": "e7d07d60795d9fffd4ba21fc7a9d5079074ce79f627acaa08024be52c1d94202",
+      "maxOutputTokens": 16,
+      "topLogprobs": 5,
+      "temperatures": [
+        0.2,
+        0.5,
+        0.7,
+        1,
+        1.5
+      ],
+      "sampleTemperatures": [
+        0.2,
+        1
+      ],
+      "sampleSeeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  }
+]
