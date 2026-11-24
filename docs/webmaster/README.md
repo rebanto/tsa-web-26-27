@@ -20,7 +20,7 @@ Release boundaries are in [the roadmap](../roadmap.md); shared behavior is in [l
 
 ## Release status · November 23, 2026
 
-All 11 P0 lessons (F1–F3, T1–T4 and E1–E4) are shipped on main. [WP8](work-packages/wp8-release-and-state.md) tracks the [browser QA sweep](qa-log-2026-11.md), [rating-form walk](presentation.md#make-every-rating-line-findable), [Resources and AI Reflection draft](ai-reflection-draft.md) and [interview pack draft](interview-pack.md).
+All 11 P0 lessons (F1–F3, T1–T4 and E1–E4) are shipped on main. [WP8](work-packages/wp8-release-and-state.md) tracks the [browser QA sweep](qa-log-2026-11.md), [rating-form walk](presentation.md#make-every-rating-line-findable), [Resources and AI Reflection draft](ai-reflection-draft.md) and [interview pack draft](interview-pack.md). The [completeness ledger (2026-11-24)](completeness-2026-11-24.md) classifies every open item as done, agent, in flight or people.
 
 The team still needs to run WP7 with students and lock the check list, test real phones and a Chromebook, run blind judging, get the advisor's rules and paperwork sign-off, rehearse and submit in myGATSA. The final model calibration run waits for the WP7 lock. The production freeze, release tag and submission record follow those gates.
 
