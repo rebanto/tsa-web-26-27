@@ -1,4 +1,4 @@
-// cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+// cspell:ignore Luccioni Jernite Strubell Delavande Pierrard Elsworth AnimateDiff gridline gridlines
 /**
  * E6 figure 4.16: the energy and privacy receipt. Two parts, one at a time:
  * published energy estimates on one log scale, and what four account types

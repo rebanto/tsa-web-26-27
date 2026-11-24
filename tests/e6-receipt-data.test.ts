@@ -1,4 +1,4 @@
-// cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+// cspell:ignore Luccioni Jernite Strubell Delavande Pierrard Elsworth AnimateDiff gridline gridlines
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "../scripts/lib/load-content";

@@ -4,7 +4,7 @@ section: ethics
 order: 6
 title: "The energy & privacy receipt"
 status: draft
-# cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+# cspell:ignore Luccioni Jernite Strubell Delavande Elsworth AnimateDiff denoising gridline gridlines
 predict: "One text answer, one generated image, one short generated video: which takes the most electricity?"
 predictChoices:
   - label: "The text answer"

@@ -1,4 +1,4 @@
-// cspell:ignore Luccioni Delavande Elsworth AnimateDiff
+// cspell:ignore Luccioni Jernite Strubell Delavande Pierrard Elsworth AnimateDiff gridline gridlines
 /**
  * E6 figure 4.16 data: the energy and privacy receipt. Every energy value is
  * one a source printed. The only change is the unit: Luccioni et al. report
