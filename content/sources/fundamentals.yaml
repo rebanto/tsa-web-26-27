@@ -81,7 +81,7 @@
   accessed: "2026-11-23"
   usedIn: [f1-rules-learned-eras, f2-train-and-break, f3-tokens-next-word, f4-context-window, t5-prompt-injection, f5-temperature]
   verified: true
-  note: "Background for F1 n-grams, F2 logistic regression and F3 tokenization, decoding and pretraining. F5: verified by Claude (agent) 2026-11-24 against the PDF of chapter 7 (draft of August 19, 2026): section 7.6.1 says greedy decoding always takes the highest-probability token and is deterministic; 7.6.2 says “the most common method for decoding in large language models involves sampling”; 7.6.3 says temperature sampling divides the logit by a temperature before the softmax, that τ < 1 raises the most probable tokens and lowers rare ones (as τ approaches 0 it becomes greedy), and that τ > 1 flattens the distribution; 7.6.4 covers top-k and top-p. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the August 19, 2026 draft. F3 uses chapter 2 section 2.4 for byte-pair tokenization and chapter 7 sections 7.6 and 7.7 for decoding and negative log loss (equation 7.54). Chapters 3 and 4 cover the topics used by F1 and F2."
+  note: "Background for F1 n-grams, F2 logistic regression and F3 tokenization, decoding and pretraining. F5: verified by Claude (agent) 2026-11-24 against the PDF of chapter 7 (draft of August 19, 2026): section 7.6.1 says greedy decoding always takes the highest-probability token and is deterministic; 7.6.2 says “the most common method for decoding in large language models involves sampling”; 7.6.3 says temperature sampling divides the logit by a temperature before the softmax, that τ < 1 raises the most probable tokens and lowers rare ones (as τ approaches 0 it becomes greedy), and that τ > 1 flattens the distribution; 7.6.4 covers top-k and top-p. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the August 19, 2026 draft. F3 uses chapter 2 section 2.4 for byte-pair tokenization and chapter 7 sections 7.6 and 7.7 for decoding and negative log loss (equation 7.54). Chapters 3 and 4 cover the topics used by F1 and F2. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: downloaded the chapter 7 PDF (draft of August 19, 2026) and matched 7.6.1 (greedy decoding always takes the most likely token and is deterministic), 7.6.2 (“the most common method for decoding in large language models involves sampling”) and 7.6.3 (divide the logit by τ before the softmax; as τ approaches 0 it becomes greedy; τ > 1 flattens the distribution). 7.6.3 also says methods that favor the most probable words tend to be rated more factual, so F5 says a low temperature doesn’t make a reply true, not that it is no more accurate."
 
 - id: gneiting-raftery-2007
   kind: paper
@@ -130,7 +130,7 @@
   accessed: "2026-11-23"
   usedIn: [f1-rules-learned-eras, f3-tokens-next-word, f4-context-window, f5-temperature]
   verified: true
-  note: "The local recorder uses commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306. F5's temperature scans use the same commit in float32 (Claude agent, 2026-11-24). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the model card and Apache-2.0 LICENSE at the pinned commit. Checked the float32 CPU greedy recorder and recording provenance."
+  note: "The local recorder uses commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306. F5's temperature scans use the same commit in float32 (Claude agent, 2026-11-24). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the model card and Apache-2.0 LICENSE at the pinned commit. Checked the float32 CPU greedy recorder and recording provenance. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: at the pinned commit, the model card says apache-2.0, config.json has vocab_size 151936, and tokenizer_config.json’s 22 added tokens end at ID 151664 (151,665 IDs in use), as F5’s How this works says."
 
 - id: qwen25-1-5b-generation-config
   kind: software
@@ -142,7 +142,7 @@
   accessed: "2026-11-24"
   usedIn: [f5-temperature]
   verified: true
-  note: "The model's default generation settings at the pinned commit: do_sample true, temperature 0.7, top_p 0.8, top_k 20, repetition_penalty 1.1. Verified by Claude (agent) 2026-11-24 twice: fetched the file at this URL, and read the same file in the snapshot the recorder downloaded for that commit. F5's recordings do not use these settings: they record pure temperature scans, greedy replies and seeded samples with no top-k or top-p."
+  note: "The model's default generation settings at the pinned commit: do_sample true, temperature 0.7, top_p 0.8, top_k 20, repetition_penalty 1.1. Verified by Claude (agent) 2026-11-24 twice: fetched the file at this URL, and read the same file in the snapshot the recorder downloaded for that commit. F5's recordings do not use these settings: they record pure temperature scans, greedy replies and seeded samples with no top-k or top-p. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the raw file at the pinned commit and matched do_sample true, temperature 0.7, top_p 0.8, top_k 20 and repetition_penalty 1.1."
 
 - id: hf-generation-strategies
   kind: web
@@ -153,7 +153,7 @@
   accessed: "2026-11-24"
   usedIn: [f5-temperature]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-24 from a fetch of the page: “Greedy search is the default decoding strategy. It selects the next most likely token at each step.” and “Sampling, or multinomial sampling, randomly selects a token based on the probability distribution over the entire model's vocabulary.” The page does not discuss temperature itself."
+  note: "Verified by Claude (agent) 2026-11-24 from a fetch of the page: “Greedy search is the default decoding strategy. It selects the next most likely token at each step.” and “Sampling, or multinomial sampling, randomly selects a token based on the probability distribution over the entire model's vocabulary.” The page does not discuss temperature itself. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the page and matched both quotes. The page also says greedy search is the Transformers library’s default, so F5 cites it only for what sampling means, not for how apps are usually set up."
 
 - id: hf-generation-config
   kind: web
@@ -164,7 +164,7 @@
   accessed: "2026-11-24"
   usedIn: [f5-temperature]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-24 from a fetch of the page: do_sample is “Whether or not to use sampling ; use greedy decoding otherwise”; temperature is “The value used to module the next token probabilities” and is set in a model's generation_config.json (default 1.0 if unset); top_k keeps “The number of highest probability vocabulary tokens”; top_p keeps “the smallest set of most probable tokens with probabilities that add up to top_p or higher”. Supports “keep only its most likely tokens” for Qwen's top-k and top-p defaults."
+  note: "Verified by Claude (agent) 2026-11-24 from a fetch of the page: do_sample is “Whether or not to use sampling ; use greedy decoding otherwise”; temperature is “The value used to module the next token probabilities” and is set in a model's generation_config.json (default 1.0 if unset); top_k keeps “The number of highest probability vocabulary tokens”; top_p keeps “the smallest set of most probable tokens with probabilities that add up to top_p or higher”. Supports “keep only its most likely tokens” for Qwen's top-k and top-p defaults. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the page and matched the do_sample, temperature, top_k and top_p descriptions, including that each is read from a model’s generation_config.json."
 
 - id: qwen25-report-2024
   kind: paper
@@ -225,7 +225,7 @@
   accessed: "2026-11-23"
   usedIn: [f3-tokens-next-word, f5-temperature]
   verified: true
-  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: NASA lists robotic missions and describes astronauts reaching Mars as a future goal. NASA's Why Moon to Mars? architecture paper explicitly confirms that only robotic missions have explored Mars."
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: NASA lists robotic missions and describes astronauts reaching Mars as a future goal. NASA's Why Moon to Mars? architecture paper explicitly confirms that only robotic missions have explored Mars. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the page: Mars is “the only planet we know of inhabited entirely by robots”, and robotic missions are “pathfinders to eventually get astronauts to the surface”. Supports F5’s “nobody has walked on Mars yet”."
 
 - id: ville-de-paris-capital
   kind: web
