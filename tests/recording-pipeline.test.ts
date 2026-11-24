@@ -374,8 +374,9 @@ describe("free local provider", () => {
     expect(record.system).toBe(withSystem.system);
     expect(recordingIntegrityErrors(record)).toEqual([]);
     expect(recordingIntegrityErrors({ ...record, system: "A quietly different system message" }).join()).toMatch(/request provenance/);
-    const { system: _dropped, ...withoutSystem } = record;
-    expect(recordingIntegrityErrors(withoutSystem as typeof record).join()).toMatch(/request provenance/);
+    const withoutSystem = { ...record };
+    delete withoutSystem.system;
+    expect(recordingIntegrityErrors(withoutSystem).join()).toMatch(/request provenance/);
   });
 
   it("keeps the committed 1.5B float32 captures valid without a dtype field", () => {
