@@ -73,6 +73,7 @@ export async function captureCalibration(root: string, execute: boolean, retryIn
       const fingerprint = sha256(JSON.stringify(request));
       const stem = join(archive, `${check.checkId}-${fingerprint}`);
       const rawPath = stem + ".raw";
+      const pendingRawPath = rawPath + ".pending";
       const receiptPath = stem + ".receipt";
       const interruptedPath = stem + ".interrupted.receipt";
       const interrupted = existsSync(interruptedPath)
@@ -83,6 +84,9 @@ export async function captureCalibration(root: string, execute: boolean, retryIn
       if (existsSync(rawPath)) {
         raw = JSON.parse(readFileSync(rawPath, "utf8"));
       } else {
+        if (existsSync(pendingRawPath)) {
+          throw new Error(`${check.checkId}: a raw reply write was interrupted. Review the pending reply before resuming.`);
+        }
         if (existsSync(receiptPath)) {
           const receipt = Receipt.safeParse(JSON.parse(readFileSync(receiptPath, "utf8")));
           if (!receipt.success || receipt.data.state === "complete") {
@@ -116,8 +120,8 @@ export async function captureCalibration(root: string, execute: boolean, retryIn
           writeFileSync(receiptPath, JSON.stringify({ ...receipt, state: "failed", reason }));
           throw new Error(`${check.checkId}: capture stopped. Review the failed receipt. ${reason}`, { cause });
         }
-        writeFileSync(rawPath + ".pending", JSON.stringify(raw), { flag: "wx" });
-        renameSync(rawPath + ".pending", rawPath);
+        writeFileSync(pendingRawPath, JSON.stringify(raw), { flag: "wx" });
+        renameSync(pendingRawPath, rawPath);
         writeFileSync(receiptPath, JSON.stringify({ ...receipt, state: "complete" }));
       }
       const response = parseLocalResponse(request, raw);
