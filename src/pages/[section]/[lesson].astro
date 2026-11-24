@@ -75,15 +75,15 @@ const { Content } = lesson;
 </Base>
 
 <style>
-  :global(body:has(.lesson) .running-head .page) {
-    max-width: calc(var(--column) + 2 * var(--gutter));
-  }
-  :global(#main:has(> .lesson)) {
-    padding-top: var(--space-4);
+  /* The running head lines up with the lesson column, a step closer to it. */
+  :global(body:has(.lesson) .running-head) {
+    max-width: var(--column);
+    margin-inline: auto;
+    margin-bottom: var(--space-4);
   }
   @media (min-width: 900px) {
-    :global(#main:has(> .lesson)) {
-      padding-top: var(--space-5);
+    :global(body:has(.lesson) .running-head) {
+      margin-bottom: var(--space-5);
     }
   }
   .lesson-nav {

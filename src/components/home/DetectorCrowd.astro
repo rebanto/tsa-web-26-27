@@ -9,9 +9,11 @@
  *   none flagged it ...................... 91 − 89 = 2
  *
  * Status color is always paired with a shape (visual.md): flagged-by-all
- * figures carry an ✗ badge, partly-flagged figures are outlined, unflagged
- * figures are plain.
+ * figures are filled red, partly-flagged figures are outlined, unflagged
+ * figures are filled ink. The key comes before the crowd, so on a phone the
+ * reader knows what red means before scrolling through 91 figures.
  */
+import { lessons } from "../../core/content";
 const TOTAL = 91;
 const FLAGGED_BY_ANY = 89;
 const FLAGGED_BY_ALL = 18;
@@ -30,6 +32,8 @@ const layouts = [
   const rows = Math.ceil(TOTAL / layout.cols);
   return { ...layout, height: rows * 78 + 20 };
 });
+// The lesson built on this study, when it's on this build.
+const caseLesson = lessons("ethics").find((l) => l.data.id === "e1-false-accusations");
 ---
 
 <section class="crowd" aria-labelledby="crowd-title">
@@ -44,6 +48,11 @@ const layouts = [
 
   <figure class="figure crowd__figure">
     <div class="stage crowd__stage">
+      <ul class="crowd__legend">
+        <li><span class="key key--all" aria-hidden="true"></span><strong>18</strong> flagged as AI by all seven detectors</li>
+        <li><span class="key key--some" aria-hidden="true"></span><strong>71</strong> flagged by some of them</li>
+        <li><span class="key key--none" aria-hidden="true"></span><strong>2</strong> never flagged</li>
+      </ul>
       {
         layouts.map((layout) => (
           <svg
@@ -80,23 +89,20 @@ const layouts = [
           </svg>
         ))
       }
-      <ul class="crowd__legend">
-        <li><span class="key key--all" aria-hidden="true"></span><strong>18</strong> flagged as AI by all seven detectors</li>
-        <li><span class="key key--some" aria-hidden="true"></span><strong>71</strong> flagged by some of them</li>
-        <li><span class="key key--none" aria-hidden="true"></span><strong>2</strong> never flagged</li>
-      </ul>
     </div>
     <figcaption class="caption crowd__caption">
-      The same detectors were "near-perfect" on essays by US 8th graders. Same task, different writers.{" "}
+      The same detectors were “near-perfect” on essays by US 8th graders. Same task, different writers.{" "}
       <span class="crowd__source">Source: <a href="/references/#liang-2023">Liang et al., <cite>Patterns</cite>, 2023</a>.</span>
-      <a class="crowd__link" href="/ethics/">Read the Ethics cases</a>
     </figcaption>
   </figure>
+  <a class="crowd__link" href={caseLesson?.url ?? "/ethics/"}>
+    {caseLesson ? "Open the false-accusations case" : "Read the Ethics cases"}
+  </a>
 </section>
 
 <style>
   .crowd {
-    margin-top: var(--space-8);
+    margin-top: var(--space-7);
     padding-top: var(--space-6);
     border-top: var(--hairline);
   }
@@ -161,14 +167,15 @@ const layouts = [
     stroke-linecap: round;
     fill: none;
   }
+  /* The key, above the crowd, set off by a hairline. */
   .crowd__legend {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-6);
-    margin: var(--space-4) 0 0;
-    padding: var(--space-4) 0 0;
-    border-top: 1px solid var(--rule-strong);
+    margin: 0 0 var(--space-4);
+    padding: 0 0 var(--space-4);
+    border-bottom: 1px solid var(--rule-strong);
     max-width: none;
     font-size: var(--step--1);
   }
@@ -205,16 +212,17 @@ const layouts = [
   .crowd__caption {
     max-width: 44rem;
   }
-  /* One inline run: the source never splits from its label, and the link
-     keeps a tall tap area through padding that doesn't change line height. */
+  /* The source never splits from its label. */
   .crowd__source {
     white-space: nowrap;
   }
+  /* Same shape as the figure link above it ("How tokens… work"): its own
+     line, flush with the text's left edge, a full tap target. */
   .crowd__link {
-    display: inline-block;
-    margin-left: var(--space-2);
-    padding-block: var(--space-2);
-    margin-block: calc(-1 * var(--space-2));
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-top: var(--space-2);
     font-weight: 600;
   }
 </style>

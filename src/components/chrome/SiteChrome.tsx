@@ -4,11 +4,13 @@
  *   segments, the current section marked; tap for per-section counts) +
  *   fixed bottom tab bar (Learn, Progress, Cheat Sheet, References),
  *   safe-area aware.
- * - Desktop (≥ 900px): wordmark, the three sections with quiet done/total
- *   counts and running XP, then Progress, Cheat Sheet, References. The
- *   current page is marked with ink weight and an accent underline.
- * - Running head as a breadcrumb line, the sample-student ribbon, and the
- *   footer's "Outline AI-written examples" switch.
+ * - Desktop (≥ 900px): wordmark and the three sections with quiet done/total
+ *   counts on the left; running XP, Progress, Cheat Sheet, References on the
+ *   right. The current page is marked with ink weight and an accent underline.
+ * - XP appears once there is some: a new visitor's header has no "0 XP".
+ * - The sample-student ribbon, the running head (a breadcrumb line, rendered
+ *   statically inside <main> by Base.astro), and the footer's "Outline
+ *   AI-written examples" switch.
  */
 import { useEffect, useRef, useState } from "react";
 import { SITE } from "../../config/site";
@@ -25,10 +27,6 @@ export interface SiteHeaderProps {
   /** The lessons that count toward completion on this build. */
   siteLessons: SiteLessonRef[];
   currentPath: string;
-  runningHead?: {
-    full: string;
-    short: string;
-  };
 }
 
 /**
@@ -63,6 +61,8 @@ function XpTally({ xp, className }: { xp: number; className: string }) {
     const t = window.setTimeout(() => setBumped(false), 900);
     return () => window.clearTimeout(t);
   }, [xp]);
+  // Nothing to count yet: say nothing rather than "0 XP".
+  if (xp <= 0) return null;
   return (
     <a className={className} href="/progress/" data-bumped={bumped || undefined}>
       <span className="xp-tally__num">{xp.toLocaleString("en-US")}</span> XP
@@ -77,7 +77,7 @@ const UTILITY_LINKS = [
   { href: "/references/", label: "References" },
 ] as const;
 
-export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeaderProps) {
+export function SiteHeader({ siteLessons, currentPath }: SiteHeaderProps) {
   const { events, activeProfile, store } = useProgressEvents();
   const counts = completion(events, siteLessons);
   const totalDone = counts.fundamentals.done + counts.tools.done + counts.ethics.done;
@@ -131,11 +131,13 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                   </li>
                 );
               })}
-              <li className="desktop-nav__xp">
-                <XpTally xp={xp} className="xp-tally" />
-              </li>
             </ul>
             <ul className="desktop-nav__group desktop-nav__group--utility">
+              {xp > 0 && (
+                <li className="desktop-nav__xp">
+                  <XpTally xp={xp} className="xp-tally" />
+                </li>
+              )}
               {UTILITY_LINKS.map((link) => (
                 <li key={link.href}>
                   <a
@@ -153,10 +155,9 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
           <div className="mobile-status">
             <XpTally xp={xp} className="xp-tally" />
             <details className="mobile-meter" ref={meterRef}>
-              <summary
-                className="mobile-meter__summary"
-                aria-label={`Sections: ${totalDone} of ${totalAll} lessons done. Show each section`}
-              >
+              {/* The visible "3/14" is part of the name (WCAG 2.5.3, label in name). */}
+              <summary className="mobile-meter__summary">
+                <span className="visually-hidden">Sections: </span>
                 <span className="meter-segments" aria-hidden="true">
                   {SECTIONS.map((section) => {
                     const c = counts[section];
@@ -168,9 +169,10 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                     );
                   })}
                 </span>
-                <span className="mobile-meter__label" aria-hidden="true">
+                <span className="mobile-meter__label">
                   {totalDone}/{totalAll}
                 </span>
+                <span className="visually-hidden"> lessons done</span>
               </summary>
               <div className="mobile-meter__panel">
                 <ul className="mobile-meter__list">
@@ -219,17 +221,17 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
           </div>
         </div>
       )}
-
-      {runningHead && <RunningHead runningHead={runningHead} currentPath={currentPath} />}
     </>
   );
 }
 
 /**
  * The running head as a breadcrumb line: on a lesson, the section name links
- * back to the section index; the rest is plain metadata.
+ * back to the section index; the rest is plain metadata. Static (no client
+ * directive) and the first thing in <main>, so it sits inside a landmark. On a
+ * lesson it is a breadcrumb navigation; elsewhere a plain line.
  */
-function RunningHead({
+export function RunningHead({
   runningHead,
   currentPath,
 }: {
@@ -259,15 +261,18 @@ function RunningHead({
       </>
     );
   };
-  return (
-    <div className="running-head">
-      <div className="page">
-        <p className="running-head__line">
-          <span className="running-head__full">{render(runningHead.full)}</span>
-          <span className="running-head__short">{render(runningHead.short)}</span>
-        </p>
-      </div>
-    </div>
+  const line = (
+    <p className="running-head__line">
+      <span className="running-head__full">{render(runningHead.full)}</span>
+      <span className="running-head__short">{render(runningHead.short)}</span>
+    </p>
+  );
+  return parent ? (
+    <nav className="running-head" aria-label="Breadcrumb">
+      {line}
+    </nav>
+  ) : (
+    <div className="running-head">{line}</div>
   );
 }
 

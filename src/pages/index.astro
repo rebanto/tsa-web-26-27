@@ -6,8 +6,11 @@
  * Below, the working shown: a real recorded next-token figure (through its
  * provenance card) and the 91-essays detector figure from Liang et al.
  *
- * Phone order: sentence → three-section strip → warm-up → sample profile →
- * the figures.
+ * Order (phone and the left column on desktop): the page head (sentence,
+ * one line of reassurance, the one primary action and the sample profile),
+ * then the three sections, then the warm-up (beside them on desktop), then
+ * the figures. The action sits in the page head so it's above the fold at
+ * 1366×768 too.
  */
 import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
@@ -41,6 +44,8 @@ const first = capture.logprobs![0]!;
 const shown = first.top.slice(0, 3);
 const rest = Math.max(0, 1 - shown.reduce((sum, c) => sum + c.p, 0));
 const modelName = capture.model.split("/").at(-1);
+// The lesson that teaches this figure, when it's on this build.
+const tokensLesson = lessons("fundamentals").find((l) => l.data.id === "f3-tokens-next-word");
 ---
 
 <Base>
@@ -50,18 +55,17 @@ const modelName = capture.model.split("/").at(-1);
       <h1 id="intro-title" class="intro__title">
         Short, hands-on lessons on how AI works, how to use it well, and what it changes for people.
       </h1>
-      <p class="intro__note">No account needed. Start with a warm-up, then choose a lesson.</p>
+      <p class="intro__note">No account needed. Your progress stays in this browser.</p>
+    </div>
+    <div class="intro__actions">
+      {path[0] && <a class="button button--primary" href={path[0].url} data-continue data-path={continuePath}>Start lesson 1</a>}
+      <SampleProfileLink client:idle />
     </div>
 
     <div class="intro__sections" id="sections">
       <HomeSections client:idle entries={entries} />
     </div>
     <div class="intro__warmup"><HomeWarmup client:idle /></div>
-    <div class="intro__sample">
-      {path[0] && <a class="button button--primary" href={path[0].url} data-continue data-path={continuePath}>Start lesson 1</a>}
-      <SampleProfileLink client:idle />
-    </div>
-
   </section>
 
   <section class="working" aria-labelledby="working-title">
@@ -75,7 +79,7 @@ const modelName = capture.model.split("/").at(-1);
       <p>
         The first two choices both mean Paris. The second, <span lang="zh">巴黎</span>, is the same answer written in Chinese. The graph shows what the model expected to write.
       </p>
-      <a class="working__link" href="/fundamentals/">How tokens and next-word scores work</a>
+      <a class="working__link" href={tokensLesson?.url ?? "/fundamentals/"}>How tokens and next-word scores work</a>
     </div>
 
     <figure class="figure working__figure" aria-labelledby="working-caption">
@@ -140,8 +144,8 @@ const modelName = capture.model.split("/").at(-1);
   /* ---------- First screen ---------- */
   .intro {
     display: grid;
-    grid-template-areas: "title" "sections" "warmup" "sample";
-    gap: var(--space-3);
+    grid-template-areas: "title" "actions" "sections" "warmup";
+    gap: var(--space-4);
     padding-top: var(--space-2);
   }
   .intro__title-block {
@@ -155,7 +159,7 @@ const modelName = capture.model.split("/").at(-1);
   }
   .intro__title {
     max-width: 30ch;
-    margin: 0 0 var(--space-3);
+    margin: 0 0 var(--space-2);
     font-size: 1.5rem;
     font-weight: 650;
     line-height: 1.18;
@@ -169,18 +173,18 @@ const modelName = capture.model.split("/").at(-1);
   .intro__warmup :global(.comp-box) {
     margin: 0;
   }
-  /* One quiet line under the sections, part of the same column. */
-  .intro__sample {
+  /* The page head's one primary action, and the sample profile as a quiet link. */
+  .intro__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 var(--space-2);
-    grid-area: sample;
+    gap: 0 var(--space-4);
+    grid-area: actions;
     margin: 0;
     max-width: none;
     font-size: var(--step--1);
   }
-  .intro__sample :global(.sample-link) {
+  .intro__actions :global(.sample-link) {
     padding-inline: 0;
     font-size: var(--step--1);
   }
@@ -342,7 +346,7 @@ const modelName = capture.model.split("/").at(-1);
   .working {
     display: grid;
     gap: var(--space-5);
-    margin-top: var(--space-8);
+    margin-top: var(--space-7);
     padding-top: var(--space-6);
     border-top: var(--hairline);
   }
@@ -492,8 +496,8 @@ const modelName = capture.model.split("/").at(-1);
       grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
       grid-template-areas:
         "title warmup"
-        "sections warmup"
-        "sample warmup";
+        "actions warmup"
+        "sections warmup";
       grid-template-rows: auto auto 1fr;
       column-gap: var(--space-7);
       row-gap: var(--space-5);
@@ -551,7 +555,6 @@ const modelName = capture.model.split("/").at(-1);
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       column-gap: var(--space-8);
       align-items: start;
-      margin-top: var(--space-7);
     }
   }
   @media (min-width: 1200px) {

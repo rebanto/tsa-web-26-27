@@ -15,7 +15,7 @@ import "../styles/tool-browser.css";
 import { SITE } from "../config/site";
 import { lessons } from "../core/content";
 import { IS_PREVIEW_BUILD } from "../config/build";
-import { MobileTabBar, SiteFooterControls, SiteHeader, Wordmark } from "../components/chrome/SiteChrome";
+import { MobileTabBar, RunningHead, SiteFooterControls, SiteHeader, Wordmark } from "../components/chrome/SiteChrome";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 
 interface Props {
@@ -73,9 +73,10 @@ const currentPath = Astro.url.pathname;
         </div>
       </div>
     )}
-    <SiteHeader client:idle siteLessons={siteLessons} currentPath={currentPath} runningHead={runningHead} />
+    <SiteHeader client:idle siteLessons={siteLessons} currentPath={currentPath} />
     <slot name="masthead" />
     <main id="main" class="page" tabindex="-1">
+      {runningHead && <RunningHead runningHead={runningHead} currentPath={currentPath} />}
       <slot />
     </main>
     <footer class="site-footer">
@@ -99,7 +100,7 @@ const currentPath = Astro.url.pathname;
             <ul class="site-footer__links">
               <li><a href="/progress/">Progress</a></li>
               <li><a href="/cheat-sheet/">Cheat Sheet</a></li>
-              <li><a href="/references/">References and sources</a></li>
+              <li><a href="/references/">References</a></li>
               <li><a href="/about/">About</a></li>
             </ul>
           </div>
