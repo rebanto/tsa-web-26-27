@@ -4,7 +4,7 @@ section: tools
 order: 2
 title: Prompts & studying with AI
 status: shipped
-because: [next-token-probability]
+because: [next-token-probability, context-window]
 predict: "A chatbot solves 3x + 5 = 20. Which prompt do you think will help you explain the first step?"
 predictChoices:
   - label: Ask it to solve the equation.

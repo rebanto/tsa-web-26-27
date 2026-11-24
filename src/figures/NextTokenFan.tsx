@@ -32,11 +32,10 @@ export interface NextTokenFanProps {
   children?: ReactNode;
   /** Optional second provenance card for the fact-check step. */
   comparison?: ReactNode;
-  provenance?: ReactNode;
 }
 
 export function NextTokenFan({
-  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children, comparison, provenance,
+  prompt, positions, modelName, confidence: askConfidence = false, checkStep = false, children, comparison,
 }: NextTokenFanProps) {
   const name = useId();
   const promptDisplay = useRef<HTMLParagraphElement>(null);
@@ -137,7 +136,7 @@ export function NextTokenFan({
             </span>
           </p>}
 
-          <div className="fan__recording" data-ai-example>
+          <div className="fan__recording">
             <p className="fan__label" id={`${name}-caption`}>
               Next token {step + 1} of {positions.length}: the model&apos;s top {shown.length} candidates
             </p>
@@ -159,12 +158,7 @@ export function NextTokenFan({
                 <span className="fan__p mono">{percent(remainder)}</span>
               </li>
             </ul>
-            <p className="fan__note">
-              In this recording, the model chose the most likely token at each step (greedy decoding).
-              ␣ is a space that belongs to the token.
-            </p>
-
-            {provenance}
+            {shown.some((candidate) => candidate.token.startsWith(" ")) && <p className="fan__note">␣ marks a space.</p>}
           </div>
 
           {!checkStep && positions.length > 1 && (
