@@ -206,12 +206,11 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
       ) : (
         <>
           <p className="practice-start__count">
-            <strong>{plural(pool.length, "check")}</strong> ready
-            {missed > 0 && <>, {missed} you missed last time</>}.
+            <strong>{plural(pool.length, "check")}</strong> ready to practice
+            {missed > 0 && <>, including {missed} you missed last time</>}.
           </p>
           <p className="practice-start__text">
-            A round mixes up to {ROUND_SIZE} from across the course, missed ones first. Say how sure you are before you
-            check, and the summary shows how often you were right at each level.
+            A round is up to {ROUND_SIZE} of them, missed ones first. It’s only practice: it never changes your XP.
           </p>
           <div className="pv-actions">
             <button type="button" className="button" data-variant="primary" onClick={start}>
@@ -287,7 +286,7 @@ function RoundSummary({
         </div>
         {fixed > 0 && (
           <div className="pv-stat">
-            <p className="pv-stat__label">Missed in the lesson, right now</p>
+            <p className="pv-stat__label">Missed in the lesson, right this time</p>
             <p className="pv-stat__value">{fixed}</p>
           </div>
         )}
@@ -320,7 +319,10 @@ function RoundSummary({
 
       {levels.length > 0 && (
         <>
-          <h3 className="practice-h3">How sure you were vs. how often you were right</h3>
+          <h3 className="practice-h3">How sure vs. how right</h3>
+          <p className="practice-note practice-note--lead">
+            If you say 75% sure, you should be right about 3 times in 4. Here’s how your practice answers matched.
+          </p>
           {/* Keyboard users need to reach the horizontal scroll area at narrow widths. */}
           {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex */}
           <div className="pv-table-scroll" tabIndex={0} role="region" aria-label="Practice calibration table">

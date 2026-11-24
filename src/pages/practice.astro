@@ -41,7 +41,7 @@ const items: PracticeItem[] = path.flatMap((lesson) =>
   <div class="practice">
     <header class="pv-head">
       <h1>Mixed practice</h1>
-      <p class="lede">A few checks at a time from lessons you’ve done. Practice how sure you are, not your XP.</p>
+      <p class="lede">Redo a few checks from lessons you’ve done, mixed together. Say how sure you are each time, then see whether you were right as often as you thought.</p>
     </header>
     <PracticeRound client:load items={items} path={path.map((l) => ({ id: l.id, title: l.title, url: l.url }))} />
     <noscript><p>Practice rounds need JavaScript. Every check also works on its lesson page.</p></noscript>

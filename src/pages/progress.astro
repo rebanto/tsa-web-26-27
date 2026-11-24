@@ -21,7 +21,7 @@ const list = coursePath(lessons().map((l) => ({
 <Base title="Progress" runningHead={{ full: "Progress · XP, completion and calibration", short: "Progress" }}>
   <header class="pv-head">
     <h1>Progress</h1>
-    <p class="lede">Follow your work through the course. No account needed.</p>
+    <p class="lede">Your lessons, points and skills so far, saved in this browser. No account needed.</p>
   </header>
   <!-- The head's actions (next lesson, Mixed practice, the sample) depend on saved progress, so ProgressView renders them first. -->
   <ProgressView client:load lessons={list} model={modelCalibration()} />

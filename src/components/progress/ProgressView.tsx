@@ -152,17 +152,23 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
               </p>
             </div>
             <div className="pv-how">
-              <p className="pv-how__working">
-                {rightFirst} first {rightFirst === 1 ? "answer" : "answers"} right × {FACTUAL_CORRECT_XP} XP
-                {rulings > 0 && (
-                  <>
-                    {" "}
-                    + {rulings} Ethics {rulings === 1 ? "ruling" : "rulings"} × {ETHICS_STEP_XP} XP
-                  </>
-                )}
+              <p className="pv-how__plain">
+                XP are points: {FACTUAL_CORRECT_XP} for each check you get right on the first try, and{" "}
+                {ETHICS_STEP_XP} for each Ethics case you rule on.
               </p>
               <details className="pv-details disclosure">
                 <summary>How XP is counted</summary>
+                <p className="pv-how__working">
+                  {isSample ? "The sample student’s" : "Your"} total: {rightFirst} first{" "}
+                  {rightFirst === 1 ? "answer" : "answers"} right × {FACTUAL_CORRECT_XP} XP
+                  {rulings > 0 && (
+                    <>
+                      {" "}
+                      + {rulings} Ethics {rulings === 1 ? "ruling" : "rulings"} × {ETHICS_STEP_XP} XP
+                    </>
+                  )}{" "}
+                  = {xp} XP
+                </p>
                 <dl className="pv-rules">
                   <dt>Factual checks</dt>
                   <dd>
@@ -175,7 +181,7 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
                     wrong.
                   </dd>
                   <dt>How sure you said you were</dt>
-                  <dd>Never changes XP. It only feeds the calibration chart below.</dd>
+                  <dd>Never changes XP. It only feeds “How sure vs. how right” below.</dd>
                 </dl>
               </details>
             </div>
@@ -183,7 +189,7 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
 
           <section className="pv-section" aria-labelledby="pv-sections-title">
             <h2 id="pv-sections-title" className="pv-h2">
-              By section
+              Lessons
             </h2>
             <ul className="pv-sections">
               {SECTIONS.map((sec) => {
@@ -232,11 +238,23 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
 
           <Calibration buckets={calibration(answers)} model={model} isSample={isSample} />
           <section className="pv-section" aria-labelledby="progress-ethics-title">
-            <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
-            {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
+            <h2 id="progress-ethics-title" className="pv-h2">How you judge Ethics cases</h2>
+            <p className="pv-lead">
+              In Ethics lessons you rule on real cases. There’s no right or wrong ruling: this shows which questions
+              {isSample ? " the sample student" : " you"} leaned on and whether new evidence changed{" "}
+              {isSample ? "their" : "your"} mind.
+            </p>
+            {profile.rulings === 0 ? (
+              <p className="muted">
+                Nothing yet. <a href="/ethics/">Rule on an Ethics case</a> to see this.
+              </p>
+            ) : (
               <>
-                <p>New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
-                <p className="pv-lenses__label" id="pv-lenses-label">Lenses you weighed, most used first</p>
+                <p className="pv-fact">
+                  New evidence changed {isSample ? "their" : "your"} mind in{" "}
+                  <strong>{profile.shifted} of {plural(profile.rulings, "ruling")}</strong>.
+                </p>
+                <p className="pv-lenses__label" id="pv-lenses-label">Questions (lenses) weighed, most used first</p>
                 <ul className="pv-lenses" aria-labelledby="pv-lenses-label">
                   {profile.lenses.map(({ lens, count }) => (
                     <li key={lens}>
@@ -259,15 +277,18 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
 }
 
 const Badges = memo(function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lessonIds: readonly string[] }) {
-  const list = computeBadges(events, { lessonIds });
-  const earned = list.filter((b) => b.earned).length;
+  const all = computeBadges(events, { lessonIds });
+  // Earned first, as on most progress pages; each group keeps course order.
+  const list = [...all.filter((b) => b.earned), ...all.filter((b) => !b.earned)];
+  const earned = all.filter((b) => b.earned).length;
   return (
     <section className="pv-section" aria-labelledby="pv-badges-title">
       <h2 id="pv-badges-title" className="pv-h2">Skill badges</h2>
-      <p className="muted">
-        {earned} of {list.length} earned. Badges reward understanding, not clicks: right first answers, honest confidence,
-        and changing your mind when the evidence changes.
+      <p className="pv-lead">
+        A badge marks a skill, not a click: getting a lesson’s checks right the first time, being honest about how
+        sure you are, or changing your mind when the evidence changes. Each one says how to earn it.
       </p>
+      <p className="pv-fact"><strong>{earned} of {list.length}</strong> earned.</p>
       <ul className="badge-grid">
         {list.map((b) => (
           <li key={b.id} className="badge" data-earned={b.earned ? "" : undefined}>
@@ -301,19 +322,61 @@ function Calibration({ buckets, model, isSample = false }: {
   // Every recorded reply is parsed, unparsed or failed: n is the parsed ones.
   const modelReplies = model ? model.n + model.unparsed + model.failed : 0;
 
+  const levels = buckets.filter((b) => b.n > 0 && b.accuracy !== null);
+  const matched = isSample ? "the sample student’s confidence matched their answers" : "your confidence matched your answers";
+
   return (
     <section className="pv-section pv-cal" aria-labelledby="pv-cal-title">
-      <h2 id="pv-cal-title" className="pv-h2">Calibration</h2>
-      <div className="pv-cal__body">
-        <div>
-          <p className="pv-cal__question">When you say you’re 75% sure, are you right about 75% of the time?</p>
-          {total < 5 && (
-            <p className="small muted">
-              {total === 0
-                ? "Answer a check that asks how sure you are to see your own points."
-                : "Too early to see a pattern: with this few answers, one more can move a point a long way."}
-            </p>
-          )}
+      <h2 id="pv-cal-title" className="pv-h2">How sure vs. how right</h2>
+      <p className="pv-lead">
+        Some checks ask how sure you are before you answer. If you say 75% sure, you should be right about 3 times in 4.
+        This shows whether {matched}. It’s also called calibration.
+      </p>
+      {total === 0 ? (
+        <p className="muted">
+          Nothing yet. Answer a check that asks how sure you are, like the{" "}
+          <a href="/#warm-up">warm-up on the home page</a>, and your results show here.
+        </p>
+      ) : (
+        <>
+          <ul className="pv-match" aria-label="Results by how sure the answer was">
+            {levels.map((b) => {
+              const said = b.confidence;
+              const right = b.accuracy!;
+              const gap = right - said;
+              const verdict = Math.abs(gap) <= 0.1 ? "about as often as said" : gap > 0 ? "more often than said" : "less often than said";
+              return (
+                <li key={b.confidence} className="pv-match__row">
+                  <span className="pv-match__said">Said {CONFIDENCE_LABELS[said].toLowerCase()} sure</span>
+                  <span className="pv-match__bar" aria-hidden="true">
+                    <span className="pv-match__fill" style={{ width: `${right * 100}%` }} />
+                    <span className="pv-match__mark" style={{ left: `${said * 100}%` }} />
+                  </span>
+                  <span className="pv-match__result">
+                    Right <strong>{b.correct} of {b.n}</strong> ({Math.round(right * 100)}%), {verdict}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="small muted pv-match__key">
+            <span className="pv-match__key-fill" aria-hidden="true" /> how often right{" "}
+            <span className="pv-match__key-mark" aria-hidden="true" /> how sure {isSample ? "they" : "you"} said.{" "}
+            {total < 5
+              ? `Only ${plural(total, "answer")} so far: too few to show a pattern, since one more can change a lot.`
+              : `Based on ${plural(total, "first answer")} with a confidence rating.`}
+          </p>
+        </>
+      )}
+      {hasPoints && (
+        <details className="pv-details disclosure pv-cal__details">
+          <summary>See the details</summary>
+          <p className="pv-cal__details-lead">
+            The same results as a chart and a table, next to an AI model that answered the same checks, and how the
+            score is worked out.
+          </p>
+          <div className="pv-cal__body">
+          <div>
           {(total > 0 || model) && (
             <ul className="pv-cal__legend">
               {total > 0 && (
@@ -329,7 +392,7 @@ function Calibration({ buckets, model, isSample = false }: {
                 <li>
                   <span className="pv-cal__swatch" data-model aria-hidden="true" />
                   <span>
-                    <strong>{model.name}</strong>, a recorded AI model
+                    <strong>{model.name}</strong>, an AI model we recorded answering the same checks
                     <span className="pv-cal__meta">
                       Scored on {model.n} of {modelReplies} {modelReplies === 1 ? "reply" : "replies"} (n = {model.n}).
                       {" "}{model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"} had no readable
@@ -347,17 +410,14 @@ function Calibration({ buckets, model, isSample = false }: {
               )}
             </ul>
           )}
-        </div>
-        {hasPoints && (
+          </div>
           <div className="pv-cal__view">
             <CalibrationChart series={series} provisional={total < 5} />
-            <details className="pv-details disclosure">
-              <summary>Show the numbers as a table</summary>
-              <CalibrationTable series={series} />
-            </details>
           </div>
-        )}
-      </div>
+          </div>
+          <CalibrationTable series={series} />
+        </details>
+      )}
     </section>
   );
 }

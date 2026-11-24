@@ -197,10 +197,91 @@
   display: grid;
   gap: var(--space-4);
 }
-.pv-cal__question {
-  font-size: var(--step-1);
-  line-height: var(--leading-tight);
+/* Plain words first: one sentence on what a section shows, then the learner's result. */
+.pv-lead {
+  max-width: var(--column);
+  margin-bottom: var(--space-4);
+  color: var(--ink-muted);
+}
+.pv-fact {
   margin-bottom: var(--space-3);
+}
+
+/* How sure vs. how right: one row per confidence level the learner used.
+   The bar is how often right; the tick is how sure they said they were. */
+.pv-match {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  max-width: 54rem;
+  display: grid;
+  gap: var(--space-3);
+}
+.pv-match__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
+}
+.pv-match__said {
+  font-weight: 650;
+}
+.pv-match__bar {
+  position: relative;
+  display: block;
+  height: 0.625rem;
+  border-radius: var(--radius-1);
+  background: var(--rule);
+}
+.pv-match__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-1);
+  background: var(--accent);
+}
+.pv-match__mark {
+  position: absolute;
+  top: -0.25rem;
+  bottom: -0.25rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.pv-match__result {
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.pv-match__result strong {
+  color: var(--ink);
+}
+.pv-match__key {
+  max-width: var(--column);
+}
+.pv-match__key-fill,
+.pv-match__key-mark {
+  display: inline-block;
+  vertical-align: -0.05em;
+  margin-inline-end: var(--space-1);
+}
+.pv-match__key-fill {
+  width: 1rem;
+  height: 0.5rem;
+  border-radius: var(--radius-1);
+  background: var(--accent);
+}
+.pv-match__key-mark {
+  width: 2px;
+  height: 0.9em;
+  margin-inline-start: var(--space-2);
+  background: var(--ink);
+}
+.pv-cal__details-lead {
+  max-width: var(--column);
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+}
+.pv-cal__details[open] > .pv-cal__body {
+  margin-block: var(--space-3) var(--space-4);
+  font-size: var(--step-0);
 }
 .pv-cal__view {
   min-width: 0;
@@ -363,9 +444,15 @@
 .pv-how {
   margin-top: calc(-1 * var(--space-2));
 }
-.pv-how__working {
-  font-size: var(--step--1);
+.pv-how__plain {
+  max-width: var(--column);
+  margin-bottom: 0;
   color: var(--ink-muted);
+}
+.pv-how__working {
+  margin-bottom: var(--space-3);
+  color: var(--ink);
+  font-weight: 600;
 }
 .pv-how .pv-details {
   margin-top: 0;
@@ -479,6 +566,11 @@
   .pv-sections {
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-6);
+  }
+  .pv-match__row {
+    grid-template-columns: 8.5rem minmax(0, 1fr) 20rem;
+    align-items: center;
+    gap: var(--space-4);
   }
   .pv-cal__body {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
