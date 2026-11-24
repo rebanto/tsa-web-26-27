@@ -83,7 +83,7 @@ export function HomeWarmup() {
     <section id="warm-up" className="comp-box warmup" aria-labelledby="warmup-title">
       <div className="warmup__head">
         <h2 id="warmup-title" className="warmup__title">
-          Try one now
+          15-second warm-up
         </h2>
         <span className="warmup__count">
           {finished ? "Done" : `Card ${index + 1} of ${WARMUP_CARDS.length}`}
@@ -192,7 +192,7 @@ export function SampleProfileLink() {
         getClientStore().setActive("sample");
       }}
     >
-      See a sample student’s progress
+      See sample progress
     </a>
   );
 }

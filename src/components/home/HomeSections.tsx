@@ -1,8 +1,3 @@
-/**
- * Home: the three sections as entry points, each with its sub-question, its
- * lessons and live `done of N` progress. On phones each section is one
- * full-width tap target (lesson titles hide); from 900px the lessons show.
- */
 import type { Section } from "../../core/contracts/vocab";
 import { completion } from "../../core/selectors";
 import { useProgressEvents } from "../../core/client-store";
@@ -11,63 +6,44 @@ export interface HomeSectionEntry {
   section: Section;
   name: string;
   question: string;
-  lessons: { id: string; title: string; url: string }[];
+  lessons: string[];
 }
 
 export function HomeSections({ entries }: { entries: HomeSectionEntry[] }) {
   const { events } = useProgressEvents();
-  const counts = completion(
-    events,
-    entries.flatMap((e) => e.lessons.map((l) => ({ id: l.id, section: e.section }))),
-  );
+  const counts = completion(events, entries.flatMap(({ section, lessons }) => lessons.map((id) => ({ id, section }))));
 
   return (
-    <ol className="syllabus" aria-label="The three sections">
-      {entries.map((entry, index) => {
-        const c = counts[entry.section];
-        const pct = c.total > 0 ? Math.round((c.done / c.total) * 100) : 0;
+    <ul className="course-tiles">
+      {entries.map(({ section, name, question }) => {
+        const { done, total } = counts[section];
         return (
-          <li key={entry.section} className="syllabus__item" data-section={entry.section}>
-            <span className="syllabus__num" aria-hidden="true">
-              {index + 1}
-            </span>
-            <div className="syllabus__head">
-              <h2 className="syllabus__name">
-                <a className="syllabus__link" href={`/${entry.section}/`}>
-                  {entry.name}
-                </a>
-              </h2>
-              <p className="syllabus__question">{entry.question}</p>
-            </div>
-            {entry.lessons.length > 0 && (
-              <ol className="syllabus__lessons" aria-label={`Lessons in ${entry.name}`}>
-                {entry.lessons.map((lesson) => (
-                  <li key={lesson.id}>
-                    <a href={lesson.url}>{lesson.title}</a>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <p className="syllabus__progress">
-              <span className="syllabus__count">
-                {c.total > 0 ? (
-                  <>
-                    {c.done} of {c.total}
-                    <span className="visually-hidden"> lessons done</span>
-                  </>
+          <li key={section}>
+            <a className="course-tile" href={`/${section}/`}>
+              <div className="course-tile__art" data-art={section} aria-hidden="true">
+                {section === "fundamentals" ? (
+                  <div className="course-tile__tokens"><span>think</span><span>ing</span><span>?</span></div>
+                ) : section === "tools" ? (
+                  <div className="course-tile__prompt"><span /><b>→</b><span><i /><i /><i /></span></div>
                 ) : (
-                  "Lessons in review"
+                  <div className="course-tile__case"><i /><i /><i /></div>
                 )}
-              </span>
-              {c.total > 0 && (
-                <span className="syllabus__bar" aria-hidden="true">
-                  <span style={{ width: `${pct}%` }} />
-                </span>
-              )}
-            </p>
+              </div>
+              <div className="course-tile__body">
+                <h3>{name}</h3>
+                <p>{question}</p>
+                {total > 0 ? (
+                  <div className="course-tile__progress">
+                    <progress value={done} max={total} aria-hidden="true" />
+                    <span>{done} / {total}<span className="visually-hidden"> lessons complete</span></span>
+                  </div>
+                ) : <p className="course-tile__review">Lessons in review</p>}
+                <span className="course-tile__arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
           </li>
         );
       })}
-    </ol>
+    </ul>
   );
 }

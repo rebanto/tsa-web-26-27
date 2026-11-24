@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
-const tokens = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map((m) => [m[1], m[2]]));
+const [light, dark] = css.split("@media (prefers-color-scheme: dark)");
+const colorsFrom = (source: string) => Object.fromEntries(
+  [...source.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map((m) => [m[1], m[2]]),
+);
+const lightTokens = colorsFrom(light!);
+const themes = { light: lightTokens, dark: { ...lightTokens, ...colorsFrom(dark!) } };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) =>
@@ -17,16 +22,16 @@ function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
-const color = (name: string) => {
-  const value = tokens[name];
-  if (!value) throw new Error(`Token --${name} not found`);
-  return value;
-};
-
 const backgrounds = ["paper", "paper-raised", "paper-sunk"];
 const textColors = ["ink", "ink-muted", "accent", "ok", "bad", "unsure"];
 
-describe("token contrast", () => {
+describe.each(Object.entries(themes))("%s token contrast", (_, tokens) => {
+  const color = (name: string) => {
+    const value = tokens[name];
+    if (!value) throw new Error(`Token --${name} not found`);
+    return value;
+  };
+
   for (const bg of backgrounds) {
     for (const fg of textColors) {
       it(`--${fg} on --${bg} is at least 4.5:1`, () => {
@@ -48,7 +53,9 @@ describe("token contrast", () => {
     expect(contrast(color("accent-ink"), color("accent"))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("--ink on --accent-wash is at least 4.5:1", () => {
-    expect(contrast(color("ink"), color("accent-wash"))).toBeGreaterThanOrEqual(4.5);
-  });
+  for (const fg of ["ink", "ink-muted", "accent"]) {
+    it(`--${fg} on --accent-wash is at least 4.5:1`, () => {
+      expect(contrast(color(fg), color("accent-wash"))).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });

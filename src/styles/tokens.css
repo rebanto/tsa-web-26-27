@@ -165,6 +165,32 @@
   }
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #211f1b;
+    --paper-raised: #2b2925;
+    --paper-sunk: #191815;
+    --ink: #f3eee6;
+    --ink-muted: #bbb4a9;
+    --ink-disabled: #9b9388;
+    --rule: #3b3831;
+    --rule-strong: #555046;
+    --control: #9c9485;
+    --accent: #adbbff;
+    --accent-strong: #cbd3ff;
+    --accent-ink: #191e38;
+    --accent-wash: #2b314b;
+    --ok: #9fddae;
+    --bad: #ffb1a6;
+    --unsure: #e5c587;
+    --ok-wash: #233c2c;
+    --bad-wash: #482d29;
+    --unsure-wash: #423722;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.26), 0 10px 28px -14px rgb(0 0 0 / 0.55);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-1: 0ms;

@@ -1,572 +1,139 @@
 ---
-/**
- * Home. The first screen (1366×768 and phones alike) answers "what is this?"
- * and "where do I start?": one plain sentence, the three sections with their
- * sub-questions, lessons and progress, and the warm-up beside them.
- * Below, the working shown: a real recorded next-token figure (through its
- * provenance card) and the 91-essays detector figure from Liang et al.
- *
- * Phone order: sentence → three-section strip → warm-up → sample profile →
- * the figures.
- */
-import { encode, decode } from "gpt-tokenizer/encoding/cl100k_base";
 import Base from "../layouts/Base.astro";
+import HomePreview from "../components/home/HomePreview.astro";
+import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSections";
+import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
+import { HomePlan } from "../components/home/HomePlan";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
-import LiveProgress from "../components/progress/LiveProgress.astro";
-import { recordedOutput } from "../core/recorded";
-import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
-import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
-import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSections";
-import DetectorCrowd from "../components/home/DetectorCrowd.astro";
-import { percent, showToken } from "../figures/NextTokenFanFormat";
+import "../styles/home.css";
 
-// --- The three sections, out of the lessons on this build. ---------------
-const path = coursePath(lessons().map(({ data, url }) => ({ ...data, url })));
-const continuePath = JSON.stringify(path.map(({ id, url, title }) => ({ id, url, label: title })));
+const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, label: data.title, order: data.order, section: data.section, url })));
 const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   section,
   name: SECTION_INFO[section].name,
   question: SECTION_INFO[section].question,
-  lessons: lessons(section).map((l) => ({ id: l.data.id, title: l.data.title, url: l.url })),
+  lessons: path.filter((lesson) => lesson.section === section).map(({ id }) => id),
 }));
-
-// --- Next-token figure: real data only. ---------------------------------
-const capture = recordedOutput("f3-next-token-paris");
-const sentence = "The capital of France is";
-if (!capture.prompt.endsWith(sentence)) throw new Error("Home figure sentence must match the recorded prompt.");
-const tiles = encode(sentence).map((id) => ({ id, text: decode([id]) }));
-const first = capture.logprobs![0]!;
-const shown = first.top.slice(0, 3);
-const rest = Math.max(0, 1 - shown.reduce((sum, c) => sum + c.p, 0));
-const modelName = capture.model.split("/").at(-1);
 ---
 
 <Base>
-  <LiveProgress />
-  <section class="intro" aria-labelledby="intro-title">
-    <div class="intro__title-block">
-      <h1 id="intro-title" class="intro__title">
-        Short, hands-on lessons on how AI works, how to use it well, and what it changes for people.
-      </h1>
-      <p class="intro__note">No account needed. Start with a warm-up, then choose a lesson.</p>
-    </div>
-
-    <div class="intro__sections" id="sections">
-      <HomeSections client:idle entries={entries} />
-    </div>
-    <div class="intro__warmup"><HomeWarmup client:idle /></div>
-    <div class="intro__sample">
-      {path[0] && <a class="button button--primary" href={path[0].url} data-continue data-path={continuePath}>Start lesson 1</a>}
-      <SampleProfileLink client:idle />
-    </div>
-
-  </section>
-
-  <section class="working" aria-labelledby="working-title">
-    <div class="working__text">
-      <p class="eyebrow">The working, shown</p>
-      <h2 id="working-title" class="working__title">A language model doesn't look up answers. It scores what comes next.</h2>
-      <p>
-        It splits your words into tokens, then gives every possible next token a probability. This is a real recording
-        of a small open model finishing one sentence.
-      </p>
-      <p>
-        The first two choices both mean Paris. The second, <span lang="zh">巴黎</span>, is the same answer written in Chinese. The graph shows what the model expected to write.
-      </p>
-      <a class="working__link" href="/fundamentals/">How tokens and next-word scores work</a>
-    </div>
-
-    <figure class="figure working__figure" aria-labelledby="working-caption">
-      <div class="stage specimen">
-        <p class="specimen__label">1 · The sentence, as tokens</p>
-        <ol class="specimen__tiles" aria-label="The sentence split into tokens, with token IDs">
-          {
-            tiles.map((tile) => (
-              <li class="specimen__tile">
-                <span class="specimen__text">{showToken(tile.text)}</span>
-                <span class="specimen__id">{tile.id}</span>
-              </li>
-            ))
-          }
-          <li class="specimen__tile specimen__tile--next">
-            <span class="specimen__text">?</span>
-            <span class="specimen__id">next</span>
-          </li>
-        </ol>
-        <p class="specimen__note">
-          Each tile is one token with its ID. <span class="mono">␣</span> marks a space that belongs to the token.
-        </p>
-
-        <div class="specimen__recording" data-ai-example>
-          <p class="specimen__label">2 · Probability of each next token</p>
-          <ul class="specimen__bars" aria-label="Probability of each candidate next token">
-            {
-              shown.map((c, i) => (
-                <li class="specimen__bar" data-top={i === 0 || undefined}>
-                  <span class="specimen__token">{showToken(c.token)}</span>
-                  <span class="specimen__track" aria-hidden="true">
-                    <span class="specimen__fill" style={`width:${c.p * 100}%`} />
-                  </span>
-                  <span class="specimen__p">{percent(c.p)}</span>
-                </li>
-              ))
-            }
-            <li class="specimen__bar specimen__bar--rest">
-              <span class="specimen__token">all others</span>
-              <span class="specimen__track" aria-hidden="true">
-                <span class="specimen__fill" style={`width:${rest * 100}%`} />
-              </span>
-              <span class="specimen__p">{percent(rest)}</span>
-            </li>
-          </ul>
-          <p class="specimen__axis" aria-hidden="true"><span>0%</span><span>100%</span></p>
-          <ProvenanceCard output={capture} hideOutput />
-        </div>
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero__copy">
+      <h1 id="home-title">Learn AI by<br />doing it.</h1>
+      <p>Hands-on AI lessons and quick puzzles.</p>
+      <div class="home-hero__actions">
+        <a class="button button--primary home-hero__start" href="/start/" data-home-start data-path={JSON.stringify(path)}>
+          Get started <span aria-hidden="true">→</span>
+        </a>
+        <SampleProfileLink client:load />
       </div>
-      <figcaption id="working-caption" class="caption">
-        Token tiles use the cl100k_base tokenizer. Probabilities come from {modelName}, which uses its own tokenizer.
-      </figcaption>
-    </figure>
+      <HomePlan client:load path={path} />
+    </div>
+    <HomePreview entries={entries} />
   </section>
 
-  <DetectorCrowd />
+  <section class="home-sections" id="sections" aria-labelledby="sections-title">
+    <h2 id="sections-title">Explore the course</h2>
+    <HomeSections client:idle entries={entries} />
+  </section>
+
+  <section class="home-puzzles" aria-labelledby="home-puzzles-title">
+    <div>
+      <h2 id="home-puzzles-title">Puzzles</h2>
+      <p>Short challenges. Predict an output, debug a model, repair a prompt or spot a hallucination.</p>
+      <a class="home-puzzles__link" href="/puzzles/">Explore puzzles <span aria-hidden="true">→</span></a>
+    </div>
+    <dl class="home-puzzles__scores" aria-label="Example puzzle round">
+      <div>
+        <dt>Example timer</dt>
+        <dd data-example-timer>0:00</dd>
+      </div>
+      <div>
+        <dt>Puzzle rating</dt>
+        <dd>Unrated</dd>
+      </div>
+    </dl>
+  </section>
+
+  <HomeWarmup client:idle />
 </Base>
 
-<style>
-  :global([data-highlight-ai]) .specimen__recording { outline: 2px dashed var(--accent); outline-offset: 4px; }
+<script>
+  import { getClientStore } from "../core/client-store";
+  import { planPath, readLearningPlan, subscribeLearningPlan } from "../core/onboarding";
+  import type { Section } from "../core/contracts/vocab";
+  import { completion, completedLessons, totalXp } from "../core/selectors";
 
-  /* ---------- First screen ---------- */
-  .intro {
-    display: grid;
-    grid-template-areas: "title" "sections" "warmup" "sample";
-    gap: var(--space-3);
-    padding-top: var(--space-2);
-  }
-  .intro__title-block {
-    grid-area: title;
-  }
-  .intro__sections {
-    grid-area: sections;
-  }
-  .intro__warmup {
-    grid-area: warmup;
-  }
-  .intro__title {
-    max-width: 30ch;
-    margin: 0 0 var(--space-3);
-    font-size: 1.5rem;
-    font-weight: 650;
-    line-height: 1.18;
-    letter-spacing: -0.022em;
-  }
-  .intro__note {
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-  }
-  .intro__warmup :global(.comp-box) {
-    margin: 0;
-  }
-  /* One quiet line under the sections, part of the same column. */
-  .intro__sample {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--space-2);
-    grid-area: sample;
-    margin: 0;
-    max-width: none;
-    font-size: var(--step--1);
-  }
-  .intro__sample :global(.sample-link) {
-    padding-inline: 0;
-    font-size: var(--step--1);
+  type PathEntry = { id: string; url: string; label: string; section: Section };
+  const start = document.querySelector<HTMLAnchorElement>("[data-home-start]");
+  const path = JSON.parse(start?.dataset.path ?? "[]") as PathEntry[];
+  const store = getClientStore();
+  const stats = document.querySelectorAll<HTMLElement>("[data-preview-section]");
+  const xp = document.querySelector<HTMLElement>("[data-preview-xp]");
+
+  function updatePreview() {
+    const events = store.events();
+    const counts = completion(events, path);
+    const done = completedLessons(events);
+    const ordered = planPath(path, readLearningPlan()?.start ?? "beginning");
+    const next = ordered.find((lesson) => !done.has(lesson.id));
+    for (const row of stats) {
+      const section = row.dataset.previewSection as Section;
+      if (section === next?.section) row.setAttribute("aria-current", "step");
+      else row.removeAttribute("aria-current");
+      const count = row.querySelector("[data-preview-done]");
+      if (count) count.textContent = String(counts[section].done);
+      const meter = row.querySelector<HTMLProgressElement>("progress");
+      if (meter) meter.value = counts[section].done;
+    }
+    if (xp) xp.textContent = String(totalXp(events));
   }
 
-  /* The three sections (HomeSections). Phone: one tap target per section. */
-  .intro :global(.syllabus) {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-width: none;
-    border-top: var(--hairline);
-  }
-  .intro :global(.syllabus__item) {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1.25rem 1fr auto;
-    align-items: center;
-    column-gap: var(--space-3);
-    padding-block: var(--space-3);
-    border-bottom: var(--hairline);
-  }
-  .intro :global(.syllabus__num) {
-    align-self: start;
-    padding-top: 0.15rem;
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-  .intro :global(.syllabus__name) {
-    margin: 0;
-    font-size: var(--step-1);
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-  }
-  .intro :global(.syllabus__link) {
-    color: var(--ink);
-    text-decoration: none;
-  }
-  /* The whole row is the link's tap target on phones. */
-  .intro :global(.syllabus__link::after) {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .intro :global(.syllabus__link:focus-visible) {
-    outline: none;
-  }
-  .intro :global(.syllabus__link:focus-visible::after) {
-    outline: var(--focus-ring);
-    outline-offset: -2px;
-    border-radius: var(--radius-2);
-  }
-  .intro :global(.syllabus__item:hover .syllabus__link) {
-    color: var(--accent);
-  }
-  .intro :global(.syllabus__question) {
-    margin: 0;
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-    line-height: 1.4;
-  }
-  .intro :global(.syllabus__lessons) {
-    display: none;
-  }
-  .intro :global(.syllabus__progress) {
-    display: grid;
-    justify-items: end;
-    gap: 0.35rem;
-    margin: 0;
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .intro :global(.syllabus__bar) {
-    display: block;
-    width: 4rem;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--rule-strong);
-    overflow: hidden;
-  }
-  .intro :global(.syllabus__bar > span) {
-    display: block;
-    height: 100%;
-    background: var(--accent);
+  function applyOnboarding() {
+    const plan = readLearningPlan();
+    if (!start || path.length === 0) return;
+    if (!plan) {
+      if (start.hasAttribute("data-continue")) {
+        start.removeAttribute("data-continue");
+        start.href = "/start/";
+        start.textContent = "Get started";
+      }
+      return;
+    }
+    const done = completedLessons(store.events());
+    const ordered = planPath(path, plan.start);
+    const next = ordered.find((lesson) => !done.has(lesson.id));
+    start.href = next?.url ?? "/progress/";
+    start.textContent = next ? "Continue" : "See your progress";
+    start.dataset.continue = "Continue";
+    start.dataset.path = JSON.stringify(ordered);
+    // The shared handler keeps the Continue destination current as progress changes.
+    void import("../scripts/live-progress");
   }
 
-  /* The warm-up on its stage. */
-  .intro :global(.warmup__head) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
-  }
-  .intro :global(.warmup__title) {
-    margin: 0;
-    font-size: var(--step-0);
-    font-weight: 650;
-    letter-spacing: 0;
-  }
-  .intro :global(.warmup__count) {
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-    white-space: nowrap;
-  }
-  .intro :global(.warmup__ask) {
-    margin: 0 0 var(--space-3);
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-    line-height: 1.45;
-  }
-  .intro :global(.warmup__item) {
-    margin: 0 0 var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-2);
-    background: var(--paper-raised);
-    font-size: var(--step-1);
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.005em;
-  }
-  .intro :global(.warmup .check-bar__inner > .button) {
-    flex: 1 1 auto;
-  }
-  .intro :global(.warmup .check-hint) {
-    flex: 1 1 100%;
-    margin-top: calc(-1 * var(--space-2));
-    text-align: center;
-  }
-  .intro :global(.warmup__next-row) {
-    display: flex;
-    margin-top: var(--space-4);
-  }
-  .intro :global(.warmup__next-row > .button) {
-    flex: 1 1 auto;
-  }
-  .intro :global(.warmup__item) {
-    text-wrap: balance;
-  }
-  .intro :global(.warmup .check-reveal) {
-    font-size: var(--step--1);
-  }
-  .intro :global(.warmup__readout) {
-    margin: 0 0 var(--space-2);
-    font-size: var(--step-1);
-    font-weight: 650;
-    line-height: 1.35;
-  }
-  .intro :global(.warmup__next) {
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-  }
+  applyOnboarding();
+  updatePreview();
+  store.subscribe(updatePreview);
+  subscribeLearningPlan(() => {
+    applyOnboarding();
+    updatePreview();
+  });
 
-  /* ---------- The working, shown ---------- */
-  .working {
-    display: grid;
-    gap: var(--space-5);
-    margin-top: var(--space-8);
-    padding-top: var(--space-6);
-    border-top: var(--hairline);
+  // This is a labeled demonstration. Actual puzzle timing belongs to the puzzle route.
+  const display = document.querySelector<HTMLElement>("[data-example-timer]");
+  if (display && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      const started = performance.now();
+      const interval = window.setInterval(() => {
+        const elapsed = Math.min(8, Math.floor((performance.now() - started) / 1000));
+        display.textContent = `0:0${elapsed}`;
+        if (elapsed === 8) window.clearInterval(interval);
+      }, 1000);
+    });
+    observer.observe(display);
   }
-  .working__title {
-    font-size: var(--step-2);
-    max-width: 24ch;
-  }
-  .working__text p:not(.eyebrow) {
-    color: var(--ink-muted);
-  }
-  .working__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-weight: 600;
-  }
-  .working__figure {
-    margin: 0;
-  }
-  .working__figure :global(.prov) {
-    margin: var(--space-2) 0 0;
-  }
-
-  .specimen__label {
-    margin: 0 0 var(--space-3);
-    font-size: var(--step--1);
-    font-weight: 650;
-    color: var(--ink);
-  }
-  .specimen__label:not(:first-child) {
-    margin-top: var(--space-6);
-  }
-  .specimen__tiles {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    max-width: none;
-  }
-  .specimen__tile {
-    display: grid;
-    gap: 2px;
-    padding: 0.4rem 0.6rem 0.35rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-1);
-    background: var(--paper-raised);
-    line-height: 1.15;
-  }
-  .specimen__text {
-    font-family: var(--font-mono);
-    font-size: var(--step-0);
-    white-space: pre;
-  }
-  .specimen__id {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--ink-muted);
-  }
-  .specimen__tile--next {
-    border-style: dashed;
-    border-color: var(--accent);
-    color: var(--accent);
-    background: transparent;
-  }
-  .specimen__tile--next .specimen__id {
-    color: var(--accent);
-    font-family: var(--font-text);
-  }
-  .specimen__note {
-    margin: var(--space-3) 0 0;
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  .specimen__bars {
-    list-style: none;
-    display: grid;
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    max-width: none;
-  }
-  .specimen__bar {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr 3.25rem;
-    align-items: center;
-    gap: var(--space-3);
-  }
-  .specimen__token {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    overflow-wrap: anywhere;
-  }
-  .specimen__bar[data-top] .specimen__token {
-    color: var(--accent);
-    font-weight: 700;
-  }
-  .specimen__bar--rest .specimen__token {
-    font-family: var(--font-text);
-    color: var(--ink-muted);
-  }
-  .specimen__track {
-    height: 0.625rem;
-    border-radius: 2px;
-    background: var(--paper-raised);
-    box-shadow: inset 0 0 0 1px var(--rule);
-    overflow: hidden;
-  }
-  .specimen__fill {
-    display: block;
-    height: 100%;
-    background: var(--ink-muted);
-  }
-  .specimen__bar[data-top] .specimen__fill {
-    background: var(--accent);
-  }
-  .specimen__bar--rest .specimen__fill {
-    background: var(--control);
-  }
-  .specimen__p {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    text-align: right;
-  }
-  .specimen__axis {
-    display: flex;
-    justify-content: space-between;
-    margin: var(--space-2) calc(3.25rem + var(--space-3)) 0 calc(5.5rem + var(--space-3));
-    max-width: none;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    color: var(--ink-muted);
-  }
-
-  /* ---------- Wider screens ---------- */
-  @media (min-width: 600px) {
-    .specimen__bar {
-      grid-template-columns: 7rem 1fr 3.5rem;
-    }
-    .specimen__axis {
-      margin-inline: calc(7rem + var(--space-3)) calc(3.5rem + var(--space-3));
-    }
-  }
-  @media (min-width: 900px) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr) minmax(21rem, 25rem);
-      grid-template-areas:
-        "title warmup"
-        "sections warmup"
-        "sample warmup";
-      grid-template-rows: auto auto 1fr;
-      column-gap: var(--space-7);
-      row-gap: var(--space-5);
-      padding-top: var(--space-4);
-    }
-    .intro__title {
-      font-size: 2rem;
-    }
-    .intro :global(.syllabus__item) {
-      grid-template-columns: 1.5rem minmax(0, 1fr) minmax(5.5rem, auto);
-      align-items: start;
-      column-gap: var(--space-4);
-      padding-block: var(--space-4);
-    }
-    .intro :global(.syllabus__lessons) {
-      grid-column: 2;
-      grid-row: 2;
-    }
-    .intro :global(.syllabus__num) {
-      padding-top: 0.3rem;
-    }
-    .intro :global(.syllabus__lessons) {
-      display: grid;
-      gap: var(--space-1);
-      margin: var(--space-2) 0 0;
-      padding: 0;
-      list-style: none;
-      font-size: var(--step--1);
-      line-height: 1.4;
-    }
-    .intro :global(.syllabus__lessons li) {
-      margin: 0;
-    }
-    /* Lesson links sit above the row's stretched link. */
-    .intro :global(.syllabus__lessons a) {
-      position: relative;
-      z-index: 1;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .intro :global(.syllabus__lessons a:hover) {
-      color: var(--accent);
-      text-decoration: underline;
-    }
-    .intro :global(.syllabus__progress) {
-      grid-column: -2 / -1;
-      grid-row: 1;
-      padding-top: 0.3rem;
-    }
-    .intro :global(.syllabus__bar) {
-      width: 100%;
-    }
-
-    .working {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      column-gap: var(--space-8);
-      align-items: start;
-      margin-top: var(--space-7);
-    }
-  }
-  @media (min-width: 1200px) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr) 26rem;
-      column-gap: var(--space-8);
-    }
-    .intro :global(.syllabus__item) {
-      grid-template-columns: 1.5rem minmax(11rem, 14rem) minmax(0, 1fr) minmax(5.5rem, auto);
-    }
-    .intro :global(.syllabus__lessons) {
-      grid-column: auto;
-      grid-row: auto;
-      margin-top: 0;
-      padding-top: 0.2rem;
-    }
-  }
-</style>
+</script>
