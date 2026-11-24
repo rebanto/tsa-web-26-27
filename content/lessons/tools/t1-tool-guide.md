@@ -158,4 +158,4 @@ You have ten minutes before class. Do you need a practice question, a page you c
 
 If your teacher asks for your own reaction without AI, start with the chapter. Pick a line that made you pause and write down why.
 
-In the Matchmaker, pick what fits the assignment and report how sure you are. On Progress, use [confidence calibration](/cheat-sheet/#term-confidence-calibration) to compare how sure you were with how you did.
+In the Matchmaker, pick what fits the assignment.

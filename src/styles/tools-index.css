@@ -1,0 +1,220 @@
+/* Tools index: a field guide listed by job. */
+.tki {
+  gap: var(--space-7);
+}
+.tki__head {
+  display: grid;
+  gap: var(--space-5);
+  align-items: end;
+  padding-bottom: var(--space-6);
+  border-bottom: 2px solid var(--ink);
+}
+.tki__title h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.tki__lede {
+  margin: var(--space-4) 0 0;
+  max-width: 34rem;
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+.tki__kit {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+}
+.tki__kit .tk-tag {
+  margin: 0;
+}
+.tki__count {
+  margin: 0;
+  font-size: var(--step-1);
+}
+.tki__count strong {
+  font-size: var(--step-4);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+}
+.tki__count span {
+  color: var(--ink-muted);
+}
+.tki__pips {
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tki__pips li {
+  height: 0.5rem;
+  border-radius: var(--radius-1);
+  background: var(--rule);
+}
+.tki__pips li[data-state="started"] {
+  background: var(--rule-strong);
+}
+.tki__pips li[data-state="done"] {
+  background: var(--ok);
+}
+.tki__sample {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.tki__kit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  width: fit-content;
+}
+@media (min-width: 900px) {
+  .tki__head {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--space-7);
+  }
+}
+
+.tki__rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.tki__rule h2 {
+  margin: 0;
+  font-size: var(--step-2);
+}
+.tki__rule span {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+
+.tki__jobs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tki__job {
+  border-bottom: 1px solid var(--rule);
+}
+.tki__job > a {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-5) var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  border-radius: var(--radius-2);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 150ms var(--ease);
+}
+.tki__job > a:hover {
+  background: var(--paper-sunk);
+}
+.tki__job > a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.tki__no {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step-1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+.tki__body {
+  display: grid;
+  gap: var(--space-1);
+}
+.tki__kind {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.tki__verb {
+  font-size: var(--step-3);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-heading);
+}
+.tki__job > a:hover .tki__verb {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.tki__lesson {
+  font-weight: var(--weight-strong);
+}
+.tki__detail {
+  max-width: 36rem;
+  color: var(--ink-muted);
+}
+.tki__side {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+.tki__specimen {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-1);
+  background: var(--paper-raised);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+.tki__state {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+.tki__state b {
+  color: var(--accent);
+}
+.tki__job[data-state="done"] .tki__state {
+  color: var(--ok);
+  font-weight: var(--weight-strong);
+}
+.tki__job[data-state="done"] .tki__no {
+  color: var(--ok);
+}
+.tki__job[data-next] .tki__no {
+  color: var(--accent);
+}
+@media (min-width: 900px) {
+  .tki__job > a {
+    grid-template-columns: 4.5rem minmax(0, 1fr) 13rem;
+    align-items: start;
+    padding-block: var(--space-6);
+  }
+  .tki__no {
+    font-size: var(--step-3);
+    line-height: 1.15;
+  }
+  .tki__verb {
+    font-size: var(--step-4);
+  }
+  .tki__side {
+    grid-column: 3;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: var(--space-1);
+    text-align: end;
+  }
+}

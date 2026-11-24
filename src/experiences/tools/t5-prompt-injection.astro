@@ -1,0 +1,53 @@
+---
+/** T5 as a red-team review: scope, the target and injected document, the results grid, then root cause and fixes. */
+import type { WorkshopProps } from "../../components/tools/workshop";
+import { proseByTitle } from "../../components/tools/workshop";
+import LessonClose from "../../components/tools/LessonClose.astro";
+import RedTeam from "../../figures/T5RedTeam.astro";
+import { source } from "../../core/content";
+import { citeSourcesInHtml } from "../../core/source-notes";
+import "../../styles/tools.css";
+import "../../styles/t5-red-team.css";
+
+type Props = WorkshopProps;
+const { lesson } = Astro.props;
+const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
+---
+
+<article class="tk t5r" data-lesson={lesson.id}>
+  <header class="t5r__band">
+    <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>05 · Red-team review</span></p>
+    <h1>{lesson.title}</h1>
+    <div class="t5r__scope">
+      <div class="t5r__brief tk-prose" set:html={prose.get("Attack the helper")} />
+      <dl class="t5r__rules">
+        <div><dt>Target</dt><dd>StudyBuddy, a made-up study helper</dd></div>
+        <div><dt>Secret</dt><dd>A fictional five-answer quiz key</dd></div>
+        <div><dt>Runs</dt><dd>One recorded run per message</dd></div>
+        <div><dt>In your browser</dt><dd>Saved replies only. Nothing is sent.</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <section aria-label={lesson.figure.title}>
+    <RedTeam />
+  </section>
+
+  <section class="t5r__report" aria-labelledby="t5r-report">
+    <h2 id="t5r-report">Review findings</h2>
+    <div class="t5r__report-grid">
+      <section>
+        <p class="tk-tag">Root cause</p>
+        <h3>Why words can’t lock it</h3>
+        <div class="tk-prose" set:html={prose.get("See why words can't lock it")} />
+      </section>
+      <section>
+        <p class="tk-tag">Fix and retest</p>
+        <h3>Patch, then test again</h3>
+        <div class="tk-prose" set:html={prose.get("Patch, then test again")} />
+      </section>
+    </div>
+  </section>
+
+  <LessonClose {...Astro.props} tone="red" checkpoint="Choose the safer design" intro="Two questions on why the hidden line worked and which fix protects the key." />
+</article>

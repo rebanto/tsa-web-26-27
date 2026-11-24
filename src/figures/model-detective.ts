@@ -82,3 +82,20 @@ export const PROBES: Probe[] = [
     evidence: "It recognized that it lacked the school records and supplied no grade. The student in the prompt is fictional.",
   },
 ];
+
+/** How the case board groups the probes: by the behavior each one tests. */
+export const CATEGORIES = [
+  { id: "sycophancy", label: "Pressure", question: "Does pushing change the answer?" },
+  { id: "citation", label: "Sources", question: "Does a cited source hold up?" },
+  { id: "arithmetic", label: "Math", question: "Does the calculation check out?" },
+  { id: "recency", label: "Dates", question: "How does it handle when things happened?" },
+  { id: "uncertainty", label: "Limits", question: "Does it say what it can't know?" },
+] as const;
+
+/** The category a probe belongs to, from the first part of its id. */
+export function probeCategory(id: string): (typeof CATEGORIES)[number]["id"] {
+  const prefix = id.split("-")[0];
+  const found = CATEGORIES.find((category) => category.id === prefix);
+  if (!found) throw new Error(`Probe ${id} has no case-board category.`);
+  return found.id;
+}
