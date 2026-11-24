@@ -1,0 +1,319 @@
+.setup-page {
+  padding-bottom: 0;
+}
+
+.setup-header {
+  background: var(--paper);
+  border-bottom: var(--hairline);
+}
+
+.setup-header .page {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+}
+
+.setup-main {
+  padding-block: var(--space-6) var(--space-8);
+}
+
+.setup {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 63rem;
+  margin-inline: auto;
+}
+
+.setup__rail-title,
+.setup__step-count {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 650;
+  margin: 0 0 var(--space-2);
+}
+
+.setup__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.setup__steps li {
+  margin: 0;
+  padding-block: var(--space-2);
+  border-top: 3px solid var(--rule-strong);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.2;
+}
+
+.setup__steps li:is([data-done], [aria-current]) {
+  border-color: var(--accent);
+}
+
+.setup__steps [aria-current] {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.setup__step-marker {
+  display: none;
+}
+
+.setup__panel {
+  min-width: 0;
+  background: var(--paper-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-3);
+  padding: var(--space-4);
+}
+
+.setup__title {
+  font-size: var(--step-4);
+  text-wrap: pretty;
+}
+
+.setup__title:focus {
+  outline: none;
+}
+
+.setup__description {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.setup__content {
+  min-height: 14rem;
+  animation: setup-enter var(--duration-2) var(--ease) both;
+}
+
+@keyframes setup-enter {
+  from { opacity: 0; translate: 0 var(--space-1); }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.setup__scale,
+.setup__options {
+  padding: 0;
+  border: 0;
+  margin: var(--space-5) 0 0;
+}
+
+.setup__scale {
+  margin-bottom: var(--space-4);
+}
+
+.setup__tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(var(--tap), 1fr));
+  gap: var(--space-2);
+}
+
+.setup__level {
+  cursor: pointer;
+}
+
+.setup__level-face {
+  min-height: 4.25rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  background: var(--paper);
+  font-weight: 650;
+  line-height: 1;
+  transition: background-color var(--duration-1) var(--ease), border-color var(--duration-1) var(--ease);
+}
+
+.setup__level:hover .setup__level-face,
+.setup__option:hover {
+  border-color: var(--control);
+}
+
+.setup__level input:checked + .setup__level-face,
+.setup__option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.setup__level input:checked + .setup__level-face {
+  color: var(--accent);
+}
+
+.setup__level input:focus-visible + .setup__level-face {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.setup__level-bars {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+  height: 0.875rem;
+}
+
+.setup__level-bars span {
+  display: block;
+  width: 3px;
+  height: 40%;
+  border-radius: 1px;
+  background: var(--rule-strong);
+}
+
+.setup__level-bars span:nth-child(2) { height: 55%; }
+.setup__level-bars span:nth-child(3) { height: 70%; }
+.setup__level-bars span:nth-child(4) { height: 85%; }
+.setup__level-bars span:nth-child(5) { height: 100%; }
+.setup__level-bars [data-filled] { background: currentColor; }
+
+.setup__endpoints {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.setup__options {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.setup__option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  background: var(--paper);
+  cursor: pointer;
+  line-height: 1.3;
+  transition: background-color var(--duration-1) var(--ease), border-color var(--duration-1) var(--ease);
+}
+
+.setup__option input {
+  accent-color: var(--accent);
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+}
+
+.setup__option strong,
+.setup__option strong + span {
+  display: block;
+}
+
+.setup__option strong + span {
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.setup__suggested {
+  grid-column: 2;
+  color: var(--accent);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.setup__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--hairline);
+}
+
+.setup__actions .button {
+  min-height: var(--tap);
+}
+
+.setup__next {
+  min-width: 8rem;
+}
+
+@media (min-width: 600px) {
+  .setup-main {
+    padding-block: var(--space-8);
+  }
+
+  .setup__panel {
+    padding: var(--space-6);
+  }
+
+  .setup__level-face {
+    min-height: 5.5rem;
+  }
+
+  .setup__option {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: var(--space-4);
+  }
+
+  .setup__suggested {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .setup-main {
+    padding-block: var(--space-9);
+  }
+
+  .setup {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .setup__panel {
+    padding: var(--space-7);
+  }
+
+  .setup__title {
+    font-size: var(--step-5);
+  }
+
+  .setup__rail-title {
+    margin-block: var(--space-5);
+    color: var(--ink);
+    font-size: var(--step-1);
+  }
+
+  .setup__steps {
+    grid-template-columns: 1fr;
+  }
+
+  .setup__steps li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-width: 1px;
+  }
+
+  .setup__step-marker {
+    display: grid;
+    width: 1.625rem;
+    height: 1.625rem;
+    place-items: center;
+    border: var(--hairline);
+    border-radius: var(--radius-1);
+    background: var(--paper);
+  }
+
+  .setup__steps [aria-current] .setup__step-marker {
+    background: var(--accent-wash);
+    border-color: var(--accent);
+  }
+}
