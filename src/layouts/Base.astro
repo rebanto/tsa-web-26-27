@@ -37,6 +37,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 // lessons in production; drafts too on previews, where they're playable.
 const siteLessons = lessons().map((l) => ({ id: l.data.id, section: l.data.section }));
 const currentPath = Astro.url.pathname;
+const pageSection = currentPath.split("/")[1] || "home";
 ---
 
 <!doctype html>
@@ -63,7 +64,7 @@ const currentPath = Astro.url.pathname;
     {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
   </head>
-  <body>
+  <body data-section={pageSection}>
     <a class="skip-link" href="#main">Skip to content</a>
     {IS_PREVIEW_BUILD && (
       <div class="draft-ribbon" role="note">

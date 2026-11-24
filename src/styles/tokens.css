@@ -23,6 +23,7 @@
   --paper: #faf9f6;
   /* Inputs, option rows, popovers: the brightest surface. */
   --paper-raised: #ffffff;
+  --ambient-line: #d2c7b6;
   /* The figure stage: a slightly sunk surface for things you manipulate. */
   --paper-sunk: #f2f0eb;
 
@@ -170,6 +171,7 @@
     color-scheme: dark;
     --paper: #211f1b;
     --paper-raised: #2b2925;
+    --ambient-line: #5c5346;
     --paper-sunk: #191815;
     --ink: #f3eee6;
     --ink-muted: #bbb4a9;
