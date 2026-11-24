@@ -75,8 +75,8 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Decide what the club can reuse -->
 
-1. Pick how to handle the club’s next reminder and read what would happen.
-2. Reveal the next fact to check a forwarded clip.
+1. Compare what the student agreed to with what the club now wants, then pick how to handle the next reminder.
+2. Follow a forwarded clip and decide how you’d check it.
 3. Open the New Hampshire case and see what the caller ID could tell voters.
 
 <!-- figure -->

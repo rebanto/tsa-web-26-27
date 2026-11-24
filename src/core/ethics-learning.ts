@@ -68,3 +68,13 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     lessonIds: ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy", "e5-bias-data", "e6-energy-privacy-receipt"],
   },
 ];
+
+/** How each case is played, shown on the Ethics docket so every case reads as its own kind of work. */
+export const ETHICS_CASE_FORMATS: Readonly<Record<string, string>> = {
+  "e1-false-accusations": "Argue a flag",
+  "e2-fakes-consent": "Consent flow",
+  "e3-air-canada": "Tribunal record",
+  "e4-class-ai-policy": "Policy builder",
+  "e5-bias-data": "Data desk",
+  "e6-energy-privacy-receipt": "Itemized receipt",
+};

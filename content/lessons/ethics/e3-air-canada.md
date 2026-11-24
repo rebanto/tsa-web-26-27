@@ -81,9 +81,9 @@ terms: ["Five Ethical Lenses"]
 
 You're buying a ticket to get to a funeral. The chatbot says you can ask for a lower fare after you fly. Its link says the opposite. That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
 
-1. Reveal the next fact and compare the two instructions.
+1. Enter each exhibit into the record and compare the two instructions.
 2. Choose what you’d do before paying and read the trade-off.
-3. Reveal the last fact to see what Moffatt did.
+3. Enter the last exhibit to see what Moffatt did.
 
 <!-- figure -->
 

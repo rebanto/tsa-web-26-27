@@ -80,8 +80,8 @@ Every AI answer runs on computers in a data center, and every chat is stored som
 
 <!-- step: Read the receipt -->
 
-1. **Energy:** pick a task and compare its line with the phone charge.
-2. **Read what each line measured.** An outside study and a company’s own claim aren’t measuring the same thing.
+1. **Energy:** highlight a task and compare its line with the phone charge.
+2. **Open a line to read what it measured.** An outside study and a company’s own claim aren’t measuring the same thing.
 3. **Your data:** switch between a personal and a school account.
 
 <!-- figure -->
