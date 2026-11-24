@@ -3,16 +3,23 @@
  * References: the bibliography, read from the same source registry as every
  * margin note, so the two can't drift. Each entry keeps its `#<source id>`
  * anchor (lesson <Source> links point at it) and says where it's used.
- * Citations come in up to three groups (sources, tool facts with the date
- * they were checked, legal cases), with a jump index at the top. Section
- * filter chips work with JavaScript and announce the filtered count; without
- * it, everything shows. Verification status shows on preview builds only.
+ * Citations come in up to four groups (lesson sources, tool facts with the
+ * date they were checked, legal cases, and sources used only to plan and
+ * design the site). The page's contents list sits under the lede on phones
+ * and in a sticky rail beside the column on wide screens.
+ *
+ * With JavaScript: a section filter (the shared segmented control) and a
+ * search, and long groups show their first rows with a "Show all" button so
+ * the page isn't 15,000px tall. A link to one source (#id) opens its group and
+ * clears a filter that would hide it. Without JavaScript, everything shows.
+ * Verification status shows on preview builds only.
  */
 import Base from "../layouts/Base.astro";
 import { SHOW_DRAFTS } from "../config/build";
 import { lessons, sources } from "../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import type { Source } from "../core/contracts/registry";
+import "../styles/reference-pages.css";
 
 const all = sources();
 const onBuild = new Map(lessons().map((l) => [l.data.id, l]));
@@ -26,27 +33,45 @@ const sortKey = (s: Source) => s.title.replace(/^The\s+/, "").toLowerCase();
 const citations = all.filter((s) => !isTooling(s)).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
 const tooling = all.filter(isTooling).sort((a, b) => a.title.localeCompare(b.title));
 
+/** Cited by at least one lesson, not only by the site's own planning. */
+const inLessons = (s: Source) => s.usedIn.some((id) => id !== "site");
+const plain = citations.filter((s) => s.kind !== "case" && !s.checkedOn);
+
 /** The bibliography's groups; an empty group doesn't render. */
 const groups = [
   {
     id: "rf-sources",
-    title: "Sources",
+    title: "Lesson sources",
+    noun: "lesson sources",
     intro: "",
-    items: citations.filter((s) => s.kind !== "case" && !s.checkedOn),
+    items: plain.filter(inLessons),
   },
   {
     id: "rf-tool-facts",
     title: "Tool facts",
+    noun: "tool facts",
     intro: "Pages about the tools in Tools & Techniques, each with the date a teammate last checked it.",
     items: citations.filter((s) => s.kind !== "case" && s.checkedOn),
   },
   {
     id: "rf-cases",
     title: "Cases",
+    noun: "cases",
     intro: "The court and tribunal records behind the Ethics cases.",
     items: citations.filter((s) => s.kind === "case"),
   },
+  {
+    id: "rf-site",
+    title: "Site planning and design",
+    noun: "sources",
+    intro: "What we read to plan and design the site. No lesson cites these.",
+    items: plain.filter((s) => !inLessons(s)),
+  },
 ].filter((g) => g.items.length > 0);
+
+/** With JavaScript, a group longer than FOLD_AT shows its first SHOW_FIRST rows until opened. */
+const FOLD_AT = 8;
+const SHOW_FIRST = 6;
 
 const KIND: Record<string, string> = {
   book: "Book",
@@ -89,291 +114,342 @@ const counts = Object.fromEntries(
 ---
 
 <Base title="References" runningHead={{ full: "References · Sources and credits", short: "References" }}>
-  <header class="rf-head">
+  <header class="doc-head">
     <h1>References</h1>
     <p class="lede">
       Every source the lessons cite, with where it’s used. Tool facts carry the date we last checked them.
     </p>
-    <nav class="rf-jump" aria-label="On this page">
+  </header>
+
+  <div class="doc">
+    <nav class="doc-toc" aria-label="On this page">
+      <p class="doc-toc__title" aria-hidden="true">On this page</p>
       <ul>
         {
-          [
-            ...groups.map((g) => ({ id: g.id, label: g.title })),
-            { id: "rf-tooling", label: "Software and fonts" },
-            { id: "rf-paperwork", label: "TSA documentation" },
-          ].map((link) => (
+          groups.map((g) => (
             <li>
-              <a href={`#${link.id}`}>{link.label}</a>
+              <a href={`#${g.id}`}>
+                {g.title} <span class="doc-toc__count">{g.items.length}</span>
+              </a>
             </li>
           ))
         }
+        <li>
+          <a href="#rf-tooling">Software and fonts <span class="doc-toc__count">{tooling.length}</span></a>
+        </li>
+        <li><a href="#rf-paperwork">TSA documentation</a></li>
       </ul>
     </nav>
-  </header>
 
-  <div class="rf-filters" id="rf-filters" data-rf-filters hidden>
-    <div class="chip-row" role="group" aria-label="Show sources used in">
-      <button type="button" class="chip" aria-pressed="true" data-filter="all">All sections</button>
+    <div class="doc__body" data-fold-at={FOLD_AT} data-show-first={SHOW_FIRST}>
+      <div class="rf-filters" id="rf-filters" data-rf-filters hidden>
+        <fieldset class="segmented rf-filter" data-rf-filter>
+          <legend>Show sources used in</legend>
+          <label><input type="radio" name="rf-section" value="all" checked /><span>All</span></label>
+          {
+            SECTIONS.map((sec) => (
+              <label>
+                <input type="radio" name="rf-section" value={sec} disabled={counts[sec] === 0} />
+                <span>{SECTION_INFO[sec].name}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+        <label class="rf-search">
+          <span>Search by title or author</span>
+          <input type="search" data-rf-search autocomplete="off" />
+        </label>
+        <p class="rf-filters__status small muted" role="status" data-rf-status></p>
+      </div>
+
       {
-        SECTIONS.map((sec) => (
-          <button type="button" class="chip" aria-pressed="false" data-filter={sec} disabled={counts[sec] === 0}>
-            {SECTION_INFO[sec].name}
-          </button>
+        groups.map((g) => (
+          <section class="rf-block" aria-labelledby={g.id} data-rf-group>
+            <h2 id={g.id} class="rf-h2">
+              {g.title} <span class="rf-count" data-rf-count>{g.items.length}</span>
+            </h2>
+            {SHOW_DRAFTS && (
+              <p class="small muted">
+                {g.items.filter((entry) => entry.verified).length} of {g.items.length} checked by a second reader
+              </p>
+            )}
+            {g.intro && <p class="small muted rf-block__intro">{g.intro}</p>}
+            <ol class="rf-list" id={`${g.id}-list`}>
+              {g.items.map((s) => {
+                const u = usage(s);
+                return (
+                  <li
+                    class="rf-entry"
+                    id={s.id}
+                    data-rf-item
+                    data-sections={u.sections.join(" ")}
+                    data-search={[s.title, ...s.authors].join(" ")}
+                  >
+                    <p class="rf-entry__cite">
+                      {s.url ? (
+                        <a class="rf-entry__title" href={s.url}>
+                          {s.title}
+                        </a>
+                      ) : (
+                        <span class="rf-entry__title">{s.title}</span>
+                      )}
+                    </p>
+                    <p class="rf-entry__meta">
+                      {s.authors.length > 0 && <span>{authorList(s.authors)}</span>}
+                      {s.container && <span>{s.container}</span>}
+                      {s.year && <span>{s.year}</span>}
+                      <span>{KIND[s.kind] ?? s.kind}</span>
+                      {s.url && <span>{host(s.url)}</span>}
+                      {s.checkedOn ? (
+                        <span>Checked {formatDate(s.checkedOn)}</span>
+                      ) : (
+                        s.accessed && <span>Accessed {formatDate(s.accessed)}</span>
+                      )}
+                      {SHOW_DRAFTS && s.verified && <span>✓ Verified</span>}
+                    </p>
+                    {(u.shown.length > 0 || u.pending.length > 0) && (
+                      <p class="rf-entry__used">
+                        <span class="rf-entry__used-label">Used in</span>{" "}
+                        {u.shown.map((l, i) => (
+                          <>
+                            {i > 0 && ", "}
+                            <a href={l.url}>{l.data.title}</a>
+                          </>
+                        ))}
+                        {u.pending.map(([sec, n], i) => (
+                          <>
+                            {u.shown.length > 0 || i > 0 ? ", " : ""}
+                            {n === 1 ? "a" : n} {SECTION_INFO[sec].name} {n === 1 ? "lesson" : "lessons"} still being
+                            written
+                          </>
+                        ))}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            <p class="rf-none small muted" data-rf-none hidden>
+              Nothing in this group matches.
+            </p>
+            {g.items.length > FOLD_AT && (
+              <button
+                type="button"
+                class="button rf-more"
+                data-rf-more
+                aria-controls={`${g.id}-list`}
+                aria-expanded="false"
+                data-noun={g.noun}
+                hidden
+              >
+                Show all {g.items.length} {g.noun}
+              </button>
+            )}
+          </section>
         ))
       }
-    </div>
-    <label class="rf-search">Search lesson sources <input type="search" data-rf-search placeholder="Title or author" /></label>
-    <p class="rf-filters__status small muted" role="status" data-rf-status>
-      Showing all {citations.length} sources.
-    </p>
-  </div>
 
-  {
-    groups.map((g) => (
-      <section class="rf-block" aria-labelledby={g.id} data-rf-group>
-        <h2 id={g.id} class="rf-h2">
-          {g.title} <span class="rf-count" data-rf-count>{g.items.length}</span>
+      <section class="rf-block" aria-labelledby="rf-tooling" data-rf-group>
+        <h2 id="rf-tooling" class="rf-h2">
+          Software and fonts <span class="rf-count">{tooling.length}</span>
         </h2>
-        {SHOW_DRAFTS && <p class="small muted">{g.items.filter((entry) => entry.verified).length} of {g.items.length} checked by a second reader</p>}
-        {g.intro && <p class="small muted rf-block__intro">{g.intro}</p>}
-        <ol class="rf-list">
-          {g.items.map((s) => {
-            const u = usage(s);
-            return (
-              <li class="rf-entry" id={s.id} data-sections={u.sections.join(" ")} data-search={[s.title, ...s.authors].join(" ")}>
-                <p class="rf-entry__cite">
-                  {s.url ? (
-                    <a class="rf-entry__title" href={s.url}>
-                      {s.title}
-                    </a>
-                  ) : (
-                    <span class="rf-entry__title">{s.title}</span>
-                  )}
-                </p>
-                <p class="rf-entry__meta">
-                  {s.authors.length > 0 && <span>{authorList(s.authors)}</span>}
-                  {s.container && <span>{s.container}</span>}
-                  {s.year && <span>{s.year}</span>}
-                  <span>{KIND[s.kind] ?? s.kind}</span>
-                  {s.url && <span>{host(s.url)}</span>}
-                  {s.checkedOn ? (
-                    <span>Checked {formatDate(s.checkedOn)}</span>
-                  ) : (
-                    s.accessed && <span>Accessed {formatDate(s.accessed)}</span>
-                  )}
-                  {SHOW_DRAFTS && s.verified && <span>✓ Verified</span>}
-                </p>
-                {(u.shown.length > 0 || u.pending.length > 0) && (
-                  <p class="rf-entry__used">
-                    <span class="rf-entry__used-label">Used in</span>{" "}
-                    {u.shown.map((l, i) => (
-                      <>
-                        {i > 0 && ", "}
-                        <a href={l.url}>{l.data.title}</a>
-                      </>
-                    ))}
-                    {u.pending.map(([sec, n], i) => (
-                      <>
-                        {u.shown.length > 0 || i > 0 ? ", " : ""}
-                        {n === 1 ? "a" : n} {SECTION_INFO[sec].name} {n === 1 ? "lesson" : "lessons"} still being
-                        written
-                      </>
-                    ))}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        <p class="rf-none small muted" data-rf-none hidden>
-          No matching sources in this group.
-        </p>
-        <a class="rf-back small" href="#rf-filters" data-rf-back hidden>
-          Back to the filters
-        </a>
-      </section>
-    ))
-  }
-
-  <section class="rf-block" aria-labelledby="rf-tooling">
-    <h2 id="rf-tooling" class="rf-h2">Software and fonts</h2>
-    <p class="small muted rf-block__intro">Everything the site is built with, and its license.</p>
-    <table class="table rf-tooling">
-      <thead>
-        <tr>
-          <th scope="col">Name</th>
-          <th scope="col">By</th>
-          <th scope="col">License</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          tooling.map((s) => (
-            <tr id={s.id}>
-              <th scope="row">{s.url ? <a href={s.url}>{s.title}</a> : s.title}</th>
-              <td>{s.authors.join(", ") || "–"}</td>
-              <td>{s.license ?? "–"}</td>
+        <p class="small muted rf-block__intro">Everything the site is built with, and its license.</p>
+        <table class="table rf-tooling">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">By</th>
+              <th scope="col">License</th>
             </tr>
-          ))
+          </thead>
+          <tbody id="rf-tooling-list">
+            {
+              tooling.map((s) => (
+                <tr id={s.id} data-rf-item>
+                  <th scope="row">{s.url ? <a href={s.url}>{s.title}</a> : s.title}</th>
+                  <td>{s.authors.join(", ") || "–"}</td>
+                  <td>{s.license ?? "–"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        {
+          tooling.length > FOLD_AT && (
+            <button
+              type="button"
+              class="button rf-more"
+              data-rf-more
+              aria-controls="rf-tooling-list"
+              aria-expanded="false"
+              data-noun="packages and fonts"
+              hidden
+            >
+              Show all {tooling.length} packages and fonts
+            </button>
+          )
         }
-      </tbody>
-    </table>
-  </section>
+      </section>
 
-  <section class="rf-block" aria-labelledby="rf-paperwork">
-    <h2 id="rf-paperwork" class="rf-h2">TSA documentation</h2>
-    <dl class="rf-docs">
-      <div>
-        <dt>Student Copyright Checklist</dt>
-        <dd>Pending advisor signature. Any required written permissions will be posted after rights review.</dd>
-      </div>
-      <div>
-        <dt>Resources and AI Reflection</dt>
-        <dd>Pending team review and sign-off.</dd>
-      </div>
-      <div>
-        <dt>Plan of Work Log</dt>
-        <dd><a href="/plan-of-work-log.md" download>Download the development record</a></dd>
-      </div>
-    </dl>
-  </section>
+      <section class="rf-block" aria-labelledby="rf-paperwork">
+        <h2 id="rf-paperwork" class="rf-h2">TSA documentation</h2>
+        <dl class="rf-docs">
+          <div>
+            <dt>Student Copyright Checklist</dt>
+            <dd>Pending advisor signature. Any required written permissions will be posted after rights review.</dd>
+          </div>
+          <div>
+            <dt>Resources and AI Reflection</dt>
+            <dd>Pending team review and sign-off.</dd>
+          </div>
+          <div>
+            <dt>Plan of Work Log</dt>
+            <dd><a href="/plan-of-work-log.md" download>Download the development record</a></dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </div>
 </Base>
 
 <script>
+  const body = document.querySelector<HTMLElement>("[data-fold-at]");
   const bar = document.querySelector<HTMLElement>("[data-rf-filters]");
-  const entries = [...document.querySelectorAll<HTMLElement>(".rf-entry")];
-  const groups = [...document.querySelectorAll<HTMLElement>("[data-rf-group]")];
   const status = document.querySelector<HTMLElement>("[data-rf-status]");
-  if (bar) {
+  const search = bar?.querySelector<HTMLInputElement>("[data-rf-search]");
+  const radios = [...(bar?.querySelectorAll<HTMLInputElement>('input[name="rf-section"]') ?? [])];
+  const FOLD_AT = Number(body?.dataset.foldAt ?? 8);
+  const SHOW_FIRST = Number(body?.dataset.showFirst ?? 6);
+
+  // A group of rows. Citation rows (they carry data-sections) follow the
+  // filter and search; the software table only folds.
+  const groups = [...document.querySelectorAll<HTMLElement>("[data-rf-group]")].map((el) => ({
+    items: [...el.querySelectorAll<HTMLElement>("[data-rf-item]")],
+    more: el.querySelector<HTMLButtonElement>("[data-rf-more]"),
+    count: el.querySelector<HTMLElement>("[data-rf-count]"),
+    none: el.querySelector<HTMLElement>("[data-rf-none]"),
+    open: false,
+  }));
+  const citations = groups.flatMap((g) => g.items.filter((it) => it.dataset.sections !== undefined));
+
+  if (bar && body) {
     bar.hidden = false;
-    for (const back of document.querySelectorAll<HTMLElement>("[data-rf-back]")) back.hidden = false;
-    const chips = [...bar.querySelectorAll<HTMLButtonElement>("[data-filter]")];
-    const search = bar.querySelector<HTMLInputElement>("[data-rf-search]");
     let filter = "all";
+    const query = () => search?.value.trim().toLowerCase() ?? "";
+    const matches = (item: HTMLElement) => {
+      if (item.dataset.sections === undefined) return true;
+      const inSection = filter === "all" || item.dataset.sections.split(" ").includes(filter);
+      return inSection && (item.dataset.search ?? "").toLowerCase().includes(query());
+    };
+
     const apply = () => {
-      const query = search?.value.trim().toLowerCase() ?? "";
-      let shown = 0;
-      for (const entry of entries) {
-        const inSection = filter === "all" || (entry.dataset.sections ?? "").split(" ").includes(filter);
-        const match = inSection && (entry.dataset.search ?? "").toLowerCase().includes(query);
-        entry.hidden = !match;
-        if (match) shown += 1;
+      const searching = query() !== "";
+      for (const g of groups) {
+        const shown = g.items.filter(matches);
+        const fold = !g.open && !searching && shown.length > FOLD_AT;
+        for (const item of g.items) {
+          const i = shown.indexOf(item);
+          item.hidden = i === -1 || (fold && i >= SHOW_FIRST);
+        }
+        if (g.count) g.count.textContent = String(shown.length);
+        if (g.none) g.none.hidden = shown.length > 0;
+        if (g.more) {
+          g.more.hidden = searching || shown.length <= FOLD_AT;
+          g.more.setAttribute("aria-expanded", String(g.open));
+          g.more.textContent = g.open ? "Show fewer" : `Show all ${shown.length} ${g.more.dataset.noun ?? ""}`.trim();
+        }
       }
-      for (const group of groups) {
-        const visible = group.querySelectorAll(".rf-entry:not([hidden])").length;
-        const count = group.querySelector<HTMLElement>("[data-rf-count]");
-        const none = group.querySelector<HTMLElement>("[data-rf-none]");
-        if (count) count.textContent = String(visible);
-        if (none) none.hidden = visible > 0;
-      }
-      for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.filter === filter));
       if (status) {
-        status.textContent = `Showing ${shown} of ${entries.length} lesson sources.`;
+        const n = citations.filter(matches).length;
+        const where = filter === "all" ? "" : ` used in ${radios.find((r) => r.value === filter)?.nextElementSibling?.textContent}`;
+        const what = searching ? ` matching “${search?.value.trim()}”` : "";
+        status.textContent = where || what ? `${n} of ${citations.length} sources${where}${what}.` : "";
       }
     };
-    for (const chip of chips) chip.addEventListener("click", () => {
-      filter = chip.dataset.filter ?? "all";
-      apply();
-    });
-    search?.addEventListener("input", apply);
-    // A link to one source (#id) always shows it, whatever the filter.
-    const reveal = () => {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target?.classList.contains("rf-entry") && target.hidden) {
-        filter = "all";
-        if (search) search.value = "";
+
+    for (const radio of radios) {
+      radio.addEventListener("change", () => {
+        filter = radio.value;
         apply();
-        target.scrollIntoView();
+      });
+    }
+    search?.addEventListener("input", apply);
+    for (const g of groups) {
+      g.more?.addEventListener("click", () => {
+        g.open = !g.open;
+        apply();
+        // Closing a long list can leave the button far above; bring it back.
+        if (!g.open) g.more?.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    // A link to one source (#id) always shows it: open its group and clear a
+    // filter or search that would hide it.
+    const reveal = () => {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const group = groups.find((g) => target && g.items.includes(target));
+      if (!target || !group) return;
+      if (!matches(target)) {
+        filter = "all";
+        for (const r of radios) r.checked = r.value === "all";
+        if (search) search.value = "";
       }
+      group.open = true;
+      apply();
+      target.scrollIntoView();
     };
     window.addEventListener("hashchange", reveal);
+    apply();
+    reveal();
   }
 </script>
 
 <style>
-  .rf-head {
-    max-width: var(--column);
-    padding-top: var(--space-4);
+  /* Filter: segmented control, then search, then the filtered count. */
+  .rf-filters {
+    display: grid;
+    gap: var(--space-3);
     margin-bottom: var(--space-6);
+    padding-bottom: var(--space-4);
+    border-bottom: var(--hairline);
   }
-  .rf-head h1 {
-    font-size: var(--step-5);
-    line-height: 1.02;
-    margin-bottom: var(--space-3);
+  .rf-filter {
+    max-width: 34rem;
   }
-  .rf-head .lede {
-    margin-bottom: var(--space-3);
+  .rf-filter > label {
+    flex: 1 1 auto;
+    min-width: min-content;
   }
-  .rf-head__note {
+  .rf-search {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--step--1);
+    font-weight: 650;
+  }
+  .rf-search input {
+    width: 100%;
+    max-width: 24rem;
+    min-height: var(--tap);
+    padding-inline: var(--space-3);
+    font-weight: 400;
+  }
+  .rf-filters__status {
     margin: 0;
+  }
+  .rf-filters__status:empty {
+    display: none;
   }
 
   .rf-block {
-    max-width: 56rem;
     margin-bottom: var(--space-8);
+    scroll-margin-top: var(--space-4);
   }
   .rf-block__intro {
-    margin: var(--space-3) 0 var(--space-2);
-  }
-  /* Jump index: the page's groups as one quiet line of links. */
-  .rf-jump ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    list-style: none;
-    max-width: none;
-    font-size: var(--step--1);
-  }
-  .rf-jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-weight: 600;
-  }
-  .rf-filters {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    max-width: 56rem;
-    margin-bottom: var(--space-5);
-    padding-block: var(--space-3);
-    background: var(--paper);
-    border-bottom: var(--hairline);
-    scroll-margin-top: 4rem;
-  }
-  .rf-search {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-    font-size: var(--step--1);
-  }
-  .rf-search input {
-    min-height: var(--tap);
-    max-width: 100%;
-    padding-inline: var(--space-2);
-  }
-  .rf-filters__status {
-    margin: var(--space-2) 0 0;
-  }
-  .rf-block {
-    scroll-margin-top: 9rem;
-  }
-  .rf-none {
-    margin: var(--space-4) 0 0;
-  }
-  .rf-back {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    margin-top: var(--space-2);
-    font-weight: 600;
+    margin: var(--space-3) 0 0;
   }
   .rf-h2 {
     margin: 0;
+    scroll-margin-top: var(--space-4);
   }
   .rf-block > .rf-h2 {
     padding-bottom: var(--space-3);
@@ -386,6 +462,12 @@ const counts = Object.fromEntries(
     color: var(--ink-muted);
     vertical-align: 0.35em;
   }
+  .rf-none {
+    margin: var(--space-4) 0 0;
+  }
+  .rf-more {
+    margin-top: var(--space-4);
+  }
 
   .rf-list {
     list-style: none;
@@ -394,9 +476,9 @@ const counts = Object.fromEntries(
     max-width: none;
   }
   .rf-entry {
-    padding-block: var(--space-4);
+    padding-block: var(--space-3);
     border-bottom: var(--hairline);
-    scroll-margin-top: 5rem;
+    scroll-margin-top: var(--space-4);
   }
   .rf-entry:target {
     margin-inline: calc(-1 * var(--space-3));
@@ -422,9 +504,6 @@ const counts = Object.fromEntries(
     color: var(--accent);
     text-decoration-color: currentColor;
   }
-  .rf-entry__container {
-    color: var(--ink-muted);
-  }
   .rf-entry__meta {
     display: flex;
     flex-wrap: wrap;
@@ -437,7 +516,7 @@ const counts = Object.fromEntries(
     margin-inline: var(--space-2);
   }
   .rf-entry__used {
-    margin-top: var(--space-2);
+    margin-top: var(--space-1);
     font-size: var(--step--1);
   }
   .rf-entry__used-label {
@@ -450,10 +529,22 @@ const counts = Object.fromEntries(
     table-layout: fixed;
     width: 100%;
   }
-  .rf-tooling :is(th, td) { overflow-wrap: anywhere; }
-  .rf-tooling th:first-child { width: 36%; }
+  .rf-tooling :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+  .rf-tooling th:first-child {
+    width: 36%;
+  }
+  .rf-tooling tr {
+    scroll-margin-top: var(--space-4);
+  }
+  .rf-tooling tr:target {
+    background: var(--accent-wash);
+  }
   @media (max-width: 599px) {
-    .rf-tooling :is(th, td) { padding-inline: var(--space-1); }
+    .rf-tooling :is(th, td) {
+      padding-inline: var(--space-1);
+    }
   }
   .rf-tooling th[scope="row"] {
     font-weight: 650;
@@ -479,12 +570,21 @@ const counts = Object.fromEntries(
     .rf-docs > div {
       grid-template-columns: 16rem 1fr;
     }
-  }
-  @media (min-width: 900px) {
-    .rf-head {
-      padding-top: var(--space-5);
+    /* Search beside its label's text, one row. */
+    .rf-search {
+      grid-template-columns: auto minmax(0, 24rem);
+      align-items: center;
+      gap: var(--space-3);
+      justify-content: start;
     }
-    .rf-filters { top: calc(3.5rem + 1px); }
-    .rf-entry, .rf-block > h2 { scroll-margin-top: 12rem; }
+  }
+  /* The desktop header is sticky (3.5rem): land anchors below it. */
+  @media (min-width: 900px) {
+    .rf-block,
+    .rf-h2,
+    .rf-entry,
+    .rf-tooling tr {
+      scroll-margin-top: calc(3.5rem + var(--space-5));
+    }
   }
 </style>

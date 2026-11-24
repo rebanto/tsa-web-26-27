@@ -3,12 +3,15 @@
  * Cheat Sheet: every lesson's takeaway in teaching order (Fundamentals, then
  * Tools, then Ethics), then the glossary as a term / definition list. Each
  * term keeps its `#term-<slug>` anchor: lesson <Term> links point at it.
- * Section anchors under Takeaways, an A–Z index under Terms, and a Print
- * button with a print stylesheet that turns the page into a handout.
+ * The page's contents (sections under Takeaways, A–Z under Terms) sit in a
+ * sticky rail beside the column on wide screens; on phones they're short rows
+ * of links in the body. A Print button with a print stylesheet turns the page
+ * into a handout.
  */
 import Base from "../layouts/Base.astro";
 import { LessonGraph } from "../components/reference/LessonGraph";
 import "../styles/lesson-graph.css";
+import "../styles/reference-pages.css";
 import { glossary, lessons } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 
@@ -33,139 +36,171 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
 ---
 
 <Base title="Cheat Sheet" runningHead={{ full: "Cheat Sheet · Takeaways and terms", short: "Cheat Sheet" }}>
-  <header class="cs-head">
+  <header class="doc-head">
     <h1>Cheat Sheet</h1>
     <p class="lede">Every lesson’s takeaway in teaching order, then the terms the lessons use.</p>
-    <div class="cs-tools">
-      <nav class="cs-jump" aria-label="On this page">
-        <a href="#takeaways">Takeaways</a>
-        <a href="#terms">Terms</a>
-        <a href="#connections-title">Lesson connections</a>
-      </nav>
-      <button type="button" class="button cs-print" data-print hidden>Print this sheet</button>
-    </div>
+    <button type="button" class="button doc-head__action cs-print" data-print hidden>Print this sheet</button>
   </header>
 
-  <section class="cs-block" aria-labelledby="takeaways">
-    <h2 id="takeaways" class="cs-h2">Takeaways</h2>
-    {
-      bySection.length > 1 && (
-        <nav class="cs-index" aria-label="Takeaways by section">
-          {bySection.map(({ section }) => (
-            <a href={`#takeaways-${section}`}>{SECTION_INFO[section].name}</a>
-          ))}
-        </nav>
-      )
-    }
-    {
-      bySection.length === 0 ? (
-        <p class="muted">Takeaways appear here in teaching order as each lesson passes review.</p>
-      ) : (
-        bySection.map(({ section, list }) => (
-          <div class="cs-group" id={`takeaways-${section}`}>
-            <h3 class="cs-group__title">
-              {SECTION_INFO[section].name}
-              <span class="cs-group__q">{SECTION_INFO[section].question}</span>
-            </h3>
-            <ol class="cs-takeaways">
-              {list.map((l) => (
-                <li class="cs-take">
-                  <h4 class="cs-take__title">
-                    <a href={l.url}>{l.data.title} <span aria-hidden="true">→</span></a>
-                  </h4>
-                  <dl class="cs-take__pair">
-                    <dt>How it works</dt>
-                    <dd>{l.data.takeaway.howItWorks}</dd>
-                    <dt>So</dt>
-                    <dd>{l.data.takeaway.so}</dd>
-                  </dl>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))
-      )
-    }
-  </section>
+  <div class="doc">
+    <nav class="doc-toc" aria-label="On this page">
+      <p class="doc-toc__title" aria-hidden="true">On this page</p>
+      <ul>
+        <li>
+          <a href="#takeaways">Takeaways</a>
+          {
+            bySection.length > 1 && (
+              <ul>
+                {bySection.map(({ section }) => (
+                  <li>
+                    <a href={`#takeaways-${section}`}>{SECTION_INFO[section].name}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </li>
+        <li>
+          <a href="#terms">Terms <span class="doc-toc__count">{terms.length}</span></a>
+          {
+            letters.length > 1 && (
+              <ul class="doc-toc__letters" aria-label="Terms A to Z">
+                {letters.map(([letter, id]) => (
+                  <li>
+                    <a href={`#${id}`}>{letter}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </li>
+        <li><a href="#connections-title">Lesson connections</a></li>
+      </ul>
+    </nav>
 
-  <section class="cs-block" aria-labelledby="terms">
-    <h2 id="terms" class="cs-h2">Terms</h2>
-    {
-      letters.length > 1 && (
-        <nav class="cs-index cs-index--az" aria-label="Terms A to Z">
-          {letters.map(([letter, id]) => (
-            <a href={`#${id}`}>{letter}</a>
-          ))}
-        </nav>
-      )
-    }
-    <dl class="cs-terms">
-      {
-        terms.map((item) => {
-          const taught = item.lessons.map((id) => lessonById.get(id)).filter((l) => l !== undefined);
-          // Lessons on this build that mark the term but aren't where it's taught.
-          const usedIn = all.filter((l) => l.data.terms.includes(item.term) && !item.lessons.includes(l.data.id));
-          return (
-            <div class="cs-term" id={`term-${slug(item.term)}`}>
-              <dt>
-                <a class="cs-term__name" href={`#term-${slug(item.term)}`}>
-                  {item.term}
-                </a>
-              </dt>
-              <dd>
-                <p class="cs-term__short">{item.short}</p>
-                {item.long && <p>{item.long}</p>}
-                {(taught.length > 0 || usedIn.length > 0 || item.seeAlso.length > 0) && (
-                  <p class="cs-term__meta">
-                    {taught.length > 0 && (
-                      <span>
-                        Taught in{" "}
-                        {taught.map((l, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            <a href={l.url}>{l.data.title}</a>
-                          </>
-                        ))}
-                      </span>
+    <div class="doc__body">
+      <section class="cs-block" aria-labelledby="takeaways">
+        <h2 id="takeaways" class="cs-h2">Takeaways</h2>
+        {
+          bySection.length > 1 && (
+            <nav class="cs-index" aria-label="Takeaways by section" data-doc-inline-index>
+              {bySection.map(({ section }) => (
+                <a href={`#takeaways-${section}`}>{SECTION_INFO[section].name}</a>
+              ))}
+            </nav>
+          )
+        }
+        {
+          bySection.length === 0 ? (
+            <p class="muted">Takeaways appear here in teaching order as each lesson passes review.</p>
+          ) : (
+            bySection.map(({ section, list }) => (
+              <div class="cs-group" id={`takeaways-${section}`}>
+                <h3 class="cs-group__title">
+                  {SECTION_INFO[section].name}
+                  <span class="cs-group__q">{SECTION_INFO[section].question}</span>
+                </h3>
+                <ol class="cs-takeaways">
+                  {list.map((l) => (
+                    <li class="cs-take">
+                      <h4 class="cs-take__title">
+                        <a href={l.url}>{l.data.title} <span aria-hidden="true">→</span></a>
+                      </h4>
+                      <dl class="cs-take__pair">
+                        <dt>How it works</dt>
+                        <dd>{l.data.takeaway.howItWorks}</dd>
+                        <dt>So</dt>
+                        <dd>{l.data.takeaway.so}</dd>
+                      </dl>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))
+          )
+        }
+      </section>
+
+      <section class="cs-block" aria-labelledby="terms">
+        <h2 id="terms" class="cs-h2">Terms</h2>
+        {
+          letters.length > 1 && (
+            <nav class="cs-index cs-index--az" aria-label="Terms A to Z" data-doc-inline-index>
+              {letters.map(([letter, id]) => (
+                <a href={`#${id}`}>{letter}</a>
+              ))}
+            </nav>
+          )
+        }
+        <dl class="cs-terms">
+          {
+            terms.map((item) => {
+              const taught = item.lessons.map((id) => lessonById.get(id)).filter((l) => l !== undefined);
+              // Lessons on this build that mark the term but aren't where it's taught.
+              const usedIn = all.filter((l) => l.data.terms.includes(item.term) && !item.lessons.includes(l.data.id));
+              return (
+                <div class="cs-term" id={`term-${slug(item.term)}`}>
+                  <dt>
+                    <a class="cs-term__name" href={`#term-${slug(item.term)}`}>
+                      {item.term}
+                    </a>
+                  </dt>
+                  <dd>
+                    <p class="cs-term__short">{item.short}</p>
+                    {item.long && <p>{item.long}</p>}
+                    {(taught.length > 0 || usedIn.length > 0 || item.seeAlso.length > 0) && (
+                      <p class="cs-term__meta">
+                        {taught.length > 0 && (
+                          <span>
+                            <span class="cs-term__label">Taught in</span>{" "}
+                            {taught.map((l, i) => (
+                              <>
+                                {i > 0 && ", "}
+                                <a href={l.url}>{l.data.title}</a>
+                              </>
+                            ))}
+                          </span>
+                        )}
+                        {usedIn.length > 0 && (
+                          <span>
+                            <span class="cs-term__label">{taught.length > 0 ? "Also used in" : "Used in"}</span>{" "}
+                            {usedIn.map((l, i) => (
+                              <>
+                                {i > 0 && ", "}
+                                <a href={l.url}>{l.data.title}</a>
+                              </>
+                            ))}
+                          </span>
+                        )}
+                        {item.seeAlso.length > 0 && (
+                          <span>
+                            <span class="cs-term__label">See also</span>{" "}
+                            {item.seeAlso.map((t, i) => (
+                              <>
+                                {i > 0 && ", "}
+                                <a href={`#term-${slug(t)}`}>{t}</a>
+                              </>
+                            ))}
+                          </span>
+                        )}
+                      </p>
                     )}
-                    {usedIn.length > 0 && (
-                      <span>
-                        {taught.length > 0 ? "Also used in" : "Used in"}{" "}
-                        {usedIn.map((l, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            <a href={l.url}>{l.data.title}</a>
-                          </>
-                        ))}
-                      </span>
-                    )}
-                    {item.seeAlso.length > 0 && (
-                      <span>
-                        See also{" "}
-                        {item.seeAlso.map((t, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            <a href={`#term-${slug(t)}`}>{t}</a>
-                          </>
-                        ))}
-                      </span>
-                    )}
-                  </p>
-                )}
-              </dd>
-            </div>
-          );
-        })
-      }
-    </dl>
-  </section>
-  <section class="cs-block cs-connections" aria-labelledby="connections-title">
-    <h2 id="connections-title" class="cs-h2">Lesson connections</h2>
-    <details class="disclosure">
-      <summary>Explore the mechanism map</summary>
-      <LessonGraph client:visible lessons={graphLessons} />
-    </details>
-  </section>
+                  </dd>
+                </div>
+              );
+            })
+          }
+        </dl>
+      </section>
+      <section class="cs-block cs-connections" aria-labelledby="connections-title">
+        <h2 id="connections-title" class="cs-h2">Lesson connections</h2>
+        <details class="disclosure">
+          <summary>Explore the mechanism map</summary>
+          <LessonGraph client:visible lessons={graphLessons} />
+        </details>
+      </section>
+    </div>
+  </div>
 </Base>
 
 <script>
@@ -178,31 +213,8 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
 </script>
 
 <style>
-  .cs-head {
-    max-width: var(--column);
-    padding-top: var(--space-4);
-    margin-bottom: var(--space-6);
-  }
-  .cs-head h1 {
-    font-size: var(--step-5);
-    line-height: 1.02;
-    margin-bottom: var(--space-3);
-  }
-  .cs-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-  }
-  .cs-jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-5);
-    font-size: var(--step--1);
-    font-weight: 650;
-  }
-  /* Small in-section index: track anchors, A–Z letters. */
+  /* Small in-body index for phones and tablets: sections, A–Z letters. The
+     rail replaces both at 72rem (reference-pages.css). */
   .cs-index {
     display: flex;
     flex-wrap: wrap;
@@ -228,15 +240,6 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
   .cs-index--az a:hover {
     text-decoration: underline;
   }
-  .cs-group {
-    scroll-margin-top: var(--space-5);
-  }
-  .cs-jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-  }
-
   .cs-block {
     max-width: 56rem;
     margin-bottom: var(--space-8);
@@ -341,12 +344,17 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
   .cs-term dd p:last-child {
     margin-bottom: 0;
   }
+  /* Where the term lives: one line each for Taught in / Also used in / See also. */
   .cs-term__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-4);
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
     font-size: var(--step--1);
     color: var(--ink-muted);
+  }
+  .cs-term__label {
+    font-weight: 600;
+    margin-right: var(--space-1);
   }
 
   @media (min-width: 48rem) {
@@ -366,9 +374,6 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
     }
   }
   @media (min-width: 900px) {
-    .cs-head {
-      padding-top: var(--space-5);
-    }
     .cs-group,
     .cs-term,
     .cs-block,
@@ -379,19 +384,19 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
 
   /* ---------- Print: a compact handout ---------- */
   @media print {
-    .cs-tools,
+    .cs-print,
     .cs-index, .cs-connections {
       display: none;
     }
-    .cs-head {
+    .doc-head {
       margin-bottom: 10pt;
       padding: 0;
     }
-    .cs-head h1 {
+    .doc-head h1 {
       font-size: 20pt;
       margin-bottom: 2pt;
     }
-    .cs-head .lede {
+    .doc-head .lede {
       font-size: 10pt;
       color: #333;
     }

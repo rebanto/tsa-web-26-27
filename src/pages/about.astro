@@ -51,13 +51,20 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div id="calibration-recording">
         <dt>How the calibration comparison was recorded</dt>
         <dd>
+          <p>
           We give Qwen2.5-7B-Instruct the warm-up cards and shipped confidence checks as text, with the same five
           confidence choices you see. It runs on our own computer and always picks its most likely next token. The model
           reports how sure it is in its reply. Each prompt gets one reply, scored with the course answer key. We send a
           prompt again only if the computer crashed before any reply came back, and the record says so. Only replies
-          with a valid choice and confidence appear on the chart. Our first recording was a dry run: Qwen chose
+          with a valid choice and confidence appear on the chart.
+          </p>
+          <p>
+          Our first recording was a dry run: Qwen chose
           “about 33%” for all 14 items, and our instructions named 33% twice, which may have nudged it there. We kept
-          that run on record but took it off the chart. The chart now shows a second run of the same 14 items, in which
+          that run on record but took it off the chart.
+          </p>
+          <p>
+          The chart now shows a second run of the same 14 items, in which
           the instructions name each of the five choices once, in the order you see them, with no example answer. Only 6
           of its 14 replies had a valid choice and confidence. All 6 were right, but 6 answers is too few to show a
           pattern. The other 8 left out the option number or put it in the wrong place. We kept them as they are and
@@ -65,6 +72,7 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
           <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md#calibration-checks">
             Read the recording method
           </a>.
+          </p>
         </dd>
       </div>
       <div>
@@ -100,7 +108,6 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
   }
   .ab-head .lede {
     max-width: var(--measure);
-    color: var(--ink);
   }
   .ab-facts {
     margin: 0;
@@ -115,9 +122,16 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
   .ab-facts dt {
     font-weight: 650;
   }
+  /* The answers are the content here, so they read in body ink, not muted. */
   .ab-facts dd {
     margin: 0;
-    color: var(--ink-muted);
+    max-width: var(--measure);
+  }
+  .ab-facts dd p {
+    margin: 0 0 var(--space-3);
+  }
+  .ab-facts dd p:last-child {
+    margin-bottom: 0;
   }
   @media (min-width: 48rem) {
     .ab-facts > div {

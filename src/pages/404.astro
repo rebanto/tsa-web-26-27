@@ -171,10 +171,11 @@ const whyLabel = f3 ? f3.data.title : "Fundamentals";
     text-underline-offset: 0.25em;
     text-decoration-skip-ink: none;
   }
+  /* Claim numbers are footnote marks, not data: text face, like the rest. */
   .nf-answer sup {
     margin-left: 0.1em;
-    font-family: var(--font-mono);
     font-size: 0.6em;
+    font-weight: 650;
     color: var(--bad);
   }
   .nf-checks {
@@ -197,7 +198,7 @@ const whyLabel = f3 ? f3.data.title : "Fundamentals";
   .nf-checks li::before {
     content: counter(claim);
     grid-area: n;
-    font-family: var(--font-mono);
+    font-weight: 650;
     color: var(--bad);
     line-height: 1.6;
   }
