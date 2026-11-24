@@ -125,8 +125,14 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
   return (
     <div className="atlas">
       <header className="atlas__heading">
+        <p className="atlas__kicker">The lab · how it works</p>
         <h1>Fundamentals</h1>
-        <p>How does AI learn from examples and make predictions?</p>
+        <p className="atlas__lede">How does AI learn from examples and make predictions? Take the machines apart and find out.</p>
+        <ul className="atlas__spec">
+          <li><strong>{lessons.length}</strong> hands-on {lessons.length === 1 ? "lab" : "labs"}</li>
+          <li>Real code in your browser, or labeled recordings</li>
+          <li>No live AI</li>
+        </ul>
       </header>
 
       {resume && resume.section !== "fundamentals" && <CourseResume path={coursePath} />}

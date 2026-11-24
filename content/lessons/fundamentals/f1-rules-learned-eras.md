@@ -74,23 +74,20 @@ sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp, q
 terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 ---
 
-<!-- step: Try three ways to write a reply -->
-
-1. In **ELIZA**, send “I feel worried about my test.” Then send two messages starting with “I am” and compare the rule labels.
-2. In **Markov**, start with “her” and generate a reply. Look at the counts for the first word it could add.
-3. In **Transformer**, guess the next piece of text in the recorded Qwen reply. Reveal the chances, then step through it.
-4. Open **Sort** and try telling written rules apart from patterns learned from examples.
-
-<!-- figure -->
-
-<!-- step: Spot the written rule -->
+<!-- step: Written rules -->
 
 Joseph Weizenbaum's original ELIZA used written rules to break sentences apart and put replies together. When our small [rule-based demo](/cheat-sheet/#term-rule-based-system) sees “I feel,” it turns your words into a question. [@weizenbaum-1966]
 
 Weizenbaum later recalled that his secretary asked him to leave after a few exchanges with ELIZA. A well-timed question can make a template feel personal. That's the [ELIZA effect](/cheat-sheet/#term-eliza-effect), the tendency to read human understanding into a computer's words. [@weizenbaum-1976]
 
-<!-- step: Compare counts with training -->
+<!-- figure -->
+
+<!-- step: Counted word pairs -->
 
 In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), “sister” follows “her” twice. Our [Markov chain](/cheat-sheet/#term-markov-chain) uses the current word to look up what could come next. Change the paragraph and the same counting rule gives you a different table. [@jurafsky-martin-slp]
 
+<!-- step: Learned patterns -->
+
 The Transformer recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
+
+Guess the next piece of the recorded reply, reveal the chances, then step through it.

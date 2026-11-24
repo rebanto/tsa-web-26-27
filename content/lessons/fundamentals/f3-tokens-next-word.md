@@ -88,22 +88,20 @@ sources: [openai-key-concepts, openai-tiktoken, gpt-tokenizer, flores-200, flore
 terms: [Token, Hallucination]
 ---
 
-<!-- step: Change the text and test a guess -->
-
-1. In **Split text**, type a word, then add a space. Watch the tiles change. Turn on **Show token IDs** to see their numbers.
-2. In **Compare languages**, guess which version of the floating-needle sentence uses the most tiles. Reveal the counts and tap a bar to see its tiles.
-3. In **Predict a token**, guess the next piece of text and reveal what the model picked. At the end, check what the recorder did and see the separate Mars reply.
-
-<!-- figure -->
-
-<!-- step: Count what fits -->
+<!-- step: Split -->
 
 Each tile is a [token](/cheat-sheet/#term-token), a piece of text with a number from the tokenizer's list. It can be a word, part of a word, or even part of a character. In the merge trace, you can see small pieces join up. ([Words and Tokens, chapter 2](https://web.stanford.edu/~jurafsky/slp3/2.pdf), [tiktoken](https://github.com/openai/tiktoken))
 
+<!-- figure -->
+
+<!-- step: Compare -->
+
 The four versions share the same idea. The Spanish text leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
 
-<!-- step: Check a likely reply -->
+<!-- step: Predict -->
 
 A language model uses the text so far to score every possible next token. Our recorder picks the one with the highest chance, adds it to the reply, then does it again. Qwen uses its own tokenizer, so its pieces can differ from those in Split text. ([Transformers and Pretraining, chapter 7](https://web.stanford.edu/~jurafsky/slp3/7.pdf), [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct))
+
+<!-- step: Check -->
 
 The same steps wrote both replies. A model can make up a detail that sounds right, called a [hallucination](/cheat-sheet/#term-hallucination). Check important details against a reliable source. [@ville-de-paris-capital] [@nasa-mars-exploration]

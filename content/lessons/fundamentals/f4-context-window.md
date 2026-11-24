@@ -65,22 +65,16 @@ sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, gpt-tokenizer]
 terms: [Context window, Token]
 ---
 
-<!-- step: Fill the window -->
-
-1. Leave the window at **45 tokens**. Tap **Next message** until you reach the end. Watch what happens to the tiles in message 1.
-2. Switch to **90 tokens** and compare what fits.
-3. Go back to **45 tokens**. Turn on **Restate the rule in the last message** and look for the rule near the end.
+<!-- step: What the model can read -->
 
 <!-- figure -->
 
-<!-- step: See what the model can read -->
-
 A language model can read only so much at once. Its [context window](/cheat-sheet/#term-context-window) is the number of [tokens](/cheat-sheet/#term-token) it can use at once. In a chat, those tokens include your messages and its replies. [@jurafsky-martin-slp]
 
-The Qwen model from Lesson 3 has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample uses 45 tokens so you can watch it fill. The whole sample fits at 90 tokens, but a longer chat can fill that window too.
+The Qwen model from Lesson 3 has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample uses 45 tokens so you can watch it fill. Send the messages one at a time and watch message 1. The whole sample fits at 90 tokens, but a longer chat can fill that window too.
 
 <!-- step: Bring the rule back -->
 
 Our demo drops the oldest tokens first. Crossed-out text is still on the screen, but it is outside the window. Once a token is left out of the input, the model can't use it for the next prediction. That's how a long chat can seem to “forget” what you said. [@jurafsky-martin-slp]
 
-Restating the rule near the end puts it back in the input. Look for the new copy inside the small window, even while message 1 stays crossed out.
+Restating the rule near the end puts it back in the input. At the end of the chat, turn on **Restate the rule in the last message** and look for the new copy inside the small window, even while message 1 stays crossed out.

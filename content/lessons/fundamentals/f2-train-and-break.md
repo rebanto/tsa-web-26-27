@@ -69,21 +69,21 @@ sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning", Classifier, Log loss]
 ---
 
-<!-- step: Meet the model -->
+<!-- step: Setup -->
 
 Each dot on the chart is a headline. The model never reads the words. It measures two things: how much of the headline is in ALL CAPS, and how many “!” marks it has. Then it draws a fence and calls every dot on one side clickbait.
 
 Nobody wrote a rule saying where the fence goes. The model starts with every weight at zero and nudges them, step by step, to give the training labels higher probabilities ([Jurafsky and Martin](/references/#jurafsky-martin-slp)). That's [machine learning](/cheat-sheet/#term-machine-learning): the examples shape what it learns.
 
-<!-- step: Try it -->
+<!-- step: Procedure -->
 
-1. **Tap a dot** and flip its label. Watch the fence move.
+1. **Tap a dot** on the chart and flip its label. Watch the fence move.
 2. **Break it.** Pick a way to damage the training data, predict what happens, then run it 20 times.
 3. **Type your own headline** and see which side of the fence it lands on.
 
 <!-- figure -->
 
-<!-- step: What happened -->
+<!-- step: Observations -->
 
 A high score on the training headlines doesn't promise a high score on new ones. That gap is why people test a model on examples held back from training ([Jurafsky and Martin](/references/#jurafsky-martin-slp)).
 
