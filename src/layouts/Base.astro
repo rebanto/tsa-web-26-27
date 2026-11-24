@@ -111,7 +111,7 @@ const currentPath = Astro.url.pathname;
         <slot name="footer" />
       </div>
     </footer>
-    <MobileTabBar currentPath={currentPath} />
+    <MobileTabBar client:load currentPath={currentPath} />
   </body>
 </html>
 
@@ -130,7 +130,7 @@ const currentPath = Astro.url.pathname;
     top: var(--space-2);
   }
   main {
-    padding-block: var(--space-5) var(--space-8);
+    padding-block: var(--space-5) var(--tab-bar-h);
   }
   @media (min-width: 900px) {
     main {

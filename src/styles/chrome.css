@@ -1,9 +1,11 @@
 /* Site chrome: draft strip, header, phone meter, running head, sample
  * ribbon, footer, phone tab bar. Phone first; 900px adds the desktop header. */
 
-/* Content never sits under the fixed tab bar. */
-body {
-  padding-bottom: var(--tab-bar-h);
+html {
+  scroll-padding-block-end: calc(var(--tab-bar-h) + var(--space-2));
+}
+.site-footer {
+  margin-block-end: var(--tab-bar-h);
 }
 
 /* ---------- Draft strip (preview builds only) ---------- */
@@ -308,7 +310,7 @@ body {
   z-index: 4;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  min-height: var(--tab-bar-h);
+  height: var(--tab-bar-h);
   padding: 0 max(var(--space-2), env(safe-area-inset-right)) env(safe-area-inset-bottom)
     max(var(--space-2), env(safe-area-inset-left));
   background: var(--paper-raised);
@@ -317,10 +319,15 @@ body {
 .tab-bar__link {
   position: relative;
   display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   align-items: center;
   justify-content: center;
-  min-height: 3.5rem;
+  min-height: 0;
   padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   color: var(--ink-muted);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -332,10 +339,19 @@ body {
 .tab-bar__link:active {
   background: var(--paper-sunk);
 }
-.tab-bar__link[aria-current="page"] {
+.tab-bar__link svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tab-bar__link:is([aria-current="page"], [data-current]) {
   color: var(--accent);
 }
-.tab-bar__link[aria-current="page"]::before {
+.tab-bar__link:is([aria-current="page"], [data-current])::before {
   content: "";
   position: absolute;
   top: -1px;
@@ -349,6 +365,9 @@ body {
 .tab-bar__link:focus-visible {
   outline-offset: -4px;
 }
+.tab-bar__more { list-style: none; margin: 0; padding: 0; }
+.tab-bar__more li { margin: 0; border-top: var(--hairline); }
+.tab-bar__more a { display: flex; align-items: center; min-height: var(--tap); }
 
 /* ---------- Footer ---------- */
 .site-footer {

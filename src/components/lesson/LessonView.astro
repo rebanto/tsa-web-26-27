@@ -133,16 +133,14 @@ const steps = [
   {proseSteps.map((step, i) => {
     const meta = steps[i + offset]!;
     return (
-      <section class:list={["gstep", { "gstep--figure": step.figure }]} id={meta.id} data-gstep aria-labelledby={`${meta.id}-title`}>
+      <section class="gstep" id={meta.id} data-gstep aria-labelledby={`${meta.id}-title`}>
         <div class="column">
           <p class="gstep__kicker">Step {i + offset + 1} of {steps.length}</p>
           <h2 class="gstep__title" id={`${meta.id}-title`} tabindex="-1">{meta.title}</h2>
           {step.before && <div class="lesson__prose" set:html={step.before} />}
         </div>
         {step.figure && (
-          <Fragment>
-        <FigureZoom client:load label={`${figLabel} · ${figure.title}`}>
-          <figure class="figure wide lesson__figure" aria-labelledby="lesson-figure-caption">
+        <FigureZoom client:load number={figLabel} label={figure.title}>
             <div class="stage">
               {
                 figure.composition === "custom" ? (
@@ -213,10 +211,7 @@ const steps = [
               }
               {!isClassifier && !isTokenizer && figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
             </div>
-            <figcaption class="caption" id="lesson-figure-caption"><span class="caption__num">{figLabel}</span> · {figure.title}</figcaption>
-          </figure>
         </FigureZoom>
-          </Fragment>
         )}
         {step.after && <div class="column lesson__prose" set:html={step.after} />}
         <div class="column">
@@ -292,8 +287,7 @@ const steps = [
 <style>
   .lesson__intro,
   .lesson__prose,
-  .lesson__closing,
-  .lesson__figure {
+  .lesson__closing {
     margin-inline: auto;
   }
   .lesson__prose > :global(:last-child) {
@@ -305,11 +299,6 @@ const steps = [
   }
   .lesson__sources details { border-top: var(--hairline); }
   .lesson__sources ul { margin-block-end: var(--space-3); }
-  @media (min-width: 600px) {
-    .lesson__figure > .caption {
-      margin-inline: var(--stage-pad);
-    }
-  }
 </style>
 
 <script>

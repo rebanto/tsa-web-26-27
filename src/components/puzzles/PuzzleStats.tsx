@@ -1,15 +1,18 @@
 import type { PuzzleStatistics } from "../../core/puzzles/stats";
 import { formatTime, PUZZLE_LABELS } from "../../core/puzzles/labels";
 
-export function PuzzleStats({ stats }: { stats: PuzzleStatistics }) {
+export function PuzzleStats({ stats, showRating = false }: { stats: PuzzleStatistics; showRating?: boolean }) {
+  const metrics: [string, number | string][] = [
+    ["Solved", stats.solved],
+    ["Accuracy", stats.accuracy === null ? "—" : Math.round(stats.accuracy * 100) + "%"],
+    ["Average time", stats.averageMs === null ? "—" : formatTime(stats.averageMs)],
+    ["Current streak", stats.streak],
+    ["Best streak", stats.bestStreak],
+  ];
+  if (showRating) metrics.unshift(["Puzzle rating", stats.rating.toLocaleString("en-US")]);
+
   return <dl className="pz-stat-strip">
-    {[
-      ["Solved", stats.solved],
-      ["Accuracy", stats.accuracy === null ? "—" : Math.round(stats.accuracy * 100) + "%"],
-      ["Average time", stats.averageMs === null ? "—" : formatTime(stats.averageMs)],
-      ["Current streak", stats.streak],
-      ["Best streak", stats.bestStreak],
-    ].map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+    {metrics.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
   </dl>;
 }
 

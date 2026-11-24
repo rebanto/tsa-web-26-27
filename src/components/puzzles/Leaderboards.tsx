@@ -50,7 +50,7 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
   const local = useMemo(() => localLeaderboard(scope ? attempts.filter((a) => a.puzzleId === scope) : attempts), [scope, attempts]);
   return <div className="pz-boards">
     <div className="pz-board-tools">
-      <div role="tablist" aria-label="Leaderboard audience" className="pz-tabs">
+      <div role="tablist" aria-label="Leaderboard audience" className="segment-group pz-tabs">
         {tabs.map((name, i) => <button type="button" role="tab" key={name} id={id + name} aria-selected={tab === name}
           aria-controls={id + "-panel"} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)}
           onKeyDown={(e) => {
@@ -59,7 +59,7 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
             e.preventDefault();
             setTab(tabs[next]!);
             document.getElementById(id + tabs[next])?.focus();
-          }}>{name}</button>)}
+          }}>{name === "Local" ? "Personal bests" : <>{name}<small>Coming soon</small></>}</button>)}
       </div>
       <label className="pz-scope">Puzzle <select value={scope} onChange={(e) => setScope(e.target.value)}>
         <option value="">Overall</option>{catalog.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
@@ -69,8 +69,8 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
       {tab !== "Local" ? <OnlineResults key={tab + scope} tab={tab} scope={scope} /> :
         local.fastest.length ? <>
           <p className="pz-note">Correct solves without a hint, ranked by time on this device. Replays count.</p>
-          <div className="pz-dashboard-grid"><section><h2>Fastest solves</h2><Records rows={local.fastest} titles={titles} /></section>
-          <section><h2>Personal bests</h2><Records rows={local.personalBests} titles={titles} /></section></div>
+          <div className="pz-dashboard-grid"><section><h2>Personal bests</h2><Records rows={local.personalBests} titles={titles} /></section>
+          <section><h2>Fastest solves</h2><Records rows={local.fastest} titles={titles} /></section></div>
         </> : <div className="pz-board-empty"><h2>{scope ? "No record for this puzzle yet" : "Set your first personal best"}</h2>
           <p>Solve a puzzle without a hint to place your time on this device’s board.</p>
           <a className="button button--primary" href={scope ? "/puzzles/" + scope + "/" : "/puzzles/"}>Play a puzzle →</a></div>}
