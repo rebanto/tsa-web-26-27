@@ -1,0 +1,49 @@
+---
+/**
+ * Mixed Practice (WP9): short mixed rounds of factual checks from the lessons
+ * on this build. Which checks, and how practice counts, is in
+ * docs/webmaster/learning-rules.md ("Mixed Practice").
+ */
+import Base from "../layouts/Base.astro";
+import { PracticeRound, type PracticeItem } from "../components/practice/PracticeRound";
+import { lessons, source as findSource } from "../core/content";
+import { getCheckType } from "../core/contracts/checks";
+import { coursePath } from "../core/lesson-numbers";
+import { shortCitation } from "../core/source-notes";
+import "../styles/progress.css";
+import "../styles/practice.css";
+
+const path = coursePath(lessons().map((l) => ({ ...l.data, url: l.url })));
+// Factual checks only: Ethics rulings have no right answer to be sure of.
+const items: PracticeItem[] = path.flatMap((lesson) =>
+  lesson.checks
+    .filter((check) => getCheckType(check.type)?.grading === "factual")
+    .map((check) => ({
+      checkId: check.id,
+      lessonId: lesson.id,
+      section: lesson.section,
+      lessonTitle: lesson.title,
+      lessonUrl: lesson.url,
+      check,
+      sources: check.sources.flatMap((id) => {
+        const found = findSource(id);
+        return found ? [{ id, cite: shortCitation(found), title: found.title }] : [];
+      }),
+    })),
+);
+---
+
+<Base
+  title="Mixed practice"
+  description="Short mixed rounds of checks from across the course, to practice saying how sure you are."
+  runningHead={{ full: "Practice · Mixed checks from across the course", short: "Practice" }}
+>
+  <div class="practice">
+    <header class="pv-head">
+      <h1>Mixed practice</h1>
+      <p class="lede">A few checks at a time from lessons you’ve done. Practice how sure you are, not your XP.</p>
+    </header>
+    <PracticeRound client:load items={items} path={path.map((l) => ({ id: l.id, title: l.title, url: l.url }))} />
+    <noscript><p>Practice rounds need JavaScript. Every check also works on its lesson page.</p></noscript>
+  </div>
+</Base>

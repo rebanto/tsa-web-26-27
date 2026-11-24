@@ -200,13 +200,30 @@
 .pv-cal__view {
   min-width: 0;
 }
+.pv-cal__legend {
+  list-style: none;
+  margin: var(--space-3) 0 var(--space-2);
+  padding: 0;
+}
+.pv-cal__legend li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.pv-cal__swatch {
+  display: inline-block;
+  flex: 0 0 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
 .pv-chart {
   max-width: 28rem;
   margin: 0;
 }
 .pv-chart__plot {
   position: relative;
-  height: clamp(10rem, 45vw, 13rem);
+  aspect-ratio: 1;
   margin: var(--space-3) 1.25rem 1.5rem 2.75rem;
   border-left: 1px solid var(--control);
 }
@@ -293,6 +310,20 @@
   left: 0;
   top: -0.875rem;
   transform: translate(-50%, -50%);
+}
+.pv-chart__point[data-model] .pv-chart__dot,
+.pv-cal__swatch[data-model] {
+  border: 2px solid var(--ink-muted);
+  border-radius: 0;
+  background: transparent;
+}
+.pv-chart__point[data-model] .pv-chart__dot {
+  width: 1.5rem;
+}
+.pv-chart__point[data-model] .pv-chart__n {
+  left: auto;
+  right: 1rem;
+  color: var(--ink-muted);
 }
 .pv-chart figcaption {
   margin: 0;
@@ -470,11 +501,12 @@
 }
 .pv-next strong { margin-inline-end: var(--space-2); }
 .pv-table-scroll { overflow-x: auto; }
-.pv-chart[data-provisional] .pv-chart__dot {
+.pv-chart[data-provisional] .pv-chart__point:not([data-model]) .pv-chart__dot {
   background: var(--paper-raised);
   border: 2px solid var(--accent);
 }
 .pv-chart__point[data-upper] .pv-chart__n { translate: 0 0.75rem; }
+.pv-chart__point[data-upper][data-flip] .pv-chart__n { top: 0.375rem; }
 .pv-lenses {
   display: flex;
   flex-wrap: wrap;
