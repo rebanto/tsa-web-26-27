@@ -11,6 +11,7 @@
 
 /* ---- Caption ---- */
 .e3-caption { margin-block: var(--space-2) var(--space-6); text-align: center; }
+.e3-caption > p { margin-inline: auto; }
 .e3-caption__court {
   max-width: 34rem;
   margin: var(--space-4) auto var(--space-5);

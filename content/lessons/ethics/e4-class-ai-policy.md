@@ -65,9 +65,9 @@ Imagine your class allows AI for brainstorming. A student turns in a lab report 
 
 <!-- step: Test your rules -->
 
-1. Set the five switches to match the rules you’d want in class.
-2. **Run stress tests**. Flip a rule during a test to see the other outcome.
-3. After the fifth case, **Review policy** and open **Copy or print your draft** to keep it.
+1. Set the five clauses to match the rules you’d want in class and watch the draft change.
+2. Run the five stress tests. Flip a clause during a test to see the other outcome.
+3. Open **Copy or print your draft** to keep it.
 
 <!-- figure -->
 

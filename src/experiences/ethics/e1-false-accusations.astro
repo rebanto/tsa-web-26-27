@@ -40,16 +40,16 @@ const moves = [
 ];
 ---
 
-<article class="ecase e1" data-case={lesson.id}>
+<article class="case-page e1" data-case={lesson.id}>
   <header class="e1-head">
     <div class="e1-head__title">
-      <p class="ecase-kicker">Ethics · Case {position} of {cases.length}</p>
+      <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
       <h1>{lesson.title}</h1>
     </div>
     <div class="e1-notice" role="note" aria-label="The flag">
       <p class="e1-notice__label">Detector result</p>
       <p class="e1-notice__verdict">Likely AI</p>
-      {flag && <div class="e1-notice__body ecase-prose" set:html={flag.html} />}
+      {flag && <div class="e1-notice__body case-page-prose" set:html={flag.html} />}
     </div>
   </header>
 
@@ -72,18 +72,18 @@ const moves = [
             <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
           </div>
         )}
-        {guess?.before && <div class="ecase-prose" set:html={guess.before} />}
+        {guess?.before && <div class="case-page-prose" set:html={guess.before} />}
         <div class="e1-game">
           <E1Authorship lessonId={lesson.id} config={lesson.figure.config} />
         </div>
-        {guess?.after && <div class="ecase-prose" set:html={guess.after} />}
+        {guess?.after && <div class="case-page-prose" set:html={guess.after} />}
       </section>
 
       <section class="e1-move" id="e1-studies" aria-labelledby="e1-studies-title" tabindex="-1">
         <p class="e1-move__n">Move 2</p>
         <h2 id="e1-studies-title">{moves[1]!.title}</h2>
         <div class="e1-studies">
-          {studies && <div class="ecase-prose" set:html={studies.html} />}
+          {studies && <div class="case-page-prose" set:html={studies.html} />}
           <figure class="e1-units">
             <figcaption>
               <span class="e1-units__big">{FLAGGED_BY_ALL} of {TOEFL_ESSAYS}</span>
@@ -101,7 +101,7 @@ const moves = [
       <section class="e1-move" id="e1-review" aria-labelledby="e1-review-title" tabindex="-1">
         <p class="e1-move__n">Move 3</p>
         <h2 id="e1-review-title">{moves[2]!.title}</h2>
-        {review && <div class="ecase-prose e1-review" set:html={review.html} />}
+        {review && <div class="case-page-prose e1-review" set:html={review.html} />}
       </section>
 
       <section class="e1-move e1-hearing" id="e1-hearing" aria-labelledby="e1-hearing-title" tabindex="-1">

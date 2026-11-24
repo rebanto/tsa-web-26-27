@@ -32,30 +32,35 @@ export interface E5BiasCasesDemoProps {
 }
 
 type CaseId = "risk" | "essay" | "tokens";
-const CASES: { id: CaseId; label: string }[] = [
-  { id: "risk", label: "1 · Risk scores" },
-  { id: "essay", label: "2 · Essay scores" },
-  { id: "tokens", label: "3 · Token counts" },
+const CASES: { id: CaseId; label: string; detail: string }[] = [
+  { id: "risk", label: "COMPAS risk scores", detail: "Broward County, Florida · two-year re-arrests" },
+  { id: "essay", label: "e-rater essay scores", detail: "GRE argument essays · machine vs. human" },
+  { id: "tokens", label: "Token counts", detail: "One sentence in four languages" },
 ];
 const GROUPS: Group[] = ["black", "white"];
+/** Where the "higher risk" line is drawn. Only these two cuts have published figures in our sources. */
+type Cut = "medium" | "high";
+/** ProPublica's figure when only "High" counts as higher risk: flagged among people with no new arrest. */
+const HIGH_ONLY_NO_ARREST: Record<Group, number> = { black: 16, white: 5 };
 
 export function E5BiasCasesDemo({ tokenCounts, tokenLessonUrl }: E5BiasCasesDemoProps) {
   const name = useId();
   const [open, setOpen] = useState<CaseId>("risk");
 
   return (
-    <div className="bias">
-      <fieldset className="segmented bias__cases">
-        <legend>Case file</legend>
-        {CASES.map((c) => (
-          <label key={c.id}>
+    <div className="bias explorer">
+      <fieldset className="explorer__sets">
+        <legend>Dataset</legend>
+        {CASES.map((c, i) => (
+          <label key={c.id} className="explorer__set">
             <input type="radio" name={`${name}-case`} value={c.id} checked={open === c.id} onChange={() => setOpen(c.id)} />
-            <span>{c.label}</span>
+            <span className="explorer__set-n mono">0{i + 1}</span>
+            <span className="explorer__set-text"><strong>{c.label}</strong><span>{c.detail}</span></span>
           </label>
         ))}
       </fieldset>
 
-      <div>
+      <div className="explorer__panel">
         {open === "risk" && <RiskScores />}
         {open === "essay" && <EssayScores />}
         {open === "tokens" && <TokenCounts rows={tokenCounts} lessonUrl={tokenLessonUrl} />}
@@ -67,27 +72,69 @@ export function E5BiasCasesDemo({ tokenCounts, tokenLessonUrl }: E5BiasCasesDemo
 function RiskScores() {
   const name = useId();
   const [side, setSide] = useState<Side>("propublica");
+  const [cut, setCut] = useState<Cut>("medium");
   const view = COMPAS_VIEWS[side];
+  const highOnly = cut === "high";
 
   return (
     <section className="bias__case" aria-labelledby={`${name}-title`}>
       <h3 className="bias__title" id={`${name}-title`}>COMPAS risk scores · Broward County, Florida</h3>
       <p className="bias__lead">
-        Both teams used the same scores and looked for new arrests within two years. “Higher risk” combines COMPAS’s
-        Medium and High labels. Arrest records measure who was arrested, and miss offenses that did not lead to an arrest.
+        Both teams used the same scores and looked for new arrests within two years. Arrest records measure who was
+        arrested, and miss offenses that did not lead to an arrest.
       </p>
 
-      <fieldset className="segmented bias__sides">
-        <legend>Whose count?</legend>
-        {(Object.keys(COMPAS_VIEWS) as Side[]).map((s) => (
-          <label key={s}>
-            <input type="radio" name={`${name}-side`} value={s} checked={side === s} onChange={() => setSide(s)} />
-            <span>{COMPAS_VIEWS[s].name}’s count</span>
-          </label>
-        ))}
-      </fieldset>
+      <div className="explorer__controls">
+        <fieldset className="segmented bias__sides">
+          <legend>Fairness test</legend>
+          {(Object.keys(COMPAS_VIEWS) as Side[]).map((s) => (
+            <label key={s}>
+              <input type="radio" name={`${name}-side`} value={s} checked={side === s} onChange={() => setSide(s)} />
+              <span>{COMPAS_VIEWS[s].name}’s count</span>
+            </label>
+          ))}
+        </fieldset>
+        <div className="explorer__cut">
+          <label htmlFor={`${name}-cut`}>Count as “higher risk”</label>
+          <input
+            id={`${name}-cut`}
+            type="range"
+            min={0}
+            max={1}
+            step={1}
+            value={highOnly ? 1 : 0}
+            aria-valuetext={highOnly ? "High label only" : "Medium or High label"}
+            onChange={(event) => setCut(event.target.value === "1" ? "high" : "medium")}
+          />
+          <span className="explorer__cut-labels" aria-hidden="true"><span>Medium or High</span><span>High only</span></span>
+        </div>
+      </div>
 
-      {view.questions.map((q, index) => (
+      {highOnly ? (
+        <div className="bias__question">
+          <p className="bias__q">
+            <strong>Labeled “High”, no new arrest</strong> <span className="bias__outof">out of everyone with no new arrest</span>
+          </p>
+          {side === "propublica" ? (
+            <ul className="bias__bars">
+              {GROUPS.map((g) => (
+                <li key={g} className="bias__bar">
+                  <span className="bias__name">{GROUP_NAME[g]}</span>
+                  <span className="bias__track" aria-hidden="true"><span className="bias__fill" style={{ width: `${HIGH_ONLY_NO_ARREST[g]}%` }} /></span>
+                  <span className="bias__value mono">{HIGH_ONLY_NO_ARREST[g]}%</span>
+                </li>
+              ))}
+              <Axis labels={["0%", "100%"]} />
+            </ul>
+          ) : (
+            <p className="explorer__missing">Northpointe’s response doesn’t give this cut in the figures we use. Switch to ProPublica’s count.</p>
+          )}
+          <p className="bias__note">
+            Moving the line up flags fewer people in both groups. ProPublica still found a gap. Only this one rate is
+            published for this cut in our sources, so the full tables below stay on “Medium or High”.
+          </p>
+        </div>
+      ) : view.questions.map((q, index) => (
         <div key={q.label} className="bias__question">
           <p className="bias__q">
             <strong>{q.label}</strong> <span className="bias__outof">{q.outOf}</span>
@@ -123,8 +170,8 @@ function RiskScores() {
         ))}
       </div>
       <p className="bias__note">
-        The shaded {view.divides === "rows" ? "row" : "column"} gives {view.name}’s total for the first comparison.
-        The outline marks the count both sides divide by their own total.
+        Tables count “Medium or High” as higher risk. The shaded {view.divides === "rows" ? "row" : "column"} gives {view.name}’s
+        total for the first comparison. The outline marks the count both sides divide by their own total.
       </p>
 
       <p className="bias__base">

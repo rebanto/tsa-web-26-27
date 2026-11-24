@@ -79,7 +79,7 @@ Then compare essay scores and the counts from [Tokens, next word & hallucination
 
 <!-- step: Open the case files -->
 
-1. **Risk scores:** switch between ProPublica's count and Northpointe's. Watch which part of the table each divides by.
+1. **Risk scores:** switch between ProPublica's count and Northpointe's, then move the “higher risk” line. Watch which part of the table each divides by.
 2. **Essay scores:** compare the machine's scores with human scores for each group.
 3. **Token counts:** count the tokens one sentence takes in four languages.
 

@@ -57,13 +57,18 @@ function init(root: HTMLElement) {
     button.addEventListener("click", () => go(active + 1));
   });
   // A link to a ruling (#e2-ruling-...) opens the stage that holds it.
-  const id = decodeURIComponent(location.hash.slice(1));
-  const fromHash = id ? stages.findIndex((stage) => stage.id === id || stage.querySelector(`#${CSS.escape(id)}`) !== null) : -1;
+  const stageForHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    return id ? stages.findIndex((stage) => stage.id === id || stage.querySelector(`#${CSS.escape(id)}`) !== null) : -1;
+  };
   root.dataset.stagesReady = "";
-  if (fromHash > 0) {
-    reached = fromHash;
-    go(fromHash, false);
-  } else render(false);
+  const fromHash = stageForHash();
+  if (fromHash > 0) go(fromHash, false);
+  else render(false);
+  window.addEventListener("hashchange", () => {
+    const i = stageForHash();
+    if (i >= 0 && i !== active) go(i, false);
+  });
 }
 
 document.querySelectorAll<HTMLElement>("[data-stages]").forEach(init);

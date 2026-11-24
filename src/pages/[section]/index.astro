@@ -1,5 +1,5 @@
 ---
-/** Section-specific learning indexes: Fundamentals atlas and shared Tools and Ethics lesson routes. */
+/** Section-specific learning indexes: Fundamentals atlas, the Ethics casebook docket and the Tools lesson route. */
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import { lessons } from "../../core/content";
@@ -8,6 +8,7 @@ import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab
 import { CourseAtlas } from "../../components/fundamentals/CourseAtlas";
 import { coursePath } from "../../core/lesson-numbers";
 import LessonRoute from "../../components/sections/LessonRoute.astro";
+import EthicsIndex from "../../components/ethics/EthicsIndex.astro";
 
 export const getStaticPaths = (() =>
   SECTIONS.map((section) => ({
@@ -29,5 +30,5 @@ const list = allLessons.filter((l) => l.data.section === section).sort((a, b) =>
   {section === "fundamentals" ? <>
     <CourseAtlas client:load coursePath={path} lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, order: lesson.data.order }))} />
     <noscript><style is:inline>.atlas__explore { display: none; }</style><section aria-label="Fundamentals lessons"><h2>Open a lesson</h2><p>The interactive course map needs JavaScript. These lessons are available without the map.</p><ul>{list.map((lesson) => <li><a href={lesson.url}>{lesson.data.title}</a>{lesson.data.status === "draft" && " (Draft)"}</li>)}</ul></section></noscript>
-  </> : <LessonRoute section={section} list={list} allLessons={allLessons} />}
+  </> : section === "ethics" ? <EthicsIndex list={list} /> : <LessonRoute section={section} list={list} allLessons={allLessons} />}
 </Base>

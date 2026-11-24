@@ -184,17 +184,17 @@
 .e2-timeline p { margin: 0; }
 .e2-timeline__cite { margin-top: var(--space-1) !important; font-size: var(--step--1); color: var(--ink-muted); }
 .e2-timeline__cite a { display: inline-block; padding-block: var(--space-2); }
-.e2-callerid {
+.e2-caller-id {
   display: grid;
   gap: var(--space-3);
   max-width: var(--column);
   margin-block: var(--space-2) var(--space-6);
 }
-.e2-callerid > div { padding: var(--space-3) var(--space-4); border-radius: var(--radius-2); background: var(--paper-sunk); }
-.e2-callerid > div:last-child { border-left: 4px solid var(--bad); }
-.e2-callerid > div:first-child { border-left: 4px solid var(--ok); }
-.e2-callerid h3 { margin: 0 0 var(--space-1); font-size: var(--step--1); font-weight: 650; color: var(--ink-muted); }
-.e2-callerid p { margin: 0; font-size: var(--step-1); font-weight: 650; }
-@media (min-width: 600px) { .e2-callerid { grid-template-columns: 1fr 1fr; } }
+.e2-caller-id > div { padding: var(--space-3) var(--space-4); border-radius: var(--radius-2); background: var(--paper-sunk); }
+.e2-caller-id > div:last-child { border-left: 4px solid var(--bad); }
+.e2-caller-id > div:first-child { border-left: 4px solid var(--ok); }
+.e2-caller-id h3 { margin: 0 0 var(--space-1); font-size: var(--step--1); font-weight: 650; color: var(--ink-muted); }
+.e2-caller-id p { margin: 0; font-size: var(--step-1); font-weight: 650; }
+@media (min-width: 600px) { .e2-caller-id { grid-template-columns: 1fr 1fr; } }
 .e2-trace h3 { font-size: var(--step-1); margin-bottom: var(--space-2); }
 .e2-rulings { max-width: var(--column); margin-top: var(--space-5); }
