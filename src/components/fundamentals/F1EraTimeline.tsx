@@ -1,3 +1,4 @@
+// cspell:ignore rulebook
 /**
  * F1 lesson experience: three ways a computer has produced a reply, laid out
  * as a timeline you move along. Each stop pairs a working exhibit with its

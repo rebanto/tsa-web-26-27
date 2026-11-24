@@ -53,6 +53,7 @@ checks:
       answer: 1
     explanation: "The model can't tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward them."
     sources: [jurafsky-martin-slp]
+    confidence: true
   - id: f2-check-overfit
     type: multiple-choice
     prompt: "A classifier gets every one of its training examples right. What does that tell you about new examples?"

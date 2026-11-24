@@ -69,6 +69,7 @@ checks:
       answer: 1
     explanation: "Count the tiles to find how much room the text takes in tokens. Some tiles hold only part of a character. Changing the tokenizer can change the count."
     sources: [flores-200-dev-352, petrov-2023, gpt-tokenizer]
+    confidence: true
   - id: f3-check-likely-true
     type: multiple-choice
     prompt: "In the recording, “Paris” got about 99.6%. What does that number describe?"
@@ -82,6 +83,7 @@ checks:
     sources: [qwen25-1-5b-instruct, jurafsky-martin-slp, ville-de-paris-capital]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-22"
+    confidence: true
 sources: [openai-key-concepts, openai-tiktoken, gpt-tokenizer, flores-200, flores-200-dev-352, petrov-2023, qwen25-1-5b-instruct, jurafsky-martin-slp, nasa-mars-exploration, ville-de-paris-capital]
 terms: [Token, Hallucination]
 ---
