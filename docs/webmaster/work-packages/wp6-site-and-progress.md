@@ -25,7 +25,7 @@
 ### 6.2 Progress and Sample Profile · Sat Nov 28
 - [x] **Course completion + XP:** shared course rows with lesson completion marks and counts per Part, followed by XP. Explain the reward math and the separate confidence score.
 - [x] Show first-answer calibration in one square, responsive chart with an exact-numbers disclosure.
-- [ ] **Confidence Calibration**: your accuracy at 25% / about 33% / 50% / 75% / 95% **with the recorded model on the same axes** (dry-run data from WP4.4 until the final run in WP8.1; model, date and `n` labeled), a plain-language reading, `How this works`, and a table fallback. Square and full width on phones.
+- [ ] **Confidence Calibration**: your accuracy at 25% / about 33% / 50% / 75% / 95% **with the recorded model on the same axes**, a plain-language reading, and a table fallback. Square and full width on phones. The chart and table support a labeled comparison, with the method in the [recording guide](../recording-pipeline.md#calibration-checks).
 - [x] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). It shows which lenses were chosen and whether new evidence changed the learner's call.
 - [x] **Skill Badges** slot and earn logic: 8–10 badges rewarding understanding, not volume, each stating its criteria in plain words. Hidden until the art is in (WP8.1); never shown as placeholders. *Done 2026-11-23 (Claude agent): 10 badges computed from progress events in `src/core/badges.ts` (first answers only, honest confidence, changed calls, lens variety), line-drawn marks in `BadgeArt.tsx`, shown on Progress with each rule in plain words. A teammate may redraw the marks.*
 - [x] Empty state: "Start lesson 1" and labeled sample preview. Backup and restore controls.

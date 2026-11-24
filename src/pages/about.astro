@@ -48,6 +48,19 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
           <em>Outline AI-written examples</em> switch in the footer outlines every one on the page.
         </dd>
       </div>
+      <div id="calibration-recording">
+        <dt>How the calibration comparison was recorded</dt>
+        <dd>
+          We give Qwen2.5-7B-Instruct the warm-up cards and shipped confidence checks as text, with the same five
+          confidence choices you see. It runs on our own computer and always picks its most likely next token. The model
+          reports how sure it is in its reply. Each prompt gets one reply, scored with the course answer key. We send a
+          prompt again only if the computer crashed before any reply came back, and the record says so. Only replies
+          with a valid choice and confidence appear on the chart.
+          <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md#calibration-checks">
+            Read the recording method
+          </a>.
+        </dd>
+      </div>
       <div>
         <dt>One list of sources</dt>
         <dd>
