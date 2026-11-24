@@ -20,6 +20,13 @@ import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 import { badges as computeBadges } from "../../core/badges";
 import { BadgeArt } from "./BadgeArt";
+import type { PuzzleSummary } from "../../core/puzzles/schema";
+import { puzzleAttempts } from "../../core/puzzles/rating";
+import { summarizePuzzles } from "../../core/puzzles/stats";
+import { RatingChip } from "../puzzles/RatingChip";
+import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
+import { PuzzleStats } from "../puzzles/PuzzleStats";
+import { MatchArchive } from "../puzzles/MatchArchive";
 
 export interface ProgressLesson {
   id: string;
@@ -32,6 +39,7 @@ export interface ProgressLesson {
 export interface ProgressViewProps {
   /** The lessons that count on this build: the same list the header counts. */
   lessons: ProgressLesson[];
+  catalog: PuzzleSummary[];
   model: ReturnType<typeof import("../../core/recorded").modelCalibration>;
 }
 
@@ -45,7 +53,7 @@ function completedIds(events: readonly ProgressEvent[]): Set<string> {
   return new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
 }
 
-export function ProgressView({ lessons, model }: ProgressViewProps) {
+export function ProgressView({ lessons, model, catalog }: ProgressViewProps) {
   const live = useProgressEvents();
   const { store } = live;
   // Switching profiles replaces most of this page, which took 100–200 ms of
@@ -83,6 +91,9 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
   }, [events, lessons]);
   const { counts, done, next, profile, xp, answers, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
   const lessonIds = useMemo(() => lessons.map((l) => l.id), [lessons]);
+  const attempts = useMemo(() => puzzleAttempts(events), [events]);
+  const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
+  const [lessonNames, setLessonNames] = useState(false);
   const isEmpty = events.length === 0 && !isSample;
 
   return (
@@ -90,147 +101,110 @@ export function ProgressView({ lessons, model }: ProgressViewProps) {
       {!isSample && !canSave && (
         <p className="pv-storage-note">Progress can’t be saved in this browser. <a href="#backup">Use a backup code</a> before leaving.</p>
       )}
-      {isEmpty ? (
-        <div className="pv-empty">
-          <p className="pv-empty__title">Your course progress starts here.</p>
-          <p className="pv-empty__text">Answer one check and this page starts filling in.</p>
-          <div className="pv-actions">
-            <a className="button button--primary" href="/#warm-up">
-              Try the warm-up
-            </a>
-            <button type="button" className="button" onClick={() => store.setActive("sample")}>
-              See a sample student’s progress
-            </button>
-          </div>
+      <header className="pz-mast pv-mast">
+        <h1>Progress</h1>
+        <nav className="pz-nav" aria-label="Dashboard shortcuts">
+          <a href="#modules">Module map</a><a href="/puzzles/">Puzzles</a><a href="#pv-badges-title">Badges</a>
+          {!isSample && <button type="button" className="pv-sample-link" onClick={() => store.setActive("sample")} aria-label="See a sample student’s progress">Sample profile</button>}
+        </nav>
+      </header>
+      <div className="pv-resume">
+        {isEmpty ? <><div><strong>Start your course</strong><p>Try the four-question warm-up, or choose a lesson below.</p></div>
+          <a className="button button--primary" href="/#warm-up">Try the warm-up →</a></>
+          : next ? <><div><span className="eyebrow">Next lesson</span><strong>{next.title}</strong></div>
+            <a className="button button--primary" href={next.url}>Open lesson →</a></>
+          : <><strong>Course complete</strong><a className="button button--primary" href="/puzzles/">Play a puzzle →</a></>}
+      </div>
+      <section className="pv-summary pv-totals" aria-label="Totals">
+        <RatingChip rating={stats.rating} />
+        <div className="pv-stat pv-stat--xp">
+          <p className="pv-stat__label">{isSample ? "Sample student’s XP" : "Total XP"}</p>
+          <p className="pv-stat__value">
+            {xp}
+            <span className="pv-stat__unit"> XP</span>
+          </p>
         </div>
-      ) : (
-        !isSample && (
-          <button type="button" className="button button--quiet pv-profile" onClick={() => store.setActive("sample")}>
-            See a sample student’s progress
-          </button>
-        )
-      )}
-
-      {!isEmpty && (
-        <>
-          <section className="pv-summary" aria-label="Totals">
-            <div className="pv-stat pv-stat--xp">
-              <p className="pv-stat__label">{isSample ? "Sample student’s XP" : "Total XP"}</p>
-              <p className="pv-stat__value">
-                {xp}
-                <span className="pv-stat__unit"> XP</span>
-              </p>
-            </div>
-            <div className="pv-stat">
-              <p className="pv-stat__label">Lessons finished</p>
-              <p className="pv-stat__value">
-                {lessonsDone}
-                <span className="pv-stat__unit"> of {lessonsTotal}</span>
-              </p>
-            </div>
-            <div className="pv-stat">
-              <p className="pv-stat__label">Checks answered</p>
-              <p className="pv-stat__value">
-                {checksAnswered}
-                <span className="pv-stat__unit"> of {availableChecks.size}</span>
-              </p>
-            </div>
-            <div className="pv-how">
-              <p className="pv-how__working">
-                {rightFirst} first {rightFirst === 1 ? "answer" : "answers"} right × {FACTUAL_CORRECT_XP} XP
-                {rulings > 0 && (
-                  <>
-                    {" "}
-                    + {rulings} Ethics {rulings === 1 ? "ruling" : "rulings"} × {ETHICS_STEP_XP} XP
-                  </>
-                )}
-              </p>
-              <details className="pv-details disclosure">
-                <summary>How XP is counted</summary>
-                <dl className="pv-rules">
-                  <dt>Factual checks</dt>
-                  <dd>
-                    {FACTUAL_CORRECT_XP} XP when your first answer is right, none when it’s wrong. Answering again
-                    adds nothing.
-                  </dd>
-                  <dt>Ethics rulings</dt>
-                  <dd>
-                    {ETHICS_STEP_XP} XP for each ruling you make, whatever you decide. Rulings aren’t graded right or
-                    wrong.
-                  </dd>
-                  <dt>How sure you said you were</dt>
-                  <dd>Never changes XP. It only feeds the calibration chart below.</dd>
-                </dl>
-              </details>
-            </div>
-          </section>
-          {next && <p className="pv-next"><strong>Next up</strong> <a href={next.url}>{next.title} →</a></p>}
-
-          <section className="pv-section" aria-labelledby="pv-sections-title">
-            <h2 id="pv-sections-title" className="pv-h2">
-              By section
-            </h2>
-            <ul className="pv-sections">
-              {SECTIONS.map((sec) => {
-                const c = counts[sec];
-                const list = lessons.filter((l) => l.section === sec);
-                return (
-                  <li key={sec} className="pv-sec">
-                    <div className="pv-sec__head">
-                      <a className="pv-sec__name" href={`/${sec}/`}>
-                        {SECTION_INFO[sec].name}
-                      </a>
-                      <span className="pv-sec__count">
-                        {c.done} of {c.total}
-                      </span>
-                    </div>
-                    {list.length > 0 ? (
-                      <>
-                        <span className="pv-meter" aria-hidden="true">
-                          {list.map((l) => (
-                            <span key={l.id} className="pv-meter__seg" data-done={done.has(l.id) || undefined} />
-                          ))}
-                        </span>
-                        <ul className="pv-lessons">
-                          {list.map((l) => {
-                            const isDone = done.has(l.id);
-                            return (
-                              <li key={l.id} data-done={isDone || undefined}>
-                                <span className="pv-lessons__mark" aria-hidden="true">
-                                  {isDone ? "✓" : ""}
-                                </span>
-                                <a href={l.url}>{l.title}</a>
-                                <span className="visually-hidden">{isDone ? ", done" : ", not done yet"}</span>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </>
-                    ) : (
-                      <p className="pv-sec__none">No lessons on this build yet.</p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <Calibration buckets={calibration(answers)} model={model} isSample={isSample} />
-          <section className="pv-section" aria-labelledby="progress-ethics-title">
-            <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
-            {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
+        <div className="pv-stat">
+          <p className="pv-stat__label">Lessons finished</p>
+          <p className="pv-stat__value">
+            {lessonsDone}
+            <span className="pv-stat__unit"> of {lessonsTotal}</span>
+          </p>
+        </div>
+        <div className="pv-stat">
+          <p className="pv-stat__label">Checks answered</p>
+          <p className="pv-stat__value">
+            {checksAnswered}
+            <span className="pv-stat__unit"> of {availableChecks.size}</span>
+          </p>
+        </div>
+        <div className="pv-how">
+          <details className="pv-details disclosure">
+            <summary>How XP is counted</summary>
+          <p className="pv-how__working">
+            {rightFirst} first {rightFirst === 1 ? "answer" : "answers"} right × {FACTUAL_CORRECT_XP} XP
+            {rulings > 0 && (
               <>
-                <p>New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
-                <ul className="pv-lenses">
-                  {profile.lenses.map(({ lens, count }) => <li key={lens}>{LENS_LABELS[lens]} <strong>{count}</strong></li>)}
-                </ul>
+                {" "}
+                + {rulings} Ethics {rulings === 1 ? "ruling" : "rulings"} × {ETHICS_STEP_XP} XP
               </>
             )}
-          </section>
-          <Badges events={events} lessonIds={lessonIds} />
-        </>
-      )}
-      {isEmpty && model && <Calibration buckets={calibration(answers)} model={model} />}
+          </p>
+            <dl className="pv-rules">
+              <dt>Factual checks</dt>
+              <dd>
+                {FACTUAL_CORRECT_XP} XP when your first answer is right, none when it’s wrong. Answering again
+                adds nothing.
+              </dd>
+              <dt>Ethics rulings</dt>
+              <dd>
+                {ETHICS_STEP_XP} XP for each ruling you make, whatever you decide. Rulings aren’t graded right or
+                wrong.
+              </dd>
+              <dt>How sure you said you were</dt>
+              <dd>Never changes XP. It only feeds the calibration chart below.</dd>
+            </dl>
+          </details>
+        </div>
+      </section>
+      <div className="pv-map-rating">
+        <section className="pv-module-map" id="modules">
+          <div className="pz-section-head"><h2>Module map</h2><span>{lessonsDone} of {lessonsTotal} finished</span></div>
+          <ul className="pv-module-rows" data-names={lessonNames || undefined}>{SECTIONS.map((section) => <li key={section}>
+            <div><a className="pv-sec__name" href={`/${section}/`}>{SECTION_INFO[section].name}</a>
+              <small>{counts[section].done} of {counts[section].total}</small></div>
+            <ol>{lessons.filter((l) => l.section === section).map((l, i) => {
+              const state = done.has(l.id) ? "Finished" : next?.id === l.id ? "Next" : "Open";
+              return <li key={l.id}><a href={l.url} title={l.title} data-state={state}
+                aria-label={`Lesson ${i + 1}. ${l.title}. ${state}.`}>
+                <span>{String(i + 1).padStart(2, "0")}</span>{lessonNames && <span>{l.title}</span>}
+                <small>{state === "Finished" ? "✓" : state === "Next" ? "→" : "·"}</small>
+              </a></li>;
+            })}</ol>
+          </li>)}</ul>
+          <div className="pv-map-key"><span>✓ Finished · → Next lesson</span>
+            <button type="button" aria-pressed={lessonNames} onClick={() => setLessonNames(!lessonNames)}>{lessonNames ? "Hide lesson titles" : "Show lesson titles"}</button></div>
+        </section>
+        <RatingHistoryChart attempts={attempts} />
+      </div>
+      <section className="pv-puzzles"><div className="pz-section-head"><h2>Puzzle record</h2><a className="pz-link" href="/puzzles/stats/">Full stats →</a></div>
+        <PuzzleStats stats={stats} />
+        <MatchArchive compact attempts={attempts} catalog={catalog} />
+      </section>
+      <Badges events={events} lessonIds={lessonIds} />
+      <Calibration buckets={calibration(answers)} model={model} isSample={isSample} />
+      <section className="pv-section" aria-labelledby="progress-ethics-title">
+        <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
+        {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
+          <>
+            <p>New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
+            <ul className="pv-lenses">
+              {profile.lenses.map(({ lens, count }) => <li key={lens}>{LENS_LABELS[lens]} <strong>{count}</strong></li>)}
+            </ul>
+          </>
+        )}
+      </section>
+
 
       <Backup collapsed={isEmpty && canSave} />
     </div>

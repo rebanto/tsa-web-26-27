@@ -18,7 +18,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type { Check } from "../../core/contracts/checks";
 import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
-import { getClientStore, useMineProgressEvents } from "../../core/client-store";
+import { getClientStore, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { completedLessons } from "../../core/selectors";
 import {
   fixedInRound,
@@ -62,6 +62,7 @@ const noop = () => () => {};
 
 export function PracticeRound({ items, path }: PracticeRoundProps) {
   const events = useMineProgressEvents();
+  const { activeProfile, store } = useProgressEvents();
   // Saved answers only exist in the browser: render a neutral state until then.
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [round, setRound] = useState<Round | null>(null);
@@ -110,6 +111,10 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
     return <p className="practice-loading muted">Loading your saved answers…</p>;
   }
 
+  if (activeProfile === "sample") return <div>
+    <p>You’re viewing the sample student. Lesson review uses your own answered checks.</p>
+    <button type="button" className="button" onClick={() => store.setActive("mine")}>Switch to my progress</button>
+  </div>;
   if (round && !round.done) {
     const item = round.items[round.index]!;
     const results = new Map(practiceAnswers(events).filter((a) => a.round === round.at).map((a) => [a.checkId, a.correct]));

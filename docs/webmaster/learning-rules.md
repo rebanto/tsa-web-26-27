@@ -32,7 +32,7 @@ The exact reward amounts are product settings. Neither 100 nor 77 has been shown
 
 ## Mixed Practice
 
-Decided 2026-11-23 (WP9, lane E). Mixed Practice at `/practice/` is short rounds of factual checks mixed across the course. Its job is to practice saying how sure you are, so it stays out of everything the lessons count.
+Decided 2026-11-23 (WP9, lane E). The lesson-review mode at `/puzzles/lesson-review/` is short rounds of factual checks mixed across the course. Its job is to practice saying how sure you are, so it stays out of everything the lessons count.
 
 - **Only checks you've answered in their lesson.** A round draws from factual checks in the lessons on this build that already have a first answer (`check.answered`). A check you haven't met stays out. Otherwise a round would show a lesson's answer before your scored first try, which would let you collect XP and an inflated calibration point later. It would also mark the check as done in its lesson. A new learner sees "Nothing to practice yet" and a link to the next lesson.
 - **Ethics rulings stay out.** They have no right answer to be sure of, and repeating a ruling counts for nothing.
