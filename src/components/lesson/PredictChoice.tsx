@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /**
  * The opening prediction as a choice. Each answer branches to its own short
@@ -38,7 +38,12 @@ export function usePrediction(lessonId: string) {
 
 export function PredictChoice({ lessonId, question, choices }: PredictChoiceProps) {
   const saved = usePrediction(lessonId);
-  const picked = saved !== null && saved >= 0 && saved < choices.length ? saved : null;
+  const picked = saved !== null && Number.isInteger(saved) && saved >= 0 && saved < choices.length ? saved : null;
+
+  useEffect(() => {
+    const next = document.querySelector<HTMLButtonElement>("[data-prediction-next]");
+    if (next && picked !== null) next.textContent = "Continue";
+  }, [picked]);
 
   function choose(i: number) {
     try {
@@ -51,7 +56,7 @@ export function PredictChoice({ lessonId, question, choices }: PredictChoiceProp
 
   return (
     <div className="predict">
-      <fieldset className="predict__choices">
+      <fieldset className="predict__choices" disabled={picked !== null}>
         <legend className="predict__question">{question}</legend>
         {choices.map((c, i) => (
           <label key={i} className="predict__choice">
@@ -63,7 +68,7 @@ export function PredictChoice({ lessonId, question, choices }: PredictChoiceProp
       <p className="predict__reply" role="status" data-shown={picked !== null || undefined}>
         {picked !== null && (
           <>
-            <strong>Your guess: {choices[picked]!.label}</strong> {choices[picked]!.reply}
+            <strong>Your prediction: {choices[picked]!.label}</strong> {choices[picked]!.reply}
           </>
         )}
       </p>

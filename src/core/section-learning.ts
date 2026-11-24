@@ -1,3 +1,4 @@
+import { completion } from "./selectors";
 import type { ProgressEvent } from "./contracts/events";
 import type { Section } from "./contracts/vocab";
 
@@ -12,8 +13,9 @@ export function sectionLearningState<T extends RouteLesson>(
   section: Section,
   lessons: readonly T[],
   events: readonly ProgressEvent[],
+  includeDrafts = false,
 ) {
-  const published = [...new Map(lessons.filter((lesson) => lesson.status === "shipped").map((lesson) => [lesson.id, lesson])).values()]
+  const published = [...new Map(lessons.filter((lesson) => includeDrafts || lesson.status === "shipped").map((lesson) => [lesson.id, lesson])).values()]
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
   const lessonIds = new Set(lessons.map((lesson) => lesson.id));
   const completedIds = new Set<string>();
@@ -28,8 +30,7 @@ export function sectionLearningState<T extends RouteLesson>(
     }
   }
 
-  const total = published.length;
-  const done = published.filter((lesson) => completedIds.has(lesson.id)).length;
+  const { done, total } = completion(events, published.map(({ id }) => ({ id, section })))[section];
   const unfinished = published.filter((lesson) => !completedIds.has(lesson.id));
   return {
     published,

@@ -94,7 +94,7 @@ describe("branch layout and progressive disclosure", () => {
   });
 
   it("renders one primary action and keeps planned courses out of the initial map", () => {
-    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: [lesson, first] }));
+    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: [lesson, first], coursePath: [first, lesson].map((item) => ({ ...item, section: "fundamentals" as const })) }));
     expect(html).toContain(`href="${lesson.url}"`);
     expect(html).toContain(`data-variant="primary" href="${first.url}"`);
     expect(html.match(/data-variant="primary"/g)).toHaveLength(1);

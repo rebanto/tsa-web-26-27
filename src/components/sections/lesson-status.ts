@@ -1,3 +1,5 @@
+import { nextLesson, readLearningPlan, subscribeLearningPlan } from "../../core/onboarding";
+import type { Section } from "../../core/contracts/vocab";
 import { getClientStore } from "../../core/client-store";
 import { sectionLearningState } from "../../core/section-learning";
 
@@ -19,18 +21,22 @@ export function mountLessonStatus(): void {
   const meter = route.querySelector<HTMLProgressElement>("progress");
   const store = getClientStore();
 
+  const path = JSON.parse(route.dataset.coursePath!) as {id: string; section: Section}[];
   const render = () => {
-    const state = sectionLearningState(section, tiles, store.events());
+    const state = sectionLearningState(section, tiles, store.events(), true);
+    const resume = nextLesson(path, store.events(), readLearningPlan());
+    // The site-wide resume lesson wins when it is in this section; otherwise this section's own next lesson.
+    const nextId = tiles.some((item) => item.id === resume?.id) ? resume?.id : state.next?.id;
     for (const { tile, id, label, nextLabel } of tiles) {
       const done = state.completedIds.has(id);
       const started = state.startedIds.has(id);
-      const next = id === state.next?.id;
+      const next = id === nextId;
       tile.dataset.state = done ? "done" : started ? "started" : "todo";
       tile.toggleAttribute("data-next", next);
       nextLabel.hidden = !next;
       label.textContent = done ? "✓ Complete" : started ? "In progress" : "Not started";
     }
-    const orderedTiles = [...tiles].sort((left, right) => Number(right.id === state.next?.id) - Number(left.id === state.next?.id) || left.order - right.order);
+    const orderedTiles = [...tiles].sort((left, right) => Number(right.id === nextId) - Number(left.id === nextId) || left.order - right.order);
     const grid = orderedTiles[0]?.tile.parentElement;
     if (grid) orderedTiles.forEach(({ tile }, index) => {
       if (grid.children[index] !== tile) grid.insertBefore(tile, grid.children[index] ?? null);
@@ -42,4 +48,5 @@ export function mountLessonStatus(): void {
 
   render();
   store.subscribe(render);
+  subscribeLearningPlan(render);
 }

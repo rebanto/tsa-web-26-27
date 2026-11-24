@@ -16,7 +16,7 @@ export function LearningPath({ path, sample }: { path: Path; sample: boolean }) 
       {path.length === 0 ? <p>Lessons will appear here when they’re published.</p> : (
         <ol className="atlas__path">
           {path.map(({ lesson, course, state }, index) => {
-            const title = course?.title ?? lesson.title;
+            const title = lesson.title;
             return (
               <li
                 key={lesson.id}
@@ -33,6 +33,7 @@ export function LearningPath({ path, sample }: { path: Path; sample: boolean }) 
                 <span className="atlas__marker" aria-hidden="true">{index + 1}</span>
                 <div className="atlas__step-copy">
                   <p className="atlas__step-state">{state === "done" ? "✓ Complete" : state === "next" ? "Up next" : "Available"}</p>
+                  {course && <small>{course.title}</small>}
                   <h3>{state === "next" ? title : <a href={lesson.url}>{title}</a>}</h3>
                   {state === "next" && (
                     <>

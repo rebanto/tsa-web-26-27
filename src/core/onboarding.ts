@@ -1,8 +1,8 @@
+import { completedLessons } from "./selectors";
+import type { ProgressEvent } from "./contracts/events";
 import type { Section } from "./contracts/vocab";
 
 export const ONBOARDING_KEY = "show-your-work:onboarding:v1";
-export const DEDICATION_LEVELS = [1, 2, 3, 4, 5] as const;
-export type Dedication = (typeof DEDICATION_LEVELS)[number];
 export type Pace = "ten-minute" | "hour" | "weekend";
 export type StartingPoint = "beginning" | "tools";
 
@@ -13,18 +13,12 @@ export const PACES: Record<Pace, { label: string; detail: string }> = {
 };
 
 export interface OnboardingChoices {
-  dedication: Dedication;
   pace: Pace;
   start: StartingPoint;
 }
 
 export type LearningPlan = OnboardingChoices & { deadline: number | null };
 
-export function suggestedPace(dedication: Dedication): Pace {
-  if (dedication <= 2) return "ten-minute";
-  if (dedication <= 4) return "hour";
-  return "weekend";
-}
 
 /** Find Sunday at 23:59 in the learner's local time, including across DST. */
 export function weekendDeadline(now: Date): number {
@@ -88,12 +82,17 @@ export function planPath<T extends { section: Section }>(path: readonly T[], sta
   return firstTool > 0 ? [...path.slice(firstTool), ...path.slice(0, firstTool)] : path;
 }
 
+export function nextLesson<T extends { id: string; section: Section }>(path: readonly T[], events: readonly ProgressEvent[], plan: Pick<LearningPlan, "start"> | null) {
+  const done = completedLessons(events);
+  return planPath(path, plan?.start ?? "beginning").find((lesson) => !done.has(lesson.id));
+}
+
 let cachedRaw: string | null = null;
 let cachedPlan: LearningPlan | null = null;
 
 function parsePlan(raw: string): LearningPlan | null {
   const plan = JSON.parse(raw) as Partial<LearningPlan> | null;
-  if (!plan || !DEDICATION_LEVELS.some((level) => level === plan.dedication)) return null;
+  if (!plan) return null;
   if (plan.pace !== "ten-minute" && plan.pace !== "hour" && plan.pace !== "weekend") return null;
   if (plan.start !== "beginning" && plan.start !== "tools") return null;
   if (plan.pace === "weekend"

@@ -1,18 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
-  createLearningPlan, DEDICATION_LEVELS, planPath, suggestedPace, timeLeft, weekendDailyTarget, weekendDeadline, weekendStatus,
+  createLearningPlan, nextLesson, planPath, timeLeft, weekendDailyTarget, weekendDeadline, weekendStatus,
 } from "../src/core/onboarding";
 
 const hour = 60 * 60 * 1000;
 
 describe("onboarding pace", () => {
-  it("suggests a shorter, longer, or weekend plan as dedication increases", () => {
-    expect(DEDICATION_LEVELS.map(suggestedPace)).toEqual(["ten-minute", "ten-minute", "hour", "hour", "weekend"]);
+  it("selects the same next unfinished lesson for each starting point", () => {
+    const path = [{ id: "f1", section: "fundamentals" }, { id: "t1", section: "tools" }] as const;
+    expect(nextLesson(path, [], null)).toEqual(path[0]);
+    expect(nextLesson(path, [], { start: "tools" })).toEqual(path[1]);
+    const event = { type: "lesson.completed", lessonId: "t1", section: "tools", at: 42 } as const;
+    expect(nextLesson(path, [event], { start: "tools" })).toEqual(path[0]);
+    expect(nextLesson([], [], null)).toBeUndefined();
   });
 
   it("uses the chosen pace and keeps an existing weekend deadline when the plan is edited", () => {
     const saturday = new Date(2026, 10, 28, 13);
-    const choices = { dedication: 1, pace: "weekend", start: "beginning" } as const;
+    const choices = { pace: "weekend", start: "beginning" } as const;
     const plan = createLearningPlan(choices, saturday);
     expect(plan.deadline).toBe(weekendDeadline(saturday));
     const monday = new Date(2026, 10, 30, 8);

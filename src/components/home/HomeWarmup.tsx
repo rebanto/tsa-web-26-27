@@ -6,8 +6,8 @@
  * Also exports the one-click link to the sample student's progress.
  */
 import { useEffect, useRef, useState } from "react";
-import type { Confidence } from "../../core/contracts/vocab";
-import { scoreFactual } from "../../core/scoring";
+import { CONFIDENCE_LABELS, type Confidence } from "../../core/contracts/vocab";
+import { factualRevealSummary, type FactualRevealSummary } from "../../core/selectors";
 import { getClientStore } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "../checks/CheckBar";
 import { ConfidenceDial } from "../checks/ConfidenceDial";
@@ -19,8 +19,7 @@ export function HomeWarmup() {
   const [pick, setPick] = useState<WarmupPick | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
-  /** Whether this card's answer earned XP (only a first answer can). */
-  const [counted, setCounted] = useState(true);
+  const [reward, setReward] = useState<FactualRevealSummary | null>(null);
   const [history, setHistory] = useState<Array<{ confidence: Confidence; correct: boolean }>>([]);
 
   const promptRef = useRef<HTMLParagraphElement>(null);
@@ -45,20 +44,18 @@ export function HomeWarmup() {
   const submitCard = () => {
     if (!card || pick === null || confidence === null || revealed) return;
     const store = getClientStore();
-    const answeredBefore = store
-      .mineEvents()
-      .some((e) => e.type === "check.answered" && e.checkId === card.id);
-    setCounted(!answeredBefore);
+    const at = Date.now();
     setRevealed(true);
     setHistory((prev) => [...prev, { confidence, correct: pick === card.answer }]);
     store.record({
       type: "check.answered",
-      at: Date.now(),
+      at,
       lessonId: "home-warmup",
       checkId: card.id,
       confidence,
       correct: pick === card.answer,
     });
+    setReward(factualRevealSummary(store.mineEvents(), card.id, at));
   };
 
   const nextCard = () => {
@@ -73,11 +70,11 @@ export function HomeWarmup() {
   const certainRight = certainCalls.filter((h) => h.correct).length;
   const totalRight = history.filter((h) => h.correct).length;
 
-  const xpNote = !counted
-    ? "No new XP: only your first answer to a card counts."
-    : correct
-      ? `+${scoreFactual(true)} XP`
-      : "No XP this time: XP comes from a right first answer.";
+  const xpNote = !reward?.first
+    ? "You already answered this card."
+    : reward.xp
+      ? `+${reward.xp} XP`
+      : "No XP this time — the review explains why.";
 
   return (
     <section id="warm-up" className="comp-box warmup" aria-labelledby="warmup-title">
@@ -104,7 +101,7 @@ export function HomeWarmup() {
                 disabled={revealed}
                 data-result={
                   revealed
-                    ? choice.value === card.answer
+                    ? correct && choice.value === card.answer
                       ? "correct"
                       : choice.value === pick
                         ? "wrong"
@@ -133,9 +130,11 @@ export function HomeWarmup() {
                   <span className="status" data-status={correct ? "ok" : "bad"}>
                     <span aria-hidden="true">{correct ? "✓" : "✗"}</span> {correct ? "Right" : "Not quite"}
                   </span>
-                  <span className="check-reveal__xp">{xpNote}</span>
+                  <span>{confidence !== null && `You chose ${CONFIDENCE_LABELS[confidence]}.`}</span>
+                  <span className={reward?.xp ? "check-reveal__xp" : undefined}>{xpNote}</span>
+                  {reward?.streak && <span>Correct streak: {reward.streak}</span>}
                 </p>
-                <p>{card.why}</p>
+                <p>{!correct && <strong>{WARMUP_CHOICES.find((choice) => choice.value === card.answer)?.label}. </strong>}{card.why}</p>
               </>
             )}
           </div>
@@ -187,10 +186,7 @@ export function SampleProfileLink() {
   return (
     <a
       className="button button--quiet sample-link"
-      href="/progress/"
-      onClick={() => {
-        getClientStore().setActive("sample");
-      }}
+      href="/progress/?profile=sample"
     >
       See sample progress
     </a>

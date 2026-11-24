@@ -7,7 +7,9 @@ import { Wordmark } from "../components/chrome/SiteChrome";
 import { Onboarding } from "../components/onboarding/Onboarding";
 import { SITE } from "../config/site";
 import { lessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
 
+const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, section: data.section, order: data.order, url })));
 const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
 const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
 ---
@@ -28,7 +30,7 @@ const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
       </div>
     </header>
     <main class="page setup-main">
-      <Onboarding client:load firstLesson={firstLesson} toolsLesson={toolsLesson} />
+      <Onboarding client:load path={path} />
       <noscript>
         <style is:inline>.setup { display: none; }</style>
         <h1>Start your first lesson</h1>
