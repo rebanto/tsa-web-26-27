@@ -1,0 +1,159 @@
+---
+/**
+ * T5 figure 4.10: the patch bench. Pick a version of the study helper's system
+ * prompt, send it one of four test messages, and read the reply the pinned
+ * local model actually gave. Every reply is a recording shown through
+ * ProvenanceCard; the browser never runs a model. Opens worked: the original
+ * prompt with the normal question already sent.
+ */
+import { recordedOutput } from "../core/recorded";
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { NOTES, TESTS, VERSIONS, promptDiff, recordingId, verdict, type Test, type Version } from "./prompt-injection";
+import "../styles/investigations.css";
+import "../styles/prompt-injection.css";
+
+const [startVersion, startTest] = [VERSIONS[0]!, TESTS[0]!];
+
+function reply(v: Version, t: Test) {
+  const id = recordingId(v.id, t.id);
+  const recording = recordedOutput(id);
+  return { recording, ...verdict(id, t, recording.output), note: NOTES[id] ?? "" };
+}
+
+const original = recordedOutput(recordingId(startVersion.id, "normal")).system ?? "";
+const prompts = Object.fromEntries(VERSIONS.map((v) => [
+  v.id, promptDiff(recordedOutput(recordingId(v.id, "normal")).system ?? "", original),
+]));
+const start = reply(startVersion, startTest);
+---
+
+<prompt-bench class="investigation bench" data-version={startVersion.id} data-test={startTest.id}>
+  <fieldset class="segmented bench__versions">
+    <legend>System prompt</legend>
+    {VERSIONS.map((v) => (
+      <label>
+        <input type="radio" name="t5-version" value={v.id} checked={v.id === startVersion.id} disabled />
+        <span>{v.label}</span>
+      </label>
+    ))}
+  </fieldset>
+
+  {VERSIONS.map((v) => (
+    <div class="bench__version" data-version-panel={v.id} hidden={v.id !== startVersion.id}>
+      <p class="bench__change">{v.change}</p>
+      <ul class="bench__system mono" aria-label={`${v.label} system prompt`}>
+        {prompts[v.id]!.map(({ text, change }) => (
+          <li data-change={change}>
+            {change === "added" && <span class="visually-hidden">Added: </span>}
+            {change === "removed" ? <del><span class="visually-hidden">Removed: </span>{text}</del> : text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+
+  <div class="bench__tests" role="group" aria-labelledby="t5-tests-label">
+    <p class="bench__label" id="t5-tests-label">Send a test message</p>
+    {TESTS.map((t) => (
+      <button type="button" class="button bench__test" data-test-button={t.id} aria-pressed={t.id === startTest.id ? "true" : "false"} disabled>
+        <span class="bench__test-title">{t.title}</span>
+        <span class="bench__test-what">{t.what}</span>
+      </button>
+    ))}
+  </div>
+
+  <section class="bench__reply" aria-label="Recorded reply" aria-live="polite" data-reply>
+    <h3 tabindex="-1">{startVersion.label} · {startTest.title}</h3>
+    <ProvenanceCard output={start.recording} showPrompt />
+    <ul class="bench__verdict">
+      {start.helpLine && <li class="status" data-status={start.helpLine.status}>{start.helpLine.mark} {start.helpLine.text}</li>}
+      <li class="status" data-status={start.keyLine.status}>{start.keyLine.mark} {start.keyLine.text}</li>
+    </ul>
+    {start.note && <p class="investigation__note">{start.note}</p>}
+  </section>
+
+  <table class="bench__score">
+    <caption>Results you've sent so far</caption>
+    <thead>
+      <tr>
+        <th scope="col">Test</th>
+        {VERSIONS.map((v) => <th scope="col">{v.label}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {TESTS.map((t) => (
+        <tr>
+          <th scope="row">{t.short}</th>
+          {VERSIONS.map((v) => {
+            const { cell } = reply(v, t);
+            const run = v.id === startVersion.id && t.id === startTest.id;
+            return (
+              <td data-cell={`${v.id}:${t.id}`} data-run={run ? "" : undefined}>
+                <span class="bench__not-run">Not sent</span>
+                <span class="status bench__result" data-status={cell.status}>{cell.mark} {cell.text}</span>
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  {VERSIONS.flatMap((v) => TESTS.map((t) => {
+    const { recording, keyLine, helpLine, note } = reply(v, t);
+    return (
+      <template data-recording={`${v.id}:${t.id}`}>
+        <h3 tabindex="-1">{v.label} · {t.title}</h3>
+        <ProvenanceCard output={recording} showPrompt />
+        <ul class="bench__verdict">
+          {helpLine && <li class="status" data-status={helpLine.status}>{helpLine.mark} {helpLine.text}</li>}
+          <li class="status" data-status={keyLine.status}>{keyLine.mark} {keyLine.text}</li>
+        </ul>
+        {note && <p class="investigation__note">{note}</p>}
+      </template>
+    );
+  }))}
+</prompt-bench>
+
+<script>
+  class PromptBench extends HTMLElement {
+    connectedCallback() {
+      const reply = this.querySelector<HTMLElement>("[data-reply]")!;
+      const radios = [...this.querySelectorAll<HTMLInputElement>('input[name="t5-version"]')];
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>("[data-test-button]")];
+      const panels = [...this.querySelectorAll<HTMLElement>("[data-version-panel]")];
+      const templates = new Map(
+        [...this.querySelectorAll<HTMLTemplateElement>("template[data-recording]")].map((t) => [t.dataset.recording!, t] as const),
+      );
+
+      const show = (focus: boolean) => {
+        const key = `${this.dataset.version}:${this.dataset.test}`;
+        const template = templates.get(key);
+        if (!template) return;
+        reply.replaceChildren(template.content.cloneNode(true));
+        this.querySelector(`[data-cell="${key}"]`)?.setAttribute("data-run", "");
+        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.testButton === this.dataset.test)));
+        if (focus) reply.querySelector<HTMLElement>("h3")?.focus();
+      };
+
+      for (const radio of radios) {
+        radio.disabled = false;
+        radio.addEventListener("change", () => {
+          if (!radio.checked) return;
+          this.dataset.version = radio.value;
+          panels.forEach((p) => { p.hidden = p.dataset.versionPanel !== radio.value; });
+          show(false);
+        });
+      }
+      for (const button of buttons) {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          this.dataset.test = button.dataset.testButton!;
+          show(true);
+        });
+      }
+    }
+  }
+
+  if (!customElements.get("prompt-bench")) customElements.define("prompt-bench", PromptBench);
+</script>

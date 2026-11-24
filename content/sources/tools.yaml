@@ -329,3 +329,91 @@
   usedIn: [t1-tool-guide]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Wolfram says using Wolfram|Alpha triggers collection of information about the query."
+
+- id: owasp-llm01-2025
+  kind: web
+  title: "LLM01:2025 Prompt Injection"
+  authors: [OWASP Gen AI Security Project]
+  year: 2025
+  container: OWASP Top 10 for LLM Applications 2025
+  url: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t5-prompt-injection]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page: defines prompt injection as user prompts that “alter the LLM's behavior or output in unintended ways”; separates direct injection (the user's own prompt) from indirect injection (input “from external sources, such as websites or files”); says “it is unclear if there are fool-proof methods of prevention”; lists layered mitigations including constraining model behavior, input and output filtering, least privilege, human approval for high-risk actions, segregating external content and adversarial testing. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+
+- id: owasp-llm07-2025
+  kind: web
+  title: "LLM07:2025 System Prompt Leakage"
+  authors: [OWASP Gen AI Security Project]
+  year: 2025
+  container: OWASP Top 10 for LLM Applications 2025
+  url: https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t5-prompt-injection]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page: says “the system prompt should not be considered a secret, nor should it be used as a security control,” that “sensitive data such as credentials, connection strings, etc. should not be contained within the system prompt language”, and that security controls “must not be delegated to the LLM.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+
+- id: perez-ribeiro-2022
+  kind: paper
+  title: "Ignore Previous Prompt: Attack Techniques For Language Models"
+  authors: [Fábio Perez, Ian Ribeiro]
+  year: 2022
+  container: ML Safety Workshop, NeurIPS 2022 (arXiv:2211.09527)
+  url: https://arxiv.org/abs/2211.09527
+  accessed: "2026-11-23"
+  usedIn: [t5-prompt-injection]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v1, November 17, 2022): investigates two attacks, “goal hijacking and prompt leaking,” and finds GPT-3 “can be easily misaligned by simple handcrafted inputs.” Only the abstract was read; the lesson cites nothing beyond it. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+
+- id: greshake-2023
+  kind: paper
+  title: "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection"
+  authors: [Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, Mario Fritz]
+  year: 2023
+  container: arXiv:2302.12173
+  url: https://arxiv.org/abs/2302.12173
+  accessed: "2026-11-23"
+  usedIn: [t5-prompt-injection]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v2, May 5, 2023): argues that LLM-integrated applications “blur the line between data and instructions,” describes attackers “strategically injecting prompts into data likely to be retrieved,” and says “effective mitigations of these emerging threats are currently lacking.” Only the abstract was read. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+
+- id: ncsc-prompt-injection-2025
+  kind: web
+  title: "Prompt injection is not SQL injection (it may be worse)"
+  authors: [Dave Chismon, UK National Cyber Security Centre]
+  year: 2025
+  container: NCSC blog
+  url: https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t5-prompt-injection]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (published December 8, 2025): says current LLMs “simply do not enforce a security boundary between instructions and data inside a prompt,” that prompt injection “may never be totally mitigated,” and advises reducing the risk and the impact. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+
+- id: msrc-indirect-injection-2025
+  kind: web
+  title: "How Microsoft defends against indirect prompt injection attacks"
+  authors: [Andrew Paverd, Microsoft Security Response Center]
+  year: 2025
+  container: MSRC blog
+  url: https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t5-prompt-injection]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (July 29, 2025): describes “a defense-in-depth approach,” Spotlighting (marking untrusted text with delimiters) as “a probabilistic technique,” and says a probabilistic defense “may not prevent or detect every instance of the attack.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
+
+- id: openai-prompt-injections-2025
+  kind: web
+  title: "Understanding prompt injections: a frontier security challenge"
+  authors: [OpenAI]
+  year: 2025
+  url: https://openai.com/index/prompt-injections/
+  accessed: "2026-11-23"
+  checkedOn: "2026-11-23"
+  usedIn: [t5-prompt-injection]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-23 by fetching the page (November 7, 2025): calls prompt injection “a hard, open problem,” describes “a multi-layered approach,” and recommends limiting an agent's access to only the sensitive data it needs and confirming sensitive steps. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim."
