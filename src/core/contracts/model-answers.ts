@@ -1,24 +1,36 @@
 import { z } from "zod";
 import { Confidence, Id, IsoDate } from "./vocab";
 
-const captureFields = {
+/**
+ * Each prompt gets one attempt. The only exception: an attempt that produced no
+ * output because the computer crashed or restarted may be captured once more,
+ * and the answer then says so here.
+ */
+export const CalibrationRetry = z.strictObject({
+  firstAttemptStarted: z.iso.datetime(),
+  reason: z.string().min(1),
+});
+
+const attemptFields = {
   checkId: Id,
   date: IsoDate,
   prompt: z.string().min(1),
-  rawReply: z.string(),
-  finishReason: z.enum(["stop", "length"]),
+  retry: CalibrationRetry.optional(),
 };
+const replyFields = { ...attemptFields, rawReply: z.string(), finishReason: z.enum(["stop", "length"]) };
 
 export const ModelCheckAnswer = z.discriminatedUnion("status", [
   z.strictObject({
-    ...captureFields,
+    ...replyFields,
     status: z.literal("parsed"),
     option: z.number().int().nonnegative(),
     confidence: Confidence,
     correct: z.boolean(),
   }),
-  z.strictObject({ ...captureFields, status: z.literal("unparsed") }),
+  z.strictObject({ ...replyFields, status: z.literal("unparsed") }),
+  z.strictObject({ ...attemptFields, status: z.literal("failed"), reason: z.string().min(1) }),
 ]);
+export type CalibrationRetry = z.infer<typeof CalibrationRetry>;
 export type ModelCheckAnswer = z.infer<typeof ModelCheckAnswer>;
 
 export const ModelAnswerCapture = z.strictObject({

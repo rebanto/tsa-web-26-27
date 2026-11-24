@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
 import { WARMUP_CARDS, WARMUP_CHOICES, WARMUP_QUESTION } from "../../src/components/home/warmup-cards";
 import { getCheckType } from "../../src/core/contracts/checks";
-import type { ModelAnswerCapture, ModelCheckAnswer } from "../../src/core/contracts/model-answers";
+import type { CalibrationRetry, ModelAnswerCapture, ModelCheckAnswer } from "../../src/core/contracts/model-answers";
 import { CONFIDENCE_LEVELS } from "../../src/core/contracts/vocab";
 import type { LessonEntry } from "../../src/core/validate";
 
 export const CALIBRATION_FILE = "content/recorded/model-answers/qwen25-7b-instruct.json";
 
-interface TextCheck {
+export interface TextCheck {
   checkId: string;
   prompt: string;
   optionCount: number;
@@ -73,9 +73,9 @@ export function parseCalibrationReply(reply: string, optionCount: number) {
 }
 
 export function gradeCalibrationReply(
-  check: TextCheck, date: string, rawReply: string, finishReason: ModelCheckAnswer["finishReason"],
+  check: TextCheck, date: string, rawReply: string, finishReason: "stop" | "length", retry?: CalibrationRetry,
 ): ModelCheckAnswer {
-  const fields = { checkId: check.checkId, date, prompt: check.prompt, rawReply, finishReason };
+  const fields = { checkId: check.checkId, date, prompt: check.prompt, ...(retry && { retry }), rawReply, finishReason };
   const parsed = finishReason === "stop" ? parseCalibrationReply(rawReply, check.optionCount) : null;
   return parsed
     ? { ...fields, status: "parsed", ...parsed, correct: parsed.option === check.answer }
@@ -90,7 +90,10 @@ export function calibrationCaptureErrors(capture: ModelAnswerCapture, { checks, 
     answers.delete(check.checkId);
     if (!saved || saved.prompt !== check.prompt) {
       errors.push(`${check.checkId}: missing or stale model answer prompt. Run the calibration capture.`);
-    } else if (!isDeepStrictEqual(saved, gradeCalibrationReply(check, saved.date, saved.rawReply, saved.finishReason))) {
+    } else if (
+      saved.status !== "failed"
+      && !isDeepStrictEqual(saved, gradeCalibrationReply(check, saved.date, saved.rawReply, saved.finishReason, saved.retry))
+    ) {
       errors.push(`${check.checkId}: saved model answer disagrees with the parser or current answer key.`);
     }
   }

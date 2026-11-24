@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ModelAnswerCapture, ModelCheckAnswer } from "../src/core/contracts/model-answers";
 import { CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan, gradeCalibrationReply, parseCalibrationReply } from "../scripts/lib/calibration-checks";
@@ -46,6 +46,26 @@ describe("calibration recording", () => {
     }).success).toBe(false);
   });
 
+  it("requires a reason for a failed attempt and rejects an invented reply", () => {
+    const failed = { checkId: check.checkId, date, prompt: check.prompt, status: "failed", reason: "Computer restarted" };
+    expect(ModelCheckAnswer.safeParse(failed).success).toBe(true);
+    expect(ModelCheckAnswer.safeParse({ ...failed, reason: "" }).success).toBe(false);
+    expect(ModelCheckAnswer.safeParse({ ...failed, rawReply: "1, 95%" }).success).toBe(false);
+    expect(calibrationCaptureErrors({ ...captureTarget, answers: [ModelCheckAnswer.parse(failed)], omitted: [] }, {
+      checks: [check], omitted: [],
+    })).toEqual([]);
+  });
+
+  it("records a second attempt after a crash and checks it like any other reply", () => {
+    const retry = { firstAttemptStarted: "2026-11-23T23:57:30.016Z", reason: "Windows restarted; no reply was saved." };
+    const retried = gradeCalibrationReply(check, date, "1, 75%", "stop", retry);
+    expect(retried).toMatchObject({ status: "parsed", retry });
+    expect(ModelCheckAnswer.safeParse(retried).success).toBe(true);
+    expect(ModelCheckAnswer.safeParse({ ...retried, retry: { ...retry, reason: "" } }).success).toBe(false);
+    const capture = { ...captureTarget, answers: [retried], omitted: [] };
+    expect(calibrationCaptureErrors(capture, { checks: [check], omitted: [] })).toEqual([]);
+  });
+
   it("rejects wording changes and answer-key drift", () => {
     const saved = { ...captureTarget, answers: [gradeCalibrationReply(check, date, "1, 95%", "stop")], omitted: [] };
     expect(calibrationCaptureErrors(saved, { checks: [{ ...check, prompt: "Changed" }], omitted: [] })).toEqual([
@@ -60,9 +80,8 @@ describe("calibration recording", () => {
     const { bundle } = loadContent(process.cwd(), { validateCalibration: false });
     const plan = calibrationPlan(bundle.lessons);
     expect(plan.checks.filter(({ checkId }) => checkId.startsWith("warmup-"))).toHaveLength(4);
-    if (existsSync(CALIBRATION_FILE)) {
-      const capture = ModelAnswerCapture.parse(JSON.parse(readFileSync(CALIBRATION_FILE, "utf8")));
-      expect(calibrationCaptureErrors(capture, plan)).toEqual([]);
-    }
+    // A changed question or choice list must be re-captured before this passes.
+    const capture = ModelAnswerCapture.parse(JSON.parse(readFileSync(CALIBRATION_FILE, "utf8")));
+    expect(calibrationCaptureErrors(capture, plan)).toEqual([]);
   });
 });

@@ -36,7 +36,8 @@ export function modelCalibration() {
     lastDate: dates.at(-1),
     buckets: calibration(parsed),
     n: parsed.length,
-    unparsed: capture.answers.length - parsed.length,
+    unparsed: capture.answers.filter((answer) => answer.status === "unparsed").length,
+    failed: capture.answers.filter((answer) => answer.status === "failed").length,
     omitted: capture.omitted.length,
   };
 }

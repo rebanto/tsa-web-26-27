@@ -298,8 +298,13 @@ function Calibration({ buckets, model, isSample = false }: {
                   </span>
                 </li>
               </ul>
+              <p className="small">
+                A point above the dashed line was right more often than its reported confidence; below it, less often.
+              </p>
               <p className="small muted">
-                {model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"} · {model.omitted} checks omitted.{" "}
+                {model.unparsed} unparsed {model.unparsed === 1 ? "reply" : "replies"}
+                {model.failed > 0 && <> · {plural(model.failed, "failed capture")}</>}
+                {" "}· {plural(model.omitted, "check")} omitted.{" "}
                 <a href="/about/#calibration-recording">How it was recorded</a>
               </p>
             </>
