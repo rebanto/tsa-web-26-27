@@ -1,0 +1,70 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import { HumanOrAi } from "../../components/play/HumanOrAi";
+import { buildCatalog } from "../../core/play/catalog";
+import { playSpec } from "../../core/play/spec";
+import { MIN_VOTES } from "../../core/play/crowd";
+import { recordedOutput } from "../../core/recorded";
+import { sources } from "../../core/content";
+import "../../styles/play.css";
+
+const spec = playSpec();
+const recordingIds = [...new Set(spec.items.flatMap((item) => (item.kind === "ai" ? [item.recording] : [])))];
+const recordings = recordingIds.map((id) => recordedOutput(id));
+const catalog = buildCatalog(spec, sources(), recordings);
+const humanSources = [...new Map(catalog.flatMap((item) => (item.origin.kind === "human" ? [[item.origin.sourceId, item.origin] as const] : []))).values()];
+const lessonHref = "/ethics/e1-false-accusations/";
+const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
+---
+<Base title="Human or AI?" description="A quick game: read a short text, decide whether a person or an AI model wrote it, and see how other players did."
+  runningHead={{ full: "Play · Human or AI?", short: "Human or AI?" }}>
+  <header class="hoa-mast">
+    <p class="hoa-mast__kicker">Play</p>
+    <h1>Human or AI?</h1>
+  </header>
+
+  <HumanOrAi client:load roundId={spec.round} catalog={catalog} lessonHref={lessonHref} shareUrl={shareUrl} />
+  <noscript><p>Turn on JavaScript to play. The texts and their sources are listed below.</p></noscript>
+
+  <section class="hoa-about" aria-labelledby="hoa-about-title">
+    <h2 id="hoa-about-title">How this game works</h2>
+    <div class="hoa-about__cols">
+      <div>
+        <h3>Where the texts come from</h3>
+        <p>
+          Every human text is quoted from a public-domain book or a Creative Commons dataset, word for word. Every AI text is
+          an unedited output we recorded from an open model running on our own computer. Nothing is generated while you play.
+        </p>
+      </div>
+      <div>
+        <h3>Crowd stats</h3>
+        <p>
+          When online play is on, each answer is saved once per anonymous player. A text’s percentage appears only after {MIN_VOTES}
+          players have answered it, and it is never estimated. If the connection is off, you play solo and see no crowd numbers.
+        </p>
+      </div>
+      <div>
+        <h3>Don’t trust the tells</h3>
+        <p>
+          The “What gave it away?” notes are our reading of each text, not a detector. Style is weak evidence about who wrote
+          something. <a href={lessonHref}>The false accusations lesson</a> shows what happens when people treat it as proof.
+        </p>
+      </div>
+    </div>
+
+    <h3>Human sources</h3>
+    <ul class="hoa-sources">
+      {humanSources.map((origin) => (
+        <li><a href={`/references/#${origin.sourceId}`}>{origin.author}, <cite>{origin.title}</cite></a> · {origin.license}</li>
+      ))}
+    </ul>
+
+    <details class="hoa-recordings">
+      <summary>Show every recorded AI output (spoilers)</summary>
+      <div class="hoa-recordings__list">
+        {recordings.map((output) => <ProvenanceCard output={output} />)}
+      </div>
+    </details>
+  </section>
+</Base>
