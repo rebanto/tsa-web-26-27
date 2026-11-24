@@ -179,3 +179,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .tax__fill { transition: width var(--duration-2) var(--ease); }
 }
+
+/* Activity tabs experiment: inactive force-mounted panels stay hidden. */
+.activity-panel[inert],
+.activity-panel[data-inert],
+.activity-panel[hidden] {
+  display: none;
+}
+.tokens-demo .button[data-selected],
+.tokens-demo .button[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}

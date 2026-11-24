@@ -1,6 +1,7 @@
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import worked from "../fixtures/tokenizer-worked.json";
 import { F3TokenTax } from "./F3TokenTax";
+import { ActivityTabs } from "./activity-tabs/native";
 import {
   TOKEN_ENCODING, TOKEN_TEXT_LIMIT, hexBytes, limitTokenText, showTokenText,
   type TokenizerEngine, type TokenSnapshot, type TokenTile, type WordTrace,
@@ -125,48 +126,48 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
 
   return (
     <div className="tokens-demo">
-      <div className="comp-row" role="group" aria-label="Figure activities">
-        {ACTIVITIES.filter(({ id }) => id !== "predict" || children).map(({ id, label }) => (
-          <button key={id} type="button" className="button" aria-pressed={activity === id} onClick={() => setActivity(id)}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div hidden={activity !== "split"}>
-        {loadFailed && (
-          <div role="status">
-            <p>Text controls could not load. You can still inspect the worked example.</p>
-            <button type="button" className="button" onClick={() => { setLoadFailed(false); setLoadAttempt((n) => n + 1); }}>
-              Retry text controls
-            </button>
-          </div>
-        )}
-        <label className="tokens-label" htmlFor="token-text">Change the text</label>
-        <textarea
-          ref={input} id="token-text" rows={3} value={text} disabled={!engine}
-          aria-describedby="token-input-note"
-          onChange={(event) => { setText(limitTokenText(event.target.value)); setSelectedIndex(0); }}
-        />
-        {result.error && <p role="alert">{result.error}</p>}
-        <p role="status"><strong>{snapshot.ids.length} tokens</strong></p>
-        <label className="toggle">
-          <input type="checkbox" checked={showIds} onChange={(event) => setShowIds(event.target.checked)} />
-          Show token IDs
-        </label>
-        <ol ref={tiles} className="token-tiles" aria-label="Tokens in order">
-          <TokenTileItems tiles={snapshot.tiles} selectedIndex={selectedTile} showIds={showIds} onSelect={setSelectedIndex} />
-        </ol>
-        <p id="token-input-note" className="tokens-note">
-          Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
-          This count does not include chat formatting or other API request content.
-        </p>
-        {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
-      </div>
-      <div hidden={activity !== "compare"}>
-        <F3TokenTax engine={engine} />
-      </div>
-      {children && <div hidden={activity !== "predict"}>{children}</div>}
+      <ActivityTabs
+        label="Figure activities"
+        items={ACTIVITIES.filter(({ id }) => id !== "predict" || children)}
+        selected={activity}
+        onSelect={(id) => setActivity(id as (typeof ACTIVITIES)[number]["id"])}
+        panels={{
+          split: (
+            <>
+            {loadFailed && (
+              <div role="status">
+                <p>Text controls could not load. You can still inspect the worked example.</p>
+                <button type="button" className="button" onClick={() => { setLoadFailed(false); setLoadAttempt((n) => n + 1); }}>
+                  Retry text controls
+                </button>
+              </div>
+            )}
+            <label className="tokens-label" htmlFor="token-text">Change the text</label>
+            <textarea
+              ref={input} id="token-text" rows={3} value={text} disabled={!engine}
+              aria-describedby="token-input-note"
+              onChange={(event) => { setText(limitTokenText(event.target.value)); setSelectedIndex(0); }}
+            />
+            {result.error && <p role="alert">{result.error}</p>}
+            <p role="status"><strong>{snapshot.ids.length} tokens</strong></p>
+            <label className="toggle">
+              <input type="checkbox" checked={showIds} onChange={(event) => setShowIds(event.target.checked)} />
+              Show token IDs
+            </label>
+            <ol ref={tiles} className="token-tiles" aria-label="Tokens in order">
+              <TokenTileItems tiles={snapshot.tiles} selectedIndex={selectedTile} showIds={showIds} onSelect={setSelectedIndex} />
+            </ol>
+            <p id="token-input-note" className="tokens-note">
+              Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
+              This count does not include chat formatting or other API request content.
+            </p>
+            {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
+            </>
+          ),
+          compare: <F3TokenTax engine={engine} />,
+          predict: children,
+        }}
+      />
 
       <details className="disclosure tokens-disclosure">
         <summary>How this works</summary>
