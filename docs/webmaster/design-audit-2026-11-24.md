@@ -147,9 +147,10 @@ Verified after the changes: `npm run ci`, no horizontal overflow at 360 or 1366 
 Each item: file → change → why (principle). Claim an item by putting your name after it in a commit.
 
 ### Home
-- **P1** `src/components/home/*` + `src/pages/index.astro`: make "The working, shown" and "Why the working matters" use `.eyebrow` like every other small label. *Consistency (NN/g #4).*
-- **P1** `DetectorCrowd.astro`: align "Read the Ethics cases" with the paragraph's left edge at 360 (it is indented ~8px). *Edges and alignment (philosophy §6).*
-- **P2** `DetectorCrowd.astro`: at 360 the 91-figure crowd is ~360px tall; consider 13 per row so it is shorter, or show counts first. *Aesthetic and minimalist design.*
+- ~~**P1** `src/components/home/*` + `src/pages/index.astro`: make "The working, shown" and "Why the working matters" use `.eyebrow` like every other small label.~~ Checked in the home-chrome pass: both already are `.eyebrow` and render with its computed style; the accent "kickers" (`.gstep__kicker`, `.path-part__kicker`) are the ones that differ, and they're outside Home. *Consistency (NN/g #4).*
+- ~~**P1** `DetectorCrowd.astro`: align "Read the Ethics cases" with the paragraph's left edge at 360.~~ Done (home-chrome pass): the link is its own full-height line after the figure, flush left, same shape as the token figure's link, and now opens the false-accusations case (E1) directly. *Edges and alignment; information scent.*
+- ~~**P2** `DetectorCrowd.astro`: at 360 the 91-figure crowd is ~360px tall.~~ Done (home-chrome pass): it was already 13 per row; the key (18 / 71 / 2) now comes **before** the crowd, so the counts read first and red has a meaning before the reader scrolls through it. Kept the crowd: it is the one image on Home that makes the stakes felt. *Key before data; aesthetic and minimalist design.*
+- Done (home-chrome pass): "Start lesson 1" sat at the fold at 1366×768 (half visible). The page head is now sentence → one line ("No account needed. Your progress stays in this browser.") → the one primary action and the sample link → the three sections → the warm-up. *Page-head anatomy (§7); one primary action per view.*
 
 ### Lessons, shared
 - **P1** `LessonView.astro`: drop "Back to {section}" (the breadcrumb and prev/next already go there), or merge it into the prev/next row. *Say each thing once.*
@@ -183,9 +184,10 @@ Each item: file → change → why (principle). Claim an item by putting your na
 - **P2** `references.astro`: filter chips → the shared segmented control.
 
 ### Header / footer / nav
-- **P1** `SiteChrome.tsx`: `0 XP` reads as a fourth nav item; move it to the right group or show it only once it's non-zero.
+- ~~**P1** `SiteChrome.tsx`: `0 XP` reads as a fourth nav item.~~ Done (home-chrome pass): XP leads the right-hand group beside Progress (where it links), set off by a hairline, and appears only once there is some, on phones too. The live accent bump is unchanged.
+- Done (home-chrome pass): three axe findings in the shared header on every page: the phone meter's `aria-label` didn't contain its visible "0/14" (WCAG 2.5.3), the desktop section counts failed contrast (an `opacity: 0.85` on muted ink), and the running head sat outside any landmark. The running head is now the first thing in `<main>`, static, and a `Breadcrumb` nav on lessons.
 - **P1** `CourseAtlas.tsx`: H1 "AI mastery" vs "Fundamentals" everywhere else; ask Aarav whether the H1 should be "Fundamentals" with "AI mastery map" as the lede.
-- **P2** Footer: tighten link spacing at ≥900px (tap spacing only needed on phones).
+- ~~**P2** Footer: tighten link spacing at ≥900px.~~ Done (home-chrome pass): 28px rows for a mouse (`pointer: fine`), 44px for touch. "References and sources" is now "References", the same name as the header and tab bar.
 
 ## 7. Design system tightening
 

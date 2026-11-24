@@ -40,13 +40,12 @@ CSS is written min-width up: the base styles are the phone styles, and each brea
 
 The three sections must still be seen first. Order at 360px:
 
-1. one plain sentence saying what the site is
-2. **a compact three-section strip**: name, sub-question, `0 of N`, each a full-width tap target (about 1 screen-third in total)
-3. the 15-second warm-up (4 cards, one at a time, dial in the check bar)
-4. the full foldout syllabus (columns stack)
-5. Preview Sample Student Profile
+1. one plain sentence saying what the site is, and one line under it ("No account needed…")
+2. the one primary action (Start lesson 1, or Continue) with the sample student's progress as a quiet link
+3. **a compact three-section strip**: name, sub-question, `0 of N`, each a full-width tap target (about 1 screen-third in total)
+4. the warm-up (4 cards, one at a time, dial in the check bar)
 
-At `1366×768`, the warm-up sits beside the three-column syllabus, both above the fold.
+At `1366×768`, the warm-up sits beside the page head and the three-section syllabus, and the primary action is above the fold (2026-11-24: it had slipped to the fold line when it sat under the syllabus).
 
 ## Touch and input
 
