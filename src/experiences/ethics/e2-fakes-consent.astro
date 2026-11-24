@@ -1,0 +1,164 @@
+---
+/**
+ * Ethics case 2: a consent decision flow. Four stages along a flow map: what
+ * the student agreed to, a forwarded clip, the New Hampshire calls, and your
+ * ruling. One stage at a time with JavaScript; all four without.
+ */
+import "../../checks";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
+import { CaseRuling } from "../../components/ethics/CaseRuling";
+import { ChoiceReply } from "../../components/ethics/ChoiceReply";
+import CaseClose from "../../components/ethics/CaseClose.astro";
+import { caseSteps, checkSources } from "../../components/ethics/case-page";
+import { source as findSource } from "../../core/content";
+import { shortCitation } from "../../core/source-notes";
+import "../../styles/ethics-case.css";
+import "../../styles/e2-consent.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+const { lesson, all, url, previous, next } = Astro.props;
+const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const [intro, trace, scope] = steps;
+type Fact = { heading: string; fact: string; source?: string; decision?: { prompt: string; choices: { label: string; reply: string }[] } };
+const facts = (lesson.figure.config as { steps: Fact[] }).steps;
+const [club, clip, primary, fcc] = facts;
+const cite = (id?: string) => {
+  const found = id ? findSource(id) : undefined;
+  return found && id ? { id, text: shortCitation(found) } : undefined;
+};
+const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
+const position = cases.findIndex((l) => l.id === lesson.id) + 1;
+const stages = ["The permission", "The forwarded clip", "New Hampshire, 2024", "Your ruling"];
+const slip = [
+  { field: "The words", agreed: "One announcement the student recorded", asked: "New reminders generated from that file" },
+  { field: "When it plays", agreed: "Tomorrow’s meeting", asked: "The rest of the year" },
+  { field: "Who hears it", agreed: "That meeting", asked: "Not stated yet" },
+  { field: "Who can stop it", agreed: "Not discussed", asked: "Not stated yet" },
+];
+---
+
+<article class="ecase e2" data-case={lesson.id}>
+  <header class="e2-head">
+    <p class="ecase-kicker">Ethics · Case {position} of {cases.length}</p>
+    <h1>{lesson.title}</h1>
+    {intro && <div class="ecase-prose e2-head__intro" set:html={intro.html} />}
+  </header>
+
+  <div class="e2-flow" data-stages>
+    <nav class="e2-map" aria-label="Decision flow">
+      <ol>
+        {stages.map((title, i) => (
+          <li><a href={`#e2-stage-${i}`} data-stage-go={i}><span class="e2-map__n">{i + 1}</span><span class="e2-map__label">{title}</span></a></li>
+        ))}
+      </ol>
+    </nav>
+
+    <section class="e2-stage" id="e2-stage-0" data-stage aria-labelledby="e2-s0">
+      <p class="ecase-kicker">Stage 1 · {club?.heading}</p>
+      <h2 id="e2-s0" data-stage-focus tabindex="-1">What did the student agree to?</h2>
+      <p class="ecase-prose">{club?.fact}</p>
+      <div class="e2-slip" role="table" aria-label="What was agreed compared with what the club wants">
+        <div class="e2-slip__row e2-slip__row--head" role="row">
+          <span role="columnheader"><span class="visually-hidden">Question</span></span>
+          <span role="columnheader">Agreed</span>
+          <span role="columnheader">The club now wants</span>
+        </div>
+        {slip.map((row) => (
+          <div class="e2-slip__row" role="row" data-gap={row.agreed !== row.asked || undefined}>
+            <span role="rowheader" class="e2-slip__field">{row.field}</span>
+            <span role="cell" class="e2-slip__agreed">{row.agreed}</span>
+            <span role="cell" class="e2-slip__asked">{row.asked}<span class="e2-slip__flag">Ask first</span></span>
+          </div>
+        ))}
+      </div>
+      {club?.decision && (
+        <div class="e2-decide">
+          <ChoiceReply client:visible kicker="Your move" prompt={club.decision.prompt} choices={club.decision.choices} />
+        </div>
+      )}
+      <button type="button" class="button e2-next" data-variant="primary" data-stage-next hidden>Next: a clip arrives <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="e2-stage" id="e2-stage-1" data-stage aria-labelledby="e2-s1">
+      <p class="ecase-kicker">Stage 2 · {clip?.heading}</p>
+      <h2 id="e2-s1" data-stage-focus tabindex="-1">A familiar voice says the meeting moved</h2>
+      {lesson.predict && lesson.predictChoices && (
+        <div class="e2-predict"><PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} /></div>
+      )}
+      <p class="ecase-prose">{clip?.fact}</p>
+      <figure class="e2-route">
+        <figcaption class="visually-hidden">Two ways to check a forwarded clip</figcaption>
+        <div class="e2-route__node e2-route__node--clip">
+          <span class="e2-route__tag">Forwarded clip</span>
+          <span>A familiar voice</span>
+          <span class="e2-route__note">A clue, not proof</span>
+        </div>
+        <div class="e2-route__arrow" aria-hidden="true"></div>
+        <div class="e2-route__checks">
+          <div class="e2-route__node"><span class="e2-route__tag">Check</span><span>The club’s official calendar</span></div>
+          <div class="e2-route__node"><span class="e2-route__tag">Check</span><span>Ask the organizer through a channel you already use</span></div>
+        </div>
+      </figure>
+      <button type="button" class="button e2-next" data-variant="primary" data-stage-next hidden>Next: a real case <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="e2-stage" id="e2-stage-2" data-stage aria-labelledby="e2-s2">
+      <p class="ecase-kicker">Stage 3 · Real case</p>
+      <h2 id="e2-s2" data-stage-focus tabindex="-1">The New Hampshire primary calls</h2>
+      <ol class="e2-timeline">
+        {[primary, fcc].map((fact) => {
+          const c = cite(fact?.source);
+          return fact && (
+            <li>
+              <h3>{fact.heading}</h3>
+              <p>{fact.fact}</p>
+              {c && <p class="e2-timeline__cite">Source: <a href={`/references/#${c.id}`}>{c.text}</a></p>}
+            </li>
+          );
+        })}
+      </ol>
+      <div class="e2-callerid">
+        <div>
+          <h3>Caller ID attestation is about</h3>
+          <p>The calling number</p>
+        </div>
+        <div>
+          <h3>It does not establish</h3>
+          <p>Who spoke, or whether the message was true</p>
+        </div>
+      </div>
+      {trace && (
+        <div class="e2-trace">
+          <h3>{trace.title}</h3>
+          <div class="ecase-prose" set:html={trace.html} />
+        </div>
+      )}
+      <button type="button" class="button e2-next" data-variant="primary" data-stage-next hidden>Next: your ruling <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="e2-stage" id="e2-stage-3" data-stage aria-labelledby="e2-s3">
+      <p class="ecase-kicker">Stage 4 · Your ruling</p>
+      <h2 id="e2-s3" data-stage-focus tabindex="-1">{scope?.title ?? "Check the scope of consent"}</h2>
+      {scope && <div class="ecase-prose" set:html={scope.html} />}
+      <div class="e2-rulings">
+        <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+          allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+          labels={["Ruling 1 · Permission", "Ruling 2 · Verification"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+      </div>
+    </section>
+  </div>
+
+  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before you reuse a voice, or trust one" />
+</article>
+
+<script>
+  import "../../components/ethics/stages";
+</script>

@@ -79,8 +79,8 @@ Your teacher’s screen says “likely AI.” You wrote every sentence. What evi
 
 <!-- step: Guess who wrote it -->
 
-1. Pick **A person** or **An AI model**.
-2. Say how sure you are, then choose **Reveal origin**.
+1. Read the excerpt, then tap **A person** or **An AI model**.
+2. See where it came from.
 3. Try the next excerpt and see whether you still trust the same clues.
 
 <!-- figure -->
