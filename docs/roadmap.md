@@ -31,7 +31,7 @@ Skill badges remain the next enhancement in the current spec. They are not a rea
 - The F1 Transformer probability display is unfinished. There is no team-trained browser Transformer yet.
 - Hosting is recorded as not connected. Production availability has not been verified.
 - The sample dashboard still uses development fixtures; the Ethics Profile, real badges and model comparison overlay are not complete.
-- The [Software Development roadmap](https://github.com/sreyassabbani/tsa-software-dev-26/blob/main/roadmap.md#software-development-is-a-separate-decision) tracks that entry’s concept decision.
+- The [Software Development roadmap](https://github.com/sreyassabbani/tsa-sd-26-27/blob/main/docs/roadmap.md#software-development-is-a-separate-decision) tracks that entry’s concept decision.
 
 ## Next completion target and its dependency
 
