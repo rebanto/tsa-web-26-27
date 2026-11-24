@@ -28,6 +28,30 @@ describe("progress store", () => {
     expect(createStore({ storage }).events().map((e) => e.type === "check.answered" && e.checkId)).toEqual(["from-a", "from-b"]);
   });
 
+  it("re-reads saved progress only when another tab changed it", () => {
+    const storage = memoryStorage();
+    const tabA = createStore({ storage });
+    const tabB = createStore({ storage });
+    tabA.record(answer("a-1", 0.75, true, 1));
+    const parse = vi.spyOn(JSON, "parse");
+    try {
+      // Storage still holds what tab A wrote, so tab A doesn't parse it again.
+      tabA.record(answer("a-2", 0.75, true, 2));
+      tabA.setActive("sample");
+      tabA.setActive("mine");
+      expect(parse).not.toHaveBeenCalled();
+      // Tab B has never seen tab A's writes and must read them before saving.
+      tabB.record(answer("b-1", 0.75, true, 3));
+      expect(parse).toHaveBeenCalled();
+    } finally {
+      parse.mockRestore();
+    }
+    tabA.record(answer("a-3", 0.75, true, 4));
+    const ids = (events: readonly ProgressEvent[]) => events.map((e) => e.type === "check.answered" && e.checkId);
+    expect(ids(tabA.events())).toEqual(["a-1", "a-2", "b-1", "a-3"]);
+    expect(ids(createStore({ storage }).events())).toEqual(["a-1", "a-2", "b-1", "a-3"]);
+  });
+
   it("refreshes from storage and notifies only when another tab changed it", () => {
     const storage = memoryStorage();
     const tabA = createStore({ storage });

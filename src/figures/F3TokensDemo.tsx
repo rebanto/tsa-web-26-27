@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import worked from "../fixtures/tokenizer-worked.json";
 import { F3TokenTax } from "./F3TokenTax";
 import {
   TOKEN_ENCODING, TOKEN_TEXT_LIMIT, hexBytes, limitTokenText, showTokenText,
-  type TokenizerEngine, type TokenSnapshot, type WordTrace,
+  type TokenizerEngine, type TokenSnapshot, type TokenTile, type WordTrace,
 } from "./tokenizer-model";
 
 const DISPLAY_LIMIT = 160;
@@ -12,6 +12,30 @@ const ACTIVITIES = [
   { id: "compare", label: "Compare languages" },
   { id: "predict", label: "Predict a token" },
 ] as const;
+
+/**
+ * The tile buttons, memoized: a keystroke, a tile tap or the ID toggle
+ * re-renders only what changed instead of every one of up to 160 tiles.
+ */
+const TokenTileItems = memo(function TokenTileItems({ tiles, selectedIndex, showIds, onSelect }: {
+  tiles: readonly TokenTile[];
+  selectedIndex: number;
+  showIds: boolean;
+  onSelect: (index: number) => void;
+}) {
+  return tiles.slice(0, DISPLAY_LIMIT).map((tile, index) => (
+    <li key={`${index}-${tile.id}`}>
+      <button
+        type="button" className="token-tile" aria-pressed={index === selectedIndex}
+        aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
+        onClick={() => onSelect(index)}
+      >
+        <span>{showTokenText(tile.text)}</span>
+        {showIds && <small>{tile.id}</small>}
+      </button>
+    </li>
+  ));
+});
 
 export function F3TokensDemo({ children, workings }: { children?: ReactNode; workings?: ReactNode }) {
   const [activity, setActivity] = useState<(typeof ACTIVITIES)[number]["id"]>("split");
@@ -72,14 +96,17 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
     return () => { active = false; };
   }, [loadAttempt]);
 
+  // The field updates on every keystroke; tokenizing and redrawing the tiles
+  // follow as a non-urgent update, so typing stays responsive on a slow phone.
+  const tokenizedText = useDeferredValue(text);
   const result = useMemo((): { snapshot: TokenSnapshot; error: string | null } => {
     if (!engine) return { snapshot: worked.snapshot, error: null };
     try {
-      return { snapshot: engine.inspect(text), error: null };
+      return { snapshot: engine.inspect(tokenizedText), error: null };
     } catch {
       return { snapshot: worked.snapshot, error: "This text could not be encoded. The worked example remains below." };
     }
-  }, [engine, text]);
+  }, [engine, tokenizedText]);
   const traced = useMemo((): { trace: WordTrace | null; error: string | null } => {
     if (!engine) return { trace: worked.trace, error: null };
     try {
@@ -90,7 +117,8 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
   }, [engine, word]);
 
   const { snapshot } = result;
-  const selected = snapshot.tiles[Math.min(selectedIndex, snapshot.tiles.length - 1)];
+  const selectedTile = Math.min(selectedIndex, snapshot.tiles.length - 1);
+  const selected = snapshot.tiles[selectedTile];
   const trace = traced.trace;
   const visibleStep = Math.min(stepIndex, (trace?.steps.length ?? 1) - 1);
   const step = trace?.steps[visibleStep];
@@ -127,18 +155,7 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
           Show token IDs
         </label>
         <ol ref={tiles} className="token-tiles" aria-label="Tokens in order">
-          {snapshot.tiles.slice(0, DISPLAY_LIMIT).map((tile, index) => (
-            <li key={`${index}-${tile.id}`}>
-              <button
-                type="button" className="token-tile" aria-pressed={tile === selected}
-                aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
-                onClick={() => setSelectedIndex(index)}
-              >
-                <span>{showTokenText(tile.text)}</span>
-                {showIds && <small>{tile.id}</small>}
-              </button>
-            </li>
-          ))}
+          <TokenTileItems tiles={snapshot.tiles} selectedIndex={selectedTile} showIds={showIds} onSelect={setSelectedIndex} />
         </ol>
         <p id="token-input-note" className="tokens-note">
           Up to {TOKEN_TEXT_LIMIT} characters. Once the controls load, your text stays in this browser.
