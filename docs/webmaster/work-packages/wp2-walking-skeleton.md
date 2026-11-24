@@ -51,11 +51,11 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 
 ### 2.3 Three lessons and three section indexes shipped · Tue Nov 24
 - [x] **Fundamentals index (Manual):** numbered figure list (`Fig. 1.1`, …), `done of shipped`, `Where this shows up →` per entry.
-- [ ] **F1 Rules, learned & 3 eras** (`4.1`): sort everyday tech into rules vs. learned (tap a card, then tap a bin); predict "Which era wrote this reply?" with the dial; ELIZA (~20-line regex, ours), Markov generator (cited corpus), Transformer fan (recorded). `How this works`: ELIZA's rules and the Markov counts. The ELIZA effect framed and sourced (Weizenbaum, 1976). The **warm-up cards** for Home come from this lesson's data.
+- [x] **F1 Rules, learned & 3 eras** (`4.1`): sort everyday tech into rules vs. learned (tap a card, then tap a bin); predict "Which era wrote this reply?" with the dial; ELIZA (~20-line regex, ours), Markov generator (cited corpus), Transformer fan (recorded). `How this works`: ELIZA's rules and the Markov counts. The ELIZA effect framed and sourced (Weizenbaum, 1976). The **warm-up cards** for Home come from this lesson's data. *Shipped 2026-11-23 ([PR #12](https://github.com/rebanto/tsa-web-26-27/pull/12), independent agent philosophy check); ticked 2026-11-24 ([ledger](../completeness-2026-11-24.md)).*
 - [x] **Tools index (Workbench):** comparison table (cards on phones), each row with its `Why it happens ←` mechanism.
-- [ ] **T1 Tool Guide & Model Matchmaker** (`4.6`): real named tools by school task with cost, privacy and `checked on` dates, each saying *how* it gets its answer (generates, looks up with citations, calculates); 3 scenarios where you predict the best tool with the dial, including "Use no AI". `because: rules-vs-learned`.
+- [x] **T1 Tool Guide & Model Matchmaker** (`4.6`): real named tools by school task with cost, privacy and `checked on` dates, each saying *how* it gets its answer (generates, looks up with citations, calculates); 3 scenarios where you predict the best tool with the dial, including "Use no AI". `because: rules-vs-learned`. *Shipped 2026-11-23 (PR #12) with dated primary tool sources; ticked 2026-11-24.*
 - [x] **Ethics index (Casebook):** numbered docket, `done of shipped`.
-- [ ] **Five Lenses + Case Folder frame:** facts in order → your call + lenses → outcome + strongest counter-argument → why it happened (the mechanism) → takeaway. On phones, a vertical timeline with lenses as chips.
+- [x] **Five Lenses + Case Folder frame:** facts in order → your call + lenses → outcome + strongest counter-argument → why it happened (the mechanism) → takeaway. On phones, a vertical timeline with lenses as chips. *E2 and E3 use the `case-fold` composition; rulings record lenses, outcome and counter-argument (WP5.1). Ticked 2026-11-24.*
 - [x] **E3 Who's responsible? (Air Canada)** (`4.13`): the 2024 ruling with primary source; `because: next-token-probability`.
 - [ ] Each of the three passes the [shipped checklist](README.md#definition-of-shipped-for-any-lesson) and has a teammate's philosophy check.
 
@@ -65,7 +65,7 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 - [x] **Home v1:** the plain sentence; three sections with sub-question subtitles; the compact three-section strip on phones; warm-up (4 cards with the dial, then the one-line readout); syllabus with live counts. Three sections above the fold at `1366×768`.
 - [x] **Progress v1:** completion bars + XP (with `How this works` for the formula).
 - [x] **Glossary/Cheat Sheet, About, References, 404:** first real versions. Short is fine; placeholder text isn't. References reads all `sources/*` files.
-- [ ] Uptime monitor on production, alerting the team. The workflow is implemented and starts scheduling once it reaches the default branch.
+- [x] Uptime monitor on production, alerting the team. The workflow is implemented and starts scheduling once it reaches the default branch. *Checked 2026-11-24: on `main`; scheduled run 2026-11-24 01:46 UTC and manual run 2026-11-23 19:14 UTC both passed; a failure opens an `uptime` issue. GitHub runs the 15-minute schedule far less often than that ([ledger](../completeness-2026-11-24.md)).*
 
 **Done when:** each page is live, on theme, and correct at 360px and `1366×768`.
 
@@ -87,3 +87,4 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 | 2026-11-23 | C–F | Codex (agent) | Claimed F1, T1 and E3 final prose, source verification and shipping checks (WP2.2–2.3). | E3 depends on F3 shipping. |
 | 2026-11-23 | C–F | Codex (agent) | Finalized lesson copy and checked the sources for F1, T1 and E3 in [PR #12](https://github.com/rebanto/tsa-web-26-27/pull/12). Reviewed the school and Paris recordings against their saved token probabilities and corrected the shared fan's wording. | E3 can ship once F3 ships on main and E3's own shipping checks pass. |
 | 2026-11-23 | 2.2–2.4 | Codex (agent) | F1, T1 and E3 are shipped after independent agent reviews. Main CI passed and the [production uptime smoke check](https://github.com/rebanto/tsa-web-26-27/actions/runs/45246901786) returned 200 for Home and Progress. | A teammate still needs to walk the exit path on a real phone and school Chromebook. The smoke check confirms a manual workflow run. |
+| 2026-11-24 | 2.3–2.4 | Claude (agent) | Ticked F1, T1, the Case Folder frame and the uptime monitor with evidence in the [completeness ledger](../completeness-2026-11-24.md). | A teammate walks the exit path on a real phone and a Chromebook; a human reads F1, T1 and E3. |
