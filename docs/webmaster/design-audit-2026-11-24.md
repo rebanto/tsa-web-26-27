@@ -95,11 +95,52 @@ Each page: what works, what's cluttered/confusing/inconsistent. Priorities: **P0
 
 ## 4. Component-library experiment
 
-*(Filled in below after the prototype; see §4 results.)*
+**Question.** Would accessible headless primitives ([React Aria Components](https://react-spectrum.adobe.com/react-aria/components.html), [Radix Primitives](https://www.radix-ui.com/primitives), [Ark UI](https://ark-ui.com/)) make the hand-rolled controls better or more consistent? A styled kit like [shadcn/ui](https://ui.shadcn.com/docs/installation) is out: it is copy-in components built on Tailwind utility classes, and the team's rule is no Tailwind and no wholesale restyle.
+
+**What's hand-rolled today, and how weak it is.**
+
+| Pattern | Current build | Verdict before testing |
+| --- | --- | --- |
+| Dialog / sheet | Native modal `<dialog>` (`Sheet.tsx`, `FigureZoom.tsx`): browser focus trap, `Esc`, inert page | Already the platform primitive. A library adds JS for the same behavior. |
+| Disclosure / accordion | Native `<details>`, now one shared `.disclosure` style | Zero JS, works without JavaScript. Keep. |
+| Segmented control / dial | Native radios in a `fieldset` | Correct semantics and arrow keys for free. Keep. |
+| Tooltip / popover | Not used (glossary terms link to the Cheat Sheet) | Nothing to replace. |
+| **Tabs** (F3 activities, Tool Guide tasks, atlas Map/List, T2 Coach/Shortcut) | Toggle buttons (`aria-pressed`) and `hidden` panels; T2 has vanilla `role="tab"` | **The one weak spot:** a control that switches panels reads as a tab set, but here it has no arrow keys or roving focus. |
+
+**Prototype.** Branch [`t3/design-pass-headless-experiment`](https://github.com/rebanto/tsa-web-26-27/tree/t3/design-pass-headless-experiment): F3's "Split text / Compare languages / Predict a token" switch behind one interface (`src/figures/activity-tabs/`), built four ways with every panel kept mounted (typed text must survive a switch). Libraries pinned to releases at least two weeks old: `react-aria-components@1.22.1`, `@radix-ui/react-tabs@1.2.1`, `@ark-ui/react@5.40.0`. Each variant: production build, `check:budget`, axe-core 4.14 on the figure (WCAG 2.0–2.2 A/AA + best practice), and a real-keyboard script in headless Chrome after hydration (focus first trigger → `ArrowRight` → `Enter` → `End` → `Home` → `Tab`), plus a type-switch-return state check.
+
+| Variant | F3 initial JS (150 KB budget) | Δ | axe | Arrow/Home/End | `Tab` from the list | State kept | Visual fit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Native toggles (today) | 113.6 KB | — | 0 violations | none (each button is a tab stop) | next button | yes | — |
+| React Aria Components | 143.5 KB | **+29.9 KB** | 0 | yes, automatic activation | into the panel | yes | identical (takes `.button`) |
+| Radix Tabs | 123.1 KB | +9.5 KB | 0 | yes (manual activation as configured: arrows move focus, `Enter` selects) | into the panel | yes | identical |
+| Ark UI Tabs | 126.6 KB | +13.0 KB | 0 | yes, automatic activation | into the panel | yes | identical |
+
+**Finding: don't adopt tonight.**
+
+- The libraries work: all three gave correct APG tab behavior, passed axe, kept state and accepted our classes with no restyle.
+- They don't change what a judge or student sees, and the current toggle-button pattern is valid ARIA (also axe-clean). The gain is arrow-key navigation for keyboard and screen-reader users on about four controls.
+- Cost: React Aria leaves F3 only 6.5 KB under the budget, too close for the heaviest lesson. Radix is the cheapest at +9.5 KB per page that uses it, plus a new dependency to audit and keep current before the February freeze.
+- Dialogs, disclosures, radios and the dial already use native elements, which get their accessibility from the platform with no extra JS. A library there adds code, not behavior.
+
+**Recommendation (P1, after the competition build is stable):** give the four tab-like switches APG tab behavior with one ~40-line shared roving-tabindex helper (T2 is an `.astro` figure with vanilla JS, so a React primitive can't cover it anyway), or `@radix-ui/react-tabs` for the React ones if the team accepts +9.5 KB. Re-run `npm run check:budget` and the keyboard script after either change.
 
 ## 5. P0: fixed tonight
 
-*(Filled in as each fix lands.)*
+Shared components and tokens only. No lesson text, checks, scoring, progress events or recordings changed. Screenshots are `screenshots/design-pass/<area>-<width>-before.jpg` and `-after.jpg` (before = `main` at `37b92fa`).
+
+| # | Change | Files | Principle | Screenshot |
+| --- | --- | --- | --- | --- |
+| 1 | The current check's accent rule moves into the gutter (3px, 12px left of the column) instead of an inset shadow that ran through the first letter of every line and was broken up by option rows | `src/styles/components.css` | Edges and alignment (philosophy §6) | [before](screenshots/design-pass/check-1366-before.jpg) / [after](screenshots/design-pass/check-1366-after.jpg); [360 before](screenshots/design-pass/check-360-before.jpg) / [after](screenshots/design-pass/check-360-after.jpg) |
+| 2 | "Keys: 1–3 choose · Enter check" only appears while a keyboard user is inside the check, on the counter's row, so nothing shifts | `components.css` | `visual.md` "Say each thing once"; NN/g #8 | same as 1; [reveal before](screenshots/design-pass/reveal-1366-before.jpg) / [after](screenshots/design-pass/reveal-1366-after.jpg) |
+| 3 | Step list lines up with the title's left edge, as does "Show all steps"; a 7-step lesson fits one row at 360 (numbers only on phones, since the step heading right below names the step) | `src/styles/guided-lesson.css` | Alignment; say each thing once | [360 before](screenshots/design-pass/lesson-top-360-before.jpg) / [after](screenshots/design-pass/lesson-top-360-after.jpg); [1366 before](screenshots/design-pass/lesson-top-1366-before.jpg) / [after](screenshots/design-pass/lesson-top-1366-after.jpg) |
+| 4 | Predict choices use `--rule-strong` like option rows (they're labelled by their text); the radio keeps the `--control` ring | `guided-lesson.css` | `tokens.css` border roles; Refactoring UI "fewer borders" | same as 3 |
+| 5 | One disclosure: Ethics "Five questions", atlas "How this map works", Progress "How XP is counted", Practice "How practice counts" and T1's tool details use the shared `.disclosure` chevron instead of the browser ▶ or accent text | class names only in `EthicsLearning.tsx`, `CourseAtlas.tsx`, `ProgressView.tsx`, `PracticeRound.tsx`, `ToolBrowser.tsx`; `progress.css`, `course-atlas.css`; test regex loosened in `tests/reference-features.test.ts` | Consistency (NN/g #4) | [before](screenshots/design-pass/ethics-index-360-before.jpg) / [after](screenshots/design-pass/ethics-index-360-after.jpg) |
+| 6 | No decorative mono: reveal meta lines ("+100 XP", "Practice: no XP…"), counts inside sentences, Practice's confidence table and the atlas's eyebrows, node labels and course state use the text face. Mono stays for code, token IDs, recorded output and figure numbers | `LessonChecks.tsx` (class names only), `PracticeRound.tsx`, `course-atlas.css` | `visual.md`: mono only where the content calls for it | reveal and atlas pairs |
+| 7 | Atlas (Aarav's structure and content unchanged): map on the shared sunk stage instead of the retired graph-paper grid; Map/List is a joined segmented switch with the accent-wash selected state instead of an ink-filled button; text-labelled boxes use `--rule-strong` on `--paper-raised` | `src/styles/course-atlas.css` | `tokens.css` (graph paper retired; accent marks the selected state); one filled button per view | [before](screenshots/design-pass/atlas-1366-before.jpg) / [after](screenshots/design-pass/atlas-1366-after.jpg) |
+| 8 | About: missing space in "on record. Read the recording method" | `src/pages/about.astro` | Copy polish | — |
+
+Verified after the changes: `npm run ci`, no horizontal overflow at 360 or 1366 on any route, no console errors, and the same scripted states as the audit.
 
 ## 6. P1/P2 punch list, by area
 
@@ -119,11 +160,10 @@ Each item: file → change → why (principle). Claim an item by putting your na
 ### Lessons, Part 1 Fundamentals
 - **P1** F1 eras: chat inputs and era tabs: use the shared segmented control styling (`.segmented`) for era switching. *One system.*
 - **P1** F2 classifier: Break It options are bordered cards inside the stage; use `.mc-option`-style rows or a radio list. *No box in a box.*
-- **P1** F3: "Split text / Compare languages / Predict a token" switches panels, so it should behave as tabs (arrow keys) — see §4 for the measured option.
+- **P1** F3 activities, T1 task filter, atlas Map/List, T2 Coach/Shortcut: give panel switches APG tab behavior with one shared roving-tabindex helper (measured options in §4).
 - **P2** F4 context window: check the window meter label sizes match captions.
 
 ### Lessons, Part 2 Tools & Techniques
-- **P1** T1 Tool Guide: tool card's "Access, privacy and sources" disclosure uses the browser ▶; add `className="disclosure"` (left out of tonight's P0 only because it sits inside a figure owned by T1's author). *Consistency.*
 - **P1** T2: the Coach/Shortcut tabs are hand-rolled vanilla tabs with `role="tab"`; verify Home/End keys and that the panel is focusable. *APG tabs.*
 - **P2** T3 Evidence Desk: three nested levels (stage → claim list → evidence cards) at 360; flatten the evidence cards to hairline-separated rows.
 
