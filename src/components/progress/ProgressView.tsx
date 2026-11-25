@@ -211,7 +211,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
 }
 
 const Badges = memo(function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lessonIds: readonly string[] }) {
-  const list = computeBadges(events, { lessonIds }).filter((badge) => badge.id !== "calibrated-thinker" || badge.earned);
+  const list = computeBadges(events, { lessonIds });
   const earned = list.filter((b) => b.earned).length;
   return (
     <section className="pv-section" aria-labelledby="pv-badges-title">

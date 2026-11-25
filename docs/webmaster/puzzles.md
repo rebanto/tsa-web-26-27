@@ -50,4 +50,4 @@ The [LeaderboardProvider interface](../../src/core/puzzles/leaderboard.ts) handl
 
 ## Lesson review
 
-The old practice URL redirects to Puzzles. [Review lesson checks](/puzzles/lesson-review/) keeps the existing mixed-round rules. It offers only factual checks already answered in lessons and prioritizes missed checks. Puzzle attempts and lesson-review attempts each have their own event type. Course XP, badges, calibration and completion retain their lesson rules.
+The old practice URL redirects to Puzzles. [Review lesson checks](/puzzles/lesson-review/) keeps the existing mixed-round rules. It offers only factual checks already answered in lessons and prioritizes missed checks. Puzzle attempts and lesson-review attempts each have their own event type. Course XP, badges and completion retain their lesson rules.

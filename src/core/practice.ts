@@ -3,13 +3,12 @@
  * progress events, like the selectors: which checks a round may use, which ones
  * it picks, and the separate practice record shown in the round summary.
  *
- * Practice never touches XP, the Progress calibration chart or lesson
- * completion. Those read `check.answered` first answers only; practice writes
- * `practice.answered`, which none of them read.
+ * Practice never touches XP or lesson completion. Those read `check.answered`
+ * first answers only; practice writes `practice.answered`, which neither reads.
  */
 import type { PracticeAnsweredEvent, ProgressEvent } from "./contracts/events";
 import type { Section } from "./contracts/vocab";
-import { calibration, firstAnswers, type CalibrationBucket } from "./selectors";
+import { firstAnswers } from "./selectors";
 
 /** Items per round: enough to see a pattern start, short enough to finish on a bus. */
 export const ROUND_SIZE = 5;
@@ -131,8 +130,6 @@ export interface PracticeRecord {
   rounds: number;
   answered: number;
   correct: number;
-  /** Your practice tries by how sure you said you were. Never mixed into Progress's chart. */
-  buckets: CalibrationBucket[];
 }
 
 /** Practice record across every round, or for one round when `round` is given. */
@@ -142,7 +139,6 @@ export function practiceRecord(events: readonly ProgressEvent[], round?: number)
     rounds: new Set(tries.map((a) => a.round)).size,
     answered: tries.length,
     correct: tries.filter((a) => a.correct).length,
-    buckets: calibration(tries),
   };
 }
 

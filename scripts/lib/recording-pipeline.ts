@@ -1,7 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createInterface } from "node:readline";
 import { z } from "zod";
 import { RecordedOutput } from "../../src/core/contracts/registry";
 import { Id } from "../../src/core/contracts/vocab";
@@ -241,12 +240,12 @@ export function openAiTransport(apiKey: string): RecordingTransport {
  * Python environment (`.recordings/venv`, or RECORDING_PYTHON). The request
  * goes in on stdin; the raw response comes back on stdout.
  */
-function spawnLocalRunner(root: string, args: string[], python = process.env.RECORDING_PYTHON) {
+function spawnLocalRunner(root: string, python = process.env.RECORDING_PYTHON) {
   const interpreter = python?.trim() || [
     join(root, ".recordings/venv/Scripts/python.exe"), join(root, ".recordings/venv/bin/python"),
   ].find((path) => existsSync(path));
   if (!interpreter) throw new Error("No local model environment. Follow docs/webmaster/recording-pipeline.md to create .recordings/venv.");
-  return spawn(interpreter, [join(root, "scripts/recordings/local_model.py"), ...args], {
+  return spawn(interpreter, [join(root, "scripts/recordings/local_model.py")], {
     stdio: ["pipe", "pipe", "pipe"],
     env: { HF_HOME: join(root, ".recordings/hf"), ...process.env, PYTHONIOENCODING: "utf-8" },
   });
@@ -254,7 +253,7 @@ function spawnLocalRunner(root: string, args: string[], python = process.env.REC
 
 export function localTransport(root: string, python = process.env.RECORDING_PYTHON): RecordingTransport {
   return (request) => new Promise((resolvePromise, reject) => {
-    const child = spawnLocalRunner(root, [], python);
+    const child = spawnLocalRunner(root, python);
     let stdout = "";
     let stderr = "";
     child.stdout.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
@@ -273,29 +272,6 @@ export function localTransport(root: string, python = process.env.RECORDING_PYTH
     });
     child.stdin.end(JSON.stringify(request));
   });
-}
-
-/** One request in flight at a time, with a fresh generation context for each. */
-export function localRecordingSession(root: string) {
-  const child = spawnLocalRunner(root, ["--stream"]);
-  const responses = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
-  let stderr = "";
-  child.stderr.setEncoding("utf8").on("data", (chunk: string) => { stderr += chunk; });
-  // Failed writes are reported via the runner exit when no response arrives.
-  child.stdin.on("error", () => {});
-  const exit = new Promise<string>((resolveExit) => {
-    child.once("error", (error) => resolveExit(error.message));
-    child.once("close", (code) => resolveExit(`Local model exited with code ${code}: ${stderr.trim().split("\n").at(-1) ?? ""}`));
-  });
-  return {
-    async capture(request: LocalRequest): Promise<unknown> {
-      child.stdin.write(JSON.stringify(request) + "\n");
-      const response = await responses.next();
-      if (response.done) throw new Error(await exit);
-      return JSON.parse(response.value);
-    },
-    close() { child.stdin.end(); },
-  };
 }
 
 export function editRecording(root: string, id: string, output: string, reason: string): RecordedOutput {

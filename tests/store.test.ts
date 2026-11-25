@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BACKUP_KEY, createStore, STORAGE_KEY, type StorageLike } from "../src/core/store";
-import { calibration, completion, firstAnswers, totalXp } from "../src/core/selectors";
+import { completion, firstAnswers, totalXp } from "../src/core/selectors";
 import { sampleProgressEvents } from "../src/fixtures/sample-progress";
 import type { ProgressEvent } from "../src/core/contracts/events";
 
@@ -202,25 +202,12 @@ describe("selectors", () => {
     expect(result.fundamentals).toEqual({ done: 1, total: 2 });
     expect(result.tools).toEqual({ done: 0, total: 0 });
   });
-
-  it("buckets calibration by confidence level", () => {
-    const buckets = calibration([
-      { confidence: 0.95, correct: true },
-      { confidence: 0.95, correct: false },
-      { confidence: 0.5, correct: true },
-    ]);
-    expect(buckets).toEqual([
-      { confidence: 0.25, n: 0, correct: 0, accuracy: null, meanScore: null },
-      { confidence: 1 / 3, n: 0, correct: 0, accuracy: null, meanScore: null },
-      { confidence: 0.5, n: 1, correct: 1, accuracy: 1, meanScore: 77 },
-      { confidence: 0.75, n: 0, correct: 0, accuracy: null, meanScore: null },
-      { confidence: 0.95, n: 2, correct: 1, accuracy: 0.5, meanScore: 49 },
-    ]);
-  });
 });
 
-describe("compatible progress and calibration", () => {
-  it("keeps old v1 history and round-trips ordinary and new-confidence answers", () => {
+// Calibration was retired on 2026-11-25. Answers saved before then carry a
+// `confidence` value; they must keep loading, exporting and importing unchanged.
+describe("compatible progress", () => {
+  it("keeps old v1 history with saved confidence and round-trips it alongside new answers", () => {
     const storage = memoryStorage();
     const legacy = answer("legacy", 0.75, false);
     storage.data.set(STORAGE_KEY, JSON.stringify({ version: 1, active: "mine", events: [legacy] }));
@@ -235,7 +222,7 @@ describe("compatible progress and calibration", () => {
     expect(totalXp(b.events())).toBe(100);
   });
 
-  it("does not let confidence change XP", () => {
+  it("does not let a saved confidence change XP", () => {
     for (const confidence of [0.25, 0.3333333333333333, 0.5, 0.75, 0.95, undefined] as const) {
       const event = { type: "check.answered" as const, at: 0, lessonId: "a", checkId: "b", confidence, correct: false };
       expect(totalXp([event])).toBe(0);
@@ -243,17 +230,15 @@ describe("compatible progress and calibration", () => {
     }
   });
 
-  it("calibrates only first answers with explicit confidence", () => {
+  it("counts only first answers, whether or not they were saved with a confidence", () => {
     const events: ProgressEvent[] = [
       answer("repeat", 0.95, false, 0),
       answer("repeat", 0.5, true, 1),
       { type: "check.answered", at: 2, lessonId: "a", checkId: "ordinary", correct: true },
       answer("ordinary", 0.95, true, 3),
     ];
-    const buckets = calibration(firstAnswers(events));
-    expect(buckets.reduce((n, b) => n + b.n, 0)).toBe(1);
-    expect(buckets.find((b) => b.confidence === 0.95)).toMatchObject({ n: 1, accuracy: 0 });
-    expect(buckets.find((b) => b.confidence === 0.5)).toMatchObject({ n: 0, accuracy: null });
+    expect(firstAnswers(events).map((a) => [a.checkId, a.correct])).toEqual([["repeat", false], ["ordinary", true]]);
+    expect(totalXp(events)).toBe(100);
   });
 
   it("awards ethics completion once regardless of revised positions", () => {

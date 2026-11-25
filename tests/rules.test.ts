@@ -14,12 +14,6 @@ describe("code rules", () => {
     expect(errors.join()).toMatch(/without ProvenanceCard/);
   });
 
-  it("allows the calibration aggregate while requiring provenance for raw outputs", () => {
-    const path = "src/pages/progress.astro";
-    expect(checkRules([{ path, text: 'import { modelCalibration } from "../core/recorded";' }])).toEqual([]);
-    expect(checkRules([{ path, text: 'import { modelCalibration, recordedOutput } from "../core/recorded";' }])).toHaveLength(1);
-  });
-
   it("accepts recorded output rendered through the provenance card", () => {
     const text = `import { recordedOutput } from "../core/recorded";\nimport ProvenanceCard from "../components/lesson/ProvenanceCard.astro";`;
     expect(checkRules([{ path: "src/figures/Fan.astro", text }])).toEqual([]);
