@@ -4,7 +4,7 @@ id: f5-temperature
 section: fundamentals
 order: 5
 title: "Temperature: how random is the next word?"
-status: draft
+status: shipped
 predict: "The model finishes “Students learn best when they…”. You raise the temperature from 0.2 to 1.5. What happens to its chances for the next token?"
 predictChoices:
   - label: "The top token gets even more likely"
@@ -62,7 +62,6 @@ checks:
     sources: [jurafsky-martin-slp]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-24"
-    confidence: true
   - id: f5-check-true
     type: multiple-choice
     prompt: "Lesson 3’s Mars reply was recorded at temperature 0 and still named a person. What does a low temperature tell you about a reply?"

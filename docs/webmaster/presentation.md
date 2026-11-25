@@ -8,9 +8,9 @@ Picture the judge: a rating form in one window, our site in the other, and a sta
 
 ### The first five minutes
 
-1. **Home** (/): read the promise, inspect the recorded Paris example and start Lesson 1. The course list shows three parts with subtitles and live lesson counts. The warm-up below it gives a first calibration readout.
+1. **Home** (/): read the promise, inspect the recorded Paris example and start Lesson 1. The course list shows three parts with subtitles and live lesson counts. The warm-up below it gives a score after four cards.
 2. **Follow the spine:** F3 shows the next-token distribution for Paris and Mars. T3 asks whether the model's Neptune claims hold up. E3 asks who should answer for an airline chatbot's advice and specifies what the tribunal record does not establish.
-3. **Open Progress** (`/progress/`): view completion, XP, calibration and lenses. Preview the labeled sample profile, then switch back to your own history.
+3. **Open Progress** (`/progress/`): view completion, XP, the Ethics profile and badges. Preview the labeled sample profile, then switch back to your own history.
 4. **Open References** (`/references/`): find sources, frameworks, fonts, the Work Log and the paperwork status.
 
 ### Make every rating line findable
@@ -20,11 +20,11 @@ Official Webmaster rating form, [guide pp. 399–401](../rules/hs-webmaster-guid
 | Official preliminary line | Max | Where to show it and what remains |
 | --- | ---: | --- |
 | Go/No Go · accessible and functional URL | Gate | [Production Home](https://tsa-web-26-27.vercel.app/) opens directly in a clean session. Use Start lesson 1 and follow Up next. Confirm the submitted URL and repeat the public check after deployment freeze. |
-| Theme | 20 | Home introduces AI literacy. The three section pages keep the theme visible. Progress shows how confidence and judgment change, Cheat Sheet collects lesson takeaways, and 404 relates a wrong address to checking a generated link. |
-| Theme Challenges | 30 | Home and the three section indexes establish the required progression. Try F2's classifier, T1's tool comparisons and E4's policy stress tests. Progress tracks completed modules and adds XP, confidence calibration and Ethics Profile. WP7 still needs to test whether students learn and transfer the skills. |
+| Theme | 20 | Home introduces AI literacy. The three section pages keep the theme visible. Progress shows completion, XP and how Ethics judgments change, Cheat Sheet collects lesson takeaways, and 404 relates a wrong address to checking a generated link. |
+| Theme Challenges | 30 | Home and the three section indexes establish the required progression. Try F2's classifier, T1's tool comparisons and E4's policy stress tests. Progress tracks completed modules and adds XP, skill badges and the Ethics Profile. WP7 still needs to test whether students learn and transfer the skills. |
 | Content | 20 | F3 explains tokenization with one FLORES-200 example in four languages. T3 combines a recorded answer with NASA and paper evidence. E1 distinguishes two detector studies and E3 ties its scenario to the tribunal ruling. The Work Log and reflection disclose where agents wrote and revised content. |
 | Layout and Navigation | 20 | Start and Continue on Home, shared numbered course rows on Home, section pages and Progress, running heads, Up next at the end of lessons, skip link and phone tabs. Try both spine paths with a first-time reader. |
-| Graphics and Color Scheme | 20 | F2 displays a working decision boundary, F3 plots recorded probabilities, and Progress pairs its calibration chart with exact counts. Color states are also named or marked with symbols. Check the tablet and phone layouts by hand. |
+| Graphics and Color Scheme | 20 | F2 displays a working decision boundary and F3 plots recorded probabilities. Color states are also named or marked with symbols. Check the tablet and phone layouts by hand. |
 | Function and Compatibility | 10 | The production and local browser results, keyboard tests, link scan and mobile Lighthouse are recorded in the QA log. Physical iOS Safari, Android Chrome and school Chromebook checks are pending. |
 | Spelling and Grammar | 10 | CI spell-checks lesson and site files. Read Home, the eleven lessons and the supporting pages for meaning, tone and awkward sentences during the WP7 content lock. |
 | Reference Page | 10 | References groups lesson and site citations and documents frameworks, libraries and fonts. It links the Plan of Work Log. The signed one-page checklist, applicable written permissions and final reflection PDF are still pending. |
@@ -49,7 +49,7 @@ The format, from the guide: up to 10 minutes, up to six team members, two or mor
 
 | Official semifinal line | Max | Interview evidence |
 | --- | ---: | --- |
-| Knowledge | 20 | Walk the F3 → T3 → E3 spine and explain why XP and confidence use different measures. Show the recording's provenance and name one limit of the evidence. |
+| Knowledge | 20 | Walk the F3 → T3 → E3 spine and explain why XP counts only a correct first answer. Show the recording's provenance and name one limit of the evidence. |
 | Articulation | 10 | Use the dated decisions and one-page summary in the [interview pack](interview-pack.md) to tell the sequence from research to build, review and testing. Add one documented change from WP7. |
 | Delivery | 10 | Rehearse the 90-second opening, check time, record a mock and review whether speakers are clear, natural and make eye contact. |
 | Engagement and Participation | 10 | Assign and rotate roles, hand off by name, have everyone explain one real design choice and give judges room to ask follow-ups. |
@@ -79,13 +79,14 @@ Who we are, the problem (students use AI every day without knowing how it works,
 ### Questions to prepare
 
 - What's the one idea behind the site, and how do the three sections connect?
-- Why are correctness XP and confidence calibration separate? Explain the optional dial, first attempts and the separate confidence log score; never equate XP with model training.
-- Why Confidence Checks (calibration) and the Ethics Profile instead of simple quizzes or Elo leaderboards?
+- How is XP counted? Explain first attempts and the flat Ethics amount; never equate XP with model training.
+- Why did you remove the "how sure are you?" questions and the calibration chart? (Retired Nov 24–25; see the [decisions](decisions.md).)
+- Why the Ethics Profile instead of simple quizzes or Elo leaderboards?
 - Why no login, and how is progress saved?
 - How did you decide what to teach in each section?
 - How did you design the Class AI Policy simulator and the Model Matchmaker?
 - Why aren't there any live AI features?
-- How do you know students actually learn or calibrate better?
+- How do you know students actually learn?
 - Why mobile first, and how did you test phones (`360`/`390px`, real devices), accessibility, and school Chromebooks (`1366×768`)?
 - What was hardest to teach about AI ethics?
 - What would you change with more time?

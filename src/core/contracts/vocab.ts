@@ -69,18 +69,12 @@ export const LENS_LABELS: Record<Lens, string> = {
   verification: "Verification",
 };
 
-/** No default or universal guess level: chance depends on the task. */
-export const CONFIDENCE_LEVELS = [0.25, 0.3333333333333333, 0.5, 0.75, 0.95] as const;
-export const Confidence = z.union([z.literal(0.25), z.literal(0.3333333333333333), z.literal(0.5), z.literal(0.75), z.literal(0.95)]);
-export type Confidence = z.infer<typeof Confidence>;
-
-export const CONFIDENCE_LABELS: Record<Confidence, string> = {
-  0.25: "25%",
-  0.3333333333333333: "About 33%",
-  0.5: "50%",
-  0.75: "75%",
-  0.95: "95%",
-};
+/**
+ * The five reports the retired confidence prompts offered. Calibration was
+ * retired on 2026-11-25 (docs/webmaster/decisions.md); this exists only so
+ * answers saved before then still parse. Nothing writes or reads the value.
+ */
+export const LegacyConfidence = z.union([z.literal(0.25), z.literal(0.3333333333333333), z.literal(0.5), z.literal(0.75), z.literal(0.95)]);
 
 /** Kebab-case id used for lessons, checks, sources, recordings. */
 export const Id = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use lowercase-kebab-case");

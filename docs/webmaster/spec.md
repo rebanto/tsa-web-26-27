@@ -2,6 +2,8 @@
 
 First-release working spec. The proposed name is *Show Your Work*; it is not yet signed off. The [roadmap](../roadmap.md) retains the full feature concept and governs release boundaries. [Shared learning rules](learning-rules.md) govern predictions, confidence, XP and saved-progress compatibility.
 
+**Calibration retired (2026-11-25).** The 2026-11-24 rework removed the confidence dial and the Progress calibration chart, and the team lead retired calibration fully the next day ([decisions.md](decisions.md)). The Confidence Check, Confidence Calibration, Calibrated Thinker and calibration-math items below are kept, marked as retired, as a record of the original plan.
+
 **Read [philosophy.md](philosophy.md) first.** Every feature below serves its idea (*every behavior has a mechanism, and you can see it*): Fundamentals teaches the mechanisms, Tools applies them, Ethics traces their consequences. Each interactive gets the shape its job needs ([philosophy.md](philosophy.md#each-feature-gets-the-interaction-its-job-needs)), and the craft rules there apply to every page. Everything is built **mobile first** ([mobile.md](mobile.md)).
 
 Priorities:
@@ -15,16 +17,16 @@ Each feature lists the rating-form line it earns.
 
 | Page | What's on it | Priority |
 | --- | --- | --- |
-| Home | One plain sentence saying what this is, the three sections with their sub-question subtitles, a **15-second 4-card warm-up** ("Rules or Learned?", each card with the confidence dial, ending in a one-line readout) beside/above the 3-section foldout syllabus with live completion counts, and a 1-click preview of the Sample Student Profile. Never buries the three sections below the fold; on phones a compact three-section strip comes right after the opening sentence ([mobile.md](mobile.md#home-on-a-phone)). | P0 |
+| Home | One plain sentence saying what this is, the three sections with their sub-question subtitles, a **15-second 4-card warm-up** ("Rules or Learned?", ending in a one-line readout) beside/above the 3-section foldout syllabus with live completion counts, and a 1-click preview of the Sample Student Profile. Never buries the three sections below the fold; on phones a compact three-section strip comes right after the opening sentence ([mobile.md](mobile.md#home-on-a-phone)). | P0 |
 | Fundamentals, Tools & Techniques, Ethics | Each section's index in its own visual layout (Manual figures, Workbench table, Casebook docket) under its sub-question subtitle: shipped lessons in order and section completion. Fundamentals entries list `Where this shows up →`; Tools and Ethics entries show `Why it happens ←`. | P0 |
-| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive shaped for its job (predict-first only where the surprise teaches), inline sources, 2 quick checks (confidence dial only on marked confidence checks), a `Why it happens ←` mechanism link (Tools, Ethics), `How this works` on in-browser demos, and a two-line takeaway (**How it works** / **So**). | P0 |
-| Progress | **4 clean widgets only:** section completion bars + XP (correctness-based, with `How this works`), Confidence Calibration chart (you vs. a recorded model), Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
+| Lesson | Tight ~250-word interactive explainer (max ~2 min), **one** focused interactive shaped for its job (predict-first only where the surprise teaches), inline sources, 2 quick checks, a `Why it happens ←` mechanism link (Tools, Ethics), `How this works` on in-browser demos, and a two-line takeaway (**How it works** / **So**). | P0 |
+| Progress | **4 clean widgets only:** section completion bars + XP (correctness-based, with `How this works`), ~~Confidence Calibration chart (you vs. a recorded model)~~ (retired), Ethics Profile (Five Lenses), and hand-drawn Skill Badges (P1)—plus a 1-click Sample Student Profile toggle. | P0 |
 | Sample profile | Full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner so solo judges see months of use without wiping their own clicks. | P0 |
 | Cheat Sheet / Glossary | Clean 1-page quick reference: every lesson's takeaway in order first (the course in eleven pairs of sentences), then terms (Tokens, Hallucinations, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI disclosure rules), auto-linked from every lesson. | P0 |
 | About | Who we are, how we built it, our design process and playtest notes, and "How this site works" (provenance, sources, measured numbers only, no live AI). | P0 |
 | References | Filterable bibliography (MLA/APA), permissions, embedded preview + download for the advisor-signed Student Copyright Checklist PDF, Plan of Work Log, and every framework used. | P0 |
 | 404 | On theme ("This page doesn't exist" + a fake AI answer about the missing page marked with red fact-check strikethroughs) and a clear way back. | P0 |
-| Mixed Practice | Quick mixed checks across all three sections to sharpen confidence calibration. | P1 |
+| Mixed Practice | Quick mixed checks across all three sections. | P1 |
 
 **Navigation:** all 3 sections, Progress, Glossary, About and References are one click from anywhere. *(Layout and Navigation ×2, Theme ×2)*
 
@@ -102,13 +104,13 @@ A shared toggle on every in-browser demo we built and on the scoring. It shows t
 - **F1:** ELIZA's actual rules (≈ 20 lines) and the Markov transition counts for the current text. The Transformer era is a recording, labeled with model and date.
 - **F2:** the classifier's update rule and current weights, in plain math.
 - **F3:** the tokenizer's merge steps for the typed word. The probability fan is recorded, so its panel says where the numbers came from (model + date) rather than how the model works.
-- **Progress:** the XP formula and the calibration math.
+- **Progress:** the XP formula.
 
 ## Interactive checks, Confidence Checks & Offline Protégé Effect
 
 **Types** (stored as clean JSON data, zero custom page code per question):
 - multiple choice / sorting
-- **Confidence Check:** on marked confidence checks, pick how sure you are (25%, about 33%, 50%, 75%, 95%; no default). One shared dial component, identical everywhere; it measures how well you understand the mechanism.
+- ~~**Confidence Check:**~~ *(retired 2026-11-25)* on marked confidence checks, pick how sure you are (25%, about 33%, 50%, 75%, 95%; no default). One shared dial component, identical everywhere; it measures how well you understand the mechanism.
 - **Spot the Misconception (offline Feynman effect):** read a classmate's *almost-right* 2-sentence explanation and tap the exact wrong assumption to fix it—zero live AI bot
 - tap to mark a span in a passage (fact-checking & redaction)
 - **Model Detective probe deck:** spend 4 of 10 structured probes on a mystery model (recorded outputs)
@@ -116,22 +118,22 @@ A shared toggle on every in-browser demo we built and on the scoring. It shows t
 
 **Each check records:** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and—where a model was involved—`model` and `date`. Ethics rulings record the real outcome, applicable Lenses, and the strongest counter-argument—never right or wrong.
 
-**After every check:** for factual checks, the right answer, one concise sentence of why, the source, and, only when confidence was reported, how it updates **Confidence Calibration**. For Ethics rulings, what happened, the strongest counter-argument, and how it updates your **Ethics Profile**. Optional playtest splits (`"62% of 23 testers picked B, Jan 2027"`) show *only* when ≥10 real testers have answered that item.
+**After every check:** for factual checks, the right answer, one concise sentence of why, and the source. For Ethics rulings, what happened, the strongest counter-argument, and how it updates your **Ethics Profile**. Optional playtest splits (`"62% of 23 testers picked B, Jan 2027"`) show *only* when ≥10 real testers have answered that item.
 
 ## Gamification and progress (4 clean widgets—zero clutter)
 
 | Feature | Rule | Priority | Line |
 | --- | --- | --- | --- |
 | Completion + XP | Finishing a lesson's checks completes it. Header + Progress show `done of shipped` bars for all 3 sections plus total XP. First factual answers earn 100 XP if correct and 0 if incorrect, independent of confidence. Distinct Ethics rulings earn flat 77 completion XP. Amounts are provisional. Completion is not a mastery certificate; retries add no XP. | P0 (required) | Theme Challenges, Content |
-| Confidence Calibration | Compares how sure you felt (25%, about 33%, 50%, 75%, 95%) against how often you were right, overlaid with a recorded model's answers to the same checks (model, date and `n` labeled; no cherry-picking). | P0 | Theme Challenges, Content, Graphics |
+| ~~Confidence Calibration~~ (retired 2026-11-25) | Compares how sure you felt (25%, about 33%, 50%, 75%, 95%) against how often you were right, overlaid with a recorded model's answers to the same checks (model, date and `n` labeled; no cherry-picking). | P0 | Theme Challenges, Content, Graphics |
 | Ethics Profile | Shows which of the **Five Ethical Lenses** you weight most heavily and how often new evidence shifted your call. | P0 | Theme Challenges, Content, Graphics |
-| Skill Badges | 8–10 hand-drawn badges that reward understanding, not volume, each stating its criteria ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). | P1 | Graphics, Theme Challenges |
+| Skill Badges | 8–10 hand-drawn badges that reward understanding, not volume, each stating its criteria ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). Calibrated Thinker was retired with calibration on 2026-11-25. | P1 | Graphics, Theme Challenges |
 
 **Sample profile (P0):** a full populated dashboard behind a persistent `Viewing Sample Progress · Switch back to yours` banner, so a solo judge sees months of use immediately without wiping their own clicks.
 
 ### XP and calibration math
 
-See [learning-rules.md](learning-rules.md) for the complete behavior contract and saved-progress compatibility.
+See [learning-rules.md](learning-rules.md) for the complete behavior contract and saved-progress compatibility. The `scoreCalibration`, learner-calibration and model-overlay items below were retired on 2026-11-25 and are no longer in the code.
 
 - `scoreFactual(correct)` awards correctness XP, independently of confidence. Ethics retains flat completion XP. The exact point amounts remain provisional.
 - `scoreCalibration(confidence, correct)` keeps the earlier log calculation **separate from XP**: `100 × (1 + log₂₀ p)`, where `p` is confidence when right and `1 − confidence` when wrong. It describes the binary event that the selected answer was correct, not a full distribution over answer options. It is a teaching aid, not demonstrated mastery.
@@ -144,7 +146,7 @@ See [learning-rules.md](learning-rules.md) for the complete behavior contract an
 - **Static site** on a host that doesn't sleep. No server is needed for P0.
 - **Mobile first:** base styles are the 360px phone layout; breakpoints only add. Per-figure phone layouts, touch rules and the performance budget are in [mobile.md](mobile.md).
 - **Progress** is stored in the browser, with an export and import code so it can move between devices.
-- **Recorded model outputs** are JSON files made by a script in the repo, run once. Each is labeled with the model and the date. This includes the model's answers and confidence on eligible marked confidence checks (for the calibration overlay).
+- **Recorded model outputs** are JSON files made by a script in the repo, run once. Each is labeled with the model and the date. (The model's answers to marked confidence checks, recorded for the calibration overlay, were archived off the site when calibration was retired on 2026-11-25.)
 - **In the browser:**
   - a real tokenizer (a JavaScript port)
   - a tiny classifier we write ourselves, so it can be explained in the interview

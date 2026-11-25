@@ -49,7 +49,6 @@ checks:
       answer: 0
     explanation: "Only tokens inside the window are part of the model's input. Older text doesn't fade out a little at a time. Once a token is outside, it has no effect on the next prediction."
     sources: [jurafsky-martin-slp]
-    confidence: true
   - id: f4-check-fix
     type: multiple-choice
     prompt: "An important instruction has slid out of a long chat. What is the most reliable fix?"

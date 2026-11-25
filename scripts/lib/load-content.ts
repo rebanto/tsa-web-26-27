@@ -7,9 +7,7 @@ import { join, relative } from "node:path";
 import matter from "gray-matter";
 import { parse as parseYaml } from "yaml";
 import { RecordedOutput } from "../../src/core/contracts/registry";
-import { ModelAnswerCapture } from "../../src/core/contracts/model-answers";
 import { recordedCatalogErrors } from "../../src/core/recorded-validation";
-import { CALIBRATION_DRY_RUN_DIR, CALIBRATION_FILE, calibrationCaptureErrors, calibrationPlan } from "./calibration-checks";
 import { recordingIntegrityErrors } from "./recording-integrity";
 import { TemperatureScanFile } from "../../src/core/contracts/temperature-scan";
 import { SCAN_FOLDER, scanIntegrityErrors } from "./temperature-scan";
@@ -42,7 +40,7 @@ export interface LoadResult {
   counts: { lessons: number; sources: number; terms: number; recorded: number };
 }
 
-export function loadContent(root: string, { validateCalibration = true } = {}): LoadResult {
+export function loadContent(root: string): LoadResult {
   const errors: string[] = [];
   const rel = (p: string) => relative(root, p).replace(/\\/g, "/");
   function readYaml(file: string): { ok: true; data: unknown } | { ok: false } {
@@ -122,44 +120,6 @@ export function loadContent(root: string, { validateCalibration = true } = {}): 
       }
     } catch {
       errors.push(`${rel(file)}: temperature scan is not readable JSON.`);
-    }
-  }
-
-  for (const file of walk(join(root, "content/recorded/model-answers"), ".json")) {
-    if (rel(file) !== CALIBRATION_FILE) {
-      errors.push(`${rel(file)}: unexpected model calibration file.`);
-      continue;
-    }
-    let raw: unknown;
-    try {
-      raw = JSON.parse(readFileSync(file, "utf8"));
-    } catch {
-      errors.push(`${rel(file)}: calibration capture is not readable JSON.`);
-      continue;
-    }
-    const parsed = ModelAnswerCapture.safeParse(raw);
-    if (!parsed.success) {
-      errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
-      continue;
-    }
-    recorded += parsed.data.answers.length;
-    if (validateCalibration) {
-      try {
-        errors.push(...calibrationCaptureErrors(parsed.data, calibrationPlan(lessons)));
-      } catch (error) {
-        errors.push(error instanceof Error ? error.message : "Invalid calibration plan.");
-      }
-    }
-  }
-
-  // Dry runs stay on record unchanged. Their prompts are older wording, so they are
-  // checked against the contract only, never against the current plan.
-  for (const file of walk(join(root, CALIBRATION_DRY_RUN_DIR), ".json")) {
-    try {
-      const parsed = ModelAnswerCapture.safeParse(JSON.parse(readFileSync(file, "utf8")));
-      if (!parsed.success) errors.push(...parsed.error.issues.map((i) => `${rel(file)}: ${i.path.join(".")}: ${i.message}`));
-    } catch {
-      errors.push(`${rel(file)}: dry-run capture is not readable JSON.`);
     }
   }
 

@@ -1,9 +1,9 @@
-/* Check bar, answer reveal, confidence dial and stub styles. Phone first.
+/* Check bar, answer reveal and stub styles. Phone first.
  *
  * ---- Check bar (CheckBar.tsx) ----
- *   .check-bar[data-active][data-docked] > .check-bar__inner > (dial, button, .check-hint)
- * The bar holds the dial (on confidence checks) and the answer button. It
- * wraps: dial and button side by side when there's room, stacked when not.
+ *   .check-bar[data-active][data-docked] > .check-bar__inner > (fieldset, button, .check-hint)
+ * The bar holds any fieldset and the answer button. It wraps: side by side
+ * when there's room, stacked when not.
  *
  * It sits in normal flow, under its options, until its check has a selection
  * (CheckBar `docked`). Only then, on a phone, does it dock to the bottom of
@@ -31,7 +31,6 @@
   align-items: flex-end;
   gap: var(--space-3) var(--space-4);
 }
-.check-bar__inner > .confidence-dial,
 .check-bar__inner > fieldset {
   flex: 1 1 20rem;
 }
@@ -175,15 +174,6 @@
 :has(> li > [data-result]) > li > :is(.mc-option, .option, .button, .sort-item-btn, .segment-btn):not([data-result]) {
   opacity: 0.55;
 }
-/* Five segments never stretch wider than they need to. */
-.confidence-dial {
-  max-width: 34rem;
-}
-/* The dial's legend reads as a question, not a form label. */
-.confidence-dial > legend:not(.visually-hidden) {
-  font-weight: 600;
-  color: var(--ink-muted);
-}
 
 .check-stub,
 .composition-stub {
@@ -204,5 +194,3 @@
 .check-stub__reveal {
   margin-top: var(--space-3);
 }
-
-.confidence-dial > label { white-space: nowrap; }

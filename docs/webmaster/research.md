@@ -17,7 +17,7 @@ Every first-release lesson now has named primary-source candidates in the regist
 | E2 Fakes & consent | `fcc-lingo-2024`, `nist-genai-profile-2024` | Official decree located; direct fetch blocked, so full-text review remains open. Reference the event without copying its impersonation audio. Voice/image activities need licensed specimens or consenting volunteers and clear labels. No specimen selected yet. |
 | E3 Air Canada | `moffatt-v-air-canada-2024` | Link corrected 2026-11-22. Agent read the decision PDF and confirmed the parties, date, tribunal member and the para. 44 amounts. A teammate still checks each paragraph the lesson relies on. No model-generated replacement evidence. |
 | E4 Class AI Policy | `unesco-student-ai-framework-2024`, `nist-genai-profile-2024`, `liang-2023`, `al-ali-2026` | Team writes five stress tests for the planned topics. Present policy trade-offs as reasoning, not a universal legal/school rule. Teammate checks school-specific claims and disclosure format. |
-| Progress overlay | `gneiting-raftery-2007` | Proper scoring concerns the separate confidence measure, not XP. Model comparisons wait for finalized eligible checks and reproducible grading. |
+| Progress overlay (retired 2026-11-25) | `gneiting-raftery-2007` | Proper scoring concerned the separate confidence measure, not XP. Calibration, including the model comparison, was retired on 2026-11-25. |
 
 ## Permissions before importing material
 

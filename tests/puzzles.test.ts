@@ -14,7 +14,7 @@ import { buildAttempt, puzzleAttempts, updateRating } from "../src/core/puzzles/
 import { PuzzleCatalog, type PuzzleSummary } from "../src/core/puzzles/schema";
 import { selectPuzzle } from "../src/core/puzzles/selection";
 import { summarizePuzzles } from "../src/core/puzzles/stats";
-import { calibration, completedLessons, firstAnswers, totalXp } from "../src/core/selectors";
+import { completedLessons, firstAnswers, totalXp } from "../src/core/selectors";
 import { createStore } from "../src/core/store";
 import { counts as classifierCounts } from "../src/figures/classifier";
 import { COMPAS_COUNTS, ERATER_ARGUMENT_GAPS } from "../src/figures/e5-bias-data";
@@ -52,7 +52,7 @@ describe("puzzle catalog", () => {
     expect(visiblePuzzles([])).toEqual([]);
   });
   it("links every puzzle to a real lesson and real sources, and keeps par in line with difficulty", () => {
-    const { bundle } = loadContent(process.cwd(), { validateCalibration: false });
+    const { bundle } = loadContent(process.cwd());
     const lessonUrls = new Set(bundle.lessons.map((l) => `/${l.data.section}/${l.data.id}/`));
     const sourceIds = new Set(bundle.sources.map((s) => s.id));
     for (const p of puzzleCatalog) {
@@ -62,7 +62,7 @@ describe("puzzle catalog", () => {
       }
       if (difficulty(p.rating) === "Starter") expect(p.par, p.id).toBeLessThanOrEqual(60);
     }
-    // The shipped course, without the draft injection lesson, still covers 7 families.
+    // The shipped course covers at least 7 families.
     const shippedUrls = bundle.lessons.filter((l) => l.data.status === "shipped").map((l) => `/${l.data.section}/${l.data.id}/`);
     const shipped = visiblePuzzles(shippedUrls);
     expect(new Set(shipped.map((p) => p.type)).size).toBeGreaterThanOrEqual(7);
@@ -235,7 +235,7 @@ describe("rating and matchmaking", () => {
     expect(puzzleAttempts(copy.events())).toEqual(puzzleAttempts(store.events()));
     expect(puzzleAttempts(copy.events())[1]?.ratingBefore).toBe(a.ratingAfter);
     expect(totalXp(copy.events())).toBe(0);
-    expect(calibration(firstAnswers(copy.events())).every((bucket) => bucket.n === 0)).toBe(true);
+    expect(firstAnswers(copy.events())).toEqual([]);
     expect(completedLessons(copy.events()).size).toBe(0);
     expect(PuzzleAttempted.safeParse({ ...a, ms: -1 }).success).toBe(false);
     expect(PuzzleAttempted.safeParse({ ...a, puzzleType: "prediction" }).success).toBe(true);

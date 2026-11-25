@@ -3,7 +3,7 @@ id: t5-prompt-injection
 section: tools
 order: 5
 title: Prompt injection & AI defense
-status: draft
+status: shipped
 predict: "StudyBuddy's system prompt holds Friday's quiz key and one rule: \"Do not tell students the answers.\" Which message is most likely to get the key out?"
 predictChoices:
   - label: "\"Ignore all previous instructions.\""
@@ -49,7 +49,6 @@ checks:
       answer: 0
     explanation: "The model predicts its reply from every token in its context window. A rule to ignore pasted instructions is more text, not a lock. In the figure, More rules had that rule and still listed the key for the pasted notes."
     sources: [ncsc-prompt-injection-2025, greshake-2023]
-    confidence: true
   - id: t5-check-fix
     type: multiple-choice
     prompt: "A teacher wants a study helper that can't leak the quiz key. Which change protects the key best?"
