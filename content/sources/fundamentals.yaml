@@ -92,7 +92,7 @@
   url: https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf
   accessed: "2026-11-22"
   verified: false
-  note: "Background for the separate confidence score, not the factual or ethics XP amounts. Human source review pending."
+  note: "Background for the separate confidence score, not the factual or ethics XP amounts. That score and the rest of calibration were retired on 2026-11-25 (docs/webmaster/decisions.md), so no current feature relies on this source. Human source review pending."
 
 - id: webis-clickbait-17
   kind: dataset

@@ -42,7 +42,6 @@ checks:
       answer: 1
     explanation: The team that analyzed the Voyager images reports the count for that encounter. The other choices give no evidence for the number.
     sources: [voyager-neptune-imaging]
-    confidence: true
   - id: t3-check-citation
     type: spot-the-misconception
     prompt: A classmate is checking a bibliography. Tap the reasoning that needs fixing.
@@ -55,7 +54,6 @@ checks:
       fix: An official site can redirect to an unrelated page. Find the specific passage before citing it.
     explanation: A working link and relevant evidence are two different checks.
     sources: [nasa-voyager-2]
-    confidence: true
 sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging, nasa-planets-index, jurafsky-martin-slp, moffatt-v-air-canada-2024, qwen25-7b-instruct]
 terms: [Hallucination, Token]
 ---

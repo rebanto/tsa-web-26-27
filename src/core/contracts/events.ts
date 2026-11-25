@@ -7,7 +7,7 @@
  * to carry `xp` fails to parse.
  */
 import { z } from "zod";
-import { Confidence, Id, Lens, PuzzleType, Section } from "./vocab";
+import { Id, Lens, LegacyConfidence, PuzzleType, Section } from "./vocab";
 
 const Timestamp = z.number().int().nonnegative();
 
@@ -16,8 +16,8 @@ export const CheckAnswered = z.strictObject({
   at: Timestamp,
   lessonId: Id,
   checkId: Id,
-  /** Absent on ordinary factual checks. Never invent a confidence for them. */
-  confidence: Confidence.optional(),
+  /** Only on answers saved before calibration was retired (2026-11-25). Kept so they still parse; never written or read. */
+  confidence: LegacyConfidence.optional(),
   correct: z.boolean(),
 });
 
@@ -40,8 +40,8 @@ export const EthicsRuling = z.strictObject({
 
 /**
  * A Mixed Practice answer (learning-rules.md, "Mixed Practice"). Deliberately a
- * separate type from `check.answered`: it never earns XP, never feeds the
- * Progress calibration chart and never counts toward lesson completion.
+ * separate type from `check.answered`: it never earns XP and never counts
+ * toward lesson completion.
  * `round` is when the round started, so a round's answers group together.
  * Only the first try at each item in a round is recorded.
  */
@@ -51,8 +51,8 @@ export const PracticeAnswered = z.strictObject({
   round: Timestamp,
   lessonId: Id,
   checkId: Id,
-  /** Every practice item asks how sure you are; absent only if a future item type can't. */
-  confidence: Confidence.optional(),
+  /** Only on answers saved before calibration was retired (2026-11-25). Kept so they still parse; never written or read. */
+  confidence: LegacyConfidence.optional(),
   correct: z.boolean(),
 });
 

@@ -1,7 +1,6 @@
 """Free, offline model capture for the recording pipeline (WP2.2).
 
 Reads one request (JSON) on stdin and writes one raw response (JSON) on stdout.
-Calibration uses --stream to send one JSON request per line and reuse the model.
 Called by `npm run record -- --provider local ...`; not meant to be run by hand.
 
 - Runs an open-weights model on this computer. No API, no account, no cost.
@@ -143,13 +142,8 @@ def capture(request):
 
 
 def main() -> None:
-    if sys.argv[1:] == ["--stream"]:
-        for line in sys.stdin:
-            response = capture(json.loads(line))
-            print(json.dumps(response, ensure_ascii=False), flush=True)
-    else:
-        response = capture(json.loads(sys.stdin.read()))
-        sys.stdout.write(json.dumps(response, ensure_ascii=False))
+    response = capture(json.loads(sys.stdin.read()))
+    sys.stdout.write(json.dumps(response, ensure_ascii=False))
 
 
 if __name__ == "__main__":

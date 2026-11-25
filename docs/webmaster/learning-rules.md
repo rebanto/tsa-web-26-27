@@ -35,9 +35,13 @@ The lesson-review mode at `/puzzles/lesson-review/` offers short rounds of factu
 - **Which items are picked** (`pickPracticeRound` in `src/core/practice.ts`): five at most. Missed items come first, based on the first lesson answer or the latest practice try. Next come checks that were right in the lesson but have yet to be practiced, then practiced ones, longest ago first. Items with the same priority are spread across sections, then lessons. A seed breaks any remaining ties.
 - The round summary shows how many answers were right and how many previously missed checks the learner got right this time.
 
+## Calibration (retired 2026-11-25)
+
+The 2026-11-24 rework stopped asking learners how sure they are and removed the Progress calibration chart. On 2026-11-25 the team lead retired calibration fully: lesson checks no longer have a `confidence` field, the separate confidence score and the Calibrated Thinker badge are gone, and the recorded model calibration answers were archived off the site ([recording-pipeline.md](recording-pipeline.md#calibration-checks-retired-2026-11-25)). XP, completion and the other badges never depended on confidence, so they are unchanged.
+
 ## Saved progress compatibility
 
-Version-1 events with saved confidence still parse. Export, import and profile switching preserve the full event history. Newly submitted shared checks and practice answers omit the field. Recorded model analysis and badges earned from older answers still use the original confidence score.
+Version-1 events saved with a confidence value still parse, and export, import and profile switching keep them unchanged. Nothing reads that value any more, and new answers never include it. A Calibrated Thinker badge earned from older answers no longer appears on Progress.
 
 Practice answers (`practice.answered`) are a newer event type in the same version-1 format. Use the current app to import backups containing them. XP is derived from correctness and rulings in the event history.
 

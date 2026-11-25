@@ -12,7 +12,7 @@
  *                    .button--small           32px high (desktop-only toolbars; keep 44px on touch)
  *                    aria-pressed / aria-selected="true"   a choice that is on (accent)
  *   Choice group ... .choice-group            row of .button[aria-pressed] choices, equal widths
- *   Segmented ...... .segmented               radio group as one connected bar (the confidence dial)
+ *   Segmented ...... .segmented               radio group as one connected bar
  *   Option rows .... .option                  full-width answer row with a key hint (see checks: .mc-option)
  *                    .option__key             the key hint (1, 2, 3); put it first
  *   Chips .......... .chip                    pill toggle / filter (button[aria-pressed] or label>input)

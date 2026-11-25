@@ -44,7 +44,6 @@ export const sampleFundamentals = {
       payload: { options: ["Sample option 1", "Sample option 2", "Sample option 3"], answer: 0 },
       explanation: "Sample explanation, one sentence of why.",
       sources: ["weizenbaum-1976"],
-      confidence: true,
     },
     {
       id: "sample-spot",
@@ -57,7 +56,6 @@ export const sampleFundamentals = {
       },
       explanation: "Sample explanation.",
       sources: [],
-      confidence: true,
     },
   ],
   sources: ["weizenbaum-1976"],
@@ -93,7 +91,6 @@ export const sampleTools = {
       payload: { bins: ["Sample bin A", "Sample bin B"], items: [{ label: "Sample 1", bin: 0 }, { label: "Sample 2", bin: 1 }] },
       explanation: "Sample explanation.",
       sources: [],
-      confidence: true,
     },
     {
       id: "sample-ruling",

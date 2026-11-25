@@ -59,18 +59,11 @@ An earlier draft made every interactive run the same four beats (predict, run, s
 | **Judge** | E1 Human or AI?, E3 Air Canada | make your call, then the case unfolds in order: facts, ruling, strongest counter-argument | your call, which is never graded right or wrong |
 | **Build** | E4 Class AI Policy | set the rules, run the stress tests, take something away (the disclosure line, the printed policy) | none. The stress tests do the checking |
 
-Shared across all of them: the mechanism link, the takeaway card (**How it works** / **So**), the provenance card, the check bar and the dial component when a check uses it. **Same parts, different shapes.** That is also what makes the sections distinct without changing fonts or colors.
+Shared across all of them: the mechanism link, the takeaway card (**How it works** / **So**), the provenance card and the check bar. **Same parts, different shapes.** That is also what makes the sections distinct without changing fonts or colors.
 
-### The confidence dial goes where confidence is the lesson
+### The confidence dial (retired)
 
-Use the dial where being confidently wrong is the point:
-- the Home warm-up
-- Human or AI?
-- the Hallucination Autopsy stamps
-- Matchmaker
-- Spot the Misconception
-
-On a recall check at the end of a lesson it's one more tap with nothing to teach. The contracts now require `predict` only for experiments and the dial only on checks marked `confidence: true`. Confidence affects calibration, never XP. See [learning-rules.md](learning-rules.md) for reports, rewards and compatibility.
+The site used to ask "How sure are you?" with a five-step dial on chosen checks and chart it against accuracy. The 2026-11-24 rework removed the dial and the chart, and the team lead retired calibration fully on 2026-11-25 ([decisions.md](decisions.md)). The contracts require `predict` only for experiments, and checks no longer have a `confidence` field. See [learning-rules.md](learning-rules.md) for rewards and saved-progress compatibility.
 
 ## The craft: details that make it feel made
 
@@ -142,7 +135,7 @@ Interfaces look "weirdly perfect" when every element sits on an edge. Boxes insi
   - Tools get compared, so the guide is a table (cards on phones).
   - The fan is a probability distribution, so it's ranked bars.
 - **Every chart has labeled axes, gridlines, units and its `n`.** Lines are straight between points, never smoothed (a smoothed curve invents values in between), and bars start at zero.
-- **The calibration chart says when there's too little data** instead of drawing noise.
+- **A chart says when there's too little data** instead of drawing noise.
 
 ### 8. Every action gets a response, and every state is designed
 
@@ -150,11 +143,10 @@ Generated UI only shows the happy path. A finished product is mostly the parts y
 
 - **Every control has default, hover, pressed, focus and disabled states.**
   - Buttons act on release, so sliding off cancels.
-  - Toggles, tabs and the dial act on press.
+  - Toggles and tabs act on press.
 - **Every screen has its empty and failure states written:**
   - Progress before any answers: what will fill it, plus the Sample Profile.
   - Storage blocked: "progress can't be saved in this browser," and the session still works.
-  - Too few answers for calibration.
   - A figure whose script failed to load still shows its worked state.
 - **Answers reveal instantly.** Everything is local, so nothing gets a spinner.
 - **Undo beats "Are you sure?"** Resetting progress or importing a code happens immediately with an `Undo` toast, and the previous progress is kept until the next reset. Nothing on the site is irreversible enough to need a confirmation modal.
@@ -196,8 +188,7 @@ A design system isn't a pile of components. It's a decision you stick to.
 **About** says this in plain words, plus the fact that the site runs no live AI, and why.
 
 **Gamification** follows the same ideas:
-- **XP** rewards first-answer correctness and Ethics completion. Confidence uses a separate log score and accuracy buckets; it never changes XP ([learning-rules.md](learning-rules.md)).
-- **Calibration** puts your answers next to a recorded model's.
+- **XP** rewards first-answer correctness and Ethics completion ([learning-rules.md](learning-rules.md)).
 - **Badges** reward understanding, not volume, and state their criteria.
 
 ## How the philosophy is enforced
@@ -207,7 +198,7 @@ A design system isn't a pile of components. It's a decision you stick to.
    - Tools and Ethics lessons declare `because`, pointing at a mechanism a shipped lesson teaches.
    - Recorded output renders only through the provenance card, and in-browser demos have `How this works`.
    - XP comes only from the scoring function.
-   - Every figure declares its interaction shape. Experiments require `predict`; confidence checks opt in to the dial. Ordinary checks may omit it ([learning-rules.md](learning-rules.md)).
+   - Every figure declares its interaction shape. Experiments require `predict`; other shapes may omit it ([learning-rules.md](learning-rules.md)).
 2. **In review:** the philosophy test in the [PR template](../../.github/pull_request_template.md) asks:
    - what mechanism the change serves
    - what the learner does, and why that shape fits the job

@@ -52,13 +52,12 @@ The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the 
 | `content/sources/*.yaml` | the source registry, one file per section plus `site.yaml` |
 | `content/glossary.yaml` | Cheat Sheet terms |
 | `content/recorded/outputs/*.json` | recorded model outputs (from the recording pipeline, WP2.2) |
-| `content/recorded/model-answers/*.json` | a model's answers to our factual checks (calibration overlay) |
-| `content/recorded/dry-runs/*.json` | earlier calibration runs kept on record, off the chart |
+| `content/recorded/temperature-scans/*.json` | F5's recorded next-token distributions at several temperatures |
 | `src/core/contracts/` | the shared contracts as Zod schemas (frozen at WP1.3; changes need a second teammate's review) |
 | `src/core/` | validation, scoring, selectors, store, content loading |
 | `src/checks/` | check types: `generic.ts` plus one file per section-specific type |
 | `src/components/lesson/` | shared lesson pieces: takeaway, How this works, mechanism links, provenance card, Term, Source |
-| `src/components/checks/` | check engine (steps, one-key answers, answer reveals), confidence dial, check bar |
+| `src/components/checks/` | check engine (steps, one-key answers, answer reveals), check bar |
 | `src/components/ui/` | `Sheet`: the bottom sheet (phones) / side panel (desktop) primitive |
 | `src/components/compositions/` | the six figure compositions, each usable by tap alone |
 | `src/styles/` | tokens, base, controls |
@@ -103,7 +102,6 @@ checks:
     payload: { options: ["It barely moves", "It tilts toward the wrong labels", "It disappears"], answer: 1 }
     explanation: One sentence of why.   # human-written
     sources: []
-    confidence: true                    # opt in only when confidence judgment is part of the task
 sources: []                             # ids from content/sources/
 terms: []                               # terms from content/glossary.yaml
 ---

@@ -85,7 +85,6 @@ checks:
       answer: 0
     explanation: "Gemini Notebook can use the packet as a source and link you to the passages behind its answers."
     sources: [tool-notebooklm-2026]
-    confidence: true
   - id: t1-check-none
     type: multiple-choice
     theme: model-matchmaker
@@ -98,7 +97,6 @@ checks:
       answer: 2
     explanation: "Reading the chapter and writing it yourself follows your teacher's rule and shows what you noticed."
     sources: [bloomfield-hills-ai-guidance]
-    confidence: true
   - id: t1-check-algebra
     type: multiple-choice
     theme: model-matchmaker
@@ -112,7 +110,6 @@ checks:
       answer: 1
     explanation: "Wolfram|Alpha solves equations, so you can compare its result with the value you found by hand."
     sources: [wolfram-algebra-examples]
-    confidence: true
 sources:
   - tool-notebooklm-2026
   - gemini-notebook-rename
@@ -134,7 +131,7 @@ sources:
   - wolfram-algebra-examples
   - wolfram-privacy
   - bloomfield-hills-ai-guidance
-terms: ["Rule-based system", "Confidence calibration"]
+terms: ["Rule-based system"]
 ---
 
 <!-- step: Pick what to check -->

@@ -5,8 +5,8 @@
  * widget built on it is WP5.1.
  */
 import type { CheckAnsweredEvent, EthicsRulingEvent, ProgressEvent } from "./contracts/events";
-import { CONFIDENCE_LEVELS, LENSES, SECTIONS, type Confidence, type Lens, type Section } from "./contracts/vocab";
-import { ETHICS_STEP_XP, scoreCalibration, scoreFactual } from "./scoring";
+import { LENSES, SECTIONS, type Lens, type Section } from "./contracts/vocab";
+import { ETHICS_STEP_XP, scoreFactual } from "./scoring";
 
 /** Only the first answer to each check counts, so re-answering can't farm XP. */
 export function firstAnswers(events: readonly ProgressEvent[]): CheckAnsweredEvent[] {
@@ -124,32 +124,6 @@ export function completion(
     result[event.section].done++;
   }
   return result;
-}
-
-export interface CalibrationBucket {
-  confidence: Confidence;
-  n: number;
-  correct: number;
-  /** Share right, or null when there are no answers at this level. */
-  accuracy: number | null;
-  meanScore: number | null;
-}
-
-/** Works for the learner's answers and for the recorded model's answers alike. */
-export function calibration(answers: readonly { confidence?: Confidence; correct: boolean }[]): CalibrationBucket[] {
-  return CONFIDENCE_LEVELS.map((confidence) => {
-    const atLevel = answers.filter((a) => a.confidence === confidence);
-    const correct = atLevel.filter((a) => a.correct).length;
-    return {
-      confidence,
-      n: atLevel.length,
-      correct,
-      accuracy: atLevel.length ? correct / atLevel.length : null,
-      meanScore: atLevel.length
-        ? atLevel.reduce((sum, a) => sum + scoreCalibration(confidence, a.correct), 0) / atLevel.length
-        : null,
-    };
-  });
 }
 
 /** Lesson ids the learner has completed. */
