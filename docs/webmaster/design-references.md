@@ -7,7 +7,7 @@ The user asked to apply the supplied UI/feature references. This increment imple
 | Reference pattern | Applied feature | Data and review limits |
 | --- | --- | --- |
 | Khan Academy mastery squares | Progress: a square for each actual check, grouped by lesson | First factual attempts; ethics rulings are separate; draft lessons labeled. |
-| Artificial Analysis chart | Progress: dark calibration chart, counts and exact-number table | Actual confidence events only; missing buckets stay empty; sample profile stays labeled. |
+| Artificial Analysis chart | Progress: dark calibration chart (removed in the 2026-11-24 rework), counts and exact-number table | Actual confidence events only; missing buckets stay empty; sample profile stays labeled. |
 | Mechanical Watch playback | Next-token fan: play, pause, replay and position scrubber | Existing recording only; manual stepping pauses playback. |
 | Teenage Engineering navigation | Section line icons beside the existing text labels | Original small drawings, decorative to assistive technology. |
 | Supplied numbered-stepper/dotted-canvas screenshot | Home: a four-step working calculator example | Fixed arithmetic; no XP or invented learning results; the reference URL/creator was not supplied. |

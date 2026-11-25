@@ -54,7 +54,7 @@ Every P0 figure is an instance of one of six shared compositions, so the compone
 
 **One flagship per section** gets custom work beyond its composition: token tiles + token tax (Fundamentals), the claim-by-claim Hallucination Autopsy (Tools), and the Class AI Policy Simulator / what changed your mind (Ethics). Everything else stays plain.
 
-**Shared pieces every lesson uses:** the optional confidence dial (on marked confidence checks, in the sticky check bar on phones), the `How this works` panel on in-browser demos, the `Why it happens ←` link, and the two-line takeaway card (**How it works** / **So**). Each is one component, the same everywhere.
+**Shared pieces every lesson uses:** the check bar (sticky on phones), the `How this works` panel on in-browser demos, the `Why it happens ←` link, and the two-line takeaway card (**How it works** / **So**). Each is one component, the same everywhere.
 
 **Correctness marks (`✓` `✗`) are for factual checks only.** Ethics rulings get evidence and outcomes as feedback, never right or wrong. Ethics completion comes from finishing the case interactions and policy stress tests—never from an Elo trivia rating.
 
@@ -90,7 +90,7 @@ Every P0 figure is an instance of one of six shared compositions, so the compone
 
 ### Progress page (P0 — 4 clean widgets only, zero clutter)
 - **Widget 1:** Section completion bars (`done of shipped`) + XP.
-- **Widget 2:** **Confidence Calibration chart** (accuracy vs. 25% / about 33% / 50% / 75% / 95% confidence calls), with a recorded model plotted on the same axes.
+- **Widget 2:** ~~**Confidence Calibration chart**~~ (accuracy vs. 25% / about 33% / 50% / 75% / 95% confidence calls, with a recorded model on the same axes). Removed in the 2026-11-24 rework; calibration retired 2026-11-25.
 - **Widget 3:** **Ethics Profile** (which of the Five Ethical Lenses you weight most + how often new evidence shifted your call).
 - **Widget 4:** Hand-drawn **Skill Badges** (8–10 real skill badges, P1).
 - **Empty state:** a clear "Start here" CTA plus a 1-click **"Preview Sample Student Profile"** button (P0) with a persistent `Viewing Sample Progress · Switch back to yours` top ribbon.
@@ -138,11 +138,11 @@ Every case uses the shared **Case Folder** frame + **Five Ethical Lenses** tags 
 ## 5. Gamification and progress visuals (4 clean widgets)
 
 - **Completion + XP (P0):** plain counts and bars by section in the header and Progress.
-- **Confidence Calibration chart (P0):** pick 25% / about 33% / 50% / 75% / 95% on marked confidence checks; Progress plots accuracy vs. confidence.
+- ~~**Confidence Calibration chart (P0):**~~ pick 25% / about 33% / 50% / 75% / 95% on marked confidence checks; Progress plots accuracy vs. confidence. Retired 2026-11-25 ([decisions.md](decisions.md)).
 - **Ethics Profile (P0):** shows which of the **Five Ethical Lenses** you emphasize most and how often new evidence shifted your call.
-- **Skill Badges (P1):** 8–10 flat, hand-drawn badges ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). **Shipped 2026-11-23** as ten line-drawn marks (one ring, one pictogram, ink and the accent; muted until earned): Time Traveler, Model Breaker, Token Counter, Matchmaker, Citation Sleuth, Model Detective, Calibrated Thinker, Open Mind, Policy Architect, Course Complete. Rules live in `src/core/badges.ts`. Model Breaker uses F2's two checks, because Break It predictions aren't saved as progress events.
+- **Skill Badges (P1):** 8–10 flat, hand-drawn badges ("Time Traveler", "Model Breaker", "Token Counter", "Model Detective", "Citation Sleuth", "Policy Architect", "Calibrated Thinker", "Portal Complete"). **Shipped 2026-11-23** as ten line-drawn marks (one ring, one pictogram, ink and the accent; muted until earned): Time Traveler, Model Breaker, Token Counter, Matchmaker, Citation Sleuth, Model Detective, Calibrated Thinker, Open Mind, Policy Architect, Course Complete. Calibrated Thinker was retired with calibration on 2026-11-25, leaving nine. Rules live in `src/core/badges.ts`. Model Breaker uses F2's two checks, because Break It predictions aren't saved as progress events.
 - **Spot the Misconception (P0/P1):** offline Feynman check at the end of key lessons (tap the wrong assumption in a classmate's 2-sentence explanation).
-- **Answer reveal (P0):** factual checks show right answer + one sentence of why + source + Calibration update; Ethics shows real outcome + strongest counter-argument + Ethics Profile update. Optional tester splits show only after ≥10 real testers.
+- **Answer reveal (P0):** factual checks show right answer + one sentence of why + source; Ethics shows real outcome + strongest counter-argument + Ethics Profile update. Optional tester splits show only after ≥10 real testers.
 
 ## 6. Provenance: showing what's human and what's machine
 
@@ -195,7 +195,6 @@ The site had grown crowded: heavy ink borders and offset shadows on everything, 
 - **No box inside a box inside a sheet.** The lesson figure is the one framed object on a lesson page; parts inside it are separated by space or a hairline.
 - **Say each thing once.** The header's running head names the section and lesson; the figure has one caption with one number (`Fig. section.order`); no "You are here" or key hints on screen (keyboard hints appear only while a keyboard user is inside a check; the current check carries `aria-current="step"`).
 - **Header is one row.** The three sections (with counts), Progress and Cheat Sheet. About and References live in the footer; sub-questions are tooltips and appear on the section pages.
-- **The confidence dial is one row of five** at every width.
 - **One component per job** (2026-11-24): one disclosure (`.disclosure`), one eyebrow (`.eyebrow`), mono only for data, `--control` borders only where the border is the control. Full rules and the open punch list: [design-audit-2026-11-24.md](design-audit-2026-11-24.md#7-design-system-tightening).
 
 ## One course path (2026-11-23)
@@ -214,7 +213,7 @@ Team lead feedback: lessons read as a wall of text, then one big dashboard, then
 - **One step at a time.** A lesson is a short run of steps: Predict, two to four prose steps, Check yourself, Recap. Each step is a heading, two or three short paragraphs at most, and one action. A **Continue** button opens the next step. The step list at the top jumps anywhere, and **Show all steps** opens the whole lesson, so nothing is locked for a judge. Without JavaScript every step shows.
 - **Authors mark steps** in the Markdown with `<!-- step: Heading -->`, and place the figure with `<!-- figure -->`. Instructions go right above the figure as a numbered list of what to try, not paragraphs. Explanation goes in a later step, after the learner has tried it.
 - **Predict is a choice.** `predictChoices` turns the opening question into two to four tap targets. Each choice branches to its own one-line reply that sends the learner to the test, without giving the result away. Never graded. The recap repeats the guess and asks if the figure agreed.
-- **Wrong answers branch.** A wrong multiple-choice answer shows "Not quite" with **Try again** or **Show the answer**. The answer and why stay hidden until one of them. Only the first answer earns XP or counts for calibration.
+- **Wrong answers branch.** A wrong multiple-choice answer shows "Not quite" with **Try again** or **Show the answer**. The answer and why stay hidden until one of them. Only the first answer earns XP.
 - **Motion marks progress, quietly.** A small pop on the right answer, the reveal sliding in, XP rising. A wrong pick only fades in its ✗ mark: still no shake or buzzer. All of it is off under `prefers-reduced-motion`.
 - **Recap ends in a choice:** the takeaway, then "Where to next?" with Up next first and the mechanism links as other paths.
 

@@ -17,7 +17,7 @@ This is the working implementation scope, not a claim that the team has approved
 - **Fundamentals (3):** rules/learned systems and text-generation eras; train/break a classifier; tokens, next-token probabilities and hallucinations.
 - **Practical (4):** tool guide and matchmaker; prompting and study methods; hallucination/citation investigation; model detective and privacy.
 - **Ethics (4):** human/AI identification and false accusations; synthetic media and consent; Air Canada accountability case; classroom AI policy.
-- **Shared:** Home warm-up, three section indexes, checks, completion/XP, confidence calibration, Ethics Profile, sample profile, progress export/import, glossary, About, References and 404.
+- **Shared:** Home warm-up, three section indexes, checks, completion/XP, Ethics Profile, sample profile, progress export/import, glossary, About, References and 404.
 - **Delivery:** static multi-page site, no account required, browser-saved progress, small browser demos and clearly labeled recorded model outputs. The judged learning path must work for one visitor without an opponent or live model service.
 - **Quality:** human-written/reviewed final lesson prose, primary-source verification, phone/keyboard/browser checks, citations and required event documentation. Exact competition deadlines and submission rules still need advisor verification.
 
@@ -59,7 +59,7 @@ These are retained feature families, grouped by what they depend on. Their order
 | Puzzles | Existing check types and warm-up | Short skill-specific puzzles, review/history, difficulty progression, Rush/Streak modes and ratings only where their meaning is justified |
 | Arena | No multiplayer requirement in the baseline | Prompt Golf; Attack/Defend; Prediction Duel; Deceive/Detect; reconstruction; persistent prompts, bosses and Promptathons; bots, drills, ranked/unranked play; Open/Engine ratings; replays, spectators and guest Judge vs. Judge |
 | Teach the Mascot | Offline misconception checks cover part of explanation practice | Genuine explanation, follow-up questions and feedback; evaluate a live model separately from the static learning path |
-| Personalization and progress | Completion, XP, calibration, Ethics Profile and sample view | Extended/Focused/Weekend paths, career routes, adaptive recommendations, projects and competitive history; playful feedback tested with students |
+| Personalization and progress | Completion, XP, Ethics Profile and sample view (calibration retired 2026-11-25) | Extended/Focused/Weekend paths, career routes, adaptive recommendations, projects and competitive history; playful feedback tested with students |
 | Social and recurring engagement | Visitors can start without registration | Friends, challenges, leaderboards, leagues, seasons, shared achievements, daily puzzle/dilemma/arena/mission and actual-usage statistics |
 | Visual presentation | Shared mobile-first styles and functional figures | Animated maps, meaningful 2D/3D models, mascot/badge art and interactive charts that support the learning task |
 

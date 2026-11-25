@@ -61,10 +61,10 @@ describe("philosophy rules: a lesson file fails when", () => {
     expect(errorsFor(l, "content/lessons/tools/x.md").join()).toMatch(/because/);
   });
 
-  it("allows an ordinary factual check without the confidence dial", () => {
+  it("refuses the retired `confidence` flag on a check", () => {
     const l = clone(sampleFundamentals) as unknown as Mutable;
-    delete l.checks[0]!.confidence;
-    expect(errorsFor(l)).toEqual([]);
+    (l.checks[0] as Record<string, unknown>).confidence = true;
+    expect(errorsFor(l).join()).toMatch(/confidence/);
   });
 
   it.each(["explore", "investigate", "compare", "judge", "build"])("allows %s without a prediction", (interaction) => {
@@ -78,12 +78,6 @@ describe("philosophy rules: a lesson file fails when", () => {
     const l = clone(sampleFundamentals) as unknown as Mutable;
     delete l.figure.interaction;
     expect(errorsFor(l).join()).toMatch(/interaction/);
-  });
-
-  it("puts the confidence dial on an ethics ruling", () => {
-    const l = clone(sampleTools) as unknown as Mutable;
-    l.checks[1]!.confidence = true;
-    expect(errorsFor(l, "content/lessons/tools/x.md").join()).toMatch(/never use the confidence dial/);
   });
 
   it("has an ethics ruling without outcome, lenses or counter-argument", () => {
@@ -172,18 +166,21 @@ describe("progress events", () => {
     expect(ProgressEvent.safeParse(event).success).toBe(false);
   });
 
-  it("rejects confidence outside the dial's supported reports", () => {
-    const event = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", confidence: 0.99, correct: true };
-    expect(ProgressEvent.safeParse(event).success).toBe(false);
-  });
-
-  it("accepts ordinary answers without inventing confidence", () => {
+  it("accepts answers without confidence", () => {
     const event = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", correct: true };
     expect(ProgressEvent.parse(event)).toEqual(event);
   });
 
-  it.each([0.25, 1 / 3, 0.5, 0.75, 0.95])("accepts reported confidence %s", (confidence) => {
-    const event = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", confidence, correct: true };
-    expect(ProgressEvent.safeParse(event).success).toBe(true);
+  // Calibration was retired on 2026-11-25. Answers saved before then carry one
+  // of the five old reports and must still load.
+  it.each([0.25, 1 / 3, 0.5, 0.75, 0.95])("still parses saved answers with the retired confidence %s", (confidence) => {
+    const answer = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", confidence, correct: true };
+    expect(ProgressEvent.safeParse(answer).success).toBe(true);
+    expect(ProgressEvent.safeParse({ ...answer, type: "practice.answered", round: 0 }).success).toBe(true);
+  });
+
+  it("still rejects a confidence value the old prompts never offered", () => {
+    const event = { type: "check.answered", at: 0, lessonId: "a", checkId: "b", confidence: 0.99, correct: true };
+    expect(ProgressEvent.safeParse(event).success).toBe(false);
   });
 });

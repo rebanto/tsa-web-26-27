@@ -160,5 +160,3 @@ export const RecordedOutput = z.strictObject({
   }
 });
 export type RecordedOutput = z.infer<typeof RecordedOutput>;
-
-/** A model's answer to one of our factual checks, for the calibration overlay. */

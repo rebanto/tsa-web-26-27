@@ -22,7 +22,7 @@ Release boundaries are in [the roadmap](../roadmap.md); shared behavior is in [l
 
 All 11 P0 lessons (F1–F3, T1–T4 and E1–E4) are shipped on main. [WP8](work-packages/wp8-release-and-state.md) tracks the [browser QA sweep](qa-log-2026-11.md), [rating-form walk](presentation.md#make-every-rating-line-findable), [Resources and AI Reflection draft](ai-reflection-draft.md) and [interview pack draft](interview-pack.md). The [completeness ledger (2026-11-24)](completeness-2026-11-24.md) classifies every open item as done, agent, in flight or people.
 
-The team still needs to run WP7 with students and lock the check list, test real phones and a Chromebook, run blind judging, get the advisor's rules and paperwork sign-off, rehearse and submit in myGATSA. The final model calibration run waits for the WP7 lock. The production freeze, release tag and submission record follow those gates.
+The team still needs to run WP7 with students and lock the check list, test real phones and a Chromebook, run blind judging, get the advisor's rules and paperwork sign-off, rehearse and submit in myGATSA. No model calibration run remains: calibration was retired on 2026-11-25 ([decisions](decisions.md)). The production freeze, release tag and submission record follow those gates.
 
 ### Export the reflection draft for review
 
@@ -55,7 +55,7 @@ Everything below comes from the *High School Competitive Events Guide for the 20
    - **So:** no account wall anywhere. Progress is saved in the browser and works from the first click.
 3. **Each judge is alone.**
    - Leagues, friends, matchmaking, bots and spectating either show an empty screen or feel like off-theme clutter.
-   - **So:** every interactive and gamified feature works natively for one visitor—completion bars, XP, Confidence Checks ("How sure are you?"), a visual topic grid, and hand-drawn skill badges. An "invite a friend" screen or fake Elo bot is a dead end.
+   - **So:** every interactive and gamified feature works natively for one visitor—completion bars, XP, a visual topic grid, and hand-drawn skill badges. An "invite a friend" screen or fake Elo bot is a dead end.
 4. **Theme Challenges is the heaviest line (×3, 30 points).**
    - The top score needs a solution that is "well researched", every expected component, plus "additional related elements that enhance the final product", and "no unrelated or distracting elements".
    - **So:** more features score more, but only if each one is visibly about learning AI. Off-theme extras cost points, and the research has to show on the page (sources on every lesson), not just exist in our notes.
@@ -112,24 +112,23 @@ Everything below comes from the *High School Competitive Events Guide for the 20
     - Maitso, the 2025 Nationals first-place site, was a broad, polished restaurant site. It even had a box of test credentials labeled for TSA judges.
     - **So:** novelty isn't required, but completeness and polish are. That's two sites (with Roots and Routes), so it's a hint, not a law.
 
-## Direction: an interactive AI learning workbench with Confidence Checks
+## Direction: an interactive AI learning workbench
 
 **Foundational idea ([philosophy.md](philosophy.md)): every behavior has a mechanism, and you can see it.** Fundamentals teaches the mechanisms (*How does it actually work?*), Tools & Techniques applies them (*How do you use it well?*), and Ethics traces their consequences (*What does it change for people?*). Each interactive gets the shape its job needs (predict first only where the surprise teaches), every Tools and Ethics lesson links `Why it happens ←` to its mechanism, and the site shows its own workings. Built **mobile first** ([mobile.md](mobile.md)).
 
-The first release uses exploration and **Confidence Checks ("How sure are you?")** where confidence judgment teaches something. Competition remains in the full roadmap, after the core learning experience works.
+The first release uses exploration and quick checks. (It first planned **Confidence Checks** ("How sure are you?") with a calibration chart; the 2026-11-24 rework removed them and calibration was retired on 2026-11-25, see [decisions](decisions.md).) Competition remains in the full roadmap, after the core learning experience works.
 
 **The structure (lean P0 for Feb 12, 2027):**
 - **11 tight P0 lessons (3 Fundamentals · 4 Tools · 4 Ethics):** each capped at ~250 words, **one** focused interactive, and 2 quick checks (~2 minutes to finish), plus inline sources and offline **"Spot the Misconception"** checks (the Feynman effect without a talking bot).
-- **Confidence Checks** ask how sure you are (25%, about 33%, 50%, 75%, 95%; no default) on marked confidence checks, then plot your calibration on the Progress page.
 - **Hands-on interactives (100% in-browser, zero live APIs):** 3 playable AI eras (`ELIZA` → `Markov` → `Transformer`), **Break It Mode** on our tiny Clickbait classifier, **Tokens & Token Tax**, **Tool Guide + Model Matchmaker**, **Hallucination Autopsy + Citation Sleuth**, offline **Model Detective**, **Human or AI?** specimen check, **Fakes & Consent** (2026–27 synthetic media literacy), and **Write Your Class's AI Policy**.
 - **Five Ethical Lenses & Ethics Profile:** every Ethics case applies five lenses (*Who benefits/bears costs, Consent, Disclosure, Substitution, Verification*) and updates a personal **Ethics Profile** on Progress instead of an awkward Ethics score.
-- **Progress (4 clean widgets—zero clutter):** Completion bars + XP, Confidence Calibration chart, Ethics Profile, and hand-drawn Skill Badges—plus a 1-click **Sample Student Profile** preview (P0) and a **1-page Student Cheat Sheet / Glossary (P0)**.
+- **Progress (clean widgets—zero clutter):** Completion bars + XP, Ethics Profile, and hand-drawn Skill Badges—plus a 1-click **Sample Student Profile** preview (P0) and a **1-page Student Cheat Sheet / Glossary (P0)**.
 - **Mechanism links (formerly Connected Threads):** every Tools and Ethics lesson links `Why it happens ←` to the Fundamentals mechanism behind it; the spine is *Hallucinations*: next-word probability (F3) → Hallucination Autopsy (T3) → Air Canada ruling (E3). See [philosophy.md](philosophy.md#the-mechanism-map).
 
 The full site map, first-release P0/P1 list, lesson table and gamification rules are in [spec.md](spec.md) and [visual.md](visual.md).
 
 **From the 22-page master brainstorm (`TSA Web + SD 2026.pdf`) — sorted:**
-- **In P0 (shipping by Feb 12):** Break It Mode, 3-Era Playable History, Model Matchmaker, offline Model Detective, Five Ethical Lenses + Ethics Profile, Write Your Class's AI Policy, static Human-or-AI opener, Fakes & Consent (synthetic media), offline Spot the Misconception, Confidence Calibration, mechanism links, and 1-page Glossary/Cheat Sheet.
+- **In P0 (shipping by Feb 12):** Break It Mode, 3-Era Playable History, Model Matchmaker, offline Model Detective, Five Ethical Lenses + Ethics Profile, Write Your Class's AI Policy, static Human-or-AI opener, Fakes & Consent (synthetic media), offline Spot the Misconception, Confidence Calibration (retired 2026-11-25), mechanism links, and 1-page Glossary/Cheat Sheet.
 - **Outside this first release; retained where applicable in [the roadmap](../roadmap.md):**
   - Competitive Arena (Prompt Golf, live Prompt Wars, Promptathon, Open/Engine Elo, Rush, Bots, Ghost Runs, Leagues, Friends, Spectator, Judge vs. Judge—requires separate service and population planning)
   - Live "Teach the Mascot" AI chatbot & dramatic Weekend Path

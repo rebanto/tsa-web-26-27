@@ -7,7 +7,7 @@
 Required for any PR that adds or changes a lesson, figure, check or page. See `docs/webmaster/philosophy.md`. Answer every line; "n/a" needs a reason.
 
 1. **Mechanism:** what mechanism does this teach, or trace back to (`because`)? Is the link true, not just tagged?
-2. **Shape:** what does the learner do (explore, experiment, investigate, compare, judge, build), and why does that shape fit? If it asks for a prediction or the dial, what does the surprise teach?
+2. **Shape:** what does the learner do (explore, experiment, investigate, compare, judge, build), and why does that shape fit? If it asks for a prediction, what does the surprise teach?
 3. **See the mechanism:** how does the learner see why (reveal, `How this works`, source)?
 4. **States:** which states did you design (pressed, focus, disabled, empty, error, not enough data)? Any confirm modal that should be an undo?
 5. **Left out:** what did you cut or not add, and what's the one thing on screen that should stand out?
