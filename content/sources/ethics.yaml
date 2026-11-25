@@ -341,3 +341,15 @@
   usedIn: [e6-energy-privacy-receipt]
   verified: true
   note: "Opened and checked by Claude (agent), 2026-11-24, in Chrome (“Updated: 23 days ago”): “A temporary chat is not used to improve OpenAI models while it remains temporary”; “OpenAI may keep a copy of a temporary chat for up to 30 days for safety purposes”; regular chats stay in history “until you delete it or a workspace retention policy removes it.” Re-verified 2026-11-24 by an independent reviewer agent (Claude, a separate session that did not draft E6): fetched the page (now “Updated: 24 days ago”, unchanged) and matched all three quotes. It says nothing about human review."
+
+- id: awad-2018-moral-machine
+  kind: paper
+  title: The Moral Machine experiment
+  authors: [Edmond Awad, Sohan Dsouza, Richard Kim, Jonathan Schulz, Joseph Henrich, Azim Shariff, Jean-François Bonnefon, Iyad Rahwan]
+  year: 2018
+  container: "Nature, vol. 563, pp. 59–64"
+  url: https://doi.org/10.1038/s41586-018-0637-6
+  accessed: "2026-11-25"
+  usedIn: [e5-bias-data]
+  verified: true
+  note: "Opened and checked by Claude (agent), 2026-11-25, in the published article PDF hosted by Vanderbilt University (cdn.vanderbilt.edu, The_Moral_Machine_experiment.pdf); the Nature page needs a sign-in. Checked: “39.61 million decisions from 233 countries, dependencies, or territories”; Reporting Summary: “Sample size is 2.3M participants” and “The sample is self-selected”; “the strongest preferences are observed for sparing humans over animals, sparing more lives, and sparing young lives”; Fig. 2 legend: “the probability of sparing young characters is 0.49 (s.e. = 0.0008) greater than the probability of sparing older characters” (the other AMCEs are shown only as a chart, so the lesson gives no number for them); “Only the (weak) preference for sparing pedestrians over passengers and the (moderate) preference for sparing the lawful over the unlawful appear to be shared to the same extent in all clusters”; Eastern/Southern cluster differences for age and for humans over pets; German Ethical Rule 9 “states that any distinction based on personal features, such as age, should be prohibited. This clearly clashes with the strong preference for sparing the young”; “policymakers should not embrace our data as the final word on societal preferences”; clusters from “the 130 countries with at least 100 respondents”: Western (“North America as well as many European countries”), Eastern (“Japan and Taiwan … Indonesia, Pakistan and Saudi Arabia”), Southern (“Latin American countries of Central and South America, in addition to some countries that are characterized in part by French influence”). Teammate check pending."

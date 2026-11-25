@@ -8,7 +8,7 @@ import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { ClassPolicy } from "../../figures/ClassPolicy";
-import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import CaseClose from "../../components/ethics/CaseClose.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
@@ -53,7 +53,7 @@ const position = cases.findIndex((l) => l.id === lesson.id) + 1;
       {test?.before && <div class="case-page-prose" set:html={test.before} />}
     </div>
     <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
-    {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
+    {lesson.figure.howItWorks && <p class="details-row"><DetailsLink to="details-how">How this works</DetailsLink></p>}
     {test?.after && <div class="case-page-prose" set:html={test.after} />}
   </section>
 
