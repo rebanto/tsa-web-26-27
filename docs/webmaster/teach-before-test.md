@@ -84,14 +84,13 @@ New visitors had to wade through *How this works* panels, source lists, provenan
 
 ### F5 Temperature
 
-Shipped in PR #57. Its own experience page is in Aarav's open [PR #54](https://github.com/rebanto/tsa-web-26-27/pull/54), so it isn't touched here.
+Shipped in PR #57; its experience page came with Aarav's [PR #54](https://github.com/rebanto/tsa-web-26-27/pull/54). This PR changes only its *How this works* panel, now a `DetailsLink`.
 
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
 | `f5-check-order` | Temperature divides every score, so the order stays the same and the lead shrinks. | The temperature slider over three recorded distributions. | ✅ |
 | `f5-check-true` | Low temperature means repeatable, not true. | The Mars prompt plus the **Five recorded draws** disclosure. | ✅ |
 
-Follow-up: once #54 merges, swap F5's inline *How this works* for a `DetailsLink`. The page then picks up the Details sheet automatically, because the route renders it for every experience.
 
 ### T1 Tool guide & model matchmaker
 
@@ -203,7 +202,7 @@ The **Human or Not** inspiration (a two-minute chat, then guess human or bot: [h
 
 | Inspiration | Used for | Status |
 | --- | --- | --- |
-| Transformer Explainer | F3 generation loop | 🛠 built. F5's temperature slider (PR #54) covers its temperature control. |
+| Transformer Explainer | F3 generation loop | 🛠 built. F5's temperature slider (shipped) covers its temperature control. |
 | Slopalytics / Artificial Analysis comparisons | T1 assignment-rule filter | Follow-up. The Matchmaker already compares tools side by side. |
 | CS+Bio, AI+X, Aside (AI in fields and careers) | No check tests careers, so they don't belong inside a lesson flow. | Suggested for the signature experiences outside the lessons that another teammate is building. |
 | Prompt Golf | T2 Round 3 | 🛠 built |
@@ -219,7 +218,7 @@ The ChatGPT share link with a longer list returned no conversation content to a 
 ## Other work checked
 
 - **Aman's rework (#53)** already teaches 26 of the 33 checks interactively. This PR doesn't change his layouts. The Details sheet attaches through the lesson route and the shared end components (`LessonEnd`, `LessonClose`, `CaseClose`). Each experience page changed by a line or two where a *How this works* panel sat.
-- **Aarav's open PR #54** (UI fixes, F5 page, References) touches `SiteChrome.tsx` and the lesson route's styles but not the running head's markup. The Details control is a separate block inside `RunningHead`. The axe findings left on main (Tools takeaway contrast, phone meter label, F2 dot target size) are fixed or tracked there, so this PR doesn't duplicate those fixes.
+- **Aarav's PR #54** (now merged) (UI fixes, F5 page, References) touches `SiteChrome.tsx` and the lesson route's styles but not the running head's markup. The Details control is a separate block inside `RunningHead`. The axe findings left on main (Tools takeaway contrast, phone meter label, F2 dot target size) are fixed or tracked there, so this PR doesn't duplicate those fixes.
 - **The teammate building standalone "wow" demos**: as of 2026-11-25 there's no remote branch or open PR for it. This PR stays inside the lesson experience pages, so the two shouldn't overlap.
 
 ## Follow-up for the next agents
