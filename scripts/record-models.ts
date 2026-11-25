@@ -6,6 +6,7 @@ import { captureCalibration } from "./lib/capture-calibration";
 import {
   RecordingManifest, assertFreshPlan, captureOne, localTransport, openAiTransport, requestFor, targetFor, type RecordingTarget,
 } from "./lib/recording-pipeline";
+import { runTemperatureScans } from "./lib/temperature-scan";
 
 async function main() {
   const { values } = parseArgs({ options: {
@@ -25,6 +26,7 @@ async function main() {
       "Default: dry run. No API access or files written.",
       "openai: paid; needs OPENAI_API_KEY. local: free; runs an open-weights model in .recordings/venv and needs --revision.",
       "A manifest written as { target, jobs } pins its own provider, model, revision and dtype; flags may repeat them but not change them.",
+      "A manifest with \"kind\": \"temperature-scan\" (F5) records exact next-token distributions at several temperatures from one forward pass.",
     ].join("\n"));
     return;
   }
@@ -43,7 +45,14 @@ async function main() {
     return;
   }
   const manifest = values.manifest ? resolve(values.manifest) : fileURLToPath(new URL("./recordings/first-batch.json", import.meta.url));
-  const { jobs, target: pinned } = RecordingManifest.parse(JSON.parse(readFileSync(manifest, "utf8")));
+  const data: unknown = JSON.parse(readFileSync(manifest, "utf8"));
+  // F5's temperature scans are a separate capture kind with their own runner (additive).
+  if (typeof data === "object" && data !== null && "kind" in data && data.kind === "temperature-scan") {
+    if (values.provider || values.model || values.revision) throw new Error("A temperature-scan manifest pins its own provider, model and revision.");
+    await runTemperatureScans(root, data, values.execute);
+    return;
+  }
+  const { jobs, target: pinned } = RecordingManifest.parse(data);
   let target: RecordingTarget;
   if (pinned) {
     // The manifest decides. A flag that disagrees is a mistake, not an override.

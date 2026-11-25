@@ -17,7 +17,7 @@ The four current Fundamentals lessons remain at their existing URLs:
 | Tokens & prediction | F3 Tokens, next word & hallucinations |
 | Context windows | F4 Context window |
 
-These are the four published lessons available now. The remaining 50 courses are outlines for future content development. Their appearance in the map does not satisfy a lesson shipping gate or certify the proposed curriculum as complete.
+These are the four published lessons available now. The draft F5 Temperature lesson is attached to **Sampling & temperature** (2026-11-24). Drafts are only on dev and preview builds, so production shows that course as planned until F5 ships. The remaining 50 courses are outlines for future content development. Their appearance in the map does not satisfy a lesson shipping gate or certify the proposed curriculum as complete.
 
 ## Map behavior · 2026-11-24
 
