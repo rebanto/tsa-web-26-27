@@ -6,7 +6,7 @@
  */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import F5Temperature from "../../figures/F5Temperature.astro";
-import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
@@ -44,7 +44,7 @@ const steps = lessonSteps(await Astro.slots.render("default"), lesson);
     <section class="fx-desk__stage" aria-label={`Fig. ${lesson.figure.number}: ${lesson.figure.title}`}>
       <p class="fx-desk__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
       <F5Temperature lessonId={lesson.id} />
-      {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
+      {lesson.figure.howItWorks && <p class="fx-desk__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
     </section>
   </div>
 
