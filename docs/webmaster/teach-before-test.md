@@ -16,7 +16,7 @@ Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/
 | F2 Train & break a classifier | 2 | ✅ ✅ | — | Teach Bob (a wow piece, not a gap) |
 | F3 Tokens, next word & hallucinations | 2 | ✅ ✅ | 🛠 Generation loop on the Mars reply | — |
 | F4 Context window | 2 | ✅ ✅ | — | — |
-| F5 Temperature | 2 | ✅ ✅ | — | Give F5 its own experience page (PR #54) |
+| F5 Temperature | 2 | ✅ ✅ | — | — |
 | T1 Tool guide & matchmaker | 3 | ✅ 🔴 ✅ | — | An "assignment rule" filter that can say Use no AI |
 | T2 Prompts & studying | 2 | 🛠 🟡 | 🛠 Prompt golf | A balance-scale step for the recall check |
 | T3 Hallucination autopsy | 2 | ✅ ✅ | — | — |
@@ -234,4 +234,4 @@ In priority order. Each is sized to one PR, deterministic or recorded only, and 
 6. **E1 Evidence locker**: closes 🟡 `e1-ruling-review`.
 7. **F2 Teach Bob** (wow).
 8. **T5 Prompt Wars** on the recorded grid (wow; once T5 ships).
-9. **F5**: replace the inline *How this works* with a `DetailsLink` after PR #54 merges.
+9. **F5**: done (inline *How this works* now opens the Details sheet).
