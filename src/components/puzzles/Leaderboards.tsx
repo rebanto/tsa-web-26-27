@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState, type SubmitEvent } from "react";
 import { useProgressEvents } from "../../core/client-store";
 import type { PuzzleAttemptedEvent } from "../../core/contracts/events";
-import { leaderboardProvider, localLeaderboard, type OnlineBoard } from "../../core/puzzles/leaderboard";
+import { leaderboardProvider, localLeaderboard, ONLINE_BOARDS, type OnlineBoard } from "../../core/puzzles/leaderboard";
 import { formatTime } from "../../core/puzzles/labels";
 import { puzzleAttempts } from "../../core/puzzles/rating";
 import type { PuzzleSummary } from "../../core/puzzles/schema";
@@ -74,8 +74,8 @@ function OnlineResults({ tab, scope }: { tab: "Friends" | "Global"; scope: strin
     <button type="button" className="button" onClick={() => { setData(null); setRetry(retry + 1); }}>Choose nickname</button>
   </div>;
   if (data.status !== "ready") return <div className="pz-board-empty">
-    <h2>{tab === "Friends" ? "Friends leaderboard coming soon" : "Global leaderboard coming soon"}</h2>
-    <p>{tab === "Friends" ? "Your friends' scores will appear here when accounts are connected." : "Online rankings will appear here when competition opens."}</p>
+    <h2>This board isn't available</h2>
+    <p>Your personal bests on this device still count.</p>
     <a className="pz-link" href="/puzzles/">Play a puzzle →</a>
   </div>;
   return <>
@@ -96,7 +96,7 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
   const local = useMemo(() => localLeaderboard(scope ? attempts.filter((a) => a.puzzleId === scope) : attempts), [scope, attempts]);
   return <div className="pz-boards">
     <div className="pz-board-tools">
-      <div role="tablist" aria-label="Leaderboard audience" className="segment-group pz-tabs">
+      {ONLINE_BOARDS ? <div role="tablist" aria-label="Leaderboard audience" className="segment-group pz-tabs">
         {tabs.map((name, i) => <button type="button" role="tab" key={name} id={id + name} aria-selected={tab === name}
           aria-controls={id + "-panel"} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)}
           onKeyDown={(e) => {
@@ -105,13 +105,13 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
             e.preventDefault();
             setTab(tabs[next]!);
             document.getElementById(id + tabs[next])?.focus();
-          }}>{name === "Local" ? "Personal bests" : <>{name}<small>Coming soon</small></>}</button>)}
-      </div>
+          }}>{name === "Local" ? "Personal bests" : name}</button>)}
+      </div> : <h2 id={id + "Local"}>Personal bests</h2>}
       <label className="pz-scope">Puzzle <select value={scope} onChange={(e) => setScope(e.target.value)}>
         <option value="">Overall</option>{catalog.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
       </select></label>
     </div>
-    <div role="tabpanel" id={id + "-panel"} aria-labelledby={id + tab}>
+    <div role={ONLINE_BOARDS ? "tabpanel" : "region"} id={id + "-panel"} aria-labelledby={id + tab}>
       {tab !== "Local" ? <OnlineResults key={tab + scope} tab={tab} scope={scope} /> :
         local.fastest.length ? <>
           <p className="pz-note">Correct solves without a hint, ranked by time on this device. Replays count.</p>

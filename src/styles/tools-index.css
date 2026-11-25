@@ -11,9 +11,9 @@
 }
 .tki__title h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 9vw, 5.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: var(--section-title);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
 }
 .tki__lede {
   margin: var(--space-4) 0 0;

@@ -14,6 +14,10 @@ function subscribeDay(notify: () => void) {
   const timer = window.setInterval(notify, 60000);
   return () => window.clearInterval(timer);
 }
+/** A hyphenated word never splits across lines ("made-up"). */
+function keepHyphens(text: string) {
+  return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} style={{ whiteSpace: "nowrap" }}>{part}</span> : part));
+}
 type Props = { candidates: Puzzle[]; buildDay: number };
 function useDaily({ candidates, buildDay }: Props) {
   const today = useSyncExternalStore(subscribeDay, day, () => new Date(buildDay).toISOString().slice(0, 10));
@@ -64,7 +68,7 @@ function Round({ puzzle, today }: { puzzle: Puzzle; today: string }) {
         <a href={puzzleUrl(puzzle.id)}>Today's puzzle</a>
         <span>Starter · {PUZZLE_LABELS[puzzle.type].name}</span>
       </div>
-      <h2>{puzzle.prompt}</h2>
+      <h2>{keepHyphens(puzzle.prompt)}</h2>
       {puzzle.context && <p className="daily-card__context">{puzzle.context}</p>}
       {result ? (
         <div className="daily-card__feedback" data-correct={result.correct}>

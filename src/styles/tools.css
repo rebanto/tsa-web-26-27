@@ -152,7 +152,7 @@
   transition: opacity 200ms var(--ease);
 }
 .tk-after__takeaway[data-upcoming] {
-  opacity: 0.55;
+  color: var(--ink-muted);
 }
 .tk-after__so {
   margin: 0 0 var(--space-3);

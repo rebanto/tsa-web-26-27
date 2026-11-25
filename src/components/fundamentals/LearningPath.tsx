@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import type { atlasLearningPath } from "../../core/course-atlas";
 
 type Path = ReturnType<typeof atlasLearningPath>;
@@ -19,7 +19,7 @@ export function LearningPath({ path, sample }: { path: Path; sample: boolean }) 
         <p>{sample && "Sample · "}{done} of {path.length} complete</p>
       </header>
       {path.length === 0 ? <p>Lessons will appear here after publication.</p> : (
-        <ol className="atlas__path">
+        <ol className="atlas__path" style={{ "--labs": Math.min(path.length, 5) } as CSSProperties}>
           {path.map(({ lesson, course, state }, index) => {
             const title = lesson.title;
             return (
@@ -38,9 +38,12 @@ export function LearningPath({ path, sample }: { path: Path; sample: boolean }) 
                   </p>
                   {course && <small>{course.title}</small>}
                   <h3>{state === "next" ? title : <a href={lesson.url}>{title}</a>}</h3>
+                  {course && <p className="atlas__step-goal">{course.goal}</p>}
+                  {state !== "next" && (
+                    <p className="atlas__step-open" aria-hidden="true">{state === "done" ? "Review lesson" : "Open lesson"} →</p>
+                  )}
                   {state === "next" && (
                     <>
-                      {course && <p className="atlas__step-goal">{course.goal}</p>}
                       <a className="button" data-variant="primary" href={lesson.url} aria-label={`Start lesson ${index + 1}: ${title}`}>
                         Start lesson <span aria-hidden="true">→</span>
                       </a>
@@ -101,6 +104,15 @@ function LessonSketch({ id }: { id: string }) {
         <line x1="4" y1="32" x2="64" y2="32" className="sk-line sk-thin" />
         {[70, 90, 110, 130].map((x) => <rect key={x} x={x} y="22" width="16" height="20" rx="3" className="sk-paper" />)}
         <rect x="64" y="14" width="90" height="36" rx="6" className="sk-frame" />
+      </svg>
+    );
+  }
+  if (id.startsWith("f5-")) {
+    // The same five chances, steep on the left and flattened on the right.
+    return (
+      <svg viewBox="0 0 160 64">
+        {[46, 14, 8, 5, 3].map((h, i) => <rect key={i} x={10 + i * 13} y={58 - h} width="9" height={h} rx="1.5" className="sk-fill" />)}
+        {[24, 20, 17, 15, 13].map((h, i) => <rect key={i} x={92 + i * 13} y={58 - h} width="9" height={h} rx="1.5" className="sk-wash sk-accent-stroke" />)}
       </svg>
     );
   }

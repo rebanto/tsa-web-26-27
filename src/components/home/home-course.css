@@ -217,3 +217,10 @@
   .course-tile__art[data-art="tools"] { --tile-paper: #493924; --tile-ink: #f0d29d; background: #53442e; }
   .course-tile__art[data-art="ethics"] { --tile-paper: #50372d; --tile-ink: #efc4aa; background: #594137; }
 }
+
+@media (min-width: 900px) {
+  .home-sections { margin-top: 0; padding-top: var(--space-4); }
+  .home-sections .home-section-head { margin: 0 0 var(--space-3); padding: 0; }
+  .home-sections .home-section-head h2 { font-size: var(--step-3); letter-spacing: var(--tracking-heading); }
+  .course-tile__art svg { max-height: 6rem; }
+}

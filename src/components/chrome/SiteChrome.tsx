@@ -76,7 +76,6 @@ function XpTally({ xp, className }: { xp: number; className: string }) {
 
 const UTILITY_LINKS = [
   { href: "/puzzles/", label: "Puzzles" },
-  { href: "/play/", label: "Human or AI?" },
   { href: "/progress/", label: "Progress" },
   { href: "/cheat-sheet/", label: "Cheat sheet" },
   { href: "/references/", label: "References" },
@@ -146,7 +145,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                   <a
                     className="desktop-nav__link"
                     href={link.href}
-                    aria-current={currentPath.startsWith(link.href) ? "page" : undefined}
+                    aria-current={currentPath.startsWith(link.href) || (link.href === "/puzzles/" && currentPath.startsWith("/play/")) ? "page" : undefined}
                   >
                     {link.label}
                   </a>
@@ -156,12 +155,11 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
           </nav>
 
           <div className="mobile-status">
-            <a className="mobile-puzzles" href="/puzzles/" aria-current={currentPath.startsWith("/puzzles/") ? "page" : undefined}>Puzzles</a>
             {xp > 0 && <XpTally xp={xp} className="xp-tally" />}
             <details className="mobile-meter" ref={meterRef}>
               <summary
                 className="mobile-meter__summary"
-                aria-label={`Sections: ${totalDone} of ${totalAll} lessons done. Show each section`}
+                aria-label={`${totalDone}/${totalAll} lessons done. Show each section`}
               >
                 <span className="meter-segments" aria-hidden="true">
                   {SECTIONS.map((section) => {

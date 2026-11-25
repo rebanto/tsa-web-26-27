@@ -36,7 +36,6 @@
 .temp__ticks [data-current] { color: var(--ink); font-weight: 650; }
 .temp__predict { justify-self: start; margin-top: var(--space-2); }
 .temp__status { margin: 0; max-width: var(--measure); }
-.temp[data-locked] .fan__recording { opacity: 0.85; }
 
 .temp-fig__more { margin-block: var(--space-3) 0; }
 .temp-fig__scroll { overflow-x: auto; }
