@@ -38,7 +38,7 @@ describe("Teach the Model: the Naive Bayes engine", () => {
   });
 
   it("needs both labels before it can judge", () => {
-    const model = train([{ id: "a", label: "pos", text: "great" }]);
+    const model = train([{ label: "pos", text: "great" }]);
     expect(ready(model)).toBe(false);
     expect(() => classify(model, "great")).toThrow();
   });

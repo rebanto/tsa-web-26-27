@@ -72,13 +72,17 @@ function XpTally({ xp, className }: { xp: number; className: string }) {
   );
 }
 
+/** Bench gathers every hands-on experiment and game, Human or AI? (/play/) included. */
 const UTILITY_LINKS = [
+  { href: "/bench/", label: "Bench", also: ["/play/"] },
   { href: "/puzzles/", label: "Puzzles" },
-  { href: "/play/", label: "Human or AI?" },
   { href: "/progress/", label: "Progress" },
   { href: "/cheat-sheet/", label: "Cheat sheet" },
   { href: "/references/", label: "References" },
-] as const;
+] as const satisfies readonly { href: string; label: string; also?: readonly string[] }[];
+
+const isUtilityActive = (link: (typeof UTILITY_LINKS)[number], path: string) =>
+  path.startsWith(link.href) || ("also" in link && link.also.some((p) => path.startsWith(p)));
 
 export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeaderProps) {
   const { events, activeProfile, store } = useProgressEvents();
@@ -144,7 +148,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                   <a
                     className="desktop-nav__link"
                     href={link.href}
-                    aria-current={currentPath.startsWith(link.href) ? "page" : undefined}
+                    aria-current={isUtilityActive(link, currentPath) ? "page" : undefined}
                   >
                     {link.label}
                   </a>
@@ -290,6 +294,7 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
   ];
   const tabs = [
     { href: "/#sections", label: "Learn", active: isLearn, icon: "M12 6v14m0-14C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1Z" },
+    { href: "/bench/", label: "Bench", active: currentPath.startsWith("/bench/") || currentPath.startsWith("/play/"), icon: "M3 9h18M5 9v11M19 9v11M7 9V5h4v4m2 0V6h4v3" },
     { href: "/puzzles/", label: "Puzzles", active: currentPath.startsWith("/puzzles/"), icon: "M4 4h5a3 3 0 0 1 6 0h5v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6Z" },
     { href: "/progress/", label: "Progress", active: currentPath.startsWith("/progress/"), icon: "M4 4v16h16M8 15l4-5 4 2 4-6" },
   ];

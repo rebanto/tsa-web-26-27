@@ -1,0 +1,21 @@
+---
+/**
+ * "On the Bench" at the end of a lesson: the stand-alone experiment that pushes
+ * this lesson's idea further. Renders nothing for lessons without one.
+ */
+import { benchFor } from "../../core/bench/shelf";
+import "../../styles/bench.css";
+
+interface Props {
+  lessonId: string;
+}
+const items = benchFor(Astro.props.lessonId);
+---
+{items.length > 0 && (
+  <aside class="bn-lesson-link" aria-label="On the Bench">
+    <p class="bn-lesson-link__kicker">Take it further on the Bench</p>
+    {items.map((item) => (
+      <p><a href={item.href}>{item.title} <span aria-hidden="true">→</span></a> {item.does}</p>
+    ))}
+  </aside>
+)}

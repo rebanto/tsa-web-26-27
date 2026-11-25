@@ -17,6 +17,7 @@ import { RatingChip } from "../puzzles/RatingChip";
 import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
 import { PuzzleStats } from "../puzzles/PuzzleStats";
 import { MatchArchive } from "../puzzles/MatchArchive";
+import { Notebook } from "../bench/Notebook";
 
 export interface ProgressLesson {
   id: string;
@@ -25,6 +26,8 @@ export interface ProgressLesson {
   branch?: string;
   url: string;
   checkIds: string[];
+  /** The lesson's takeaway ("So"), shown in the notebook once it's finished. */
+  finding?: string;
 }
 
 export interface ProgressViewProps {
@@ -181,6 +184,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
             <button type="button" aria-pressed={lessonNames} onClick={() => setLessonNames(!lessonNames)}>{lessonNames ? "Hide lesson titles" : "Show lesson titles"}</button></div>
         </section>
       </div>
+      <Notebook showBench={!isSample} entries={lessons.filter((l) => done.has(l.id) && l.finding).map((l) => ({ id: l.id, title: l.title, url: l.url, finding: l.finding! }))} />
       {!attempts.length && <p>Puzzle stats unlock after your first puzzle. <a href="/puzzles/">Try one →</a></p>}
       </>}
       {panel === "puzzles" && <>
