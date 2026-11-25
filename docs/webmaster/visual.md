@@ -164,8 +164,10 @@ At most one quiet mascot, hand-drawn by a teammate (see [principles](../principl
 
 ## 9. Cut permanently (out of scope)
 
+**2026-11-24 scope update.** The team lead restored the onboarding commitment quiz, competition, leagues, friends, and spectator features to scope. The product landing page and learning-plan setup replace the Home layouts proposed in sections 2 and 3 above.
+
 - Full 3D WebGL worlds, glowing brains, purple-blue gradients, hacker/terminal aesthetics, chat-box navigation, "site gains color as you progress", and story worlds with talking guides.
-- From the 22-page brainstorm (`TSA Web + SD 2026.pdf`): Competitive Arena (Prompt Golf, live Prompt Wars, Promptathon, Open/Engine Elo, Rush, Bots, Ghost Runs, Leagues, Friends, Spectator, Judge vs. Judge), live "Teach the Mascot" bot, onboarding commitment quiz, 11-subject AI + X tree, visual n8n workflow builder, and 3D/video/image generation lab.
+- From the 22-page brainstorm (`TSA Web + SD 2026.pdf`): live "Teach the Mascot" bot, 11-subject AI + X tree, visual n8n workflow builder, and 3D/video/image generation lab.
 - Cut clutter from earlier drafts: Isometric slab trail, Transit map, Concept Deck, Shareable Readiness Card, You Draw It, Meaning Map, tiny character transformer, scale scroll, attention lines, denoising scrubber, COMPAS threshold slider, colophon page, scrub numbers, and stickers.
 
 ## Decided
@@ -187,7 +189,7 @@ On 2026-11-18 / finalized 2026-11-19:
 
 The site had grown crowded: heavy ink borders and offset shadows on everything, boxes inside boxes, repeated labels, and too many blocks on Home. These rules keep it calm. They follow what well-made reference and learning sites do: one reading column, generous space, hairlines instead of boxes, and one obvious action.
 
-- **One job per block.** Home is hero → three sections → warm-up → one featured story. Don't add a block that repeats another (no second list of sections, no second set of lesson cards).
+- **One job per block.** Home is hero with a live progress preview → three course tiles → puzzles → warm-up (updated 2026-11-24).
 - **Hairlines, not heavy boxes.** Containers use `1px solid var(--rule)`. `--control` is for things you can press or type in. No offset "pressed" shadows anywhere.
 - **One filled button per view.** Primary actions use `data-variant="primary"`. Everything else is the quiet default button or a text link.
 - **No box inside a box inside a sheet.** The lesson figure is the one framed object on a lesson page; parts inside it are separated by space or a hairline.
@@ -202,7 +204,7 @@ The site is one course, not a set of pages. Every lesson has a place on a single
 
 - **One lesson row, everywhere** (`src/components/path/CoursePath.astro`): status marker (number, or ✓ when done) · title · one line of description · arrow. The whole row is the link. Home shows all three parts; each section page shows its own part. This replaces the three separate section-index layouts (manual, workbench, casebook), which made the site feel like three different products.
 - **Every lesson says where it is** ("Lesson 4 of 11 · Part 2: Tools & Techniques" in the running head) and **ends with one "Up next" link** to the next lesson on the path; the last lesson points to Progress.
-- **Home's main button follows the learner:** "Start lesson 1" for a new visitor, "Continue: Lesson N · Title" once they've started.
+- **Home's main button follows the learner.** Get started opens the learning-plan setup. Continue opens the next unfinished lesson once the learner has a plan (updated 2026-11-24).
 - Design constraints used: one dominant element per component (visual hierarchy), group by proximity and hairlines rather than boxes (Gestalt), one primary action per view and fewer choices at each step (Hick's law), large whole-row targets (Fitts's law), and the same pattern for the same job everywhere (consistency).
 
 ## Guided lessons (2026-11-23)
@@ -215,3 +217,13 @@ Team lead feedback: lessons read as a wall of text, then one big dashboard, then
 - **Wrong answers branch.** A wrong multiple-choice answer shows "Not quite" with **Try again** or **Show the answer**. The answer and why stay hidden until one of them. Only the first answer earns XP or counts for calibration.
 - **Motion marks progress, quietly.** A small pop on the right answer, the reveal sliding in, XP rising. A wrong pick only fades in its ✗ mark: still no shake or buzzer. All of it is off under `prefers-reduced-motion`.
 - **Recap ends in a choice:** the takeaway, then "Where to next?" with Up next first and the mechanism links as other paths.
+
+## Lesson routes and stepper (2026-11-24)
+
+Tools and Ethics share numbered lesson tiles with a hook question, a small drawing of the activity, and saved progress. The meter counts published lessons, and the first unfinished lesson already started takes priority for the single primary action. Each tile keeps check counts, verification dates, and links to supporting lessons in Details.
+
+Guided lessons show one stage or check at a time. The segmented stepper names each step on desktop and uses numbers on phones. Show all steps restores the full reading view, which also works without JavaScript and in print. Answer feedback counts up earned XP when motion is enabled. The recap uses saved first answers and rulings to show the result and leads to the next lesson.
+
+## 2026-11-24 · Site backgrounds
+
+The page shell uses light and dark linework. Waves mark Home, a branching network marks Fundamentals, prompt brackets mark Tools, and speech bubbles mark Ethics. Puzzles uses stacked boards, while individual puzzles and lesson review use a path of checkpoints. Other pages use circuit traces. The lines sit behind the content while reading cards and interactive panels use solid surfaces. The lines settle into place on load. Reduced motion keeps them still, and forced colors hides the decoration.

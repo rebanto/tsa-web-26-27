@@ -1,4 +1,5 @@
 import type { ProgressEvent } from "./contracts/events";
+import { completedLessons } from "./selectors";
 
 /** Curriculum groupings, not a claim that AI has a single scientific taxonomy. */
 export interface AtlasCourse {
@@ -13,9 +14,10 @@ export interface AtlasLesson {
   title: string;
   url: string;
   status: "draft" | "shipped";
-  checks: number;
+  order: number;
 }
 export const ATLAS_ROOT = "ai-mastery";
+export const ATLAS_START = "foundations";
 const course = (id: string, title: string, parentId: string, goal: string, ...lessonIds: string[]): AtlasCourse =>
   ({ id, title, parentId, goal, lessonIds });
 
@@ -122,40 +124,29 @@ export function searchCourses(query: string, courses = FUNDAMENTALS_COURSES): At
   });
 }
 
-/** Own-course and whole-branch completion stay separate. Planned courses add no denominator. */
-export function atlasProgress(id: string, lessons: readonly AtlasLesson[], events: readonly ProgressEvent[], branch = false) {
-  const items = branch ? [FUNDAMENTALS_COURSES.find((item) => item.id === id), ...courseDescendants(id)] : [FUNDAMENTALS_COURSES.find((item) => item.id === id)];
-  const ids = new Set(items.flatMap((item) => item?.lessonIds ?? []));
-  const published = lessons.filter((lesson) => ids.has(lesson.id) && lesson.status === "shipped");
-  const doneIds = new Set(events.filter((event) => event.type === "lesson.completed").map((event) => event.lessonId));
-  return { total: published.length, done: published.filter((lesson) => doneIds.has(lesson.id)).length };
+export function atlasBranch(focus = ATLAS_START) {
+  const path = courseAncestors(focus);
+  return { course: path.at(-1), parents: path.slice(0, -1), children: courseChildren(focus) };
 }
 
-export const ATLAS_NODE_WIDTH = 208;
-export const ATLAS_NODE_HEIGHT = 104;
-export interface AtlasPosition { id: string; x: number; y: number }
+type PathState = "done" | "next" | "ahead";
 
-/** Deterministic subtree layout: disjoint leaf slots keep siblings from overlapping. */
-export function layoutCourses(focus: string, expanded: ReadonlySet<string>, courses = FUNDAMENTALS_COURSES) {
-  const positions: AtlasPosition[] = [];
-  const edges: Array<{ from: string; to: string }> = [];
-  let leaf = 0;
-  let deepest = 0;
-  function place(id: string, depth: number): number {
-    deepest = Math.max(deepest, depth);
-    const children = expanded.has(id) ? courseChildren(id, courses) : [];
-    const centers = children.map((child) => {
-      edges.push({ from: id, to: child.id });
-      return place(child.id, depth + 1);
-    });
-    const x = centers.length ? (centers[0]! + centers.at(-1)!) / 2 : 32 + leaf++ * 236;
-    positions.push({ id, x, y: 32 + depth * 164 });
-    return x;
-  }
-  place(focus, 0);
-  const width = Math.max(760, leaf * 236 + 36);
-  const occupied = leaf * 236 + 36;
-  for (const position of positions) position.x += (width - occupied) / 2;
-  positions.sort((a, b) => a.y - b.y || a.x - b.x);
-  return { positions, edges, width, height: deepest * 164 + ATLAS_NODE_HEIGHT + 64 };
+export function atlasLearningPath(lessons: readonly AtlasLesson[], events: readonly ProgressEvent[], includeDrafts = false, nextId?: string | null) {
+  const done = completedLessons(events);
+  const published = lessons.filter((lesson) => includeDrafts || lesson.status === "shipped").sort((a, b) => a.order - b.order);
+  const next = published.find((lesson) => nextId === undefined ? !done.has(lesson.id) : lesson.id === nextId);
+  return published.map((lesson) => {
+    const course = FUNDAMENTALS_COURSES.find((item) => item.lessonIds.includes(lesson.id));
+    const state: PathState = done.has(lesson.id) ? "done" : lesson === next ? "next" : "ahead";
+    return { lesson, course, state };
+  });
+}
+
+/** Own-course and whole-branch completion stay separate. Planned courses add no denominator. */
+export function atlasProgress(id: string, lessons: readonly AtlasLesson[], events: readonly ProgressEvent[], branch = false, includeDrafts = false) {
+  const items = branch ? [FUNDAMENTALS_COURSES.find((item) => item.id === id), ...courseDescendants(id)] : [FUNDAMENTALS_COURSES.find((item) => item.id === id)];
+  const ids = new Set(items.flatMap((item) => item?.lessonIds ?? []));
+  const published = lessons.filter((lesson) => ids.has(lesson.id) && (includeDrafts || lesson.status === "shipped"));
+  const doneIds = completedLessons(events);
+  return { total: published.length, done: published.filter((lesson) => doneIds.has(lesson.id)).length };
 }

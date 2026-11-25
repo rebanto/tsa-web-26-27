@@ -7,7 +7,7 @@
  * to carry `xp` fails to parse.
  */
 import { z } from "zod";
-import { Confidence, Id, Lens, Section } from "./vocab";
+import { Confidence, Id, Lens, PuzzleType, Section } from "./vocab";
 
 const Timestamp = z.number().int().nonnegative();
 
@@ -62,14 +62,31 @@ export const BadgeEarned = z.strictObject({
   badgeId: Id,
 });
 
+export const PuzzleAttempted = z.strictObject({
+  type: z.literal("puzzle.attempted"),
+  at: Timestamp,
+  attemptId: z.uuid(),
+  puzzleId: Id,
+  puzzleType: PuzzleType,
+  answer: z.array(Id).min(1).max(6),
+  correct: z.boolean(),
+  ms: Timestamp,
+  hintUsed: z.boolean(),
+  rated: z.boolean(),
+  ratingBefore: z.int().min(100).max(3000),
+  ratingAfter: z.int().min(100).max(3000),
+});
+
 export const ProgressEvent = z.discriminatedUnion("type", [
   CheckAnswered,
   LessonCompleted,
   EthicsRuling,
   BadgeEarned,
   PracticeAnswered,
+  PuzzleAttempted,
 ]);
 export type ProgressEvent = z.infer<typeof ProgressEvent>;
 export type CheckAnsweredEvent = z.infer<typeof CheckAnswered>;
 export type EthicsRulingEvent = z.infer<typeof EthicsRuling>;
 export type PracticeAnsweredEvent = z.infer<typeof PracticeAnswered>;
+export type PuzzleAttemptedEvent = z.infer<typeof PuzzleAttempted>;

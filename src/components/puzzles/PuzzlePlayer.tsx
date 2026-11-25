@@ -1,0 +1,174 @@
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { getClientStore, useMineProgressEvents } from "../../core/client-store";
+import { difficulty, formatTime, PUZZLE_LABELS, puzzleUrl } from "../../core/puzzles/labels";
+import { puzzleAttempts, puzzleRating } from "../../core/puzzles/rating";
+import { selectPuzzle } from "../../core/puzzles/selection";
+import { averageTime, summarizePuzzles } from "../../core/puzzles/stats";
+import type { Puzzle, PuzzleSummary } from "../../core/puzzles/schema";
+import { answerKey } from "../checks/answer-keys";
+import { RatingChip } from "./RatingChip";
+import { saveAttempt } from "../../core/puzzles/save-attempt";
+import { Evidence, isReady, nextPicked, PuzzleBoard } from "./PuzzleBoard";
+
+const PuzzleReview = lazy(() => import("./PuzzleReview").then((mod) => ({ default: mod.PuzzleReview })));
+
+const noSubscribe = () => () => {};
+const readAttemptId = () => new URLSearchParams(location.search).get("attempt");
+const readServerAttemptId = () => null;
+
+export type { SourceLink } from "./PuzzleBoard";
+import type { SourceLink } from "./PuzzleBoard";
+
+function Timer({ startedAt, par }: { startedAt: number | null; par: number }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (startedAt === null) return;
+    const tick = () => setElapsed(performance.now() - startedAt);
+    const interval = window.setInterval(tick, 250);
+    return () => window.clearInterval(interval);
+  }, [startedAt]);
+  return (
+    <div className="pz-timer" data-over={elapsed > par * 1000 || undefined}>
+      <span>Time</span><strong role="timer">{formatTime(elapsed)}</strong>
+      <small>Par {formatTime(par * 1000)}</small>
+    </div>
+  );
+}
+
+export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evidence, attribution, transcript }: {
+  puzzle: Puzzle;
+  catalog: PuzzleSummary[];
+  lessonTitle: string;
+  sources?: SourceLink[];
+  evidence?: ReactNode;
+  attribution?: ReactNode;
+  transcript?: ReactNode;
+}) {
+  const events = useMineProgressEvents();
+  const [saveError, setSaveError] = useState(false);
+  const [syncError, setSyncError] = useState(false);
+  const attempts = useMemo(() => puzzleAttempts(events), [events]);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [hintUsed, setHintUsed] = useState(false);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const archiveId = useSyncExternalStore(noSubscribe, readAttemptId, readServerAttemptId);
+  const locked = useRef(false);
+  const group = useId();
+
+  const requestedId = submittedId ?? archiveId;
+  const attemptIndex = attempts.findIndex(({ attemptId, puzzleId }) => attemptId === requestedId && puzzleId === puzzle.id);
+  const attempt = attempts[attemptIndex];
+  const isReplay = attempts.some(({ puzzleId }) => puzzleId === puzzle.id);
+  const next = selectPuzzle(catalog, attempts, puzzle.id);
+  const { interaction } = puzzle;
+  const ready = isReady(puzzle, picked);
+  const label = PUZZLE_LABELS[puzzle.type].name;
+  const numbered = interaction.kind === "choose" || interaction.kind === "order";
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setStartedAt(performance.now()));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  function pick(id: string, bin?: string) {
+    setPicked((current) => nextPicked(puzzle, current, id, bin));
+  }
+
+  useEffect(() => {
+    function handle(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.isComposing || (requestedId && !attempt)) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest("dialog, [role='dialog'], header.site-header, footer, nav")) return;
+      const action = answerKey(event.key, {
+        options: numbered ? Math.min(9, interaction.options.length) : 0,
+        revealed: !!attempt,
+        target,
+        modified: event.metaKey || event.altKey || event.ctrlKey || event.shiftKey,
+      });
+      if (!action) return;
+      event.preventDefault();
+      if (action.kind === "pick") pick(interaction.options[action.index]!.id);
+      else if (action.kind === "submit") void submit();
+      else window.location.assign(puzzleUrl(next?.id ?? puzzle.id));
+    }
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  });
+
+  async function submit() {
+    if (!ready || startedAt === null || locked.current) return;
+    locked.current = true;
+    setSaveError(false);
+    try {
+      const ms = Math.round(performance.now() - startedAt);
+      const attemptId = await saveAttempt(getClientStore(), puzzle, picked, ms, hintUsed, () => setSyncError(true));
+      setSubmittedId(attemptId);
+      window.history.replaceState(null, "", `?attempt=${attemptId}`);
+    } catch {
+      locked.current = false;
+      setSaveError(true);
+    }
+  }
+
+  return (
+    <div className="pz-player" data-family={puzzle.type}>
+      <div className="pz-player-main">
+        <header className="pz-player-head">
+          <div>
+            <p className="eyebrow">{label}</p>
+            <h1>{puzzle.title}</h1>
+          </div>
+          {!requestedId && <Timer startedAt={startedAt} par={puzzle.par} />}
+        </header>
+        {attempt ? (
+          <>
+            <Suspense fallback={<p role="status">Opening review…</p>}><PuzzleReview fresh={!!submittedId} streak={summarizePuzzles(attempts.slice(0, attemptIndex + 1)).streak} puzzle={puzzle} attempt={attempt} averageMs={averageTime(attempts.slice(0, attemptIndex))}
+              sources={sources} evidence={transcript} attribution={attribution} headingRef={submittedId ? (node) => node?.focus() : null} /></Suspense>
+            {syncError && <p role="status">Saved on this device. Online submission was unavailable.</p>}
+            <div className="pz-actions pz-review-actions">
+              {next
+                ? <a className="button button--primary" href={puzzleUrl(next.id)}>Next puzzle <span aria-hidden="true">→</span></a>
+                : <a className="button button--primary" href={puzzleUrl(puzzle.id)}>Play again</a>}
+              <a className="pz-link" href={puzzle.lesson}>Learn it in the lesson <span aria-hidden="true">→</span></a>
+            </div>
+          </>
+        ) : requestedId ? (
+          <div className="pz-empty">
+            <h2>Review unavailable</h2>
+            <p>We couldn't find this attempt in your saved puzzle record.</p>
+            <a className="button button--primary" href={puzzleUrl(puzzle.id)}>Play this puzzle</a>
+          </div>
+        ) : (
+          <form className="pz-solve" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+            <h2 id={`${group}-prompt`}>{puzzle.prompt}</h2>
+            {puzzle.context && <div className="pz-context"><span>{interaction.kind === "order" && puzzle.type === "prompt-surgery" ? "Prompt so far" : "Case notes"}</span><p>{puzzle.context}</p></div>}
+            <Evidence puzzle={puzzle} />
+            {evidence}
+            <PuzzleBoard puzzle={puzzle} picked={picked} onPick={pick} labelledBy={`${group}-prompt`} />
+            {attribution}
+            {saveError && <p role="alert">Your answer could not be saved. Check it again to retry.</p>}
+            <div className="pz-actions">
+              <button type="submit" className="button button--primary" disabled={!ready || startedAt === null}>Check answer</button>
+              {!hintUsed && <button type="button" className="button button--quiet" onClick={() => setHintUsed(true)}>Get a hint{!isReplay && <small>Half rating gain</small>}</button>}
+            </div>
+            <div aria-live="polite">
+              {hintUsed && <p className="pz-hint"><strong>Hint</strong> {puzzle.hint}{!isReplay && " A correct answer earns half the rating gain."}</p>}
+            </div>
+          </form>
+        )}
+      </div>
+      <aside className="pz-player-aside" aria-label="Puzzle information">
+        <RatingChip rating={puzzleRating(attempts)} />
+        <dl>
+          <div><dt>Difficulty</dt><dd>{difficulty(puzzle.rating)} · {puzzle.rating}</dd></div>
+          <div><dt>Par</dt><dd>{formatTime(puzzle.par * 1000)}</dd></div>
+          <div><dt>Attempt</dt><dd>{(attempt ? attempt.rated : !isReplay) ? "Rated" : "Unrated replay"}</dd></div>
+        </dl>
+        <p className="pz-skill-line">{PUZZLE_LABELS[puzzle.type].action}</p>
+        <a className="pz-link" href={puzzle.lesson}>{lessonTitle} <span aria-hidden="true">→</span></a>
+        {!!requestedId && <a className="pz-link" href="/puzzles/stats/#match-archive">Match archive <span aria-hidden="true">→</span></a>}
+      </aside>
+    </div>
+  );
+}

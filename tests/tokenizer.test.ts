@@ -56,7 +56,7 @@ describe("actual vocabulary merge trace", () => {
   });
 
   it.each(["", "two words", "word!", "123", "हिन्दी", "a".repeat(25)])("rejects unsupported trace input: %j", (word) => {
-    expect(() => tokenizerEngine.traceWord(word)).toThrow(/1–24 English letters/);
+    expect(() => tokenizerEngine.traceWord(word)).toThrow(/1 to 24 English letters/);
   });
 });
 

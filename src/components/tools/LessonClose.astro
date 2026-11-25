@@ -1,0 +1,70 @@
+---
+/**
+ * The end of a Tools lesson experience: the lesson's checks (so XP, completion
+ * and Progress keep working), the takeaway, sources with the facts-checked date,
+ * the mechanism links and previous/next. Each lesson styles it through `tone`.
+ */
+import "../../checks";
+import { LessonChecks } from "../checks/LessonChecks";
+import MechanismLinks from "../lesson/MechanismLinks.astro";
+import HowThisWorks from "../lesson/HowThisWorks.astro";
+import { source, sources } from "../../core/content";
+import { shortCitation } from "../../core/source-notes";
+import type { WorkshopProps } from "./workshop";
+
+interface Props extends WorkshopProps {
+  /** Heading over the checks. */
+  checkpoint: string;
+  /** One line under the heading. */
+  intro?: string;
+  tone: "match" | "bench" | "autopsy" | "case" | "red";
+}
+const { lesson, all, url, previous, next, checkpoint, intro, tone } = Astro.props;
+const refs = lesson.sources.flatMap((id) => source(id) ?? []);
+const checkSources = Object.fromEntries(
+  lesson.checks.flatMap((check) => check.sources).flatMap((id) => {
+    const found = source(id);
+    return found ? [[id, { id, cite: shortCitation(found), title: found.title }]] : [];
+  }),
+);
+const checked = sources().filter((ref) => ref.usedIn.includes(lesson.id)).flatMap((ref) => ref.checkedOn ?? []).sort().at(-1);
+const checkedLabel = checked && new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${checked}T00:00:00Z`));
+---
+
+<section class={`tk-close tk-close--${tone}`} aria-labelledby={`${lesson.id}-checkpoint`}>
+  <div class="tk-close__head">
+    <p class="tk-tag">Check yourself · {lesson.checks.length} {lesson.checks.length === 1 ? "question" : "questions"}</p>
+    <h2 id={`${lesson.id}-checkpoint`}>{checkpoint}</h2>
+    {intro && <p>{intro}</p>}
+    <div class="tk-close__brief tk-prose"><slot /></div>
+  </div>
+  <div class="tk-close__checks">
+    <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} />
+  </div>
+</section>
+
+<section class={`tk-after tk-after--${tone}`} aria-label="Takeaway and sources">
+  <div class="tk-after__takeaway lesson-step" id={`takeaway-${lesson.id}`} tabindex="-1" data-upcoming={lesson.checks.length > 0 || undefined}>
+    <p class="tk-tag">Takeaway</p>
+    <p class="tk-after__so">{lesson.takeaway.so}</p>
+    <p class="tk-after__how">{lesson.takeaway.howItWorks}</p>
+  </div>
+  <div class="tk-after__refs">
+    <MechanismLinks lesson={{ ...lesson, url }} all={all} />
+    {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
+    {refs.length > 0 && (
+      <details class="disclosure tk-after__sources">
+        <summary>Sources ({refs.length})</summary>
+        <ul>{refs.map((ref) => <li><a href={`/references/#${ref.id}`}>{ref.title}</a></li>)}</ul>
+      </details>
+    )}
+    {checked && <p class="tk-after__checked">Facts checked <time datetime={checked}>{checkedLabel}</time></p>}
+  </div>
+</section>
+
+<nav class={`tk-nav tk-nav--${tone}`} aria-label="Lesson navigation">
+  {previous ? <a class="tk-nav__prev" href={previous.url} rel="prev"><small>Previous</small><span>{previous.title}</span></a> : <span />}
+  {next
+    ? <a class="tk-nav__next" href={next.url} rel="next"><small>Next lesson</small><span>{next.title}</span></a>
+    : <a class="tk-nav__next" href="/practice/"><small>Finished the course</small><span>Mixed practice</span></a>}
+</nav>

@@ -1,0 +1,112 @@
+import { useId } from "react";
+import type { atlasLearningPath } from "../../core/course-atlas";
+
+type Path = ReturnType<typeof atlasLearningPath>;
+
+/**
+ * The Fundamentals learning path as a row of lab benches. Each bench carries
+ * a small drawing of what you take apart in that lesson (decorative; the
+ * title and status carry the meaning).
+ */
+export function LearningPath({ path, sample }: { path: Path; sample: boolean }) {
+  const id = useId();
+  const done = path.filter((item) => item.state === "done").length;
+
+  return (
+    <section className="atlas__path-section" aria-labelledby={id}>
+      <header className="atlas__path-head">
+        <h2 id={id}>Learning path</h2>
+        <p>{sample && "Sample · "}{done} of {path.length} complete</p>
+      </header>
+      {path.length === 0 ? <p>Lessons will appear here after publication.</p> : (
+        <ol className="atlas__path">
+          {path.map(({ lesson, course, state }, index) => {
+            const title = lesson.title;
+            return (
+              <li
+                key={lesson.id}
+                className="atlas__step"
+                data-state={state}
+                data-later={state === "ahead" || path[index + 1]?.state === "ahead" || undefined}
+                aria-current={state === "next" ? "step" : undefined}
+              >
+                <div className="atlas__sketch" aria-hidden="true"><LessonSketch id={lesson.id} /></div>
+                <div className="atlas__step-copy">
+                  <p className="atlas__step-state">
+                    <span className="atlas__marker">Lab {index + 1}</span>
+                    {state === "done" ? "✓ Complete" : state === "next" ? "Up next" : "Available"}
+                  </p>
+                  {course && <small>{course.title}</small>}
+                  <h3>{state === "next" ? title : <a href={lesson.url}>{title}</a>}</h3>
+                  {state === "next" && (
+                    <>
+                      {course && <p className="atlas__step-goal">{course.goal}</p>}
+                      <a className="button" data-variant="primary" href={lesson.url} aria-label={`Start lesson ${index + 1}: ${title}`}>
+                        Start lesson <span aria-hidden="true">→</span>
+                      </a>
+                    </>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+/** A line drawing of each lesson's apparatus. Unknown lessons get a plain bench. */
+function LessonSketch({ id }: { id: string }) {
+  if (id.startsWith("f1-")) {
+    // A timeline with three stops.
+    return (
+      <svg viewBox="0 0 160 64">
+        <line x1="20" y1="32" x2="140" y2="32" className="sk-line sk-heavy" />
+        <circle cx="20" cy="32" r="7" className="sk-fill" />
+        <circle cx="80" cy="32" r="7" className="sk-paper" />
+        <circle cx="140" cy="32" r="7" className="sk-paper" />
+        <rect x="8" y="46" width="24" height="5" rx="2" className="sk-soft" />
+        <rect x="68" y="46" width="24" height="5" rx="2" className="sk-soft" />
+        <rect x="128" y="46" width="24" height="5" rx="2" className="sk-soft" />
+      </svg>
+    );
+  }
+  if (id.startsWith("f2-")) {
+    // Labeled dots split by a fence.
+    return (
+      <svg viewBox="0 0 160 64">
+        <polygon points="56,4 156,4 156,60 104,60" className="sk-wash" />
+        <line x1="56" y1="4" x2="104" y2="60" className="sk-line sk-accent" />
+        {[[22, 18], [36, 40], [48, 24], [66, 50], [30, 54]].map(([x, y]) => <rect key={`${x}-${y}`} x={x! - 4} y={y! - 4} width="8" height="8" className="sk-paper" />)}
+        {[[100, 16], [122, 30], [138, 14], [114, 48], [140, 46], [84, 18]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="4.5" className="sk-fill" />)}
+      </svg>
+    );
+  }
+  if (id.startsWith("f3-")) {
+    // Text split into tiles, then one predicted tile.
+    return (
+      <svg viewBox="0 0 160 64">
+        {[[6, 22], [32, 14], [50, 28], [82, 18]].map(([x, w]) => <rect key={x} x={x} y="20" width={w} height="24" rx="3" className="sk-paper" />)}
+        <path d="M106 32h18m-6-6 6 6-6 6" className="sk-line" />
+        <rect x="130" y="20" width="24" height="24" rx="3" className="sk-wash sk-accent-stroke" />
+      </svg>
+    );
+  }
+  if (id.startsWith("f4-")) {
+    // A row of tokens; the window covers only the newest.
+    return (
+      <svg viewBox="0 0 160 64">
+        {[6, 26, 46].map((x) => <rect key={x} x={x} y="22" width="16" height="20" rx="3" className="sk-gone" />)}
+        <line x1="4" y1="32" x2="64" y2="32" className="sk-line sk-thin" />
+        {[70, 90, 110, 130].map((x) => <rect key={x} x={x} y="22" width="16" height="20" rx="3" className="sk-paper" />)}
+        <rect x="64" y="14" width="90" height="36" rx="6" className="sk-frame" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 160 64">
+      <rect x="10" y="20" width="140" height="24" rx="4" className="sk-paper" />
+    </svg>
+  );
+}

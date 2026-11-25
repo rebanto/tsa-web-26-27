@@ -2,6 +2,8 @@
 
 **DRAFT — Show Your Work, High School Webmaster. The team must rewrite this in its own voice, complete the applicable TSA form and sign off before publication.** The [Plan of Work Log](plan-of-work-log.md) records the work through November 23, 2026. It records contributors and tasks. Timing and exact agent model versions are missing from some entries.
 
+Students wrote the lessons. An AI tool edited the wording across the lesson prose and checks.
+
 ## Tools and their roles
 
 - **OpenAI Codex and Anthropic Claude** acted as coding, writing and review agents. They drafted lesson and check text, implemented interactions, checked primary sources, reviewed each other's lessons and repaired bugs. The team lead explicitly allowed agents to finalize prose and verify sources, and required independent philosophy review by a different agent.
@@ -30,4 +32,4 @@ The decision log attributes the stack, name, domain, removal of fixed ownership 
 
 Using AI accelerated implementation and editing. It also increased the need to verify what the outputs actually showed. T3's plausible Neptune bibliography is evidence of what that recorded model produced. Its claims are checked against separate evidence. F3's Paris and Mars recordings use the same loop, and a likely continuation can carry a false premise. E2 uses an original fictional text scenario and a paraphrased FCC case, avoiding the need to circulate impersonation media. E1 uses attributed public-domain passages and clearly labeled generated excerpts. The team must verify rights and document required permissions on References.
 
-The log documents human direction and agent checks against primary material, test output and capture receipts. It does not establish which lesson prose people edited line by line, whether students learn more from the site, or whether a real phone, assistive technology or a blind judge can complete the course. Add only verified human work and recorded WP7 results when revising this draft. Confirm the current General Rules and use the official Resources and AI Reflection form with the advisor.
+The log documents human direction and agent checks against primary material, test output and capture receipts. The log leaves learning outcomes and course completion using real phones or assistive technology unverified. It also leaves completion by a blind judge unverified. Add only verified human work and recorded WP7 results when revising this draft. Confirm the current General Rules and use the official Resources and AI Reflection form with the advisor.

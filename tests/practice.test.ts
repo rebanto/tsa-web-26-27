@@ -177,7 +177,7 @@ describe("practice changes nothing the lessons count", () => {
     expect(xpBreakdown(withPractice)).toEqual(xpBreakdown(lessonEvents));
   });
 
-  it("leaves Progress calibration and first answers alone", () => {
+  it("keeps practice and lesson answers separate", () => {
     expect(firstAnswers(withPractice)).toEqual(firstAnswers(lessonEvents));
     expect(calibration(firstAnswers(withPractice))).toEqual(calibration(firstAnswers(lessonEvents)));
   });
@@ -188,7 +188,7 @@ describe("practice changes nothing the lessons count", () => {
     expect(badges(withPractice, ctx)).toEqual(badges(lessonEvents, ctx));
   });
 
-  it("shows no XP or Progress calibration in a practice reveal", () => {
+  it("shows round feedback in a practice reveal", () => {
     const check = Check.parse({
       id: "a1", type: "multiple-choice", payload: { options: ["A", "B"], answer: 0 },
       prompt: "Which?", explanation: "Because.", confidence: true,
@@ -200,10 +200,9 @@ describe("practice changes nothing the lessons count", () => {
       const recorder = { record: () => 1 };
       return renderToStaticMarkup(inPractice ? createElement(PracticeMode.Provider, { value: recorder }, node) : node);
     };
-    expect(reveal(true)).toContain("Practice: no XP");
+    expect(reveal(true)).toContain("Practice answers count toward this round.");
     expect(reveal(true)).not.toContain("+100 XP");
-    expect(reveal(true)).not.toContain("See your calibration");
-    expect(reveal(false)).not.toContain("Practice: no XP");
+    expect(reveal(false)).not.toContain("Practice answers count toward this round.");
   });
 
   it("does not report a practice answer as a first answer", () => {

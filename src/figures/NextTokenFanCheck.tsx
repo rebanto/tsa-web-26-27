@@ -46,7 +46,7 @@ export function NextTokenFanCheck({ positions, children }: { positions: FanPosit
           <p>
             The model gave <span className="mono">{showToken(first.token)}</span> {percent(firstP)} for the first
             token. We can check that answer separately.{" "}
-            <a href="https://mairie06.paris.fr/pages/evolution-historique-9527">The City of Paris confirms it is France’s capital</a>.
+            <a href="https://mairie06.paris.fr/pages/evolution-historique-9527">The City of Paris confirms it is France's capital</a>.
           </p>
           {children && (
             <>
@@ -54,7 +54,7 @@ export function NextTokenFanCheck({ positions, children }: { positions: FanPosit
               {children}
               <p>
                 The model supplied a name for an event that never happened.{" "}
-                <a href="https://science.nasa.gov/mars/">NASA’s Mars overview documents robotic exploration of the planet</a>.
+                <a href="https://science.nasa.gov/mars/">NASA's Mars overview documents robotic exploration of the planet</a>.
                 The same token-picking loop wrote both replies.
               </p>
             </>

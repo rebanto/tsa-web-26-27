@@ -47,7 +47,7 @@ function getWordRanks(): Map<string, number> {
  * This is not the model's training process or a trace for arbitrary Unicode.
  */
 function traceWord(word: string): WordTrace {
-  if (!/^[A-Za-z]{1,24}$/.test(word)) throw new Error("Use one word of 1–24 English letters for the merge trace.");
+  if (!/^[A-Za-z]{1,24}$/.test(word)) throw new Error("Use one word with 1 to 24 English letters to see the merge steps.");
   const lookup = getWordRanks();
   const pieces = word.split("");
   const steps: MergeStep[] = [{ pieces: [...pieces], pair: null, rank: null }];

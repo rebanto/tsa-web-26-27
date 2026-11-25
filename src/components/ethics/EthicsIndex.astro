@@ -1,0 +1,95 @@
+---
+/**
+ * The Ethics landing page as a casebook docket: a masthead with your bench
+ * record, the six cases as docket entries (number, question, format, status),
+ * and the five questions every case uses as a bench guide.
+ */
+import type { Lesson } from "../../core/content";
+import { SECTION_INFO } from "../../core/contracts/vocab";
+import { ETHICS_CASE_FORMATS, ETHICS_LEARNING_OUTCOMES, ETHICS_REVIEW_QUESTIONS } from "../../core/ethics-learning";
+import { sectionLearningState } from "../../core/section-learning";
+import "../../styles/ethics-index.css";
+
+interface Props {
+  list: Lesson[];
+}
+const { list } = Astro.props;
+const info = SECTION_INFO.ethics;
+const cases = [...list].sort((a, b) => a.data.order - b.data.order);
+const initial = sectionLearningState("ethics", cases.map(({ data }) => data), [], true);
+const first = initial.next ?? cases[0]?.data;
+const firstUrl = cases.find((c) => c.data.id === first?.id)?.url;
+const tiles = cases.map(({ data }) => ({ id: data.id, order: data.order, status: data.status }));
+---
+
+<div class="docket" data-ethics-docket data-cases={JSON.stringify(tiles)}>
+  <header class="docket__mast">
+    <div class="docket__mast-main">
+      <p class="docket__kicker">The casebook · {cases.length} cases</p>
+      <h1>{info.name}</h1>
+      <p class="docket__stand">{info.question}</p>
+      {first && firstUrl && (
+        <a class="docket__start" href={firstUrl} data-docket-start>
+          <span class="docket__start-label" data-docket-start-label>Open the first case</span>
+          <span class="docket__start-title" data-docket-start-title>{first.title}</span>
+        </a>
+      )}
+    </div>
+    <aside class="docket__record" aria-label="Your case record">
+      <h2>Your case record</h2>
+      <dl>
+        <div><dt>Cases closed</dt><dd><span data-docket-done>0</span><span class="docket__of"> of {initial.total}</span></dd></div>
+        <div><dt>Rulings made</dt><dd data-docket-rulings>0</dd></div>
+        <div><dt>Rulings changed after new evidence</dt><dd data-docket-shifted>0</dd></div>
+      </dl>
+      <p class="docket__lens" data-docket-lens hidden></p>
+      <p class="docket__sample" data-docket-sample hidden>Showing the sample profile.</p>
+      <a href="/progress/">See how your decisions changed <span aria-hidden="true">→</span></a>
+    </aside>
+  </header>
+
+  {cases.length > 0 ? (
+    <section aria-labelledby="docket-title">
+      <h2 id="docket-title" class="docket__section">Cases</h2>
+      <ol class="docket__list">
+        {cases.map(({ data, url }, i) => {
+          const learning = ETHICS_LEARNING_OUTCOMES[data.id];
+          return (
+            <li class="docket__entry" data-entry={data.id} data-state="todo">
+              <p class="docket__no"><span class="visually-hidden">Case </span>No. {i + 1}</p>
+              <div class="docket__body">
+                <h3><a href={url}>{data.title}</a>{data.status === "draft" && <span class="docket__draft"> · Draft</span>}</h3>
+                {learning && <p class="docket__question">{learning.question}</p>}
+                {learning && <p class="docket__outcome">{learning.outcome}</p>}
+              </div>
+              <div class="docket__meta">
+                {ETHICS_CASE_FORMATS[data.id] && <p class="docket__format">{ETHICS_CASE_FORMATS[data.id]}</p>}
+                <p class="docket__status" data-entry-status>Not started</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  ) : <p>These cases are being reviewed. <a href="/">Return home</a>.</p>}
+
+  <section class="docket__guide" aria-labelledby="docket-guide-title">
+    <h2 id="docket-guide-title" class="docket__section">Five questions for each case</h2>
+    <ol>
+      {ETHICS_REVIEW_QUESTIONS.map((item) => {
+        const related = cases.filter(({ data }) => item.lessonIds.includes(data.id));
+        return (
+          <li>
+            <h3>{item.question}</h3>
+            <p>{item.detail}</p>
+            {related.length > 0 && <p class="docket__used">Used in {related.map(({ url, data }, i) => <>{i > 0 && " · "}<a href={url}>{data.title}</a></>)}</p>}
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</div>
+
+<script>
+  import "./ethics-index";
+</script>

@@ -1,0 +1,55 @@
+---
+/** T4 as a detective case board: a briefing, ten probe cards to choose from, a case file, then the debrief. */
+import type { WorkshopProps } from "../../components/tools/workshop";
+import { proseByTitle } from "../../components/tools/workshop";
+import LessonClose from "../../components/tools/LessonClose.astro";
+import CaseBoard from "../../figures/T4ModelDetective.astro";
+import { source } from "../../core/content";
+import { citeSourcesInHtml } from "../../core/source-notes";
+import "../../styles/tools.css";
+import "../../styles/t4-case-board.css";
+
+type Props = WorkshopProps;
+const { lesson } = Astro.props;
+const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
+---
+
+<article class="tk t4c" data-lesson={lesson.id}>
+  <header class="t4c__head">
+    <div class="t4c__title">
+      <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>04 · Case board</span></p>
+      <h1>{lesson.title}</h1>
+    </div>
+    <div class="t4c__brief">
+      <p class="tk-tag">Briefing</p>
+      <div class="tk-prose" set:html={prose.get("Test the model")} />
+    </div>
+  </header>
+
+  <section aria-label={lesson.figure.title}>
+    <CaseBoard />
+  </section>
+
+  <section class="t4c__debrief" aria-labelledby="t4c-debrief">
+    <h2 id="t4c-debrief">Debrief</h2>
+    <div class="t4c__notes">
+      <section>
+        <p class="tk-tag">Note 1</p>
+        <h3>What a pressure test shows</h3>
+        <div class="tk-prose" set:html={prose.get("Explain what pressure tests")} />
+      </section>
+      <section>
+        <p class="tk-tag">Note 2</p>
+        <h3>Verify what matters</h3>
+        <div class="tk-prose" set:html={prose.get("Verify what matters")} />
+      </section>
+      <section>
+        <p class="tk-tag">Note 3</p>
+        <h3>Leave private details out</h3>
+        <div class="tk-prose" set:html={prose.get("Leave private details out")} />
+      </section>
+    </div>
+  </section>
+
+  <LessonClose {...Astro.props} tone="case" checkpoint="Report what you found" intro="One question on what your probes can show, one on what to leave out of a prompt." />
+</article>

@@ -1,0 +1,94 @@
+/*
+ * Shared base for the four Fundamentals lesson experiences
+ * (src/experiences/fundamentals/*). Only the pieces every one of them needs:
+ * the prediction choice, prose inside a figure, and the end of the lesson.
+ * Each experience's own look lives in its fx-*.css file.
+ */
+.fx { --fx-max: var(--page); scroll-margin-top: calc(var(--header-h, 3.5rem) + var(--space-3)); }
+.fx h1 { margin: 0; font-size: var(--step-4); letter-spacing: var(--tracking-display); line-height: var(--leading-heading); text-wrap: balance; }
+.fx :where(section, aside, div)[id] { scroll-margin-top: calc(var(--header-h, 3.5rem) + var(--space-4)); }
+
+/* Prose placed beside a figure. */
+.fx-prose { max-width: var(--measure); }
+.fx-prose > :first-child { margin-top: 0; }
+.fx-prose > :last-child { margin-bottom: 0; }
+.fx-prose p, .fx-prose li { overflow-wrap: break-word; }
+
+/* The prediction (PredictChoice). Large native radios. */
+.fx-predict .predict { max-width: var(--measure); }
+.fx-predict .predict__choices { margin: 0; padding: 0; border: 0; display: grid; gap: var(--tap-gap); min-width: 0; }
+.fx-predict .predict__question { padding: 0; margin-bottom: var(--space-3); font-size: var(--step-0); font-weight: 650; line-height: 1.35; }
+.fx-predict .predict__choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  line-height: 1.35;
+  cursor: pointer;
+}
+.fx-predict .predict__choice:hover { border-color: var(--control); }
+.fx-predict .predict__choice:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); }
+.fx-predict .predict__choice:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.fx-predict .predict__choices:disabled .predict__choice { cursor: default; }
+.fx-predict .predict__choices:disabled .predict__choice:not(:has(input:checked)) { color: var(--ink-muted); }
+.fx-predict .predict__reply { margin: var(--space-3) 0 0; font-size: var(--step--1); }
+.fx-predict .predict__reply:not([data-shown]) { display: none; }
+
+/* ---- The end of the lesson (LessonEnd.astro) ---- */
+.fx-end { margin-top: var(--space-8); }
+.fx-end__inner { max-width: var(--column); margin-inline: auto; }
+.fx-end__head h2 { margin: 0; font-size: var(--step-3); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
+.fx-end__head p { margin: var(--space-2) 0 0; color: var(--ink-muted); }
+.fx-end__checks { margin-top: var(--space-5); }
+.fx-end__takeaway { margin-top: var(--space-5); }
+.fx-end__advance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-block: var(--space-5) var(--space-3);
+}
+.fx-end__next.button {
+  display: inline-grid;
+  justify-items: start;
+  gap: 0;
+  height: auto;
+  min-height: var(--tap);
+  padding-block: var(--space-2);
+  text-align: start;
+  white-space: normal;
+  max-width: 100%;
+}
+.fx-end__next span { font-size: var(--step--1); font-weight: 500; opacity: 0.9; }
+.fx-end__next strong { font-size: var(--step-0); }
+.fx-end__previous { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--step--1); overflow-wrap: anywhere; }
+.fx-end__sources { margin-top: var(--space-4); }
+.fx-end__sources details { border-top: var(--hairline); }
+.fx-end__sources ul { margin-block-end: var(--space-3); }
+
+/* Source notes: prose here sits beside figures, not in a column with a free
+   right margin, so notes always open in place (the phone behaviour). */
+@media (min-width: 1100px) {
+  .fx .source-note__toggle { display: block; }
+  .fx .source-note__marker { cursor: pointer; pointer-events: auto; }
+  .fx .source-note__marker::after { content: ""; }
+  .fx .source-note__body,
+  .fx .source-note__toggle:checked ~ .source-note__body {
+    float: none;
+    width: auto;
+    margin: var(--space-2) 0;
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--accent);
+    background: var(--paper-raised);
+  }
+  .fx .source-note__body { display: none; }
+  .fx .source-note__toggle:checked ~ .source-note__body { display: block; }
+}
+
+/* Lists that are parts of a figure use the full width they are given. */
+.fx :where(ol, ul):not(.fx-prose *) { max-width: none; }

@@ -80,10 +80,10 @@
   container: "Doubleday, Page & Company"
   url: https://en.wikisource.org/wiki/The_Story_of_My_Life_(Keller)/Part_1#CHAPTER_XXI
   accessed: "2026-11-23"
-  usedIn: [e1-false-accusations]
+  usedIn: [e1-false-accusations, play-human-or-ai]
   license: "Public domain in the United States (original text)"
   verified: true
-  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Part 1, chapter XXI, paragraph beginning with the excerpt. Site truncates the second sentence with an ellipsis. Exact displayed text: ‘It was during my first visit to Boston that I really began to read in good earnest. I was permitted to spend a part …’ SHA-256 (UTF-8 displayed excerpt): 52c3893b3e9b6543da940269738eea7db6ad4b7f3f3b759a3082283467593adf."
+  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Part 1, chapter XXI, paragraph beginning with the excerpt. Site truncates the second sentence with an ellipsis. Exact displayed text: ‘It was during my first visit to Boston that I really began to read in good earnest. I was permitted to spend a part …’ SHA-256 (UTF-8 displayed excerpt): 52c3893b3e9b6543da940269738eea7db6ad4b7f3f3b759a3082283467593adf. Human or AI? (/play/) checked by Claude (agent), 2026-11-24, against the same chapter through the Wikisource parse API: it shows two complete passages from the paragraph, beginning ‘It was during my first visit to Boston’ (three sentences) and ‘The words themselves fascinated me’ (two sentences), each matched character for character. Their SHA-256 values are stored in content/play/human-or-ai.yaml."
 
 - id: washington-up-from-slavery
   kind: book
@@ -93,10 +93,10 @@
   container: "Doubleday, Page & Company"
   url: https://en.wikisource.org/wiki/Page:Up_From_Slavery.djvu/69
   accessed: "2026-11-23"
-  usedIn: [e1-false-accusations]
+  usedIn: [e1-false-accusations, play-human-or-ai]
   license: "Public domain in the United States (original text)"
   verified: true
-  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Chapter III, p. 52 of the 1901 edition. One complete sentence. Exact displayed text: ‘I knew that I could sweep, for Mrs. Ruffner had thoroughly taught me how to do that when I lived with her.’ SHA-256 (UTF-8 displayed excerpt): 689b69dda777c6dfcb70411a65648aee6d29cb93defebfd4e9700afd847c1501."
+  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Chapter III, p. 52 of the 1901 edition. One complete sentence. Exact displayed text: ‘I knew that I could sweep, for Mrs. Ruffner had thoroughly taught me how to do that when I lived with her.’ SHA-256 (UTF-8 displayed excerpt): 689b69dda777c6dfcb70411a65648aee6d29cb93defebfd4e9700afd847c1501. Human or AI? (/play/) checked by Claude (agent), 2026-11-24, against the same page through the Wikisource parse API: it shows two complete passages, ‘It occurred to me at once’ through ‘when I lived with her.’ and ‘I swept the recitation-room three times’ through ‘the cleaning of that room.’, each matched character for character. Their SHA-256 values are stored in content/play/human-or-ai.yaml."
 
 - id: franklin-autobiography-library
   kind: book
@@ -105,10 +105,10 @@
   container: "Wikisource manuscript transcription"
   url: https://en.wikisource.org/wiki/The_Autobiography_of_Benjamin_Franklin/Section_Thirty_Four
   accessed: "2026-11-23"
-  usedIn: [e1-false-accusations]
+  usedIn: [e1-false-accusations, play-human-or-ai]
   license: "Public domain in the United States (original text)"
   verified: true
-  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Section 34, second paragraph. Site truncates the sentence with an ellipsis. Exact displayed text: ‘I propos’d that we should all of us bring our Books to that Room, where they would not only be ready to consult …’ SHA-256 (UTF-8 displayed excerpt): 75a4a87fa6a8c16925bcc0f39dbd154ce35864c90bf8b2a3b5dcc5e0cd917bac."
+  note: "Verified by Codex (agent), 2026-11-23, against the linked transcription of the public-domain work. Section 34, second paragraph. Site truncates the sentence with an ellipsis. Exact displayed text: ‘I propos’d that we should all of us bring our Books to that Room, where they would not only be ready to consult …’ SHA-256 (UTF-8 displayed excerpt): 75a4a87fa6a8c16925bcc0f39dbd154ce35864c90bf8b2a3b5dcc5e0cd917bac. Human or AI? (/play/) checked by Claude (agent), 2026-11-24, against the same section through the Wikisource parse API: it shows two complete passages from the paragraph, ‘We had left the Alehouse’ through ‘contented us.’ and ‘Finding the Advantage’ through ‘for increasing them.’, each matched character for character. Their SHA-256 values are stored in content/play/human-or-ai.yaml."
 
 - id: mla-ai-disclosure
   kind: web

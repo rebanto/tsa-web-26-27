@@ -1,8 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckBar } from "../components/checks/CheckBar";
-import { ConfidenceDial } from "../components/checks/ConfidenceDial";
 import { getClientStore } from "../core/client-store";
-import type { Confidence } from "../core/contracts/vocab";
 
 export type AuthorshipSample =
   | { id: string; recording: string }
@@ -15,94 +12,91 @@ interface Props {
 }
 
 interface Guess {
+  synthetic: boolean;
   correct: boolean;
 }
 
+/**
+ * E1: guess who wrote each excerpt, the same call a detector makes. One tap
+ * answers and reveals the origin; a scorecard keeps every call in view. The
+ * first guess on each excerpt is recorded like any check answer.
+ */
 export function E1Authorship({ lessonId, samples, children }: Props) {
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [index, setIndex] = useState(0);
-  const [synthetic, setSynthetic] = useState<boolean | null>(null);
-  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const advance = useRef<HTMLButtonElement>(null);
   const currentGuess = guesses[index];
   const sample = samples[index];
   const finished = index === samples.length;
+  const matched = guesses.filter(({ correct }) => correct).length;
 
   useEffect(() => {
     if (currentGuess) advance.current?.focus({ preventScroll: true });
   }, [currentGuess]);
 
   useEffect(() => {
-    if (index > 0) heading.current?.focus();
+    if (index > 0) heading.current?.focus({ preventScroll: true });
   }, [index]);
 
-  function submit() {
-    if (!sample || currentGuess || synthetic === null || confidence === null) return;
+  function guess(synthetic: boolean) {
+    if (!sample || currentGuess) return;
     const correct = synthetic === sample.synthetic;
-    getClientStore().record({
-      type: "check.answered", at: Date.now(), lessonId, checkId: sample.id, confidence, correct,
-    });
-    setGuesses([...guesses, { correct }]);
-  }
-
-  function next() {
-    setSynthetic(null);
-    setConfidence(null);
-    setIndex(index + 1);
+    getClientStore().record({ type: "check.answered", at: Date.now(), lessonId, checkId: sample.id, correct });
+    setGuesses([...guesses, { synthetic, correct }]);
   }
 
   return (
-    <div>
-      <h2 ref={heading} tabIndex={-1}>{finished ? "Review your guesses" : `Excerpt ${index + 1} of ${samples.length}`}</h2>
+    <div className="authorship-game">
+      <ol className="authorship-game__score" aria-label="Your calls">
+        {samples.map((s, i) => {
+          const g = guesses[i];
+          const state = g ? (g.correct ? "match" : "miss") : i === index ? "current" : "todo";
+          return (
+            <li key={s.id} data-state={state}>
+              <span aria-hidden="true">{g ? (g.correct ? "✓" : "✗") : i + 1}</span>
+              <span className="visually-hidden">
+                Excerpt {i + 1}: {g ? (g.correct ? "matched its origin" : "differed from its origin") : i === index ? "current" : "not yet judged"}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <h3 ref={heading} tabIndex={-1} className="authorship-game__heading">
+        {finished ? `You matched ${matched} of ${samples.length}` : `Excerpt ${index + 1} of ${samples.length}`}
+      </h3>
       {!finished && (
-        <form onSubmit={(event) => { event.preventDefault(); submit(); }}>
+        <>
           <div className="authorship" data-current={index} data-revealed={Boolean(currentGuess)}>
             {children}
           </div>
-          <fieldset className="mc-list" disabled={Boolean(currentGuess)}>
-            <legend className="check-card__prompt">Who wrote this excerpt?</legend>
-            {[{ label: "A person", value: false }, { label: "An AI model", value: true }].map(({ label, value }) => (
-              <label className="mc-option" key={label}>
-                <input type="radio" name="authorship-guess" checked={synthetic === value}
-                  onChange={() => setSynthetic(value)}
-                  onKeyDown={(event) => {
-                    if (event.altKey || event.ctrlKey || event.metaKey) return;
-                    if (event.key === "1" || event.key === "2") {
-                      event.preventDefault();
-                      setSynthetic(event.key === "2");
-                    }
-                  }} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </fieldset>
           {currentGuess ? (
-            <div className="check-reveal">
-              <p role="status">
-                {sample?.synthetic ? "This excerpt came from a model recording." : "This excerpt came from a published human author."}
-                {" "}{currentGuess.correct ? "Your guess matched its origin." : "Your guess differed from its origin."}
+            <div className="authorship-game__reveal" role="status">
+              <p>
+                <strong>{sample?.synthetic ? "A model wrote this." : "A person wrote this."}</strong>{" "}
+                {sample?.synthetic ? "It comes from a recorded model output." : "It comes from a published book."}{" "}
+                {currentGuess.correct ? "Your call matched." : "Your call missed."}
               </p>
-              <button ref={advance} type="button" className="button" data-variant="primary" onClick={next}>
-                {index + 1 === samples.length ? "Review guesses" : "Next excerpt"}
+              <button ref={advance} type="button" className="button" data-variant="primary" onClick={() => setIndex(index + 1)}>
+                {index + 1 === samples.length ? "See your scorecard" : "Next excerpt"} <span aria-hidden="true">→</span>
               </button>
             </div>
           ) : (
-            <CheckBar active>
-              <ConfidenceDial value={confidence} onChange={setConfidence} />
-              <button type="submit" className="button" data-variant="primary"
-                disabled={confidence === null || synthetic === null}>
-                Reveal origin
-              </button>
-            </CheckBar>
+            <div className="authorship-game__calls" role="group" aria-label="Who wrote this excerpt?">
+              <p className="authorship-game__ask">Who wrote it?</p>
+              <button type="button" className="authorship-game__call" onClick={() => guess(false)}>A person</button>
+              <button type="button" className="authorship-game__call" onClick={() => guess(true)}>An AI model</button>
+            </div>
           )}
-        </form>
+        </>
       )}
       {finished && (
-        <>
-          <p>{guesses.filter(({ correct }) => correct).length} of {samples.length} guesses matched the known origins. Your first guesses count toward Confidence Calibration on Progress.</p>
-          <p>These excerpts came from published books and one model. The next step looks at what happened when researchers tested detectors on other writing.</p>
-        </>
+        <div className="authorship-game__done">
+          <p>
+            Three excerpts came from published books and three from one model. Each call used only the words on the page,
+            which is all a text detector sees too. Your first calls count toward your progress.
+          </p>
+        </div>
       )}
     </div>
   );

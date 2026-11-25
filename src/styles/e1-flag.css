@@ -1,0 +1,229 @@
+/* Ethics case 1: the flag notice, the four moves rail, the guessing game and the unit chart. */
+.e1-head {
+  display: grid;
+  gap: var(--space-5);
+  margin-block: var(--space-2) var(--space-6);
+}
+.e1-head h1 {
+  margin: 0;
+  font-family: var(--case-serif);
+  font-size: var(--step-5);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+}
+.e1-notice {
+  align-self: end;
+  padding: var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+}
+.e1-notice__label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.e1-notice__verdict {
+  display: inline-block;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--bad);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--step-2);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bad);
+}
+.e1-notice__body { font-size: var(--step-1); line-height: 1.45; }
+@media (min-width: 900px) {
+  .e1-head { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; column-gap: var(--space-7); }
+}
+
+/* ---- Layout: moves rail + main column ---- */
+.e1-layout { display: grid; gap: var(--space-5); }
+.e1-moves {
+  padding: var(--space-3) 0;
+  border-block: var(--hairline);
+}
+.e1-moves__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.e1-moves ol { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.e1-moves a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  color: var(--ink);
+  text-decoration: none;
+}
+.e1-moves a:hover span:last-child { text-decoration: underline; }
+.e1-moves__n {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-1);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+@media (min-width: 1024px) {
+  .e1-layout { grid-template-columns: 13rem minmax(0, 1fr); column-gap: var(--space-7); align-items: start; }
+  .e1-moves { position: sticky; top: var(--space-6); border: 0; border-inline-end: var(--hairline); padding: 0 var(--space-4) 0 0; }
+}
+
+.e1-move {
+  padding-block: var(--space-6);
+  border-top: var(--hairline);
+  scroll-margin-top: var(--space-5);
+}
+.e1-move:first-child { padding-top: 0; border-top: 0; }
+.e1-move:focus { outline: none; }
+.e1-move > h2 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--case-serif);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-heading);
+}
+.e1-move__n {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--bad);
+}
+.e1-predict { margin-bottom: var(--space-5); max-width: var(--case-measure); }
+
+/* ---- The guessing game ---- */
+.e1-game {
+  margin-block: var(--space-5);
+  padding: var(--stage-pad);
+  border-radius: var(--radius-3);
+  background: var(--paper-sunk);
+}
+.authorship-game__score {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.authorship-game__score li {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-1);
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+.authorship-game__score li[data-state="current"] { border: 2px solid var(--ink); color: var(--ink); }
+.authorship-game__score li[data-state="match"] { border-color: var(--ok); background: var(--ok-wash); color: var(--ok); }
+.authorship-game__score li[data-state="miss"] { border-color: var(--bad); background: var(--bad-wash); color: var(--bad); }
+.authorship-game__heading {
+  margin: 0;
+  font-size: var(--step-1);
+}
+.authorship-game__heading:focus { outline: none; }
+.e1-game .authorship__human,
+.e1-game .authorship .prov {
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  max-width: none;
+}
+.e1-game .authorship__human blockquote,
+.e1-game .authorship .prov__output {
+  font-family: var(--case-serif);
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+.authorship-game__calls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.authorship-game__ask { grid-column: 1 / -1; margin: 0; font-weight: var(--weight-strong); }
+.authorship-game__call {
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+  transition: background-color var(--duration-1) var(--ease), color var(--duration-1) var(--ease);
+}
+.authorship-game__call:hover { background: var(--ink); color: var(--paper); }
+.authorship-game__call:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.authorship-game__reveal { display: grid; gap: var(--space-3); justify-items: start; }
+.authorship-game__reveal p,
+.authorship-game__done p { margin: 0; }
+.authorship-game__done { margin-top: var(--space-3); }
+
+/* ---- Studies: unit chart ---- */
+.e1-studies { display: grid; gap: var(--space-5); }
+@media (min-width: 768px) {
+  .e1-units { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; column-gap: var(--space-6); align-items: start; max-width: var(--case-measure); }
+  .e1-units figcaption { grid-row: 1 / span 3; }
+}
+.e1-units {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-3);
+}
+.e1-units figcaption { margin-bottom: var(--space-3); }
+.e1-units__big {
+  display: block;
+  font-family: var(--case-serif);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.e1-units__grid {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 17rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.e1-units__grid li,
+.e1-units__swatch {
+  aspect-ratio: 1;
+  border: 1px solid var(--control);
+  border-radius: 2px;
+}
+.e1-units__grid li[data-flagged],
+.e1-units__swatch[data-flagged] { border-color: var(--bad); background: var(--bad); }
+.e1-units__swatch { display: inline-block; width: 0.75rem; vertical-align: -1px; margin-inline: var(--space-1) 2px; }
+.e1-units__key,
+.e1-units__credit { margin: var(--space-3) 0 0; font-size: var(--step--1); color: var(--ink-muted); }
+.e1-units__credit a { display: inline-block; padding-block: var(--space-2); }
+
+.e1-hearing__lead { max-width: var(--case-measure); color: var(--ink-muted); }

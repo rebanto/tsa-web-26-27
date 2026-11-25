@@ -1,0 +1,219 @@
+.home-section-head {
+  max-width: 36rem;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+.home-hero .daily-card {
+  border-top: 3px solid var(--accent);
+}
+
+.daily-card__head a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.home-section-head h2,
+.home-arena h2 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(2.25rem, 4.3vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: pretty;
+}
+
+.home-section-head p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  line-height: 1.35;
+}
+
+.home-sections {
+  border-top: var(--hairline);
+  padding-top: clamp(2rem, 5vw, 4rem);
+}
+
+.course-tiles {
+  display: grid;
+  gap: clamp(0.85rem, 2vw, 1.4rem);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--duration-1) var(--ease);
+}
+
+.course-tile:hover { border-color: var(--control); }
+.course-tiles > li { min-width: 0; }
+
+.course-tile__art {
+  --tile-paper: #f4f7e4;
+  --tile-ink: #2d4835;
+  --tile-highlight: #f4f7e4;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  padding: var(--space-3) var(--space-3) 0;
+  border-radius: calc(var(--radius-3) - 1px) calc(var(--radius-3) - 1px) 0 0;
+  background: #dce8c4;
+  color: var(--tile-ink);
+}
+
+.course-tile__art[data-art="tools"] {
+  --tile-paper: #fff4d7;
+  --tile-ink: #62442c;
+  background: #efdbab;
+}
+
+.course-tile__art[data-art="ethics"] {
+  --tile-paper: #fff1e8;
+  --tile-ink: #734435;
+  background: #efd4c5;
+}
+
+.course-tile__art > span {
+  font: 600 0.68rem/1.25 var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.course-tile__art svg { display: block; width: 100%; max-height: 9rem; }
+.course-tile__art-text { font: 600 13px var(--font-mono); }
+
+.course-tile__body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+
+.course-tile h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  text-wrap: pretty;
+}
+
+.course-tile p {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.course-tile__progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.course-tile__progress progress { min-width: 0; width: 100%; }
+
+.course-tile__arrow {
+  flex: none;
+  font-size: 1em;
+  transition: transform var(--duration-1) var(--ease);
+}
+
+.course-tile:hover .course-tile__arrow { transform: translate(2px, -2px); }
+.course-tile p.course-tile__review { margin: 0; font-size: var(--step--1); }
+
+.home-arena {
+  --arena-art-base: #2b4437;
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-block: clamp(2.25rem, 6vw, 5.5rem);
+  padding: clamp(1.15rem, 4.5vw, 3.5rem);
+  border: 1px solid #537061;
+  border-radius: var(--radius-3);
+  background: #22382e;
+  color: #f6f5e9;
+}
+
+.home-arena__intro { display: grid; align-content: start; justify-items: start; }
+.home-arena h2 { color: inherit; }
+.home-arena p { margin: 0 0 var(--space-4); max-width: 29ch; color: #dce5d8; line-height: 1.4; }
+
+.home-arena__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #96ac94;
+  border-radius: var(--radius-2);
+  color: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.home-arena__link:hover { background: #395747; }
+.home-arena__link:focus-visible { outline-color: #e6d597; }
+.home-arena__art { display: block; width: min(100%, 20rem); margin-top: var(--space-2); color: #a4b68d; }
+
+.home-scoreboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #526e60;
+  border-radius: var(--radius-3);
+  background: #526e60;
+}
+
+.home-scoreboard > div { min-width: 0; padding: clamp(0.75rem, 2.5vw, 1.65rem); background: #2b4437; }
+.home-scoreboard .home-scoreboard__rating { grid-column: 1 / -1; border-radius: var(--radius-3) var(--radius-3) 0 0; background: #304c3d; }
+.home-scoreboard > div:nth-child(2) { border-end-start-radius: var(--radius-3); }
+.home-scoreboard > div:last-child { border-end-end-radius: var(--radius-3); }
+.home-scoreboard dt { color: #f6f5e9; font-weight: 650; line-height: 1.2; }
+.home-scoreboard dd { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; }
+.home-scoreboard strong { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1; letter-spacing: -0.05em; overflow-wrap: anywhere; }
+.home-scoreboard__rating strong { color: #ecdb9e; font-size: clamp(3.4rem, 7vw, 6.3rem); }
+.home-scoreboard dd span { color: #dce5d8; font-size: 0.875rem; line-height: 1.25; }
+
+.home-starter {
+  display: grid;
+  align-items: start;
+  gap: var(--space-5);
+  padding-block: clamp(1.75rem, 4vw, 3.25rem) var(--space-5);
+  border-top: var(--hairline);
+}
+
+.home-starter .home-section-head { margin: 0; }
+.home-starter .warmup { min-width: 0; background: var(--paper-raised); }
+.home-starter .warmup__item { background: var(--paper-sunk); }
+
+@media (min-width: 640px) {
+  .course-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-arena { grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr); }
+}
+
+@media (min-width: 900px) {
+  .home-starter { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); }
+}
+
+@media (prefers-color-scheme: dark) {
+  .course-tile__art { --tile-paper: #263b2e; --tile-ink: #c9dfad; --tile-highlight: #243629; background: #304739; }
+  .course-tile__art[data-art="tools"] { --tile-paper: #493924; --tile-ink: #f0d29d; background: #53442e; }
+  .course-tile__art[data-art="ethics"] { --tile-paper: #50372d; --tile-ink: #efc4aa; background: #594137; }
+}

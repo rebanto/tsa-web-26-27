@@ -13,13 +13,13 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--paper);
+  background-color: var(--paper);
 }
 
 body {
+  isolation: isolate;
   margin: 0;
   min-height: 100dvh;
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--step-0);
@@ -27,6 +27,71 @@ body {
   overflow-wrap: break-word;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Decorative linework lives behind the page and outside the document flow. */
+body::before {
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M22 8v114q0 60 60 60h107q48 0 48 48v64q0 48 48 48h165q52 0 52 52v68M70 0v123q0 12 12 12h107q96 0 96 96v62h165q100 0 100 100v76M410 14h88q93 0 93 93v83q0 30 30 30h79M455 61h43q46 0 46 46v83q0 77 77 77h79'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='237' cy='260' r='7'/%3E%3Crect x='364' y='332' width='21' height='20' rx='4'/%3E%3Ccircle cx='591' cy='146' r='7'/%3E%3Ccircle cx='410' cy='14' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ambient-line);
+  --scene-right: calc(100% + clamp(6rem, 16vw, 15rem));
+  --scene-top: 3.25rem;
+  --scene-left: clamp(-24rem, -26vw, -13rem);
+  --scene-bottom: calc(100% + 12rem);
+  mask: var(--scene) var(--scene-right) var(--scene-top) / clamp(32rem, 65vw, 61rem) auto no-repeat,
+    var(--scene) var(--scene-left) var(--scene-bottom) / clamp(35rem, 62vw, 56rem) auto no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before { animation: settle-linework 4.5s ease-out; }
+}
+
+@keyframes settle-linework {
+  from {
+    mask-position: calc(var(--scene-right) + 0.75rem) calc(var(--scene-top) - 0.5rem),
+      calc(var(--scene-left) - 0.75rem) calc(var(--scene-bottom) + 0.5rem);
+  }
+}
+
+body[data-section="home"]::before {
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M8 367C121 172 220 98 424 120s197 98 292-8M1 411C144 214 228 133 423 154s201 113 288 32M3 454C158 249 239 170 420 189s204 126 296 77M46 470C177 294 251 204 420 224s190 148 291 117M113 477C212 345 275 244 418 260s194 162 296 162'/%3E%3Cg fill='black' stroke='none'%3E%3Crect x='208' y='205' width='13' height='13' rx='3' transform='rotate(30 215 212)'/%3E%3Crect x='414' y='218' width='13' height='13' rx='3'/%3E%3Ccircle cx='111' cy='276' r='6'/%3E%3Ccircle cx='586' cy='311' r='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body[data-section="fundamentals"]::before {
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M46 176H170C246 176 219 38 309 38H480M46 176H306C370 176 393 135 454 135H696M46 176H170C248 176 203 331 308 331h78c53 0 68 77 129 77H690M171 176c81 0 97 81 155 81h171M308 331c49 0 63 55 66 139M454 135c79 0 70 90 145 90h98'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='46' cy='176' r='9'/%3E%3Ccircle cx='170' cy='176' r='7'/%3E%3Ccircle cx='306' cy='176' r='6'/%3E%3Ccircle cx='309' cy='38' r='6'/%3E%3Ccircle cx='497' cy='257' r='6'/%3E%3Ccircle cx='308' cy='331' r='6'/%3E%3Ccircle cx='454' cy='135' r='7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body[data-section="tools"]::before {
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M222 32h-41v172h41m122-172h41v172h-41M525 84h-57v232h57m146-232h29v232h-29M102 257H59v130h43m162-130h44v130h-44M392 305h-33v141h33m150-141h35v141h-35M238 91h99m-99 27h79m-79 27h98M513 148h179m-179 36h115m-115 36h162m-162 36h144M113 296h132m-132 26h112m-112 26h132M406 347h114m-114 27h87m-87 27h109'/%3E%3C/svg%3E");
+}
+
+body[data-section="ethics"]::before {
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M196 22h300a22 22 0 0 1 22 22v148a22 22 0 0 1-22 22H274l-78 43v-43h-12a22 22 0 0 1-22-22V44a22 22 0 0 1 22-22zM546 89h95a22 22 0 0 1 22 22v180a22 22 0 0 1-22 22h-15v43l-78-43H333a22 22 0 0 1-22-22v-51M139 164H71a22 22 0 0 0-22 22v161a22 22 0 0 0 22 22h28v44l77-44h124a22 22 0 0 0 22-22M221 85h231m-231 34h194m-194 34h156M541 182h70m-70 34h70m-237 34h237M99 287h161m-161 30h128'/%3E%3C/svg%3E");
+}
+
+body[data-section="puzzles"]::before {
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='m35 328 225-130 228 130-228 132zM35 328v24l225 130 228-130v-24M260 460v22M160 255l228 132m-100-116-225 130m310-139L148 392m236-5v24M258 178l176-102 176 102-176 102zM258 178v20l176 102 176-102v-20M434 280v20m-90-172 176 102m0-102L346 230m266 199 91-52-91-53-91 53zm-91-52v18l91 53 91-52v-19m-91 52v19'/%3E%3Cpath d='m344 128 90-52 87 50-90 52zM35 328l113-65 112 65-112 64z' fill='black' opacity='.22'/%3E%3C/svg%3E");
+}
+
+body[data-section="play"]::before {
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M45 320c74-99 204-52 243-154 22-58 88-95 153-77 83 24 99 120 168 136l101 20M11 351c95-103 231-59 274-166m113-63c78-14 114 113 205 132l100 19M100 377c70-43 144-44 194-110 39-52 43-106 105-112 62-6 77 129 188 151l114 23'/%3E%3Cpath d='m273 175 15-15 15 15-15 15zm152-85 15-15 15 15-15 15zm162 146 15-15 15 15-15 15z' fill='black'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 599px) {
+  body::before {
+    --scene-right: calc(100% + 10rem);
+    --scene-top: 5rem;
+    --scene-left: -22rem;
+    --scene-bottom: calc(100% + 9rem);
+  }
+}
+
+@media (forced-colors: active) {
+  body::before { display: none; }
 }
 
 /* ---------- Headings ---------- */

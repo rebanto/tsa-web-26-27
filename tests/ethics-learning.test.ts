@@ -5,13 +5,13 @@ import type { ProgressEvent } from "../src/core/contracts/events";
 import {
   ETHICS_LEARNING_OUTCOMES,
   ETHICS_REVIEW_QUESTIONS,
-  ethicsLearningState,
-  type EthicsLessonRef,
 } from "../src/core/ethics-learning";
+import { completion } from "../src/core/selectors";
+import { sectionLearningState } from "../src/core/section-learning";
 
 const IDS = ["e1-false-accusations", "e2-fakes-consent", "e3-air-canada", "e4-class-ai-policy"];
-const lessons: EthicsLessonRef[] = IDS.map((id, index) => ({
-  id, title: `Lesson ${index + 1}`, url: `/ethics/${id}/`, order: index + 1, status: "shipped", checks: 2,
+const lessons = IDS.map((id, index) => ({
+  id, title: `Lesson ${index + 1}`, url: `/ethics/${id}/`, order: index + 1, status: "shipped" as "shipped" | "draft",
 }));
 const completed = (lessonId: string): ProgressEvent => ({ type: "lesson.completed", at: 1, lessonId, section: "ethics" });
 const answered: ProgressEvent = { type: "check.answered", at: 1, lessonId: IDS[1]!, checkId: "a-check", correct: false };
@@ -21,7 +21,7 @@ describe("Ethics learning path", () => {
   it("sorts published lessons without changing its inputs", () => {
     const input = Object.freeze([lessons[2]!, lessons[0]!, lessons[3]!, lessons[1]!]);
     const events = Object.freeze([completed(IDS[0]!)]);
-    const state = ethicsLearningState(input, events);
+    const state = sectionLearningState("ethics", input, events);
     expect(state.published.map((lesson) => lesson.id)).toEqual(IDS);
     expect(state.next?.id).toBe(IDS[1]);
     expect(input.map((lesson) => lesson.id)).toEqual([IDS[2], IDS[0], IDS[3], IDS[1]]);
@@ -29,20 +29,24 @@ describe("Ethics learning path", () => {
   });
 
   it("does not inflate totals for duplicate lesson references or completion events", () => {
-    const state = ethicsLearningState([...lessons, lessons[0]!], [completed(IDS[0]!), completed(IDS[0]!)]);
+    const state = sectionLearningState("ethics", [...lessons, lessons[0]!], [completed(IDS[0]!), completed(IDS[0]!)]);
     expect(state.total).toBe(4);
     expect(state.done).toBe(1);
     expect(state.completedIds).toEqual(new Set([IDS[0]]));
     expect(state.allComplete).toBe(false);
   });
 
-  it("excludes drafts from completion, next lesson and started states", () => {
+  it("tracks draft tile status without counting drafts toward completion or next up", () => {
     const input = [{ ...lessons[0]!, status: "draft" as const }, ...lessons.slice(1)];
-    const state = ethicsLearningState(input, [completed(IDS[0]!)]);
+    const state = sectionLearningState("ethics", input, [completed(IDS[0]!)]);
     expect(state.total).toBe(3);
+    const preview = sectionLearningState("ethics", input, [completed(IDS[0]!)], true);
+    const header = completion([completed(IDS[0]!)], input.map(({ id }) => ({ id, section: "ethics" })));
+    expect(header.ethics).toEqual({ done: 1, total: 4 });
+    expect(preview).toMatchObject(header.ethics);
     expect(state.done).toBe(0);
     expect(state.next?.id).toBe(IDS[1]);
-    expect(state.startedIds.has(IDS[0]!)).toBe(false);
+    expect(state.completedIds.has(IDS[0]!)).toBe(true);
   });
 
   it("ignores unknown lessons, other sections and badge events", () => {
@@ -53,14 +57,14 @@ describe("Ethics learning path", () => {
       { type: "ethics.ruling", at: 4, lessonId: "unknown-lesson", checkId: "a-ruling", lenses: ["consent"], initialCall: "Ask", finalCall: "Ask" },
       { type: "badge.earned", at: 5, badgeId: "open-mind" },
     ];
-    const state = ethicsLearningState(lessons, events);
+    const state = sectionLearningState("ethics", lessons, events);
     expect(state.done).toBe(0);
     expect(state.completedIds.size).toBe(0);
     expect(state.startedIds.size).toBe(0);
   });
 
   it("marks answers and judgments started without claiming completion", () => {
-    const state = ethicsLearningState(lessons, [answered, answered, ruling, ruling]);
+    const state = sectionLearningState("ethics", lessons, [answered, answered, ruling, ruling]);
     expect(state.startedIds).toEqual(new Set([IDS[1], IDS[2]]));
     expect(state.done).toBe(0);
     expect(state.completedIds.size).toBe(0);
@@ -68,19 +72,30 @@ describe("Ethics learning path", () => {
   });
 
   it("continues a started lesson before suggesting an earlier unstarted lesson", () => {
-    const state = ethicsLearningState(lessons, [completed(IDS[0]!), ruling, completed(IDS[3]!)]);
+    const state = sectionLearningState("ethics", lessons, [completed(IDS[0]!), ruling, completed(IDS[3]!)]);
     expect(state.next?.id).toBe(IDS[2]);
     expect(state.done).toBe(2);
     expect(state.startedIds).toEqual(new Set([IDS[0], IDS[2], IDS[3]]));
   });
 
+  it("applies the same resume and completion rules to Tools", () => {
+    const tools = lessons.slice(0, 3).map((lesson, index) => ({ ...lesson, id: `tools-${index}` }));
+    const events: ProgressEvent[] = [
+      { type: "lesson.completed", at: 1, lessonId: "tools-0", section: "tools" },
+      { ...answered, lessonId: "tools-2" },
+    ];
+    const state = sectionLearningState("tools", tools, events);
+    expect(state.done).toBe(1);
+    expect(state.next?.id).toBe("tools-2");
+  });
+
   it("returns to E3 when it is the only started lesson", () => {
-    expect(ethicsLearningState(lessons, [ruling]).next?.id).toBe(IDS[2]);
-    expect(ethicsLearningState(lessons, [ruling, completed(IDS[2]!)]).next?.id).toBe(IDS[0]);
+    expect(sectionLearningState("ethics", lessons, [ruling]).next?.id).toBe(IDS[2]);
+    expect(sectionLearningState("ethics", lessons, [ruling, completed(IDS[2]!)]).next?.id).toBe(IDS[0]);
   });
 
   it("has no next lesson only once every published lesson is complete", () => {
-    const state = ethicsLearningState(lessons, IDS.map(completed));
+    const state = sectionLearningState("ethics", lessons, IDS.map(completed));
     expect(state.done).toBe(4);
     expect(state.total).toBe(4);
     expect(state.allComplete).toBe(true);
@@ -89,7 +104,7 @@ describe("Ethics learning path", () => {
 
   it("keeps empty and draft-only paths incomplete", () => {
     for (const input of [[], lessons.map((lesson) => ({ ...lesson, status: "draft" as const }))]) {
-      const state = ethicsLearningState(input, IDS.map(completed));
+      const state = sectionLearningState("ethics", input, IDS.map(completed));
       expect(state.total).toBe(0);
       expect(state.done).toBe(0);
       expect(state.allComplete).toBe(false);

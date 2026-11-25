@@ -1,27 +1,23 @@
 /**
  * WP2.4 Home warm-up ("Rules or Learned?"):
- * 4 cards, one at a time, with the Confidence Dial in the check bar, and a
- * one-line calibration readout after card 4. Answers count toward progress.
+ * Four cards, one at a time, with a score after the last card.
+ * Answers count toward progress.
  * After a check: ✓ on the right choice, ✗ on a wrong pick, the why, then Next.
  * Also exports the one-click link to the sample student's progress.
  */
 import { useEffect, useRef, useState } from "react";
-import type { Confidence } from "../../core/contracts/vocab";
-import { scoreFactual } from "../../core/scoring";
+import { factualRevealSummary, type FactualRevealSummary } from "../../core/selectors";
 import { getClientStore } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "../checks/CheckBar";
-import { ConfidenceDial } from "../checks/ConfidenceDial";
 
 import { WARMUP_CARDS, WARMUP_CHOICES, WARMUP_QUESTION, type WarmupPick } from "./warmup-cards";
 
 export function HomeWarmup() {
   const [index, setIndex] = useState(0);
   const [pick, setPick] = useState<WarmupPick | null>(null);
-  const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [revealed, setRevealed] = useState(false);
-  /** Whether this card's answer earned XP (only a first answer can). */
-  const [counted, setCounted] = useState(true);
-  const [history, setHistory] = useState<Array<{ confidence: Confidence; correct: boolean }>>([]);
+  const [reward, setReward] = useState<FactualRevealSummary | null>(null);
+  const [totalRight, setTotalRight] = useState(0);
 
   const promptRef = useRef<HTMLParagraphElement>(null);
   const focusPrompt = useRef(false);
@@ -43,47 +39,39 @@ export function HomeWarmup() {
   const correct = card !== undefined && pick === card.answer;
 
   const submitCard = () => {
-    if (!card || pick === null || confidence === null || revealed) return;
+    if (!card || pick === null || revealed) return;
     const store = getClientStore();
-    const answeredBefore = store
-      .mineEvents()
-      .some((e) => e.type === "check.answered" && e.checkId === card.id);
-    setCounted(!answeredBefore);
+    const at = Date.now();
     setRevealed(true);
-    setHistory((prev) => [...prev, { confidence, correct: pick === card.answer }]);
+    if (correct) setTotalRight((total) => total + 1);
     store.record({
       type: "check.answered",
-      at: Date.now(),
+      at,
       lessonId: "home-warmup",
       checkId: card.id,
-      confidence,
-      correct: pick === card.answer,
+      correct,
     });
+    setReward(factualRevealSummary(store.mineEvents(), card.id, at));
   };
 
   const nextCard = () => {
     focusPrompt.current = true;
     setIndex((i) => i + 1);
     setPick(null);
-    setConfidence(null);
     setRevealed(false);
   };
 
-  const certainCalls = history.filter((h) => h.confidence === 0.95);
-  const certainRight = certainCalls.filter((h) => h.correct).length;
-  const totalRight = history.filter((h) => h.correct).length;
-
-  const xpNote = !counted
-    ? "No new XP: only your first answer to a card counts."
-    : correct
-      ? `+${scoreFactual(true)} XP`
-      : "No XP this time: XP comes from a right first answer.";
+  const xpNote = !reward?.first
+    ? "You already answered this card."
+    : reward.xp
+      ? `+${reward.xp} XP`
+      : "No XP this time. See why below.";
 
   return (
     <section id="warm-up" className="comp-box warmup" aria-labelledby="warmup-title">
       <div className="warmup__head">
         <h2 id="warmup-title" className="warmup__title">
-          Try one now
+          15-second warm-up
         </h2>
         <span className="warmup__count">
           {finished ? "Done" : `Card ${index + 1} of ${WARMUP_CARDS.length}`}
@@ -104,7 +92,7 @@ export function HomeWarmup() {
                 disabled={revealed}
                 data-result={
                   revealed
-                    ? choice.value === card.answer
+                    ? correct && choice.value === card.answer
                       ? "correct"
                       : choice.value === pick
                         ? "wrong"
@@ -119,9 +107,8 @@ export function HomeWarmup() {
           </div>
           {!revealed ? (
             <CheckBar active docked={pick !== null}>
-              <ConfidenceDial value={confidence} onChange={setConfidence} />
               <CheckAnswerButton
-                hint={pick === null ? "Pick an answer first" : confidence === null ? "Choose how sure you are" : undefined}
+                hint={pick === null ? "Pick an answer first" : undefined}
                 onClick={submitCard}
               />
             </CheckBar>
@@ -133,9 +120,10 @@ export function HomeWarmup() {
                   <span className="status" data-status={correct ? "ok" : "bad"}>
                     <span aria-hidden="true">{correct ? "✓" : "✗"}</span> {correct ? "Right" : "Not quite"}
                   </span>
-                  <span className="check-reveal__xp">{xpNote}</span>
+                  <span className={reward?.xp ? "check-reveal__xp" : undefined}>{xpNote}</span>
+                  {reward?.streak && <span>Correct streak: {reward.streak}</span>}
                 </p>
-                <p>{card.why}</p>
+                <p>{!correct && <strong>{WARMUP_CHOICES.find((choice) => choice.value === card.answer)?.label}. </strong>}{card.why}</p>
               </>
             )}
           </div>
@@ -150,9 +138,7 @@ export function HomeWarmup() {
       ) : (
         <div className="warmup__done" role="status">
           <p className="warmup__readout" tabIndex={-1} ref={promptRef}>
-            {certainCalls.length > 0
-              ? `You said 95% sure ${certainCalls.length} ${certainCalls.length === 1 ? "time" : "times"} and were right ${certainRight}.`
-              : `You got ${totalRight} of ${history.length} right without saying 95% sure once.`}
+            You got {totalRight} of {WARMUP_CARDS.length} right.
           </p>
           <p className="warmup__next">See how these answers count toward your progress.</p>
           <div className="comp-row">
@@ -168,9 +154,8 @@ export function HomeWarmup() {
               onClick={() => {
                 focusPrompt.current = true;
                 setIndex(0);
-                setHistory([]);
+                setTotalRight(0);
                 setPick(null);
-                setConfidence(null);
                 setRevealed(false);
               }}
             >
@@ -187,12 +172,9 @@ export function SampleProfileLink() {
   return (
     <a
       className="button button--quiet sample-link"
-      href="/progress/"
-      onClick={() => {
-        getClientStore().setActive("sample");
-      }}
+      href="/progress/?profile=sample"
     >
-      See a sample student’s progress
+      See sample progress
     </a>
   );
 }

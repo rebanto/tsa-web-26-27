@@ -69,6 +69,7 @@ describe("skill badges", () => {
   it("Policy Architect needs both policy rulings and three lenses", () => {
     const two = [ruling("e4-ruling-writing", 1, ["consent"], "A", "A"), ruling("e4-ruling-evidence", 2, ["disclosure"], "B", "B")];
     expect(earned(two)).toEqual([]);
+    expect(badges(two, { lessonIds: [] }).find((badge) => badge.id === "policy-architect")).toMatchObject({ progress: 4, target: 5 });
     const three = [ruling("e4-ruling-writing", 1, ["consent", "verification"], "A", "A"), ruling("e4-ruling-evidence", 2, ["disclosure"], "B", "B")];
     expect(earned(three)).toEqual(["policy-architect"]);
   });

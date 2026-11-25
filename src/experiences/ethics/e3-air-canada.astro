@@ -1,0 +1,140 @@
+---
+/**
+ * Ethics case 3: a tribunal walkthrough. You enter exhibits into the record one
+ * by one (the question, the two conflicting answers, the refund request), read
+ * the note on cause, then deliver your ruling. The record grows; nothing closes.
+ */
+import "../../checks";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
+import { CaseRuling } from "../../components/ethics/CaseRuling";
+import { ChoiceReply } from "../../components/ethics/ChoiceReply";
+import CaseClose from "../../components/ethics/CaseClose.astro";
+import { caseSteps, checkSources } from "../../components/ethics/case-page";
+import { source as findSource } from "../../core/content";
+import "../../styles/ethics-case.css";
+import "../../styles/e3-tribunal.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+const { lesson, all, url, previous, next } = Astro.props;
+const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const [opening, cause, deliberate] = steps;
+type Fact = { heading: string; fact: string; source?: string; decision?: { prompt: string; choices: { label: string; reply: string }[] } };
+const facts = (lesson.figure.config as { steps: Fact[] }).steps;
+const [asked, conflict, request] = facts;
+// The conflict exhibit holds two statements: the chatbot's reply, then the linked page.
+const split = conflict?.fact.indexOf(". ") ?? -1;
+const chatbotSaid = conflict && split > 0 ? conflict.fact.slice(0, split + 1) : conflict?.fact;
+const pageSaid = conflict && split > 0 ? conflict.fact.slice(split + 2) : undefined;
+const decision = findSource("moffatt-v-air-canada-2024");
+const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
+const position = cases.findIndex((l) => l.id === lesson.id) + 1;
+const docket = [
+  { mark: "A", title: asked?.heading ?? "The question" },
+  { mark: "B", title: conflict?.heading ?? "Two answers" },
+  { mark: "C", title: request?.heading ?? "The request" },
+  { mark: "§", title: cause?.title ?? "Separate the answer from its cause" },
+  { mark: "R", title: "Your ruling" },
+];
+---
+
+<article class="case-page e3" data-case={lesson.id}>
+  <header class="e3-caption">
+    <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
+    <div class="e3-caption__court">
+      <p class="e3-caption__body">{decision?.container}</p>
+      <p class="e3-caption__style">Moffatt <span>v.</span> Air Canada</p>
+      <p class="e3-caption__cite"><a href="/references/#moffatt-v-air-canada-2024">2024 BCCRT 149</a></p>
+    </div>
+    <h1>{lesson.title}</h1>
+  </header>
+
+  <section class="e3-opening" aria-labelledby="e3-opening-title">
+    <h2 id="e3-opening-title" class="e3-label">Opening</h2>
+    {opening && <div class="case-page-prose e3-opening__prose" set:html={opening.html} />}
+    {lesson.predict && lesson.predictChoices && (
+      <div class="e3-predict"><PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} /></div>
+    )}
+  </section>
+
+  <div class="e3-record" data-stages data-stages-mode="accumulate">
+    <nav class="e3-docket" aria-label="The record">
+      <p class="e3-label">The record</p>
+      <ol>
+        {docket.map((entry, i) => (
+          <li><a href={`#e3-entry-${i}`} data-stage-go={i}><span class="e3-docket__mark" aria-hidden="true">{entry.mark}</span><span>{entry.title}</span></a></li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="e3-sheets">
+      <section class="e3-exhibit" id="e3-entry-0" data-stage aria-labelledby="e3-x0">
+        <p class="e3-exhibit__tab">Exhibit A</p>
+        <h2 id="e3-x0" data-stage-focus tabindex="-1">{asked?.heading}</h2>
+        <p class="e3-exhibit__fact">{asked?.fact}</p>
+        <p class="e3-exhibit__src">From the decision, <a href="/references/#moffatt-v-air-canada-2024">2024 BCCRT 149</a></p>
+        <button type="button" class="button" data-variant="primary" data-stage-next hidden>Enter exhibit B</button>
+      </section>
+
+      <section class="e3-exhibit" id="e3-entry-1" data-stage aria-labelledby="e3-x1">
+        <p class="e3-exhibit__tab">Exhibit B</p>
+        <h2 id="e3-x1" data-stage-focus tabindex="-1">{conflict?.heading}</h2>
+        <div class="e3-versus">
+          <div class="e3-versus__side">
+            <p class="e3-versus__who">The chatbot's reply</p>
+            <p>{chatbotSaid}</p>
+          </div>
+          <p class="e3-versus__vs" aria-hidden="true">≠</p>
+          <div class="e3-versus__side">
+            <p class="e3-versus__who">The policy page it linked to</p>
+            <p>{pageSaid}</p>
+          </div>
+        </div>
+        <p class="e3-exhibit__src">Both summaries come from the decision. It doesn't say how the chatbot produced the reply.</p>
+        {conflict?.decision && (
+          <div class="e3-choice">
+            <ChoiceReply client:visible kicker="Before you pay" prompt={conflict.decision.prompt} choices={conflict.decision.choices} />
+          </div>
+        )}
+        <button type="button" class="button" data-variant="primary" data-stage-next hidden>Enter exhibit C</button>
+      </section>
+
+      <section class="e3-exhibit" id="e3-entry-2" data-stage aria-labelledby="e3-x2">
+        <p class="e3-exhibit__tab">Exhibit C</p>
+        <h2 id="e3-x2" data-stage-focus tabindex="-1">{request?.heading}</h2>
+        <p class="e3-exhibit__fact">{request?.fact}</p>
+        <p class="e3-exhibit__src">From the decision, <a href="/references/#moffatt-v-air-canada-2024">2024 BCCRT 149</a></p>
+        <button type="button" class="button" data-variant="primary" data-stage-next hidden>Read the note on cause</button>
+      </section>
+
+      <section class="e3-note" id="e3-entry-3" data-stage aria-labelledby="e3-x3">
+        <p class="e3-label">Note on the record</p>
+        <h2 id="e3-x3" data-stage-focus tabindex="-1">{cause?.title}</h2>
+        {cause && <div class="case-page-prose" set:html={cause.html} />}
+        <button type="button" class="button" data-variant="primary" data-stage-next hidden>Deliver your ruling</button>
+      </section>
+
+      <section class="e3-bench" id="e3-entry-4" data-stage aria-labelledby="e3-x4">
+        <p class="e3-label">The bench</p>
+        <h2 id="e3-x4" data-stage-focus tabindex="-1">{deliberate?.title ?? "Decide who should answer for it"}</h2>
+        {deliberate && <div class="case-page-prose" set:html={deliberate.html} />}
+        <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+          allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+          labels={["Ruling 1 · Liability", "Ruling 2 · Safeguards"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+      </section>
+    </div>
+  </div>
+
+  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="If you run a support bot" />
+</article>
+
+<script>
+  import "../../components/ethics/stages";
+</script>

@@ -38,8 +38,8 @@ export interface ProgressStore {
   mineEvents(): readonly ProgressEvent[];
   active(): ProfileId;
   setActive(profile: ProfileId): void;
-  /** Always records into `mine`, even while the sample is shown. */
-  record(event: ProgressEvent): void;
+  /** Records into the learner's profile. A builder derives its event from the latest saved history. */
+  record(event: ProgressEvent | ((events: readonly ProgressEvent[]) => ProgressEvent)): void;
   exportCode(): string;
   /** Replaces `mine` with the events in a code. Throws on an invalid code. */
   importCode(code: string): void;
@@ -140,9 +140,8 @@ export function createStore(options: {
         storage.setItem(STORAGE_KEY, raw);
         stateRaw = raw;
       } catch {
-        // Storage full or blocked: keep working in memory. Storage no longer
-        // matches this state, so the next commit reads it again as before.
-        stateRaw = null;
+        // The write failed. Keep the last observed storage text as the baseline
+        // so another answer can build on this tab's in-memory history.
       }
     }
     notify();
@@ -162,10 +161,10 @@ export function createStore(options: {
     mineEvents: () => state.events,
     active: () => state.active,
     setActive: (profile) => commit((current) => ({ ...current, active: profile })),
-    record: (event) => {
-      const valid = ProgressEvent.parse(event);
-      commit((current) => ({ ...current, events: [...current.events, valid] }));
-    },
+    record: (event) => commit((current) => {
+      const valid = ProgressEvent.parse(typeof event === "function" ? event(current.events) : event);
+      return { ...current, events: [...current.events, valid] };
+    }),
     exportCode: () => toBase64Url(JSON.stringify({ v: SCHEMA_VERSION, events: state.events })),
     importCode: (code) => {
       let payload: unknown;

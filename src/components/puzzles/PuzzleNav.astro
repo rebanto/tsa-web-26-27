@@ -1,0 +1,11 @@
+---
+const links = [
+  { href: "/puzzles/", name: "Play" },
+  { href: "/puzzles/stats/", name: "Stats & archive" },
+  { href: "/puzzles/leaderboards/", name: "Leaderboards" },
+];
+const active = links.slice(1).find(({ href }) => Astro.url.pathname.startsWith(href))?.href ?? links[0]?.href;
+---
+<nav class="pz-nav" aria-label="Puzzles">
+  {links.map(({ href, name }) => <a href={href} aria-current={active === href ? "page" : undefined}>{name}</a>)}
+</nav>

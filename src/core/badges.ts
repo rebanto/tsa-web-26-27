@@ -46,8 +46,8 @@ export const BADGES: readonly BadgeSpec[] = [
   { id: "model-breaker", name: "Model Breaker", criteria: "Get both checks in Train & break a classifier right the first time." },
   { id: "token-counter", name: "Token Counter", criteria: "Get both checks in Tokens, next word & hallucinations right the first time." },
   { id: "matchmaker", name: "Matchmaker", criteria: "Match all three school tasks to the right tool the first time." },
-  { id: "citation-sleuth", name: "Citation Sleuth", criteria: "Get both checks in Hallucination Autopsy right the first time." },
-  { id: "model-detective", name: "Model Detective", criteria: "Get both checks in Model Detective right the first time." },
+  { id: "citation-sleuth", name: "Citation Sleuth", criteria: "Get both checks in Hallucination autopsy & citation sleuth right the first time." },
+  { id: "model-detective", name: "Model Detective", criteria: "Get both checks in Model detective & safe prompting right the first time." },
   {
     id: "calibrated-thinker",
     name: "Calibrated Thinker",
@@ -62,51 +62,47 @@ export const BADGES: readonly BadgeSpec[] = [
   { id: "course-complete", name: "Course Complete", criteria: "Finish every lesson in all three parts." },
 ];
 
-function allRightFirstTime(events: readonly ProgressEvent[], checkIds: readonly string[]): boolean {
-  const first = new Map(firstAnswers(events).map((a) => [a.checkId, a.correct]));
-  return checkIds.every((id) => first.get(id) === true);
-}
-
-const RULES: Record<BadgeId, (events: readonly ProgressEvent[], ctx: BadgeContext) => boolean> = {
-  "time-traveler": (e) => allRightFirstTime(e, ["f1-check-era", "f1-check-sort"]),
-  "model-breaker": (e) => allRightFirstTime(e, ["f2-check-wrong-labels", "f2-check-overfit"]),
-  "token-counter": (e) => allRightFirstTime(e, ["f3-check-token-tax", "f3-check-likely-true"]),
-  matchmaker: (e) => allRightFirstTime(e, ["t1-check-biology", "t1-check-none", "t1-check-algebra"]),
-  "citation-sleuth": (e) => allRightFirstTime(e, ["t3-check-count", "t3-check-citation"]),
-  "model-detective": (e) => allRightFirstTime(e, ["t4-check-evidence", "t4-check-redact"]),
-  "calibrated-thinker": (e) => {
-    const buckets = calibration(firstAnswers(e));
-    const n = buckets.reduce((sum, b) => sum + b.n, 0);
-    if (n < CALIBRATED_MIN_ANSWERS) return false;
-    const total = buckets.reduce((sum, b) => sum + (b.meanScore ?? 0) * b.n, 0);
-    return total / n >= CALIBRATED_MIN_SCORE;
-  },
-  "open-mind": (e) => firstRulings(e).some((r) => r.initialCall !== r.finalCall),
-  "policy-architect": (e) => {
-    const policy = firstRulings(e).filter((r) => r.checkId === "e4-ruling-writing" || r.checkId === "e4-ruling-evidence");
-    return policy.length === 2 && new Set(policy.flatMap((r) => r.lenses)).size >= POLICY_MIN_LENSES;
-  },
-  "course-complete": (e, { lessonIds }) => {
-    const done = completedLessons(e);
-    return lessonIds.length > 0 && lessonIds.every((id) => done.has(id));
-  },
-};
+const CHECK_GROUPS = {
+  "time-traveler": ["f1-check-era", "f1-check-sort"],
+  "model-breaker": ["f2-check-wrong-labels", "f2-check-overfit"],
+  "token-counter": ["f3-check-token-tax", "f3-check-likely-true"],
+  "matchmaker": ["t1-check-biology", "t1-check-none", "t1-check-algebra"],
+  "citation-sleuth": ["t3-check-count", "t3-check-citation"],
+  "model-detective": ["t4-check-evidence", "t4-check-redact"],
+} satisfies Partial<Record<BadgeId, string[]>>;
 
 export interface BadgeStatus extends BadgeSpec {
   earned: boolean;
+  progress: number;
+  target: number;
 }
 
 export function badges(events: readonly ProgressEvent[], ctx: BadgeContext): BadgeStatus[] {
-  return BADGES.map((spec) => ({ ...spec, earned: RULES[spec.id](events, ctx) }));
+  const answers = firstAnswers(events);
+  const correct = new Set(answers.filter((answer) => answer.correct).map((answer) => answer.checkId));
+  const buckets = calibration(answers);
+  const n = buckets.reduce((sum, bucket) => sum + bucket.n, 0);
+  const score = buckets.reduce((sum, bucket) => sum + (bucket.meanScore ?? 0) * bucket.n, 0);
+  const rulings = firstRulings(events);
+  const policy = rulings.filter((r) => r.checkId === "e4-ruling-writing" || r.checkId === "e4-ruling-evidence");
+  const lenses = new Set(policy.flatMap((r) => r.lenses));
+  const done = completedLessons(events);
+  // Multi-part badges count each specified requirement up to its threshold.
+  const progressByRule = {
+    "calibrated-thinker": [Math.min(n, CALIBRATED_MIN_ANSWERS) + Number(n > 0 && score / n >= CALIBRATED_MIN_SCORE), CALIBRATED_MIN_ANSWERS + 1],
+    "open-mind": [Number(rulings.some((r) => r.initialCall !== r.finalCall)), 1],
+    "policy-architect": [policy.length + Math.min(lenses.size, POLICY_MIN_LENSES), 2 + POLICY_MIN_LENSES],
+    "course-complete": [ctx.lessonIds.filter((id) => done.has(id)).length, Math.max(1, ctx.lessonIds.length)],
+  } as const satisfies Record<Exclude<BadgeId, keyof typeof CHECK_GROUPS>, readonly [number, number]>;
+
+  return BADGES.map((spec) => {
+    const checks = CHECK_GROUPS[spec.id as keyof typeof CHECK_GROUPS];
+    const [progress, target] = checks
+      ? [checks.filter((id) => correct.has(id)).length, checks.length]
+      : progressByRule[spec.id as keyof typeof progressByRule];
+    return { ...spec, earned: progress === target, progress, target };
+  });
 }
 
 /** Check ids a badge depends on, so tests can prove each still exists in a lesson. */
-export const BADGE_CHECK_IDS: readonly string[] = [
-  "f1-check-era", "f1-check-sort",
-  "f2-check-wrong-labels", "f2-check-overfit",
-  "f3-check-token-tax", "f3-check-likely-true",
-  "t1-check-biology", "t1-check-none", "t1-check-algebra",
-  "t3-check-count", "t3-check-citation",
-  "t4-check-evidence", "t4-check-redact",
-  "e4-ruling-writing", "e4-ruling-evidence",
-];
+export const BADGE_CHECK_IDS: readonly string[] = [...Object.values(CHECK_GROUPS).flat(), "e4-ruling-writing", "e4-ruling-evidence"];
