@@ -5,7 +5,7 @@
  * case's own look lives in its own file (e1-flag.css, e2-consent.css, ...).
  */
 .case-page {
-  --case-serif: Georgia, "Iowan Old Style", "Noto Serif", "Times New Roman", serif;
+  --case-serif: var(--font-text); /* one typeface on every page (visual.md) */
   --case-measure: var(--measure);
   max-width: var(--wide);
   margin-inline: auto;
@@ -43,8 +43,6 @@
 }
 .case-rulings .check-card + .check-card { margin-top: 0; }
 .case-ruling { scroll-margin-top: var(--space-6); }
-.case-ruling[data-upcoming] > :not(.case-ruling__label) { opacity: 0.62; }
-.case-ruling[data-upcoming]:focus-within > * { opacity: 1; }
 .case-ruling__label {
   margin: 0 0 var(--space-2);
   font-family: var(--font-mono);

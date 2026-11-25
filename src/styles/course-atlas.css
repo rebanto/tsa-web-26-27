@@ -1,7 +1,5 @@
 .atlas {
   --waypoint: var(--tap);
-  max-width: var(--wide);
-  margin-inline: auto;
   min-width: 0;
 }
 
@@ -436,7 +434,7 @@
   gap: var(--space-4);
   margin-block: var(--space-2) var(--space-6);
   padding-bottom: var(--space-5);
-  border-bottom: 3px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
 }
 .atlas__kicker {
   margin: 0;
@@ -446,7 +444,7 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
-.atlas__heading h1 { margin: 0; font-size: var(--step-5); letter-spacing: var(--tracking-display); line-height: 1; }
+.atlas__heading h1 { margin: 0; font-size: var(--section-title); letter-spacing: var(--tracking-display); line-height: 1; }
 .atlas__heading .atlas__lede { margin: 0; max-width: 34rem; color: var(--ink-muted); font-size: var(--step-1); line-height: var(--leading-tight); }
 .atlas__spec {
   display: flex;
@@ -537,6 +535,8 @@
 .atlas__step:has(h3 a:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .atlas__step-goal { margin: var(--space-2) 0 0; max-width: 40ch; color: var(--ink-muted); font-size: var(--step--1); line-height: 1.45; }
 .atlas__step .button { margin-top: var(--space-3); min-height: var(--tap); }
+.atlas__step .atlas__step-goal { margin-block: var(--space-4) var(--space-3); }
+.atlas__step-open { margin: var(--space-2) 0 0; color: var(--accent); font-size: var(--step--1); font-weight: var(--weight-strong); }
 
 @media (min-width: 45rem) {
   .atlas__path { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
@@ -545,7 +545,10 @@
   .atlas__sketch { padding: var(--space-3) var(--space-4); }
 }
 @media (min-width: 64rem) {
-  .atlas__path { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .atlas__path { grid-template-columns: repeat(var(--labs, 4), minmax(0, 1fr)); }
+  .atlas__step { grid-template-rows: auto 1fr; }
+  .atlas__step-copy { display: flex; flex-direction: column; }
+  .atlas__step-open, .atlas__step .button { margin-top: auto; align-self: start; }
   /* The benches are joined in order by a rail behind them. */
   .atlas__path { position: relative; }
   .atlas__step:not(:last-child)::before {

@@ -70,6 +70,8 @@
   --step-3: 1.728rem; /* 28px h2 */
   --step-4: 2.0736rem; /* 33px h1 */
   --step-5: 2.488rem; /* 40px the one display line, if any */
+  /* The title of each section index: the same size in all three. */
+  --section-title: clamp(2.5rem, 6vw, 4rem);
   /* Kept for older pages; same as --step-5. */
   --step-display: var(--step-5);
   --tracking-display: -0.025em;

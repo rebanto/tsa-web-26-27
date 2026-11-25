@@ -1,8 +1,6 @@
 /* The Ethics casebook docket: masthead + bench record, docket entries, bench guide. */
 .docket {
-  --case-serif: Georgia, "Iowan Old Style", "Noto Serif", "Times New Roman", serif;
-  max-width: var(--wide);
-  margin-inline: auto;
+  --case-serif: var(--font-text); /* one typeface on every page (visual.md) */
   overflow-wrap: break-word;
   font-variant-numeric: lining-nums;
 }
@@ -12,7 +10,7 @@
   display: grid;
   gap: var(--space-5);
   padding-block: var(--space-2) var(--space-6);
-  border-bottom: 3px double var(--ink);
+  border-bottom: 2px solid var(--ink);
 }
 .docket__kicker,
 .docket__section,
@@ -31,8 +29,8 @@
 .docket h1 {
   margin: 0 0 var(--space-3);
   font-family: var(--case-serif);
-  font-size: calc(var(--step-5) * 1.3);
-  font-weight: 600;
+  font-size: var(--section-title);
+  font-weight: 700;
   line-height: 1;
   letter-spacing: var(--tracking-display);
 }
@@ -41,7 +39,6 @@
   margin: 0 0 var(--space-5);
   font-family: var(--case-serif);
   font-size: var(--step-2);
-  font-style: italic;
   line-height: 1.3;
   color: var(--ink-muted);
 }
