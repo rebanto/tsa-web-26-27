@@ -80,8 +80,8 @@ export function BenchHero() {
           </p>
           {deciding && (
             <p className="bn-hero-card__why">
-              Its deciding clue was <strong className="mono">{deciding.word}</strong>, {odds(deciding.weight)} more common in your{" "}
-              {deciding.weight > 0 ? "Positive" : "Negative"} reviews.
+              Its deciding clue was <strong className="mono">{deciding.word}</strong>, which it now rates {odds(deciding.weight)} more likely in a{" "}
+              {deciding.weight > 0 ? "Positive" : "Negative"} review.
               {isShortcut && " That's a food, not an opinion."}
               {unseen.length > 0 && <> It had never seen <span className="mono">{unseen.join(", ")}</span>, so it skipped {unseen.length === 1 ? "it" : "them"}.</>}
             </p>

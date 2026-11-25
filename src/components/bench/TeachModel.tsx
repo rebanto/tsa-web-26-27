@@ -189,7 +189,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
         <section className="bn-panel bn-panel--model" aria-labelledby="bn-model-title">
           <h2 id="bn-model-title" className="bn-panel__title">What it learned</h2>
           {canTest ? (
-            <ClueChart model={model} caption={`Strongest clues from your ${taught.length} examples. Each one says how many times more common the word was in one label's reviews.`}
+            <ClueChart model={model} caption={`Strongest clues from your ${taught.length} examples. Each one says how many times more likely the model thinks the word is in a review of one label.`}
               highlight={results && score !== null && score < QUIZ_DECK.length ? [...SHORTCUT_WORDS] : []} />
           ) : (
             <p className="bn-empty">
@@ -226,14 +226,14 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
               <p>
                 One of its strongest clues is <strong className="mono">{shortcut.word}</strong>, a food, not an opinion. In your examples
                 it appeared in {shortcut.pos} Positive and {shortcut.neg} Negative {shortcut.pos + shortcut.neg === 1 ? "review" : "reviews"}, so the model
-                treats it as {Math.abs(shortcut.weight) < 1e-9 ? "neutral" : `${LABEL_NAME[shortcut.weight > 0 ? "pos" : "neg"]} evidence`}.
+                treats it as {Math.abs(shortcut.weight) < 1e-9 ? "neutral" : `${LABEL_NAME[shortcut.weight > 0 ? "pos" : "neg"]} evidence`}.{" "}
                 {flipped === 0
                   ? "Your labels were fine. The pattern was in which reviews you were given."
                   : `You labeled ${flipped} ${flipped === 1 ? "review" : "reviews"} differently from us, and it learned from those too, but the food pattern was already in the reviews you were given.`}
               </p>
               <p>
                 A rule that works on the examples you trained on but fails on new ones is what researchers call a <a href={`${referencesHref}#geirhos-2020-shortcut`}>shortcut</a>.
-                {stage === "fix" && nextFix ? " Label the counterexamples on the left, or write your own, then test again." : ""}
+                {stage === "fix" && nextFix ? " Label the counterexamples in Your examples, or write your own, then test again." : ""}
               </p>
             </div>
           )}

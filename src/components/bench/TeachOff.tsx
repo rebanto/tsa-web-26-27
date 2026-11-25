@@ -152,6 +152,7 @@ export function TeachOff() {
             <span className="bn-reveal__dash" aria-hidden="true">–</span>
             <span className="visually-hidden">, </span>
             <span className="bn-reveal__side"><strong>{b.score}</strong> <span className="bn-reveal__who">{players[1]}</span></span>
+            <span className="visually-hidden">. </span>
             <span className="bn-reveal__verdict">{verdict}</span>
           </>
         ) : (

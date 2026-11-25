@@ -127,12 +127,13 @@ Each one says what a judge does in 60 seconds, why it sticks, the lesson mechani
 
 | Area | Change | Files |
 | --- | --- | --- |
-| Home | The first screen is a live Teach the Model mini experiment. A "On the Bench" row follows. Sections, puzzles, Human or AI? and the warm-up stay. | `src/pages/index.astro`, `src/components/bench/BenchHero.tsx`, `src/styles/bench.css` |
-| Navigation | A Bench link takes the place of the Human or AI? link in the header and More menu. Bench lists Human or AI?, which is still at `/play/`. | `src/components/chrome/SiteChrome.tsx` |
+| Home | The first screen is a live Teach the Model mini experiment. An "On the Bench" row follows, with the daily puzzle beside it. Sections, puzzles and the warm-up stay. The Human or AI? teaser moves to the Bench page. | `src/pages/index.astro`, `src/components/bench/BenchHero.tsx`, `src/styles/bench.css` |
+| Navigation | In the desktop header, Bench takes the place of the Human or AI? link and is highlighted on `/play/` too. The phone tab bar gains a fifth tab, Bench. More still lists Human or AI?, which stays at `/play/`. | `src/components/chrome/SiteChrome.tsx`, `src/styles/chrome.css` |
 | Bench | New index with Teach the Model, Teach-off, Human or AI? and the daily puzzle. | `src/pages/bench/*.astro` |
 | Lesson ends | F2 and E5 end with a link to the Bench experiment that extends them. | `src/components/bench/BenchLink.astro` and one line each in `LessonEnd.astro` and `CaseClose.astro` |
 | Progress | A notebook section lists each finished lesson's finding (its `takeaway.so`, as written) and your Bench results. | `src/components/progress/ProgressView.tsx`, `src/pages/progress.astro` |
-| Sources | Adds Appendix B to the Jurafsky & Martin note and adds `geirhos-2020-shortcut`. | `content/sources/*.yaml` |
+| Sources | Adds Appendix B to the Jurafsky & Martin note and adds `geirhos-2020-shortcut`. | `content/sources/fundamentals.yaml` |
+| Screenshots | Chrome at 360×800 and 1366×768, light mode. | `docs/webmaster/screenshots/concept/` |
 
 Not changed: lesson content, checks, XP, scoring, puzzles, recordings and the backend. The teach-before-test branch edits inside lesson experience pages, and this branch touches only the shared lesson-end components, with one line each.
 

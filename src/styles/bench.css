@@ -44,7 +44,9 @@
 .bn-labeler__button:disabled { opacity: 0.45; cursor: not-allowed; }
 .bn-labeler__mark { font-size: 1.3em; line-height: 1; }
 .bn-labeler__button kbd { font-size: var(--step--2); color: inherit; background: transparent; border-color: currentColor; opacity: 0.75; }
-@media (pointer: coarse) { .bn-labeler__button kbd { display: none; } }
+@media (pointer: coarse), (max-width: 599px) { .bn-labeler__button kbd { display: none; } }
+.bn-labeler__button { min-width: 0; }
+.bn-teach { min-width: 0; }
 
 /* ---- Card ---- */
 .bn-card { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--paper-raised); border: 1px solid var(--rule-strong); border-radius: var(--radius-3); }
@@ -72,7 +74,7 @@
 }
 
 /* ---- Layout ---- */
-.bn-teach__grid { display: grid; gap: var(--space-5); }
+.bn-teach__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .bn-panel { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
 .bn-panel__title { margin: 0; font-size: var(--step--1); font-weight: 700; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--ink-muted); }
 .bn-panel--model { padding: var(--stage-pad); background: var(--paper-sunk); border-radius: var(--radius-3); }
@@ -208,7 +210,8 @@
 @media (min-width: 900px) { .bn-reveal__models { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
 
 /* ---- About blocks on Bench pages ---- */
-.bn-about { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--ink); display: grid; gap: var(--space-5); }
+.bn-about { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 1px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.bn-about pre { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bn-about h2 { margin: 0; font-size: var(--step-3); }
 .bn-about__cols { display: grid; gap: var(--space-5); }
 .bn-about__cols h3 { margin: 0 0 var(--space-2); font-size: var(--step-0); }
@@ -288,3 +291,6 @@
 .nb__bench h3 span { color: var(--ink-muted); font-weight: 500; font-size: var(--step--1); }
 .nb__bench ul { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--space-1); }
 .nb__bench a { font-weight: 650; }
+
+/* Lists on the Bench are layout, not prose: lift base.css's reading measure. */
+.bn-shelf, .bn-judged-list, .bn-pick__grid, .bn-clues__list, .bn-taught__list, .bn-reveal__picks, .bn-steps, .nb__list { max-width: none; }
