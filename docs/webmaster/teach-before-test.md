@@ -16,12 +16,12 @@ Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/
 | F2 Train & break a classifier | 2 | ✅ ✅ | — | Teach Bob (a wow piece, not a gap) |
 | F3 Tokens, next word & hallucinations | 2 | ✅ ✅ | 🛠 Generation loop on the Mars reply | — |
 | F4 Context window | 2 | ✅ ✅ | — | — |
-| F5 Temperature (draft; experience in PR #54) | 2 | ✅ ✅ | — | Apply the Details sheet after #54 merges |
+| F5 Temperature | 2 | ✅ ✅ | — | Give F5 its own experience page (PR #54) |
 | T1 Tool guide & matchmaker | 3 | ✅ 🔴 ✅ | — | An "assignment rule" filter that can say Use no AI |
 | T2 Prompts & studying | 2 | 🛠 🟡 | 🛠 Prompt golf | A balance-scale step for the recall check |
 | T3 Hallucination autopsy | 2 | ✅ ✅ | — | — |
 | T4 Model detective | 2 | ✅ 🔴 | — | A redaction bench |
-| T5 Prompt injection (draft) | 2 | ✅ ✅ | — | Prompt Wars on the recorded grid (wow) |
+| T5 Prompt injection | 2 | ✅ ✅ | — | Prompt Wars on the recorded grid (wow) |
 | E1 False accusations | 2 | ✅ 🟡 | — | Evidence locker sort |
 | E2 Fakes & consent | 2 | ✅ ✅ | — | — |
 | E3 Air Canada | 2 | ✅ 🟡 | — | Replay Moffatt's question through each safeguard |
@@ -82,9 +82,9 @@ New visitors had to wade through *How this works* panels, source lists, provenan
 | `f4-check-outside` | Tokens outside the window have no effect at all; they don't fade. | `ForgettingChat`: send messages one at a time and watch message 1's tiles cross out as they leave the 45-token window. | ✅ |
 | `f4-check-fix` | Restating an instruction puts it back inside the window. | **Restate the rule in the last message** switch: the new copy appears inside the window while message 1 stays crossed out. | ✅ |
 
-### F5 Temperature (draft)
+### F5 Temperature
 
-Draft on main. Its own experience page is in Aarav's open [PR #54](https://github.com/rebanto/tsa-web-26-27/pull/54), so it isn't touched here.
+Shipped in PR #57. Its own experience page is in Aarav's open [PR #54](https://github.com/rebanto/tsa-web-26-27/pull/54), so it isn't touched here.
 
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ Follow-up: once #54 merges, swap F5's inline *How this works* for a `DetailsLink
 
 **Fix for `t4-check-redact` (follow-up): a redaction bench.** A fictional draft prompt (different names and details from the check) where the learner taps words to strike them. A live "what the helper still knows" panel shows the request still has a topic and a hint style, while the struck details are gone. A second panel uses E6's dated retention facts (Gemini keeps personal chats for about two months with History off; registry `gemini-apps-privacy-hub`) to show where an unredacted prompt could end up. It borrows **The Prompt Challenge** idea of editing a prompt toward a goal. It's deterministic and uses fictional people only.
 
-### T5 Prompt injection & AI defense (draft)
+### T5 Prompt injection & AI defense
 
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |

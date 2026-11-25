@@ -106,12 +106,22 @@
     "logsumexp",
     "multinomial",
     "probs",
-    "softmax"
+    "softmax",
+    "Awad",
+    "AMCE",
+    "AMCEs",
+    "COMPAS",
+    "promptgolf",
+    "haspopup",
+    "substitut"
   ],
   "overrides": [
     {
       "filename": "src/core/backend/database.types.ts",
-      "words": ["fkey", "Postgrest"]
+      "words": [
+        "fkey",
+        "Postgrest"
+      ]
     }
   ]
 }
