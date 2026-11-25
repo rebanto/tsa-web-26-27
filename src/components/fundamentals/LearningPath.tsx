@@ -116,6 +116,17 @@ function LessonSketch({ id }: { id: string }) {
       </svg>
     );
   }
+  if (id.startsWith("f11-")) {
+    // The four boxes: two right, two dashed mistakes.
+    return (
+      <svg viewBox="0 0 160 64">
+        <rect x="48" y="6" width="30" height="24" rx="3" className="sk-fill" />
+        <rect x="82" y="6" width="30" height="24" rx="3" className="sk-wash sk-accent-stroke" />
+        <rect x="48" y="34" width="30" height="24" rx="3" className="sk-wash sk-accent-stroke" />
+        <rect x="82" y="34" width="30" height="24" rx="3" className="sk-paper" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 160 64">
       <rect x="10" y="20" width="140" height="24" rx="4" className="sk-paper" />
