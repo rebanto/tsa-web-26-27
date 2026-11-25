@@ -33,7 +33,7 @@ const steps = lessonSteps(await Astro.slots.render("default"), lesson);
 
   <div class="fx-desk__desk">
     <div class="fx-desk__side">
-      <div class="fx-predict">
+      <div class="fx-predict" id="step-predict-title" tabindex="-1">
         {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
       </div>
       <section aria-labelledby="desk-try">
