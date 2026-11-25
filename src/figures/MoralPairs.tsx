@@ -24,8 +24,8 @@ export function MoralPairs({ sourceHref }: { sourceHref: string }) {
   };
 
   return (
-    <div className="mm">
-      <ol className="mm__meter" aria-label="Dilemmas">
+    <div className="moral">
+      <ol className="moral__meter" aria-label="Dilemmas">
         {DILEMMAS.map((d, i) => (
           <li key={d.id} data-state={picks[d.id] ? "done" : i === index ? "now" : undefined}>
             <span className="visually-hidden">{d.factor}: {picks[d.id] ? "chosen" : i === index ? "current" : "not yet"}</span>
@@ -34,59 +34,59 @@ export function MoralPairs({ sourceHref }: { sourceHref: string }) {
       </ol>
 
       {!done ? (
-        <fieldset className="mm__pair" key={dilemma.id}>
-          <legend className="mm__legend">
-            <span className="mm__count mono">Dilemma {index + 1} of {DILEMMAS.length}</span>
-            <span ref={heading} tabIndex={-1} className="mm__q">The brakes fail. Who should your car spare?</span>
+        <fieldset className="moral__pair" key={dilemma.id}>
+          <legend className="moral__legend">
+            <span className="moral__count mono">Dilemma {index + 1} of {DILEMMAS.length}</span>
+            <span ref={heading} tabIndex={-1} className="moral__q">The brakes fail. Who should your car spare?</span>
           </legend>
-          <div className="mm__options">
+          <div className="moral__options">
             {(["a", "b"] as const).map((side) => (
-              <button key={side} type="button" className="mm__option" onClick={() => choose(side)}>
-                <span className="mm__spare">{dilemma[side].spare}</span>
-                <span className="mm__detail">{dilemma[side].detail}</span>
+              <button key={side} type="button" className="moral__option" onClick={() => choose(side)}>
+                <span className="moral__spare">{dilemma[side].spare}</span>
+                <span className="moral__detail">{dilemma[side].detail}</span>
               </button>
             ))}
           </div>
           {index > 0 && (
-            <button type="button" className="mm__back" onClick={() => setIndex(index - 1)}>Back to dilemma {index}</button>
+            <button type="button" className="moral__back" onClick={() => setIndex(index - 1)}>Back to dilemma {index}</button>
           )}
         </fieldset>
       ) : (
-        <div className="mm__result">
-          <h3 ref={heading} tabIndex={-1} className="mm__result-title">Your car&apos;s rule</h3>
-          <ol className="mm__rule">
+        <div className="moral__result">
+          <h3 ref={heading} tabIndex={-1} className="moral__result-title">Your car&apos;s rule</h3>
+          <ol className="moral__rule">
             {DILEMMAS.map((d) => picks[d.id] && <li key={d.id}>{d.rule[picks[d.id]!]}</li>)}
           </ol>
 
-          <h4 className="mm__sub">Beside {STUDY.decisions} decisions</h4>
-          <p className="mm__note">
+          <h4 className="moral__sub">Beside {STUDY.decisions} decisions</h4>
+          <p className="moral__note">
             MIT&apos;s Moral Machine collected {STUDY.decisions} decisions like these from {STUDY.places} countries and territories.
             You matched the study&apos;s global direction on {agree} of {answered}. Neither is a right answer.
           </p>
-          <ul className="mm__compare">
+          <ul className="moral__compare">
             {DILEMMAS.map((d) => {
               const mine = picks[d.id];
               return (
                 <li key={d.id} data-match={mine === d.crowd || undefined}>
-                  <p className="mm__factor">{d.factor} <span className="mm__strength" data-strength={d.strength}>{d.strength === "strongest" ? "one of the 3 strongest" : d.strength}</span></p>
-                  <p className="mm__line">
-                    <span className="mm__who">You</span> {mine ? d[mine].spare.replace(/^Spare/, "spared") : "skipped"}
-                    <span className="mm__who">Study</span> {d[d.crowd].spare.replace(/^Spare/, "leaned to spare")}
+                  <p className="moral__factor">{d.factor} <span className="moral__strength" data-strength={d.strength}>{d.strength === "strongest" ? "one of the 3 strongest" : d.strength}</span></p>
+                  <p className="moral__line">
+                    <span className="moral__who">You</span> {mine ? d[mine].spare.replace(/^Spare/, "spared") : "skipped"}
+                    <span className="moral__who">Study</span> {d[d.crowd].spare.replace(/^Spare/, "leaned to spare")}
                   </p>
-                  <p className="mm__finding">{d.finding}</p>
+                  <p className="moral__finding">{d.finding}</p>
                 </li>
               );
             })}
           </ul>
 
-          <h4 className="mm__sub">Where people and rules split</h4>
-          <p className="mm__note">{STUDY.clusterIntro}</p>
-          <ul className="mm__splits">
+          <h4 className="moral__sub">Where people and rules split</h4>
+          <p className="moral__note">{STUDY.clusterIntro}</p>
+          <ul className="moral__splits">
             {STUDY.clusters.map((c) => <li key={c}>{c}</li>)}
             <li>{STUDY.rule9}</li>
           </ul>
-          <p className="mm__note">{STUDY.caveat} <a href={sourceHref}>Awad et al., 2018</a></p>
-          <p className="mm__so"><strong>So:</strong> a machine that decides about people runs on someone&apos;s rule, and people disagree about the rule. The risk score below has the same problem with numbers instead of crashes: two groups picked two different meanings of &ldquo;fair.&rdquo;</p>
+          <p className="moral__note">{STUDY.caveat} <a href={sourceHref}>Awad et al., 2018</a></p>
+          <p className="moral__so"><strong>So:</strong> a machine that decides about people runs on someone&apos;s rule, and people disagree about the rule. The risk score below has the same problem with numbers instead of crashes: two groups picked two different meanings of &ldquo;fair.&rdquo;</p>
           <button type="button" className="button" onClick={() => { setPicks({}); setIndex(0); }} aria-describedby={`${id}-reset`}>Start over</button>
           <span id={`${id}-reset`} className="visually-hidden">Clears your five choices. Nothing was saved.</span>
         </div>
