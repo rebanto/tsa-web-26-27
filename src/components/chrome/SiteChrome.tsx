@@ -29,6 +29,8 @@ export interface SiteHeaderProps {
   runningHead?: {
     full: string;
     short: string;
+    /** Lesson pages: show the Details control that opens the lesson's Details sheet. */
+    details?: boolean;
   };
 }
 
@@ -237,7 +239,7 @@ function RunningHead({
   runningHead,
   currentPath,
 }: {
-  runningHead: { full: string; short: string };
+  runningHead: { full: string; short: string; details?: boolean };
   currentPath: string;
 }) {
   const parent = SECTIONS.find((s) => currentPath.startsWith(`/${s}/`) && currentPath !== `/${s}/`);
@@ -270,6 +272,17 @@ function RunningHead({
           <span className="running-head__full">{render(runningHead.full)}</span>
           <span className="running-head__short">{render(runningHead.short)}</span>
         </p>
+        {runningHead.details && (
+          // Opens the lesson's Details sheet (src/components/lesson/LessonDetails.astro), whose
+          // script handles the click. It stays hidden until that script is ready.
+          <button type="button" className="running-head__details" data-details-open="" aria-haspopup="dialog" aria-controls="lesson-details">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+              <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
+              <path d="M9.5 2.5v11" stroke="currentColor" strokeWidth="1.25" />
+            </svg>
+            Details
+          </button>
+        )}
       </div>
     </div>
   );

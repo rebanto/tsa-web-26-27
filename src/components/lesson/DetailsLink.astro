@@ -1,0 +1,18 @@
+---
+/**
+ * A quiet in-flow pointer into the lesson's Details sheet ("How this works", "Sources").
+ * A real link to the section, so it still works without JavaScript; with it, the sheet
+ * opens at that section. See LessonDetails.astro.
+ */
+import type { DetailsPart } from "./details-ids";
+
+interface Props {
+  to: DetailsPart;
+  class?: string;
+}
+const { to, class: className } = Astro.props;
+---
+
+<a class:list={["details-link", className]} href={`#${to}`} data-details-open={to} aria-haspopup="dialog"><slot /><span class="details-link__mark" aria-hidden="true">
+  <svg viewBox="0 0 16 16" width="14" height="14" focusable="false"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.25" /><path d="M9.5 2.5v11" stroke="currentColor" stroke-width="1.25" /></svg>
+</span></a>
