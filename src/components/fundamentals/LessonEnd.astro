@@ -6,10 +6,10 @@
  * Each experience gives it its own heading and look through `variant`.
  */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import { source as findSource } from "../../core/content";
 import { LessonChecks } from "../checks/LessonChecks";
 import TakeawayCard from "../lesson/TakeawayCard.astro";
 import MechanismLinks from "../lesson/MechanismLinks.astro";
+import DetailsLink from "../lesson/DetailsLink.astro";
 import { checkSourcesFor } from "./lesson-parts";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -61,12 +61,7 @@ const headingId = `${lesson.id}-end-title`;
     <MechanismLinks lesson={{ ...lesson, url }} all={all} />
     {lesson.sources.length > 0 && (
       <aside class="fx-end__sources" aria-label="Lesson sources">
-        <details class="disclosure">
-          <summary>Sources ({lesson.sources.length})</summary>
-          <ul>
-            {lesson.sources.map((id) => <li><a href={`/references/#${id}`}>{findSource(id)?.title ?? id}</a></li>)}
-          </ul>
-        </details>
+        <DetailsLink to="details-sources">Sources ({lesson.sources.length})</DetailsLink>
       </aside>
     )}
   </div>

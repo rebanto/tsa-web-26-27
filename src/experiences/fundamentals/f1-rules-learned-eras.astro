@@ -9,7 +9,7 @@ import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { recordedOutput } from "../../core/recorded";
 import { NextTokenFan } from "../../figures/NextTokenFan";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
-import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { F1EraTimeline } from "../../components/fundamentals/F1EraTimeline";
 import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
@@ -60,7 +60,7 @@ const corpus =
     )}
   </F1EraTimeline>
 
-  {lesson.figure.howItWorks && <div class="fx-eras__how"><HowThisWorks panel={lesson.figure.howItWorks} /></div>}
+  {lesson.figure.howItWorks && <p class="fx-eras__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
 
   <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="eras" heading="Sort the machines" lede="Which ones follow written rules, and which ones learned from examples?" />
 </article>
