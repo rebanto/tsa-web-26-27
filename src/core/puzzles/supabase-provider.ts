@@ -2,7 +2,7 @@ import * as backend from "../backend/supabase";
 import type { BoardScope, LeaderboardProvider, OnlineBoard } from "./leaderboard";
 
 const nicknamePattern = /^[A-Za-z0-9][A-Za-z0-9_-]{2,19}$/;
-const nicknameRules = "Use 3–20 letters, numbers, underscores or hyphens, starting with a letter or number.";
+const nicknameRules = "Use 3 to 20 letters, numbers, underscores or hyphens. Start with a letter or number.";
 let profileRequest: ReturnType<typeof initializeProfile> | undefined;
 
 async function initializeProfile() {

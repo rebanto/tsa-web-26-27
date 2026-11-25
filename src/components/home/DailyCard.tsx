@@ -59,9 +59,9 @@ function Round({ puzzle, today }: { puzzle: Puzzle; today: string }) {
   const solution = options.find(({ id }) => puzzle.solution.includes(id));
   const reason = puzzle.explanation.split(/(?<=[.!?])\s/)[0];
   return (
-    <section className="daily-card" aria-label="Today’s puzzle">
+    <section className="daily-card" aria-label="Today's puzzle">
       <div className="daily-card__head">
-        <a href={puzzleUrl(puzzle.id)}>Today’s puzzle</a>
+        <a href={puzzleUrl(puzzle.id)}>Today's puzzle</a>
         <span>Starter · {PUZZLE_LABELS[puzzle.type].name}</span>
       </div>
       <h2>{puzzle.prompt}</h2>

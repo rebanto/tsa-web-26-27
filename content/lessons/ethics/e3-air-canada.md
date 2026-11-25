@@ -2,7 +2,7 @@
 id: e3-air-canada
 section: ethics
 order: 3
-title: "Who's responsible? (Air Canada)"
+title: "Who's responsible for Air Canada's chatbot?"
 status: shipped
 predict: "The airline's chatbot and policy page disagree about a refund. Which would you turn to while booking?"
 predictChoices:
@@ -11,10 +11,10 @@ predictChoices:
   - label: "The policy page"
     reply: "See what the written policy says, then compare it with what the passenger was told."
   - label: "An airline employee"
-    reply: "Think about exactly what you’d ask a person to confirm as the case unfolds."
+    reply: "What would you ask an airline employee to confirm?"
 takeaway:
   howItWorks: "The chatbot gave instructions that conflicted with Air Canada's fare policy. The ruling leaves the chatbot's design unknown."
-  so: "If you run a support bot, decide who will keep its answers accurate and where it should send people when it can't confirm a policy."
+  so: "If you run a support bot, decide who will keep its answers accurate. Decide where it should send people when it can't confirm a policy."
   sources: [moffatt-v-air-canada-2024]
 because: [next-token-probability]
 figure:
@@ -77,12 +77,12 @@ sources: [moffatt-v-air-canada-2024]
 terms: ["Five Ethical Lenses"]
 ---
 
-<!-- step: Compare the airline’s answers -->
+<!-- step: Compare the airline's answers -->
 
 You're buying a ticket to get to a funeral. The chatbot says you can ask for a lower fare after you fly. Its link says the opposite. That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
 
 1. Enter each exhibit into the record and compare the two instructions.
-2. Choose what you’d do before paying and read the trade-off.
+2. Choose what you'd do before paying and read the trade-off.
 3. Enter the last exhibit to see what Moffatt did.
 
 <!-- figure -->

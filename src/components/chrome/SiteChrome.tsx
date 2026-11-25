@@ -76,7 +76,7 @@ const UTILITY_LINKS = [
   { href: "/puzzles/", label: "Puzzles" },
   { href: "/play/", label: "Human or AI?" },
   { href: "/progress/", label: "Progress" },
-  { href: "/cheat-sheet/", label: "Cheat Sheet" },
+  { href: "/cheat-sheet/", label: "Cheat sheet" },
   { href: "/references/", label: "References" },
 ] as const;
 
@@ -186,7 +186,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                       <li key={section} className="mobile-meter__row" data-current={section === activeSection || undefined}>
                         <a href={`/${section}/`} aria-current={section === activeSection ? "page" : undefined}>
                           {info.name}
-                          {section === activeSection && <span className="mobile-meter__here">You’re here</span>}
+                          {section === activeSection && <span className="mobile-meter__here">You're here</span>}
                         </a>
                         <span className="mobile-meter__count">
                           {c.done} of {c.total}
@@ -284,7 +284,7 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
     currentPath.startsWith("/ethics/") || currentPath.startsWith("/practice/");
   const moreLinks = [
     { href: "/play/", label: "Human or AI?" },
-    { href: "/cheat-sheet/", label: "Cheat Sheet" },
+    { href: "/cheat-sheet/", label: "Cheat sheet" },
     { href: "/references/", label: "References" },
     { href: "/about/", label: "About" },
   ];

@@ -83,7 +83,7 @@ export const ENERGY_LINES: EnergyLine[] = [
     low: PRINTED.geminiNarrowWh,
     high: PRINTED.geminiComprehensiveWh,
     value: "0.10 to 0.24 Wh",
-    measured: "The median Gemini app text prompt in May 2025, by Google’s own two methods: 0.10 Wh counting only the AI chips at work, 0.24 Wh adding host computers, idle machines and data-center overhead. Google says no independent third party has verified it.",
+    measured: "The median Gemini app text prompt in May 2025, by Google's own two methods: 0.10 Wh counting only the AI chips at work, 0.24 Wh adding host computers, idle machines and data-center overhead. Google says no independent third party has verified it.",
     sourceId: "elsworth-2025-gemini-energy",
     credit: "Elsworth et al. (Google), 2025; Google Cloud blog",
   },
@@ -95,7 +95,7 @@ export const ENERGY_LINES: EnergyLine[] = [
     low: whPerUse(PRINTED.imageGenerationKwhPer1000),
     high: whPerUse(PRINTED.leastEfficientImageKwhPer1000),
     value: "2.9 Wh on average, 11.49 Wh for the least efficient",
-    measured: "Eight open image generators (Stable Diffusion and similar) on one cloud GPU, one image each. The low end is the average, not the most efficient model, which the paper doesn’t give.",
+    measured: "Eight open image generators (Stable Diffusion and similar) on one cloud GPU, one image each. The low end is the average, not the most efficient model, which the paper doesn't give.",
     sourceId: "luccioni-2024-power-hungry",
     credit: "Luccioni, Jernite & Strubell, FAccT 2024, Table 2 and §4.1",
   },
@@ -159,7 +159,7 @@ export interface PrivacyCard {
 
 export const TOPIC_LABEL: Record<PrivacyLine["topic"], string> = {
   training: "Trains AI on your chats?",
-  kept: "How long it’s kept",
+  kept: "How long it's kept",
   people: "Can people read it?",
   choices: "What you can choose",
 };
@@ -171,10 +171,10 @@ export const PRIVACY: PrivacyCard[] = [
     plan: "Personal Google account",
     checkedOn: "2026-11-24",
     lines: [
-      { topic: "training", text: "A Gemini History setting decides whether your future chats train Google’s AI models. With it off, a chat you send feedback on can still be used. Temporary chats aren’t used for training.", sourceId: "gemini-apps-privacy-hub" },
+      { topic: "training", text: "A Gemini History setting decides whether your future chats train Google's AI models. With it off, a chat you send feedback on can still be used. Temporary chats aren't used for training.", sourceId: "gemini-apps-privacy-hub" },
       { topic: "kept", text: "History deletes itself after 18 months unless you pick 3 months, 36 months or never. With History off, chats are still kept about 2 months.", sourceId: "gemini-apps-privacy-hub" },
       { topic: "people", text: "Yes, some chats, whatever your settings. A chat a reviewer saw is kept up to 3 years, even if you delete it.", sourceId: "gemini-apps-privacy-hub" },
-      { topic: "choices", text: "Turn off training, use a temporary chat, or shorten auto-delete. Google asks you not to enter anything you wouldn’t want a reviewer to see.", sourceId: "gemini-apps-privacy-hub" },
+      { topic: "choices", text: "Turn off training, use a temporary chat, or shorten auto-delete. Google asks you not to enter anything you wouldn't want a reviewer to see.", sourceId: "gemini-apps-privacy-hub" },
     ],
   },
   {
@@ -183,9 +183,9 @@ export const PRIVACY: PrivacyCard[] = [
     plan: "Gemini for Education (school Google account)",
     checkedOn: "2026-11-24",
     lines: [
-      { topic: "training", text: "No. Google says school data isn’t used to train AI models.", sourceId: "gemini-for-education" },
-      { topic: "kept", text: "Your school’s admins decide: 3, 18 or 36 months (18 by default). With history off, up to 72 hours.", sourceId: "workspace-gemini-privacy-hub" },
-      { topic: "people", text: "Google says school data isn’t reviewed by people.", sourceId: "gemini-for-education" },
+      { topic: "training", text: "No. Google says school data isn't used to train AI models.", sourceId: "gemini-for-education" },
+      { topic: "kept", text: "Your school's admins choose 3, 18 or 36 months. The default is 18 months. With history off, they can keep chats for up to 72 hours.", sourceId: "workspace-gemini-privacy-hub" },
+      { topic: "people", text: "Google says school data isn't reviewed by people.", sourceId: "gemini-for-education" },
       { topic: "choices", text: "Admins decide whether chats are saved and for how long. Ask your school what it set.", sourceId: "workspace-gemini-privacy-hub" },
     ],
   },
@@ -195,9 +195,9 @@ export const PRIVACY: PrivacyCard[] = [
     plan: "ChatGPT Free (personal account)",
     checkedOn: "2026-11-24",
     lines: [
-      { topic: "training", text: "Yes by default. You can turn off “Improve the model for everyone.” After a thumbs up or down, that whole chat may still be used for training.", sourceId: "openai-data-controls" },
+      { topic: "training", text: "Yes by default. You can turn off \"Improve the model for everyone.\" After a thumbs up or down, that whole chat may still be used for training.", sourceId: "openai-data-controls" },
       { topic: "kept", text: "Saved chats stay until you delete them. A temporary chat stays out of history, but OpenAI may keep a copy up to 30 days for safety.", sourceId: "openai-temporary-chat" },
-      { topic: "people", text: "The pages we checked don’t say.", sourceId: "openai-data-controls", unknown: true },
+      { topic: "people", text: "The pages we checked don't say.", sourceId: "openai-data-controls", unknown: true },
       { topic: "choices", text: "Turn off training, use a temporary chat, export your data or delete your account in Settings.", sourceId: "openai-data-controls" },
     ],
   },
@@ -209,8 +209,8 @@ export const PRIVACY: PrivacyCard[] = [
     lines: [
       { topic: "training", text: "Not by default, OpenAI says.", sourceId: "openai-data-controls" },
       { topic: "kept", text: "The workspace can set its own retention rules.", sourceId: "openai-data-controls" },
-      { topic: "people", text: "The pages we checked don’t say.", sourceId: "openai-data-controls", unknown: true },
-      { topic: "choices", text: "You can’t delete a managed account yourself. Ask the workspace owner.", sourceId: "openai-data-controls" },
+      { topic: "people", text: "The pages we checked don't say.", sourceId: "openai-data-controls", unknown: true },
+      { topic: "choices", text: "You can't delete a managed account yourself. Ask the workspace owner.", sourceId: "openai-data-controls" },
     ],
   },
 ];

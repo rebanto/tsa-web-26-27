@@ -64,7 +64,7 @@ describe("lesson steps and answer reveals", () => {
 
   it("shows one-key hints numbered like the options", () => {
     const html = renderToStaticMarkup(createElement(LessonChecks, { lessonId: "lesson-a", section: "fundamentals", checks: [mc("one")] }));
-    expect(html).toContain("<kbd>Enter</kbd> check");
+    expect(html).toContain("<kbd>Enter</kbd> to check");
     expect(html).toMatch(/mc-option__key[^>]*>1</);
   });
 

@@ -39,8 +39,8 @@ function AddFriend({ friendCode, onAdded }: { friendCode: string; onAdded: () =>
       onAdded();
     } catch (error) {
       setMessage(error && typeof error === "object" && "code" in error && error.code === "22023"
-        ? "That code doesn’t match another player."
-        : "Couldn’t add your friend. Try again.");
+        ? "That code doesn't match another player."
+        : "Couldn't add your friend. Try again.");
     } finally {
       setPending(false);
     }
@@ -50,7 +50,7 @@ function AddFriend({ friendCode, onAdded }: { friendCode: string; onAdded: () =>
     <p>Your friend code is <strong>{friendCode}</strong>. Share it with people you want to compete with.</p>
     <form className="pz-board-tools" onSubmit={submit}>
       <label className="pz-scope">Friend code <input value={code} onChange={(event) => setCode(event.target.value)}
-        autoComplete="off" spellCheck={false} required pattern="[A-Fa-f0-9]{10}" title="Ten letters A–F or digits" /></label>
+        autoComplete="off" spellCheck={false} required pattern="[A-Fa-f0-9]{10}" title="Ten characters. Use letters A through F or digits." /></label>
       <button type="submit" className="button" disabled={pending}>{pending ? "Adding friend…" : "Add friend"}</button>
     </form>
     {message && <p role="status">{message}</p>}
@@ -68,14 +68,14 @@ function OnlineResults({ tab, scope }: { tab: "Friends" | "Global"; scope: strin
     return () => { current = false; };
   }, [scope, tab, retry]);
   if (!data) return <p role="status">Loading scores…</p>;
-  if (data === "error") return <div role="status"><p>Scores couldn’t be loaded.</p><button className="button" onClick={() => { setData(null); setRetry(retry + 1); }}>Try again</button></div>;
+  if (data === "error") return <div role="status"><p>Scores couldn't be loaded.</p><button className="button" onClick={() => { setData(null); setRetry(retry + 1); }}>Try again</button></div>;
   if (data.status === "sign-in-required") return <div className="pz-board-empty">
     <h2>Choose a nickname to compete</h2>
     <button type="button" className="button" onClick={() => { setData(null); setRetry(retry + 1); }}>Choose nickname</button>
   </div>;
   if (data.status !== "ready") return <div className="pz-board-empty">
     <h2>{tab === "Friends" ? "Friends leaderboard coming soon" : "Global leaderboard coming soon"}</h2>
-    <p>{tab === "Friends" ? "Your friends’ scores will appear here when accounts are connected." : "Online rankings will appear here when competition opens."}</p>
+    <p>{tab === "Friends" ? "Your friends' scores will appear here when accounts are connected." : "Online rankings will appear here when competition opens."}</p>
     <a className="pz-link" href="/puzzles/">Play a puzzle →</a>
   </div>;
   return <>
@@ -118,7 +118,7 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
           <div className="pz-dashboard-grid"><section><h2>Personal bests</h2><Records rows={local.personalBests} titles={titles} /></section>
           <section><h2>Fastest solves</h2><Records rows={local.fastest} titles={titles} /></section></div>
         </> : <div className="pz-board-empty"><h2>{scope ? "No record for this puzzle yet" : "Set your first personal best"}</h2>
-          <p>Solve a puzzle without a hint to place your time on this device’s board.</p>
+          <p>Solve a puzzle without a hint to place your time on this device's board.</p>
           <a className="button button--primary" href={scope ? "/puzzles/" + scope + "/" : "/puzzles/"}>Play a puzzle →</a></div>}
     </div>
   </div>;

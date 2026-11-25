@@ -88,7 +88,7 @@ const docket = [
         <h2 id="e3-x1" data-stage-focus tabindex="-1">{conflict?.heading}</h2>
         <div class="e3-versus">
           <div class="e3-versus__side">
-            <p class="e3-versus__who">The chatbot’s reply</p>
+            <p class="e3-versus__who">The chatbot's reply</p>
             <p>{chatbotSaid}</p>
           </div>
           <p class="e3-versus__vs" aria-hidden="true">≠</p>
@@ -97,7 +97,7 @@ const docket = [
             <p>{pageSaid}</p>
           </div>
         </div>
-        <p class="e3-exhibit__src">Both summarized from the decision. The decision doesn’t say how the chatbot produced its words.</p>
+        <p class="e3-exhibit__src">Both summaries come from the decision. It doesn't say how the chatbot produced the reply.</p>
         {conflict?.decision && (
           <div class="e3-choice">
             <ChoiceReply client:visible kicker="Before you pay" prompt={conflict.decision.prompt} choices={conflict.decision.choices} />

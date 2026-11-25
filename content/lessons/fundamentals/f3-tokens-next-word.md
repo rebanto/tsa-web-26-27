@@ -16,7 +16,7 @@ predictChoices:
 mechanisms: [tokens, next-token-probability]
 takeaway:
   howItWorks: "A tokenizer turns text into numbered pieces. The model uses those pieces to predict what comes next, one token at a time."
-  so: "The split changes how much text fits in a prompt. A likely reply still needs a source when the facts matter."
+  so: "How the tokenizer splits text changes what fits in a prompt. Check a reply against a source when the facts matter."
   sources: [openai-key-concepts, petrov-2023, jurafsky-martin-slp]
 figure:
   number: "4.3"
@@ -79,7 +79,7 @@ checks:
         - "The model’s confidence after it checked a reference"
         - "The share of the model’s training text that mentions Paris"
       answer: 0
-    explanation: "The model scored “Paris” as a likely start to its reply. We can check that Paris is the capital of France using a separate source. The recorder just picked the top token."
+    explanation: "The model scored \"Paris\" as a likely start to its reply. We can check that Paris is the capital of France using a separate source. The recorder just picked the top token."
     sources: [qwen25-1-5b-instruct, jurafsky-martin-slp, ville-de-paris-capital]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-22"

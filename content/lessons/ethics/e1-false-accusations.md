@@ -19,7 +19,7 @@ takeaway:
   sources: [liang-2023, al-ali-2026]
 figure:
   number: "4.11"
-  title: "Human or AI? · Six excerpts"
+  title: "Human or AI? Six excerpts"
   interaction: judge
   composition: custom
   component: E1Authorship
@@ -48,15 +48,15 @@ checks:
   - id: e1-ruling-flag
     type: ruling
     theme: false-accusation
-    prompt: "A detector flags a classmate’s essay. What should the teacher do with the flag?"
+    prompt: "A detector flags a classmate's essay. What should the teacher do with the flag?"
     payload:
-      options: ["Open a private review and ask about the writing process", "Ignore the flag and check the class’s usual process evidence", "Delay the grade until an independent reviewer looks at the work"]
+      options: ["Open a private review and ask about the writing process", "Ignore the flag and check the class's usual process evidence", "Delay the grade until an independent reviewer looks at the work"]
       newEvidence: "Al Ali and colleagues found no systematic bias against non-native writers in their tested Czech detectors and datasets. The tested detectors included models that worked without scoring next-token predictability."
     explanation: "Weigh how urgently teachers need to review concerns, what a flag costs the writer, and what evidence would justify action. Would you treat this score differently if you knew the detector had been tested on your assignment type?"
     sources: [liang-2023, al-ali-2026]
     outcome: "The studies found different results in different settings. In the English study, all seven detectors flagged 18 of the 91 human-written TOEFL essays. The Czech study found no consistent disadvantage for its non-native Czech writers. Neither study establishes who wrote this essay."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
-    counterArgument: "Ignoring every flag could mean skipping a useful lead in a large class with little time for individual review. A private review with consistent standards can act on a lead while preserving the student’s chance to respond."
+    counterArgument: "Ignoring every flag could mean skipping a useful lead in a large class with little time for individual review. A teacher can follow up in private and apply the same standards to each student. The student still gets a chance to respond."
   - id: e1-ruling-review
     type: ruling
     theme: false-accusation
@@ -75,7 +75,7 @@ terms: ["Five Ethical Lenses", Classifier, False positive, "Perplexity (text mea
 
 <!-- step: Face the flag -->
 
-Your teacher’s screen says “likely AI.” You wrote every sentence. What evidence would let you make your case?
+Your teacher's screen says "likely AI." You wrote every sentence. What evidence would let you make your case?
 
 <!-- step: Guess who wrote it -->
 
@@ -89,12 +89,12 @@ Your teacher’s screen says “likely AI.” You wrote every sentence. What evi
 
 Liang and colleagues ran seven GPT detectors on 91 human-written English TOEFL essays and 88 human-written U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% false positives. They seldom flagged the eighth-grade essays.[@liang-2023]
 
-Some detectors use *perplexity*, a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure. Other detectors can learn different clues from labeled examples. A score alone can’t tell you the writer’s language background.[@liang-2023]
+Some detectors use *perplexity*, a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure. Other detectors can learn different clues from labeled examples. A score alone can't tell you the writer's language background.[@liang-2023]
 
 A later Czech study found different results. It tested some detectors that worked without measuring how predictable the text was.[@al-ali-2026]
 
 <!-- step: Choose evidence for a fair review -->
 
-A draft, a version history, or a conversation about a revision can show how a student worked. Ask what they can reasonably share. Someone who wrote offline may have no version history.
+A draft, a version history, or a conversation about a revision can show how a student worked. Ask what the student can share. Someone who wrote offline may have no version history.
 
 Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your ruling. Who benefits and who bears the cost? Who agreed? What should the student disclose? Did AI replace the skill being tested? What evidence could you verify?

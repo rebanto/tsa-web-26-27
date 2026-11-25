@@ -90,12 +90,12 @@ function RiskScores() {
           {(Object.keys(COMPAS_VIEWS) as Side[]).map((s) => (
             <label key={s}>
               <input type="radio" name={`${name}-side`} value={s} checked={side === s} onChange={() => setSide(s)} />
-              <span>{COMPAS_VIEWS[s].name}’s count</span>
+              <span>{COMPAS_VIEWS[s].name}'s count</span>
             </label>
           ))}
         </fieldset>
         <div className="explorer__cut">
-          <label htmlFor={`${name}-cut`}>Count as “higher risk”</label>
+          <label htmlFor={`${name}-cut`}>Count as "higher risk"</label>
           <input
             id={`${name}-cut`}
             type="range"
@@ -113,7 +113,7 @@ function RiskScores() {
       {highOnly ? (
         <div className="bias__question">
           <p className="bias__q">
-            <strong>Labeled “High”, no new arrest</strong> <span className="bias__outof">out of everyone with no new arrest</span>
+            <strong>Labeled "High", no new arrest</strong> <span className="bias__outof">out of everyone with no new arrest</span>
           </p>
           {side === "propublica" ? (
             <ul className="bias__bars">
@@ -127,11 +127,11 @@ function RiskScores() {
               <Axis labels={["0%", "100%"]} />
             </ul>
           ) : (
-            <p className="explorer__missing">Northpointe’s response doesn’t give this cut in the figures we use. Switch to ProPublica’s count.</p>
+            <p className="explorer__missing">The figures we use from Northpointe don't show this cutoff. Switch to ProPublica's count.</p>
           )}
           <p className="bias__note">
             Moving the line up flags fewer people in both groups. ProPublica still found a gap. Only this one rate is
-            published for this cut in our sources, so the full tables below stay on “Medium or High”.
+            published for this cut in our sources, so the full tables below stay on "Medium or High".
           </p>
         </div>
       ) : view.questions.map((q, index) => (
@@ -170,7 +170,7 @@ function RiskScores() {
         ))}
       </div>
       <p className="bias__note">
-        Tables count “Medium or High” as higher risk. The shaded {view.divides === "rows" ? "row" : "column"} gives {view.name}’s
+        Tables count "Medium or High" as higher risk. The shaded {view.divides === "rows" ? "row" : "column"} gives {view.name}'s
         total for the first comparison. The outline marks the count both sides divide by their own total.
       </p>
 
@@ -205,7 +205,7 @@ function Axis({ labels }: { labels: string[] }) {
 function CountTable({ group, divides, side }: { group: Group; divides: "rows" | "columns"; side: string }) {
   const c = COMPAS_COUNTS[group];
   const shadeRow = divides === "rows";
-  const counted = <span className="visually-hidden"> (in {side}’s count)</span>;
+  const counted = <span className="visually-hidden"> (in {side}'s count)</span>;
   return (
     <table className="bias__table">
       <caption>{GROUP_NAME[group]}</caption>
@@ -221,7 +221,7 @@ function CountTable({ group, divides, side }: { group: Group; divides: "rows" | 
           <th scope="row" data-shade={shadeRow || undefined}>No new arrest</th>
           <td className="mono" data-shade={shadeRow || undefined}>{c.survived.low.toLocaleString("en-US")}{shadeRow && counted}</td>
           <td className="mono" data-shade="" data-both="">
-            {c.survived.high.toLocaleString("en-US")}<span className="visually-hidden"> (in both sides’ counts)</span>
+            {c.survived.high.toLocaleString("en-US")}<span className="visually-hidden"> (in both sides' counts)</span>
           </td>
         </tr>
         <tr>
@@ -241,7 +241,7 @@ function EssayScores() {
     <section className="bias__case" aria-labelledby={`${name}-title`}>
       <h3 className="bias__title" id={`${name}-title`}>e-rater essay scores · GRE argument essays</h3>
       <p className="bias__lead">
-        ETS trained e-rater to predict the scores human raters gave. Each bar is e-rater’s average minus the human
+        ETS trained e-rater to predict the scores human raters gave. Each bar is e-rater's average minus the human
         average, on the 6-point scale. Right of the line: the machine scored higher.
       </p>
       <ul className="bias__bars bias__bars--gap">
@@ -282,7 +282,7 @@ function TokenCounts({ rows, lessonUrl }: { rows: TokenCount[]; lessonUrl?: stri
       <h3 className="bias__title" id={`${name}-title`}>Token counts · one sentence, four languages</h3>
       <p className="bias__lead">
         Four translations of a sentence about a floating needle, split by the cl100k_base tokenizer. More tokens use more of a
-        model’s context window and cost more where a service charges per token.
+        model's context window and cost more where a service charges per token.
       </p>
       <ul className="bias__bars">
         {rows.map((row) => (

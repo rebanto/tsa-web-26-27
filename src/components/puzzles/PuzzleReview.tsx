@@ -44,7 +44,7 @@ export function PuzzleReview({ puzzle, attempt, averageMs, sources, evidence, at
       <Evidence puzzle={puzzle} />
       {drawable
         ? <PuzzleBoard puzzle={puzzle} picked={attempt.answer} review />
-        : <p className="pz-empty-note">This answer came from an earlier version of the puzzle, so it can’t be shown on this board.</p>}
+        : <p className="pz-empty-note">You answered an earlier version of this puzzle. The board can't show that answer.</p>}
       {attribution}
       <div className="pz-review-reason">
         <h3>Why this is the answer</h3>
@@ -56,7 +56,7 @@ export function PuzzleReview({ puzzle, attempt, averageMs, sources, evidence, at
       <dl className="pz-review-metrics">
         <div><dt>Your time</dt><dd>{formatTime(attempt.ms)}</dd></div>
         <div><dt>Par</dt><dd>{formatTime(parMs)}</dd></div>
-        <div><dt>Prior average</dt><dd>{averageMs === null ? "—" : formatTime(averageMs)}</dd></div>
+        <div><dt>Prior average</dt><dd>{averageMs === null ? "No data" : formatTime(averageMs)}</dd></div>
         <div><dt>Hint</dt><dd>{attempt.hintUsed ? "Used" : "Unused"}</dd></div>
       </dl>
     </section>

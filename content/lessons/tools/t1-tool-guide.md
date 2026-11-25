@@ -2,7 +2,7 @@
 id: t1-tool-guide
 section: tools
 order: 1
-title: "Tool Guide & Model Matchmaker"
+title: "Tool guide & model matchmaker"
 status: shipped
 predict: "You need a passage you can cite for a research question. Which tool would you try first?"
 predictChoices:
@@ -14,7 +14,7 @@ predictChoices:
     reply: Look at the solver's row and see what kind of answer you can check.
 takeaway:
   howItWorks: "A chat model generates text from learned patterns. Cited answers bring in source material, and an algebra solver applies math procedures."
-  so: "Decide what you need to check: the wording, a source, or the math. Then pick the method that lets you check it, or do the work yourself."
+  so: "Decide whether you need to check the wording, a source, or the math. Pick a method that lets you check it, or do the work yourself."
   sources: [tool-chatgpt-2026, tool-perplexity-2026, wolfram-algebra-examples]
 because: [rules-vs-learned]
 figure:
@@ -29,7 +29,7 @@ figure:
       - name: "Gemini Notebook (Google)"
         taskGroup: "study-from-notes"
         answerMethod: "looks-up-with-citations"
-        bestForSchool: "Study from class PDFs or notes. Personal access depends on your country's age of consent, and some features are 18+. A school admin can enable access for Workspace for Education users of any age."
+        bestForSchool: "Study from class PDFs or notes. Personal access depends on your country's age of consent. You must be 18 or older to use some functions. A school admin can enable access for Workspace for Education users of any age."
         freeTier: "Up to 50 sources per notebook on Free."
         citations: "Links back to your source material."
         privacyNote: "Google excludes personal notebook content from direct training unless you send feedback. People may review feedback and keep it for up to 3 years. Covered work and school accounts exclude uploads, chats and outputs from human review and model improvement."
@@ -50,7 +50,7 @@ figure:
         bestForSchool: "Generate practice questions from a topic. The minimum age is 13 or your country's required age to consent. Under 18 requires parent or guardian permission."
         freeTier: "ChatGPT Free is a personal plan."
         citations: "Check factual claims against the original source."
-        privacyNote: "Training data sharing is on by default in personal Free, Plus and Pro workspaces. Turn off “Improve the model for everyone” in Data Controls."
+        privacyNote: "Training data sharing is on by default in personal Free, Plus and Pro workspaces. Turn off \"Improve the model for everyone\" in Data Controls."
         checkedOn: "2026-11-23"
         sources: { "How it writes": tool-chatgpt-2026, "Age": openai-terms, "Plans": chatgpt-pricing, "Privacy": openai-data-controls }
       - name: "Claude (Anthropic)"

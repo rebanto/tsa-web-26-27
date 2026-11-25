@@ -56,7 +56,7 @@ function Evidence({ card }: { card: Card }) {
           <a className="ax-link" href={`/references/#${evidence.source}`}>{evidence.sourceLabel}</a>
           {card === "paper" && (
             <>
-              <p>NASA’s short summary says five. Its detailed section lists six, so compare that section with the paper.</p>
+              <p>NASA's short summary says five. Its detailed section lists six, so compare that section with the paper.</p>
               <a className="ax-link" href="/references/#nasa-voyager-2">NASA · Voyager 2 at Neptune</a>
             </>
           )}
@@ -65,7 +65,7 @@ function Evidence({ card }: { card: Card }) {
         <>
           <ol className="ax-lookup">
             <li><span className="mono">1</span> Royal Astronomical Society of Canada: page missing (404).</li>
-            <li><span className="mono">2–3</span> NASA: both redirect to a general planets index.</li>
+            <li><span className="mono">2 to 3</span> Both NASA links redirect to a general planets index.</li>
             <li><span className="mono">4</span> National Academy of Sciences: access denied (403).</li>
           </ol>
           <p>Checked November 23, 2026. These results cover the addresses supplied in the reply.</p>
@@ -151,7 +151,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
                   <span className="ax-claim__n" aria-hidden="true">{index + 1}</span>
                   <div>
                     <p className="ax-claim__label">Claim {index + 1}</p>
-                    <h3 tabIndex={-1}>“{claim.text}”</h3>
+                    <h3 tabIndex={-1}>"{claim.text}"</h3>
                   </div>
                 </div>
                 <Evidence card={claim.card} />

@@ -15,7 +15,7 @@ predictChoices:
 mechanisms: [context-window]
 takeaway:
   howItWorks: "A model reads only the tokens inside its context window. When a chat drops its oldest tokens, the model can no longer use that text to predict what comes next."
-  so: "In a long chat, restate an important instruction near the end instead of trusting the model to remember it."
+  so: "In a long chat, repeat an important instruction near the end so it fits in the model's input."
   sources: [jurafsky-martin-slp, qwen25-1-5b-instruct]
 figure:
   number: "4.4"
@@ -47,7 +47,7 @@ checks:
         - "All of it, because the rule was said earlier in the same chat."
         - "Some of it, because older text fades out slowly."
       answer: 0
-    explanation: "Only tokens inside the window are part of the model’s input. Older text doesn’t fade out a little at a time. Once a token is outside, it has no effect on the next prediction."
+    explanation: "Only tokens inside the window are part of the model's input. Older text doesn't fade out a little at a time. Once a token is outside, it has no effect on the next prediction."
     sources: [jurafsky-martin-slp]
     confidence: true
   - id: f4-check-fix
@@ -59,7 +59,7 @@ checks:
         - "Type your next message in capital letters."
         - "Wait a few messages so the model catches up."
       answer: 0
-    explanation: "Your newest message is inside the window, so the model can use the instruction again. Capital letters and waiting don’t bring old text back into the window."
+    explanation: "Your newest message is inside the window, so the model can use the instruction again. Capital letters and waiting don't bring old text back into the window."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, gpt-tokenizer]
 terms: [Context window, Token]
@@ -71,10 +71,10 @@ terms: [Context window, Token]
 
 A language model can read only so much at once. Its [context window](/cheat-sheet/#term-context-window) is the number of [tokens](/cheat-sheet/#term-token) it can use at once. In a chat, those tokens include your messages and its replies. [@jurafsky-martin-slp]
 
-The Qwen model from Lesson 3 has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample uses 45 tokens so you can watch it fill. Send the messages one at a time and watch message 1. The whole sample fits at 90 tokens, but a longer chat can fill that window too.
+The Qwen model from Lesson 3 has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample uses 45 tokens so you can see when the early messages stop fitting. Send the messages one at a time and watch message 1. The whole sample fits at 90 tokens, but a longer chat can fill that window too.
 
 <!-- step: Bring the rule back -->
 
-Our demo drops the oldest tokens first. Crossed-out text is still on the screen, but it is outside the window. Once a token is left out of the input, the model can't use it for the next prediction. That's how a long chat can seem to “forget” what you said. [@jurafsky-martin-slp]
+Our demo drops the oldest tokens first. Crossed-out text is still on the screen, but it is outside the window. Once a token is left out of the input, the model can't use it for the next prediction. That's how a long chat can seem to "forget" what you said. [@jurafsky-martin-slp]
 
 Restating the rule near the end puts it back in the input. At the end of the chat, turn on **Restate the rule in the last message** and look for the new copy inside the small window, even while message 1 stays crossed out.

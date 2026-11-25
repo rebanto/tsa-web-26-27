@@ -54,7 +54,7 @@ export function ForgettingChat({ lessonId, turns, restated, predict, explain, re
     shown === 0 ? "Nothing sent yet."
       : result.rule === "in" ? "The rule in message 1 is still inside the window."
         : result.rule === "partial" ? "Part of message 1 has slid out of the window."
-          : "Message 1, with the rule, is outside the window. The model can’t read it.";
+          : "Message 1, with the rule, is outside the window. The model can't read it.";
 
   return (
     <div className="forget" data-full={result.outside > 0 || undefined} role="group" aria-labelledby={`${id}-chat`}>

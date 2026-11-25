@@ -35,12 +35,12 @@ const tiles = cases.map(({ data }) => ({ id: data.id, order: data.order, status:
         </a>
       )}
     </div>
-    <aside class="docket__record" aria-label="Your bench record">
-      <h2>Your bench record</h2>
+    <aside class="docket__record" aria-label="Your case record">
+      <h2>Your case record</h2>
       <dl>
         <div><dt>Cases closed</dt><dd><span data-docket-done>0</span><span class="docket__of"> of {initial.total}</span></dd></div>
         <div><dt>Rulings made</dt><dd data-docket-rulings>0</dd></div>
-        <div><dt>Calls changed by new evidence</dt><dd data-docket-shifted>0</dd></div>
+        <div><dt>Rulings changed after new evidence</dt><dd data-docket-shifted>0</dd></div>
       </dl>
       <p class="docket__lens" data-docket-lens hidden></p>
       <p class="docket__sample" data-docket-sample hidden>Showing the sample profile.</p>
@@ -50,7 +50,7 @@ const tiles = cases.map(({ data }) => ({ id: data.id, order: data.order, status:
 
   {cases.length > 0 ? (
     <section aria-labelledby="docket-title">
-      <h2 id="docket-title" class="docket__section">On the docket</h2>
+      <h2 id="docket-title" class="docket__section">Cases</h2>
       <ol class="docket__list">
         {cases.map(({ data, url }, i) => {
           const learning = ETHICS_LEARNING_OUTCOMES[data.id];
@@ -74,7 +74,7 @@ const tiles = cases.map(({ data }) => ({ id: data.id, order: data.order, status:
   ) : <p>These cases are being reviewed. <a href="/">Return home</a>.</p>}
 
   <section class="docket__guide" aria-labelledby="docket-guide-title">
-    <h2 id="docket-guide-title" class="docket__section">Bench guide: five questions every case asks</h2>
+    <h2 id="docket-guide-title" class="docket__section">Five questions for each case</h2>
     <ol>
       {ETHICS_REVIEW_QUESTIONS.map((item) => {
         const related = cases.filter(({ data }) => item.lessonIds.includes(data.id));

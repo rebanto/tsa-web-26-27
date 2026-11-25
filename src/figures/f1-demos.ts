@@ -87,7 +87,7 @@ export const ELIZA_RULES: ElizaRule[] = [
     patternSource: "/\\b(homework|test|exam|grade|school|class)\\b/i",
     pattern: /\b(homework|test|exam|grade|school|class)\b/i,
     template: "Tell me more about your $1.",
-    note: "Keyword trigger for school words—zero understanding.",
+    note: "This rule matches school words and uses a fixed reply.",
   },
   {
     id: "because",

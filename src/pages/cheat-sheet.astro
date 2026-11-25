@@ -1,6 +1,6 @@
 ---
 /**
- * Cheat Sheet: every lesson's takeaway in teaching order (Fundamentals, then
+ * Cheat sheet: every lesson's takeaway in teaching order (Fundamentals, then
  * Tools, then Ethics), then the glossary as a term / definition list. Each
  * term keeps its `#term-<slug>` anchor: lesson <Term> links point at it.
  * Section anchors under Takeaways, an A–Z index under Terms, and a Print
@@ -33,10 +33,10 @@ const lessonById = new Map(all.map((l) => [l.data.id, l]));
 const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${slug(t.term)}`])).entries()];
 ---
 
-<Base title="Cheat Sheet" runningHead={{ full: "Cheat Sheet · Takeaways and terms", short: "Cheat Sheet" }}>
+<Base title="Cheat sheet" runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
   <header class="reference-mast cs-head">
-    <h1>Cheat Sheet</h1>
-    <p class="lede">Every lesson’s takeaway in teaching order, then the terms the lessons use.</p>
+    <h1>Cheat sheet</h1>
+    <p class="lede">Find lesson takeaways in course order. Look up terms below.</p>
     <div class="cs-tools">
       <nav class="reference-jump" aria-label="On this page">
         <a href="#takeaways">Takeaways</a>

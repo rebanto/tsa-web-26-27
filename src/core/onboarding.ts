@@ -8,7 +8,7 @@ export type StartingPoint = "beginning" | "tools";
 
 export const PACES: Record<Pace, { label: string; detail: string }> = {
   "ten-minute": { label: "10-minute sessions", detail: "One lesson or a few puzzles per day." },
-  hour: { label: "Hour-long", detail: "Work through a full section per sitting." },
+  hour: { label: "Hour-long sessions", detail: "Complete one section per session." },
   weekend: { label: "Weekend course", detail: "Finish the whole course by Sunday night." },
 };
 

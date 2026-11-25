@@ -24,17 +24,17 @@ export type PuzzleType = z.infer<typeof PuzzleType>;
 export const SECTION_INFO: Record<Section, { name: string; question: string; role: string }> = {
   fundamentals: {
     name: "Fundamentals",
-    question: "How does it actually work?",
+    question: "How does AI work?",
     role: "mechanism",
   },
   tools: {
     name: "Tools & Techniques",
-    question: "How do you use it well?",
+    question: "How can you use AI at school?",
     role: "application",
   },
   ethics: {
     name: "Ethics",
-    question: "What does it change for people?",
+    question: "How does AI affect people?",
     role: "consequence",
   },
 };

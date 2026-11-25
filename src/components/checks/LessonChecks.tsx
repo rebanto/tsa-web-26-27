@@ -269,7 +269,7 @@ function useRecordFactual(): typeof recordFactual {
 function KeyHint({ options, verb = "choose" }: { options: number; verb?: string }) {
   return (
     <p className="check-card__keys">
-      Keys: <kbd>1</kbd>–<kbd>{options}</kbd> {verb} · <kbd>Enter</kbd> check
+      Press <kbd>1</kbd> to <kbd>{options}</kbd> to {verb}. Press <kbd>Enter</kbd> to check.
     </p>
   );
 }
@@ -440,7 +440,7 @@ function SortCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRe
             <ul className="check-reveal__answers">
               {payload.items.map((item) => (
                 <li key={item.label}>
-                  {item.label} → <strong>{payload.bins[item.bin]}</strong>
+                  {item.label} belongs in <strong>{payload.bins[item.bin]}</strong>
                 </li>
               ))}
             </ul>
@@ -539,7 +539,7 @@ function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, next
           correct={correct}
           answer={
             <>
-              “{payload.segments[payload.wrong]}” <span className="check-reveal__fix">Corrected: {payload.fix}</span>
+              "{payload.segments[payload.wrong]}" <span className="check-reveal__fix">Corrected: {payload.fix}</span>
             </>
           }
           sources={sources}
@@ -730,7 +730,7 @@ function NextButton({ onNext, label }: { onNext: () => void; label: string }) {
 }
 
 function XpAward({ amount }: { amount: number }) {
-  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time — the review explains why.";
+  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time. See why below.";
 }
 
 export function FactualReveal({

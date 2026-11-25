@@ -186,7 +186,7 @@ function SortBoard({ puzzle, picked, review, onPick }: BoardProps) {
   const group = useId();
   const interaction = puzzle.interaction as Extract<Puzzle["interaction"], { kind: "sort" }>;
   const binOf = (answers: readonly string[], item: string) => answers.find((a) => a.startsWith(`${item}-is-`))?.slice(item.length + 4);
-  const label = (bin?: string) => interaction.bins.find((b) => b.id === bin)?.label ?? "—";
+  const label = (bin?: string) => interaction.bins.find((b) => b.id === bin)?.label ?? "Unsorted";
   return (
     <ol className="pz-sort" data-ai-example={puzzle.recording ? true : undefined}>
       {interaction.options.map(({ id, text }, index) => {
@@ -195,7 +195,7 @@ function SortBoard({ puzzle, picked, review, onPick }: BoardProps) {
         const status: Status = review ? (mine === right ? "correct" : "wrong") : "idle";
         return (
           <li key={id} className="pz-sort-item" data-status={status}>
-            <blockquote id={`${group}-${id}`}><span className="pz-sort-n" aria-hidden="true">{index + 1}</span>“{text}”</blockquote>
+            <blockquote id={`${group}-${id}`}><span className="pz-sort-n" aria-hidden="true">{index + 1}</span>"{text}"</blockquote>
             {review ? (
               <p className="pz-sort-result">
                 <span>{MARK[status]} You said <strong>{label(mine)}</strong>.</span>

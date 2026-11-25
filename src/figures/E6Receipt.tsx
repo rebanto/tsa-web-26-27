@@ -30,7 +30,7 @@ const ACCOUNTS: { id: Account; label: string }[] = [
 ];
 const BY_LABEL: Record<EnergyLine["by"], string> = {
   study: "Outside study",
-  company: "Company’s own claim",
+  company: "Company's own claim",
   reference: "For scale",
 };
 type Filter = Task | "all";
@@ -125,7 +125,7 @@ function DataPart() {
           </label>
         ))}
       </fieldset>
-      <p className="receipt__lead">What each company’s own pages say, and nothing more. Your school’s settings decide some of it, so ask what it chose.</p>
+      <p className="receipt__lead">These details come from the companies' own pages. Ask your school which settings it chose.</p>
       {cards.map((card, index) => {
         const pages = [...new Set(card.lines.map((line) => line.sourceId))];
         return (
