@@ -232,6 +232,13 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
 /**
  * The running head as a breadcrumb line: on a lesson, the section name links
  * back to the section index; the rest is plain metadata.
+ *
+ * It sits between the header and <main>, outside both, so it needs its own
+ * landmark: a "Breadcrumb" nav on lessons. Elsewhere (About, Cheat sheet,
+ * References, Play, 404) it has no link and only repeats the page's <title>
+ * and h1, so screen readers skip it instead of reading the page name twice.
+ * It stays in place rather than moving into <main>, because lesson and
+ * section styles align it by its position and its `.page` wrapper.
  */
 function RunningHead({
   runningHead,
@@ -263,13 +270,16 @@ function RunningHead({
       </>
     );
   };
+  const line = (
+    <p className="running-head__line">
+      <span className="running-head__full">{render(runningHead.full)}</span>
+      <span className="running-head__short">{render(runningHead.short)}</span>
+    </p>
+  );
   return (
     <div className="running-head">
       <div className="page">
-        <p className="running-head__line">
-          <span className="running-head__full">{render(runningHead.full)}</span>
-          <span className="running-head__short">{render(runningHead.short)}</span>
-        </p>
+        {parent ? <nav aria-label="Breadcrumb">{line}</nav> : <div aria-hidden="true">{line}</div>}
         {runningHead.details && (
           // Opens the lesson's Details sheet (src/components/lesson/LessonDetails.astro), whose
           // script handles the click. It stays hidden until that script is ready.
