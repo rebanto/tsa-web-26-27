@@ -609,7 +609,8 @@
 .pv-map-key button:hover, .pv-sample-link:hover { text-decoration: underline; }
 .pv-module-rows[data-names] ol { display: grid; }
 .pv-module-rows[data-names] ol a { justify-content: start; text-align: left; font-size: var(--step--1); gap: var(--space-2); }
-.pv-module-rows[data-names] ol a small { margin-left: auto; }
+.pv-module-rows[data-names] ol a small { margin-left: auto; padding-left: var(--space-2); color: var(--ink-muted); font-weight: 500; white-space: nowrap; }
+.pv-module-rows[data-names] ol a:not([data-state="Open"]) small { color: inherit; font-weight: 650; }
 .pv .pv-how__working { margin-block: var(--space-2); }
 .pv-puzzles .pz-archive { border-top: var(--hairline); padding-top: var(--space-4); }
 .pv .pz-nav { flex-wrap: wrap; gap: 0 var(--space-3); }
@@ -626,7 +627,6 @@
 .badge-row progress { width: 100%; height: .45rem; }
 @media (max-width: 600px) { .badge-row .badge__text { grid-template-columns: 1fr; gap: .25rem; } }
 
-.pv-branch { display: block; font-size: var(--step--2); color: var(--ink-muted); }
 .pv-map-rating:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
 
 @media (min-width: 900px) {

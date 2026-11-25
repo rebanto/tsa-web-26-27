@@ -31,13 +31,17 @@ body {
 
 /* Decorative linework lives behind the page and outside the document flow. */
 body::before {
-  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5'%3E%3Cpath d='M22 8v114q0 60 60 60h107q48 0 48 48v64q0 48 48 48h165q52 0 52 52v68M70 0v123q0 12 12 12h107q96 0 96 96v62h165q100 0 100 100v76M410 14h88q93 0 93 93v83q0 30 30 30h79M455 61h43q46 0 46 46v83q0 77 77 77h79'/%3E%3Cg fill='black' stroke='none'%3E%3Ccircle cx='237' cy='260' r='7'/%3E%3Crect x='364' y='332' width='21' height='20' rx='4'/%3E%3Ccircle cx='591' cy='146' r='7'/%3E%3Ccircle cx='410' cy='14' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  --scene: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 470' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M20 40h660M20 90h660M20 140h660M20 190h660M20 240h660M20 290h660M20 340h660M20 390h660M20 440h660M90 10v450M610 10v450'/%3E%3C/svg%3E");
+  /* Paint only beside the page column, so no line ever runs behind text. */
+  --scene-gutter: max(0px, calc((100vw - var(--page)) / 2 - var(--space-3)));
   content: "";
   position: fixed;
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: var(--ambient-line);
+  background:
+    linear-gradient(var(--ambient-line), var(--ambient-line)) left / var(--scene-gutter) 100% no-repeat,
+    linear-gradient(var(--ambient-line), var(--ambient-line)) right / var(--scene-gutter) 100% no-repeat;
   --scene-right: calc(100% + clamp(6rem, 16vw, 15rem));
   --scene-top: 3.25rem;
   --scene-left: clamp(-24rem, -26vw, -13rem);

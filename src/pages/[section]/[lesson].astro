@@ -57,6 +57,13 @@ const Experience = experiences[`../../experiences/${lesson.data.section}/${lesso
   :global(body:has(.lesson) .running-head .page) {
     max-width: calc(var(--lesson-width) + 2 * var(--gutter));
   }
+  /* Line the breadcrumb up with the lesson's own title. */
+  :global(body:has(.lesson.fx) .running-head .page) {
+    max-width: calc(var(--page) + 2 * var(--gutter));
+  }
+  :global(body:has(.lesson.case-page, .case-page) .running-head .page) {
+    max-width: calc(var(--wide) + 2 * var(--gutter));
+  }
   :global(#main:has(> .lesson)) {
     padding-top: var(--space-4);
   }
