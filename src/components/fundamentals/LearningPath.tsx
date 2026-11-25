@@ -116,6 +116,17 @@ function LessonSketch({ id }: { id: string }) {
       </svg>
     );
   }
+  if (id.startsWith("f9-")) {
+    // A pixel grid with a 3 × 3 window on it, then the map it makes.
+    return (
+      <svg viewBox="0 0 160 64">
+        {Array.from({ length: 25 }, (_, i) => <rect key={i} x={14 + (i % 5) * 10} y={7 + Math.floor(i / 5) * 10} width="10" height="10" className={i % 5 === 2 ? "sk-fill" : "sk-paper"} />)}
+        <rect x="22" y="15" width="34" height="34" rx="2" className="sk-frame" />
+        <path d="M78 32h18m-6-6 6 6-6 6" className="sk-line" />
+        {Array.from({ length: 9 }, (_, i) => <rect key={i} x={110 + (i % 3) * 12} y={14 + Math.floor(i / 3) * 12} width="12" height="12" className={i % 3 === 1 ? "sk-paper" : "sk-wash sk-accent-stroke"} />)}
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 160 64">
       <rect x="10" y="20" width="140" height="24" rx="4" className="sk-paper" />

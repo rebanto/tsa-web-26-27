@@ -1,0 +1,60 @@
+# Sources for F9 Pixels & filters (draft). Each one opened and read on the date given.
+# cspell:ignore Bottou Haffner Turko Shaikh Kahng Hohman ConvNets Courville
+
+- id: cs231n-image-classification
+  kind: web
+  title: "Image Classification (CS231n course notes)"
+  authors: [Stanford CS231n]
+  container: "CS231n: Deep Learning for Computer Vision, Stanford University"
+  url: https://cs231n.github.io/classification/
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: an image is numbers, 0 (black) to 255 (white), three per color pixel. Verified by Claude (agent) 2026-11-25 against the live page: “to a computer an image is represented as one large 3-dimensional array of numbers”; the example cat image “is 248 pixels wide, 400 pixels tall, and has three color channels Red,Green,Blue”, so “248 x 400 x 3 numbers”; “Each number is an integer that ranges from 0 (black) to 255 (white).” F9 says image files often store each brightness as a whole number from 0 to 255 and divides by 255."
+
+- id: cs231n-convnets
+  kind: web
+  title: "Convolutional Neural Networks (CNNs / ConvNets) (CS231n course notes)"
+  authors: [Stanford CS231n]
+  container: "CS231n: Deep Learning for Computer Vision, Stanford University"
+  url: https://cs231n.github.io/convolutional-networks/
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: filters, sliding, output size, learned weights, stacked layers. Verified by Claude (agent) 2026-11-25 against the live page: “Every filter is small spatially (along width and height)”; “we slide (more precisely, convolve) each filter across the width and height of the input volume” and “produce a 2-dimensional activation map that gives the responses of that filter at every spatial position”; “the network will learn filters that activate when they see some type of visual feature such as an edge of some orientation”; the output-size formula “(W - F + 2P)/S + 1”; ConvNet architectures “make the explicit assumption that the inputs are images”; each CONV layer has a set of filters, each producing its own activation map, stacked into the output volume that the next layer takes as input; “The parameters in the CONV/FC layers will be trained with gradient descent so that the class scores that the ConvNet computes are consistent with the labels in the training set.” The page’s figure of Krizhevsky et al.’s learned filters is only captioned “Example filters learned by Krizhevsky et al.”, so F9 cites Goodfellow et al. for edge detectors in first layers."
+
+- id: goodfellow-deep-learning-ch9
+  kind: book
+  title: "Deep Learning, chapter 9: Convolutional Networks"
+  authors: [Ian Goodfellow, Yoshua Bengio, Aaron Courville]
+  year: 2016
+  container: MIT Press
+  url: https://www.deeplearningbook.org/contents/convnets.html
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: cross-correlation vs. convolution, and edge detectors in first layers. Verified by Claude (agent) 2026-11-25 against the chapter’s HTML version on the book’s site: section 9.1 says many libraries “implement a related function called the cross-correlation, which is the same as convolution but without flipping the kernel” and “Many machine learning libraries implement cross-correlation but call it convolution”; section 9.2 says “it is useful to detect edges in the first layer of a convolutional network”; section 9.10 says many learning algorithms learn features with Gabor-like functions on natural images, “This includes most deep learning algorithms, which learn these features in their first layer”, and “so many different learning algorithms learn edge detectors” (figure 9.19: features that detect edges). Section 9.9 also lists designing kernels by hand “to detect edges at a certain orientation” as one way to get kernels without supervised training, which is what F9’s four filters are."
+
+- id: lecun-1998-gradient
+  kind: paper
+  title: "Gradient-Based Learning Applied to Document Recognition"
+  authors: [Yann LeCun, Léon Bottou, Yoshua Bengio, Patrick Haffner]
+  year: 1998
+  container: "Proceedings of the IEEE, vol. 86, no. 11, pp. 2278–2324"
+  url: https://doi.org/10.1109/5.726791
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: LeNet-5 and the check reader. Verified by Claude (agent) 2026-11-25: read the paper’s PDF (author preprint, 46 pages, a copy hosted on a Stanford course page) and matched volume, issue, pages and authors against the Crossref record for DOI 10.1109/5.726791. Section II: “A typical convolutional network for recognizing characters, dubbed LeNet-5”; figure 2: “Architecture of LeNet-5, a Convolutional Neural Network, here for digits recognition.” Introduction: “Section X describes a complete GTN-based system for reading handwritten and machine-printed bank checks. The core of the system is the Convolutional Neural Network called LeNet-5 … This system is in commercial use in the NCR Corporation line of check recognition systems for the banking industry. It is reading millions of checks per month in several banks across the United States.”"
+
+- id: wang-2020-cnn-explainer
+  kind: paper
+  title: "CNN Explainer: Learning Convolutional Neural Networks with Interactive Visualization"
+  authors: [Zijie J. Wang, Robert Turko, Omar Shaikh, Haekyu Park, Nilaksh Das, Fred Hohman, Minsuk Kahng, Duen Horng (Polo) Chau]
+  year: 2021
+  container: "IEEE Transactions on Visualization and Computer Graphics, vol. 27, no. 2, pp. 1396–1406 (IEEE VIS 2020)"
+  url: https://poloclub.github.io/cnn-explainer/
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "Design inspiration only: F9’s step-through of one kernel. No code or images used. Verified by Claude (agent) 2026-11-25: the arXiv abstract (2004.15004) describes “an interactive visualization tool designed for non-experts to learn and examine convolutional neural networks (CNNs)”, presented at IEEE VIS 2020; the paper’s teaser describes “animations of sliding kernels” and an interactive formula view “for inspecting underlying mathematics of the dot-product operation.” Journal volume, issue, pages and authors matched against the Crossref record for DOI 10.1109/TVCG.2020.3030418. The tool’s page responded (HTTP 200) the same day."
