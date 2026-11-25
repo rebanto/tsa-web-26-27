@@ -172,8 +172,8 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
               const state = done.has(l.id) ? "Finished" : next?.id === l.id ? "Next" : "Open";
               return <li key={l.id}><a href={l.url} title={l.title} data-state={state}
                 aria-label={`Lesson ${i + 1}. ${l.title}. ${state}.`}>
-                <span>{String(i + 1).padStart(2, "0")}</span>{lessonNames && <span>{l.title}{l.branch && <span className="pv-branch">{l.branch}</span>}</span>}
-                <small>{state === "Finished" ? "✓" : state === "Next" ? "→" : "·"}</small>
+                <span>{String(i + 1).padStart(2, "0")}</span>{lessonNames && <span>{l.title}</span>}
+                <small>{lessonNames ? (state === "Finished" ? "✓ Done" : state === "Next" ? "Next →" : "Not started") : (state === "Finished" ? "✓" : state === "Next" ? "→" : "")}</small>
               </a></li>;
             })}</ol>
           </li>)}</ul>

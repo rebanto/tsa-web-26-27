@@ -6,6 +6,7 @@ import { puzzleAttempts } from "../../core/puzzles/rating";
 import type { PuzzleSummary } from "../../core/puzzles/schema";
 import { selectPuzzle } from "../../core/puzzles/selection";
 import { summarizePuzzles } from "../../core/puzzles/stats";
+import { PuzzleIcon } from "./PuzzleIcon";
 import { RatingChip } from "./RatingChip";
 
 export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; previews: Record<string, string> }) {
@@ -69,8 +70,8 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
       <ul className="pz-library-list" id="pz-library-list" data-expanded={expanded}>
         {listed.map((p) => <li key={p.id} data-extra={!collapsedIds.has(p.id) || undefined}><a href={puzzleUrl(p.id)}>
           <span className="pz-library-name">{p.title}{last.has(p.id) && <small>{last.get(p.id)?.correct ? "✓ Solved" : "Tried"}</small>}</span>
-          <span>{PUZZLE_LABELS[p.type].name}</span><span className="pz-band">{difficulty(p.rating)} <b>{p.rating}</b></span>
-          <span aria-hidden="true" className="pz-go">↗</span>
+          <span className="pz-family"><PuzzleIcon type={p.type} />{PUZZLE_LABELS[p.type].name}</span><span className="pz-band">{difficulty(p.rating)} <b>{p.rating}</b></span>
+          <span aria-hidden="true" className="pz-go">→</span>
         </a></li>)}
       </ul>
       {hasMore && <button type="button" className="button pz-library-more" aria-controls="pz-library-list" aria-expanded={expanded}

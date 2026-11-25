@@ -15,9 +15,10 @@ export interface LeaderboardProvider {
 }
 
 const loadHostedProvider = () => import("./supabase-provider").then(({ supabaseLeaderboardProvider }) => supabaseLeaderboardProvider);
-const hosted = Boolean(import.meta.env.PUBLIC_SUPABASE_URL?.trim() && import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim());
+/** Friends and Global boards exist only on builds connected to the backend. */
+export const ONLINE_BOARDS = Boolean(import.meta.env.PUBLIC_SUPABASE_URL?.trim() && import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim());
 
-export const leaderboardProvider: LeaderboardProvider = hosted ? {
+export const leaderboardProvider: LeaderboardProvider = ONLINE_BOARDS ? {
   async submitAttempt(attempt) { return (await loadHostedProvider()).submitAttempt(attempt); },
   async getFriends(scope) { return (await loadHostedProvider()).getFriends(scope); },
   async getGlobal(scope) { return (await loadHostedProvider()).getGlobal(scope); },
