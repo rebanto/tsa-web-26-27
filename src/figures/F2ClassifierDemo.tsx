@@ -7,6 +7,7 @@
  * comes from src/figures/classifier.ts; nothing is precomputed or typed in.
  * Phone first: square chart full width, Break It options as a 2×2 grid.
  */
+import { DetailsPortal } from "../components/lesson/DetailsPortal";
 import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode, type Ref } from "react";
 import {
   BANG_CAP,
@@ -566,11 +567,10 @@ export function F2ClassifierDemo({
           </table>
         </div>
       </details>
-      <details id="how-this-works" className="clf__details disclosure">
-        <summary>How this works</summary>
+      <DetailsPortal id="how-this-works" className="clf__details disclosure">
         <Weights model={model} />
         {children}
-      </details>
+      </DetailsPortal>
     </div>
   );
 }

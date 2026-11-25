@@ -5,7 +5,7 @@
  */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import MechanismLinks from "../lesson/MechanismLinks.astro";
-import { sourceTitle } from "./case-page";
+import DetailsLink from "../lesson/DetailsLink.astro";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -31,14 +31,7 @@ const { lesson, all, url, previous, next, heading = "What this case teaches" } =
   </section>
   <div class="case-close__more">
     <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-    {lesson.sources.length > 0 && (
-      <details class="disclosure case-close__sources">
-        <summary>Sources ({lesson.sources.length})</summary>
-        <ul>
-          {lesson.sources.map((id) => <li><a href={`/references/#${id}`}>{sourceTitle(id)}</a></li>)}
-        </ul>
-      </details>
-    )}
+    {lesson.sources.length > 0 && <DetailsLink to="details-sources" class="case-close__sources">Sources ({lesson.sources.length})</DetailsLink>}
   </div>
   <nav class="case-close__nav" aria-label="Lesson navigation">
     {next ? (

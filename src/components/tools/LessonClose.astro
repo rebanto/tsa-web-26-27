@@ -7,7 +7,7 @@
 import "../../checks";
 import { LessonChecks } from "../checks/LessonChecks";
 import MechanismLinks from "../lesson/MechanismLinks.astro";
-import HowThisWorks from "../lesson/HowThisWorks.astro";
+import DetailsLink from "../lesson/DetailsLink.astro";
 import { source, sources } from "../../core/content";
 import { shortCitation } from "../../core/source-notes";
 import type { WorkshopProps } from "./workshop";
@@ -51,13 +51,10 @@ const checkedLabel = checked && new Intl.DateTimeFormat("en-US", { month: "long"
   </div>
   <div class="tk-after__refs">
     <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-    {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
-    {refs.length > 0 && (
-      <details class="disclosure tk-after__sources">
-        <summary>Sources ({refs.length})</summary>
-        <ul>{refs.map((ref) => <li><a href={`/references/#${ref.id}`}>{ref.title}</a></li>)}</ul>
-      </details>
-    )}
+    <p class="tk-after__details">
+      {lesson.figure.howItWorks && <DetailsLink to="details-how">How this works</DetailsLink>}
+      {refs.length > 0 && <DetailsLink to="details-sources">Sources ({refs.length})</DetailsLink>}
+    </p>
     {checked && <p class="tk-after__checked">Facts checked <time datetime={checked}>{checkedLabel}</time></p>}
   </div>
 </section>

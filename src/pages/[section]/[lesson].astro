@@ -3,6 +3,7 @@
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
+import LessonDetails from "../../components/lesson/LessonDetails.astro";
 import { lessons, type Lesson } from "../../core/content";
 import { SECTION_INFO } from "../../core/contracts/vocab";
 
@@ -44,13 +45,18 @@ const { Content } = lesson;
 // Per-lesson experiences: a lesson can replace the shared guided layout with its own page,
 // at src/experiences/<section>/<lesson-id>.astro. It receives the same props as LessonView.
 const experiences = import.meta.glob<{ default: typeof LessonView }>("../../experiences/*/*.astro", { eager: true });
-const Experience = experiences[`../../experiences/${lesson.data.section}/${lesson.data.id}.astro`]?.default ?? LessonView;
+const ExperiencePage = experiences[`../../experiences/${lesson.data.section}/${lesson.data.id}.astro`]?.default;
+const Experience = ExperiencePage ?? LessonView;
+// Experience pages keep secondary material (How this works, recording metadata, terms,
+// sources) in one Details sheet, opened from the running head. LessonView keeps its own.
+const details = Boolean(ExperiencePage);
 ---
 
-<Base title={lesson.data.title} runningHead={runningHead} noindex={draft}>
+<Base title={lesson.data.title} runningHead={{ ...runningHead, details }} noindex={draft}>
   <Experience lesson={lesson.data} all={all} url={lesson.url} previous={previous} next={next}>
     <Content />
   </Experience>
+  {details && <LessonDetails lesson={lesson.data} />}
 </Base>
 
 <style>

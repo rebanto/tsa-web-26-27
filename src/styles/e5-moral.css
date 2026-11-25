@@ -1,0 +1,61 @@
+/* E5 "Program the car" (src/figures/MoralPairs.tsx): one dilemma at a time, two big choices. */
+.e5-car { display: grid; gap: var(--space-4); max-width: 48rem; }
+.e5-car__intro { max-width: var(--measure); }
+.moral { display: grid; gap: var(--space-4); }
+.moral__meter { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.moral__meter li { flex: 1; height: 6px; border-radius: 3px; background: var(--rule-strong); }
+.moral__meter li[data-state="now"] { background: var(--ink-muted); }
+.moral__meter li[data-state="done"] { background: var(--accent); }
+.moral__pair { display: grid; gap: var(--space-3); margin: 0; padding: 0; border: 0; min-width: 0; }
+.moral__legend { display: grid; gap: var(--space-1); padding: 0; }
+.moral__count { color: var(--ink-muted); font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.moral__q { font-size: var(--step-1); font-weight: var(--weight-strong); }
+.moral__q:focus, .moral__result-title:focus { outline: none; }
+.moral__options { display: grid; gap: var(--space-3); }
+.moral__option {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 5.5rem;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--control);
+  border-radius: var(--radius-3);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moral__option:hover { border-color: var(--accent); }
+.moral__option:active { background: var(--accent-wash); }
+.moral__spare { font-size: var(--step-1); font-weight: var(--weight-strong); }
+.moral__detail { color: var(--ink-muted); font-size: var(--step--1); }
+.moral__back { justify-self: start; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-muted); font: inherit; font-size: var(--step--1); text-decoration: underline; cursor: pointer; }
+.moral__result { display: grid; gap: var(--space-3); }
+.moral__result-title { margin: 0; font-size: var(--step-2); }
+.moral__rule {
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) 2.25rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+}
+.moral__rule li + li { margin-top: var(--space-1); }
+.moral__sub { margin: var(--space-3) 0 0; font-size: var(--step-1); }
+.moral__note { margin: 0; max-width: var(--measure); color: var(--ink-muted); font-size: var(--step--1); }
+.moral__compare { display: grid; margin: 0; padding: 0; list-style: none; }
+.moral__compare li { padding-block: var(--space-3); border-top: var(--hairline); }
+.moral__compare li:last-child { border-bottom: var(--hairline); }
+.moral__factor { margin: 0 0 var(--space-1); font-weight: var(--weight-strong); }
+.moral__strength { margin-left: var(--space-2); padding: 0 var(--space-2); border: 1px solid var(--control); border-radius: var(--radius-pill); color: var(--ink-muted); font-size: var(--step--2); font-weight: 600; white-space: nowrap; }
+.moral__strength[data-strength="strongest"] { border-color: var(--ink); color: var(--ink); }
+.moral__line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-3); margin: 0 0 var(--space-1); font-size: var(--step--1); }
+.moral__who { color: var(--ink-muted); font-family: var(--font-mono); font-size: var(--step--2); text-transform: uppercase; letter-spacing: var(--tracking-label); align-self: center; }
+.moral__finding { margin: 0; color: var(--ink-muted); font-size: var(--step--1); max-width: var(--measure); }
+.moral__splits { margin: 0; padding-left: 1.25em; max-width: var(--measure); font-size: var(--step--1); }
+.moral__splits li + li { margin-top: var(--space-2); }
+.moral__so { margin: var(--space-2) 0 0; padding-left: var(--space-3); border-left: 3px solid var(--accent); max-width: var(--measure); }
+.moral__result > .button { justify-self: start; }
+@media (min-width: 600px) {
+  .moral__options { grid-template-columns: 1fr 1fr; }
+}

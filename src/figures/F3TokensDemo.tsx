@@ -1,3 +1,4 @@
+import { DetailsPortal } from "../components/lesson/DetailsPortal";
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import worked from "../fixtures/tokenizer-worked.json";
 import { F3TokenTax } from "./F3TokenTax";
@@ -174,8 +175,7 @@ export function F3TokensDemo({ children, workings, only }: {
       </div>}
       {children && <div hidden={activity !== "predict"}>{children}</div>}
 
-      {only !== "compare" && <details className="disclosure tokens-disclosure">
-        <summary>How this works</summary>
+      {only !== "compare" && <DetailsPortal className="disclosure tokens-disclosure">
         <div hidden={activity !== "split"}>
           <p className="mono">Encoding: {TOKEN_ENCODING} (plain text only)</p>
           {selected && (
@@ -216,7 +216,7 @@ export function F3TokensDemo({ children, workings, only }: {
           </div>
         </div>
         {workings}
-      </details>}
+      </DetailsPortal>}
     </div>
   );
 }

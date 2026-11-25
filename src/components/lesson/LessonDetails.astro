@@ -1,0 +1,121 @@
+---
+/**
+ * The lesson's Details sheet: everything secondary to the learning flow, one tap away.
+ * How this works, the recordings' full provenance, the lesson's glossary terms and its
+ * sources live here instead of in the lesson column. One native modal <dialog>: a bottom
+ * sheet on phones and a side sheet from 900px (the shared `.sheet` styles), so the browser
+ * traps focus, `Esc` closes it and the page behind is inert. Our script returns focus to
+ * the control that opened it.
+ *
+ * Opened by the quiet `Details` control in the running head (SiteChrome), by any
+ * `<DetailsLink>` in the lesson, by a recording's `Recorded from …` label, and by a
+ * glossary link whose term is listed here. Without JavaScript the sheet renders as a plain
+ * section at the end of the page and every link still reaches it.
+ *
+ * Live parts of a figure (F2's weights, F3's merge trace) move in through `DetailsPortal`.
+ */
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { glossary, source as findSource, sources } from "../../core/content";
+import { shortCitation } from "../../core/source-notes";
+import HowThisWorks from "./HowThisWorks.astro";
+import { termSlug } from "./details-ids";
+import "../../styles/lesson-details.css";
+
+interface Props {
+  lesson: LessonFrontmatter;
+}
+const { lesson } = Astro.props;
+const how = lesson.figure.howItWorks;
+const terms = glossary().filter((t) => t.lessons.includes(lesson.id));
+const refs = lesson.sources.flatMap((id) => findSource(id) ?? []);
+const checked = sources()
+  .filter((ref) => ref.usedIn.includes(lesson.id))
+  .flatMap((ref) => ref.checkedOn ?? [])
+  .sort()
+  .at(-1);
+const checkedLabel =
+  checked &&
+  new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${checked}T00:00:00Z`),
+  );
+const parts = [
+  how && { id: "details-how", label: "How this works" },
+  { id: "details-recordings", label: "Recordings", script: true },
+  terms.length > 0 && { id: "details-terms", label: "Terms" },
+  refs.length > 0 && { id: "details-sources", label: "Sources" },
+].filter((p): p is { id: string; label: string; script?: boolean } => Boolean(p));
+---
+
+<dialog class="sheet details-sheet" id="lesson-details" aria-labelledby="lesson-details-title" data-lesson-details>
+  <div class="sheet__panel">
+    <div class="sheet__head details-sheet__head">
+      <h2 id="lesson-details-title" class="sheet__title">Details</h2>
+      <button type="button" class="button" data-details-close>Close</button>
+    </div>
+    <div class="details-sheet__body">
+      <p class="details-sheet__lede">How the demos work, where each recording came from, the terms and the sources. Nothing here is needed to finish the lesson.</p>
+      <nav class="details-sheet__toc" aria-label="Parts of these details">
+        <ul>
+          {parts.map((p) => <li data-details-toc={p.script ? p.id : undefined} hidden={p.script || undefined}><a href={`#${p.id}`}>{p.label}</a></li>)}
+        </ul>
+      </nav>
+
+      {how && (
+        <section class="details-part" id="details-how" aria-labelledby="details-how-title" tabindex="-1">
+          <h3 id="details-how-title">How this works</h3>
+          <div class="details-part__live" data-details-slot="how"></div>
+          <HowThisWorks panel={how} bodyOnly />
+        </section>
+      )}
+
+      <section class="details-part" id="details-recordings" aria-labelledby="details-recordings-title" tabindex="-1" hidden>
+        <h3 id="details-recordings-title">Recorded model output</h3>
+        <p class="details-part__note">The site runs no live AI. Each reply on this page was recorded once, offline, and is shown with its prompt and every edit we made.</p>
+        <div data-details-recordings></div>
+      </section>
+
+      {terms.length > 0 && (
+        <section class="details-part" id="details-terms" aria-labelledby="details-terms-title" tabindex="-1">
+          <h3 id="details-terms-title">Terms in this lesson</h3>
+          <dl class="details-terms">
+            {terms.map((t) => (
+              <div id={`details-term-${termSlug(t.term)}`} tabindex="-1">
+                <dt>{t.term}</dt>
+                <dd>
+                  {t.short}
+                  {t.long && <> {t.long}</>}
+                  {" "}<a href={`/cheat-sheet/#term-${termSlug(t.term)}`} data-details-keep>Cheat Sheet</a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {refs.length > 0 && (
+        <section class="details-part" id="details-sources" aria-labelledby="details-sources-title" tabindex="-1">
+          <h3 id="details-sources-title">Sources ({refs.length})</h3>
+          <ol class="details-sources">
+            {refs.map((ref) => (
+              <li>
+                <a href={`/references/#${ref.id}`} data-details-keep>{ref.title}</a>
+                <span class="details-sources__cite">{shortCitation(ref)}{ref.container && <>. {ref.container}</>}</span>
+              </li>
+            ))}
+          </ol>
+          {checked && <p class="details-part__note">Facts last checked <time datetime={checked}>{checkedLabel}</time>.</p>}
+        </section>
+      )}
+    </div>
+  </div>
+</dialog>
+<noscript><style is:inline>
+  .details-sheet { display: block; position: static; inset: auto; width: auto; max-width: var(--measure, 70ch); height: auto; max-height: none; margin: var(--space-6, 3rem) auto; border-radius: var(--radius-2, 8px); border-width: 1px; box-shadow: none; }
+  .details-sheet [data-details-close], .running-head__details { display: none !important; }
+  .details-sheet .sheet__panel { overflow: visible; }
+</style></noscript>
+
+<script>
+  import { initLessonDetails } from "../../scripts/lesson-details";
+  initLessonDetails();
+</script>

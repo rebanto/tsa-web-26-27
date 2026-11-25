@@ -49,7 +49,7 @@ checks:
         - "If it can't pass both, the county shouldn't use it"
       newEvidence: "With only COMPAS's \"High\" label counted as higher risk, ProPublica still found a gap among defendants with no new arrest (16% flagged for Black defendants and 5% for white defendants). Northpointe found almost the same ability to rank people by risk of re-arrest in each group (AUC rounded to 0.69 for each)."
     explanation: "Weigh who is hurt by each kind of mistake: a person held or flagged who wouldn't have been arrested again, or a person released who was. Ask who gets to see how the score works."
-    sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016]
+    sources: [awad-2018-moral-machine, propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016]
     outcome: "ProPublica re-examined the data and stood by its conclusions in July 2016. Northpointe rejected its finding of racial bias and pointed to similar predictive values and similar ability to rank risk in both groups. In Broward County, the scores were used to help inform decisions about pretrial release."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "Matching both error rates can make the same label mean a different chance of re-arrest. Matching what the higher-risk label means can leave a gap in who gets wrongly flagged or missed."
