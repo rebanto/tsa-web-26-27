@@ -82,11 +82,11 @@ These let many lanes run at once. WP1 writes them as code (types + JSON schema +
    - Tools and Ethics: `because`, at least one mechanism id. A **shipped** lesson may only point at a mechanism taught by a **shipped** Fundamentals lesson. Drafts may point at drafts.
 
    **Only `status: shipped` lessons count in any denominator or appear in navigation.**
-2. **Check record.** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and `model` + `date` where a model was involved. Factual checks opt in with `confidence: true`; only those checks require the dial. Ordinary checks omit it. Ethics rulings also carry `outcome`, `lenses` and `counterArgument`, and are never graded right or wrong.
+2. **Check record.** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and `model` + `date` where a model was involved. (The `confidence: true` opt-in and its dial were retired on 2026-11-25.) Ethics rulings also carry `outcome`, `lenses` and `counterArgument`, and are never graded right or wrong.
 3. **Check type registry.** Generic types (multiple choice, sort into bins, tap-to-mark span, confidence dial wrapper, Spot the Misconception, ruling-with-reveal). New types (for example the probe deck in WP4) register without editing engine code.
 4. **Progress events and store.** Events: `check.answered` (correctness, optional reported confidence), `lesson.completed`, `ethics.ruling` (lenses picked, initial vs. final call), `badge.earned`. `localStorage` with `mine` and `sample` profiles and export/import codes. Selectors: completion per section, XP, calibration buckets; the `ethicsProfile` selector is built in WP5 on the same events. **XP comes only from the scoring function:** first factual answers earn 100 if right, 0 if wrong, independent of confidence; Ethics rulings retain flat 77 completion XP. The log calculation is a separate confidence score; amounts are provisional ([spec.md](../spec.md#xp-and-calibration-math)).
-5. **Recorded model output.** `{ id, model, date, prompt, output, edits?, logprobs? }`, rendered only through the provenance card so "Highlight AI Examples" finds every one. **Model check answers** `{ checkId, model, date, answer, confidence }` feed the calibration overlay.
-6. **Shared lesson pieces.** One component each, identical everywhere: confidence dial + check bar, `How this works` panel, `Why it happens ←` / `Where this shows up →` links, takeaway card.
+5. **Recorded model output.** `{ id, model, date, prompt, output, edits?, logprobs? }`, rendered only through the provenance card so "Highlight AI Examples" finds every one. **Model check answers** `{ checkId, model, date, answer, confidence }` fed the calibration overlay until calibration was retired on 2026-11-25; the captures are archived off the site.
+6. **Shared lesson pieces.** One component each, identical everywhere: check bar, `How this works` panel, `Why it happens ←` / `Where this shows up →` links, takeaway card.
 7. **Source registry.** MLA/APA-ready fields, `usedIn` lesson ids, `checkedOn` for tool facts. One file per section plus `sources/site`, so parallel lanes don't conflict.
 8. **Glossary terms.** `{ term, short, long, seeAlso, lessons }`. Lessons mark terms with the shared `Term` component.
 9. **Sample fixtures.** A labeled sample progress dataset covering every event type, so Progress can be built before every lesson exists.
@@ -113,7 +113,7 @@ A lesson can flip to `status: shipped` only when all of these hold, **and a team
 - [ ] exactly one focused interactive with a declared learning job and meaningful worked starting state; experiments require a prediction before Run
 - [ ] its mechanism: declared (`mechanisms`, Fundamentals) or traced (`because` → `Why it happens ←`, Tools and Ethics)
 - [ ] `How this works` panel on any in-browser demo
-- [ ] 2 checks, the confidence dial only on checks marked `confidence: true` (Ethics: rulings with lenses instead)
+- [ ] 2 checks (Ethics: rulings with lenses instead)
 - [ ] takeaway card (**How it works** / **So**), reviewed like the prose
 - [ ] every claim sourced inline; every source in the registry
 - [ ] glossary terms marked

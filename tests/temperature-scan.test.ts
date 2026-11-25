@@ -100,7 +100,7 @@ describe("F5 recorded temperature scans", () => {
     expect(percent(row(scan("f5-temperature-paris"), 1.5).p[0]!)).toBe("95%");
     const { data } = matter(lesson);
     expect(data.figure.number).toBe("4.5");
-    expect(data.status).toBe("draft");
+    expect(data.status).toBe("shipped");
   });
 });
 

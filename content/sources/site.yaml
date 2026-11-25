@@ -131,7 +131,7 @@
   accessed: "2026-11-22"
   usedIn: [site]
   verified: false
-  note: "User-selected inspiration for the dark calibration chart and category browser. Uses our confidence events and dated T1 rows, not outside benchmarks or copied UI assets."
+  note: "User-selected inspiration for the dark calibration chart and category browser. Uses dated T1 rows, not outside benchmarks or copied UI assets. The calibration chart was removed in the 2026-11-24 rework, and calibration was retired on 2026-11-25."
 
 - id: design-mechanical-watch
   kind: web

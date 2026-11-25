@@ -28,6 +28,8 @@ Each capture records the behavior of this pinned local model under one prompt an
 
 The browser never runs either model; only recorded text and numbers are shipped.
 
+**Memory:** the 7B model in bfloat16 takes about 15 GB of RAM on this 32 GB computer, and it took about 10 minutes to load from disk. Run nothing else heavy during a capture: no builds, preview servers, browsers or second model process.
+
 **One-time setup** (about 4 GB of software, plus 3 GB of weights for 1.5B and 15 GB for 7B, all free):
 
 ```sh
@@ -86,61 +88,16 @@ The Claude agent ran it once, downloading the pinned weights first, with 14.9 GB
 
 At 0.2 all fifteen draws matched the greedy reply. At 1, the learn prompt gave `are engaged.` three times, `be inspired.` and `understand the material.`; the other two prompts varied only by a final period. At T = 1 the learn and Paris scans repeat the first-batch F1 and F3 captures of the same prompts: the same tokens and displayed percentages, with log probabilities within 1.2 × 10⁻⁵. That gap is float32 rounding between separate runs on the CPU; it is not bit-for-bit like the same-day re-run noted above.
 
-## Calibration checks
+## Calibration checks (retired 2026-11-25)
 
-Progress compares first learner answers with a recorded run of Qwen2.5-7B-Instruct at the commit above, using bfloat16 on the CPU and greedy decoding (temperature 0). The plan includes the four Home warm-up cards and every shipped factual check marked `confidence: true`. It presents the learner-facing wording and options in order. The model replies with a single option number and one of the same five confidence reports. This is the model's stated confidence in its choice.
+The team lead retired calibration on 2026-11-25, following the 2026-11-24 rework that removed the confidence prompts and the Progress calibration chart. The site no longer asks learners how sure they are, no lesson check carries `confidence: true`, and nothing on the site reads a model's answers to our checks. The `npm run record -- --calibration` command, its recorder, the model-answer contract and the validation that required a calibration answer for every shipped confidence check were removed. F5 and T5 had been held as drafts only for that requirement; they shipped the same day without a calibration capture.
 
-```sh
-npm run record -- --calibration --dry-run
-npm run record -- --calibration --execute
-npm run validate
-```
+The two captures stay on record, unchanged, in an archive folder that the site and `npm run validate` don't read:
 
-Use the local environment and cache from the setup above. Set `HF_HUB_OFFLINE=1` once the pinned weights are cached to run the capture offline. The dry run lists every prompt and identifies any checks omitted because their live figure state cannot be put into text.
+- [`archive/calibration-2026-11/model-answers/qwen25-7b-instruct.json`](archive/calibration-2026-11/model-answers/qwen25-7b-instruct.json): the neutral-wording run of 2026-11-24 (09:15–09:23 UTC), the one Progress showed until the rework. 14 items: the four Home warm-up cards and the 10 factual checks then marked `confidence: true` (F2, F3 ×2, F4, T1 ×3, T3 ×2, T4). Qwen2.5-7B-Instruct at `a09a35458c702b33eeacc393d103063234e8bc28`, bfloat16 on the CPU, greedy decoding, offline, one attempt each. 6 of 14 replies parsed and all 6 were right; the other 8 didn't follow the reply format and stayed unparsed. With 6 answers, it showed no pattern.
+- [`archive/calibration-2026-11/dry-runs/qwen25-7b-instruct-2026-11-24-dry-run.json`](archive/calibration-2026-11/dry-runs/qwen25-7b-instruct-2026-11-24-dry-run.json): the earlier dry run of the same 14 items. All 14 parsed, every reply reported "about 33%", and 11 of 14 were right. Its format line named 33% twice, which may have anchored the report, so it was kept off the chart. `warmup-calculator` was a second attempt after a Windows reboot stopped the first; the answer records that.
 
-Every prompt ends with the same three lines:
-
-```text
-Pick one option and report how sure you are that it is correct.
-Choose one report: 25%, about 33%, 50%, 75%, or 95%.
-Reply with only the option number, a comma, and the report you chose.
-```
-
-Each report is named exactly once, in the order learners see them, and the instructions give no example reply. The [capture directory](../../content/recorded/model-answers/) holds the exact prompts, unedited replies, capture dates, grading against the lesson answer keys and the omissions with reasons. Replies must end normally and be exactly an allowed option number, a comma and one of the five reports as named. `33%` is also accepted for "about 33%". Any other wording, such as `About 33%`, `33.3%` or a reason after the report, stays in the capture as unparsed. A failed attempt has a reason instead of a reply. Only parsed replies enter the chart's sample size.
-
-Each prompt gets one attempt. After a question or its choices change, rerun the command to capture the changed prompt and preserve all unchanged results. A changed answer key alone regrades the saved choice. CI compares the capture against the current shipped checks, Home cards and answer keys (`npm run validate` and `tests/calibration-recording.test.ts` fail on a stale prompt). The final release run must cover the check list locked in WP7.
-
-Raw responses and receipts stay in `.recordings/calibration/`, keyed by check and request fingerprint. The recorder runs one item at a time. A resumed run reuses any saved response. If the runner fails, the receipt records why and prevents an automatic retry of the item. A run that finds a `pending` receipt with no reply stops and asks for review.
-
-**One exception: a crash with no output.** If the computer crashed or restarted during an attempt and no reply was saved, that one check may be captured once more:
-
-```sh
-npm run record -- --calibration --execute --retry-interrupted CHECK_ID --reason "What stopped the first attempt."
-```
-
-The first receipt is kept as `<check>-<fingerprint>.interrupted.receipt` with the reason. The saved answer carries `retry: { firstAttemptStarted, reason }`, so the record shows it was a second attempt. A check gets one retry. A reply that was saved, including an unparsed one, is never retried.
-
-### Calibration capture (2026-11-24, neutral wording)
-
-This is the run shown on Progress. The plan was the full current list on `main`, 14 items: the four Home warm-up cards and the 10 shipped factual checks marked `confidence: true` (F2, F3 ×2, F4, T1 ×3, T3 ×2, T4). No item was omitted: each states the figure facts it needs in its own question. The other checks in shipped lessons (F1, T2, and checks in the listed lessons that don't use the dial) and all Ethics rulings don't ask for confidence, so they aren't in the plan. The Claude agent ran the capture from 09:15 to 09:23 UTC, offline from the cached pinned weights, one item at a time, with no other model process running.
-
-- Every item was captured once. No attempt failed or was interrupted, so nothing was retried.
-- **6 of 14 replies parsed, and all 6 were right:** "75%" four times (`f3-check-token-tax`, `f3-check-likely-true`, `t1-check-biology`, `t1-check-algebra`), "50%" once (`t1-check-none`) and "25%" once (`t4-check-evidence`). With 6 answers, this shows no pattern. It does show the dry run's single report was not the model's only behavior.
-- **8 replies are unparsed** and stay in the capture unchanged. Six give a report with no option number: `25%,` (`warmup-calculator`, `warmup-thermostat`, `f4-check-outside`, `t3-check-citation`), `75%,` (`warmup-spam`) and `25%, about 33%` (`warmup-autocomplete`, `f2-check-wrong-labels`). One puts the report first: `75%,2` (`t3-check-count`). None was reinterpreted.
-- So the neutral wording removed the repeated 33%, but this model followed the reply format less often without an example reply. That is a finding about the prompt as much as the model. A new wording would need a full new capture of every item. No item may be re-run alone to get a parsed reply.
-
-### Dry run (2026-11-23 evening, dated 2026-11-24 UTC)
-
-Kept unchanged at [`content/recorded/dry-runs/qwen25-7b-instruct-2026-11-24-dry-run.json`](../../content/recorded/dry-runs/qwen25-7b-instruct-2026-11-24-dry-run.json). `npm run validate` checks it against the data format, but not against today's checks, because its prompts use the older wording. Progress doesn't read it.
-
-The same 14 items. Its instructions read "Choose one report: 25%, about 33%, 50%, 75%, or 95%. Use 33% to report about one third." and "Reply with only the option number, a comma, and the confidence percentage." Codex ran the capture and the Claude agent finished it.
-
-- All 14 replies parsed. The model reported "about 33%" for every item and was right on 11 of 14 (79%).
-- Wrong: `warmup-calculator` and `warmup-thermostat` (chose "Learned from examples" for a rule-based device), and `f4-check-outside` (chose "All of it").
-- `warmup-calculator` is a second attempt. The first attempt (started 23:57 UTC) produced no output because Windows rebooted. Its receipt is kept as `.interrupted.receipt`, and the answer carries the `retry` note.
-- Why it's a dry run: the format line named `33%` as the code for one third, so the instructions mentioned 33% twice. That may have anchored the model's choice of report. The neutral-wording run above replaced it.
-
-**Memory:** the 7B model in bfloat16 takes about 15 GB of RAM on this 32 GB computer, and it took about 10 minutes to load from disk. Run nothing else heavy during a capture: no builds, preview servers, browsers or second model process.
+Raw responses and receipts were kept locally in `.recordings/calibration/`, which Git ignores. The exact prompt wording, the reply rules, the full write-up of both runs and the removed code (`scripts/lib/calibration-checks.ts`, `scripts/lib/capture-calibration.ts`, `src/core/contracts/model-answers.ts`, `tests/calibration-recording.test.ts`) are in Git history: see [this section at commit `59ba308`](https://github.com/rebanto/tsa-web-26-27/blob/59ba308/docs/webmaster/recording-pipeline.md#calibration-checks). Saved learner progress that contains a confidence value still loads ([learning-rules.md](learning-rules.md#saved-progress-compatibility)).
 
 ## OpenAI provider (paid, unused)
 
@@ -178,7 +135,7 @@ Provenance records the provider response ID, requested model, capture time, requ
 - There are no automatic retries or automatic model substitutions. After a timeout or uncertain failure, a receipt remains. Review the provider account and local artifacts before deciding whether another request is warranted; do not delete a receipt merely to retry.
 - Only completed assistant text responses are published. Incomplete responses, refusals, missing requested probabilities, malformed fields or token bytes that fail to reconstruct the output stop the capture. Any received raw response stays local for review.
 - Candidate probabilities are `exp(logprob)` from the API. A top-k list may sum to less than one. It is not re-scaled to 100%; the unlisted probability mass belongs to other tokens.
-- CI validates schemas, duplicate output IDs/model answers, token bytes, edit rules, output hashes and prompt/settings fingerprints. Real content requires provenance. Legacy synthetic development fixtures can still use the old shape outside `content/recorded/`.
+- CI validates schemas, duplicate output IDs, token bytes, edit rules, output hashes and prompt/settings fingerprints. Real content requires provenance. Legacy synthetic development fixtures can still use the old shape outside `content/recorded/`.
 
 ## Manual edits
 

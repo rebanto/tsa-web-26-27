@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import "../src/checks";
 import { Check } from "../src/core/contracts/checks";
 import { ProgressEvent } from "../src/core/contracts/events";
-import type { Confidence, Section } from "../src/core/contracts/vocab";
+import type { Section } from "../src/core/contracts/vocab";
 import {
   fixedInRound,
   pickPracticeRound,
@@ -14,7 +14,7 @@ import {
   practiceStatus,
   ROUND_SIZE,
 } from "../src/core/practice";
-import { calibration, completion, factualRevealSummary, firstAnswers, totalXp, xpBreakdown } from "../src/core/selectors";
+import { completion, factualRevealSummary, firstAnswers, totalXp, xpBreakdown } from "../src/core/selectors";
 import { badges } from "../src/core/badges";
 import { createStore, type StorageLike } from "../src/core/store";
 import { FactualReveal } from "../src/components/checks/LessonChecks";
@@ -22,22 +22,20 @@ import { PracticeMode } from "../src/components/checks/practice-mode";
 
 const item = (checkId: string, lessonId: string, section: Section) => ({ checkId, lessonId, section });
 
-const answer = (checkId: string, at: number, correct: boolean, confidence?: Confidence): ProgressEvent => ({
+const answer = (checkId: string, at: number, correct: boolean): ProgressEvent => ({
   type: "check.answered",
   at,
   lessonId: `lesson-${checkId[0]}`,
   checkId,
   correct,
-  ...(confidence ? { confidence } : {}),
 });
 
-const practice = (checkId: string, at: number, round: number, correct: boolean, confidence: Confidence = 0.75): ProgressEvent => ({
+const practice = (checkId: string, at: number, round: number, correct: boolean): ProgressEvent => ({
   type: "practice.answered",
   at,
   round,
   lessonId: `lesson-${checkId[0]}`,
   checkId,
-  confidence,
   correct,
 });
 
@@ -132,12 +130,12 @@ describe("picking a round", () => {
 
 describe("the practice record", () => {
   const events = [
-    answer("a1", 1, false, 0.95),
+    answer("a1", 1, false),
     answer("t1", 2, true),
-    practice("a1", 10, 10, true, 0.95),
-    practice("a1", 11, 10, false, 0.25), // a second try in the same round: ignored
-    practice("t1", 12, 10, false, 0.5),
-    practice("a1", 20, 20, true, 0.95),
+    practice("a1", 10, 10, true),
+    practice("a1", 11, 10, false), // a second try in the same round: ignored
+    practice("t1", 12, 10, false),
+    practice("a1", 20, 20, true),
   ];
 
   it("keeps the first try at each item in each round", () => {
@@ -148,14 +146,9 @@ describe("the practice record", () => {
     ]);
   });
 
-  it("summarizes one round or every round, by confidence", () => {
-    const round = practiceRecord(events, 10);
-    expect(round).toMatchObject({ rounds: 1, answered: 2, correct: 1 });
-    expect(round.buckets.find((b) => b.confidence === 0.95)).toMatchObject({ n: 1, correct: 1 });
-    expect(round.buckets.find((b) => b.confidence === 0.25)?.n).toBe(0);
-    const all = practiceRecord(events);
-    expect(all).toMatchObject({ rounds: 2, answered: 3, correct: 2 });
-    expect(all.buckets.find((b) => b.confidence === 0.95)).toMatchObject({ n: 2, correct: 2 });
+  it("summarizes one round or every round", () => {
+    expect(practiceRecord(events, 10)).toEqual({ rounds: 1, answered: 2, correct: 1 });
+    expect(practiceRecord(events)).toEqual({ rounds: 2, answered: 3, correct: 2 });
   });
 
   it("names checks missed in the lesson and right in the round", () => {
@@ -165,10 +158,10 @@ describe("the practice record", () => {
 });
 
 describe("practice changes nothing the lessons count", () => {
-  const lessonEvents: ProgressEvent[] = [answer("a1", 1, false, 0.95), answer("t1", 2, true, 0.75)];
+  const lessonEvents: ProgressEvent[] = [answer("a1", 1, false), answer("t1", 2, true)];
   const withPractice: ProgressEvent[] = [
     ...lessonEvents,
-    ...Array.from({ length: 20 }, (_, i) => practice(i % 2 ? "a1" : "t1", 10 + i, 10 + i, true, 0.95)),
+    ...Array.from({ length: 20 }, (_, i) => practice(i % 2 ? "a1" : "t1", 10 + i, 10 + i, true)),
   ];
   const shipped = [{ id: "lesson-a", section: "fundamentals" as const }];
 
@@ -179,7 +172,6 @@ describe("practice changes nothing the lessons count", () => {
 
   it("keeps practice and lesson answers separate", () => {
     expect(firstAnswers(withPractice)).toEqual(firstAnswers(lessonEvents));
-    expect(calibration(firstAnswers(withPractice))).toEqual(calibration(firstAnswers(lessonEvents)));
   });
 
   it("never completes a lesson or earns a badge", () => {
@@ -191,7 +183,7 @@ describe("practice changes nothing the lessons count", () => {
   it("shows round feedback in a practice reveal", () => {
     const check = Check.parse({
       id: "a1", type: "multiple-choice", payload: { options: ["A", "B"], answer: 0 },
-      prompt: "Which?", explanation: "Because.", confidence: true,
+      prompt: "Which?", explanation: "Because.",
     });
     const reveal = (inPractice: boolean) => {
       const node = createElement(FactualReveal, {
@@ -211,10 +203,11 @@ describe("practice changes nothing the lessons count", () => {
 });
 
 describe("practice.answered events", () => {
-  const event = { type: "practice.answered", at: 5, round: 4, lessonId: "a", checkId: "b", confidence: 0.75, correct: true };
+  const event = { type: "practice.answered", at: 5, round: 4, lessonId: "a", checkId: "b", correct: true };
 
-  it("parse through the progress contract", () => {
+  it("parse through the progress contract, including older ones saved with a confidence", () => {
     expect(ProgressEvent.parse(event)).toEqual(event);
+    expect(ProgressEvent.parse({ ...event, confidence: 0.75 })).toEqual({ ...event, confidence: 0.75 });
   });
 
   it("can't carry XP or an unsupported confidence, and need a round", () => {

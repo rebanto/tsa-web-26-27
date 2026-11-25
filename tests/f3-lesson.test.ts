@@ -41,9 +41,8 @@ describe("F3 lesson contract", () => {
     expect(recording.edits).toEqual([]);
   });
 
-  it("has exactly two confidence checks, and a model check names the recording's model and date", () => {
+  it("has exactly two checks, and a model check names the recording's model and date", () => {
     expect(lesson.checks).toHaveLength(2);
-    expect(lesson.checks.filter((check) => check.confidence === true)).toHaveLength(2);
     const modelChecks = lesson.checks.filter((check) => check.model);
     expect(modelChecks.length).toBeGreaterThan(0);
     for (const check of modelChecks) {

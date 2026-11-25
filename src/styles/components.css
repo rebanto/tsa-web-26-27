@@ -803,7 +803,6 @@
   color: var(--ink-muted);
 }
 
-.check-reveal__calibration,
 .check-reveal__profile {
   padding: var(--space-3);
   background: var(--accent-wash);

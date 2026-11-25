@@ -57,15 +57,6 @@ const MARKS: Record<BadgeId, ReactNode> = {
       <circle className="badge-art__fill" cx="24" cy="26.2" r="1.2" />
     </>
   ),
-  // The confidence dial, needle at an honest middle.
-  "calibrated-thinker": (
-    <>
-      <path d="M11 30a13 13 0 0 1 26 0" />
-      <path d="M14.5 21.5l2 1.5M24 17v2.5M33.5 21.5l-2 1.5" />
-      <path className="badge-art__accent" d="M24 30l5.5-7" />
-      <circle className="badge-art__fill" cx="24" cy="30" r="2" />
-    </>
-  ),
   // Two arrows turning a call around.
   "open-mind": (
     <>

@@ -6,7 +6,7 @@ import type { ProgressEvent } from "../src/core/contracts/events";
 import type { Lens } from "../src/core/contracts/vocab";
 import { sampleStudentEvents } from "../src/fixtures/sample-progress";
 
-const answer = (checkId: string, at: number, correct: boolean, confidence?: 0.25 | 0.5 | 0.75 | 0.95): ProgressEvent => ({
+const answer = (checkId: string, at: number, correct: boolean, confidence?: 0.25 | 0.95): ProgressEvent => ({
   type: "check.answered",
   at,
   lessonId: "lesson-a",
@@ -50,15 +50,12 @@ describe("skill badges", () => {
     expect(earned([answer("f1-check-era", 1, true), answer("f1-check-sort", 2, true)])).toEqual(["time-traveler"]);
   });
 
-  it("rewards honest doubt, not just being right", () => {
-    // Six answers at 25-50% that were mostly wrong score well: the learner knew they didn't know.
+  it("has no confidence badge, and older answers saved with a confidence earn nothing extra", () => {
+    // Calibrated Thinker was retired with calibration on 2026-11-25.
+    expect(BADGES.map((b) => b.id)).not.toContain("calibrated-thinker");
     const humble = [1, 2, 3, 4, 5, 6].map((i) => answer(`c${i}`, i, i === 1, 0.25));
-    expect(earned(humble)).toContain("calibrated-thinker");
-    // Six confident misses don't.
-    const overconfident = [1, 2, 3, 4, 5, 6].map((i) => answer(`c${i}`, i, i <= 3, 0.95));
-    expect(earned(overconfident)).not.toContain("calibrated-thinker");
-    // Too few answers can't earn it.
-    expect(earned([answer("c1", 1, true, 0.95)])).not.toContain("calibrated-thinker");
+    expect(earned(humble)).toEqual([]);
+    expect(earned([answer("f1-check-era", 1, true, 0.95), answer("f1-check-sort", 2, true)])).toEqual(["time-traveler"]);
   });
 
   it("Open Mind needs a call that changed after new evidence", () => {

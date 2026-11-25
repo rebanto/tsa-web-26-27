@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { captureCalibration } from "./lib/capture-calibration";
 import {
   RecordingManifest, assertFreshPlan, captureOne, localTransport, openAiTransport, requestFor, targetFor, type RecordingTarget,
 } from "./lib/recording-pipeline";
@@ -13,16 +12,11 @@ async function main() {
     manifest: { type: "string" }, model: { type: "string" },
     provider: { type: "string" }, revision: { type: "string" },
     execute: { type: "boolean", default: false }, "dry-run": { type: "boolean", default: false },
-    calibration: { type: "boolean" },
-    "retry-interrupted": { type: "string" }, reason: { type: "string" },
     help: { type: "boolean", default: false },
   } });
   if (values.help) {
     console.log([
       "record -- [--manifest FILE] [--provider openai|local] [--model MODEL_ID] [--revision COMMIT] [--dry-run | --execute]",
-      "record -- --calibration [--dry-run | --execute]",
-      "record -- --calibration --execute --retry-interrupted CHECK_ID --reason TEXT",
-      "  Only for an attempt that produced no output because the computer crashed or restarted. One retry per check; the record says so.",
       "Default: dry run. No API access or files written.",
       "openai: paid; needs OPENAI_API_KEY. local: free; runs an open-weights model in .recordings/venv and needs --revision.",
       "A manifest written as { target, jobs } pins its own provider, model, revision and dtype; flags may repeat them but not change them.",
@@ -32,18 +26,6 @@ async function main() {
   }
   if (values.execute && values["dry-run"]) throw new Error("Choose either dry-run or execute.");
   const root = fileURLToPath(new URL("../", import.meta.url));
-  if (values.calibration) {
-    if (values.manifest || values.provider || values.model || values.revision) {
-      throw new Error("--calibration pins its own checks, model, revision and local provider.");
-    }
-    const checkId = values["retry-interrupted"];
-    if (checkId !== undefined && (!values.execute || !values.reason?.trim())) {
-      throw new Error("--retry-interrupted needs --execute and a --reason describing the crash or restart.");
-    }
-    if (checkId === undefined && values.reason !== undefined) throw new Error("--reason only applies to --retry-interrupted.");
-    await captureCalibration(root, values.execute, checkId === undefined ? undefined : { checkId, reason: values.reason!.trim() });
-    return;
-  }
   const manifest = values.manifest ? resolve(values.manifest) : fileURLToPath(new URL("./recordings/first-batch.json", import.meta.url));
   const data: unknown = JSON.parse(readFileSync(manifest, "utf8"));
   // F5's temperature scans are a separate capture kind with their own runner (additive).

@@ -48,7 +48,6 @@ checks:
       answer: 0
     explanation: Report the behavior you observed. A new problem or a different way of applying pressure is another test.
     sources: []
-    confidence: true
   - id: t4-check-redact
     type: tap-to-mark
     prompt: Tap the three details to remove before asking for a practice problem. This example is fictional.

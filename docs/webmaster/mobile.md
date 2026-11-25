@@ -51,7 +51,7 @@ At `1366×768`, the warm-up sits beside the three-column syllabus, both above th
 ## Touch and input
 
 - **Tap targets ≥ 44 × 44 px**, with ≥ 8px between targets.
-- **The check bar:** while a check is active on a phone, the confidence dial (only on marked confidence checks) and the answer/continue buttons sit in a sticky bar at the bottom, in thumb reach, above the safe-area inset. The same component docks inline on desktop.
+- **The check bar:** while a check is active on a phone, the answer/continue buttons sit in a sticky bar at the bottom, in thumb reach, above the safe-area inset. The same component docks inline on desktop.
 - **Every drag has a tap alternative** (and a keyboard one): tap to select, tap to place, or step buttons. Figures set `touch-action` so a drag inside a figure never fights page scroll. Page scroll is never hijacked.
 - **No swipe-only and no hover-only interactions.** Tooltips open on tap.
 - **Bottom sheets** for secondary panels on phones: evidence cards, glossary previews, source details. They are dismissible by button, `Esc`, and tapping outside, and they trap focus correctly.
@@ -92,8 +92,8 @@ Whoever builds a figure builds its phone layout first. The desktop layout is the
 | `4.15` Bias in the data (P1) | three case files picked from a radio group (44px targets with 8px between them); COMPAS: a `ProPublica's count` / `Northpointe's count` switch over two pairs of full-width bars, then the two groups' count tables stacked, with the cells each side divides by shaded; essay gaps as bars left or right of a zero line; token counts as 4 stacked bars; every value printed as text | the two count tables side by side; bars capped at 40rem |
 | `4.16` Energy & privacy receipt (P1) | two parts picked from a radio group (`1 · Energy`, `2 · Your data`; 44px targets with 8px between them). Energy: a 3-way task picker, then one row per estimate on a shared log scale (0.01–1,000 Wh, gridline labels under the last row); the picked task's dots in the accent color, the others faint; what it measured and its credit open under the picked rows; the phone charge as a square ink mark; every value printed as text. Data: a `Personal account` / `School account` switch over one card per product, four facts as stacked label-and-answer pairs, then `Checked on` with links to each policy page | facts as two columns (label beside answer); rows capped at 40rem |
 | `4.14` Class AI Policy | rules as stacked switches with one-line descriptions; stress tests one at a time, then a summary; copy-to-clipboard disclosure; print/share the policy | rules and stress-test results side by side |
-| Progress | widgets stacked; calibration chart square with a `Table` toggle; badges in a 3-column grid | 2×2 widget grid |
-| Mixed Practice (P1) | one item at a time in the reading column, a 5-dot round meter, dial and `Check` in the docked check bar; summary as a stat, a ✓/✗ list with lesson links, and a 3-column confidence table that scrolls on its own if it must | same single column |
+| Progress | widgets stacked; badges in a 3-column grid | 2×2 widget grid |
+| Mixed Practice (P1) | one item at a time in the reading column, a 5-dot round meter, `Check` in the docked check bar; summary as a stat and a ✓/✗ list with lesson links | same single column |
 | References | filter chips, one source per row, tap to expand | filters in a sidebar |
 
 ## Testing

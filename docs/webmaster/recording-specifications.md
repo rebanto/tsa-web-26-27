@@ -60,7 +60,7 @@ The three generated excerpts are fictional first-person reflections. The library
 
 The current pipeline stores a prompt and one text response. Only the first Coach/Shortcut turns are specified as runnable jobs. For turns 2 and 3, a teammate must review the actual reply and write the next learner response; then preserve the exact preceding dialogue in the next capture's prompt. Give each turn a new ID and retain the full transcript and links to its preceding captures. Do not prewrite assistant replies, call unrelated requests one conversation, or claim a native multi-turn session is implemented.
 
-The calibration overlay waits for finalized marked checks. Each later request must identify the check/version, exact accessible figure state, answer encoding, supported confidence report and reproducible grading; list omissions. Free-text model self-confidence is not token probability.
+The calibration overlay was retired on 2026-11-25 ([recording-pipeline.md](recording-pipeline.md#calibration-checks-retired-2026-11-25)); the rest of this paragraph is the original plan. Each later request must identify the check/version, exact accessible figure state, answer encoding, supported confidence report and reproducible grading; list omissions. Free-text model self-confidence is not token probability.
 
 T1 uses dated primary tool sources rather than model-generated facts. E2 has no capture requests until a media source and its consent/license are selected. E3 uses the tribunal decision. E4 scenarios and policy wording require team authorship/review rather than invented recordings.
 

@@ -7,9 +7,11 @@
  * registered from `src/checks/`, without editing this file.
  *
  * Philosophy rules enforced here (docs/webmaster/philosophy.md):
- * - only factual checks marked `confidence: true` use the confidence dial
- * - ethics rulings never use the dial and always carry outcome, lenses and the
- *   strongest counter-argument; they are never graded right or wrong
+ * - ethics rulings always carry outcome, lenses and the strongest
+ *   counter-argument; they are never graded right or wrong
+ *
+ * There is no `confidence` field: calibration was retired on 2026-11-25
+ * (docs/webmaster/decisions.md), so a check that still sets it fails to parse.
  */
 import { z } from "zod";
 import { Id, IsoDate, Lens } from "./vocab";
@@ -60,8 +62,6 @@ const CheckBase = z.strictObject({
   /** Set when a recorded model output is part of the check. Both or neither. */
   model: z.string().optional(),
   date: IsoDate.optional(),
-  /** Opt in only when judging confidence is part of the factual check. */
-  confidence: z.literal(true).optional(),
   /** Ethics rulings only. */
   outcome: z.string().optional(),
   lenses: z.array(Lens).optional(),
@@ -101,13 +101,6 @@ export const Check = CheckBase.superRefine((check, ctx) => {
       }
     }
   } else {
-    if (check.confidence !== undefined) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["confidence"],
-        message: "Ethics rulings never use the confidence dial: there is no right answer to be sure about.",
-      });
-    }
     if (!check.outcome) {
       ctx.addIssue({ code: "custom", path: ["outcome"], message: "Ethics rulings need the real `outcome`." });
     }

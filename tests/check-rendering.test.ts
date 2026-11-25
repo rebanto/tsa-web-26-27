@@ -14,13 +14,16 @@ const factualCases = [
 ];
 
 describe("shared check controls", () => {
-  it.each(factualCases)("keeps the submit control for $type with or without legacy metadata", ({ type, payload }) => {
-    for (const confidence of [undefined, true] as const) {
-      const check = Check.parse({ id: "check-a", type, payload, prompt: "Try this", explanation: "Why", confidence });
-      const html = renderToStaticMarkup(createElement(LessonChecks, { lessonId: "lesson-a", section: "fundamentals", checks: [check] }));
-      expect(html).toContain("Check answer");
-      expect(html).not.toContain("How sure are you?");
-    }
+  it.each(factualCases)("keeps the submit control for $type and never asks how sure you are", ({ type, payload }) => {
+    const check = Check.parse({ id: "check-a", type, payload, prompt: "Try this", explanation: "Why" });
+    const html = renderToStaticMarkup(createElement(LessonChecks, { lessonId: "lesson-a", section: "fundamentals", checks: [check] }));
+    expect(html).toContain("Check answer");
+    expect(html).not.toContain("How sure are you?");
+  });
+
+  it("rejects the retired `confidence` flag on a check", () => {
+    const { type, payload } = factualCases[0]!;
+    expect(Check.safeParse({ id: "check-a", type, payload, prompt: "Try this", explanation: "Why", confidence: true }).success).toBe(false);
   });
 
   it("keeps ethical rulings separate from correctness and confidence controls", () => {
@@ -37,7 +40,7 @@ describe("shared check controls", () => {
 });
 
 describe("lesson steps and answer reveals", () => {
-  const mc = (id: string, confidence?: true) =>
+  const mc = (id: string) =>
     Check.parse({
       id,
       type: "multiple-choice",
@@ -45,7 +48,6 @@ describe("lesson steps and answer reveals", () => {
       prompt: "Pick",
       explanation: "Because of the mechanism.",
       sources: ["src-a"],
-      confidence,
     });
   const sources = { "src-a": { id: "src-a", cite: "Weizenbaum, 1976", title: "Computer Power and Human Reason" } };
 
@@ -74,7 +76,7 @@ describe("lesson steps and answer reveals", () => {
     store.record({ type: "check.answered", at: 1002, lessonId: "lesson-a", checkId: "current", correct: true });
     const props = { correct: false, answer: "Right one", sources: [sources["src-a"]], onNext: () => {}, nextLabel: "Next" };
 
-    const historical = renderToStaticMarkup(createElement(FactualReveal, { ...props, check: mc("historical", true), answeredAt: 1001 }));
+    const historical = renderToStaticMarkup(createElement(FactualReveal, { ...props, check: mc("historical"), answeredAt: 1001 }));
     expect(historical).toContain("✗ Not quite");
     expect(historical).toContain("Right one");
     expect(historical).toContain("Because of the mechanism.");
