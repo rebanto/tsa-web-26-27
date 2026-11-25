@@ -103,7 +103,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
         <h1>Progress</h1>
         <nav className="pz-nav" aria-label="Dashboard shortcuts">
           {(["overview", "puzzles", "badges"] as const).map((key) => <a key={key} id={key} href={`#${key}`} aria-current={panel === key ? "page" : undefined}>{key === "overview" ? "Overview" : key === "puzzles" ? "Puzzles" : "Badges"}</a>)}
-          {!isSample && <button type="button" className="pv-sample-link" onClick={() => store.setActive("sample")} aria-label="See a sample student's progress">Sample profile</button>}
+          {!isSample && <button type="button" className="pv-sample-link" onClick={() => store.setActive("sample")}>Sample profile</button>}
         </nav>
       </header>
       {panel === "overview" && <>
@@ -171,7 +171,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
             <ol>{lessons.filter((l) => l.section === section).map((l, i) => {
               const state = done.has(l.id) ? "Finished" : next?.id === l.id ? "Next" : "Open";
               return <li key={l.id}><a href={l.url} title={l.title} data-state={state}
-                aria-label={`Lesson ${i + 1}. ${l.title}. ${state}.`}>
+                aria-label={lessonNames ? undefined : `${String(i + 1).padStart(2, "0")} ${l.title}. ${state}.`}>
                 <span>{String(i + 1).padStart(2, "0")}</span>{lessonNames && <span>{l.title}</span>}
                 <small>{lessonNames ? (state === "Finished" ? "✓ Done" : state === "Next" ? "Next →" : "Not started") : (state === "Finished" ? "✓" : state === "Next" ? "→" : "")}</small>
               </a></li>;

@@ -157,7 +157,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
             <details className="mobile-meter" ref={meterRef}>
               <summary
                 className="mobile-meter__summary"
-                aria-label={`Sections: ${totalDone} of ${totalAll} lessons done. Show each section`}
+                aria-label={`${totalDone}/${totalAll} lessons done. Show each section`}
               >
                 <span className="meter-segments" aria-hidden="true">
                   {SECTIONS.map((section) => {
