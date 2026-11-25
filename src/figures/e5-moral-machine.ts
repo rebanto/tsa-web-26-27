@@ -90,7 +90,7 @@ export const STUDY = {
     "Countries in the Southern cluster show a much weaker preference for sparing humans over pets than the other two clusters.",
   ],
   rule9: "Germany's 2017 Ethics Commission on Automated and Connected Driving said any distinction based on personal features, such as age, should be prohibited. The authors note this clashes with the strong preference for sparing the young.",
-  caveat: "The sample is self-selected, so the authors say policymakers shouldn't treat it as the final word on what societies prefer.",
+  caveat: "The sample is self-selected, and the authors say policymakers shouldn't treat the data as the final word on what societies prefer.",
 } as const;
 
 export function agreement(picks: Partial<Record<string, Side>>): { agree: number; answered: number } {

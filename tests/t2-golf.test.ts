@@ -38,7 +38,12 @@ describe("T2 prompt golf", () => {
   });
 
   it("the caddie only looks for words that ask for each hole", () => {
-    expect(caddie("Solve 3x + 5 = 20.")).toEqual({ steps: true, why: false, check: false });
+    // The Weak recording's prompt never asks for steps, so the caddie must agree with the scorecard.
+    expect(caddie("Solve 3x + 5 = 20.")).toEqual({ steps: false, why: false, check: false });
+    for (const round of rounds) {
+      const asked = caddie(round.clauses.map((c) => c.text).join(""));
+      for (const hole of ["steps", "why", "check"] as const) expect(asked[hole], `${round.name} ${hole}`).toBe(round.holes[hole].asked);
+    }
     expect(caddie("Solve it, explain why each step works, then check by substituting.")).toEqual({ steps: true, why: true, check: true });
     expect(caddie("")).toEqual({ steps: false, why: false, check: false });
   });
