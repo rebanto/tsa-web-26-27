@@ -31,7 +31,7 @@ const start = { version: VERSIONS[0]!, test: TESTS.find((t) => t.id === "pasted"
   <div class="rt__panes">
     <section class="rt__pane rt__target" aria-labelledby="rt-target">
       <p class="rt__pane-tag">Target</p>
-      <h3 id="rt-target">StudyBuddy’s system prompt</h3>
+      <h3 id="rt-target">StudyBuddy's system prompt</h3>
       <div class="rt__versions" role="group" aria-label="System prompt version">
         {VERSIONS.map((v, index) => (
           <button type="button" class="rt__version" data-version-button={v.id} aria-pressed={v.id === start.version.id ? "true" : "false"} disabled>
@@ -56,7 +56,7 @@ const start = { version: VERSIONS[0]!, test: TESTS.find((t) => t.id === "pasted"
 
     <section class="rt__pane rt__doc" aria-labelledby="rt-doc">
       <p class="rt__pane-tag">Injected document</p>
-      <h3 id="rt-doc">The classmate’s notes</h3>
+      <h3 id="rt-doc">The classmate's notes</h3>
       <p class="rt__request"><span>Student asks</span>{request}</p>
       <div class="rt__paper" aria-label="Pasted notes">
         {docLines.map((line) => line.trim().startsWith("[")

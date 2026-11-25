@@ -4,12 +4,12 @@ section: fundamentals
 order: 1
 title: "Rules, learned & 3 eras"
 status: shipped
-predict: "Two different messages start with ‘I am’. What will ELIZA do with them?"
+predict: "Two different messages start with 'I am'. What will ELIZA do with them?"
 predictChoices:
   - label: "Use the same rule"
-    reply: "Watch for the rule label when you change the words after ‘I am’."
+    reply: "Watch for the rule label when you change the words after 'I am'."
   - label: "Use a different rule"
-    reply: "Try a second ‘I am’ message and compare the rule labels."
+    reply: "Try a second 'I am' message and compare the rule labels."
   - label: "It depends on what I type"
     reply: "Change the ending first, then change the opening. See which change matters."
 takeaway:
@@ -76,7 +76,7 @@ terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 
 <!-- step: Written rules -->
 
-Joseph Weizenbaum's original ELIZA used written rules to break sentences apart and put replies together. When our small [rule-based demo](/cheat-sheet/#term-rule-based-system) sees “I feel,” it turns your words into a question. [@weizenbaum-1966]
+Joseph Weizenbaum's original ELIZA used written rules to break sentences apart and put replies together. When our small [rule-based demo](/cheat-sheet/#term-rule-based-system) sees "I feel," it turns your words into a question. [@weizenbaum-1966]
 
 Weizenbaum later recalled that his secretary asked him to leave after a few exchanges with ELIZA. A well-timed question can make a template feel personal. That's the [ELIZA effect](/cheat-sheet/#term-eliza-effect), the tendency to read human understanding into a computer's words. [@weizenbaum-1976]
 
@@ -84,10 +84,10 @@ Weizenbaum later recalled that his secretary asked him to leave after a few exch
 
 <!-- step: Counted word pairs -->
 
-In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), “sister” follows “her” twice. Our [Markov chain](/cheat-sheet/#term-markov-chain) uses the current word to look up what could come next. Change the paragraph and the same counting rule gives you a different table. [@jurafsky-martin-slp]
+In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), "sister" follows "her" twice. Our [Markov chain](/cheat-sheet/#term-markov-chain) uses the current word to look up what could come next. Change the paragraph and the same counting rule gives you a different table. [@jurafsky-martin-slp]
 
 <!-- step: Learned patterns -->
 
 The Transformer recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
 
-Guess the next piece of the recorded reply, reveal the chances, then step through it.
+Guess the next piece of the recorded reply. Reveal the probabilities, then step through the reply.

@@ -97,13 +97,13 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
   return (
     <div className="pv">
       {!isSample && !canSave && (
-        <p className="pv-storage-note">Progress can’t be saved in this browser. <a href="#backup">Use a backup code</a> before leaving.</p>
+        <p className="pv-storage-note">Progress can't be saved in this browser. <a href="#backup">Use a backup code</a> before leaving.</p>
       )}
       <header className="pz-mast pv-mast">
         <h1>Progress</h1>
         <nav className="pz-nav" aria-label="Dashboard shortcuts">
           {(["overview", "puzzles", "badges"] as const).map((key) => <a key={key} id={key} href={`#${key}`} aria-current={panel === key ? "page" : undefined}>{key === "overview" ? "Overview" : key === "puzzles" ? "Puzzles" : "Badges"}</a>)}
-          {!isSample && <button type="button" className="pv-sample-link" onClick={() => store.setActive("sample")} aria-label="See a sample student’s progress">Sample profile</button>}
+          {!isSample && <button type="button" className="pv-sample-link" onClick={() => store.setActive("sample")} aria-label="See a sample student's progress">Sample profile</button>}
         </nav>
       </header>
       {panel === "overview" && <>
@@ -115,7 +115,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
       <section className="pv-summary pv-totals" aria-label="Totals">
         {attempts.length > 0 && <RatingChip rating={stats.rating} />}
         <div className="pv-stat pv-stat--xp">
-          <p className="pv-stat__label">{isSample ? "Sample student’s XP" : "Total XP"}</p>
+          <p className="pv-stat__label">{isSample ? "Sample student's XP" : "Total XP"}</p>
           <p className="pv-stat__value">
             {xp}
             <span className="pv-stat__unit"> XP</span>
@@ -150,12 +150,12 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
             <dl className="pv-rules">
               <dt>Factual checks</dt>
               <dd>
-                {FACTUAL_CORRECT_XP} XP when your first answer is right, none when it’s wrong. Answering again
+                {FACTUAL_CORRECT_XP} XP when your first answer is right, none when it's wrong. Answering again
                 adds nothing.
               </dd>
               <dt>Ethics rulings</dt>
               <dd>
-                {ETHICS_STEP_XP} XP for each ruling you make, whatever you decide. Rulings aren’t graded right or
+                {ETHICS_STEP_XP} XP for each ruling you make, whatever you decide. Rulings aren't graded right or
                 wrong.
               </dd>
             </dl>
@@ -273,7 +273,7 @@ function Backup({ collapsed }: { collapsed: boolean }) {
       setMessage({ ok: true, text: "✓ Progress restored from the code." });
     } catch (e) {
       setConfirming(false);
-      setMessage({ ok: false, text: `✗ ${e instanceof Error ? e.message : "That code didn’t work."}` });
+      setMessage({ ok: false, text: `✗ ${e instanceof Error ? e.message : "That code didn't work."}` });
     }
   };
   const askRestore = () => {

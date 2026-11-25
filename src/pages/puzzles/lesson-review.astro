@@ -39,7 +39,7 @@ const items: PracticeItem[] = path.flatMap((lesson) =>
   <div class="practice">
     <header class="pv-head">
       <h1>Review lesson checks</h1>
-      <p class="lede">Revisit checks you’ve answered in lessons, starting with ones you missed.</p>
+      <p class="lede">Revisit checks you've answered in lessons, starting with ones you missed.</p>
     </header>
     <PracticeRound client:load items={items} path={path.map((l) => ({ id: l.id, title: l.title, url: l.url }))} />
     <noscript><p>Enable JavaScript to start a review round.</p></noscript>

@@ -2,7 +2,7 @@
 id: t3-hallucination-autopsy
 section: tools
 order: 3
-title: Hallucination Autopsy & Citation Sleuth
+title: Hallucination autopsy & citation sleuth
 status: shipped
 predict: "Which part of a model's answer about Neptune do you think will be hardest to check?"
 predictChoices:
@@ -72,7 +72,7 @@ You're making a slide about Neptune. A model gives you a discovery year, a moon 
 
 <!-- step: Explain why it sounds right -->
 
-A model uses probabilities to generate one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by “new moons” fits the pattern of a science explanation. A bibliography has patterns too. A believable detail can still be false. That's a [hallucination](/cheat-sheet/#term-hallucination).
+A model uses probabilities to generate one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by "new moons" fits the pattern of a science explanation. A bibliography follows familiar patterns too. A detail can follow a pattern and still be false. That's a [hallucination](/cheat-sheet/#term-hallucination).
 
 <!-- step: Verify a source -->
 

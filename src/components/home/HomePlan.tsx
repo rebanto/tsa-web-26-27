@@ -48,17 +48,17 @@ export function HomePlan({ path }: { path: Lesson[] }) {
   const complete = done === path.length;
   const weekend = plan.deadline !== null ? weekendStatus(plan.deadline, now, done, path.length) : null;
   const sectionDone = next && counts[next.section].done === counts[next.section].total;
-  let goal = "Today · One lesson or a few puzzles";
+  let goal = "Today: one lesson or a few puzzles";
 
   if (complete) goal = "Course complete";
-  else if (plan.pace === "ten-minute" && doneToday > 0) goal = "Today’s lesson goal reached";
+  else if (plan.pace === "ten-minute" && doneToday > 0) goal = "You reached today's lesson goal";
   else if (plan.deadline !== null) {
     const target = weekendDailyTarget(plan.deadline, now, path.length - done + doneToday);
     goal = doneToday >= target
-      ? "Today’s lesson goal reached"
-      : `Today · Finish ${target} ${target === 1 ? "lesson" : "lessons"}`;
+      ? "You reached today's lesson goal"
+      : `Today's goal: finish ${target} ${target === 1 ? "lesson" : "lessons"}`;
   } else if (plan.pace === "hour" && next) {
-    goal = sectionDone ? "Today’s section goal reached" : `Today · Finish ${SECTION_INFO[next.section].name}`;
+    goal = sectionDone ? "You reached today's section goal" : `Today's goal: finish ${SECTION_INFO[next.section].name}`;
   }
 
   const deadline = plan.deadline !== null

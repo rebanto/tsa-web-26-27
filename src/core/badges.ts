@@ -46,8 +46,8 @@ export const BADGES: readonly BadgeSpec[] = [
   { id: "model-breaker", name: "Model Breaker", criteria: "Get both checks in Train & break a classifier right the first time." },
   { id: "token-counter", name: "Token Counter", criteria: "Get both checks in Tokens, next word & hallucinations right the first time." },
   { id: "matchmaker", name: "Matchmaker", criteria: "Match all three school tasks to the right tool the first time." },
-  { id: "citation-sleuth", name: "Citation Sleuth", criteria: "Get both checks in Hallucination Autopsy right the first time." },
-  { id: "model-detective", name: "Model Detective", criteria: "Get both checks in Model Detective right the first time." },
+  { id: "citation-sleuth", name: "Citation Sleuth", criteria: "Get both checks in Hallucination autopsy & citation sleuth right the first time." },
+  { id: "model-detective", name: "Model Detective", criteria: "Get both checks in Model detective & safe prompting right the first time." },
   {
     id: "calibrated-thinker",
     name: "Calibrated Thinker",

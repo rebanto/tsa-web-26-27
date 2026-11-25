@@ -22,7 +22,7 @@ export function LessonGraph({ lessons }: { lessons: GraphLesson[] }) {
 
   return (
     <section className="lesson-graph" aria-labelledby={`${id}-title`}>
-      <div className="lesson-graph__intro"><p className="mono">The course, connected</p><h2 id={`${id}-title`}>Follow an idea across the site.</h2><p>Select a lesson or concept to follow its declared connections. Draft lessons are marked ~; a connection alone is not evidence that a lesson has passed review.</p></div>
+      <div className="lesson-graph__intro"><p className="mono">The course, connected</p><h2 id={`${id}-title`}>Connections between lessons</h2><p>Select a lesson or concept to see related topics. A tilde (~) marks a draft lesson.</p></div>
       <dl className="lesson-graph__stats">
         <div><dt>Lessons on this build</dt><dd>{lessons.length}</dd></div>
         <div><dt>Connected concepts</dt><dd>{nodes.filter((node) => node.kind === "mechanism").length}</dd></div>

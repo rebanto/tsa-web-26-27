@@ -230,8 +230,8 @@ const counts = Object.fromEntries(
           tooling.map((s) => (
             <tr id={s.id}>
               <th scope="row">{s.url ? <a href={s.url}>{s.title}</a> : s.title}</th>
-              <td>{s.authors.join(", ") || "–"}</td>
-              <td>{s.license ?? "–"}</td>
+              <td>{s.authors.join(", ") || "Not listed"}</td>
+              <td>{s.license ?? "Not listed"}</td>
             </tr>
           ))
         }

@@ -14,7 +14,7 @@ predictChoices:
 terms: [Token, Context window]
 takeaway:
   howItWorks: The model predicts each next token from the context it can see, including your prompt and the reply so far.
-  so: When you study, ask for a hint that leaves you a step to do, then try a fresh problem on your own.
+  so: When you study, ask for a hint that leaves you a step to do. Then try a new problem on your own.
   sources: [transformers-text-generation-4573]
 figure:
   number: "4.7"

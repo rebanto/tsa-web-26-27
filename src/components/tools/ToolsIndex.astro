@@ -23,10 +23,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
     <div class="tki__title">
       <p class="tk-tag">Field guide · Section 2</p>
       <h1>{info.name}</h1>
-      <p class="tki__lede">{info.question} Each page hands you one real job and the recorded results to work it through.</p>
+      <p class="tki__lede">{info.question} Each lesson gives you a task to try and recorded results to check.</p>
     </div>
     <aside class="tki__kit" aria-label="Your progress in Tools">
-      <p class="tk-tag">Your kit</p>
+      <p class="tk-tag">Lessons completed</p>
       <p class="tki__count" aria-live="polite"><strong data-route-done>0</strong><span> of {list.length} done</span></p>
       <ol class="tki__pips" aria-hidden="true">{list.map(({ data }) => <li data-pip={data.id} />)}</ol>
       <p class="tki__sample" data-route-sample hidden>Showing the sample profile</p>

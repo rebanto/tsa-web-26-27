@@ -17,7 +17,7 @@ export function proseByTitle(html: string): { all: ProseStep[]; get: (title: str
     all,
     get(title) {
       const step = all.find((item) => item.title === title);
-      if (!step) throw new Error(`Tools lesson prose has no step titled “${title}”.`);
+      if (!step) throw new Error(`Tools lesson prose has no step titled "${title}".`);
       return [step.before, step.after].filter(Boolean).join("\n");
     },
   };
@@ -31,7 +31,7 @@ export const stations: Record<string, { verb: string; kind: string; detail: stri
   "t1-tool-guide": {
     verb: "Pick a tool",
     kind: "Matchmaker",
-    detail: "Start from the job: a source to cite, notes to study, or math to check. Then compare how you would verify each tool's answer.",
+    detail: "Choose a task. Compare how you'd check the answer each tool gives you.",
     specimen: "5 tools · 4 jobs",
   },
   "t2-prompts-studying": {
@@ -43,13 +43,13 @@ export const stations: Record<string, { verb: string; kind: string; detail: stri
   "t3-hallucination-autopsy": {
     verb: "Check a claim",
     kind: "Autopsy table",
-    detail: "Take a recorded answer about Neptune apart claim by claim and test each one against evidence.",
+    detail: "Check each claim in a recorded answer about Neptune against the evidence.",
     specimen: "3 claims · 4 links",
   },
   "t4-model-detective": {
     verb: "Test a model",
     kind: "Case board",
-    detail: "Ten recorded replies, four probes to spend. Note what you observe, then compare with the evidence.",
+    detail: "Choose four of the ten recorded replies. Compare what you notice with the evidence.",
     specimen: "10 probes · pick 4",
   },
   "t5-prompt-injection": {

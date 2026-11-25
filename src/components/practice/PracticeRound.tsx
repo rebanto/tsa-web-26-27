@@ -108,7 +108,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
   }
 
   if (activeProfile === "sample") return <div>
-    <p>You’re viewing the sample student. Lesson review uses your own answered checks.</p>
+    <p>You're viewing the sample student. Lesson review uses your own answered checks.</p>
     <button type="button" className="button" onClick={() => store.setActive("mine")}>Switch to my progress</button>
   </div>;
   if (round && !round.done) {
@@ -169,7 +169,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
         <div className="pv-empty">
           <p className="pv-empty__title">Nothing to practice yet.</p>
           <p className="pv-empty__text">
-            Practice mixes checks you’ve already answered in a lesson. Answer a lesson’s checks and they show up here.
+            Answer checks in a lesson to see them here. Practice mixes the checks you've answered.
           </p>
           {startHere && (
             <div className="pv-actions">
@@ -215,7 +215,7 @@ function HowPracticeCounts() {
         <dd>None. XP comes only from your first answer to each check in its lesson.</dd>
         <dt>Which checks</dt>
         <dd>
-          Only ones you’ve answered in their lesson, so practice never gives away an answer before your first try and
+          Only ones you've answered in their lesson, so practice never gives away an answer before your first try and
           never finishes a lesson for you. Rounds use factual checks.
         </dd>
       </dl>

@@ -18,7 +18,7 @@ export function LearningPath({ path, sample }: { path: Path; sample: boolean }) 
         <h2 id={id}>Learning path</h2>
         <p>{sample && "Sample · "}{done} of {path.length} complete</p>
       </header>
-      {path.length === 0 ? <p>Lessons will appear here when they’re published.</p> : (
+      {path.length === 0 ? <p>Lessons will appear here after publication.</p> : (
         <ol className="atlas__path">
           {path.map(({ lesson, course, state }, index) => {
             const title = lesson.title;

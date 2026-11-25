@@ -65,7 +65,7 @@ export function HomeWarmup() {
     ? "You already answered this card."
     : reward.xp
       ? `+${reward.xp} XP`
-      : "No XP this time — the review explains why.";
+      : "No XP this time. See why below.";
 
   return (
     <section id="warm-up" className="comp-box warmup" aria-labelledby="warmup-title">

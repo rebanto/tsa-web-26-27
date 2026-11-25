@@ -172,7 +172,7 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
           <p className="policy-test__why"><strong>Why it happens:</strong> {scenario.mechanism}</p>
           <div className="policy-test__actions">
             <button type="button" className="button" onClick={() => set(scenario.rule, !enabled[scenario.rule])}>
-              Flip §{clause + 1} to “{enabled[scenario.rule] ? rules[clause]!.no : rules[clause]!.yes}”
+              Flip §{clause + 1} to "{enabled[scenario.rule] ? rules[clause]!.no : rules[clause]!.yes}"
             </button>
             {index + 1 < scenarios.length && (
               <button type="button" className="button" data-variant="primary" onClick={() => open(index + 1)}>Next test <span aria-hidden="true">→</span></button>

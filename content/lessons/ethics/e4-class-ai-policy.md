@@ -2,7 +2,7 @@
 id: e4-class-ai-policy
 section: ethics
 order: 4
-title: "Write your class’s AI policy"
+title: "Write your class's AI policy"
 status: shipped
 predict: "A lab report discloses AI help and cites a paper you can't find. What would you ask to see first?"
 predictChoices:
@@ -42,7 +42,7 @@ checks:
     sources: [unesco-student-ai-framework-2024, liang-2023]
     outcome: "In the 2023 English study, the tested detectors often flagged human-written TOEFL essays. For this classroom case, a record of which suggestions a student used addresses a question the score cannot answer."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
-    counterArgument: "An edit note gives the teacher context but takes time and relies on the student’s account. An in-class revision can show the skill directly, provided everyone has an accessible way to do it."
+    counterArgument: "An edit note gives the teacher context but takes time and relies on the student's account. An in-class revision can show the teacher the skill if everyone has an accessible way to revise in class."
   - id: e4-ruling-evidence
     type: ruling
     theme: classroom-policy
@@ -65,7 +65,7 @@ Imagine your class allows AI for brainstorming. A student turns in a lab report 
 
 <!-- step: Test your rules -->
 
-1. Set the five clauses to match the rules you’d want in class and watch the draft change.
+1. Choose the five rules you'd want in class. The draft updates with each choice.
 2. Run the five stress tests. Flip a clause during a test to see the other outcome.
 3. Open **Copy or print your draft** to keep it.
 
@@ -75,7 +75,7 @@ Imagine your class allows AI for brainstorming. A student turns in a lab report 
 
 A language model can generate a confident claim with a plausible citation. Trace the claim to a source and check what it says. When a tool receives information about classmates, the way it handles that data depends on the service.[@nist-genai-profile-2024]
 
-Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to weigh who benefits, who bears the costs, and whose information is involved. UNESCO’s student framework puts this kind of critical judgment at the center of AI literacy.[@unesco-student-ai-framework-2024]
+Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to weigh who benefits, who bears the costs, and whose information is involved. UNESCO's student framework puts this kind of critical judgment at the center of AI literacy.[@unesco-student-ai-framework-2024]
 
 <!-- step: Bring a draft to class -->
 

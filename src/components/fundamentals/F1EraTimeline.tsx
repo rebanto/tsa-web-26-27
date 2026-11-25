@@ -246,10 +246,10 @@ function MarkovExhibit({ corpusText, corpusLabel }: { corpusText: string; corpus
 
       <section className="markov__row" aria-labelledby={`${id}-row`}>
         <h3 id={`${id}-row`}>
-          After “<span className="mono">{shownFrom}</span>” the paragraph has
+          After "<span className="mono">{shownFrom}</span>" the paragraph has
         </h3>
         {shownRow.length === 0 ? (
-          <p>No word ever follows “{shownFrom}” in this paragraph, so the chain stops here.</p>
+          <p>No word ever follows "{shownFrom}" in this paragraph, so the chain stops here.</p>
         ) : (
           <ul className="markov__counts">
             {shownRow.map((option) => {
@@ -271,7 +271,7 @@ function MarkovExhibit({ corpusText, corpusLabel }: { corpusText: string; corpus
 
       <div className="markov__actions">
         <button type="button" className="button" data-variant="primary" onClick={draw} disabled={done}>
-          {done ? (row.length === 0 ? "No next word" : `Stopped at ${MARKOV_LENGTH} words`) : <>Draw a word after “{currentWord}”</>}
+          {done ? (row.length === 0 ? "No next word" : `Stopped at ${MARKOV_LENGTH} words`) : <>Draw a word after "{currentWord}"</>}
         </button>
         <p className="markov__hint">A word that appears twice as often is twice as likely to be drawn.</p>
       </div>

@@ -250,7 +250,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
               </div>
               <div aria-live="polite">
                 <p className="atlas__detail-status">
-                  {openLessons.length ? (completed === openLessons.length ? "✓ Complete" : "Published lesson") : "Planned — outline only"}
+                  {openLessons.length ? (completed === openLessons.length ? "✓ Complete" : "Published lesson") : "Outline only"}
                 </p>
                 <p className="atlas__detail-goal">{selectedCourse.goal}</p>
               </div>

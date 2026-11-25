@@ -136,7 +136,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
         ) : requestedId ? (
           <div className="pz-empty">
             <h2>Review unavailable</h2>
-            <p>This attempt isn’t in your saved puzzle record.</p>
+            <p>We couldn't find this attempt in your saved puzzle record.</p>
             <a className="button button--primary" href={puzzleUrl(puzzle.id)}>Play this puzzle</a>
           </div>
         ) : (

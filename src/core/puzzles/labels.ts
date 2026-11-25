@@ -3,7 +3,7 @@ import type { PuzzleType } from "../contracts/vocab";
 /** Names for every family, including retired ones that still appear in old saved attempts. */
 export const PUZZLE_LABELS: Record<PuzzleType, { name: string; action: string }> = {
   "fact-check": { name: "Fact check", action: "Mark each claim against a checked source." },
-  "citation-check": { name: "Citation check", action: "Spot the citation you can’t trace." },
+  "citation-check": { name: "Citation check", action: "Spot the citation you can't trace." },
   "prompt-surgery": { name: "Prompt surgery", action: "Fix the prompt behind a bad output." },
   "injection-hunt": { name: "Injection hunt", action: "Find the hidden instruction in a document." },
   verify: { name: "Verify it", action: "Pick the check that settles a claim." },

@@ -4,8 +4,8 @@ import { formatTime, PUZZLE_LABELS } from "../../core/puzzles/labels";
 export function PuzzleStats({ stats, showRating = false }: { stats: PuzzleStatistics; showRating?: boolean }) {
   const metrics: [string, number | string][] = [
     ["Solved", stats.solved],
-    ["Accuracy", stats.accuracy === null ? "—" : Math.round(stats.accuracy * 100) + "%"],
-    ["Average time", stats.averageMs === null ? "—" : formatTime(stats.averageMs)],
+    ["Accuracy", stats.accuracy === null ? "No data" : Math.round(stats.accuracy * 100) + "%"],
+    ["Average time", stats.averageMs === null ? "No data" : formatTime(stats.averageMs)],
     ["Current streak", stats.streak],
     ["Best streak", stats.bestStreak],
   ];

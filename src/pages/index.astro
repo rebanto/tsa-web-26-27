@@ -28,8 +28,8 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
 <Base>
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__copy">
-      <h1 id="home-title">Learn AI by<br />doing it.</h1>
-      <p>Train a classifier, predict the next word, and test what models get wrong.</p>
+      <h1 id="home-title">Learn how AI<br />works</h1>
+      <p>Train a classifier. Predict the next word in a reply and check what the model gets wrong.</p>
       <div class="home-hero__actions">
         <CourseResume client:load path={path} home />
         <SampleProfileLink client:load />
@@ -41,15 +41,14 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
 
   <section class="home-sections" id="sections" aria-labelledby="sections-title">
     <header class="home-section-head">
-      <h2 id="sections-title">Three ways to learn AI</h2>
-      <p>See how a model works, try the tools, then weigh the consequences.</p>
+      <h2 id="sections-title">Choose a section</h2>
     </header>
     <HomeSections client:idle entries={entries} />
   </section>
 
   <section class="home-arena" aria-labelledby="home-puzzles-title">
     <div class="home-arena__intro">
-      <h2 id="home-puzzles-title">Puzzle arena</h2>
+      <h2 id="home-puzzles-title">AI puzzles</h2>
       <p>Fact-check an answer, catch a fake citation, or fix a broken prompt.</p>
       <a class="home-arena__link" href="/puzzles/">Explore puzzles <span aria-hidden="true">→</span></a>
       <svg class="home-arena__art" aria-hidden="true" viewBox="0 0 420 250" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
@@ -70,8 +69,7 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
 
   <div class="home-starter">
     <header class="home-section-head">
-      <h2>Rules or learned?</h2>
-      <p>Not everything that looks smart is AI. Can you tell the difference?</p>
+      <h2>Does it use rules or learn from examples?</h2>
     </header>
     <HomeWarmup client:idle />
   </div>

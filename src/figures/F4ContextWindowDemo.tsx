@@ -32,7 +32,7 @@ export function F4ContextWindowDemo({ turns, restated }: F4ContextWindowDemoProp
       ? "The rule in message 1 is still inside the window."
       : result.rule === "partial"
         ? "Part of message 1 is outside the window."
-        : "Message 1, with the rule, is outside the window. The model can’t read it.";
+        : "Message 1, with the rule, is outside the window. The model can't read it.";
 
   return (
     <div className="ctx">

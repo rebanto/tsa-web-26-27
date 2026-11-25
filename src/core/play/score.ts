@@ -85,7 +85,7 @@ export function shareText(state: RunState, summary: RunSummary, url: string): st
   const lines = [
     `Human or AI? ${summary.correct}/${summary.total}`,
     marks,
-    `Best streak ${summary.bestStreak} · ${formatTime(summary.ms)}`,
+    `Best streak: ${summary.bestStreak}. Time: ${formatTime(summary.ms)}`,
   ];
   if (summary.crowdPercent !== null) {
     lines.push(`Players averaged ${summary.crowdPercent}% on ${summary.crowdItems === 1 ? "1 of these texts" : `${summary.crowdItems} of these texts`}`);

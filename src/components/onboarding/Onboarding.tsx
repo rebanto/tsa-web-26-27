@@ -7,10 +7,10 @@ import {
 } from "../../core/onboarding";
 
 const STEPS = ["Time budget", "Starting point"];
-const STEP_TITLES = ["How much time do you have?", "Where do you want to start?"];
+const STEP_TITLES = ["How much time can you spend?", "Where do you want to start?"];
 const START_OPTIONS = [
-  { value: "beginning", label: "Start from the beginning", detail: "Learn how AI works in Fundamentals." },
-  { value: "tools", label: "I know the basics", detail: "Jump to the first lesson in Tools & Techniques." },
+  { value: "beginning", label: "Start at the beginning", detail: "Learn how AI works in Fundamentals." },
+  { value: "tools", label: "I know the basics", detail: "Start with the first Tools & Techniques lesson." },
 ] as const;
 
 interface Props {

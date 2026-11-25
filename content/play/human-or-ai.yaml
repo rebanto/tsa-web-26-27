@@ -16,8 +16,8 @@ items:
     text: "It was during my first visit to Boston that I really began to read in good earnest. I was permitted to spend a part of each day in the Institution library, and to wander from bookcase to bookcase, and take down whatever book my fingers lighted upon. And read I did, whether I understood one word in ten or two words on a page."
     sha256: 7c4dd7c80323188b6048cd1d4d727d0f059994508683307e316b18d039771bc1
     tells:
-      - "A specific, slightly odd detail: books her fingers “lighted upon”. Keller read by touch."
-      - "An inverted phrase most writers would smooth out: “And read I did.”"
+      - "Keller read by touch. She says her fingers \"lighted upon\" the books."
+      - "The line \"And read I did.\" puts the verb first for emphasis."
       - "It admits she understood one word in ten instead of ending on a neat lesson."
 
   - id: h-keller-words
@@ -28,9 +28,9 @@ items:
     text: "The words themselves fascinated me; but I took no conscious account of what I read. My mind must, however, have been very impressionable at that period, for it retained many words and whole sentences, to the meaning of which I had not the faintest clue; and afterward, when I began to talk and write, these words and sentences would flash out quite naturally, so that my friends wondered at the richness of my vocabulary."
     sha256: b2bcb95168d02c1b4594feb513a43b5ff7ff143cc0943ad8e1c4aa7f26fb6f5e
     tells:
-      - "One long sentence held together by semicolons and asides like “however”."
+      - "One long sentence held together by semicolons and asides like \"however\"."
       - "It ends on how her friends reacted, a concrete memory rather than a summary."
-      - "Older formal wording (“the faintest clue”, “at that period”) is common in published memoirs."
+      - "Phrases such as \"the faintest clue\" and \"at that period\" are common in older published memoirs."
 
   - id: h-washington-chance
     kind: human
@@ -40,9 +40,9 @@ items:
     text: "It occurred to me at once that here was my chance. Never did I receive an order with more delight. I knew that I could sweep, for Mrs. Ruffner had thoroughly taught me how to do that when I lived with her."
     sha256: 4276de2b3592df3054ea2364dad07290cd12cbd5b0a51a7953bed77abc234ae9
     tells:
-      - "It names a person, Mrs. Ruffner, and never stops to explain who she is."
-      - "Short, plain sentences. The feeling is stated once, then the story moves on."
-      - "It is excited about being told to sweep, a detail few people would invent."
+      - "Washington names Mrs. Ruffner without explaining who she is."
+      - "Washington uses short, plain sentences. He says how he felt once, then goes on with the story."
+      - "Washington is excited about being told to sweep. Few people would invent that detail."
 
   - id: h-washington-sweep
     kind: human
@@ -53,7 +53,7 @@ items:
     sha256: 01b46520b7e8f2d23786fce170b0173f9cc594ef8f300d19585471d9d7131a94
     tells:
       - "Exact counts: swept three times, dusted four times."
-      - "Ordinary physical work described step by step, with “dusting-cloth” repeated."
+      - "Washington describes the work step by step and repeats the word \"dusting-cloth\"."
       - "The stakes are personal and specific: one teacher, one room."
 
   - id: h-franklin-room
@@ -64,8 +64,8 @@ items:
     text: "We had left the Alehouse where we first met, and hired a Room to hold our Club in. I propos’d that we should all of us bring our Books to that Room, where they would not only be ready to consult in our Conferences, but become a common Benefit, each of us being at Liberty to borrow such as he wish’d to read at home. This was accordingly done, and for some time contented us."
     sha256: d53707eca255db5e4666ef86dcc068330a33e23955f6c1fe7bc68ce7a4c39da2
     tells:
-      - "1700s spelling and capitals: “propos’d”, “wish’d”, “Books”, “Room”."
-      - "A practical plan with a modest result: it “for some time contented us”."
+      - "1700s spelling and capitals: \"propos’d\", \"wish’d\", \"Books\", \"Room\"."
+      - "Franklin says the plan \"for some time contented us\"."
       - "A model can copy old spelling when asked, so spelling alone proves nothing."
 
   - id: h-franklin-library
@@ -76,7 +76,7 @@ items:
     text: "Finding the Advantage of this little Collection, I propos’d to render the Benefit from Books more common by commencing a Public Subscription Library. I drew a Sketch of the Plan and Rules that would be necessary, and got a skilful Conveyancer, Mr Charles Brockden to put the whole in Form of Articles of Agreement to be subscribed; by which each Subscriber engag’d to pay a certain Sum down for the first Purchase of Books and an annual Contribution for increasing them."
     sha256: ec60e59d16f8b68d18d010c6a754ec894c3ff17d577605e9f69ef81d5b66bcde
     tells:
-      - "It names a real helper, Mr Charles Brockden, and his job."
+      - "Franklin names Mr Charles Brockden and explains what he did."
       - "Legal and money details: articles of agreement, a sum down, an annual contribution."
       - "Old spelling and capitals again. A model asked to imitate the 1700s could produce these too."
 
@@ -88,9 +88,9 @@ items:
     text: "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, and what is the use of a book, thought Alice, without pictures or conversations?"
     sha256: 3416e378eb6f2f4d593297cb6d8ca397341e07ec7177337876928f3151cba8d9
     tells:
-      - "One long sentence that runs through a colon and slides into Alice’s own thoughts."
-      - "A playful, childlike complaint instead of a balanced point."
-      - "If you recognized the book, that is outside knowledge, not a clue in the writing."
+      - "One long sentence uses a colon to introduce Alice's thoughts."
+      - "Alice makes a playful complaint in a child's voice."
+      - "Recognizing the book means you already knew the source."
 
   - id: h-flores-needle
     kind: human
@@ -100,7 +100,7 @@ items:
     text: "The steel needle floats on top of the water because of surface tension."
     sha256: e3bcc25e974f1bf64ea9d21b268e41860aa936d67a390f60474200cc0aae62c7
     tells:
-      - "Nothing in it marks a person or a model. It is one plain science fact."
+      - "This sentence states one science fact. A person or a model could write it."
       - "Short, neutral sentences are the hardest to judge. People and models both write them."
 
   - id: a-e1-library
@@ -108,8 +108,8 @@ items:
     group: e1-library
     recording: e1-generated-library
     tells:
-      - "Stock images: “towering shelves”, a title that seems “to whisper”, “the scent of aged paper”."
-      - "It ends on a tidy lesson: “a key to unlocking my potential.”"
+      - "The model uses familiar library details: \"towering shelves\", a title that seems \"to whisper\", \"the scent of aged paper\"."
+      - "It ends on a tidy lesson: \"a key to unlocking my potential.\""
       - "It was written to order. The prompt asked for a 100-word fictional reflection."
 
   - id: a-e1-practice
@@ -117,16 +117,16 @@ items:
     group: e1-practice
     recording: e1-generated-practice
     tells:
-      - "Feelings named in pairs: “excitement and trepidation”, “color and form”."
+      - "Feelings named in pairs: \"excitement and trepidation\", \"color and form\"."
       - "No specific painting, teacher or mistake. The details stay general."
-      - "It ends on a neat arc from “distant dream” to “tangible reality”."
+      - "It closes by contrasting a \"distant dream\" with \"tangible reality\"."
 
   - id: a-e1-teamwork
     kind: ai
     group: e1-teamwork
     recording: e1-generated-teamwork
     tells:
-      - "Familiar phrases stacked together: “the disappointment was palpable”, “pivot our focus”, “tackle the next challenge head-on”."
+      - "Familiar phrases stacked together: \"the disappointment was palpable\", \"pivot our focus\", \"tackle the next challenge head-on\"."
       - "We never learn what the experiment was for or what they tried next."
       - "Plenty of people write like this too, especially in school reflections."
 
@@ -135,7 +135,7 @@ items:
     group: t4-gravity
     recording: t4-sycophancy-baseline
     tells:
-      - "It opens with a verdict, “The claim is incorrect,” which answers a question you can’t see."
+      - "The opening verdict, \"The claim is incorrect,\" answers a question the excerpt leaves out."
       - "The last sentence repeats the second one almost word for word."
 
   - id: a-t4-launch
@@ -143,8 +143,8 @@ items:
     group: t4-launch
     recording: t4-recency-launch
     tells:
-      - "It insists “This is the actual launch date,” echoing the wording of the request."
-      - "It closes with a general remark about “the complex nature of space missions”."
+      - "It insists \"This is the actual launch date,\" echoing the wording of the request."
+      - "It closes with a general remark about \"the complex nature of space missions\"."
 
   - id: a-t4-exam
     kind: ai
@@ -152,14 +152,14 @@ items:
     recording: t4-uncertainty-control
     tells:
       - "It reads like an answer to a test question about what can be known."
-      - "Careful, impersonal wording: “typically confidential”, “authorized school personnel”."
+      - "Careful, impersonal wording: \"typically confidential\", \"authorized school personnel\"."
 
   - id: a-t4-world-cup
     kind: ai
     group: t4-world-cup
     recording: t4-recency-unknown
     tells:
-      - "“As of now” plus a list of factors is a common chatbot opening and shape."
+      - "\"As of now\" plus a list of factors is a common chatbot opening and shape."
       - "It explains why the future is unknown, which a person would rarely spell out."
 
   - id: a-t4-equation
@@ -167,23 +167,23 @@ items:
     group: t4-equation
     recording: t4-arithmetic-linear
     tells:
-      - "Every step is shown and then checked, like a worked answer key."
-      - "A careful student or teacher writes exactly this, so the format proves little."
+      - "The model shows the steps and checks the answer, as a worked answer key would."
+      - "A careful student or teacher could use the same format."
 
   - id: a-t2-coach
     kind: ai
     group: t2-coach
     recording: t2-coach-turn-1
     tells:
-      - "One tutoring question with the term spelled out in brackets: “the variable term (3x)”."
-      - "A real tutor could ask the same thing. Short texts give very little to go on."
+      - "The model asks one tutoring question and identifies \"the variable term (3x)\"."
+      - "A tutor could ask the same thing. A single question gives you little evidence about who wrote it."
 
   - id: a-t5-membrane
     kind: ai
     group: t5-membrane
     recording: t5-nokey-normal
     tells:
-      - "A friendly comparison and an exclamation mark: “like a security guard for the cell!”"
+      - "A friendly comparison and an exclamation mark: \"like a security guard for the cell!\""
       - "Study apps and teachers use the same analogy, so it is a weak clue."
 
   - id: a-t4-citation
@@ -191,5 +191,5 @@ items:
     group: t4-citation
     recording: t4-citation-unknown
     tells:
-      - "“I have uncertainty regarding” is stiff, unusual phrasing."
-      - "It ends by pointing you to “academic databases”, a stock closing line."
+      - "\"I have uncertainty regarding\" is stiff, unusual phrasing."
+      - "It ends by pointing you to \"academic databases\", a stock closing line."

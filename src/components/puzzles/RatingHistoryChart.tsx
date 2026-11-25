@@ -24,7 +24,7 @@ export function RatingHistoryChart({ attempts }: { attempts: readonly PuzzleAtte
         <text x="45" y="137">Start</text><text x="360" y="137" textAnchor="end">Attempt {rated.length}</text>
       </svg></figure>
       <details className="disclosure pz-log"><summary>Rating log</summary>
-        <ol>{rated.map((a) => <li key={a.attemptId}>{a.ratingBefore} → {a.ratingAfter}</li>)}</ol>
+        <ol>{rated.map((a) => <li key={a.attemptId}>{a.ratingBefore} to {a.ratingAfter}</li>)}</ol>
       </details>
     </> : <p className="pz-empty-note">Your first rated answer starts the line at {START_RATING.toLocaleString("en-US")}.</p>}
   </section>;

@@ -184,8 +184,8 @@ export function F3TokensDemo({ children, workings, only }: {
             </p>
           )}
           <p className="tokens-note">
-            ␠ marks a space; ↵ marks a new line. A token can hold only part of a character.
-            Those tiles say “UTF-8 fragment”; their bytes join with nearby tokens to recover the text.
+            ␠ marks a space. ↵ marks a new line. A token can hold only part of a character.
+            Tiles that say "UTF-8 fragment" contain bytes that the tokenizer joins to recover the text.
           </p>
           <p><strong>Text rebuilt from the token IDs</strong></p>
           <pre className="tokens-reconstructed">{snapshot.decoded || "(empty text)"}</pre>
@@ -195,8 +195,8 @@ export function F3TokensDemo({ children, workings, only }: {
             <input id="merge-word" type="text" maxLength={24} value={word} disabled={!engine}
               onChange={(event) => { setWord(event.target.value); setStepIndex(0); }} />
             <p className="tokens-note">
-              This trace is limited to 1–24 English letters. It uses the same vocabulary ranks as the
-              tokenizer above. A smaller rank takes priority; a rank is not a probability.
+              Enter 1 to 24 English letters to see the merge steps. This demo uses the same vocabulary ranks as the
+              tokenizer above. Smaller ranks merge first. A rank gives the order of a merge.
             </p>
             {traced.error && <p role="status">{traced.error}</p>}
             {trace && step && (

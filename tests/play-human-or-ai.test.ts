@@ -123,7 +123,7 @@ describe("Human or AI? scoring", () => {
     expect(summary.playerOnCrowdItems).toBe(50);
     expect(summary.hardest).toEqual({ itemId: "b", percent: 40 });
     expect(shareText(run, summary, "https://example.test/play/")).toBe(
-      "Human or AI? 2/3\n■□■\nBest streak 1 · 0:03\nPlayers averaged 60% on 2 of these texts\nhttps://example.test/play/",
+      "Human or AI? 2/3\n■□■\nBest streak: 1. Time: 0:03\nPlayers averaged 60% on 2 of these texts\nhttps://example.test/play/",
     );
   });
 

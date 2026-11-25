@@ -70,7 +70,7 @@ const position = cases.findIndex((l) => l.id === lesson.id) + 1;
   <section class="e4-hard" aria-labelledby="e4-hard-title">
     <p class="case-page-kicker">Hard cases</p>
     <h2 id="e4-hard-title">Would your policy hold up?</h2>
-    <p class="e4-hard__lead">Two cases your clauses don’t settle on their own. Make the call your class would live with.</p>
+    <p class="e4-hard__lead">Decide how your class should handle these two cases. The rules you drafted leave room for a decision.</p>
     <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
       allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
       labels={["Hard case 1 · Grammar help", "Hard case 2 · The lab report"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />

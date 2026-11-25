@@ -13,8 +13,8 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
     <header class="ab-head">
       <h1>About</h1>
       <p class="lede">
-        {SITE.name} is a set of short lessons on how AI systems work, how to use them well at school, and what they
-        change for people. The idea behind it: every behavior has a mechanism, and you can see it.
+        {SITE.name} is a course on how AI works, how to use it at school, and how it affects people.
+        The demos show how each system produces its results.
       </p>
     </header>
 
@@ -22,8 +22,8 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>The demos are real</dt>
         <dd>
-          ELIZA’s rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
-          <em>How this works</em> panel with the code or equation it actually uses
+          ELIZA's rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
+          <em>How this works</em> panel with the code or equation it uses
           {classifier ? (
             <>
               , like{" "}
@@ -37,8 +37,7 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>No live AI</dt>
         <dd>
-          Nothing on the site calls a language model. Every model output was recorded once and is shown with the
-          model’s name, the date and the prompt, so everyone sees the same text.
+          Nothing on the site calls a language model. We recorded each model output once. Everyone sees the same text with the model name, date and prompt.
           <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md">
             Read how we recorded the examples
           </a>.
@@ -47,8 +46,8 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>Who wrote what</dt>
         <dd>
-          Students wrote the lesson text. Model outputs appear only as labeled examples, and the{" "}
-          <em>Outline AI-written examples</em> switch in the footer outlines every one on the page.
+          Students wrote the lessons. An AI tool edited the wording. The <em>Outline AI-written examples</em> switch
+          in the footer outlines the labeled model recordings on the page.
         </dd>
       </div>
       <div>
@@ -59,7 +58,7 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
         </dd>
       </div>
       <div>
-        <dt>Your progress stays with you</dt>
+        <dt>Where we save progress</dt>
         <dd>
           XP and completion stay in your browser when local storage is available. To move to
           another device, use the backup code on <a href="/progress/">Progress</a>.

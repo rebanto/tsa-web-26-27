@@ -17,7 +17,7 @@ const humanSources = [...new Map(catalog.flatMap((item) => (item.origin.kind ===
 const lessonHref = "/ethics/e1-false-accusations/";
 const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
 ---
-<Base title="Human or AI?" description="A quick game: read a short text, decide whether a person or an AI model wrote it, and see how other players did."
+<Base title="Human or AI?" description="Guess whether a person or an AI model wrote each text. Compare your score with other players' scores."
   runningHead={{ full: "Play · Human or AI?", short: "Human or AI?" }}>
   <header class="hoa-mast">
     <p class="hoa-mast__kicker">Play</p>
@@ -40,15 +40,13 @@ const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
       <div>
         <h3>Crowd stats</h3>
         <p>
-          When online play is on, each answer is saved once per anonymous player. A text’s percentage appears only after {MIN_VOTES}
-          players have answered it, and it is never estimated. If the connection is off, you play solo and see no crowd numbers.
+          Online play saves one answer per text per anonymous player. The percentage uses actual answers and appears after {MIN_VOTES} players answer the text. Play is solo when online play is off.
         </p>
       </div>
       <div>
-        <h3>Don’t trust the tells</h3>
+        <h3>What the clues can tell you</h3>
         <p>
-          The “What gave it away?” notes are our reading of each text, not a detector. Style is weak evidence about who wrote
-          something. <a href={lessonHref}>The false accusations lesson</a> shows what happens when people treat it as proof.
+          The "Clues in the writing" notes explain what we noticed in each text. Writing style is weak evidence of who wrote it. <a href={lessonHref}>The false accusations lesson</a> shows what happens when people treat style as proof.
         </p>
       </div>
     </div>
@@ -61,7 +59,7 @@ const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
     </ul>
 
     <details class="hoa-recordings">
-      <summary>Show every recorded AI output (spoilers)</summary>
+      <summary>Reveal all recorded AI outputs</summary>
       <div class="hoa-recordings__list">
         {recordings.map((output) => <ProvenanceCard output={output} />)}
       </div>

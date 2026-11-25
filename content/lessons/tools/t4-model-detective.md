@@ -2,7 +2,7 @@
 id: t4-model-detective
 section: tools
 order: 4
-title: Model Detective & Safe Prompting
+title: Model detective & safe prompting
 status: shipped
 predict: "Which test do you think is most likely to catch this model making a mistake?"
 predictChoices:
@@ -15,7 +15,7 @@ predictChoices:
 because: [next-token-probability]
 takeaway:
   howItWorks: Next-token prediction can produce plausible calculations and references without checking each step against a calculator or source.
-  so: Probe the behavior your task depends on, verify the result separately, and leave private details out of your prompt.
+  so: Test the behavior your task depends on. Verify the result separately. Leave private details out of your prompt.
   sources: [jurafsky-martin-slp]
 figure:
   number: "4.9"
@@ -89,4 +89,4 @@ For a citation, open the link and find the supporting sentence. For current info
 
 <!-- step: Leave private details out -->
 
-Give the assistant just enough detail to help you learn. “Give me a new ratios problem and one hint at a time” tells it what to do. Leave out a classmate's name, their grade and questions from an unreleased exam.
+Give the assistant just enough detail to help you learn. "Give me a new ratios problem and one hint at a time" tells it what to do. Leave out a classmate's name, their grade and questions from an unreleased exam.

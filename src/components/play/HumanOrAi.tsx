@@ -42,7 +42,7 @@ function excerpt(text: string, words = 9) {
 function CrowdLine({ stat, status }: { stat: CrowdStat | undefined; status: CrowdStatus }) {
   if (!stat) {
     return status === "offline"
-      ? <p className="hoa-crowd" data-kind="offline">Crowd stats are off right now, so this round is just you.</p>
+      ? <p className="hoa-crowd" data-kind="offline">Crowd stats are unavailable for this round.</p>
       : <p className="hoa-crowd" data-kind="loading">Checking how other players did…</p>;
   }
   if (stat.kind === "live") {
@@ -54,9 +54,9 @@ function CrowdLine({ stat, status }: { stat: CrowdStat | undefined; status: Crow
     );
   }
   if (stat.kind === "pending") {
-    return <p className="hoa-crowd" data-kind="pending">Too few players so far. This text’s crowd stat appears after 5 people answer it.</p>;
+    return <p className="hoa-crowd" data-kind="pending">Crowd stats for this text appear after 5 people answer.</p>;
   }
-  return <p className="hoa-crowd" data-kind="offline">Crowd stats are off right now, so this round is just you.</p>;
+  return <p className="hoa-crowd" data-kind="offline">Crowd stats are unavailable for this round.</p>;
 }
 
 function Origin({ item }: { item: PlayItem }) {
@@ -222,7 +222,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
       setShareNote("Copied to your clipboard.");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      setShareNote("Couldn’t share from this browser. Select the card text to copy it.");
+      setShareNote("Couldn't share from this browser. Select the card text to copy it.");
     }
   }
 
@@ -232,7 +232,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
       await navigator.clipboard.writeText(shareText(run, summary, shareUrl));
       setShareNote("Copied to your clipboard.");
     } catch {
-      setShareNote("Couldn’t copy from this browser. Select the card text to copy it.");
+      setShareNote("Couldn't copy from this browser. Select the card text to copy it.");
     }
   }
 
@@ -242,10 +242,9 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
 
       {phase === "intro" && (
         <section className="hoa-intro" aria-labelledby="hoa-intro-title">
-          <h2 id="hoa-intro-title" className="hoa-intro__title">Can you tell a person from a model?</h2>
+          <h2 id="hoa-intro-title" className="hoa-intro__title">Who wrote each text?</h2>
           <p className="hoa-intro__lede">
-            Ten short texts. Some come from published writers. The rest are real outputs we recorded from an AI model.
-            Call each one, then see how other players did.
+            Guess who wrote each of the ten texts. Some came from published writers. We recorded the rest from an AI model. Compare your answers with other players' answers when crowd stats are available.
           </p>
           <ul className="hoa-keys" aria-label="Keyboard shortcuts">
             <li><kbd>H</kbd> Human</li>
@@ -316,13 +315,13 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
                 <Origin item={item} />
                 <details className="hoa-tells" open={tellsOpen}
                   onToggle={(event) => setTellsOpen((event.currentTarget as HTMLDetailsElement).open)}>
-                  <summary>What gave it away?</summary>
+                  <summary>Clues in the writing</summary>
                   <ul>
                     {item.tells.map((tell) => <li key={tell}>{tell}</li>)}
                   </ul>
                   <p className="hoa-caution">
-                    These clues are unreliable. Published people write in polished, formulaic ways, and models can copy
-                    any style. Guessing from style has led to real students being wrongly accused.{" "}
+                    Style alone is weak evidence. Published writers can follow a formula. Models can imitate different styles.
+                    Students have faced false accusations based on their writing style.{" "}
                     <a href={lessonHref}>See the Ethics lesson on false accusations</a>.
                   </p>
                 </details>
@@ -362,18 +361,18 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
               ? summary.playerOnCrowdItems > summary.crowdPercent
                 ? `You beat the crowd: ${summary.playerOnCrowdItems}% on texts where players averaged ${summary.crowdPercent}%.`
                 : summary.playerOnCrowdItems < summary.crowdPercent
-                  ? `The crowd edged you: they averaged ${summary.crowdPercent}% on texts where you got ${summary.playerOnCrowdItems}%.`
-                  : `Level with the crowd at ${summary.crowdPercent}%.`
+                  ? `Other players averaged ${summary.crowdPercent}% on texts where you got ${summary.playerOnCrowdItems}%.`
+                  : `You matched the crowd at ${summary.crowdPercent}%.`
               : crowdStatus === "online"
-                ? "None of these texts has 5 answers yet, so there’s no crowd average to compare."
-                : "Crowd stats are off right now, so this round is just you."}
+                ? "A text needs 5 answers before it counts toward the crowd average. None has 5 yet."
+                : "Crowd stats are unavailable for this round."}
           </p>
 
           <dl className="hoa-end__stats">
             <div><dt>Best streak</dt><dd>{summary.bestStreak}</dd></div>
             <div><dt>Time deciding</dt><dd className="mono">{formatTime(summary.ms)}</dd></div>
             <div>
-              <dt>Players’ average</dt>
+              <dt>Players' average</dt>
               <dd>{summary.crowdPercent !== null ? `${summary.crowdPercent}%` : "Not yet"}</dd>
             </div>
           </dl>
