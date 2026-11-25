@@ -1,0 +1,66 @@
+---
+/**
+ * F1 experience: a timeline of three ways to write a reply. Move along it from
+ * written rules (ELIZA and its list of rules) to counted word pairs (a Markov chain)
+ * to learned patterns (a recorded Transformer's next-token fan). The checks
+ * close the lesson as a rules-or-learned sort.
+ */
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { recordedOutput } from "../../core/recorded";
+import { NextTokenFan } from "../../figures/NextTokenFan";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
+import { F1EraTimeline } from "../../components/fundamentals/F1EraTimeline";
+import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
+import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
+import "../../styles/next-token.css";
+import "../../styles/fundamentals-lessons.css";
+import "../../styles/fx-eras.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+const { lesson, all, url, previous, next } = Astro.props;
+const cfg = lesson.figure.config as { corpusText?: string; corpusLabel?: string; recording?: string };
+const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
+const fan = recording?.logprobs && {
+  prompt: recording.prompt,
+  modelName: recording.model.split("/").at(-1) ?? recording.model,
+  positions: recording.logprobs.map((p) => ({ token: p.token, top: p.top.map(({ token, p }) => ({ token, p })) })),
+};
+const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+const corpus =
+  cfg.corpusText ??
+  "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, and what is the use of a book, thought Alice, without pictures or conversations?";
+---
+
+<article class="lesson fx fx-eras" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
+  <header class="fx-eras__head">
+    <h1>{lesson.title}</h1>
+    <p class="fx-eras__dek">Three machines that write replies. Move along the timeline and take each one apart.</p>
+  </header>
+
+  <F1EraTimeline client:load corpusText={corpus} corpusLabel={cfg.corpusLabel ?? "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)"}>
+    <div slot="predict" class="fx-predict fx-eras__predict">
+      {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
+    </div>
+    <div slot="rules" class="fx-prose" set:html={stepHtml(steps, "Written rules")} />
+    <div slot="counts" class="fx-prose" set:html={stepHtml(steps, "Counted word pairs")} />
+    <div slot="learned" class="fx-prose" set:html={stepHtml(steps, "Learned patterns")} />
+    {fan && recording && (
+      <ProvenanceCard output={recording} hideOutput>
+        <NextTokenFan client:visible {...fan} />
+      </ProvenanceCard>
+    )}
+  </F1EraTimeline>
+
+  {lesson.figure.howItWorks && <div class="fx-eras__how"><HowThisWorks panel={lesson.figure.howItWorks} /></div>}
+
+  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="eras" heading="Sort the machines" lede="Which ones follow written rules, and which ones learned from examples?" />
+</article>

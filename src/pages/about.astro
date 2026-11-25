@@ -13,8 +13,8 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
     <header class="ab-head">
       <h1>About</h1>
       <p class="lede">
-        {SITE.name} is a set of short lessons on how AI systems work, how to use them well at school, and what they
-        change for people. The idea behind it: every behavior has a mechanism, and you can see it.
+        {SITE.name} is a course on how AI works, how to use it at school, and how it affects people.
+        The demos show how each system produces its results.
       </p>
     </header>
 
@@ -22,8 +22,8 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>The demos are real</dt>
         <dd>
-          ELIZA’s rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
-          <em>How this works</em> panel with the code or equation it actually uses
+          ELIZA's rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
+          <em>How this works</em> panel with the code or equation it uses
           {classifier ? (
             <>
               , like{" "}
@@ -37,34 +37,17 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>No live AI</dt>
         <dd>
-          Nothing on the site calls a language model. Every model output was recorded once and is shown with the
-          model’s name, the date and the prompt, so everyone sees the same text and nothing costs money or breaks.
+          Nothing on the site calls a language model. We recorded each model output once. Everyone sees the same text with the model name, date and prompt.
+          <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md">
+            Read how we recorded the examples
+          </a>.
         </dd>
       </div>
       <div>
         <dt>Who wrote what</dt>
         <dd>
-          Students wrote the lesson text. Model outputs appear only as labeled examples, and the{" "}
-          <em>Outline AI-written examples</em> switch in the footer outlines every one on the page.
-        </dd>
-      </div>
-      <div id="calibration-recording">
-        <dt>How the calibration comparison was recorded</dt>
-        <dd>
-          We give Qwen2.5-7B-Instruct the warm-up cards and shipped confidence checks as text, with the same five
-          confidence choices you see. It runs on our own computer and always picks its most likely next token. The model
-          reports how sure it is in its reply. Each prompt gets one reply, scored with the course answer key. We send a
-          prompt again only if the computer crashed before any reply came back, and the record says so. Only replies
-          with a valid choice and confidence appear on the chart. Our first recording was a dry run: Qwen chose
-          “about 33%” for all 14 items, and our instructions named 33% twice, which may have nudged it there. We kept
-          that run on record but took it off the chart. The chart now shows a second run of the same 14 items, in which
-          the instructions name each of the five choices once, in the order you see them, with no example answer. Only 6
-          of its 14 replies had a valid choice and confidence. All 6 were right, but 6 answers is too few to show a
-          pattern. The other 8 left out the option number or put it in the wrong place. We kept them as they are and
-          left them off the chart.{" "}
-          <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md#calibration-checks">
-            Read the recording method
-          </a>.
+          Students wrote the lessons. An AI tool edited the wording. The <em>Outline AI-written examples</em> switch
+          in the footer outlines the labeled model recordings on the page.
         </dd>
       </div>
       <div>
@@ -75,7 +58,7 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
         </dd>
       </div>
       <div>
-        <dt>Your progress stays with you</dt>
+        <dt>Where we save progress</dt>
         <dd>
           XP and completion stay in your browser when local storage is available. To move to
           another device, use the backup code on <a href="/progress/">Progress</a>.

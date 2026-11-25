@@ -1,3 +1,10 @@
+.reference-mast { max-width: 56rem; padding-top: var(--space-4); margin-bottom: var(--space-6); }
+.reference-mast h1 { font-size: var(--step-5); line-height: 1.02; margin: 0 0 var(--space-3); }
+.reference-mast .lede { margin: 0 0 var(--space-3); }
+.reference-jump { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); font-size: var(--step--1); font-weight: 650; }
+.reference-jump a { display: inline-flex; align-items: center; min-height: var(--tap); }
+@media (min-width: 900px) { .reference-mast { padding-top: var(--space-5); } }
+
 .reference-page { max-width: var(--measure); }
 .reference-section {
   border-top: var(--border);

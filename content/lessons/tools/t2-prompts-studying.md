@@ -14,7 +14,7 @@ predictChoices:
 terms: [Token, Context window]
 takeaway:
   howItWorks: The model predicts each next token from the context it can see, including your prompt and the reply so far.
-  so: When you study, ask for a hint that leaves you a step to do, then try a fresh problem on your own.
+  so: When you study, ask for a hint that leaves you a step to do. Then try a new problem on your own.
   sources: [transformers-text-generation-4573]
 figure:
   number: "4.7"
@@ -26,7 +26,7 @@ figure:
   howItWorks:
     summary: The page displays four saved prompts and replies. There is no live model behind the controls.
     blocks:
-      - text: On a phone, Weak and Strong switch the visible prompt and its reply together. Open the reply disclosure to see the recording. Coach and Shortcut switch between the first turns of two separate chats. Both examples in each pair sit side by side on larger screens.
+      - text: Each round puts two saved prompts side by side, or one above the other on a phone. Open a reply to see the recording. Coach and Shortcut are the first turns of two separate chats.
       - text: We used the same local Qwen model and decoding settings for all four prompts. Open a recording label to see the exact prompt, model revision, capture settings, and any formatting edits.
 checks:
   - id: t2-check-prompt-context
@@ -60,8 +60,8 @@ sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-
 Both prompts ask the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20**.
 
 1. **Read the Weak and Strong prompts.** Look for the extra request.
-2. **Show recorded replies.** Find what each reply says about the first step and how it checks the answer.
-3. **Open Compare Coach and Shortcut.** See which reply leaves you a step to do.
+2. **Open each recorded reply.** Find what it says about the first step and how it checks the answer.
+3. **In Round 2, compare Coach and Shortcut.** See which reply leaves you a step to do.
 
 <!-- figure -->
 

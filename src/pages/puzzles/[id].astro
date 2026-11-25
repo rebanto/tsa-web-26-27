@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import { PuzzlePlayer } from "../../components/puzzles/PuzzlePlayer";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import { visiblePuzzles, puzzleSummaries } from "../../core/puzzles/catalog";
+import { lessons, source } from "../../core/content";
+import { recordedOutput } from "../../core/recorded";
+import { shortCitation } from "../../core/source-notes";
+import "../../styles/puzzles.css";
+
+export function getStaticPaths() {
+  const available = lessons();
+  const puzzles = visiblePuzzles(available.map(({ url }) => url));
+  const catalog = puzzleSummaries(puzzles);
+  return puzzles.map((puzzle) => ({
+    params: { id: puzzle.id },
+    props: { puzzle, catalog, lessonTitle: available.find(({ url }) => url === puzzle.lesson)!.data.title },
+  }));
+}
+const { puzzle, catalog, lessonTitle } = Astro.props;
+const recording = puzzle.recording && recordedOutput(puzzle.recording.id);
+const display = puzzle.recording?.display;
+const sources = (puzzle.sources ?? []).flatMap((id) => {
+  const found = source(id);
+  return found ? [{ id, cite: shortCitation(found), title: found.title }] : [];
+});
+---
+<Base title={puzzle.title + " · Puzzles"} description={puzzle.prompt}>
+  <a class="pz-back" href="/puzzles/"><span aria-hidden="true">←</span> All puzzles</a>
+  <PuzzlePlayer client:load puzzle={puzzle} catalog={catalog} lessonTitle={lessonTitle} sources={sources}>
+    {recording && display === "output" && <ProvenanceCard slot="evidence" output={recording} />}
+    {recording && (display === "options" || display === "prompt") && <ProvenanceCard slot="attribution" output={recording} hideOutput />}
+    {recording && <details class="pz-record disclosure" slot="transcript"><summary>Read the recorded exchange</summary><ProvenanceCard output={recording} showPrompt /></details>}
+  </PuzzlePlayer>
+  <noscript><p>Enable JavaScript to submit an answer and see the review.</p></noscript>
+</Base>

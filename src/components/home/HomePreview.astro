@@ -1,0 +1,39 @@
+---
+import type { HomeSectionEntry } from "./HomeSections";
+
+interface Props {
+  entries: HomeSectionEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<section class="home-preview" aria-labelledby="home-preview-title">
+  <div class="home-preview__top">
+    <h2 id="home-preview-title">Your learning path</h2>
+    <p class="home-preview__xp"><span aria-hidden="true">✦</span> <span data-preview-xp>0</span> XP</p>
+  </div>
+  <ol class="home-preview__path">
+    {entries.map(({ section, name, lessons }, index) => (
+      <li class="home-preview__row" data-preview-section={section} aria-current={index === 0 ? "step" : undefined}>
+        <span class="home-preview__step" aria-hidden="true">{index + 1}</span>
+        <div class="home-preview__track">
+          <span>{section === "tools" ? "Tools" : name}</span>
+          <progress value="0" max={Math.max(lessons.length, 1)} aria-hidden="true"></progress>
+        </div>
+        <span class="home-preview__count">
+          <span data-preview-done>0</span> / {lessons.length}<span class="visually-hidden"> lessons complete</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+
+  <!-- Puzzle integration: pass the live card in the named today-puzzle slot. -->
+  <slot name="today-puzzle">
+    <a class="home-preview__puzzle" href="/puzzles/">
+      <span class="home-preview__puzzle-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span><strong>Today's puzzle</strong><small>Spot the hallucination</small></span>
+      <span class="home-preview__arrow" aria-hidden="true">↗</span>
+    </a>
+  </slot>
+</section>

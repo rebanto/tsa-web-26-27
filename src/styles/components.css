@@ -419,6 +419,7 @@
 }
 .check-reveal__result {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
@@ -1047,21 +1048,15 @@ html:has(.sheet[open]) {
 }
 #matchmaker, .check-card[id] { scroll-margin-block-start: var(--space-5); }
 
-/* Moving quizzes: small, quick motion on the reveal and a pop for a right answer.
-   Wrong picks stay quiet (visual.md: no shake). Off under reduced motion. */
+/* A first-answer XP award pulses once. */
 .check-card__retry { color: var(--ink-muted); font-size: var(--step--1); }
 .check-reveal__actions { display: flex; flex-wrap: wrap; gap: var(--tap-gap); align-items: center; }
 .check-reveal__xp { display: inline-block; color: var(--ok); font-weight: 750; }
 @media (prefers-reduced-motion: no-preference) {
-  .check-reveal { animation: reveal-in 260ms var(--ease, ease-out); }
-  .mc-option[data-result="correct"], .seg[data-result="correct"] { animation: answer-pop 360ms var(--ease, ease-out); }
-  .mc-option[data-result="wrong"] .status { animation: reveal-in 260ms var(--ease, ease-out); }
-  .check-reveal__xp { animation: xp-rise 700ms var(--ease, ease-out); }
+  .check-reveal__xp { animation: xp-rise 200ms var(--ease, ease-out); }
 }
-@keyframes reveal-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes answer-pop { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
 @keyframes xp-rise {
-  0% { opacity: 0; transform: translateY(8px) scale(0.9); }
-  60% { opacity: 1; transform: translateY(-3px) scale(1.08); }
+  0% { transform: scale(0.95); }
+  60% { transform: scale(1.05); }
   100% { transform: none; }
 }

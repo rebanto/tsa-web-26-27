@@ -2,7 +2,7 @@
 id: t3-hallucination-autopsy
 section: tools
 order: 3
-title: Hallucination Autopsy & Citation Sleuth
+title: Hallucination autopsy & citation sleuth
 status: shipped
 predict: "Which part of a model's answer about Neptune do you think will be hardest to check?"
 predictChoices:
@@ -27,7 +27,7 @@ figure:
   howItWorks:
     summary: The page matches each stamp against a verdict written from the evidence.
     blocks:
-      - text: The underlines point to exact spans in the saved reply. The page keeps a stamp and confidence choice for each claim, then compares the stamp with that claim's documented verdict. The recordings and lookup results were collected before you opened the page.
+      - text: The underlines point to exact spans in the saved reply. The page keeps a stamp for each claim, then compares it with that claim's documented verdict. The recordings and lookup results were collected before you opened the page.
       - code: "correct = selectedStamp === claim.verdict"
         lang: text
 checks:
@@ -66,13 +66,13 @@ You're making a slide about Neptune. A model gives you a discovery year, a moon 
 
 1. **Tap an underlined claim** and read its evidence.
 2. **Stamp the claim.** Pick **Verified** if the evidence backs it up, **Made up** if the evidence contradicts it, or **Unsupported** if you still can't tell.
-3. **Say how sure you are** and reveal the verdict. Then try another claim.
+3. **Reveal the verdict.** Then try another claim.
 
 <!-- figure -->
 
 <!-- step: Explain why it sounds right -->
 
-A model uses probabilities to generate one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by “new moons” fits the pattern of a science explanation. A bibliography has patterns too. A believable detail can still be false. That's a [hallucination](/cheat-sheet/#term-hallucination).
+A model uses probabilities to generate one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by "new moons" fits the pattern of a science explanation. A bibliography follows familiar patterns too. A detail can follow a pattern and still be false. That's a [hallucination](/cheat-sheet/#term-hallucination).
 
 <!-- step: Verify a source -->
 

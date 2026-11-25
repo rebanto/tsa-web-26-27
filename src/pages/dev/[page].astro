@@ -9,7 +9,6 @@ import { SHOW_DRAFTS } from "../../config/build";
 import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
-import { ConfidenceDial } from "../../components/checks/ConfidenceDial";
 import { COMPOSITION_INFO } from "../../components/compositions/CompositionStub";
 import { CompositionView } from "../../components/compositions/CompositionView";
 import { SheetDemo } from "../../components/ui/SheetDemo";
@@ -18,8 +17,6 @@ import { sampleCompositionConfigs } from "../../fixtures/sample-compositions";
 import { COMPOSITIONS } from "../../core/contracts/lesson";
 import { listCheckTypes } from "../../checks";
 import { sampleLessons } from "../../fixtures/sample-lessons";
-import { scoreCalibration } from "../../core/scoring";
-import { CONFIDENCE_LABELS, CONFIDENCE_LEVELS } from "../../core/contracts/vocab";
 import type { RecordedOutput } from "../../core/contracts/registry";
 
 export const getStaticPaths = (() => (SHOW_DRAFTS ? [{ params: { page: "components" } }] : [])) satisfies GetStaticPaths;
@@ -80,31 +77,13 @@ const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` })
     <button class="button" data-variant="primary" type="button">Primary</button>
     <button class="button" type="button" disabled>Disabled</button>
   </div>
-  <label class="toggle"><input type="checkbox" role="switch" /> Highlight AI Examples</label>
+  <label class="toggle"><input type="checkbox" role="switch" /> Outline AI-written examples</label>
   <label class="slider">Temperature <input type="range" min="0" max="2" step="0.1" value="1" /></label>
   <p class="row">
     <span class="status" data-status="ok">✓ Verified</span>
     <span class="status" data-status="bad">✗ Made up</span>
     <span class="status" data-status="unsure">~ Unsupported</span>
   </p>
-
-  <h2>Confidence dial</h2>
-  <ConfidenceDial client:load value={null} onChange={() => {}} />
-  <table class="xp">
-    <caption>Confidence score (separate from XP)</caption>
-    <thead><tr><th scope="col">You said</th><th scope="col">Right</th><th scope="col">Wrong</th></tr></thead>
-    <tbody>
-      {
-        CONFIDENCE_LEVELS.map((c) => (
-          <tr>
-            <th scope="row">{CONFIDENCE_LABELS[c]}</th>
-            <td>{scoreCalibration(c, true)}</td>
-            <td>{scoreCalibration(c, false)}</td>
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
 
   <h2>Provenance card</h2>
   <ProvenanceCard output={sampleOutput} />
@@ -177,16 +156,6 @@ const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` })
     flex-wrap: wrap;
     gap: var(--tap-gap);
     margin-bottom: var(--space-4);
-  }
-  .xp {
-    border-collapse: collapse;
-    margin-block: var(--space-4);
-  }
-  .xp th,
-  .xp td {
-    padding: var(--space-2) var(--space-3);
-    border-bottom: var(--border);
-    text-align: left;
   }
   .sample {
     margin-top: var(--space-7);

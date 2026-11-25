@@ -1,0 +1,83 @@
+---
+// cspell:ignore COMPAS
+/**
+ * Ethics case 5: a data explorer. State a hypothesis, then work three published
+ * datasets side by side (COMPAS with a fairness-test switch and a threshold
+ * control, e-rater gaps, token counts), read the analyst's notes, and rule.
+ */
+import "../../checks";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
+import E5BiasCases from "../../figures/E5BiasCases.astro";
+import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import { CaseRuling } from "../../components/ethics/CaseRuling";
+import CaseClose from "../../components/ethics/CaseClose.astro";
+import { caseSteps, checkSources } from "../../components/ethics/case-page";
+import "../../styles/ethics-case.css";
+import "../../styles/e5-explorer.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+const { lesson, all, url, previous, next } = Astro.props;
+const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const [same, files, both, grades] = steps;
+const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
+const position = cases.findIndex((l) => l.id === lesson.id) + 1;
+---
+
+<article class="case-page e5" data-case={lesson.id}>
+  <header class="e5-head">
+    <p class="case-page-kicker">Ethics · Case {position} of {cases.length} · Data desk</p>
+    <h1>{lesson.title}</h1>
+    <div class="e5-head__grid">
+      {same && (
+        <div class="e5-lede">
+          <h2 class="e5-label">{same.title}</h2>
+          <div class="case-page-prose" set:html={same.html} />
+        </div>
+      )}
+      {lesson.predict && lesson.predictChoices && (
+        <div class="e5-hypothesis">
+          <h2 class="e5-label">Your hypothesis</h2>
+          <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+        </div>
+      )}
+    </div>
+  </header>
+
+  <section class="e5-desk" aria-labelledby="e5-desk-title">
+    <div class="e5-desk__intro">
+      <h2 id="e5-desk-title">{files?.title ?? "Open the case files"}</h2>
+      {files?.before && <div class="case-page-prose" set:html={files.before} />}
+    </div>
+    <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
+    {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
+    {files?.after && <div class="case-page-prose" set:html={files.after} />}
+  </section>
+
+  <section class="e5-findings" aria-label="Analyst notes">
+    {[both, grades].map((step, i) => step && (
+      <div class="e5-finding">
+        <p class="e5-label">Finding {i + 1}</p>
+        <h2>{step.title}</h2>
+        <div class="case-page-prose" set:html={step.html} />
+      </div>
+    ))}
+  </section>
+
+  <section class="e5-calls" aria-labelledby="e5-calls-title">
+    <p class="case-page-kicker">Decisions</p>
+    <h2 id="e5-calls-title">Decide how to use the scores</h2>
+    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+      labels={["Decision 1 · The county's risk score", "Decision 2 · The school's auto-grader"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+  </section>
+
+  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before you trust a score about people" />
+</article>

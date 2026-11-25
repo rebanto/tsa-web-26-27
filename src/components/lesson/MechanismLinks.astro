@@ -23,7 +23,7 @@ const forward = lesson.section === "fundamentals" ? whereThisShowsUp(lesson, all
 {
   back.length > 0 && (
     <nav class="mech" aria-label="Why it happens">
-      <h2 class="mech__title">Why it happens ←</h2>
+      <h2 class="mech__title">Why it happens</h2>
       <ul class="mech__list">
         {back.map(({ mechanism, lesson: teacher }) => (
           <li>
@@ -43,7 +43,7 @@ const forward = lesson.section === "fundamentals" ? whereThisShowsUp(lesson, all
 {
   forward.length > 0 && (
     <nav class="mech" aria-label="Where this shows up">
-      <h2 class="mech__title">Where this shows up →</h2>
+      <h2 class="mech__title">Where this shows up</h2>
       <ul class="mech__list">
         {forward.map((l) => (
           <li>

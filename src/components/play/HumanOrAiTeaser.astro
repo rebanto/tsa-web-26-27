@@ -1,0 +1,37 @@
+---
+/**
+ * Home teaser for the Human or AI? game. Static, no JavaScript. Shows one real human
+ * passage as a taste without saying who wrote it; the game reveals that.
+ */
+import { playSpec } from "../../core/play/spec";
+import "../../styles/play.css";
+
+interface Props {
+  /** Heading level for the teaser title, to fit the page outline. */
+  level?: 2 | 3;
+}
+
+const { level = 2 } = Astro.props;
+const Heading = level === 2 ? "h2" : "h3";
+const spec = playSpec();
+const sample = spec.items.find((item) => item.id === "h-washington-chance") ?? spec.items[0]!;
+const sampleText = sample.kind === "human" ? sample.text : "";
+---
+<section class="hoa-teaser" aria-labelledby="hoa-teaser-title">
+  <div class="hoa-teaser__copy">
+    <p class="hoa-teaser__kicker">Play · 2 minutes</p>
+    <Heading id="hoa-teaser-title" class="hoa-teaser__title">Human or AI?</Heading>
+    <p class="hoa-teaser__lede">Guess who wrote each of the ten texts. Then compare your answers with other players' answers.</p>
+    <a class="button hoa-teaser__go" data-variant="primary" href="/play/">Play a round</a>
+  </div>
+  {sampleText && (
+    <figure class="hoa-teaser__sample" aria-label="Sample text from the game">
+      <blockquote>{sampleText}</blockquote>
+      <figcaption>
+        <span class="hoa-teaser__chip">Human</span>
+        <span class="hoa-teaser__chip">AI</span>
+        <span class="hoa-teaser__hint">Who wrote it? Find out in the game.</span>
+      </figcaption>
+    </figure>
+  )}
+</section>

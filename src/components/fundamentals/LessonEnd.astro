@@ -1,0 +1,73 @@
+---
+/**
+ * The end of a Fundamentals lesson experience: the lesson's checks (the shared
+ * check engine, so XP, completion and Progress work as everywhere else), the
+ * takeaway, previous/next links, "Where this shows up" and the sources.
+ * Each experience gives it its own heading and look through `variant`.
+ */
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { source as findSource } from "../../core/content";
+import { LessonChecks } from "../checks/LessonChecks";
+import TakeawayCard from "../lesson/TakeawayCard.astro";
+import MechanismLinks from "../lesson/MechanismLinks.astro";
+import { checkSourcesFor } from "./lesson-parts";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+  /** Visual treatment, one per experience. */
+  variant: "eras" | "lab" | "machine" | "chat";
+  /** Heading over the checks. */
+  heading: string;
+  /** One line under the heading. */
+  lede?: string;
+}
+const { lesson, all, url, previous, next, variant, heading, lede } = Astro.props;
+const headingId = `${lesson.id}-end-title`;
+---
+
+<section class="fx-end" data-variant={variant} aria-labelledby={headingId} id="lesson-checks">
+  <div class="fx-end__inner">
+    <header class="fx-end__head">
+      <h2 id={headingId}>{heading}</h2>
+      {lede && <p>{lede}</p>}
+      <slot name="head" />
+    </header>
+    <div class="fx-end__checks">
+      <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSourcesFor(lesson)} />
+    </div>
+    <div class="lesson__takeaway lesson-step fx-end__takeaway" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">
+      <TakeawayCard takeaway={lesson.takeaway} />
+    </div>
+    <nav class="fx-end__advance" aria-label="Lesson navigation">
+      {next ? (
+        <a class="button fx-end__next" data-variant="primary" href={next.url} rel="next">
+          <span>Next lesson</span>
+          <strong>{next.title}</strong>
+        </a>
+      ) : (
+        <a class="button fx-end__next" data-variant="primary" href="/practice/">
+          <span>Keep going</span>
+          <strong>Mixed practice</strong>
+        </a>
+      )}
+      {previous && <a class="fx-end__previous" href={previous.url} rel="prev">Previous: {previous.title}</a>}
+    </nav>
+    <MechanismLinks lesson={{ ...lesson, url }} all={all} />
+    {lesson.sources.length > 0 && (
+      <aside class="fx-end__sources" aria-label="Lesson sources">
+        <details class="disclosure">
+          <summary>Sources ({lesson.sources.length})</summary>
+          <ul>
+            {lesson.sources.map((id) => <li><a href={`/references/#${id}`}>{findSource(id)?.title ?? id}</a></li>)}
+          </ul>
+        </details>
+      </aside>
+    )}
+  </div>
+</section>

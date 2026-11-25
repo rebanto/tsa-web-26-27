@@ -1,5 +1,5 @@
 /* F2 classifier figure (src/figures/F2ClassifierDemo.tsx). Built at 360px first. */
-.clf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.clf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); container-type: inline-size; container-name: clf; }
 .clf__sample { margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
 .clf__chart-update { margin: 0; font-size: var(--step--1); }
 .clf__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
@@ -207,7 +207,8 @@
 .clf__table-action { display: block; margin-block-start: var(--space-2); }
 .clf__draws tbody th { min-width: 0; }
 
-@media (min-width: 900px) {
+/* Two columns once the figure itself is wide enough (it sits in a narrower stage in the F2 lab bench). */
+@container clf (min-width: 760px) {
   .clf__layout { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; column-gap: var(--space-6); align-items: start; }
   .clf__chart-col { grid-area: 1 / 1 / 3; }
   .clf__panel { grid-area: 1 / 2; }

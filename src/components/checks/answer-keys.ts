@@ -16,7 +16,7 @@ export interface AnswerKeyState {
   modified?: boolean;
 }
 
-const TYPING_INPUTS = new Set(["text", "search", "email", "url", "tel", "number", "password"]);
+const TYPING_INPUTS = new Set(["text", "search", "email", "url", "tel", "number", "password", "date", "time", "datetime-local", "month", "week"]);
 
 function isTyping(target: AnswerKeyState["target"]): boolean {
   if (!target) return false;
@@ -27,12 +27,10 @@ function isTyping(target: AnswerKeyState["target"]): boolean {
 
 export function answerKey(key: string, state: AnswerKeyState): AnswerKeyAction {
   if (state.modified || isTyping(state.target)) return null;
+  const tag = state.target?.tagName?.toUpperCase();
+  const nativeAction = tag === "BUTTON" || tag === "A" || tag === "SUMMARY";
   if (state.revealed) {
-    // Space on a focused button already clicks it; only claim it when no button has focus.
-    const onButton = state.target?.tagName?.toUpperCase() === "BUTTON" || state.target?.tagName?.toUpperCase() === "A";
-    if (key === "Enter" && !onButton) return { kind: "next" };
-    if (key === " " && !onButton) return { kind: "next" };
-    return null;
+    return !nativeAction && (key === "Enter" || key === " ") ? { kind: "next" } : null;
   }
   if (/^[1-9]$/.test(key)) {
     const index = Number(key) - 1;
@@ -40,8 +38,7 @@ export function answerKey(key: string, state: AnswerKeyState): AnswerKeyAction {
   }
   if (key === "Enter") {
     // Enter on a button (e.g. a sort bin) activates that button instead.
-    const tag = state.target?.tagName?.toUpperCase();
-    return tag === "BUTTON" || tag === "A" || tag === "SUMMARY" ? null : { kind: "submit" };
+    return nativeAction ? null : { kind: "submit" };
   }
   return null;
 }

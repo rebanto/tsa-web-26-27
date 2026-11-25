@@ -1,0 +1,277 @@
+/*
+ * F1 experience: a timeline of three machines (src/components/fundamentals/F1EraTimeline.tsx).
+ * Look: a museum wall. A heavy rail with three stops, an exhibit you operate,
+ * and a placard beside it. Built at 360px first.
+ */
+.fx-eras { max-width: var(--page); margin-inline: auto; }
+.fx-eras__head { max-width: var(--column); }
+.fx-eras__crumb { margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-muted); }
+.fx-eras__dek { margin: var(--space-3) 0 0; font-size: var(--step-1); color: var(--ink-muted); max-width: 34rem; }
+.fx-eras__how { max-width: var(--column); margin: var(--space-6) auto 0; }
+
+/* ---- The rail ---- */
+.eras { margin-top: var(--space-6); scroll-margin-top: calc(var(--header-h, 3.5rem) + var(--space-2)); }
+.eras__rail { position: relative; }
+.eras__stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eras__stops::before {
+  /* The rail itself, through the stop markers. */
+  content: "";
+  position: absolute;
+  inset-inline: calc(100% / 6);
+  top: 0.6875rem;
+  height: 3px;
+  background: var(--rule-strong);
+}
+.eras__stops li { position: relative; display: flex; justify-content: center; }
+.eras__stop {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 1.75rem var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.eras__stop::before {
+  /* The stop marker on the rail. */
+  content: "";
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  width: 1rem;
+  height: 1rem;
+  translate: -50% 0;
+  border: 3px solid var(--rule-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  transition: background-color var(--duration-2) var(--ease), border-color var(--duration-2) var(--ease), scale var(--duration-2) var(--ease);
+}
+.eras__stops li[data-state="past"] .eras__stop::before { border-color: var(--ink); background: var(--ink); }
+.eras__stop[aria-pressed="true"] { color: var(--ink); }
+.eras__stop[aria-pressed="true"]::before { border-color: var(--accent); background: var(--accent); scale: 1.35; }
+.eras__stop:hover { color: var(--ink); }
+.eras__stop:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+.eras__kicker { font-family: var(--font-mono); font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.eras__name { font-size: var(--step--1); font-weight: 650; line-height: 1.25; text-wrap: balance; }
+.eras__stop[aria-pressed="true"] .eras__kicker { color: var(--accent); }
+
+/* The scrubber: a quiet track under the stops, for dragging along the line. */
+.eras__scrub {
+  display: block;
+  width: calc(100% * 2 / 3 + 1rem);
+  margin: var(--space-1) auto 0;
+  min-height: var(--tap);
+  accent-color: var(--accent);
+  cursor: grab;
+}
+
+/* ---- Panel: placard + exhibit ---- */
+.eras__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 3px solid var(--ink);
+}
+.eras__placard { min-width: 0; }
+.eras__placard-kicker { margin: 0; font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.eras__placard-title { margin: var(--space-1) 0 var(--space-3); font-size: var(--step-3); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
+.eras__placard-body { font-size: var(--step-0); }
+.eras__exhibit { display: grid; gap: var(--space-5); min-width: 0; }
+.eras__exhibit[hidden], .eras__placard-body[hidden] { display: none; }
+.eras__step { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.eras__step .button { white-space: normal; text-align: start; }
+
+@media (min-width: 1024px) {
+  .eras__panel {
+    grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-7);
+  }
+  .eras__exhibit { grid-column: 1; grid-row: 1 / span 2; }
+  .eras__placard { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); align-self: start; }
+  .eras__step { grid-column: 2; grid-row: 2; align-self: start; }
+  .eras__stop { padding-top: 2rem; }
+  .eras__name { font-size: var(--step-0); }
+}
+
+/* Era change: the exhibit slides in a little, never under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .eras__exhibit:not([hidden]) { animation: eras-in var(--duration-2) var(--ease); }
+  @keyframes eras-in { from { opacity: 0; translate: 0 6px; } }
+}
+
+/* The prediction sits on the first exhibit as a card. */
+.fx-eras__predict:empty { display: none; }
+.fx-eras__predict {
+  padding: var(--space-4);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-3);
+}
+
+/* ---- Stop 1: ELIZA terminal + rulebook ---- */
+.eliza { display: grid; gap: var(--space-5); min-width: 0; }
+.eliza__terminal {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-3);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  min-width: 0;
+}
+.eliza__title { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--paper) 25%, transparent); color: color-mix(in srgb, var(--paper) 75%, var(--ink)); font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.eliza__log { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.eliza__log p { margin: 0; overflow-wrap: anywhere; }
+.eliza__you::before { content: "> "; color: color-mix(in srgb, var(--paper) 70%, var(--ink)); }
+.eliza__bot { margin-top: var(--space-1) !important; font-weight: 650; }
+.eliza__tag {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  padding: 0 var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--paper) 45%, transparent);
+  border-radius: var(--radius-1);
+  font-size: var(--step--2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.eliza__form { display: flex; gap: var(--tap-gap); }
+.eliza__form input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--paper) 50%, transparent);
+  border-radius: var(--radius-2);
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+}
+.eliza__form input::placeholder { color: color-mix(in srgb, var(--paper) 65%, var(--ink)); }
+.eliza__form input:focus-visible { outline: 2px solid var(--paper); outline-offset: 1px; }
+.eliza__form .button[data-variant="primary"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.eliza__form .button[data-variant="primary"]:disabled { opacity: 0.6; }
+.eliza__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.eliza__chip {
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-3);
+  border: 1px dashed color-mix(in srgb, var(--paper) 50%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: var(--step--2);
+  text-align: start;
+  cursor: pointer;
+}
+.eliza__chip:hover { border-style: solid; }
+.eliza__chip:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+
+.rulebook h3 { margin: 0; font-size: var(--step-1); }
+.rulebook__note { margin: var(--space-1) 0 var(--space-3); color: var(--ink-muted); font-size: var(--step--1); }
+.rulebook__list { margin: 0; padding: 0; list-style: none; counter-reset: rule; border-top: var(--hairline); }
+.rulebook__list li {
+  counter-increment: rule;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  column-gap: var(--space-2);
+  row-gap: 2px;
+  padding: var(--space-2) var(--space-2);
+  border-bottom: var(--hairline);
+  border-inline-start: 3px solid transparent;
+  font-size: var(--step--1);
+  transition: background-color var(--duration-2) var(--ease);
+}
+.rulebook__list li::before { content: counter(rule); grid-row: 1 / span 3; color: var(--ink-muted); font-family: var(--font-mono); }
+.rulebook__id { font-weight: 650; }
+.rulebook__pattern { overflow-wrap: anywhere; font-size: var(--step--2); background: none; padding: 0; }
+.rulebook__arrow { display: none; }
+.rulebook__template { overflow-wrap: anywhere; }
+.rulebook__list li[data-state="skipped"] { color: var(--ink-muted); }
+.rulebook__list li[data-state="skipped"] .rulebook__id::after { content: " · no match"; font-weight: 500; }
+.rulebook__list li[data-state="matched"] { background: var(--accent-wash); border-inline-start-color: var(--accent); }
+.rulebook__list li[data-state="matched"] .rulebook__id { color: var(--accent); }
+.rulebook__list li[data-state="matched"] .rulebook__id::after { content: " · matched"; }
+.rulebook__list li[data-state="unused"] { color: var(--ink-muted); }
+.rulebook__list li[data-state="unused"] .rulebook__template { color: var(--ink-muted); }
+.rulebook__why { margin: var(--space-3) 0 0; font-size: var(--step--1); }
+
+@media (min-width: 600px) {
+  .rulebook__list li { grid-template-columns: 1.5rem 7rem minmax(0, 1.1fr) 1rem minmax(0, 1fr); align-items: baseline; }
+  .rulebook__list li::before { grid-row: auto; }
+  .rulebook__arrow { display: block; color: var(--ink-muted); }
+  .rulebook__list li[data-state] .rulebook__id::after { content: none; }
+}
+
+/* ---- Stop 2: Markov counting ---- */
+.markov { display: grid; gap: var(--space-4); min-width: 0; }
+.markov__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.markov__controls label { font-weight: 650; font-size: var(--step--1); }
+.markov__controls select { min-height: var(--tap); }
+.markov__chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 0;
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  border-radius: var(--radius-3);
+  background: var(--paper-sunk);
+  font-family: var(--font-mono);
+}
+.markov__chain li {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-1);
+  background: var(--paper-raised);
+}
+.markov__chain li + li { margin-inline-start: 1.25rem; position: relative; }
+.markov__chain li + li::before { content: "→"; position: absolute; inset-inline-start: -1.05rem; color: var(--ink-muted); }
+.markov__chain li[data-new] { border-color: var(--accent); background: var(--accent-wash); }
+.markov__next { border-style: dashed !important; color: var(--ink-muted); background: transparent !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .markov__chain li[data-new] { animation: markov-pop var(--duration-2) var(--ease); }
+  @keyframes markov-pop { from { opacity: 0; translate: -6px 0; } }
+}
+.markov__row h3 { margin: 0 0 var(--space-2); font-size: var(--step-0); }
+.markov__counts { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.markov__counts li {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-1);
+}
+.markov__counts li[data-picked] { background: var(--accent-wash); }
+.markov__word { font-weight: 650; overflow-wrap: anywhere; }
+.markov__bar { height: 0.625rem; border-radius: var(--radius-1); background: var(--paper-sunk); overflow: hidden; }
+.markov__bar span { display: block; height: 100%; background: var(--ink-muted); border-radius: var(--radius-1); }
+.markov__counts li[data-picked] .markov__bar span { background: var(--accent); }
+.markov__count { font-size: var(--step--1); color: var(--ink-muted); white-space: nowrap; }
+.markov__pick { color: var(--accent); }
+.markov__actions { display: grid; gap: var(--space-2); justify-items: start; }
+.markov__actions .button { white-space: normal; }
+.markov__hint, .markov__label { margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
+.markov__corpus p { max-width: var(--measure); }

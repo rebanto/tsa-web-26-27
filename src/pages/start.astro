@@ -1,0 +1,42 @@
+---
+import "../styles/base.css";
+import "../styles/controls.css";
+import "../styles/chrome.css";
+import "../styles/onboarding.css";
+import { Wordmark } from "../components/chrome/SiteChrome";
+import { Onboarding } from "../components/onboarding/Onboarding";
+import { SITE } from "../config/site";
+import { lessons } from "../core/content";
+import { coursePath } from "../core/lesson-numbers";
+
+const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, section: data.section, order: data.order, url })));
+const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
+const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Choose a pace and starting point for your Show Your Work AI course." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Get started · {SITE.name}</title>
+  </head>
+  <body class="setup-page">
+    <header class="setup-header">
+      <div class="page">
+        <a class="site-name" href="/" aria-label="Show Your Work home"><Wordmark /></a>
+      </div>
+    </header>
+    <main class="page setup-main">
+      <Onboarding client:load path={path} />
+      <noscript>
+        <style is:inline>.setup { display: none; }</style>
+        <h1>Start your first lesson</h1>
+        <a class="button button--primary" href={firstLesson}>Start learning</a>
+        <a class="button button--quiet" href={toolsLesson}>Jump to Tools &amp; Techniques</a>
+      </noscript>
+    </main>
+  </body>
+</html>

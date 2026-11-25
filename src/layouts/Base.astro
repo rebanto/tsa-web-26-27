@@ -37,6 +37,9 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 // lessons in production; drafts too on previews, where they're playable.
 const siteLessons = lessons().map((l) => ({ id: l.data.id, section: l.data.section }));
 const currentPath = Astro.url.pathname;
+const [, area, subpage] = currentPath.split("/");
+const isPuzzlePlay = area === "puzzles" && !!subpage && subpage !== "stats" && subpage !== "leaderboards";
+const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home";
 ---
 
 <!doctype html>
@@ -47,7 +50,7 @@ const currentPath = Astro.url.pathname;
     <meta name="description" content={description} />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#faf9f6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -63,7 +66,7 @@ const currentPath = Astro.url.pathname;
     {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
   </head>
-  <body>
+  <body data-section={pageSection}>
     <a class="skip-link" href="#main">Skip to content</a>
     {IS_PREVIEW_BUILD && (
       <div class="draft-ribbon" role="note">
@@ -83,8 +86,8 @@ const currentPath = Astro.url.pathname;
         <div class="site-footer__about">
           <Wordmark />
           <p>
-            Lesson text is written by students. Every model output on the site is a labeled recording, and nothing here
-            runs a live AI.
+            Students wrote the lessons. An AI tool edited the wording. This site shows labeled recordings of model outputs
+            and never calls a live AI model.
           </p>
         </div>
         <nav class="site-footer__nav" aria-label="Footer">
@@ -97,8 +100,9 @@ const currentPath = Astro.url.pathname;
           <div>
             <p class="site-footer__heading">Site</p>
             <ul class="site-footer__links">
+              <li><a href="/puzzles/">Puzzles</a></li>
               <li><a href="/progress/">Progress</a></li>
-              <li><a href="/cheat-sheet/">Cheat Sheet</a></li>
+              <li><a href="/cheat-sheet/">Cheat sheet</a></li>
               <li><a href="/references/">References and sources</a></li>
               <li><a href="/about/">About</a></li>
             </ul>
@@ -110,7 +114,7 @@ const currentPath = Astro.url.pathname;
         <slot name="footer" />
       </div>
     </footer>
-    <MobileTabBar currentPath={currentPath} />
+    <MobileTabBar client:load currentPath={currentPath} />
   </body>
 </html>
 
@@ -129,7 +133,7 @@ const currentPath = Astro.url.pathname;
     top: var(--space-2);
   }
   main {
-    padding-block: var(--space-5) var(--space-8);
+    padding-block: var(--space-5) var(--tab-bar-h);
   }
   @media (min-width: 900px) {
     main {

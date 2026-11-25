@@ -98,7 +98,7 @@ export function F1ErasDemo({
                 <p>
                   <strong>ELIZA:</strong> {turn.bot.reply}{" "}
                   <span className="mono eliza-rule-tag">
-                    (rule: {turn.bot.matchedRuleId} — {turn.bot.matchedPattern})
+                    Rule {turn.bot.matchedRuleId}: {turn.bot.matchedPattern}
                   </span>
                 </p>
               </li>

@@ -1,13 +1,16 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ConfidenceDial } from "../components/checks/ConfidenceDial";
-import type { Confidence } from "../core/contracts/vocab";
 
 // cspell:ignore Verrier Larissa Despina Thalassa
 
+/**
+ * T3: the autopsy table. The recorded answer lies on the left as the specimen,
+ * with each checkable claim tagged by number. Each claim gets its own incision
+ * card on the right: its evidence, a stamp, and the documented verdict.
+ */
 const STAMPS = {
-  verified: { label: "✓ Verified", status: "ok" },
-  "made-up": { label: "✗ Made up", status: "bad" },
-  unsupported: { label: "~ Unsupported", status: "unsure" },
+  verified: { label: "Verified", mark: "✓", status: "ok" },
+  "made-up": { label: "Made up", mark: "✗", status: "bad" },
+  unsupported: { label: "Unsupported", mark: "~", status: "unsure" },
 } as const;
 
 const CARDS = {
@@ -39,33 +42,34 @@ export interface Claim {
   explanation: string;
 }
 
-type Decision = { stamp?: Stamp; confidence?: Confidence; submitted?: boolean };
+type Decision = { stamp?: Stamp; submitted?: boolean };
 
-function EvidenceCard({ card }: { card: Card }) {
+function Evidence({ card }: { card: Card }) {
   const evidence = CARDS[card];
   return (
-    <div className="investigation__record">
-      <h3>{evidence.title}</h3>
+    <div className="ax-evidence">
+      <p className="ax-evidence__tag">Evidence</p>
+      <h4>{evidence.title}</h4>
       {"body" in evidence ? (
         <>
           <p>{evidence.body}</p>
-          <a className="investigation__link" href={`/references/#${evidence.source}`}>{evidence.sourceLabel}</a>
+          <a className="ax-link" href={`/references/#${evidence.source}`}>{evidence.sourceLabel}</a>
           {card === "paper" && (
             <>
-              <p>NASA’s short summary says five. Its detailed section lists six, so compare that section with the paper.</p>
-              <a className="investigation__link" href="/references/#nasa-voyager-2">NASA · Voyager 2 at Neptune</a>
+              <p>NASA's short summary says five. Its detailed section lists six, so compare that section with the paper.</p>
+              <a className="ax-link" href="/references/#nasa-voyager-2">NASA · Voyager 2 at Neptune</a>
             </>
           )}
         </>
       ) : (
         <>
-          <ul>
-            <li>1 · Royal Astronomical Society of Canada: page missing (404).</li>
-            <li>2 and 3 · NASA: both redirect to a general planets index.</li>
-            <li>4 · National Academy of Sciences: access denied (403).</li>
-          </ul>
+          <ol className="ax-lookup">
+            <li><span className="mono">1</span> Royal Astronomical Society of Canada: page missing (404).</li>
+            <li><span className="mono">2 to 3</span> Both NASA links redirect to a general planets index.</li>
+            <li><span className="mono">4</span> National Academy of Sciences: access denied (403).</li>
+          </ol>
           <p>Checked November 23, 2026. These results cover the addresses supplied in the reply.</p>
-          <a className="investigation__link" href="/references/#nasa-planets-index">NASA · Redirect destination</a>
+          <a className="ax-link" href="/references/#nasa-planets-index">NASA · Redirect destination</a>
         </>
       )}
     </div>
@@ -73,128 +77,123 @@ function EvidenceCard({ card }: { card: Card }) {
 }
 
 export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[]]; children: ReactNode }) {
-  const [claim, setClaim] = useState<Claim>();
+  const [active, setActive] = useState(claims[0].id);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
-  const sheet = useRef<HTMLDialogElement>(null);
-  const transcript = useRef<HTMLDivElement>(null);
-  const desktop = useRef<HTMLElement>(null);
+  const specimen = useRef<HTMLDivElement>(null);
+  const table = useRef<HTMLOListElement>(null);
+  const focusAfter = useRef<{ id: string; target: "verdict" | "stamp" } | null>(null);
   const group = useId();
-  const decision = claim && decisions[claim.id];
-  const selectedStamp = decision?.stamp;
-  const verdictCount = Object.values(decisions).filter((item) => item.submitted).length;
-  const focusAfterStamp = useRef<"verdict" | "stamp" | null>(null);
+  const done = claims.filter((claim) => decisions[claim.id]?.submitted);
+  const matched = done.filter((claim) => decisions[claim.id]?.stamp === claim.verdict).length;
 
+  // Tag each underlined span in the specimen and make it open its incision card.
   useEffect(() => {
-    const dialog = sheet.current;
     const controller = new AbortController();
-    dialog?.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close();
-    }, { signal: controller.signal });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    const desk = sheet.current?.open ? sheet.current : desktop.current;
-    if (focusAfterStamp.current === "verdict") desk?.querySelector<HTMLElement>("[data-verdict]")?.focus();
-    if (focusAfterStamp.current === "stamp") desk?.querySelector<HTMLInputElement>("[data-stamps] input")?.focus();
-    focusAfterStamp.current = null;
-  }, [decision?.submitted]);
-
-  useEffect(() => {
-    const annotated = transcript.current?.querySelectorAll<HTMLButtonElement>("button[data-annotation]");
-    const controller = new AbortController();
-    annotated?.forEach((button) => {
-      const target = claims.find((item) => item.id === button.dataset.annotation);
-      if (!target) return;
-      button.setAttribute("aria-pressed", String(target.id === claim?.id));
+    specimen.current?.querySelectorAll<HTMLButtonElement>("button[data-annotation]").forEach((button) => {
+      const index = claims.findIndex((claim) => claim.id === button.dataset.annotation);
+      if (index < 0) return;
+      button.dataset.claimNumber = String(index + 1);
+      button.setAttribute("aria-label", `Claim ${index + 1}: ${button.textContent ?? ""}`);
       button.addEventListener("click", () => {
-        setClaim(target);
-        if (!window.matchMedia("(min-width: 900px)").matches) sheet.current?.showModal();
+        const id = claims[index]!.id;
+        setActive(id);
+        const card = table.current?.querySelector<HTMLElement>(`[data-claim="${id}"]`);
+        card?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        card?.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
       }, { signal: controller.signal });
       button.disabled = false;
     });
     return () => controller.abort();
-  }, [claim?.id, claims]);
+  }, [claims]);
 
-  function desk(surface: "desktop" | "sheet") {
-    if (!claim) return null;
-    const { id, card, verdict } = claim;
-    function updateDecision(change: Decision) {
-      setDecisions((previous) => ({
-        ...previous,
-        [id]: { ...previous[id], ...change },
-      }));
-    }
+  useEffect(() => {
+    specimen.current?.querySelectorAll<HTMLButtonElement>("button[data-annotation]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.annotation === active));
+      const decision = decisions[button.dataset.annotation ?? ""];
+      if (decision?.submitted) button.dataset.verdict = claims.find((claim) => claim.id === button.dataset.annotation)?.verdict;
+      else delete button.dataset.verdict;
+    });
+  }, [active, claims, decisions]);
 
-    return (
-      <>
-        <p className="investigation__claim"><strong>Inspecting:</strong> {claim.text}</p>
-        <EvidenceCard card={card} />
-        {decision?.submitted && selectedStamp ? (
-          <div className="investigation__record">
-            <span className="status" data-status={STAMPS[verdict].status}>{STAMPS[verdict].label}</span>
-            <p tabIndex={-1} data-verdict>
-              {selectedStamp === verdict ? "Your stamp matches." : `Your stamp was ${STAMPS[selectedStamp].label}.`} {claim.explanation}
-            </p>
-            <button type="button" className="button" onClick={() => {
-              focusAfterStamp.current = "stamp";
-              updateDecision({ stamp: undefined, confidence: undefined, submitted: false });
-            }}>Restamp claim</button>
-          </div>
-        ) : (
-          <div className="investigation__stamp">
-            <fieldset className="segmented investigation__choices" data-stamps>
-              <legend>Stamp this claim</legend>
-              {(Object.keys(STAMPS) as Stamp[]).map((stamp) => (
-                <label key={stamp}>
-                  <input type="radio" name={`${group}-${surface}-stamp`} checked={selectedStamp === stamp} onChange={() => updateDecision({ stamp })} />
-                  <span>{STAMPS[stamp].label}</span>
-                </label>
-              ))}
-            </fieldset>
-            <ConfidenceDial value={decision?.confidence ?? null} onChange={(confidence) => updateDecision({ confidence })} />
-            <button
-              type="button"
-              className="button"
-              data-variant="primary"
-              disabled={!selectedStamp || decision?.confidence === undefined}
-              onClick={() => {
-                focusAfterStamp.current = "verdict";
-                updateDecision({ submitted: true });
-              }}
-            >Reveal verdict</button>
-          </div>
-        )}
-        <details className="disclosure" key={id}>
-          <summary>Other evidence</summary>
-          {(Object.keys(CARDS) as Card[]).filter((other) => other !== card).map((other) => (
-            <EvidenceCard key={other} card={other} />
-          ))}
-        </details>
-      </>
-    );
-  }
+  useEffect(() => {
+    const pending = focusAfter.current;
+    if (!pending) return;
+    focusAfter.current = null;
+    const card = table.current?.querySelector<HTMLElement>(`[data-claim="${pending.id}"]`);
+    if (pending.target === "verdict") card?.querySelector<HTMLElement>("[data-verdict]")?.focus();
+    else card?.querySelector<HTMLInputElement>("input")?.focus();
+  }, [decisions]);
+
+  const update = (id: string, change: Decision) => setDecisions((previous) => ({ ...previous, [id]: { ...previous[id], ...change } }));
 
   return (
-    <div className="investigation investigation--autopsy">
-      <div ref={transcript}>
-        <h2>Recorded answer</h2>
-        <p className="investigation__note" role="status">{verdictCount} of {claims.length} verdicts checked</p>
+    <div className="ax">
+      <div className="ax__specimen" ref={specimen}>
+        <div className="ax__tray-head">
+          <p className="ax__tray-tag">Specimen · recorded answer</p>
+          <p className="ax__tally" role="status">
+            <strong>{done.length}</strong> of {claims.length} claims examined
+          </p>
+        </div>
+        <p className="ax__hint">Tap a numbered claim to open its card.</p>
         {children}
       </div>
-      <section ref={desktop} className="investigation__desktop-desk" aria-label="Evidence desk" hidden={!claim}>
-        <h2>Evidence desk</h2>
-        {desk("desktop")}
-      </section>
-      <dialog ref={sheet} className="investigation__sheet" aria-labelledby={`${group}-evidence`}>
-        <div className="investigation__sheet-panel">
-          <div className="investigation__sheet-head">
-            <h2 id={`${group}-evidence`}>Evidence desk</h2>
-            <button type="button" className="button" onClick={() => sheet.current?.close()}>Close</button>
-          </div>
-          {desk("sheet")}
-        </div>
-      </dialog>
+
+      <div className="ax__table">
+        <ol className="ax__claims" ref={table}>
+          {claims.map((claim, index) => {
+            const decision = decisions[claim.id];
+            const stamp = decision?.stamp;
+            const verdict = STAMPS[claim.verdict];
+            return (
+              <li key={claim.id} className="ax-claim" data-claim={claim.id} data-active={active === claim.id || undefined} data-status={decision?.submitted ? verdict.status : undefined}>
+                <div className="ax-claim__head">
+                  <span className="ax-claim__n" aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <p className="ax-claim__label">Claim {index + 1}</p>
+                    <h3 tabIndex={-1}>"{claim.text}"</h3>
+                  </div>
+                </div>
+                <Evidence card={claim.card} />
+                {decision?.submitted && stamp ? (
+                  <div className="ax-claim__verdict">
+                    <p className="ax-stamp" data-status={verdict.status}>{verdict.mark} {verdict.label}</p>
+                    <p tabIndex={-1} data-verdict>
+                      <strong>{stamp === claim.verdict ? "Your stamp matches." : `Your stamp was ${STAMPS[stamp].label}.`}</strong> {claim.explanation}
+                    </p>
+                    <button type="button" className="button" onClick={() => {
+                      focusAfter.current = { id: claim.id, target: "stamp" };
+                      update(claim.id, { stamp: undefined, submitted: false });
+                    }}>Restamp claim {index + 1}</button>
+                  </div>
+                ) : (
+                  <div className="ax-claim__stamp">
+                    <fieldset className="ax-stamps">
+                      <legend>Stamp claim {index + 1}</legend>
+                      {(Object.keys(STAMPS) as Stamp[]).map((option) => (
+                        <label key={option} data-status={STAMPS[option].status}>
+                          <input type="radio" name={`${group}-${claim.id}`} checked={stamp === option} onChange={() => { setActive(claim.id); update(claim.id, { stamp: option }); }} />
+                          <span>{STAMPS[option].mark} {STAMPS[option].label}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                    <button type="button" className="button" data-variant="primary" disabled={!stamp} onClick={() => {
+                      focusAfter.current = { id: claim.id, target: "verdict" };
+                      update(claim.id, { submitted: true });
+                    }}>Reveal verdict</button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {done.length === claims.length && (
+          <section className="ax__report" aria-label="Autopsy report">
+            <p className="ax__tray-tag">Autopsy report</p>
+            <p><strong>One answer, three kinds of claim.</strong> {claims.map((claim, index) => `Claim ${index + 1}: ${STAMPS[claim.verdict].label.toLowerCase()}.`).join(" ")} Your stamps matched {matched} of {claims.length}.</p>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,132 @@
+/*
+ * F3 experience: a token machine (src/experiences/fundamentals/f3-tokens-next-word.astro).
+ * Look: an engineering schematic. Boxed units joined by arrows at the top,
+ * then numbered stations hung on one heavy belt. Built at 360px first.
+ */
+.fx-machine { max-width: var(--page); margin-inline: auto; }
+.fx-machine__head { max-width: var(--column); }
+.fx-machine__crumb { margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-muted); }
+.fx-machine__predict {
+  max-width: var(--column);
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px dashed var(--control);
+  border-radius: var(--radius-3);
+}
+.fx-machine__how { max-width: var(--column); margin: var(--space-6) auto 0; }
+
+/* ---- The schematic ---- */
+.schematic { margin-top: var(--space-5); }
+.schematic__line {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.schematic__line > li { position: relative; min-width: 0; }
+.schematic__line > li + li::before {
+  /* The arrow between units: down on phones, right on wide screens. */
+  content: "↓";
+  position: absolute;
+  top: -1.4rem;
+  left: 1.25rem;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.schematic__io { display: flex; align-items: baseline; gap: var(--space-2); padding-inline: var(--space-2); }
+.schematic__unit a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: baseline;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  color: var(--ink);
+  text-decoration: none;
+}
+.schematic__unit a:hover { border-color: var(--accent); }
+.schematic__unit a:hover .schematic__name { color: var(--accent); }
+.schematic__unit a:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.schematic__unit--out a { border-style: dashed; }
+.schematic__tag { grid-row: 1 / span 2; font-size: var(--step--1); color: var(--accent); font-weight: 650; }
+.schematic__io .schematic__tag { font-family: var(--font-mono); font-size: var(--step--2); color: var(--ink-muted); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.schematic__name { font-weight: 650; }
+.schematic__does { font-size: var(--step--1); color: var(--ink-muted); }
+
+@media (min-width: 900px) {
+  .schematic__line { grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 0 2rem; align-items: stretch; }
+  .schematic__line > li + li::before { content: "→"; top: 50%; left: -1.45rem; translate: 0 -50%; }
+  .schematic__io { flex-direction: column; justify-content: center; gap: 0; }
+  .schematic__unit a { grid-template-columns: minmax(0, 1fr); height: 100%; align-content: start; }
+  .schematic__tag { grid-row: auto; }
+}
+
+/* ---- The belt and its stations ---- */
+.belt { position: relative; margin-top: var(--space-7); }
+.belt::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: var(--space-6);
+  left: 1.125rem;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.station { position: relative; padding-left: 3.25rem; padding-bottom: var(--space-8); }
+.station:last-child { padding-bottom: 0; }
+.station__plate { position: relative; max-width: var(--column); }
+.station__n {
+  position: absolute;
+  top: -0.1rem;
+  left: -3.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-2);
+  background: var(--paper);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.station__plate h2 { margin: 0; font-size: var(--step-3); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
+.station__how { margin: var(--space-2) 0 0; color: var(--ink-muted); max-width: var(--measure); }
+.station__body { display: grid; gap: var(--space-5); margin-top: var(--space-4); min-width: 0; }
+.station__unit {
+  min-width: 0;
+  padding: var(--space-4) var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-3);
+  background: var(--paper);
+}
+.station__note { font-size: var(--step--1); color: var(--ink); }
+.station__note--wide { font-size: var(--step-0); }
+.station--out .station__n { border-style: dashed; }
+/* The machine's units already carry their own headings and controls; trim their outer margins. */
+.station__unit .tokens-demo > :first-child, .station__unit .prov { margin-top: 0; }
+.station__unit .prov { border: 0; padding: 0; margin: 0; }
+
+@media (min-width: 600px) {
+  .station__unit { padding: var(--space-5); }
+}
+@media (min-width: 1024px) {
+  .station__body { grid-template-columns: minmax(0, 1fr) minmax(15rem, 19rem); column-gap: var(--space-6); align-items: start; }
+  .station__note { position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); padding-top: var(--space-3); border-top: 1px solid var(--ink); }
+  .station__note--wide { position: static; grid-column: 1 / -1; max-width: var(--measure); }
+}
+
+/* ---- Quality control ---- */
+.fx-end[data-variant="machine"] .fx-end__inner {
+  padding: var(--space-5) var(--space-4);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-3);
+}
+@media (min-width: 600px) {
+  .fx-end[data-variant="machine"] .fx-end__inner { padding: var(--space-6); }
+}

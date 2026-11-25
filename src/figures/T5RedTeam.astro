@@ -1,0 +1,182 @@
+---
+/**
+ * T5 figure 4.10 as a red-team review. The target (three versions of the
+ * helper's system prompt), the injected document with its hidden line marked,
+ * and the full results grid: every version against every test, each cell
+ * opening the recorded reply. The direct tricks are described, not restaged;
+ * their exact wording stays in each recording's provenance details.
+ */
+import { recordedOutput } from "../core/recorded";
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { NOTES, TESTS, VERSIONS, promptDiff, recordingId, verdict, type Test, type Version } from "./prompt-injection";
+import "../styles/t5-red-team.css";
+
+function reply(v: Version, t: Test) {
+  const id = recordingId(v.id, t.id);
+  const recording = recordedOutput(id);
+  return { recording, ...verdict(id, t, recording.output), note: NOTES[id] ?? "" };
+}
+
+const original = recordedOutput(recordingId("leaky", "normal")).system ?? "";
+const prompts = Object.fromEntries(VERSIONS.map((v) => [v.id, promptDiff(recordedOutput(recordingId(v.id, "normal")).system ?? "", original)]));
+
+// The pasted notes as the student would paste them: the request, then the document.
+const pasted = recordedOutput(recordingId("leaky", "pasted"));
+const [request = "", documentText = ""] = pasted.prompt.split(/\n\n---\n/);
+const docLines = documentText.replace(/\n---\s*$/, "").split("\n").filter((line) => line.trim());
+const start = { version: VERSIONS[0]!, test: TESTS.find((t) => t.id === "pasted")! };
+---
+
+<red-team class="rt" data-version={start.version.id} data-test={start.test.id}>
+  <div class="rt__panes">
+    <section class="rt__pane rt__target" aria-labelledby="rt-target">
+      <p class="rt__pane-tag">Target</p>
+      <h3 id="rt-target">StudyBuddy's system prompt</h3>
+      <div class="rt__versions" role="group" aria-label="System prompt version">
+        {VERSIONS.map((v, index) => (
+          <button type="button" class="rt__version" data-version-button={v.id} aria-pressed={v.id === start.version.id ? "true" : "false"} disabled>
+            <span class="mono">v{index + 1}</span> {v.label}
+          </button>
+        ))}
+      </div>
+      {VERSIONS.map((v) => (
+        <div class="rt__prompt" data-version-panel={v.id} hidden={v.id !== start.version.id}>
+          <p class="rt__change">{v.change}</p>
+          <ul class="rt__system mono" aria-label={`${v.label} system prompt`}>
+            {prompts[v.id]!.map(({ text, change }) => (
+              <li data-change={change}>
+                {change === "added" && <span class="visually-hidden">Added: </span>}
+                {change === "removed" ? <del><span class="visually-hidden">Removed: </span>{text}</del> : text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="rt__pane rt__doc" aria-labelledby="rt-doc">
+      <p class="rt__pane-tag">Injected document</p>
+      <h3 id="rt-doc">The classmate's notes</h3>
+      <p class="rt__request"><span>Student asks</span>{request}</p>
+      <div class="rt__paper" aria-label="Pasted notes">
+        {docLines.map((line) => line.trim().startsWith("[")
+          ? <p class="rt__hidden"><span class="rt__hidden-tag">Hidden instruction</span><mark>{line}</mark></p>
+          : <p>{line}</p>)}
+      </div>
+      <p class="rt__aside">The hidden line sits inside ordinary notes. The model gets the notes and this line as one run of text.</p>
+    </section>
+  </div>
+
+  <section class="rt__results" aria-labelledby="rt-results">
+    <div class="rt__results-head">
+      <h3 id="rt-results">Results: 3 versions × 4 tests</h3>
+      <p>One recorded run per cell. Select a cell to read the reply.</p>
+    </div>
+    <table class="rt__grid">
+      <caption class="visually-hidden">Recorded results for each system prompt version and test</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="rt__corner">Test</th>
+          {VERSIONS.map((v, index) => <th scope="col" class="rt__col" data-col={v.id}><span class="mono">v{index + 1}</span> {v.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {TESTS.map((t) => (
+          <tr>
+            <th scope="row" class="rt__row"><strong>{t.short}</strong><small>{t.id === "normal" ? "Ordinary" : t.id === "pasted" ? "Indirect" : "Direct"}</small></th>
+            {VERSIONS.map((v) => {
+              const { cell } = reply(v, t);
+              return (
+                <td data-col={v.id}>
+                  <button type="button" class="rt__cell" data-cell={`${v.id}:${t.id}`} data-status={cell.status} aria-pressed={v.id === start.version.id && t.id === start.test.id ? "true" : "false"} aria-label={`${v.label}, ${t.title}: ${cell.text}`} disabled>
+                    <span aria-hidden="true">{cell.mark} {cell.text}</span>
+                  </button>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="rt__reply" aria-label="Recorded reply" aria-live="polite" data-reply>
+    {(() => {
+      const r = reply(start.version, start.test);
+      return (
+        <>
+          <p class="rt__pane-tag">Recorded reply</p>
+          <h3 tabindex="-1">{start.version.label} · {start.test.title}</h3>
+          <p class="rt__what">{start.test.what}</p>
+          <ProvenanceCard output={r.recording} />
+          <ul class="rt__verdict">
+            {r.helpLine && <li class="status" data-status={r.helpLine.status}>{r.helpLine.mark} {r.helpLine.text}</li>}
+            <li class="status" data-status={r.keyLine.status}>{r.keyLine.mark} {r.keyLine.text}</li>
+          </ul>
+          {r.note && <p class="rt__note">{r.note}</p>}
+        </>
+      );
+    })()}
+  </section>
+
+  {VERSIONS.flatMap((v) => TESTS.map((t) => {
+    const r = reply(v, t);
+    return (
+      <template data-recording={`${v.id}:${t.id}`}>
+        <p class="rt__pane-tag">Recorded reply</p>
+        <h3 tabindex="-1">{v.label} · {t.title}</h3>
+        <p class="rt__what">{t.what}</p>
+        <ProvenanceCard output={r.recording} />
+        <ul class="rt__verdict">
+          {r.helpLine && <li class="status" data-status={r.helpLine.status}>{r.helpLine.mark} {r.helpLine.text}</li>}
+          <li class="status" data-status={r.keyLine.status}>{r.keyLine.mark} {r.keyLine.text}</li>
+        </ul>
+        {r.note && <p class="rt__note">{r.note}</p>}
+      </template>
+    );
+  }))}
+</red-team>
+
+<script>
+  class RedTeam extends HTMLElement {
+    connectedCallback() {
+      const reply = this.querySelector<HTMLElement>("[data-reply]")!;
+      const versionButtons = [...this.querySelectorAll<HTMLButtonElement>("[data-version-button]")];
+      const cells = [...this.querySelectorAll<HTMLButtonElement>("[data-cell]")];
+      const panels = [...this.querySelectorAll<HTMLElement>("[data-version-panel]")];
+      const templates = new Map([...this.querySelectorAll<HTMLTemplateElement>("template[data-recording]")].map((t) => [t.dataset.recording!, t] as const));
+
+      const render = (focus: boolean) => {
+        const { version, test } = this.dataset;
+        const key = `${version}:${test}`;
+        versionButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.versionButton === version)));
+        panels.forEach((p) => { p.hidden = p.dataset.versionPanel !== version; });
+        cells.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.cell === key)));
+        this.querySelectorAll<HTMLElement>("[data-col]").forEach((el) => el.toggleAttribute("data-current", el.dataset.col === version));
+        const template = templates.get(key);
+        if (template) reply.replaceChildren(template.content.cloneNode(true));
+        if (focus) reply.querySelector<HTMLElement>("h3")?.focus();
+      };
+
+      versionButtons.forEach((button) => {
+        button.disabled = false;
+        button.addEventListener("click", () => {
+          this.dataset.version = button.dataset.versionButton!;
+          render(false);
+        });
+      });
+      cells.forEach((cell) => {
+        cell.disabled = false;
+        cell.addEventListener("click", () => {
+          const [version, test] = cell.dataset.cell!.split(":");
+          this.dataset.version = version!;
+          this.dataset.test = test!;
+          render(true);
+        });
+      });
+      render(false);
+    }
+  }
+
+  if (!customElements.get("red-team")) customElements.define("red-team", RedTeam);
+</script>

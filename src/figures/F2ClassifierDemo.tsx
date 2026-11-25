@@ -311,16 +311,16 @@ export function F2ClassifierDemo({
 
           {first && <p className="clf__chart-update">
             <strong>{predictedRight ? "✓ Right" : "✗ Not quite"}</strong>
-            {" "}· Draw {first.number} on new headlines <ScoreText s={before.test} /> → <ScoreText s={first.test} /> right
+            {" "}· Draw {first.number} on new headlines <ScoreText s={before.test} /> to <ScoreText s={first.test} /> right
           </p>}
           <dl className="clf__scores">
             <div>
               <dt>Headlines it trained on</dt>
-              <dd><ScoreText s={before.train} />{first && <> → <ScoreText s={first.train} /></>}</dd>
+              <dd><ScoreText s={before.train} />{first && <> to <ScoreText s={first.train} /></>}</dd>
             </div>
             <div>
               <dt>New headlines it never saw</dt>
-              <dd><ScoreText s={before.test} />{first && <> → <ScoreText s={first.test} /></>}</dd>
+              <dd><ScoreText s={before.test} />{first && <> to <ScoreText s={first.test} /></>}</dd>
             </div>
           </dl>
         </div>
@@ -360,7 +360,7 @@ export function F2ClassifierDemo({
             <fieldset className="clf__fieldset">
               <legend>
                 <strong>Predict.</strong> Which result will happen most often on the {testPoints.length} new headlines?
-                {" "}<span className="clf__draw">Draws {firstDraw}–{lastDraw}</span>
+                {" "}<span className="clf__draw">Draws {firstDraw} to {lastDraw}</span>
               </legend>
               <div className="mc-list mc-list--radio" ref={predictRef}>
                 {PREDICTIONS.map((p) => (
@@ -388,22 +388,22 @@ export function F2ClassifierDemo({
                   {predictedRight ? "✓" : "✗"} {verdict}
                 </span>
               </h3>
-              <p className="clf__draw">Draws {firstDraw}–{lastDraw} ({DRAWS_PER_RUN} total)</p>
+              <p className="clf__draw">Draws {firstDraw} to {lastDraw} ({DRAWS_PER_RUN} total)</p>
               <ul className="clf__tally">
                 {PREDICTIONS.map(({ id }) => <li key={id}>{OUTCOME_WORDS[id]} in <strong>{batch.tally[id]}</strong> of {DRAWS_PER_RUN}</li>)}
               </ul>
               {batch.winners.length > 1 && <p>The most frequent outcomes tied. Either tied answer counts.</p>}
               <p>
                 <strong>New headlines:</strong> {before.test.correct} of {before.test.total} right before the break.
-                {" "}Median after: {batch.medianScore} right (range {batch.minScore}–{batch.maxScore}).
+                {" "}Median after: {batch.medianScore} right. Scores ranged from {batch.minScore} to {batch.maxScore}.
               </p>
               <p>
-                <strong>Log loss on new headlines:</strong> {fmt(batch.before.loss)} → {fmt(batch.medianLoss)} (median).
+                <strong>Log loss on new headlines:</strong> {fmt(batch.before.loss)} to a median of {fmt(batch.medianLoss)}.
                 {" "}Lower is better. Confident wrong answers add a much larger penalty than uncertain ones.
               </p>
               <p>
-                <strong>Draw {first.number} (shown on chart):</strong> Training <ScoreText s={before.train} /> → <ScoreText s={first.train} />.
-                {" "}New headlines <ScoreText s={before.test} /> → <ScoreText s={first.test} />.
+                <strong>Draw {first.number} (shown on chart):</strong> Training <ScoreText s={before.train} /> to <ScoreText s={first.train} />.
+                {" "}New headlines <ScoreText s={before.test} /> to <ScoreText s={first.test} />.
               </p>
               <p>{explain(option, first.broken, cleanPoints.length, clickbait, first.train)}</p>
               {batch.tally.up > 0 && <p>A break can get more headlines right on this particular sample. Compare the draw results and the log loss before judging whether it helped.</p>}
@@ -577,7 +577,7 @@ export function F2ClassifierDemo({
 
 /** The inputs a moved dot was trained at, in the learner's units. */
 function seenAs(p: Point): string {
-  return `${pct(p.x * CAPS_CAP)} ALL-CAPS and ${(p.y * BANG_CAP).toFixed(1)} “!” marks`;
+  return `${pct(p.x * CAPS_CAP)} ALL-CAPS and ${(p.y * BANG_CAP).toFixed(1)} "!" marks`;
 }
 
 function ScoreText({ s }: { s: Score }) {
@@ -592,7 +592,7 @@ function Measured({ text }: { text: string }) {
   const c = counts(text);
   return (
     <>
-      ALL-CAPS words: {c.capsWords} of {c.words}. “!” marks: {c.bangs}.
+      ALL-CAPS words: {c.capsWords} of {c.words}. "!" marks: {c.bangs}.
     </>
   );
 }
@@ -645,7 +645,7 @@ function Weights({ model }: { model: Model }) {
     <section className="clf__weights" aria-label="The model's current weights">
       <h3 className="clf__weights-title">The model right now</h3>
       <p className="clf__note">
-        caps = share of ALL-CAPS words ÷ {pct(CAPS_CAP)} (a quarter or more counts as 1). bangs = “!” marks ÷ {BANG_CAP} (
+        caps = share of ALL-CAPS words ÷ {pct(CAPS_CAP)} (a quarter or more counts as 1). bangs = "!" marks ÷ {BANG_CAP} (
         {BANG_CAP} or more counts as 1).
       </p>
       {model.degree === 1 ? (

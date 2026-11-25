@@ -1,5 +1,5 @@
 /**
- * The check bar holds the confidence dial and the answer button.
+ * The check bar holds the answer button and any related controls.
  *
  * It sits in normal flow under its options until the check has a selection
  * (`docked`). Only then, on a phone, does it dock to the bottom of the screen

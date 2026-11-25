@@ -69,6 +69,7 @@
     "overfit",
     "overfitting",
     "Perplexity",
+    "Promptathon",
     "propos’d",
     "Qwen",
     "Raftery",
@@ -77,6 +78,7 @@
     "sharma",
     "Sharma",
     "stoichiometry",
+    "Supabase",
     "tiktoken",
     "Tilmann",
     "tokenizer",
@@ -105,5 +107,11 @@
     "multinomial",
     "probs",
     "softmax"
+  ],
+  "overrides": [
+    {
+      "filename": "src/core/backend/database.types.ts",
+      "words": ["fkey", "Postgrest"]
+    }
   ]
 }

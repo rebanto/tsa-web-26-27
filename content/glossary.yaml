@@ -2,7 +2,7 @@
 # Lessons mark terms with <Term>; every term a lesson lists must exist here.
 
 - term: Rule-based system
-  short: Software that follows fixed instructions written by a person (if X, then do Y).
+  short: Software that follows fixed instructions a person wrote, such as "if X, then do Y."
   lessons: [f1-rules-learned-eras]
 
 - term: Machine learning
@@ -22,7 +22,7 @@
   lessons: [t1-tool-guide]
 
 - term: Five Ethical Lenses
-  short: Five questions for AI cases—who benefits and bears costs, consent, disclosure, substitution, and verification.
+  short: "Five questions for AI cases: who benefits and bears costs, consent, disclosure, substitution, and verification."
   lessons: [e1-false-accusations, e2-fakes-consent, e3-air-canada, e4-class-ai-policy, e5-bias-data]
 
 - term: Classifier
@@ -44,12 +44,12 @@
 
 - term: Perplexity (text measure)
   short: How surprising a text is to a language model. Lower perplexity means the model found the text more predictable.
-  long: Some AI-writing detectors use it as a clue. It's not the same thing as Perplexity, the search tool in the Tool Guide.
+  long: Some AI-writing detectors use it as a clue. It's not the same thing as Perplexity, the search tool in the tool guide.
   seeAlso: [False positive, Token]
   lessons: [e1-false-accusations]
 
 - term: Temperature
-  short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token; high values spread the chances out.
+  short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token. High values spread the chances out.
   long: Unless a recording says otherwise, the model recordings on this site were made at temperature 0, so the same prompt gives the same reply. Each provenance card states the setting it used.
   seeAlso: [Token]
   lessons: [f5-temperature]

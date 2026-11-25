@@ -3,7 +3,7 @@
  * the `Highlight AI Examples` toggle state shared with Base/Footer.
  */
 import { useSyncExternalStore } from "react";
-import { browserStorage, createStore, STORAGE_KEY, type ProgressStore } from "./store";
+import { browserStorage, createStore, STORAGE_KEY, type ProgressStore, type ProfileId } from "./store";
 import type { ProgressEvent } from "./contracts/events";
 import { sampleStudentEvents } from "../fixtures/sample-progress";
 
@@ -24,7 +24,28 @@ export function getClientStore(): ProgressStore {
     window.addEventListener("storage", (event) => {
       if (event.key === STORAGE_KEY || event.key === null) store.refresh();
     });
-    browserStore = store;
+    const progressPage = window.location.pathname.replace(/\/$/, "") === "/progress";
+    let profile: ProfileId = progressPage && new URLSearchParams(location.search).get("profile") === "sample" ? "sample" : "mine";
+    const listeners = new Set<() => void>();
+    const setActive = (next: ProfileId) => {
+      if (!progressPage || next === profile) return;
+      profile = next;
+      const url = new URL(location.href);
+      if (next === "sample") url.searchParams.set("profile", "sample");
+      else url.searchParams.delete("profile");
+      history.replaceState(history.state, "", url);
+      for (const notify of listeners) notify();
+    };
+    browserStore = {
+      ...store, active: () => profile, setActive,
+      events: () => profile === "sample" ? sampleStudentEvents : store.mineEvents(),
+      importCode(code) { store.importCode(code); setActive("mine"); },
+      subscribe(notify) {
+        listeners.add(notify);
+        const unsubscribe = store.subscribe(notify);
+        return () => { listeners.delete(notify); unsubscribe(); };
+      },
+    };
   }
   return browserStore;
 }

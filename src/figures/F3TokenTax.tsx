@@ -107,7 +107,7 @@ export const F3TokenTax = memo(function F3TokenTax({ engine }: { engine: Tokeniz
 
   return (
     <section className="tax" aria-labelledby={`${name}-title`} ref={section}>
-      <h2 className="tax__title" id={`${name}-title`} tabIndex={-1} ref={heading}>Token Tax: four versions of a sentence</h2>
+      <h2 className="tax__title" id={`${name}-title`} tabIndex={-1} ref={heading}>Token Tax: four versions of one sentence</h2>
       <ul className="tax__texts">
         {PASSAGE.versions.map((version) => (
           <li key={version.code}>

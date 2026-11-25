@@ -37,8 +37,14 @@ const TokenTileItems = memo(function TokenTileItems({ tiles, selectedIndex, show
   ));
 });
 
-export function F3TokensDemo({ children, workings }: { children?: ReactNode; workings?: ReactNode }) {
-  const [activity, setActivity] = useState<(typeof ACTIVITIES)[number]["id"]>("split");
+export function F3TokensDemo({ children, workings, only }: {
+  children?: ReactNode;
+  workings?: ReactNode;
+  /** Show one activity with no tab row (the F3 token machine places each one in its own station). */
+  only?: "split" | "compare";
+}) {
+  const [chosen, setActivity] = useState<(typeof ACTIVITIES)[number]["id"]>("split");
+  const activity = only ?? chosen;
   const [engine, setEngine] = useState<TokenizerEngine | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -125,15 +131,15 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
 
   return (
     <div className="tokens-demo">
-      <div className="comp-row" role="group" aria-label="Figure activities">
+      {!only && <div className="comp-row" role="group" aria-label="Figure activities">
         {ACTIVITIES.filter(({ id }) => id !== "predict" || children).map(({ id, label }) => (
           <button key={id} type="button" className="button" aria-pressed={activity === id} onClick={() => setActivity(id)}>
             {label}
           </button>
         ))}
-      </div>
+      </div>}
 
-      <div hidden={activity !== "split"}>
+      {only !== "compare" && <div hidden={activity !== "split"}>
         {loadFailed && (
           <div role="status">
             <p>Text controls could not load. You can still inspect the worked example.</p>
@@ -142,7 +148,7 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
             </button>
           </div>
         )}
-        <label className="tokens-label" htmlFor="token-text">Change the text</label>
+        <label className="tokens-label" htmlFor="token-text">{only ? "Feed the machine some text" : "Change the text"}</label>
         <textarea
           ref={input} id="token-text" rows={3} value={text} disabled={!engine}
           aria-describedby="token-input-note"
@@ -162,13 +168,13 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
           This count does not include chat formatting or other API request content.
         </p>
         {snapshot.ids.length > DISPLAY_LIMIT && <p>Showing the first {DISPLAY_LIMIT} tokens. The total includes all tokens.</p>}
-      </div>
-      <div hidden={activity !== "compare"}>
+      </div>}
+      {only !== "split" && <div hidden={activity !== "compare"}>
         <F3TokenTax engine={engine} />
-      </div>
+      </div>}
       {children && <div hidden={activity !== "predict"}>{children}</div>}
 
-      <details className="disclosure tokens-disclosure">
+      {only !== "compare" && <details className="disclosure tokens-disclosure">
         <summary>How this works</summary>
         <div hidden={activity !== "split"}>
           <p className="mono">Encoding: {TOKEN_ENCODING} (plain text only)</p>
@@ -178,8 +184,8 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
             </p>
           )}
           <p className="tokens-note">
-            ␠ marks a space; ↵ marks a new line. A token can hold only part of a character.
-            Those tiles say “UTF-8 fragment”; their bytes join with nearby tokens to recover the text.
+            ␠ marks a space. ↵ marks a new line. A token can hold only part of a character.
+            Tiles that say "UTF-8 fragment" contain bytes that the tokenizer joins to recover the text.
           </p>
           <p><strong>Text rebuilt from the token IDs</strong></p>
           <pre className="tokens-reconstructed">{snapshot.decoded || "(empty text)"}</pre>
@@ -189,8 +195,8 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
             <input id="merge-word" type="text" maxLength={24} value={word} disabled={!engine}
               onChange={(event) => { setWord(event.target.value); setStepIndex(0); }} />
             <p className="tokens-note">
-              This trace is limited to 1–24 English letters. It uses the same vocabulary ranks as the
-              tokenizer above. A smaller rank takes priority; a rank is not a probability.
+              Enter 1 to 24 English letters to see the merge steps. This demo uses the same vocabulary ranks as the
+              tokenizer above. Smaller ranks merge first. A rank gives the order of a merge.
             </p>
             {traced.error && <p role="status">{traced.error}</p>}
             {trace && step && (
@@ -210,7 +216,7 @@ export function F3TokensDemo({ children, workings }: { children?: ReactNode; wor
           </div>
         </div>
         {workings}
-      </details>
+      </details>}
     </div>
   );
 }
