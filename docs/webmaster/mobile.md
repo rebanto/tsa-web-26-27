@@ -38,15 +38,19 @@ CSS is written min-width up: the base styles are the phone styles, and each brea
 
 ## Home on a phone
 
-The three sections must still be seen first. Order at 360px:
+**Current order (2026-11-26).** The Workbench Home ([PR #73](https://github.com/rebanto/tsa-web-26-27/pull/73)) replaced the order below, which predates the rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53)). At 360px, measured in headless Chrome:
 
-1. one plain sentence saying what the site is
-2. **a compact three-section strip**: name, sub-question, `0 of N`, each a full-width tap target (about 1 screen-third in total)
-3. the 15-second warm-up (4 cards, one at a time, dial in the check bar)
-4. the full foldout syllabus (columns stack)
-5. Preview Sample Student Profile
+1. the sentence ("Train a model. Then catch it."), Get started (Continue once you've begun) and See sample progress
+2. Teach the Model: four reviews, a model that trains as you tap
+3. Your route: the stop before, the next stop and the one after, with "x of y lessons finished"
+4. On the Bench, with the daily puzzle
+5. Choose a section: name, sub-question and live `done / total`, then the course-map preview
+6. AI puzzles
+7. the warm-up (4 cards, one at a time, then "You got N of 4 right")
 
-At `1366×768`, the warm-up sits beside the three-column syllabus, both above the fold.
+The three sections are one tap away from the first screen through the phone tab bar, and their counts are in the header on wider screens.
+
+*Original plan, superseded:* sentence → compact three-section strip → the 15-second warm-up with the dial → the full foldout syllabus → Preview Sample Student Profile, with the warm-up beside the syllabus above the fold at `1366×768`.
 
 ## Touch and input
 

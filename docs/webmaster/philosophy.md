@@ -44,6 +44,17 @@ Read in order, the subtitles state the site's argument: **how it works → how t
                                                           all ──> E4 policy
 ```
 
+**The map as the lesson files have it (generated 2026-11-26 from `mechanisms` and `because`).** The sketch above was the plan. The Cheat Sheet's "Lesson connections" graph draws the current links.
+
+| Mechanism | Taught in | Lessons that trace back to it |
+| --- | --- | --- |
+| `rules-vs-learned` | F1 | T1 |
+| `learning-from-data` | F2 | E1, E2, E4, E5, E6 |
+| `tokens` | F3 | E5 |
+| `next-token-probability` | F3 | T2, T3, T4, T5, E1, E3, E4, E6 |
+| `context-window` | F4 | T2, T5 |
+| `temperature`, `k-means`, `neurons-weights`, `embeddings`, `convolution`, `path-search`, `error-types` | F5–F11 | none yet |
+
 **Spine walkthroughs** for judges and the interview: **F3 → T3 → E3** (how a model produces a confident falsehood → catch it claim by claim → a tribunal decides who pays), and **F2/F3 → E1** (a detector is a classifier → it flags non-native writers).
 
 ## Each feature gets the interaction its job needs
