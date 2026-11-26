@@ -152,7 +152,7 @@
   accessed: "2026-11-23"
   usedIn: [t1-tool-guide]
   verified: true
-  note: "The district's student guidance leaves assignment-specific AI permission to the teacher. Verified by Codex (agent) 2026-11-23 at the team lead's request: The district's Student Acceptable Use section gives teachers discretion over assignment-specific AI use."
+  note: "The district's Student Acceptable Use section gives teachers discretion over assignment-specific AI use. Verified by Codex (agent) 2026-11-23 and rechecked 2026-11-25. The Matchmaker's three settings are fictional assignment rules."
 
 - id: sharma-2023
   kind: paper
@@ -177,7 +177,7 @@
   usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective]
   license: CC BY-NC-SA 4.0
   verified: true
-  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the preface lists the authors, publication year and license. Sections 2.1–2.2 support subtracting the same amount from both sides, dividing both sides by the same nonzero number, and checking a solution by substitution. T2 uses original exercises."
+  note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the preface lists the authors, publication year and license. Sections 2.1–2.2 were rechecked 2026-11-25 and support subtracting the same amount from both sides, dividing both sides by the same nonzero number, and checking a solution by substitution. T2 uses original exercises."
 
 - id: transformers-text-generation-4573
   kind: web

@@ -3,6 +3,7 @@
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
 import LessonClose from "../../components/tools/LessonClose.astro";
+import { RedactionBench } from "../../components/tools/RedactionBench";
 import CaseBoard from "../../figures/T4ModelDetective.astro";
 import { source } from "../../core/content";
 import { citeSourcesInHtml } from "../../core/source-notes";
@@ -46,9 +47,19 @@ const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default")
       <section>
         <p class="tk-tag">Note 3</p>
         <h3>Leave private details out</h3>
-        <div class="tk-prose" set:html={prose.get("Leave private details out")} />
+        <p class="tk-prose"><a href="#t4-redaction">Try trimming a draft prompt.</a></p>
       </section>
     </div>
+  </section>
+
+  <section class="t4c__redaction" id="t4-redaction" aria-labelledby="t4-redaction-title">
+    <h2 id="t4-redaction-title">Redaction bench</h2>
+    <div class="tk-prose" set:html={prose.get("Leave private details out")} />
+    <RedactionBench client:visible />
+    <section class="redact__retention" aria-labelledby="redact-retention-title">
+      <h3 id="redact-retention-title">If you sent the draft</h3>
+      <div class="tk-prose" set:html={prose.get("If you sent the draft")} />
+    </section>
   </section>
 
   <LessonClose {...Astro.props} tone="case" checkpoint="Report what you found" intro="One question on what your probes can show, one on what to leave out of a prompt." />
