@@ -1,5 +1,4 @@
 ---
-# cspell:ignore mulberry softplus
 id: f7-neurons-weights
 section: fundamentals
 order: 7

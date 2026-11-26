@@ -194,6 +194,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
           </div>
           <details className="disclosure nw__table">
             <summary>The points as a table</summary>
+            {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe scrollable-region-focusable) */}
             <div className="nw__scroll" tabIndex={0} role="region" aria-label="Points table, scrolls sideways">
               <table className="table">
                 <caption>Each point, its weighted sum z and the neuron’s output σ(z)</caption>
@@ -272,6 +273,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
           />
           <details className="disclosure nw__table">
             <summary>Every step as a table</summary>
+            {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe scrollable-region-focusable) */}
             <div className="nw__scroll" tabIndex={0} role="region" aria-label="Steps table, scrolls sideways">
               <table className="table">
                 <caption>Weights, bias and loss after each step</caption>

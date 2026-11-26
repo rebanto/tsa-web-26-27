@@ -1,5 +1,4 @@
 # Sources for F7 Neurons & weights (content/lessons/fundamentals/f7-neurons-weights.md).
-# cspell:words Rosenblatt Minsky Papert Rumelhart Goodfellow Courville Crossref Bottou ADALINE
 
 - id: cs231n-neural-networks-1
   kind: web

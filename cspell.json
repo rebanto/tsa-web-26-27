@@ -113,7 +113,25 @@
     "COMPAS",
     "promptgolf",
     "haspopup",
-    "substitut"
+    "substitut",
+    "Goodfellow",
+    "Bengio",
+    "Courville",
+    "Rosenblatt",
+    "Minsky",
+    "Papert",
+    "Perceptrons",
+    "perceptrons",
+    "Rumelhart",
+    "feedforward",
+    "connectionism",
+    "softplus",
+    "lerp",
+    "noninteractive",
+    "mulberry",
+    "Crossref",
+    "Bottou",
+    "ADALINE"
   ],
   "overrides": [
     {
