@@ -89,6 +89,16 @@
   short: Text that tries to make a model ignore or change its instructions. It can come from a user's message or hide in content the model reads.
   lessons: [t5-prompt-injection]
 
+- term: Cluster
+  short: A group of examples that are similar under a chosen measure.
+  seeAlso: [Unsupervised learning]
+  lessons: [f6-k-means]
+
+- term: Unsupervised learning
+  short: Looking for patterns in data without using example labels.
+  seeAlso: [Cluster]
+  lessons: [f6-k-means]
+
 - term: Embedding
   short: A vector, or list of numbers, that a model uses to represent something such as a token.
   seeAlso: [Token, Cosine similarity]
