@@ -17,6 +17,10 @@ import { RatingChip } from "../puzzles/RatingChip";
 import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
 import { PuzzleStats } from "../puzzles/PuzzleStats";
 import { MatchArchive } from "../puzzles/MatchArchive";
+import { learningRoute, routeSections, type RoutePuzzle } from "../../core/learning-route";
+import { lessonNoun } from "../../core/lesson-numbers";
+import { JumpToCurrent, LearningRoute } from "../path/LearningRoute";
+import "../../styles/learning-route.css";
 
 export interface ProgressLesson {
   id: string;
@@ -31,6 +35,8 @@ export interface ProgressViewProps {
   /** The lessons that count on this build: the same list the header counts. */
   lessons: ProgressLesson[];
   catalog: PuzzleSummary[];
+  /** Puzzles for the route's practice stops: id, lesson URL and rating only. */
+  practice?: RoutePuzzle[];
 }
 
 function subscribePanel(notify: () => void) {
@@ -50,7 +56,9 @@ function completedIds(events: readonly ProgressEvent[]): Set<string> {
   return new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
 }
 
-export function ProgressView({ lessons, catalog }: ProgressViewProps) {
+const NO_PRACTICE: RoutePuzzle[] = [];
+
+export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: ProgressViewProps) {
   const live = useProgressEvents();
   const { store } = live;
   // Switching profiles replaces most of this page, which took 100–200 ms of
@@ -65,12 +73,9 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
   const plan = useLearningPlan();
   const summary = useMemo(() => {
     const counts = completion(events, lessons);
-    const done = completedIds(events);
     const answers = firstAnswers(events);
     const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
     return {
-      counts,
-      done,
       next: nextLesson(lessons, events, isSample ? null : plan),
       profile: ethicsProfile(events),
       xp: totalXp(events),
@@ -86,11 +91,14 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
       lessonsTotal: SECTIONS.reduce((sum, s) => sum + counts[s].total, 0),
     };
   }, [events, lessons, plan, isSample]);
-  const { counts, done, next, profile, xp, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
+  const { next, profile, xp, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
   const lessonIds = useMemo(() => lessons.map((l) => l.id), [lessons]);
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
-  const [lessonNames, setLessonNames] = useState(true);
+  // One route across the whole course, so the page has one "next" stop; drawn as one part per section.
+  const route = useMemo(() => learningRoute(lessons, practice, events, next?.id ?? null), [lessons, practice, events, next]);
+  const parts = useMemo(() => routeSections(route, (lesson) => lesson.section), [route]);
+  const here = parts.find((part) => part.current)?.current;
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview");
   const isEmpty = events.length === 0 && !isSample;
 
@@ -108,8 +116,14 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
       </header>
       {panel === "overview" && <>
       <div className="pv-resume">
-        {next ? <><div><span className="eyebrow">Next lesson</span><strong>{next.title}</strong>{isEmpty && <p>Finish this lesson to mark your first step on the module map.</p>}</div>
-            <a className="button button--primary" href={next.url}>Open lesson →</a></>
+        {here ? <><div><span className="eyebrow">{here.kind === "practice" ? "Next stop" : "Next lesson"}</span>
+            <strong>{here.kind === "practice" ? `Practice: ${here.lesson.title}` : here.lesson.title}</strong>
+            {here.kind === "practice" && <p>{here.solved} of {here.total} puzzles solved</p>}
+            {isEmpty && <p>Finish this lesson to mark your first step on your route.</p>}</div>
+            <div className="pv-resume__actions">
+              <a className="button button--primary" href={here.href}>{here.kind === "practice" ? (here.solved ? "Continue practice" : "Start practice") : "Open lesson"} →</a>
+              <JumpToCurrent target={here.key} />
+            </div></>
           : <><strong>Course complete</strong><a className="button button--primary" href="/puzzles/">Play a puzzle →</a></>}
       </div>
       <section className="pv-summary pv-totals" aria-label="Totals">
@@ -162,25 +176,28 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
           </details>
         </div>
       </section>
-      <div className="pv-map-rating">
-        <section className="pv-module-map" id="modules">
-          <div className="pz-section-head"><h2>Module map</h2><span>{lessonsDone} of {lessonsTotal} finished</span></div>
-          <ul className="pv-module-rows" data-names={lessonNames || undefined}>{SECTIONS.map((section) => <li key={section}>
-            <div><a className="pv-sec__name" href={`/${section}/`}>{SECTION_INFO[section].name}</a>
-              <small>{counts[section].done} of {counts[section].total}</small></div>
-            <ol>{lessons.filter((l) => l.section === section).map((l, i) => {
-              const state = done.has(l.id) ? "Finished" : next?.id === l.id ? "Next" : "Open";
-              return <li key={l.id}><a href={l.url} title={l.title} data-state={state}
-                aria-label={lessonNames ? undefined : `${String(i + 1).padStart(2, "0")} ${l.title}. ${state}.`}>
-                <span>{String(i + 1).padStart(2, "0")}</span>{lessonNames && <span>{l.title}</span>}
-                <small>{lessonNames ? (state === "Finished" ? "✓ Done" : state === "Next" ? "Next →" : "Not started") : (state === "Finished" ? "✓" : state === "Next" ? "→" : "")}</small>
-              </a></li>;
-            })}</ol>
-          </li>)}</ul>
-          <div className="pv-map-key"><span>✓ Finished · → Next lesson</span>
-            <button type="button" aria-pressed={lessonNames} onClick={() => setLessonNames(!lessonNames)}>{lessonNames ? "Hide lesson titles" : "Show lesson titles"}</button></div>
-        </section>
-      </div>
+      <section className="pv-route" id="modules" aria-labelledby="pv-route-title">
+        <div className="pz-section-head"><h2 id="pv-route-title">Your route</h2>
+          {route.practice.total > 0 && <span>Practice: {route.practice.solved} of {route.practice.puzzles} puzzles solved</span>}</div>
+        <p className="pv-route__key">Each lesson, then a practice stop when the lesson has puzzles. ✓ marks a finished stop.</p>
+        <div className="pv-route__parts">
+          {parts.map((part) => {
+            const section = part.part;
+            const noun = lessonNoun(section);
+            return (
+              <section key={section} className="pv-route__part" aria-labelledby={`pv-route-${section}`}>
+                <header className="route-head">
+                  <h3 id={`pv-route-${section}`}><a className="pv-sec__name" href={`/${section}/`}>{SECTION_INFO[section].name}</a></h3>
+                  <p className="route-head__counts"><strong>{part.lessons.done} of {part.lessons.total}</strong> {section === "ethics" ? "cases" : "lessons"} finished
+                    {part.practice.total > 0 && <> · {part.practice.solved} of {part.practice.puzzles} puzzles</>}</p>
+                  <progress className="route-meter" aria-label={`${SECTION_INFO[section].name} lessons finished`} value={part.lessons.done} max={part.lessons.total} />
+                </header>
+                <LearningRoute route={part} noun={noun} label={`${SECTION_INFO[section].name} route`} />
+              </section>
+            );
+          })}
+        </div>
+      </section>
       {!attempts.length && <p>Puzzle stats unlock after your first puzzle. <a href="/puzzles/">Try one →</a></p>}
       </>}
       {panel === "puzzles" && <>

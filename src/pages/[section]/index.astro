@@ -7,6 +7,7 @@ import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab
 
 import { CourseAtlas } from "../../components/fundamentals/CourseAtlas";
 import { coursePath } from "../../core/lesson-numbers";
+import { visiblePuzzles } from "../../core/puzzles/catalog";
 import LessonRoute from "../../components/sections/LessonRoute.astro";
 import ToolsIndex from "../../components/tools/ToolsIndex.astro";
 import EthicsIndex from "../../components/ethics/EthicsIndex.astro";
@@ -25,11 +26,13 @@ const info = SECTION_INFO[section];
 const allLessons = lessons();
 const path = coursePath(allLessons.map(({data, url}) => ({id: data.id, title: data.title, section: data.section, order: data.order, url})));
 const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
+// Practice stops on the Fundamentals route: only the fields the route needs, so the puzzle catalog stays on the server.
+const practice = section === "fundamentals" ? visiblePuzzles(list.map(({ url }) => url)).map(({ id, lesson, rating }) => ({ id, lesson, rating })) : [];
 ---
 
 <Base title={info.name}>
   {section === "fundamentals" ? <>
-    <CourseAtlas client:load coursePath={path} lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, order: lesson.data.order }))} />
+    <CourseAtlas client:load coursePath={path} puzzles={practice} lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, order: lesson.data.order }))} />
     <noscript><style is:inline>.atlas__search { display: none; }</style><section aria-label="Fundamentals lessons"><h2>Open a lesson</h2><p>Opening branches and course details on the map needs JavaScript. These lessons are available without it.</p><ul>{list.map((lesson) => <li><a href={lesson.url}>{lesson.data.title}</a>{lesson.data.status === "draft" && " (Draft)"}</li>)}</ul></section></noscript>
   </> : section === "tools" ? <ToolsIndex list={list} path={path} /> : section === "ethics" ? <EthicsIndex list={list} /> : <LessonRoute section={section} list={list} allLessons={allLessons} />}
 </Base>

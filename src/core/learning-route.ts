@@ -42,6 +42,8 @@ interface StopBase<L extends RouteLesson> {
 
 export interface LessonStop<L extends RouteLesson = RouteLesson> extends StopBase<L> {
   kind: "lesson";
+  /** A check or ruling in this lesson has been answered, so the next step is "Continue", not "Start". */
+  started: boolean;
 }
 
 export interface PracticeStop<L extends RouteLesson = RouteLesson> extends StopBase<L> {
@@ -84,9 +86,10 @@ export function puzzlesByLesson(puzzles: readonly RoutePuzzle[]): Map<string, Ro
  * - normally the next lesson;
  * - but if the lesson just before it is done and its practice is not, that
  *   practice stop comes first (practice follows the lesson it belongs to);
- * - when every lesson is finished, the first unfinished practice stop.
+ * - when the course is finished (`null`, or `undefined` with every lesson
+ *   done), the first unfinished practice stop.
  * A `nextId` that names a lesson outside this route (another section) marks
- * nothing here, unless this route's lessons are all done and practice is left.
+ * nothing here, so a page never shows two different "next" stops.
  */
 export function learningRoute<L extends RouteLesson>(
   lessons: readonly L[],
@@ -98,11 +101,12 @@ export function learningRoute<L extends RouteLesson>(
   const done = completedLessons(events);
   const solved = solvedPuzzles(events);
   const byLesson = puzzlesByLesson(puzzles);
+  const started = new Set(events.flatMap((event) => event.type === "check.answered" || event.type === "ethics.ruling" ? [event.lessonId] : []));
 
   const stops: RouteStop<L>[] = [];
   lessons.forEach((lesson, position) => {
     const base = { lesson, number: position + 1, travelled: false };
-    stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, state: done.has(lesson.id) ? "done" : "ahead", href: lesson.url, index: stops.length });
+    stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, started: started.has(lesson.id),state: done.has(lesson.id) ? "done" : "ahead", href: lesson.url, index: stops.length });
     const own = byLesson.get(lesson.url) ?? [];
     if (!own.length) return;
     const solvedHere = own.filter((puzzle) => solved.has(puzzle.id)).length;
@@ -131,7 +135,7 @@ export function learningRoute<L extends RouteLesson>(
     const before = stops[nextLesson.index - 1];
     const pendingPractice = before?.kind === "practice" && before.state !== "done" && done.has(before.lesson.id);
     current = pendingPractice ? before : nextLesson;
-  } else if (allLessonsDone && (nextId === undefined || nextId === null || !lessons.some((lesson) => lesson.id === nextId))) {
+  } else if (allLessonsDone && (nextId === undefined || nextId === null)) {
     current = stops.find((stop) => stop.state !== "done");
   }
   if (current) current.state = "next";
@@ -141,11 +145,15 @@ export function learningRoute<L extends RouteLesson>(
   if (!current) stops.forEach((stop) => { if (stop.state === "done") frontier = stop.index; });
   stops.forEach((stop) => { stop.travelled = stop.index + 1 <= frontier; });
 
+  return { stops, current, ...counts(stops) };
+}
+
+/** Lessons done of total, and practice stops and puzzles solved. */
+function counts<L extends RouteLesson>(stops: readonly RouteStop<L>[]): Pick<LearningRoute<L>, "lessons" | "practice"> {
+  const lessonStops = stops.filter((stop) => stop.kind === "lesson");
   const practice = stops.filter((stop): stop is PracticeStop<L> => stop.kind === "practice");
   return {
-    stops,
-    current,
-    lessons: { done: lessonStops.filter((stop) => done.has(stop.lesson.id)).length, total: lessonStops.length },
+    lessons: { done: lessonStops.filter((stop) => stop.state === "done").length, total: lessonStops.length },
     practice: {
       done: practice.filter((stop) => stop.solved === stop.total).length,
       total: practice.length,
@@ -153,6 +161,27 @@ export function learningRoute<L extends RouteLesson>(
       puzzles: practice.reduce((sum, stop) => sum + stop.total, 0),
     },
   };
+}
+
+/**
+ * Split one route into parts (for example by section) for display. States and
+ * lines stay as the whole route set them, so there is still one "next" stop;
+ * positions and lesson numbers restart in each part. Parts keep route order.
+ */
+export function routeSections<L extends RouteLesson, K>(route: LearningRoute<L>, partOf: (lesson: L) => K) {
+  const parts = new Map<K, RouteStop<L>[]>();
+  for (const stop of route.stops) {
+    const part = partOf(stop.lesson);
+    parts.set(part, [...(parts.get(part) ?? []), stop]);
+  }
+  return [...parts].map(([part, stops]) => {
+    const numbers = new Map<string, number>();
+    const renumbered = stops.map((stop, index) => {
+      if (!numbers.has(stop.lesson.id)) numbers.set(stop.lesson.id, numbers.size + 1);
+      return { ...stop, index, number: numbers.get(stop.lesson.id)! };
+    });
+    return { part, stops: renumbered, current: renumbered.find((stop) => stop.state === "next"), ...counts(renumbered) };
+  });
 }
 
 /** A gentle left-right weave: 0 at the left of the lane, 1 at the right, six stops per sway. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProgressEvent } from "../src/core/contracts/events";
-import { learningRoute, puzzlesByLesson, serpentine, solvedPuzzles, weave, type RoutePuzzle } from "../src/core/learning-route";
+import { learningRoute, puzzlesByLesson, routeSections, serpentine, solvedPuzzles, weave, type RoutePuzzle } from "../src/core/learning-route";
 
 const lesson = (n: number) => ({ id: `f${n}-lesson`, title: `Lesson ${n}`, url: `/fundamentals/f${n}-lesson/` });
 const lessons = [1, 2, 3, 4].map(lesson);
@@ -69,7 +69,9 @@ describe("learning route", () => {
   it("points at leftover practice once every lesson is done, and marks nothing when all is done", () => {
     const lessonsDone = [completed(1), completed(2), completed(3), completed(4)];
     expect(summary(lessonsDone, null)).toEqual(["L1:done", "L2:done", "P2:next", "L3:done", "L4:done", "P4:ahead"]);
-    expect(summary(lessonsDone, "t1-elsewhere")).toEqual(["L1:done", "L2:done", "P2:next", "L3:done", "L4:done", "P4:ahead"]);
+    // The next lesson is elsewhere on the course: that page's next stop wins, so nothing here is marked.
+    expect(summary(lessonsDone, "t1-elsewhere")).toEqual(["L1:done", "L2:done", "P2:ahead", "L3:done", "L4:done", "P4:ahead"]);
+    expect(summary(lessonsDone)).toEqual(["L1:done", "L2:done", "P2:next", "L3:done", "L4:done", "P4:ahead"]);
     const everything = [...lessonsDone, attempt("p2-easy", true), attempt("p2-hard", true), attempt("p4", true)];
     const route = learningRoute(lessons, puzzles, everything, null);
     expect(route.current).toBeUndefined();
@@ -88,6 +90,25 @@ describe("learning route", () => {
     expect(route.stops.filter((stop) => stop.state === "next")).toHaveLength(1);
     // Puzzles for lessons that are not on the route are ignored.
     expect(learningRoute([lesson(1)], puzzles, []).stops).toHaveLength(1);
+  });
+
+  it("says Continue for a lesson with an answered check", () => {
+    const check: ProgressEvent = { type: "check.answered", at: 1, lessonId: lesson(1).id, checkId: "c", correct: false };
+    const [first, second] = learningRoute(lessons, puzzles, [check]).stops;
+    expect(first?.kind === "lesson" && first.started).toBe(true);
+    expect(second?.kind === "lesson" && second.started).toBe(false);
+  });
+
+  it("splits into parts that keep one next stop and restart their numbering", () => {
+    const route = learningRoute(lessons, puzzles, [completed(1), completed(2), completed(3)]);
+    const parts = routeSections(route, (item) => Number(item.id.slice(1, 2)) <= 2 ? "first" : "second");
+    expect(parts.map(({ part, stops }) => [part, stops.map((stop) => `${stop.kind[0]}${stop.number}@${stop.index}:${stop.state}`)])).toEqual([
+      ["first", ["l1@0:done", "l2@1:done", "p2@2:ahead"]],
+      ["second", ["l1@0:done", "l2@1:next", "p2@2:ahead"]],
+    ]);
+    expect(parts.map(({ current }) => current?.key)).toEqual([undefined, "stop-f4-lesson"]);
+    expect(parts.map(({ lessons: counts }) => counts)).toEqual([{ done: 2, total: 2 }, { done: 1, total: 2 }]);
+    expect(parts[0]!.practice).toEqual({ done: 0, total: 1, solved: 0, puzzles: 2 });
   });
 
   it("groups puzzles by lesson, easiest first", () => {
