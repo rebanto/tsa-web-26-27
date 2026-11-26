@@ -61,9 +61,9 @@ const OPTIONS: { id: BreakOption; name: string; detail: string }[] = [
 ];
 
 const PREDICTIONS: { id: Outcome; name: string }[] = [
-  { id: "up", name: "Goes up (2 or more extra right)" },
+  { id: "up", name: "Goes up (at least 2 more right)" },
   { id: "same", name: "About the same (within 1)" },
-  { id: "down", name: "Drops (2 or more fewer right)" },
+  { id: "down", name: "Drops (at least 2 fewer right)" },
 ];
 
 const OUTCOME_WORDS: Record<Outcome, string> = { up: "Went up", same: "Stayed about the same", down: "Dropped" };

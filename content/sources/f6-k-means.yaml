@@ -45,6 +45,7 @@
   kind: web
   title: "Clustering: K-means"
   authors: [scikit-learn developers]
+  organizationAuthors: [scikit-learn developers]
   container: "scikit-learn user guide"
   url: https://scikit-learn.org/stable/modules/clustering.html#k-means
   accessed: "2026-11-26"
@@ -56,6 +57,7 @@
   kind: web
   title: "StandardScaler"
   authors: [scikit-learn developers]
+  organizationAuthors: [scikit-learn developers]
   container: "scikit-learn documentation"
   url: https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html
   accessed: "2026-11-26"

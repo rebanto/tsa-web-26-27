@@ -116,6 +116,7 @@
   kind: dataset
   title: FLORES-200 Evaluation Benchmark
   authors: [NLLB Team]
+  organizationAuthors: [NLLB Team]
   year: 2022
   container: "NLLB: No Language Left Behind, GitHub"
   url: https://github.com/facebookresearch/flores/tree/main/flores200
@@ -129,6 +130,7 @@
   kind: software
   title: Qwen2.5-1.5B-Instruct
   authors: [Qwen Team, Alibaba Cloud]
+  organizationAuthors: [Qwen Team, Alibaba Cloud]
   year: 2024
   container: "Hugging Face, Qwen model repository"
   url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
@@ -142,6 +144,7 @@
   kind: software
   title: "Qwen2.5-1.5B-Instruct generation_config.json"
   authors: [Qwen Team, Alibaba Cloud]
+  organizationAuthors: [Qwen Team, Alibaba Cloud]
   year: 2024
   container: "Hugging Face, Qwen model repository"
   url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json"
@@ -155,6 +158,7 @@
   kind: web
   title: Generation strategies
   authors: [Hugging Face]
+  organizationAuthors: [Hugging Face]
   container: Transformers documentation
   url: https://huggingface.co/docs/transformers/generation_strategies
   accessed: "2026-11-26"
@@ -166,6 +170,7 @@
   kind: web
   title: Generation (GenerationConfig)
   authors: [Hugging Face]
+  organizationAuthors: [Hugging Face]
   container: Transformers documentation
   url: https://huggingface.co/docs/transformers/main_classes/text_generation
   accessed: "2026-11-26"
@@ -177,6 +182,7 @@
   kind: paper
   title: Qwen2.5 Technical Report
   authors: [Qwen Team]
+  organizationAuthors: [Qwen Team]
   year: 2024
   container: arXiv:2412.15115
   url: https://arxiv.org/abs/2412.15115
@@ -192,6 +198,7 @@
   kind: dataset
   title: "FLORES-200 dev set, sentence 352 (eng_Latn, spa_Latn, hin_Deva, kor_Hang)"
   authors: [NLLB Team]
+  organizationAuthors: [NLLB Team]
   year: 2022
   container: "FLORES-200 Evaluation Benchmark, dev split; cite as NLLB Team et al. (2022), No Language Left Behind: Scaling Human-Centered Machine Translation, arXiv:2207.04672"
   url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
@@ -241,6 +248,7 @@
   kind: web
   title: "Évolution historique"
   authors: [Ville de Paris]
+  organizationAuthors: [Ville de Paris]
   container: "Mairie du 6e arrondissement"
   url: https://mairie06.paris.fr/pages/evolution-historique-9527
   accessed: "2026-11-26"

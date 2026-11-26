@@ -29,6 +29,8 @@ export const Source = z
     kind: z.enum(SOURCE_KINDS),
     title: z.string().min(1),
     authors: z.array(z.string().min(1)).default([]),
+    /** Exact names of group authors, when explicitly classified for short citations. */
+    organizationAuthors: z.array(z.string().min(1)).optional(),
     year: z.number().int().optional(),
     /** Journal, publisher, site or court. */
     container: z.string().optional(),
@@ -44,6 +46,9 @@ export const Source = z
     note: z.string().optional(),
   })
   .superRefine((source, ctx) => {
+    if (source.organizationAuthors?.some((author) => !source.authors.includes(author))) {
+      ctx.addIssue({ code: "custom", path: ["organizationAuthors"], message: "Group authors must match names in authors." });
+    }
     if ((source.kind === "web" || source.kind === "software" || source.kind === "font") && !source.url) {
       ctx.addIssue({ code: "custom", path: ["url"], message: `A ${source.kind} source needs a \`url\`.` });
     }

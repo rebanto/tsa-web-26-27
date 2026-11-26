@@ -88,7 +88,7 @@ const checkSources = Object.fromEntries(
 const prose = citeSourcesInHtml(await Astro.slots.render("default"), findSource, `${lesson.section}/${lesson.id}.md`);
 const isClassifier = figure.composition === "custom" && figure.component === "F2ClassifierDemo";
 const isTokenizer = figure.composition === "custom" && figure.component === "F3TokensDemo";
-const figLabel = all.some((l) => l.id === lesson.id) ? figureLabel(lesson, all) : `Fig. ${figure.number}`;
+const figLabel = figureLabel(figure);
 // Guided steps: Predict, the prose steps (one holds the figure), Check yourself, Recap.
 const proseSteps = splitProse(prose);
 const offset = lesson.predict ? 1 : 0;

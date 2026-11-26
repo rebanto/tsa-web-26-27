@@ -7,6 +7,7 @@
   kind: software
   title: gpt-tokenizer
   authors: [Bazyli Brzoska and contributors]
+  organizationAuthors: [Bazyli Brzoska and contributors]
   container: "GitHub"
   url: https://github.com/niieani/gpt-tokenizer
   license: MIT
@@ -19,6 +20,7 @@
   kind: software
   title: Astro
   authors: [The Astro Technology Company]
+  organizationAuthors: [The Astro Technology Company]
   container: "Official project site"
   url: https://astro.build
   license: MIT
@@ -30,7 +32,8 @@
 - id: react
   kind: software
   title: React, React DOM and the React Hooks ESLint plugin
-  authors: [Meta Platforms, Inc. and affiliates]
+  authors: ["Meta Platforms, Inc. and affiliates"]
+  organizationAuthors: ["Meta Platforms, Inc. and affiliates"]
   container: "Official project site"
   url: https://react.dev
   license: MIT
@@ -67,6 +70,7 @@
   kind: font
   title: Atkinson Hyperlegible Next
   authors: [Braille Institute of America]
+  organizationAuthors: [Braille Institute of America]
   container: "Braille Institute"
   url: https://www.brailleinstitute.org/freefont/
   license: SIL Open Font License 1.1
@@ -79,6 +83,7 @@
   kind: font
   title: Atkinson Hyperlegible Mono
   authors: [Braille Institute of America]
+  organizationAuthors: [Braille Institute of America]
   container: "Braille Institute"
   url: https://www.brailleinstitute.org/freefont/
   license: SIL Open Font License 1.1
@@ -91,6 +96,7 @@
   kind: software
   title: Fontsource
   authors: [Fontsource contributors]
+  organizationAuthors: [Fontsource contributors]
   container: "Official project site"
   url: https://fontsource.org
   license: MIT
@@ -103,6 +109,7 @@
   kind: software
   title: Lighthouse CI
   authors: [GoogleChrome contributors]
+  organizationAuthors: [GoogleChrome contributors]
   container: "GitHub"
   url: https://github.com/GoogleChrome/lighthouse-ci
   license: Apache-2.0
@@ -115,6 +122,7 @@
   kind: software
   title: Transformers
   authors: [Hugging Face]
+  organizationAuthors: [Hugging Face]
   container: "GitHub"
   url: https://github.com/huggingface/transformers
   license: Apache-2.0
@@ -127,6 +135,7 @@
   kind: software
   title: PyTorch
   authors: [PyTorch Foundation]
+  organizationAuthors: [PyTorch Foundation]
   container: "GitHub"
   url: https://github.com/pytorch/pytorch
   license: BSD-3-Clause
@@ -139,6 +148,7 @@
   kind: web
   title: Khan Academy Algebra
   authors: [Khan Academy]
+  organizationAuthors: [Khan Academy]
   container: "Khan Academy"
   url: https://www.khanacademy.org/math/algebra
   accessed: "2026-11-22"
@@ -150,6 +160,7 @@
   kind: web
   title: Artificial Analysis
   authors: [Artificial Analysis]
+  organizationAuthors: [Artificial Analysis]
   container: "Artificial Analysis"
   url: https://artificialanalysis.ai/
   accessed: "2026-11-26"
@@ -173,6 +184,7 @@
   kind: web
   title: "OP-1 field guide"
   authors: [Teenage Engineering]
+  organizationAuthors: [Teenage Engineering]
   container: "Teenage Engineering"
   url: https://teenage.engineering/guides/op-1
   accessed: "2026-11-26"
@@ -196,6 +208,7 @@
   kind: software
   title: Qwen2.5-7B-Instruct
   authors: [Qwen Team, Alibaba Cloud]
+  organizationAuthors: [Qwen Team, Alibaba Cloud]
   year: 2024
   container: "Hugging Face, Qwen model repository"
   url: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/tree/a09a35458c702b33eeacc393d103063234e8bc28
@@ -209,6 +222,7 @@
   kind: web
   title: "Themes and Problems: High School Webmaster"
   authors: [Technology Student Association]
+  organizationAuthors: [Technology Student Association]
   url: https://tsaweb.org/competitions/themes-and-problems?authuser=0&hspage=4&mspage=4
   accessed: "2026-11-26"
   usedIn: [site]
@@ -219,6 +233,7 @@
   kind: book
   title: "High School Competitive Events Guide for the 2027 and 2028 National TSA Conferences"
   authors: [Technology Student Association]
+  organizationAuthors: [Technology Student Association]
   container: "Webmaster, pp. 397–402"
   usedIn: [site]
   verified: true
@@ -228,6 +243,7 @@
   kind: software
   title: Astro React integration
   authors: [Astro contributors]
+  organizationAuthors: [Astro contributors]
   container: "Astro Docs"
   url: https://docs.astro.build/en/guides/integrations-guide/react/
   license: MIT
@@ -239,6 +255,7 @@
   kind: software
   title: Astro Check
   authors: [Astro contributors]
+  organizationAuthors: [Astro contributors]
   container: "GitHub"
   url: https://github.com/withastro/language-tools
   license: MIT
@@ -250,6 +267,7 @@
   kind: software
   title: TypeScript
   authors: [Microsoft and contributors]
+  organizationAuthors: [Microsoft and contributors]
   container: "Official project documentation"
   url: https://www.typescriptlang.org/
   license: Apache-2.0
@@ -261,6 +279,7 @@
   kind: software
   title: DefinitelyTyped (Node, React and React DOM type declarations)
   authors: [DefinitelyTyped contributors]
+  organizationAuthors: [DefinitelyTyped contributors]
   container: "GitHub"
   url: https://github.com/DefinitelyTyped/DefinitelyTyped
   license: MIT
@@ -272,6 +291,7 @@
   kind: software
   title: ESLint and its JavaScript rule configurations
   authors: [ESLint contributors]
+  organizationAuthors: [ESLint contributors]
   container: "Official project documentation"
   url: https://eslint.org/
   license: MIT
@@ -283,6 +303,7 @@
   kind: software
   title: ESLint Plugin Astro
   authors: [Yosuke Ota and contributors]
+  organizationAuthors: [Yosuke Ota and contributors]
   container: "GitHub"
   url: https://github.com/ota-meshi/eslint-plugin-astro
   license: MIT
@@ -294,6 +315,7 @@
   kind: software
   title: ESLint Plugin JSX Accessibility
   authors: ["ESLint Community and contributors"]
+  organizationAuthors: [ESLint Community and contributors]
   container: "GitHub"
   url: https://github.com/eslint-community/eslint-plugin-jsx-a11y-x
   license: MIT
@@ -305,6 +327,7 @@
   kind: software
   title: typescript-eslint
   authors: [typescript-eslint contributors]
+  organizationAuthors: [typescript-eslint contributors]
   container: "Official project documentation"
   url: https://typescript-eslint.io/
   license: MIT
@@ -316,6 +339,7 @@
   kind: software
   title: globals
   authors: [Sindre Sorhus and contributors]
+  organizationAuthors: [Sindre Sorhus and contributors]
   container: "GitHub"
   url: https://github.com/sindresorhus/globals
   license: MIT
@@ -327,6 +351,7 @@
   kind: software
   title: gray-matter
   authors: [Jon Schlinkert and contributors]
+  organizationAuthors: [Jon Schlinkert and contributors]
   container: "GitHub"
   url: https://github.com/jonschlinkert/gray-matter
   license: MIT
@@ -338,6 +363,7 @@
   kind: software
   title: CSpell
   authors: [Jason Dent and contributors]
+  organizationAuthors: [Jason Dent and contributors]
   container: "Official project documentation"
   url: https://cspell.org/
   license: MIT
@@ -349,6 +375,7 @@
   kind: software
   title: tsx
   authors: [Hiroki Osame and contributors]
+  organizationAuthors: [Hiroki Osame and contributors]
   container: "Official project documentation"
   url: https://tsx.hirok.io/
   license: MIT
@@ -360,6 +387,7 @@
   kind: software
   title: Vitest
   authors: [Vitest contributors]
+  organizationAuthors: [Vitest contributors]
   container: "Official project documentation"
   url: https://vitest.dev/
   license: MIT
@@ -371,6 +399,7 @@
   kind: software
   title: Playwright
   authors: [Microsoft and contributors]
+  organizationAuthors: [Microsoft and contributors]
   container: "Official project documentation"
   url: https://playwright.dev/
   license: Apache-2.0
@@ -383,6 +412,7 @@
   kind: software
   title: axe-core
   authors: [Deque Systems and contributors]
+  organizationAuthors: [Deque Systems and contributors]
   container: "GitHub"
   url: https://github.com/dequelabs/axe-core
   license: Mozilla Public License 2.0
@@ -395,6 +425,7 @@
   kind: software
   title: Hugging Face Hub Python client
   authors: [Hugging Face]
+  organizationAuthors: [Hugging Face]
   container: "GitHub"
   url: https://github.com/huggingface/huggingface_hub
   license: Apache-2.0
@@ -407,6 +438,7 @@
   kind: software
   title: Hugging Face Tokenizers
   authors: [Hugging Face]
+  organizationAuthors: [Hugging Face]
   container: "GitHub"
   url: https://github.com/huggingface/tokenizers
   license: Apache-2.0
@@ -419,6 +451,7 @@
   kind: software
   title: Hugging Face Safetensors
   authors: ["Safetensors contributors"]
+  organizationAuthors: [Safetensors contributors]
   container: "GitHub"
   url: https://github.com/safetensors/safetensors
   license: Apache-2.0
@@ -431,6 +464,7 @@
   kind: software
   title: Hugging Face Xet
   authors: [Hugging Face]
+  organizationAuthors: [Hugging Face]
   container: "GitHub"
   url: https://github.com/huggingface/xet-core
   license: Apache-2.0
@@ -443,6 +477,7 @@
   kind: software
   title: NumPy
   authors: [NumPy developers]
+  organizationAuthors: [NumPy developers]
   container: "Official project documentation"
   url: https://numpy.org/
   license: BSD-3-Clause
