@@ -16,6 +16,20 @@ Assertions use the median per page: LCP at most 2,500ms and CLS at most 0.1, wit
 
 These [Lighthouse lab measurements](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring) are not field Core Web Vitals or proof of accessibility compliance. Navigation audits do not establish INP. [Field thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds) use the 75th percentile of real visits; the TBT diagnostic is not a measured INP value. Real-device interaction and keyboard checks remain necessary.
 
+## Lesson audit (2026-11-26)
+
+`LIGHTHOUSE_SET=lessons npm run check:performance` swaps the default five routes for Home, `/bench/teach/`, F3, F9, T2 and E5. Run it from a built `dist/` through Lighthouse CI's local compressed server. `npm run performance:summary` prints each run.
+
+The default set stays short because the deploy workflow audits it on every deploy and Actions minutes are limited.
+
+F3's vocabulary loads when the Split station approaches the viewport. A top-of-page Lighthouse navigation measures the initial page. To time the interaction, use a fresh Chrome page with the cache disabled, 1.6 Mbit/s down, 150 ms latency and 4× CPU slowdown. Scroll to `#token-text` and time when it becomes enabled.
+
+The independent F3 rerun used Lighthouse 13.6.0, Chrome 158 and a local Brotli-compressed production build. At 360×800, the median of three top-of-page runs transferred 684 kB with idle loading and 244 kB with loading near the viewport. Both had a median performance score of 100, LCP of about 1.35 s and CLS of 0. Median TBT fell from 14.5 ms to 0 ms. In three separate throttled runs per version, a reader who jumped to Split at 7.4 s found it already ready with idle loading and waited about 2.5 s with loading near the viewport. Readers who stayed at the top avoided the vocabulary download.
+
+## Secret scan
+
+`npm run check:secrets` (in `npm run ci`) scans `dist/`. `npm run check:secrets:history` scans commit messages and text patch additions across available refs. It needs a full checkout. Findings omit credential values. See [CONTRIBUTING](../../CONTRIBUTING.md) and `scripts/check-secrets.ts`. If either check reports a real key, rotate it at the provider before anything else.
+
 ## Pull requests and deployed previews
 
 `.github/workflows/deploy.yml` deploys every same-repo PR to a Vercel preview and every push to `main` to production, then audits **that live deploy** at 360px. On a PR it posts one comment with the preview link and the metrics table, and updates it on later pushes. A failed LCP/CLS/status assertion fails the check. Full HTML/JSON reports are a 14-day Actions artifact. Preview deploys have no login wall, so the audit sees the real page, not a Vercel sign-in page.

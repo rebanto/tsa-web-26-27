@@ -1,6 +1,11 @@
 /** Mobile lab checks. A Vercel preview URL switches off the local static server. */
 export function lighthouseConfig(previewUrl = process.env.PREVIEW_URL) {
-  const paths = ["/", "/fundamentals/", "/tools/", "/ethics/", "/progress/"];
+  // The default set keeps the deploy workflow's audit short. LIGHTHOUSE_SET=lessons audits the routes
+  // where the heavy figures live: Home, the Bench teaching page, and one lesson from each section.
+  const paths = process.env.LIGHTHOUSE_SET === "lessons"
+    ? ["/", "/bench/teach/", "/fundamentals/f3-tokens-next-word/", "/fundamentals/f9-pixels-convolution/",
+      "/tools/t2-prompts-studying/", "/ethics/e5-bias-data/"]
+    : ["/", "/fundamentals/", "/tools/", "/ethics/", "/progress/"];
   let origin = "http://localhost:4173";
   if (previewUrl) {
     const url = new URL(previewUrl);
