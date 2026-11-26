@@ -9,6 +9,7 @@ import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import { ChoiceReply } from "../../components/ethics/ChoiceReply";
+import { E3Replay } from "../../components/ethics/E3Replay";
 import CaseClose from "../../components/ethics/CaseClose.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import { source as findSource } from "../../core/content";
@@ -25,7 +26,7 @@ interface Props {
 }
 const { lesson, all, url, previous, next } = Astro.props;
 const steps = caseSteps(await Astro.slots.render("default"), lesson);
-const [opening, cause, deliberate] = steps;
+const [opening, cause, replay, deliberate] = steps;
 type Fact = { heading: string; fact: string; source?: string; decision?: { prompt: string; choices: { label: string; reply: string }[] } };
 const facts = (lesson.figure.config as { steps: Fact[] }).steps;
 const [asked, conflict, request] = facts;
@@ -41,6 +42,7 @@ const docket = [
   { mark: "B", title: conflict?.heading ?? "Two answers" },
   { mark: "C", title: request?.heading ?? "The request" },
   { mark: "§", title: cause?.title ?? "Separate the answer from its cause" },
+  { mark: "Q", title: replay?.title ?? "Replay the question" },
   { mark: "R", title: "Your ruling" },
 ];
 ---
@@ -118,12 +120,20 @@ const docket = [
         <p class="e3-label">Note on the record</p>
         <h2 id="e3-x3" data-stage-focus tabindex="-1">{cause?.title}</h2>
         {cause && <div class="case-page-prose" set:html={cause.html} />}
+        <button type="button" class="button" data-variant="primary" data-stage-next hidden>Replay the question</button>
+      </section>
+
+      <section class="e3-note e3-replay" id="e3-entry-4" data-stage aria-labelledby="e3-x4">
+        <p class="e3-label">Before you rule</p>
+        <h2 id="e3-x4" data-stage-focus tabindex="-1">{replay?.title ?? "Replay the question"}</h2>
+        {replay && <div class="case-page-prose" set:html={replay.html} />}
+        <E3Replay client:visible sourceHref="/references/#moffatt-v-air-canada-2024" />
         <button type="button" class="button" data-variant="primary" data-stage-next hidden>Deliver your ruling</button>
       </section>
 
-      <section class="e3-bench" id="e3-entry-4" data-stage aria-labelledby="e3-x4">
+      <section class="e3-bench" id="e3-entry-5" data-stage aria-labelledby="e3-x5">
         <p class="e3-label">The bench</p>
-        <h2 id="e3-x4" data-stage-focus tabindex="-1">{deliberate?.title ?? "Decide who should answer for it"}</h2>
+        <h2 id="e3-x5" data-stage-focus tabindex="-1">{deliberate?.title ?? "Decide who should answer for it"}</h2>
         {deliberate && <div class="case-page-prose" set:html={deliberate.html} />}
         <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
           allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}

@@ -9,6 +9,7 @@ import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import E1Authorship from "../../figures/E1Authorship.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
+import { E1Locker } from "../../components/ethics/E1Locker";
 import CaseClose from "../../components/ethics/CaseClose.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import { source as findSource } from "../../core/content";
@@ -26,17 +27,21 @@ interface Props {
 }
 const { lesson, all, url, previous, next } = Astro.props;
 const steps = caseSteps(await Astro.slots.render("default"), lesson);
-const [flag, guess, studies, review] = steps;
+const [flag, guess, studies, review, rulings] = steps;
 const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
 const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 const liang = findSource("liang-2023");
+const lockerCites = Object.fromEntries(["liang-2023", "al-ali-2026"].flatMap((sid) => {
+  const found = findSource(sid);
+  return found ? [[sid, { cite: shortCitation(found), href: `/references/#${sid}` }]] : [];
+}));
 const TOEFL_ESSAYS = 91;
 const FLAGGED_BY_ALL = 18;
 const moves = [
   { id: "e1-eye", title: guess?.title ?? "Guess who wrote it" },
   { id: "e1-studies", title: studies?.title ?? "Compare the detector studies" },
   { id: "e1-review", title: review?.title ?? "Choose evidence for a fair review" },
-  { id: "e1-hearing", title: "Make your rulings" },
+  { id: "e1-hearing", title: rulings?.title ?? "Make your rulings" },
 ];
 ---
 
@@ -102,12 +107,17 @@ const moves = [
         <p class="e1-move__n">Move 3</p>
         <h2 id="e1-review-title">{moves[2]!.title}</h2>
         {review && <div class="case-page-prose e1-review" set:html={review.html} />}
+        <div class="e1-locker" aria-label="Evidence locker" role="group">
+          <p class="e1-move__n">Evidence locker · not scored</p>
+          <E1Locker client:visible cites={lockerCites} />
+        </div>
       </section>
 
       <section class="e1-move e1-hearing" id="e1-hearing" aria-labelledby="e1-hearing-title" tabindex="-1">
         <p class="e1-move__n">Move 4</p>
         <h2 id="e1-hearing-title">{moves[3]!.title}</h2>
         <p class="e1-hearing__lead">You're the teacher. Weigh the reasons for each ruling. Each ruling earns the same XP.</p>
+        {rulings && <div class="case-page-prose" set:html={rulings.html} />}
         <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
           allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
           labels={["Ruling 1 · The flag", "Ruling 2 · The evidence"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
