@@ -14,8 +14,8 @@ predictChoices:
     reply: "Look for a separate place to check the message, then see how that approach fits each case."
 because: [learning-from-data]
 takeaway:
-  howItWorks: "A voice model can reuse patterns learned from recordings to generate new speech that resembles a speaker. Caller ID is a separate signal about a phone number."
-  so: "Ask what the speaker agreed to. Check the message through an independent channel before you act on it or pass it on."
+  howItWorks: "A voice model can reuse patterns learned from recordings to generate new speech that resembles a speaker, and caller ID is a separate signal about a phone number."
+  so: "Ask what the speaker agreed to, and check a message through a channel you reach on your own before you act on it or pass it on."
   sources: [fcc-lingo-2024, nist-genai-profile-2024, jia-2018-speech]
 figure:
   number: "4.12"

@@ -13,8 +13,8 @@ predictChoices:
   - label: An algebra solver
     reply: Look at the solver's row and see what kind of answer you can check.
 takeaway:
-  howItWorks: "A chat model generates text from learned patterns. Cited answers bring in source material, and an algebra solver applies math procedures."
-  so: "Decide whether you need to check the wording, a source, or the math. Pick a method that lets you check it, or do the work yourself."
+  howItWorks: "A chat model generates text from learned patterns, a cited answer brings in source material, and an algebra solver applies math procedures."
+  so: "Decide whether you need to check the wording, a source or the math, then pick a tool that lets you check it, or do the work yourself."
   sources: [tool-chatgpt-2026, tool-perplexity-2026, wolfram-algebra-examples]
 because: [rules-vs-learned]
 figure:
@@ -92,7 +92,7 @@ checks:
         - "ChatGPT with only the topic name"
         - "Use no AI"
       answer: 0
-    explanation: "Gemini Notebook can use the packet as a source and link you to the passages behind its answers."
+    explanation: "Gemini Notebook can use the packet as a source and link you to the passages behind its answers. ChatGPT with only the topic name has nothing from your packet to check against, and Wolfram|Alpha is built for math."
     sources: [tool-notebooklm-2026]
   - id: t1-check-none
     type: multiple-choice
@@ -104,7 +104,7 @@ checks:
         - "Ask an AI search tool to find sample reflections"
         - "Use no AI"
       answer: 2
-    explanation: "Reading the chapter and writing it yourself follows your teacher's rule and shows what you noticed."
+    explanation: "The teacher's rule comes first. A chatbot draft and AI-found sample reflections would both break it. Reading the chapter and writing the reflection yourself follows the rule and shows what you noticed."
     sources: [bloomfield-hills-ai-guidance]
   - id: t1-check-algebra
     type: multiple-choice
@@ -117,7 +117,7 @@ checks:
         - "Claude"
         - "Gemini Notebook"
       answer: 1
-    explanation: "Wolfram|Alpha solves equations, so you can compare its result with the value you found by hand."
+    explanation: "Wolfram|Alpha uses math procedures to solve equations, so you can compare its result with the value you found by hand. The other tools search or generate text."
     sources: [wolfram-algebra-examples]
 sources:
   - tool-notebooklm-2026
@@ -158,7 +158,7 @@ You have ten minutes before class. Do you need a practice question, a page you c
 
 - **Practice cards.** A [chat model](/references/#tool-chatgpt-2026) can write sample questions on cell division by predicting text that fits your request. See how learned patterns shape a reply in [Rules, learned & 3 eras](/fundamentals/f1-rules-learned-eras/). Check the questions against your class notes.
 - **A passage to cite.** [Gemini Notebook](/references/#tool-notebooklm-2026), formerly [NotebookLM](/references/#gemini-notebook-rename), can cite notes you add. [Perplexity](/references/#tool-perplexity-2026) searches the web and cites pages in its answer. Open a citation and find the passage that supports the claim.
-- **An algebra solution.** [Wolfram|Alpha](/references/#wolfram-algebra-examples) uses math procedures to solve an equation such as `3(x − 2) = 12`. That's the [rules side](/cheat-sheet/#term-rule-based-system) of F1. Plug the answer back in and check whether both sides equal 12.
+- **An algebra solution.** [Wolfram|Alpha](/references/#wolfram-algebra-examples) uses math procedures to solve an equation such as `3(x − 2) = 12`. That's the [rule-based](/cheat-sheet/#term-rule-based-system) side from the first Fundamentals lesson. Plug the answer back in and check whether both sides equal 12.
 
 <!-- step: Match the assignment -->
 

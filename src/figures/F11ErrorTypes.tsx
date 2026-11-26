@@ -409,7 +409,7 @@ export function F11Feed() {
       <table className="table f11-compare">
         <caption>{size} clickbait and 28 normal headlines</caption>
         <thead>
-          <tr><th scope="col" /><th scope="col" className="num">Always say normal</th><th scope="col" className="num">The model</th></tr>
+          <tr><th scope="col"><span className="visually-hidden">Measure</span></th><th scope="col" className="num">Always say normal</th><th scope="col" className="num">The model</th></tr>
         </thead>
         <tbody>
           <tr>

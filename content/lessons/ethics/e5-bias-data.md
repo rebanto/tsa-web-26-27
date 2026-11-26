@@ -14,7 +14,7 @@ predictChoices:
   - label: "Both of those"
     reply: "Hold on to that. The first case file checks both on the same people."
 takeaway:
-  howItWorks: "Arrest records shape how a risk score is evaluated. Human grades shape what an essay scorer learns. Training text shapes which pieces a tokenizer uses."
+  howItWorks: "Records shape each of these systems: arrest records affect how a risk score is judged, human grades affect what an essay scorer learns, and training text affects which pieces a tokenizer uses."
   so: "Before you trust a score about people, ask which records were used, who bears the mistakes, and who chose the fairness test."
   sources: [chouldechova-2017, ramineni-williamson-2018, petrov-2023]
 because: [learning-from-data, tokens, error-types]
@@ -73,7 +73,7 @@ terms: ["Five Ethical Lenses", False positive]
 
 <!-- step: Same data, two answers -->
 
-In 2016, ProPublica compared COMPAS scores in Broward County, Florida, with new arrests within two years. It reported bias against Black defendants.[@propublica-machine-bias-2016] Northpointe, the company behind COMPAS, disputed that finding.[@northpointe-response-2016]
+COMPAS is a risk score meant to predict whether a defendant will commit another crime. In 2016, ProPublica compared COMPAS scores in Broward County, Florida, with new arrests within two years. It reported bias against Black defendants.[@propublica-machine-bias-2016] Northpointe, the company behind COMPAS, disputed that finding.[@northpointe-response-2016]
 
 Then compare essay scores and the counts from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/).
 

@@ -52,7 +52,7 @@ checks:
         - I can still look for a page that supports the claim.
       wrong: 1
       fix: An official site can redirect to an unrelated page. Find the specific passage before citing it.
-    explanation: A working link and relevant evidence are two different checks.
+    explanation: A link that opens shows only that the address works. The evidence is a passage that supports the claim, so a working link and relevant evidence are two different checks.
     sources: [nasa-voyager-2]
 sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging, nasa-planets-index, jurafsky-martin-slp, moffatt-v-air-canada-2024, qwen25-7b-instruct]
 terms: [Hallucination, Token]
