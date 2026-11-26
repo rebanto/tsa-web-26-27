@@ -6,7 +6,7 @@ Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/
 
 **Hard constraints for every proposal.** No live AI in the browser: only recorded, provenance-labeled outputs or real deterministic mechanisms running in the page. No new model captures in this pass. Every factual claim needs a source in the registry. No invented numbers. Built phone-first at 360px ([mobile.md](mobile.md)). The shape follows the job ([philosophy.md](philosophy.md#each-feature-gets-the-interaction-its-job-needs)): predict first only where the surprise is the lesson.
 
-**Key.** ✅ taught interactively before the check · 🟡 partly: the concept is there but only in prose, or the interaction teaches a neighbor of it · 🔴 gap: nothing on the page does it before the check · 🛠 built in this PR
+**Key.** ✅ taught interactively at the initial audit · 🟡 partly: the concept is there but only in prose, or the interaction teaches a neighbor of it · 🔴 gap: nothing on the page does it before the check · 🛠 built after the initial audit
 
 ## Summary
 
@@ -17,10 +17,10 @@ Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/
 | F3 Tokens, next word & hallucinations | 2 | ✅ ✅ | 🛠 Generation loop on the Mars reply | — |
 | F4 Context window | 2 | ✅ ✅ | — | — |
 | F5 Temperature | 2 | ✅ ✅ | — | — |
-| T1 Tool guide & matchmaker | 3 | ✅ 🔴 ✅ | — | An "assignment rule" filter that can say Use no AI |
-| T2 Prompts & studying | 2 | 🛠 🟡 | 🛠 Prompt golf | A balance-scale step for the recall check |
+| T1 Tool guide & matchmaker | 3 | ✅ 🛠 ✅ | 🛠 Assignment rule filter | — |
+| T2 Prompts & studying | 2 | 🛠 🛠 | 🛠 Prompt golf and Keep it balanced | — |
 | T3 Hallucination autopsy | 2 | ✅ ✅ | — | — |
-| T4 Model detective | 2 | ✅ 🔴 | — | A redaction bench |
+| T4 Model detective | 2 | ✅ 🛠 | 🛠 Redaction bench | — |
 | T5 Prompt injection | 2 | ✅ ✅ | — | Prompt Wars on the recorded grid (wow) |
 | E1 False accusations | 2 | ✅ 🟡 | — | Evidence locker sort |
 | E2 Fakes & consent | 2 | ✅ ✅ | — | — |
@@ -29,7 +29,7 @@ Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/
 | E5 Bias in the data | 2 | ✅ ✅ | 🛠 Program the car (Moral Machine pairs) | — |
 | E6 Energy & privacy receipt | 2 | ✅ ✅ | — | — |
 
-33 checks: 26 ✅ before this PR, 5 🟡, 2 🔴. This PR closes the T2 prompt-context gap (🟡 → 🛠). It also adds interactive depth to F3's hallucination step, where the station was prose-only, and to E5's fairness ruling. That leaves 4 🟡 and 2 🔴 for follow-up agents, listed under [Follow-up](#follow-up-for-the-next-agents).
+Across the 33 audited checks, 30 are now taught interactively (26 ✅ at the initial audit, 4 🛠 closed since then). Prompt golf closed the T2 prompt-context gap. The assignment rule filter, Keep it balanced and the redaction bench close the remaining Tools gaps. Three 🟡 checks remain under [Follow-up](#follow-up-for-the-next-agents).
 
 ## Clutter: the Details sheet (built)
 
@@ -97,17 +97,17 @@ Shipped in PR #57; its experience page came with Aarav's [PR #54](https://github
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
 | `t1-check-biology` | Pick a tool grounded in your own source (Gemini Notebook with the packet). | `ToolMatchmaker`: choose a school task; each tool card shows *How it answers* and *How to verify*. | ✅ |
-| `t1-check-none` | The assignment's rule comes first: when the teacher says no AI, use none. | Only the prose right before the check ("If your teacher asks for your own reaction without AI…"). The Matchmaker has no way to say "not allowed", so it always recommends a tool. | 🔴 |
+| `t1-check-none` | The assignment's rule comes first: when the teacher says no AI, use none. | **Assignment rule** in the Matchmaker. Switch rules for a sample library report and see when the plan calls for finding a source yourself. | 🛠 |
 | `t1-check-algebra` | A math engine is built to calculate the value of *x*; plug the answer back in. | The Wolfram\|Alpha card in the Matchmaker, plus *Check the answer*. | ✅ |
 
-**Fix for `t1-check-none` (follow-up): an "Assignment rule" control on the Matchmaker.** A three-way switch above the task chips: *AI allowed* / *AI for checking only* / *No AI*. On *No AI* every card dims with "Not for this assignment" and the panel becomes the learner's own plan (re-read, pick a line, write). It borrows the **Artificial Analysis** model-comparison idea of filters that reshape the whole field ([artificialanalysis.ai/models](https://artificialanalysis.ai/models)), applied to the filter that matters most at school. It's deterministic and uses only the tool data T1 already has. It teaches that the rule decides before the tool does.
+**🛠 Built: Assignment rule.** The three options above the task chips filter the matches. *AI for checking only* asks the learner to do the work by hand first and clears matches for drafting. *No AI* marks every card "Not for this assignment" and shows a plan tailored to the selected task. The filter follows the idea of the [Artificial Analysis model comparison](https://artificialanalysis.ai/models). The Details sheet shows how the filter uses the existing tool catalog.
 
 ### T2 Prompts & studying with AI
 
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
 | `t2-check-prompt-context` | A request becomes context for predicting the next tokens; the model's training doesn't change. | Before: Rounds 1–2 show prompt/reply pairs, and the mechanism was only in prose (*Explain what changed*). 🛠 **Now: Round 3, Prompt golf.** | 🟡 → 🛠 |
-| `t2-check-recall` | Subtracting the same amount from both sides keeps an equation balanced (retrieval practice). | Recorded replies say "subtract 5 from both sides"; a static substitution check. The learner never does a step before being asked to recall one. | 🟡 |
+| `t2-check-recall` | Subtracting the same amount from both sides keeps an equation balanced (retrieval practice). | **Round 4, Keep it balanced.** Try subtracting from each pan and from both, then divide and substitute in the original equation. | 🛠 |
 
 **🛠 Built: "Prompt golf: what did each word buy?"** (`src/figures/PromptGolf.tsx`, `src/figures/t2-golf.ts`). Borrows **Prompt Golf** ([promptgolf.app](https://promptgolf.app/): reach a target with the fewest words), played on the three existing recordings instead of a live model.
 
@@ -116,7 +116,7 @@ Shipped in PR #57; its experience page came with Aarav's [PR #54](https://github
 - **Your turn** scores the learner's own prompt with a deterministic caddie. It looks only for words that ask for each hole, says it can't run a model, and sends nothing.
 - The highlights are labeled as our reading of one run each. Tests (`tests/t2-golf.test.ts`) check that the clauses and spans rebuild each recorded prompt and reply verbatim, and that every *why*/*check* hit was asked for.
 
-**Fix for `t2-check-recall` (follow-up): "Keep it balanced."** A two-pan balance for 3x + 5 = 20. The learner applies an operation to the left pan, the right pan or both, and sees it tip or stay level. Then x = 5 is substituted back in to show both sides match. This is a deterministic algebra mechanism ([OpenStax Elementary Algebra 2e](https://openstax.org/books/elementary-algebra-2e/pages/2-2-solve-equations-using-the-division-and-multiplication-properties-of-equality), already in the registry). The check stays a from-memory retrieval on a *different* equation (4x + 7 = 23), so the moment teaches the rule without giving the answer away.
+**🛠 Built: Keep it balanced.** A two-pan balance for 3x + 5 = 20. Subtracting 5 from either pan tips the beam toward the heavier side. Subtracting 5 from both leaves the beam level and lets the learner divide both sides by 3. The result substitutes x = 5 in the original equation. The check uses 4x + 7 = 23. The algebra follows [OpenStax Elementary Algebra 2e](https://openstax.org/books/elementary-algebra-2e/pages/2-2-solve-equations-using-the-division-and-multiplication-properties-of-equality).
 
 ### T3 Hallucination autopsy & citation sleuth
 
@@ -130,9 +130,9 @@ Shipped in PR #57; its experience page came with Aarav's [PR #54](https://github
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
 | `t4-check-evidence` | Report what you observed on the prompt you tested, not a general rule. | The case board: pick probes, mark observations, compare with evidence; the debrief. | ✅ |
-| `t4-check-redact` | Leave identities, grades and unreleased exam questions out of a prompt. | Only the prose *Leave private details out*. The "Ask for a private grade" probe tests uncertainty, not what to share. | 🔴 |
+| `t4-check-redact` | Leave identities, grades and unreleased exam questions out of a prompt. | **Redaction bench.** Strike phrases in a fictional geometry prompt and see what remains in the preview. | 🛠 |
 
-**Fix for `t4-check-redact` (follow-up): a redaction bench.** A fictional draft prompt (different names and details from the check) where the learner taps words to strike them. A live "what the helper still knows" panel shows the request still has a topic and a hint style, while the struck details are gone. A second panel uses E6's dated retention facts (Gemini keeps personal chats for about two months with History off; registry `gemini-apps-privacy-hub`) to show where an unredacted prompt could end up. It borrows **The Prompt Challenge** idea of editing a prompt toward a goal. It's deterministic and uses fictional people only.
+**🛠 Built: Redaction bench.** The learner edits a fictional draft about finding the area of a triangle. The preview rebuilds the prompt with the remaining phrases and flags when the topic or hint request is missing. The retention panel uses E6's existing Gemini Privacy Hub source, rechecked on November 25, 2026. Google says it keeps future personal chats for about two months with Gemini History off. The editing activity draws on **The Prompt Challenge**.
 
 ### T5 Prompt injection & AI defense
 
@@ -203,11 +203,11 @@ The **Human or Not** inspiration (a two-minute chat, then guess human or bot: [h
 | Inspiration | Used for | Status |
 | --- | --- | --- |
 | Transformer Explainer | F3 generation loop | 🛠 built. F5's temperature slider (shipped) covers its temperature control. |
-| Slopalytics / Artificial Analysis comparisons | T1 assignment-rule filter | Follow-up. The Matchmaker already compares tools side by side. |
+| Slopalytics / Artificial Analysis comparisons | T1 assignment-rule filter | 🛠 built |
 | CS+Bio, AI+X, Aside (AI in fields and careers) | No check tests careers, so they don't belong inside a lesson flow. | Suggested for the signature experiences outside the lessons that another teammate is building. |
 | Prompt Golf | T2 Round 3 | 🛠 built |
 | Prompt Wars | T5 duel on the recorded grid | Follow-up (when T5 ships) |
-| The Prompt Challenge | T4 redaction bench | Follow-up |
+| The Prompt Challenge | T4 redaction bench | 🛠 built |
 | Teach Bob | F2 Teach Bob | Follow-up (wow, not a gap) |
 | Moral Machine | E5 Program the car | 🛠 built |
 | Human or Not | E1 game and Human or AI? | Already covered by the rework (#53) |
@@ -225,12 +225,8 @@ The ChatGPT share link with a longer list returned no conversation content to a 
 
 In priority order. Each is sized to one PR, deterministic or recorded only, and phone-first.
 
-1. **T1 assignment-rule filter**: closes 🔴 `t1-check-none`.
-2. **T4 redaction bench**: closes 🔴 `t4-check-redact`.
-3. **F1 Swap the examples + three-item sort**: closes 🟡 `f1-check-sort`.
-4. **T2 Keep it balanced**: closes 🟡 `t2-check-recall`.
-5. **E3 Replay the question**: closes 🟡 `e3-ruling-disclosure`.
-6. **E1 Evidence locker**: closes 🟡 `e1-ruling-review`.
-7. **F2 Teach Bob** (wow).
-8. **T5 Prompt Wars** on the recorded grid (wow; once T5 ships).
-9. **F5**: done (inline *How this works* now opens the Details sheet).
+1. **F1 Swap the examples + three-item sort** closes 🟡 `f1-check-sort`.
+2. **E3 Replay the question** closes 🟡 `e3-ruling-disclosure`.
+3. **E1 Evidence locker** closes 🟡 `e1-ruling-review`.
+4. **F2 Teach Bob** (wow).
+5. **T5 Prompt Wars** on the recorded grid (wow).
