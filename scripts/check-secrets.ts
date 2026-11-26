@@ -4,16 +4,16 @@
  *                                  (`git log -p --all`), so a key that was committed and later
  *                                  deleted is still found. Slower, so it is a separate command.
  *
- * Limits: `git log -p` shows no diff for merge commits, so text that exists only in a merge's conflict
- * resolution is not seen. Nothing can see a secret that was never committed or built.
+ * History checks text patches (including merges against their first parent) and commit messages.
+ * The scans cover the available refs and built files. Binary file contents are outside their scope.
  *
  * Output never contains a matched value: only the type, the file, the commit and a short
- * fingerprint. Put a verified false positive in scripts/secrets-allowlist.json by fingerprint.
+ * fingerprint. History exceptions require an exact path and full commit ID.
  *
  * If this reports a real secret, do not paste it anywhere. Rotate it at the provider first.
  * Removing it from the repo does not un-leak it.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,12 +22,28 @@ import { DETECTORS, isAllowed, scanText, type AllowEntry, type Where } from "./l
 
 const root = process.cwd();
 const allowFile = join(dirname(fileURLToPath(import.meta.url)), "secrets-allowlist.json");
-const allow = JSON.parse(readFileSync(allowFile, "utf8")) as AllowEntry[];
-for (const entry of allow) {
-  if (!entry.type || !/^[0-9a-f]{12}$/.test(entry.fingerprint) || !entry.reason?.trim()) {
-    console.error("scripts/secrets-allowlist.json: every entry needs type, a 12-character fingerprint and a reason.");
-    process.exit(2);
+const commitHash = /^[0-9a-f]{40}$/;
+
+function readAllowlist(): AllowEntry[] {
+  const entries = JSON.parse(readFileSync(allowFile, "utf8")) as AllowEntry[];
+  if (!Array.isArray(entries) || entries.some((entry) =>
+    !entry || !DETECTORS.some(({ type }) => type === entry.type) ||
+    typeof entry.fingerprint !== "string" || !/^[0-9a-f]{12}$/.test(entry.fingerprint) ||
+    typeof entry.file !== "string" || !entry.file.trim() ||
+    typeof entry.commit !== "string" || !commitHash.test(entry.commit) ||
+    typeof entry.reason !== "string" || !entry.reason.trim()
+  )) {
+    throw new Error("Invalid allowlist");
   }
+  return entries;
+}
+
+let allow: AllowEntry[];
+try {
+  allow = readAllowlist();
+} catch {
+  console.error("scripts/secrets-allowlist.json needs a type, fingerprint, exact file, full commit hash and reason for each entry.");
+  process.exit(2);
 }
 
 interface Hit { type: string; fingerprint: string; where: Set<string>; count: number }
@@ -60,18 +76,22 @@ function report(scope: string, summary: string): never | void {
   }
   console.error(
     "\nIf one is real: rotate it at the provider now, then tell the team lead. Deleting it from the repo does not un-leak it." +
-    "\nIf one is a verified false positive: add its type, fingerprint and a reason to scripts/secrets-allowlist.json.",
+    "\nFor a verified history false positive: add its type, fingerprint, exact file, full commit hash and a reason to scripts/secrets-allowlist.json.",
   );
   process.exit(1);
 }
 
 const BINARY = /\.(?:woff2?|ttf|otf|png|jpe?g|gif|webp|avif|ico|mp3|mp4|webm|wasm|pdf|zip|gz|br)$/i;
 
+function safePath(file: string): string {
+  return scanText(file).length ? "[redacted path]" : JSON.stringify(file);
+}
+
 function* walk(dir: string): Generator<string> {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) yield* walk(path);
-    else yield path;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) yield* walk(path);
+    else if (entry.isFile()) yield path;
   }
 }
 
@@ -86,38 +106,51 @@ function scanDist(): void {
   let files = 0;
   let bytes = 0;
   for (const path of walk(dist)) {
+    const name = relative(root, path).replaceAll("\\", "/");
+    const place = safePath(name);
+    check(name, place, { file: name });
     if (BINARY.test(path)) continue;
     const text = readFileSync(path, "utf8");
     files += 1;
     bytes += Buffer.byteLength(text);
-    const name = relative(root, path).replaceAll("\\", "/");
-    check(text, name, { file: name });
+    check(text, place, { file: name });
   }
   report("dist/", `Secret scan of the built site: ${files} text files, ${(bytes / 1024 / 1024).toFixed(1)} MB, ${DETECTORS.length} detectors.`);
 }
 
 async function scanHistory(): Promise<void> {
+  if (execFileSync("git", ["rev-parse", "--is-shallow-repository"], {
+    cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+  }).trim() === "true") {
+    console.error("Secret history scan requires a full checkout.");
+    process.exit(2);
+  }
   const git = spawn(
     "git",
     ["-c", "core.quotepath=false", "log", "-p", "--all", "--no-color", "--no-ext-diff", "--no-renames", "-U0",
-      "--format=@@@commit %H%n%B%n@@@end"],
-    { cwd: root, stdio: ["ignore", "pipe", "inherit"] },
+      "--diff-merges=first-parent", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "--format=%x00%H%n%B%n%x00"],
+    { cwd: root, stdio: ["ignore", "pipe", "ignore"] },
   );
-  const exited = new Promise<number>((resolve) => git.on("close", (code) => resolve(code ?? 1)));
+  const exited = new Promise<number>((resolve) => {
+    git.on("error", () => resolve(1));
+    git.on("close", (code) => resolve(code ?? 1));
+  });
   let commit = "";
   let file = "";
+  let place = "";
   let inMessage = false;
+  let inHunk = false;
   let commits = 0;
   let addedLines = 0;
   for await (const line of createInterface({ input: git.stdout, crlfDelay: Infinity })) {
-    if (line.startsWith("@@@commit ")) {
-      commit = line.slice(10, 20); // 10 hex characters: enough to find it, short enough to read
+    if (line.startsWith("\0") && commitHash.test(line.slice(1))) {
+      commit = line.slice(1);
       commits += 1;
       file = "";
       inMessage = true;
       continue;
     }
-    if (line === "@@@end") {
+    if (line === "\0") {
       inMessage = false;
       continue;
     }
@@ -125,14 +158,23 @@ async function scanHistory(): Promise<void> {
       check(line, `commit ${commit} (message)`, { commit });
       continue;
     }
-    if (line.startsWith("+++ ")) {
-      file = line.startsWith("+++ b/") ? line.slice(6) : file;
+    if (line.startsWith("diff --git ")) {
+      file = "";
+      place = "";
+      inHunk = false;
+      check(line, `[redacted path] in commit ${commit}`, { commit });
       continue;
     }
-    if (line.startsWith("--- ")) continue;
-    if (line.startsWith("+")) {
+    if (!inHunk && line.startsWith("+++ ")) {
+      // Git may quote control characters or append a tab to delimit paths with spaces.
+      file = line.slice(4).replace(/\t$/, "").replace(/^"(.*)"$/, "$1").replace(/^b\//, "");
+      place = safePath(file);
+      continue;
+    }
+    if (line.startsWith("@@ ")) inHunk = true;
+    if (inHunk && line.startsWith("+")) {
       addedLines += 1;
-      check(line.slice(1), `${file || "?"} in commit ${commit}`, { file, commit });
+      check(line.slice(1), `${place || "[unknown path]"} in commit ${commit}`, { file, commit });
     }
   }
   const code = await exited;
@@ -150,5 +192,11 @@ async function scanHistory(): Promise<void> {
   );
 }
 
-if (process.argv.includes("--history")) await scanHistory();
-else scanDist();
+try {
+  if (process.argv.includes("--history")) await scanHistory();
+  else scanDist();
+} catch {
+  // Filesystem and Git errors can contain unsanitized paths or input.
+  console.error("Secret scan failed while reading its input.");
+  process.exit(2);
+}

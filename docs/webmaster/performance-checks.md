@@ -16,6 +16,18 @@ Assertions use the median per page: LCP at most 2,500ms and CLS at most 0.1, wit
 
 These [Lighthouse lab measurements](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring) are not field Core Web Vitals or proof of accessibility compliance. Navigation audits do not establish INP. [Field thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds) use the 75th percentile of real visits; the TBT diagnostic is not a measured INP value. Real-device interaction and keyboard checks remain necessary.
 
+## Lesson audit (2026-11-26)
+
+`LIGHTHOUSE_SET=lessons npm run check:performance` swaps the default five routes for Home, `/bench/teach/`, F3, F9, T2 and E5 (the routes with heavy figures). Run it from a built `dist/`; the temporary server compresses like Vercel does. `npm run performance:summary` prints each run.
+
+The default set stays short because the deploy workflow audits it on every deploy and Actions minutes are limited.
+
+Lighthouse stops at the load event and TBT, so it does not time the F3 vocabulary download that follows hydration. For that, load the page in Chrome with Slow 4G (1.6 Mbit/s, 150 ms) and 4× CPU slowdown, and time when `#token-text` stops being disabled.
+
+## Secret scan
+
+`npm run check:secrets` (in `npm run ci`) scans `dist/`. `npm run check:secrets:history` scans every added line and commit message on every ref. Neither prints a value; see [CONTRIBUTING](../../CONTRIBUTING.md) and `scripts/check-secrets.ts`. If either reports a real key, rotate it at the provider before anything else.
+
 ## Pull requests and deployed previews
 
 `.github/workflows/deploy.yml` deploys every same-repo PR to a Vercel preview and every push to `main` to production, then audits **that live deploy** at 360px. On a PR it posts one comment with the preview link and the metrics table, and updates it on later pushes. A failed LCP/CLS/status assertion fails the check. Full HTML/JSON reports are a 14-day Actions artifact. Preview deploys have no login wall, so the audit sees the real page, not a Vercel sign-in page.

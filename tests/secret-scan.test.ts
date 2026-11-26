@@ -18,6 +18,10 @@ describe("scanText", () => {
     expect(types(`k="${"AI" + "za" + rand(35).slice(0, 35)}"`)).toContain("Google API key");
     expect(types(`${"gh" + "p_" + rand(40)}`)).toContain("GitHub token");
     expect(types(`${"gh" + "o_" + rand(40)}`)).toContain("GitHub token");
+    const installationToken = "gh" + "s_123_" + ["eyJ" + rand(28), "eyJ" + rand(180), rand(260)].join(".");
+    expect(scanText(installationToken)).toEqual([{
+      type: "GitHub App installation token", fingerprint: fingerprint(installationToken),
+    }]);
     expect(types(`${"github" + "_pat_" + rand(60)}`)).toContain("GitHub fine-grained token");
     expect(types(`${"vc" + "p_" + rand(30)}`)).toContain("Vercel token");
     expect(types(`VERCEL_TOKEN=${rand(20).slice(0, 24)}`)).toContain("Vercel token");
@@ -33,11 +37,13 @@ describe("scanText", () => {
     };
     expect(types(`const k = "${jwt("service_role")}"`)).toContain("Supabase service_role JWT");
     expect(types(`const k = "${jwt("anon")}"`)).toEqual([]);
+    expect(types(`api_key=${jwt("anon")}`)).toEqual([]);
   });
 
   it("flags a high-entropy key assignment but not references, placeholders or plain words", () => {
     expect(types(`const config = { apiKey: "${rand(32)}" }`)).toContain("High-entropy key assignment");
     expect(types(`api_key = '${rand(32)}'`)).toContain("High-entropy key assignment");
+    expect(types(`API_KEY=${rand(32)}`)).toContain("High-entropy key assignment");
     expect(types("apiKey: process.env.OPENAI_API_KEY")).toEqual([]);
     expect(types('OPENAI_API_KEY="sk-your-key-here"')).toEqual([]);
     expect(types('password: "correct-horse-battery-staple-words"')).toEqual([]);
@@ -61,15 +67,15 @@ describe("scanText", () => {
 
 describe("allowlist", () => {
   const finding = { type: "Private key block", fingerprint: "0123456789ab" };
-  const entry = { type: finding.type, fingerprint: finding.fingerprint, reason: "test" };
+  const location = { file: "a.ts", commit: "abcd".repeat(10) };
+  const entry = { ...finding, ...location, reason: "test" };
 
-  it("matches by type and fingerprint, narrowed by file and commit when given", () => {
-    expect(isAllowed(finding, {}, [entry])).toBe(true);
-    expect(isAllowed(finding, {}, [{ ...entry, fingerprint: "ba9876543210" }])).toBe(false);
-    expect(isAllowed(finding, { file: "a.ts" }, [{ ...entry, file: "a.ts" }])).toBe(true);
-    expect(isAllowed(finding, { file: "b.ts" }, [{ ...entry, file: "a.ts" }])).toBe(false);
-    expect(isAllowed(finding, { commit: "abcdef1234" }, [{ ...entry, commit: "abcdef" }])).toBe(true);
-    expect(isAllowed(finding, { commit: "123456" }, [{ ...entry, commit: "abcdef" }])).toBe(false);
+  it("matches only the exact fingerprint, path and full commit", () => {
+    expect(isAllowed(finding, location, [entry])).toBe(true);
+    expect(isAllowed({ ...finding, fingerprint: "ba9876543210" }, location, [entry])).toBe(false);
+    expect(isAllowed(finding, { file: location.file }, [entry])).toBe(false);
+    expect(isAllowed(finding, { ...location, file: "b.ts" }, [entry])).toBe(false);
+    expect(isAllowed(finding, { ...location, commit: location.commit.slice(0, 10) }, [entry])).toBe(false);
   });
 });
 
@@ -93,16 +99,46 @@ describe("check-secrets command", () => {
     try {
       const secret = "gh" + "p_" + rand(40);
       git(dir, "init", "-q");
-      writeFileSync(join(dir, "notes.txt"), `token = ${secret}\n`);
+      writeFileSync(join(dir, "notes with spaces.txt"), `++ token = ${secret}\n`);
       git(dir, "add", ".");
       git(dir, "commit", "-q", "-m", "add");
-      git(dir, "rm", "-q", "notes.txt");
+      git(dir, "rm", "-q", "notes with spaces.txt");
       git(dir, "commit", "-q", "-m", "remove it again");
       const result = run(dir, "--history");
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("GitHub token");
-      expect(result.stderr).toContain("notes.txt");
+      expect(result.stderr).toContain("notes with spaces.txt");
       expect(result.stdout + result.stderr).not.toContain(secret);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("checks merge-only additions and complete commit messages, with redacted paths", () => {
+    const dir = mkdtempSync(join(tmpdir(), "secret-scan-"));
+    try {
+      const fileKey = "gh" + "p_" + rand(36);
+      const messageKey = "gh" + "o_" + rand(36);
+      const mergeKey = "AK" + "IA" + "ABCDEFGHIJKLMNOP";
+      expect(git(dir, "init", "-q", "-b", "main").status).toBe(0);
+      expect(git(dir, "commit", "-q", "--allow-empty", "-m", "base").status).toBe(0);
+      expect(git(dir, "switch", "-q", "-c", "side").status).toBe(0);
+      expect(git(dir, "commit", "-q", "--allow-empty", "-m", "side").status).toBe(0);
+      expect(git(dir, "switch", "-q", "main").status).toBe(0);
+      expect(git(dir, "merge", "--no-ff", "--no-commit", "side").status).toBe(0);
+      writeFileSync(join(dir, `${fileKey}.txt`), `key: ${mergeKey}\n`);
+      expect(git(dir, "add", ".").status).toBe(0);
+      expect(git(dir, "commit", "-q", "-m", "merge", "-m", `@@@end\n${messageKey}`).status).toBe(0);
+
+      const result = run(dir, "--history");
+      const output = result.stdout + result.stderr;
+      expect(result.status).toBe(1);
+      expect(output).toContain("[redacted path]");
+      expect(output).toContain("(message)");
+      for (const key of [fileKey, messageKey, mergeKey]) {
+        expect(output).toContain(fingerprint(key));
+        expect(output).not.toContain(key);
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -115,10 +151,11 @@ describe("check-secrets command", () => {
       writeFileSync(join(dir, "dist", "index.html"), "<p>nothing here</p>");
       expect(run(dir).status).toBe(0);
       const secret = "AK" + "IA" + "ABCDEFGHIJKLMNOP";
-      writeFileSync(join(dir, "dist", "app.js"), `var a="${secret}";`);
+      writeFileSync(join(dir, "dist", `${secret}.js`), `var a="${secret}";`);
       const result = run(dir);
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("AWS access key ID");
+      expect(result.stderr).toContain("[redacted path]");
       expect(result.stdout + result.stderr).not.toContain(secret);
     } finally {
       rmSync(dir, { recursive: true, force: true });

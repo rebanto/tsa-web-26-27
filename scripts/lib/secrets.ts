@@ -49,7 +49,7 @@ export function shannonEntropy(text: string): number {
   return bits;
 }
 
-const PLACEHOLDER = /(?:x{4,}|\*{3,}|\.{3}|your[_-]|example|placeholder|changeme|dummy|sample|<[^>]*>|\$\{|\{\{)/i;
+const PLACEHOLDER = /^(?:your[_-]|(?:example|placeholder|changeme|dummy|sample)(?:[_-]|$)|x+$)/i;
 
 /** True when a value is obviously documentation text rather than a credential. */
 export function looksLikePlaceholder(value: string): boolean {
@@ -62,25 +62,28 @@ export const DETECTORS: readonly Detector[] = [
   {
     type: "OpenAI API key",
     pattern: new RegExp(`(?<![A-Za-z0-9_-])sk-(?!ant-)(?:(?:proj|svcacct|admin)-)?${B64URL}{32,}`, "g"),
-    accept: ([match]) => !looksLikePlaceholder(match),
   },
   { type: "Google API key", pattern: /(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])/g },
+  {
+    type: "GitHub App installation token",
+    pattern: new RegExp(`(?<![A-Za-z0-9_])ghs_[A-Za-z0-9]{1,32}_eyJ${B64URL}{8,}\\.eyJ${B64URL}{8,}\\.${B64URL}{8,}`, "g"),
+  },
   { type: "GitHub token", pattern: /(?<![A-Za-z0-9_])gh[pousr]_[A-Za-z0-9]{36,255}/g },
   { type: "GitHub fine-grained token", pattern: /(?<![A-Za-z0-9_])github_pat_[A-Za-z0-9_]{22,255}/g },
   // Vercel prefixes: vcp_ personal, vci_ integration, vca_ access, vcr_ refresh, vck_ AI Gateway; blob read/write.
-  { type: "Vercel token", pattern: /(?<![A-Za-z0-9_])vc[piarkx]_[A-Za-z0-9]{24,}/g },
+  { type: "Vercel token", pattern: /(?<![A-Za-z0-9_])vc[piark]_[A-Za-z0-9]{24,}/g },
   { type: "Vercel Blob token", pattern: /(?<![A-Za-z0-9_])vercel_blob_rw_[A-Za-z0-9]+_[A-Za-z0-9]+/g },
   {
     type: "Vercel token",
     // Older Vercel tokens are 24 bare alphanumerics, so require the variable name beside them.
-    pattern: /VERCEL_(?:API_)?TOKEN["']?\s*[:=]\s*["']?[A-Za-z0-9]{24}(?![A-Za-z0-9])/g,
-    accept: ([match]) => !looksLikePlaceholder(match),
+    pattern: /VERCEL_(?:API_)?TOKEN["']?\s*[:=]\s*["']?([A-Za-z0-9]{24})(?![A-Za-z0-9])/g,
+    accept: ([, value]) => !!value && !looksLikePlaceholder(value),
   },
   { type: "AWS access key ID", pattern: /(?<![A-Z0-9])(?:AKIA|ASIA)[0-9A-Z]{16}(?![A-Z0-9])/g },
   {
     type: "AWS secret access key",
-    pattern: /aws_?secret_?access_?key["']?\s*[:=]\s*["']?[A-Za-z0-9/+=]{40}(?![A-Za-z0-9/+=])/gi,
-    accept: ([match]) => !looksLikePlaceholder(match),
+    pattern: /aws_?secret_?access_?key["']?\s*[:=]\s*["']?([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])/gi,
+    accept: ([, value]) => !!value && !looksLikePlaceholder(value),
   },
   { type: "Supabase secret key", pattern: /(?<![A-Za-z0-9_])sb_secret_[A-Za-z0-9_-]{20,}/g },
   {
@@ -93,12 +96,13 @@ export const DETECTORS: readonly Detector[] = [
   {
     type: "High-entropy key assignment",
     // name = "value": the value must be long, mixed letters and digits, and not a reference or placeholder.
-    pattern: /(?:api[_-]?key|apikey|secret(?:[_-]?key)?|access[_-]?key|auth[_-]?token|access[_-]?token|private[_-]?key|client[_-]?secret|password|passwd)[A-Za-z0-9_]*["']?\s*[:=]\s*["']([A-Za-z0-9_\-+/=.]{20,})["']/gi,
+    pattern: /(?:api[_-]?key|secret(?:[_-]?key)?|access[_-]?key|auth[_-]?token|access[_-]?token|private[_-]?key|client[_-]?secret|password|passwd)[A-Za-z0-9_]*["']?\s*[:=]\s*(["']?)([A-Za-z0-9_\-+/=.]{20,})\1(?![A-Za-z0-9_\-+/=.])/gi,
     accept: (match) => {
-      const value = match[1] ?? "";
+      const value = match[2] ?? "";
       return (
         /[A-Za-z]/.test(value) && /\d/.test(value) &&
         !looksLikePlaceholder(value) && !/^(?:https?:|\/|\.|process\.env|import\.meta)/.test(value) &&
+        !value.startsWith("sb_publishable_") && decodeJwtPayload(value)?.role !== "anon" &&
         shannonEntropy(value) >= 3.8
       );
     },
@@ -112,10 +116,10 @@ export interface AllowEntry {
   fingerprint: string;
   /** Why this is not a secret. Required, so every exception is reviewable. */
   reason: string;
-  /** Optional: only allow the match in this file (exact path). Narrower is safer. */
-  file?: string;
-  /** Optional: only allow the match in a commit whose hash starts with this. */
-  commit?: string;
+  /** Exact repository-relative path. */
+  file: string;
+  /** Full hash of the commit that produced the finding. */
+  commit: string;
 }
 
 export interface Where {
@@ -127,8 +131,7 @@ export interface Where {
 export function isAllowed(finding: SecretFinding, where: Where, allow: readonly AllowEntry[]): boolean {
   return allow.some((entry) =>
     entry.type === finding.type && entry.fingerprint === finding.fingerprint &&
-    (!entry.file || entry.file === where.file) &&
-    (!entry.commit || (where.commit !== undefined && where.commit.startsWith(entry.commit))));
+    entry.file === where.file && entry.commit === where.commit);
 }
 
 export function fingerprint(text: string): string {
