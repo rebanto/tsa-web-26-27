@@ -8,7 +8,7 @@ import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { E6Receipt } from "../../figures/E6Receipt";
-import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import CaseClose from "../../components/ethics/CaseClose.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
@@ -54,7 +54,7 @@ const position = cases.findIndex((l) => l.id === lesson.id) + 1;
         <p class="e6-paper__meta">Every line has a source and a date</p>
       </header>
       <E6Receipt client:visible />
-      {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
+      {lesson.figure.howItWorks && <p class="details-row"><DetailsLink to="details-how">How this works</DetailsLink></p>}
       <p class="e6-paper__foot">Keep this receipt. Policies change.</p>
     </div>
   </div>

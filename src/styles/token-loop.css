@@ -1,0 +1,117 @@
+/*
+ * F3 station 4: the generation loop on the recorded Mars reply (src/figures/TokenLoop.tsx).
+ * Phones: In → Model → Out stacked with arrows. From 900px: three columns, like a
+ * pipeline diagram. Bars reuse the next-token fan's styles (next-token.css).
+ */
+.loop {
+  --fan-columns: minmax(5.25rem, 29%) minmax(0, 1fr) 4rem;
+  display: grid;
+  gap: var(--space-3);
+}
+.loop__title { margin: 0; font-weight: 650; }
+.loop__tag {
+  margin-right: var(--space-1);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-1);
+  color: var(--accent);
+  font-size: var(--step--2);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.loop__machine {
+  display: grid;
+  gap: 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.loop__stage { position: relative; min-width: 0; }
+.loop__stage + .loop__stage::before {
+  content: "↓";
+  position: absolute;
+  top: -1.55rem;
+  left: var(--space-3);
+  font-weight: 700;
+}
+.loop__label {
+  margin: 0 0 var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--step--2);
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.loop__input {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  overflow-wrap: anywhere;
+}
+.loop__prompt { color: var(--ink-muted); font-size: var(--step--1); }
+.loop__fed { display: inline; }
+.loop__tile {
+  display: inline-block;
+  margin: 2px 0 2px 4px;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-1);
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+.loop__stage--model .loop__model {
+  margin: 0;
+  padding: var(--space-3);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-2);
+  font-size: var(--step--1);
+}
+.loop__bars { margin-bottom: var(--space-1); }
+.loop__empty, .loop__back { margin: 0; color: var(--ink-muted); font-size: var(--step--1); }
+.loop__back span[aria-hidden] { color: var(--accent); font-weight: 700; }
+.loop__status { margin: 0; min-height: 1.5em; font-size: var(--step--1); }
+.loop__status:focus { outline: none; }
+.loop__status:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.loop__controls { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.loop__predict {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px dashed var(--control);
+  border-radius: var(--radius-2);
+}
+.loop__predict legend { padding: 0 var(--space-1); }
+.loop__predict .mc-list { margin-block: var(--space-3); }
+.loop__verdict { margin: 0; padding-left: var(--space-3); border-left: 3px solid var(--accent); }
+.loop__result {
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--ink);
+}
+.loop__result > p { max-width: var(--measure); }
+.loop__reply { margin: 0 0 var(--space-2); font-size: var(--step-1); font-weight: 650; }
+.loop__picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loop__tile[data-new] { animation: loop-feed var(--duration-2, 220ms) var(--ease, ease-out); }
+  .loop__bars .fan__fill { transition: width var(--duration-2, 220ms) var(--ease, ease-out); }
+}
+@keyframes loop-feed {
+  from { transform: translateY(1.25rem); opacity: 0; }
+}
+
+@media (min-width: 900px) {
+  .loop__machine { grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.6fr) minmax(0, 1.3fr); gap: 0 2rem; align-items: start; }
+  .loop__stage + .loop__stage::before { content: "→"; top: 1.6rem; left: -1.5rem; }
+}

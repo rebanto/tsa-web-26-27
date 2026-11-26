@@ -7,7 +7,6 @@
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import { SAMPLE_HEADLINES } from "../../figures/f2-sample-headlines";
-import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
@@ -62,9 +61,8 @@ const heldBack = SAMPLE_HEADLINES.filter((h) => h.set === "test").length;
 
     <section class="fx-lab__stage" aria-label={`Fig. ${lesson.figure.number}: ${lesson.figure.title}`}>
       <p class="fx-lab__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
-      <F2ClassifierDemo client:visible>
-        {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} bodyOnly />}
-      </F2ClassifierDemo>
+      {/* Its How this works (live weights) opens in the Details sheet, beside the panel below. */}
+      <F2ClassifierDemo client:visible />
     </section>
 
     <section class="fx-lab__note fx-lab__note--obs" aria-labelledby="lab-observations">

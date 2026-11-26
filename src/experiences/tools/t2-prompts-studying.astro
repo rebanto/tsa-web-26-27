@@ -9,6 +9,9 @@ import { recordedOutput } from "../../core/recorded";
 import { citeSourcesInHtml } from "../../core/source-notes";
 import "../../styles/tools.css";
 import "../../styles/t2-workbench.css";
+import "../../styles/prompt-golf.css";
+import { PromptGolf } from "../../figures/PromptGolf";
+import { GOLF_SPECS, golfRound } from "../../figures/t2-golf";
 
 type Props = WorkshopProps;
 const { lesson } = Astro.props;
@@ -39,6 +42,9 @@ const rounds = [
   },
 ];
 const model = rounds[0]!.lanes[0]!.capture.model;
+// Prompt golf replays the same three recordings: which words bought which parts of each reply.
+const golf = GOLF_SPECS.map((spec) => ({ spec, capture: recordedOutput(spec.id) }));
+const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
 ---
 
 <article class="tk t2w" data-lesson={lesson.id}>
@@ -57,6 +63,7 @@ const model = rounds[0]!.lanes[0]!.capture.model;
 
   <nav class="t2w__rounds" aria-label="Rounds on the workbench">
     {rounds.map((round) => <a href={`#t2-${round.id}`}><small>{round.name}</small><span>{round.title}</span></a>)}
+    <a href="#t2-golf"><small>Round 3</small><span>Prompt golf</span></a>
   </nav>
 
   {rounds.map((round) => (
@@ -87,6 +94,21 @@ const model = rounds[0]!.lanes[0]!.capture.model;
       )}
     </section>
   ))}
+
+  <section class="t2w__round" id="t2-golf" aria-labelledby="t2-golf-title">
+    <header class="t2w__round-head">
+      <p class="tk-tag">Round 3</p>
+      <h2 id="t2-golf-title">Prompt golf: what did each word buy?</h2>
+      <p>In golf, fewer strokes win. Here a stroke is a word in the prompt. Pick a prompt, then tap a clause or a hole to light up the part of the reply it bought. Which words would you keep?</p>
+    </header>
+    <PromptGolf client:visible rounds={golfRounds} />
+    <div class="golf__prov">
+      {golf.map(({ spec, capture }) => (
+        <div><p class="golf__prov-name">{spec.name}</p><ProvenanceCard output={capture} hideOutput /></div>
+      ))}
+    </div>
+    <p class="t2w__footnote">The highlights are our reading of the three recordings above, one run each. The game idea comes from <a href="https://promptgolf.app/">Prompt Golf</a>.</p>
+  </section>
 
   <section class="t2w__why" aria-label="What changed and how to check it">
     <div class="t2w__check">

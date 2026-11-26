@@ -9,12 +9,14 @@ import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import E5BiasCases from "../../figures/E5BiasCases.astro";
-import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import CaseClose from "../../components/ethics/CaseClose.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import "../../styles/ethics-case.css";
 import "../../styles/e5-explorer.css";
+import "../../styles/e5-moral.css";
+import { MoralPairs } from "../../figures/MoralPairs";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 interface Props {
@@ -51,13 +53,20 @@ const position = cases.findIndex((l) => l.id === lesson.id) + 1;
     </div>
   </header>
 
+  <section class="e5-car" aria-labelledby="e5-car-title">
+    <p class="case-page-kicker">Warm-up · not scored</p>
+    <h2 id="e5-car-title">Program the car first</h2>
+    <p class="e5-car__intro">Before the data: a self-driving car&apos;s brakes fail, and someone has to write the rule for who it spares. Write it yourself, one choice at a time, then compare it with millions of people&apos;s choices. In the style of MIT&apos;s <a href="https://www.moralmachine.net/">Moral Machine</a>.</p>
+    <MoralPairs client:visible sourceHref="/references/#awad-2018-moral-machine" />
+  </section>
+
   <section class="e5-desk" aria-labelledby="e5-desk-title">
     <div class="e5-desk__intro">
       <h2 id="e5-desk-title">{files?.title ?? "Open the case files"}</h2>
       {files?.before && <div class="case-page-prose" set:html={files.before} />}
     </div>
     <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
-    {lesson.figure.howItWorks && <HowThisWorks panel={lesson.figure.howItWorks} />}
+    {lesson.figure.howItWorks && <p class="details-row"><DetailsLink to="details-how">How this works</DetailsLink></p>}
     {files?.after && <div class="case-page-prose" set:html={files.after} />}
   </section>
 

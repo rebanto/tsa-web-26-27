@@ -29,6 +29,8 @@ export interface SiteHeaderProps {
   runningHead?: {
     full: string;
     short: string;
+    /** Lesson pages: show the Details control that opens the lesson's Details sheet. */
+    details?: boolean;
   };
 }
 
@@ -230,12 +232,19 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
 /**
  * The running head as a breadcrumb line: on a lesson, the section name links
  * back to the section index; the rest is plain metadata.
+ *
+ * It sits between the header and <main>, outside both, so it needs its own
+ * landmark: a "Breadcrumb" nav on lessons. Elsewhere (About, Cheat sheet,
+ * References, Play, 404) it has no link and only repeats the page's <title>
+ * and h1, so screen readers skip it instead of reading the page name twice.
+ * It stays in place rather than moving into <main>, because lesson and
+ * section styles align it by its position and its `.page` wrapper.
  */
 function RunningHead({
   runningHead,
   currentPath,
 }: {
-  runningHead: { full: string; short: string };
+  runningHead: { full: string; short: string; details?: boolean };
   currentPath: string;
 }) {
   const parent = SECTIONS.find((s) => currentPath.startsWith(`/${s}/`) && currentPath !== `/${s}/`);
@@ -261,13 +270,27 @@ function RunningHead({
       </>
     );
   };
+  const line = (
+    <p className="running-head__line">
+      <span className="running-head__full">{render(runningHead.full)}</span>
+      <span className="running-head__short">{render(runningHead.short)}</span>
+    </p>
+  );
   return (
     <div className="running-head">
       <div className="page">
-        <p className="running-head__line">
-          <span className="running-head__full">{render(runningHead.full)}</span>
-          <span className="running-head__short">{render(runningHead.short)}</span>
-        </p>
+        {parent ? <nav aria-label="Breadcrumb">{line}</nav> : <div aria-hidden="true">{line}</div>}
+        {runningHead.details && (
+          // Opens the lesson's Details sheet (src/components/lesson/LessonDetails.astro), whose
+          // script handles the click. It stays hidden until that script is ready.
+          <button type="button" className="running-head__details" data-details-open="" aria-haspopup="dialog" aria-controls="lesson-details">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+              <rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
+              <path d="M9.5 2.5v11" stroke="currentColor" strokeWidth="1.25" />
+            </svg>
+            Details
+          </button>
+        )}
       </div>
     </div>
   );

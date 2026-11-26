@@ -67,7 +67,7 @@ checks:
     outcome: "In the version of the GRE that ETS studied, e-rater checked a human rater's score. A large disagreement sent the essay to additional human raters. ETS reports that this protected reported scores from the group gaps it observed. Other versions of the scorer narrowed some gaps and widened others."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "A teacher checking every essay takes the time the grader was meant to save. Testing group by group needs enough essays from each group to tell a real gap from chance, and one school may not have them."
-sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016, ramineni-williamson-2018, petrov-2023, flores-200-dev-352]
+sources: [awad-2018-moral-machine, propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016, ramineni-williamson-2018, petrov-2023, flores-200-dev-352]
 terms: ["Five Ethical Lenses", False positive]
 ---
 
