@@ -78,3 +78,13 @@
 - term: Prompt injection
   short: Text that tries to make a model ignore or change its instructions. It can come from a user's message or hide in content the model reads.
   lessons: [t5-prompt-injection]
+
+- term: Embedding
+  short: A vector, or list of numbers, that a model uses to represent something such as a token.
+  seeAlso: [Token, Cosine similarity]
+  lessons: [f8-embeddings]
+
+- term: Cosine similarity
+  short: A score for how closely two vectors point in the same direction. A score of 1 means they point in the same direction.
+  seeAlso: [Embedding]
+  lessons: [f8-embeddings]
