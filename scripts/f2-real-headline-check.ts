@@ -104,7 +104,7 @@ for (const field of ["postText", "targetTitle"] as const) {
   const normal = points.filter((p) => p.label === 0);
   if (field === "postText" && process.argv.includes("--write-chart")) writeChart(clickbait, normal);
 
-  console.log(`\n${field}: ${points.length} posts, ${clickbait.length} labeled clickbait by the annotators' mean`);
+  console.log(`\n${field}: ${points.length} posts, ${clickbait.length} labeled clickbait (truthClass: at least 3 of 5 annotators)`);
   for (const [name, group] of [["clickbait", clickbait], ["normal", normal]] as const) {
     const origin = group.filter((p) => p.x === 0 && p.y === 0).length;
     const caps = group.filter((p) => p.x > 0).length;
