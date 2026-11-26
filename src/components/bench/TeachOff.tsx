@@ -37,7 +37,8 @@ function Picker({ player, onDone }: { player: string; onDone: (ids: string[]) =>
   return (
     <section className="bn-pick" aria-labelledby="bn-pick-title">
       <h2 id="bn-pick-title" className="bn-pick__title" tabIndex={-1} ref={headingRef}>{player}: pick {DUEL_PICKS} reviews to teach</h2>
-      <p className="bn-pick__lede">Your model learns only from these {DUEL_PICKS}. Then it takes a test of {DUEL_QUIZ.length} new reviews you can't see yet.</p>
+      <p className="bn-pick__lede">If every pizza review you pick is Positive, pizza can become a shortcut. Try picking praise and complaints about the same food so words like <span className="mono">fresh</span> and <span className="mono">soggy</span> can carry more weight.</p>
+      <p className="bn-tag-line"><span className="bn-tag">Made-up examples</span> Include at least one Positive and one Negative review.</p>
       <ul className="bn-pick__grid">
         {DUEL_POOL.map((e) => {
           const on = chosen.includes(e.id);
@@ -60,7 +61,6 @@ function Picker({ player, onDone }: { player: string; onDone: (ids: string[]) =>
           Lock in
         </button>
       </div>
-      <p className="bn-tag-line"><span className="bn-tag">Made-up examples</span> Labels are given. Your move is choosing which ones teach best.</p>
     </section>
   );
 }
@@ -160,6 +160,7 @@ export function TeachOff() {
         )}
       </h2>
 
+      <p className="bn-tag-line"><span className="bn-tag">Made-up test reviews</span></p>
       <div className="bn-test-table" role="table" aria-label="The hidden test" style={{ "--players": players.length } as CSSProperties}>
         <div role="row" className="bn-test-table__row bn-test-table__row--head">
           <span role="columnheader">Test review</span>
@@ -186,7 +187,7 @@ export function TeachOff() {
       </div>
 
       <p className="bn-reveal__lesson">
-        Picks that put each food in one label teach the food as a clue. Picks that show the same food with both labels make the opinion words decide.
+        Compare the clues with the reviews you picked. Did the model rely on words about the food or words about how it tasted?
       </p>
       <div className="bn-setup__go">
         <button type="button" className="button bn-big" data-variant="primary" onClick={() => start(mode)}>{mode === "duel" ? "Rematch" : "Try other picks"}</button>

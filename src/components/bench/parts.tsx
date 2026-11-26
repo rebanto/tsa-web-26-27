@@ -62,11 +62,10 @@ export function ClueChart({ model, limit = 6, caption, highlight = [] }: {
   );
 }
 
-/** One quiz review: the text with counted words marked, the model's call and the deciding clues. */
+/** One quiz review with its expected label and the strongest clues in the score. */
 export function JudgedReview({ result }: { result: QuizResult }) {
   const { example, verdict, correct } = result;
-  const counted = verdict.evidence.filter((e) => e.counted);
-  const deciding = [...new Map(counted.map((e) => [e.word, e])).values()]
+  const deciding = verdict.evidence.filter((e) => e.counted && Math.abs(e.weight) >= 1e-9)
     .sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))
     .slice(0, 2);
   const unseen = [...new Set(verdict.evidence.filter((e) => e.reason === "unseen").map((e) => e.word))];
@@ -78,14 +77,14 @@ export function JudgedReview({ result }: { result: QuizResult }) {
         <p className="bn-judged__call">
           <span className="visually-hidden">{correct ? "Right. " : "Wrong. "}</span>
           Model: {verdict.label ? <LabelTag label={verdict.label} /> : <span className="bn-label">Can't decide</span>}
-          <span className="bn-judged__truth"> · a person would say {LABEL_NAME[example.label]}</span>
+          <span className="bn-judged__truth"> · our label: {LABEL_NAME[example.label]}</span>
         </p>
         <p className="bn-judged__why">
           {deciding.length > 0
-            ? <>Deciding clues: {deciding.map((e, i) => (
+            ? <>Strongest clues: {deciding.map((e, i) => (
               <span key={e.word}>{i > 0 && ", "}<span className="mono">{e.word}</span> ({odds(e.weight)} {e.weight > 0 ? "Positive" : "Negative"})</span>
             ))}</>
-            : "No word it knows. It went with the label you taught more often."}
+            : verdict.label ? "No word pushed either way. The more common training label won." : "No word pushed either way, and both labels were taught equally often."}
           {unseen.length > 0 && <> · never seen: {unseen.map((w, i) => <span key={w}>{i > 0 && ", "}<span className="mono">{w}</span></span>)}</>}
         </p>
       </div>
