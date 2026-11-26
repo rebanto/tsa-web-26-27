@@ -1,0 +1,33 @@
+/* F7 experience: a tuning bench (src/experiences/fundamentals/f7-neurons-weights.astro). Built at 360px first. */
+.fx-bench { max-width: 90rem; margin-inline: auto; }
+.fx-bench__head { display: grid; gap: var(--space-3); padding-bottom: var(--space-5); border-bottom: 2px solid var(--ink); }
+.fx-bench h1 { max-width: 30ch; }
+.fx-bench h2 { margin: 0 0 var(--space-3); font-size: var(--step-2); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
+.fx-bench__spec {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  margin: var(--space-2) 0 0;
+  border-top: var(--hairline);
+  border-left: var(--hairline);
+}
+.fx-bench__spec > div { padding: var(--space-2) var(--space-3); border-right: var(--hairline); border-bottom: var(--hairline); min-width: 0; }
+.fx-bench__spec dt { font-family: var(--font-mono); font-size: var(--step--2); color: var(--ink-muted); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.fx-bench__spec dd { margin: 2px 0 0; font-size: var(--step--1); font-weight: 650; overflow-wrap: break-word; }
+.fx-bench__intro { margin-top: var(--space-6); }
+.fx-bench__stage {
+  min-width: 0;
+  margin: var(--space-6) calc(-1 * var(--gutter) + 4px) 0;
+  padding: var(--space-4) var(--space-3);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-3);
+  background: var(--paper-sunk);
+}
+.fx-bench__fig { margin: 0 0 var(--space-4); color: var(--ink-muted); font-size: var(--step--1); }
+.fx-bench__fig .mono { margin-inline-end: var(--space-2); color: var(--ink); font-weight: 650; }
+.fx-bench__how { margin: var(--space-5) 0 0; }
+.fx-bench__xor { margin-top: var(--space-7); padding-top: var(--space-5); border-top: var(--hairline); }
+.fx-bench__xor > .fx-prose + h2 { margin-top: var(--space-6); }
+.fx-bench__stage--xor { margin-block: var(--space-5) var(--space-6); border-top-color: var(--ink); }
+@media (min-width: 600px) {
+  .fx-bench__stage { margin-inline: 0; padding: var(--space-5); }
+}

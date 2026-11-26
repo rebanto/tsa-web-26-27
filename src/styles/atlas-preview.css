@@ -1,0 +1,193 @@
+/* Home: the Fundamentals course map in miniature. Same marks as the full map: solid = has labs, dashed = planned. */
+.atlas-preview {
+  --branch-indent: var(--space-6);
+  --branch-rail: var(--space-2);
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: var(--hairline);
+}
+
+.atlas-preview__head h3 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.atlas-preview__head p {
+  max-width: 30rem;
+  margin: var(--space-1) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+.atlas-preview__head a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  font-weight: var(--weight-strong);
+}
+
+.atlas-preview__map {
+  min-width: 0;
+}
+
+.atlas-preview__root {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-inline-start: 2px solid var(--ink);
+  font-weight: var(--weight-heading);
+}
+
+.atlas-preview__fan {
+  display: none;
+}
+
+.atlas-preview__branches {
+  max-width: none;
+  margin: 0;
+  padding: 0 0 0 var(--branch-indent);
+  list-style: none;
+}
+
+.atlas-preview__branches li {
+  position: relative;
+  margin: 0;
+  padding-top: var(--space-1);
+}
+
+/* Phone rails: trunk plus an elbow into each row, as on the full map. */
+.atlas-preview__branches li::before,
+.atlas-preview__branches li::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: calc(var(--branch-rail) - var(--branch-indent));
+  width: calc(var(--branch-indent) - var(--branch-rail));
+  border-inline-start: 1px solid var(--control);
+}
+
+.atlas-preview__branches li:not(:last-child)::before {
+  inset-block: 0;
+}
+
+.atlas-preview__branches li::after {
+  top: 0;
+  height: calc(var(--space-1) + var(--tap) / 2);
+  border-bottom: 1px solid var(--control);
+  border-end-start-radius: var(--radius-3);
+}
+
+.atlas-preview__branches a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-3);
+  border: 1px dashed var(--control);
+  border-radius: var(--radius-2);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.2;
+  text-decoration: none;
+  transition: border-color var(--duration-1) var(--ease);
+}
+
+.atlas-preview__branches [data-published] a {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
+}
+
+.atlas-preview__branches a:hover {
+  border-color: var(--accent);
+}
+
+.atlas-preview__branches a:hover span {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.atlas-preview__branches span {
+  min-width: 0;
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.atlas-preview__branches small {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.atlas-preview__branches [data-published] small {
+  color: var(--accent-strong);
+}
+
+@media (min-width: 64rem) {
+  .atlas-preview {
+    grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .atlas-preview__root {
+    width: max-content;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+    border-inline-start: 0;
+    border-bottom: var(--hairline);
+  }
+
+  .atlas-preview__fan {
+    display: block;
+    width: 100%;
+    height: var(--space-6);
+  }
+
+  .atlas-preview__fan path {
+    fill: none;
+    stroke: var(--control);
+    stroke-width: 1px;
+    stroke-dasharray: 3 3;
+  }
+
+  .atlas-preview__fan path[data-published] {
+    stroke: var(--ink-muted);
+    stroke-width: 1.5px;
+    stroke-dasharray: none;
+  }
+
+  .atlas-preview__branches {
+    display: flex;
+    padding: 0;
+  }
+
+  .atlas-preview__branches li {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    padding: 0 var(--space-1);
+  }
+
+  .atlas-preview__branches li::before,
+  .atlas-preview__branches li::after {
+    content: none;
+  }
+
+  .atlas-preview__branches a {
+    flex: 1;
+    flex-direction: column;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--space-8);
+    padding: var(--space-2);
+  }
+
+  .atlas-preview__branches span {
+    font-size: var(--step--1);
+  }
+}

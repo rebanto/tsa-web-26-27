@@ -4,7 +4,7 @@ id: f9-pixels-convolution
 section: fundamentals
 order: 9
 title: "Pixels & filters: how a computer finds edges"
-status: draft
+status: shipped
 predict: "The vertical-edge filter takes the column of pixels on the right of each spot minus the column on its left. You slide it across a thin white vertical line on black. Where does its output map light up?"
 predictChoices:
   - label: "Right on the line"

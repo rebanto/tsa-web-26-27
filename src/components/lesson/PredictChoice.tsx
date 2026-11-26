@@ -10,7 +10,7 @@ export interface PredictChoiceProps {
   lessonId: string;
   question: string;
   choices: { label: string; reply: string }[];
-  confirm?: boolean;
+  confirmChoice?: boolean;
 }
 
 const key = (lessonId: string) => `syw:predict:${lessonId}`;
@@ -37,20 +37,24 @@ export function usePrediction(lessonId: string) {
   return useSyncExternalStore(subscribe, () => readPrediction(lessonId), () => null);
 }
 
-export function PredictChoice({ lessonId, question, choices, confirm = false }: PredictChoiceProps) {
+export function useValidPrediction(lessonId: string, choiceCount: number) {
   const saved = usePrediction(lessonId);
-  const picked = saved !== null && Number.isInteger(saved) && saved >= 0 && saved < choices.length ? saved : null;
-  const [selection, setSelection] = useState<number | null>(null);
+  return saved !== null && Number.isInteger(saved) && saved >= 0 && saved < choiceCount ? saved : null;
+}
+
+export function PredictChoice({ lessonId, question, choices, confirmChoice = false }: PredictChoiceProps) {
+  const picked = useValidPrediction(lessonId, choices.length);
+  const [pending, setPending] = useState<number | null>(null);
   const replyRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (confirmChoice && pending !== null && picked !== null) replyRef.current?.focus();
+  }, [confirmChoice, pending, picked]);
 
   useEffect(() => {
     const next = document.querySelector<HTMLButtonElement>("[data-prediction-next]");
     if (next && picked !== null) next.textContent = "Continue";
   }, [picked]);
-
-  useEffect(() => {
-    if (confirm && selection !== null && picked !== null) replyRef.current?.focus();
-  }, [confirm, selection, picked]);
 
   function choose(i: number) {
     try {
@@ -67,17 +71,23 @@ export function PredictChoice({ lessonId, question, choices, confirm = false }: 
         <legend className="predict__question">{question}</legend>
         {choices.map((c, i) => (
           <label key={i} className="predict__choice">
-            <input type="radio" name={`predict-${lessonId}`} checked={(picked ?? selection) === i} onChange={() => confirm ? setSelection(i) : choose(i)} />
+            <input type="radio" name={`predict-${lessonId}`} checked={(picked ?? pending) === i} onChange={() => confirmChoice ? setPending(i) : choose(i)} />
             <span>{c.label}</span>
           </label>
         ))}
-        {confirm && picked === null && (
-          <button type="button" className="button" disabled={selection === null} onClick={() => selection !== null && choose(selection)}>
-            Lock in prediction
-          </button>
-        )}
       </fieldset>
-      <p className="predict__reply" ref={replyRef} tabIndex={confirm ? -1 : undefined} role="status" data-shown={picked !== null || undefined}>
+      {confirmChoice && (
+        <button
+          type="button"
+          className="button predict__confirm"
+          disabled={picked === null && pending === null}
+          aria-disabled={picked !== null}
+          onClick={() => { if (picked === null && pending !== null) choose(pending); }}
+        >
+          {picked === null ? "Lock in my prediction" : "Prediction saved"}
+        </button>
+      )}
+      <p className="predict__reply" ref={replyRef} tabIndex={confirmChoice ? -1 : undefined} role="status" data-shown={picked !== null || undefined}>
         {picked !== null && (
           <>
             <strong>Your prediction: {choices[picked]!.label}</strong> {choices[picked]!.reply}

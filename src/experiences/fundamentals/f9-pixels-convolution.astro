@@ -39,7 +39,7 @@ const steps = lessonSteps(await Astro.slots.render("default"), lesson);
     <F9Convolution client:visible lessonId={lesson.id}>
       <div slot="pixels" set:html={stepHtml(steps, "Pixels are numbers")} />
       <div slot="predict">
-        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirm />}
+        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice />}
       </div>
       <div slot="slide" set:html={stepHtml(steps, "Slide one filter")} />
       <div slot="compare" set:html={stepHtml(steps, "Compare filters")} />
