@@ -20,9 +20,10 @@ export function initLessonDetails(doc: Document = document): void {
 
   moveRecordings(doc, dialog);
 
-  const open = (target?: string | null) => {
+  const open = (target?: string | null, from?: HTMLElement) => {
+    // Safari doesn't focus a button or link on click, so prefer the control that was clicked.
     const active = doc.activeElement;
-    opener = active instanceof HTMLElement && active !== doc.body ? active : null;
+    opener = from ?? (active instanceof HTMLElement && active !== doc.body ? active : null);
     if (!dialog.open) dialog.showModal();
     const part = target ? doc.getElementById(target) : null;
     if (part && dialog.contains(part)) {
@@ -44,7 +45,7 @@ export function initLessonDetails(doc: Document = document): void {
     const trigger = el.closest<HTMLElement>("[data-details-open]");
     if (trigger && !dialog.contains(trigger)) {
       event.preventDefault();
-      open(trigger.dataset.detailsOpen || null);
+      open(trigger.dataset.detailsOpen || null, trigger);
       return;
     }
 
@@ -66,7 +67,7 @@ export function initLessonDetails(doc: Document = document): void {
       const entry = doc.getElementById(`details-term-${slug}`);
       if (entry && dialog.contains(entry)) {
         event.preventDefault();
-        open(entry.id);
+        open(entry.id, term);
       }
     }
   });
