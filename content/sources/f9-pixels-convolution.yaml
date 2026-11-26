@@ -1,5 +1,5 @@
 # Sources for F9 Pixels & filters (draft). Each one opened and read on the date given.
-# cspell:ignore Bottou Haffner Turko Shaikh Kahng Hohman ConvNets Courville
+# cspell:ignore Bottou Haffner Turko Shaikh Kahng Hohman ConvNets Courville convnets convolutional goodfellow lecun Goodfellow Krizhevsky Crossref Gabor TVCG grayscale CONV
 
 - id: cs231n-image-classification
   kind: web

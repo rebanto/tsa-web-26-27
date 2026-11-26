@@ -1,3 +1,4 @@
+// cspell:ignore conv grayscale Goodfellow
 /**
  * F9 figure 4.9: pixels and convolution. The real arithmetic the page runs.
  *

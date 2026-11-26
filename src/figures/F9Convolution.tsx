@@ -1,3 +1,4 @@
+// cspell:ignore conv grayscale
 /**
  * F9 figure 4.9: pixels and convolution, in three parts that share one drawing.
  *
@@ -130,15 +131,17 @@ function DrawingBoard({ picture, drawingName, onChange, onPreset }: {
   const [focused, setFocused] = useState(false);
   const drawing = useRef(false);
   const gridRef = useRef<HTMLDivElement>(null);
-  const latest = useRef(picture);
-  latest.current = picture;
+  // The picture as painted so far in this drag (state updates land after the next render).
+  const latest = useRef<number[]>([]);
 
   const value = PENS[pen]!.value;
   const lit = picture.filter((v) => v > 0).length;
 
-  function paintAt(index: number) {
-    if (latest.current[index] === value) return;
-    const next = [...latest.current];
+  function paintAt(index: number, fresh = true) {
+    const base = fresh ? picture : latest.current;
+    latest.current = base;
+    if (base[index] === value) return;
+    const next = [...base];
     next[index] = value;
     latest.current = next;
     onChange(next);
@@ -167,7 +170,7 @@ function DrawingBoard({ picture, drawingName, onChange, onPreset }: {
     const cell = cellFrom(e);
     if (cell === null) return;
     setCursor(cell);
-    paintAt(cell);
+    paintAt(cell, false);
   }
   const stop = () => {
     drawing.current = false;

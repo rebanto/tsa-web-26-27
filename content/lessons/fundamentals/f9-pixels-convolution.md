@@ -1,5 +1,5 @@
 ---
-# cspell:ignore convolve LeNet
+# cspell:ignore convolve LeNet convnets convolutional goodfellow lecun grayscale
 id: f9-pixels-convolution
 section: fundamentals
 order: 9
