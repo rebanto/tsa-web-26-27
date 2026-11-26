@@ -20,23 +20,23 @@ const challenge = source("tsa-webmaster-challenge");
 const team = [
   {
     name: "Rebanto Nath",
-    did: "Team lead. Chose the stack, the name and the web address, dropped fixed roles so anyone could claim any task, and set up deploys. Directed the AI agents that drafted and checked lessons.",
+    did: "Led the team, chose the site’s name and software, set up publishing, and directed the AI-assisted writing and review.",
   },
   {
     name: "Aman Sreejesh",
-    did: "Built the first classifier demo and its Break It mode. Redesigned the site's look, then reworked it: a page of its own for every lesson, skill puzzles, the Human or AI? game and onboarding.",
+    did: "Built the first classifier demo, redesigned the site and gave lessons their own layouts. Added skill puzzles, the Human or AI? game and the start page.",
   },
   {
     name: "Aarav Nagar",
-    did: "Built the tokenizer activity and the recording setup, with phone checks. Made the first “show your work” redesign, built the Fundamentals course atlas and rebuilt References.",
+    did: "Built the tokenizer activity and recording setup. Designed the first paper-and-ink layout, built the Fundamentals course atlas and rebuilt References.",
   },
   {
     name: "Daivik",
-    did: "Shaped the early spec and visual direction, and built the walking skeleton: the first version of the site that ran end to end.",
+    did: "Shaped the early plan and visual direction, and built the first version that ran end to end.",
   },
   {
     name: "Sreyas Sabbani",
-    did: "Rewrote and tightened the philosophy the lessons follow, and added the official competition guides to the project.",
+    did: "Refined the teaching approach and added the official competition guides to the project.",
   },
 ];
 
@@ -45,7 +45,7 @@ const steps = [
   {
     when: "Nov 17–21",
     title: "One idea before any pages",
-    text: "We wrote down the idea above, the rules every lesson follows, and which mechanism explains each Tools and Ethics lesson.",
+    text: "We wrote down how to show the science behind each lesson and connect it to how people use AI.",
   },
   {
     when: "Nov 22–23",
@@ -56,13 +56,13 @@ const steps = [
   {
     when: "Nov 24",
     title: "Every lesson its own page",
-    text: "Aman's rework replaced one shared lesson template with a different experience per section: a lab bench for Fundamentals, a workshop for Tools and a casebook for Ethics. It also added puzzles and Human or AI?.",
-    prs: [53, 54],
+    text: "Aman's rework gave lessons their own layouts and distinct styles for each section. It added skill puzzles and the Human or AI? game.",
+    prs: [53],
   },
   {
     when: "Nov 25",
     title: "Calibration retired",
-    text: "Early versions asked how sure you were before each answer and charted it. The rework cut that step so each check asks one question about how the system works. XP for a check depends only on whether your first answer was right.",
+    text: "We retired the confidence dial and chart. Factual checks award XP when your first answer is right.",
     prs: [57],
   },
   {
@@ -74,20 +74,26 @@ const steps = [
   {
     when: "Nov 25–26",
     title: "Teach before test",
-    text: "We matched every check to the part of its lesson that teaches it. Where a check asked about something the lesson never had you try, we added a step that does, until every check was covered.",
+    text: "We matched each check to what its lesson teaches and added practice where the review found gaps.",
     prs: [56, 66, 67],
   },
   {
-    when: "Nov 24–26",
+    when: "Nov 26",
     title: "A map and a route",
-    text: "Aarav's course atlas lays Fundamentals out as branching courses and now sits open on the section page. A winding route puts practice stops between the lessons.",
+    text: "We put Aarav's branching course atlas on the Fundamentals page and added a learning route with practice stops.",
     prs: [34, 60, 70],
   },
   {
     when: "Nov 26",
     title: "The Workbench",
-    text: "Home now opens on an experiment: label four reviews, watch a real model train, then catch its mistake. Every hands-on experiment is on the Bench.",
+    text: "Home opens with a small experiment. Label four reviews, watch a model train, then catch its mistake. The Bench gathers the activities in one place.",
     prs: [73],
+  },
+  {
+    when: "Nov 26",
+    title: "Lesson connections",
+    text: "The Cheat Sheet shows which Fundamentals lessons explain the ideas used in Tools and Ethics.",
+    prs: [75],
   },
 ];
 ---
@@ -120,9 +126,6 @@ const steps = [
 
     <section aria-labelledby="team">
       <h2 id="team" class="ab-h2">Who we are</h2>
-      <p class="ab-intro">
-        Five of us have work in the project's history. Here is what each person's work there shows.
-      </p>
       <dl class="ab-facts">
         {team.map((person) => (
           <div>
@@ -139,31 +142,29 @@ const steps = [
         <div>
           <dt>Pages first</dt>
           <dd>
-            Astro builds every page as plain HTML, so lessons can be read before any script loads. React runs only the
-            parts you interact with. Every lesson, source and recording is checked against a schema when the site builds.
-            The full list of software and fonts is in the <a href="/references/#rf-credits">credits</a>.
+            Astro builds the pages and React powers interactive activities. We check lesson and source files and saved
+            recordings against a defined format. See the <a href="/references/#rf-credits">software and font credits</a>.
           </dd>
         </div>
         <div>
           <dt>Recorded once</dt>
           <dd>
-            Each model example was recorded one time from open-weights Qwen2.5 models running on our own computer, with
-            the prompt, settings and any edits written down.
+            We ran open-weights Qwen2.5 models locally and saved the lesson recordings with their prompts, settings and
+            any edits.
           </dd>
         </div>
         <div>
-          <dt>Checked every time</dt>
+          <dt>Project checks</dt>
           <dd>
-            Before a change goes live, one command checks the content, code rules, types, tests, spelling, the build,
-            every link inside the site and the size of its scripts.
+            One command runs the project’s checks for content, code, spelling, internal links and script size.
           </dd>
         </div>
         <div>
           <dt>With AI agents</dt>
           <dd>
-            Students wrote the lessons. AI agents (Anthropic's Claude and OpenAI's Codex) helped draft and edit the
-            wording and the code at the team lead's request, and checked sources against the originals. Source notes
-            say which agent checked them and when.
+            Our team set the direction. At the team lead’s request, Claude and Codex drafted and finalized lesson text,
+            built and reviewed code, and checked sources. The <a href="/references/#rf-paperwork">Plan of Work Log</a>
+            records agent contributions.
           </dd>
         </div>
       </dl>
@@ -172,8 +173,8 @@ const steps = [
     <section aria-labelledby="process">
       <h2 id="process" class="ab-h2">Our design process</h2>
       <p class="ab-intro">
-        Each step is a change in the <a href={REPO}>project's history</a>, in order. We haven't watched students use the site
-        or run a blind review, so we don't claim what it does for learning.
+        We tracked these changes in the <a href={REPO}>project’s history</a>. We haven’t tested the site with students or
+        held a blind review. We have yet to measure learning outcomes.
       </p>
       <ol class="ab-facts ab-steps">
         {steps.map((step) => (
@@ -207,31 +208,26 @@ const steps = [
         <div>
           <dt>The demos are real</dt>
           <dd>
-            ELIZA's rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
-            <em>How this works</em> panel with the code or equation it uses
-            {classifier ? (
+            ELIZA’s rules, the Markov word counts and the classifier run in your browser.
+            {classifier && (
               <>
-                , like{" "}
-                <a href={`${classifier.url}#how-this-works`}>the one under the classifier in {classifier.data.title}</a>.
+                {" "}Open Details in <a href={classifier.url}>{classifier.data.title}</a> to see how the classifier works.
               </>
-            ) : (
-              "."
             )}
           </dd>
         </div>
         <div>
           <dt>No live AI</dt>
           <dd>
-            Nothing on the site calls a language model. We recorded each model output once, so everyone sees the same
-            text and can check it, and nothing you type is sent to a model. Each recording names its model, date and
-            prompt.{" "}
+            The lessons use saved model replies so everyone can check the same examples. Your input stays out of model
+            calls. Each lesson recording identifies the model, date and prompt.{" "}
             <a href={`${REPO}/blob/main/docs/webmaster/recording-pipeline.md`}>Read how we recorded the examples</a>.
           </dd>
         </div>
         <div>
           <dt>AI examples are marked</dt>
           <dd>
-            The <em>Outline AI-written examples</em> switch in the footer outlines every labeled model recording on the
+            The <em>Outline AI-written examples</em> switch in the footer outlines labeled model recordings on the
             page, so you can tell our words from a model's at a glance.
           </dd>
         </div>
@@ -239,15 +235,14 @@ const steps = [
           <dt>One list of sources</dt>
           <dd>
             The notes beside each lesson and the <a href="/references/">References</a> page read from the same source
-            files. Facts about tools carry the date we checked them. The{" "}
-            <a href="/references/#rf-paperwork">TSA documentation</a> includes our Plan of Work Log.
+            files. Source notes give the dates for our tool checks.
           </dd>
         </div>
         <div>
-          <dt>Measured numbers only</dt>
+          <dt>Where the numbers come from</dt>
           <dd>
-            Every number comes from something we measured, like a recording or a count your browser makes, or from a
-            source we cite. If we couldn't measure it, we left the number out. Made-up examples are labeled as made up.
+            Numbers that describe AI behavior come from recordings, calculations you can inspect, or sources we cite.
+            We label made-up examples.
           </dd>
         </div>
         <div>
@@ -341,7 +336,7 @@ const steps = [
     font-size: var(--step--1);
     color: var(--ink-muted);
   }
-  .ab-step__prs {
+  .ab-step__prs a {
     white-space: nowrap;
   }
   @media (min-width: 48rem) {
