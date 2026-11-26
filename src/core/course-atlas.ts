@@ -83,7 +83,6 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("metrics", "Accuracy & error types", "evaluation", "Compare mistakes that an overall accuracy can hide.", "f11-error-types"),
   course("data-leakage", "Data leakage", "validation", "Find information that would not be available at prediction time."),
   course("robustness", "Robustness", "evaluation", "Test how a model behaves when the inputs change."),
-  course("calibration", "Confidence & correctness", "evaluation", "Compare confidence reports with observed outcomes."),
 ];
 
 export function courseChildren(id: string, courses = FUNDAMENTALS_COURSES): AtlasCourse[] {
