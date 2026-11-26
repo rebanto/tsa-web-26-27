@@ -71,7 +71,7 @@ New visitors had to wade through *How this works* panels, source lists, provenan
 | `f2-check-wrong-labels` | A model fits the labels it's given, wrong ones included; the fence moves toward them. | Break It → **Mislabel**: predict, run 20 times, watch the fence move and the held-back score drop. Tapping a dot and flipping its label does the same one point at a time. | ✅ |
 | `f2-check-overfit` | Spot the Misconception: perfect training accuracy does not guarantee accuracy on new headlines. | The **Observations** explain held-back testing. Break It → **Overfit** puts training and held-back scores side by side. | ✅ |
 
-**Real-data comparison before the checks:** Figure 4.2b plots the two headline measurements against each other for each Webis label. The bottom-left cells show why these inputs alone cannot distinguish posts that have zero ALL-CAPS words and zero “!” marks.
+**Real-data comparison before the checks:** Figure 4.2b plots the two headline measurements against each other for each Webis label. The bottom-left cells show why these inputs alone cannot distinguish posts that have zero ALL-CAPS words and zero “!” marks. The Observations introduce it, and neither check depends on it ([decision, 2026-11-26](decisions.md)).
 
 **🛠 Fixed (accessibility, not a teaching gap): dot targets.** axe flagged `target-size` on `.clf__dot-target` at 360 and 1366: some dots sit 12px apart, so their 44px invisible buttons overlapped. `spreadTargets` (`src/figures/hit-targets.ts`) now nudges the buttons apart just enough and sizes each to the room it has (24–44px). The dots, the nearest-dot pointer click and **Show as table** are unchanged. Tests cover the default data and 25 seeded **Add noise** scatters.
 
@@ -154,7 +154,7 @@ Added later on 2026-11-25. Read from each lesson's Markdown and experience page;
 | `f11-check-cost` | Which mistake is worse depends on the job: when every flag gets checked, a miss costs more. | **Move the cutoff** for two jobs on the same filter, including the tag-only job where a miss loses a warning. The check is a new job (lost phone photos). | ✅ |
 | `f11-check-leak` | Test only on examples kept out of training. | **Spot the leak**: mixing training headlines into the test raises 59% to 69%. | ✅ |
 
-Small observations, not gaps: F9's check asks for a pixel count (5 × 4) the figure never asks for, and F10's condition that the estimate never exceeds the moves left is prose only (*What the estimate changes*). Both are fair transfers of what the figures practice.
+Small observations, not gaps: F9's check asks for a pixel count (5 × 4) the figure never asks for, and F10's condition that the estimate never exceeds the moves left is prose only (*What the estimate changes*). Both are fair transfers of what the figures practice. *2026-11-26, content-lock pass:* F10's prose now says outright that the estimate never overshoots the moves left, in the words its check uses.
 
 ### T1 Tool guide & model matchmaker
 
