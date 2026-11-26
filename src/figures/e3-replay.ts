@@ -90,7 +90,7 @@ export const DESIGNS: readonly Design[] = [
       },
       holds: {
         text: "Two answers from the same website that disagree. Relying on the chatbot, Moffatt booked a flight leaving the next day, then a return flight. The tribunal found that reliance reasonable: there was no reason Moffatt should know one part of the site was accurate and another wasn't.",
-        paras: [18, 29],
+        paras: [17, 18, 29],
       },
       wrong: {
         text: "Air Canada argued Moffatt could find the right information elsewhere on the site. It didn't explain why the policy page deserved more trust than the chatbot.",
