@@ -4,7 +4,7 @@ id: f8-embeddings
 section: fundamentals
 order: 8
 title: "Embeddings: the company a word keeps"
-status: draft
+status: shipped
 predict: "Which word will our flight text place closest to plane?"
 predictChoices:
   - label: "Glider"

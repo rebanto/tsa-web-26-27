@@ -1,0 +1,49 @@
+---
+/**
+ * Home's compact view of the Fundamentals course map: the seven branches with
+ * their lab counts, each linking to that branch opened on /fundamentals/.
+ * Static: counts come from the catalog's lessonIds at build time, so new
+ * lessons appear without editing this file. Progress lives on the map itself.
+ */
+import { ATLAS_ROOT, atlasBranchSummary, courseChildren, type AtlasLesson } from "../../core/course-atlas";
+import "../../styles/atlas-preview.css";
+
+interface Props {
+  lessons: AtlasLesson[];
+}
+const { lessons } = Astro.props;
+const branches = courseChildren(ATLAS_ROOT).map((course) => ({ course, ...atlasBranchSummary(course.id, lessons, [], true) }));
+const labs = branches.reduce((sum, branch) => sum + branch.lessons, 0);
+const count = branches.length;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+---
+
+<section class="atlas-preview" aria-labelledby="atlas-preview-title">
+  <div class="atlas-preview__head">
+    <h3 id="atlas-preview-title">The Fundamentals map</h3>
+    <p>{plural(labs, "lab")} so far across {count} branches. The other topics are planned outlines.</p>
+    <a href="/fundamentals/#course-map">See the course map <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="atlas-preview__map">
+    <p class="atlas-preview__root" aria-hidden="true">Fundamentals</p>
+    <svg class="atlas-preview__fan" viewBox={`0 0 ${count * 100} 48`} preserveAspectRatio="none" aria-hidden="true">
+      {branches.map(({ lessons: n }, index) => (
+        <path
+          data-published={n > 0 || undefined}
+          d={`M ${count * 50} 0 C ${count * 50} 24, ${index * 100 + 50} 24, ${index * 100 + 50} 48`}
+          vector-effect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+    <ul class="atlas-preview__branches" aria-label="Fundamentals branches">
+      {branches.map(({ course, lessons: n }) => (
+        <li data-published={n > 0 || undefined}>
+          <a href={`/fundamentals/#map-${course.id}`}>
+            <span>{course.title}</span>
+            <small>{n ? plural(n, "lab") : "Planned"}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
