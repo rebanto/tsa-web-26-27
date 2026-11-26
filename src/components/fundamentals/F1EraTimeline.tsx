@@ -109,7 +109,7 @@ export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned,
               Next: {ERAS[era + 1]!.name} <span aria-hidden="true">→</span>
             </button>
           ) : (
-            <a className="button" data-variant="primary" href="#lesson-checks">Sort the machines <span aria-hidden="true">↓</span></a>
+            <a className="button" data-variant="primary" href="#f1-swap">Next: Swap the examples <span aria-hidden="true">↓</span></a>
           )}
         </div>
       </div>

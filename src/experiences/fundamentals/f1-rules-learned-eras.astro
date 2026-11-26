@@ -12,6 +12,7 @@ import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { F1EraTimeline } from "../../components/fundamentals/F1EraTimeline";
+import { F1SwapTest, F1WarmupSort } from "../../components/fundamentals/F1SwapTest";
 import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import "../../styles/next-token.css";
@@ -59,6 +60,20 @@ const corpus =
       </ProvenanceCard>
     )}
   </F1EraTimeline>
+
+  <section class="fx-eras__swap" id="f1-swap" aria-labelledby="f1-swap-title">
+    <p class="fx-eras__kicker">Try it on both</p>
+    <h2 id="f1-swap-title">Swap the examples</h2>
+    <div class="fx-prose fx-eras__swap-intro" set:html={stepHtml(steps, "Swap the examples")} />
+    <F1SwapTest client:visible />
+  </section>
+
+  <section class="fx-eras__warmup" aria-labelledby="f1-warmup-title">
+    <p class="fx-eras__kicker">Warm-up · not scored</p>
+    <h2 id="f1-warmup-title">Run the test on three more</h2>
+    <p>Would new examples change what each one does?</p>
+    <F1WarmupSort client:visible />
+  </section>
 
   {lesson.figure.howItWorks && <p class="fx-eras__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
 

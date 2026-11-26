@@ -275,3 +275,89 @@
 .markov__actions .button { white-space: normal; }
 .markov__hint, .markov__label { margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
 .markov__corpus p { max-width: var(--measure); }
+
+/* ---- After the timeline: Swap the examples + warm-up sort (src/components/fundamentals/F1SwapTest.tsx) ---- */
+.fx-eras__swap { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 3px solid var(--ink); }
+.fx-eras__swap > h2, .fx-eras__warmup > h2 { margin: 0; font-size: var(--step-3); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
+.fx-eras__swap-intro { max-width: var(--measure); margin-top: var(--space-3); }
+.fx-eras__kicker { margin: 0 0 var(--space-1); font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.fx-eras__warmup { margin-top: var(--space-7); max-width: var(--column); }
+.fx-eras__warmup > p { max-width: var(--measure); margin: var(--space-2) 0 var(--space-4); color: var(--ink-muted); }
+
+.swap { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
+.swap__machines { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
+.swap__machine { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+.swap__machine h3 { margin: 0; font-size: var(--step-1); }
+.swap__change { display: grid; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4) var(--space-4); border: 1px solid var(--rule-strong); border-radius: var(--radius-3); min-width: 0; }
+.swap__change legend { padding: 0 var(--space-1); font-weight: 650; }
+.swap__change > .button { justify-self: start; }
+.swap__field { display: grid; gap: var(--space-1); min-width: 0; }
+.swap__field label { font-size: var(--step--1); font-weight: 650; }
+.swap__field select, .swap__field input, .swap__field textarea { width: 100%; min-width: 0; min-height: var(--tap); font: inherit; }
+.swap__field select { font-family: var(--font-mono); font-size: var(--step--1); }
+.swap__field textarea { padding: var(--space-2); font-size: var(--step--1); resize: vertical; }
+.swap__field input { padding: 0 var(--space-3); font-family: var(--font-mono); font-size: var(--step--1); }
+.swap__hint { margin: 0; color: var(--ink-muted); font-size: var(--step--1); }
+.swap__presets { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.swap__preset {
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-pill);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+.swap__preset:hover { border-color: var(--ink); }
+.swap__preset[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); font-weight: 650; }
+.swap__preset:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.swap__quote { margin: 0; padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--rule-strong); font-size: var(--step--1); max-width: var(--measure); }
+.swap__outputs { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--hairline); }
+.swap__outputs li { display: grid; gap: 2px; padding: var(--space-2) var(--space-2); border-bottom: var(--hairline); border-inline-start: 3px solid transparent; transition: background-color var(--duration-2) var(--ease); }
+.swap__outputs li[data-changed] { background: var(--accent-wash); border-inline-start-color: var(--accent); }
+.swap__outputs p { margin: 0; overflow-wrap: anywhere; }
+.swap__in { color: var(--ink-muted); font-size: var(--step--1); }
+.swap__out { font-weight: 650; }
+.swap__out.mono { font-size: var(--step--1); }
+.swap__tag { margin-inline-start: var(--space-2); color: var(--ink-muted); font-size: var(--step--2); font-weight: 500; white-space: nowrap; }
+.swap__changed { display: inline-block; margin-inline-start: var(--space-2); padding: 0 var(--space-1); border-radius: var(--radius-1); background: var(--accent); color: var(--accent-ink); font-family: var(--font-text); font-size: var(--step--2); font-weight: 650; }
+.swap__none { color: var(--ink-muted); font-weight: 500; }
+.swap__before { color: var(--ink-muted); font-size: var(--step--2); }
+.swap__tally { margin: 0; font-size: var(--step--1); }
+.swap__so { margin: 0; max-width: var(--measure); padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--accent); }
+
+@media (min-width: 900px) {
+  .swap__machines { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-7); }
+}
+
+.warmup { display: grid; gap: var(--space-3); }
+.warmup__items { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--hairline); }
+.warmup__item { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-bottom: var(--hairline); }
+.warmup__set { margin: 0; padding: 0; border: 0; min-width: 0; }
+.warmup__label { padding: 0; margin-bottom: var(--space-2); font-weight: 650; }
+.warmup__bins { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.warmup__bin {
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-2);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+.warmup__bin:hover { border-color: var(--ink); }
+.warmup__bin:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.warmup__bin[aria-pressed="true"] { border-color: var(--ink); background: var(--paper-sunk); font-weight: 650; }
+.warmup__item[data-state="right"] .warmup__bin[aria-pressed="true"] { border-color: var(--ok); background: var(--ok-wash); }
+.warmup__item[data-state="wrong"] .warmup__bin[aria-pressed="true"] { border-color: var(--bad); background: var(--bad-wash); }
+.warmup__reply { margin: 0; font-size: var(--step--1); max-width: var(--measure); }
+.warmup__reply:empty { display: none; }
+.warmup__mark { margin-inline-end: var(--space-1); font-weight: 700; }
+.warmup__item[data-state="right"] .warmup__mark { color: var(--ok); }
+.warmup__item[data-state="wrong"] .warmup__mark { color: var(--bad); }
+.warmup__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.warmup__count { margin: 0; color: var(--ink-muted); font-size: var(--step--1); }
