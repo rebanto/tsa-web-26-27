@@ -157,6 +157,17 @@ function LessonSketch({ id }: { id: string }) {
       </svg>
     );
   }
+  if (id.startsWith("f7-")) {
+    // Three inputs weighted into one neuron; one weight drawn heavier.
+    return (
+      <svg viewBox="0 0 160 64">
+        {[12, 32, 52].map((y) => <line key={y} x1="40" y1={y} x2="112" y2="32" className={y === 12 ? "sk-line sk-accent" : "sk-line"} />)}
+        {[12, 32, 52].map((y) => <circle key={y} cx="40" cy={y} r="6" className="sk-paper" />)}
+        <circle cx="112" cy="32" r="11" className="sk-wash sk-accent-stroke" />
+        <path d="M128 32h18m-6-6 6 6-6 6" className="sk-line" />
+      </svg>
+    );
+  }
   if (id === "f8-embeddings") {
     return (
       <svg viewBox="0 0 160 64">

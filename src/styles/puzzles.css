@@ -44,7 +44,7 @@
 .pz-rating strong { display: block; font-size: var(--step-4); line-height: 1.08; letter-spacing: var(--tracking-display); }
 .pz-mini-stats, .pz-review-metrics { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: 0; }
 .pz-mini-stats dd, .pz-stat-strip dd, .pz-review-metrics dd { font-weight: 650; line-height: 1.15; font-size: var(--step-2); margin: var(--space-1) 0 0; }
-.pz-library, .pz-archive, .pv-module-map, .pv-puzzles { margin-block: var(--space-6); }
+.pz-library, .pz-archive, .pv-puzzles { margin-block: var(--space-6); }
 .pz-section-head { align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); }
 .pz-section-head h2, .pz-dashboard h2, .pz-boards h2, .pv-puzzles h2 { font-size: var(--step-2); margin-bottom: 0; }
 .pz-section-head > span, .pz-note, .pz-empty-note { color: var(--ink-muted); font-size: var(--step--1); }
@@ -56,7 +56,7 @@
 .pz-skill-filter { margin-block-end: var(--space-4); }
 .pz-skill-select, .pz-library .pz-library-more { display: none; }
 .pz-quick-links { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
-.pz-library-list, .pz-skills ul, .pz-archive ul, .pz-board-rows, .pv-module-rows, .pv-module-rows ol {
+.pz-library-list, .pz-skills ul, .pz-archive ul, .pz-board-rows {
   list-style: none; padding: 0; margin: 0; max-width: none;
 }
 .pz-library-list { border-top: 1px solid var(--rule-strong); }

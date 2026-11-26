@@ -109,7 +109,8 @@ describe("branch layout and progressive disclosure", () => {
     expect(html).toMatch(new RegExp(`<li id="stop-${first.id}"[^>]*data-state="next" aria-current="step"[^>]*><a class="route-map__link" href="${first.url}">(?:(?!</a>).)*data-variant="primary">Start lesson`));
     // A practice stop follows the lab that has puzzles, and links to its easiest puzzle.
     expect(html).toMatch(new RegExp(`<li id="stop-${tokens.id}".*?</li><li id="practice-${tokens.id}"[^>]*data-kind="practice"[^>]*><a class="route-map__link" href="/puzzles/tokens-b/">`));
-    expect(html).toContain("Practice<span class=\"route-map__sep\"> · </span>Not started · 0 of 2 solved");
+    expect(html).toContain("Lab 3 practice<span class=\"route-map__sep\"> · </span>Not started");
+    expect(html).toContain("0 of 2 puzzles solved");
     expect(html.match(/data-kind="practice"/g)).toHaveLength(1);
     expect(html.match(/data-variant="primary"/g)).toHaveLength(1);
     expect(html).not.toContain('href="/fundamentals/decision-trees/"');

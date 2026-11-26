@@ -23,8 +23,7 @@ const nounOf = <L extends RouteLesson>(noun: LearningRouteProps<L>["noun"], stop
   typeof noun === "function" ? noun(stop) : noun;
 
 function stateText<L extends RouteLesson>(stop: RouteStop<L>) {
-  const status = stop.state === "done" ? "Done" : stop.state === "next" ? "Next" : stop.kind === "practice" && stop.solved > 0 ? "In progress" : "Not started";
-  return stop.kind === "practice" ? `${status} · ${stop.solved} of ${stop.total} solved` : status;
+  return stop.state === "done" ? "Done" : stop.state === "next" ? "Next" : stop.kind === "practice" && stop.solved > 0 ? "In progress" : "Not started";
 }
 
 function action<L extends RouteLesson>(stop: RouteStop<L>) {
@@ -64,12 +63,12 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
               </span>
               <span className="route-map__text">
                 <span className="route-map__state">
-                  {stop.kind === "lesson" ? <>{name} {stop.number}<span className="route-map__sep"> · </span></> : <>Practice<span className="route-map__sep"> · </span></>}
+                  {name} {stop.number}{stop.kind === "practice" && " practice"}<span className="route-map__sep"> · </span>
                   {stateText(stop)}
                   <span className="visually-hidden">: </span>
                 </span>
                 <span className="route-map__title">
-                  {stop.kind === "lesson" ? stop.lesson.title : `Practice ${name} ${stop.number}`}
+                  {stop.kind === "lesson" ? stop.lesson.title : `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`}
                   <span className="visually-hidden">. </span>
                 </span>
                 {extra?.lines}
