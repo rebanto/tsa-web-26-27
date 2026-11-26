@@ -31,15 +31,18 @@ import tokenTax from "../../fixtures/token-tax.json";
 import { recordedOutput } from "../recorded";
 import { PuzzleCatalog, sortAnswer, type Puzzle, type PuzzleSummary } from "./schema";
 
+const F1 = "/fundamentals/f1-rules-learned-eras/";
 const F2 = "/fundamentals/f2-train-and-break/";
 const F3 = "/fundamentals/f3-tokens-next-word/";
 const F4 = "/fundamentals/f4-context-window/";
+const F5 = "/fundamentals/f5-temperature/";
 const F6 = "/fundamentals/f6-k-means/";
 const F7 = "/fundamentals/f7-neurons-weights/";
 const F8 = "/fundamentals/f8-embeddings/";
 const F9 = "/fundamentals/f9-pixels-convolution/";
 const F10 = "/fundamentals/f10-search/";
 const F11 = "/fundamentals/f11-error-types/";
+const T1 = "/tools/t1-tool-guide/";
 const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
 const T4 = "/tools/t4-model-detective/";
@@ -919,6 +922,106 @@ const entries: Puzzle[] = [
     takeaway: "Check that every input exists at the time the prediction will be made.",
     hint: "When would the technician know each of those three pieces of information?",
     lesson: F11, sources: ["sklearn-pitfalls"],
+  },
+
+  // ── Rules and temperature (F1, F5) ──────────────────────────────────────
+  {
+    id: "edit-one-rule", type: "trace-steps", title: "Edit one rule", rating: 1140, par: 65,
+    prompt: "After the edit, which messages get different replies when you send them again?",
+    context: "An ELIZA-style demo checks these made-up rules in order and uses the first match.\n1. If the message begins with “I feel,” ask why.\n2. If it contains “rehearsal,” ask when it starts.\n3. Otherwise, ask for more detail.\nOnly rule 2 changes: it now asks where rehearsal is.\nMessages: A. “I feel ready for rehearsal.” B. “Is rehearsal today?” C. “I'm bringing my guitar.”",
+    interaction: choose("A and B", "B only", "A only", "B and C"),
+    solution: pick(1),
+    notes: {
+      "option-1": "A contains the keyword, but the earlier rule already matched it.",
+      "option-3": "A stops at rule 1. B reaches the edited rule.",
+      "option-4": "C skips both rules and gets the same fallback.",
+    },
+    explanation: "A stops at rule 1 before the matcher reaches the word “rehearsal.” B skips rule 1 and gets the edited reply from rule 2. C still gets the fallback.",
+    takeaway: "An edit to a written rule affects the inputs that actually reach it.",
+    hint: "Trace each message from the top of the list.",
+    lesson: F1, sources: ["weizenbaum-1966"],
+  },
+  {
+    id: "recount-the-next-word", type: "trace-steps", title: "Recount the next word", rating: 1230, par: 75,
+    prompt: "How does the chance of drawing “rolls” immediately after “wheel” change when you swap the training text?",
+    context: "Made-up text for the lesson's word-pair model.\nOld text: The wheel rolls. The wheel stops. The wheel rolls.\nNew text: The wheel stops. The wheel rolls, then the wheel spins. The wheel stops.",
+    interaction: mono("2/3 → 1/3", "2/3 → 1/4", "1/2 → 1/3", "1/3 → 2/4"),
+    solution: pick(1),
+    notes: {
+      "option-1": "The new text has three distinct successors but four successor occurrences.",
+      "option-3": "The model counts repeated pairs. Two of the three old pairs end in “rolls.”",
+      "option-4": "Count every pair that starts with “wheel,” then count just the ones ending in “rolls.”",
+    },
+    explanation: "The old row for “wheel” has rolls, stops, rolls. The new row has stops, rolls, spins, stops. “Rolls” goes from two out of three occurrences to one out of four.",
+    takeaway: "The same counting rule gives different next-word chances when the examples change.",
+    hint: "Look one word to the right of every “wheel,” including repeats.",
+    lesson: F1, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "scale-the-score-gap", type: "trace-steps", title: "Scale the score gap", rating: 1180, par: 65,
+    prompt: "Temperature moves from 0.5 to 2. What happens to the gap between the two scores before softmax, and which token still leads?",
+    context: "Made-up next-token scores before temperature is applied: “pack” = 4, “bring” = 2.",
+    interaction: choose("The gap goes from 1 to 4. “Pack” leads.", "The gap stays at 2. “Pack” leads.", "The gap goes from 4 to 1. “Pack” leads.", "The gap goes from 4 to 1. “Bring” leads."),
+    solution: pick(2),
+    notes: {
+      "option-1": "Temperature divides the scores. Multiplication would give those gaps.",
+      "option-2": "The raw gap is 2. The question asks for the gap after division.",
+      "option-4": "Dividing both scores by the same positive value preserves their order.",
+    },
+    explanation: "At 0.5 the scores become 8 and 4, a gap of 4. At 2 they become 2 and 1, a gap of 1. “Pack” has the higher score both times.",
+    takeaway: "A higher temperature narrows the score gaps while keeping the same ranking.",
+    hint: "Apply each temperature to both scores before subtracting.",
+    lesson: F5, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "repeat-a-claim", type: "verify", title: "Repeat a claim", rating: 1110, par: 60,
+    prompt: "Which setting should give the same wording across runs, and what evidence would settle the claim?",
+    context: "A made-up chat model says the science fair opens at noon. The team can rerun the same model and prompt with greedy decoding (the lesson's 0 setting) or with sampling at temperature 1.5. The organizer has published this year's schedule.",
+    interaction: choose("Use 1.5 for repeatable wording. Check the organizer's schedule for the time.", "Use 0 for repeatable wording. Check whether a second model gives the same time.", "Use 1.5 for repeatable wording. Check which time appears most often across draws.", "Use 0 for repeatable wording. Check the organizer's schedule for the time."),
+    solution: pick(3),
+    notes: {
+      "option-1": "The schedule can settle the claim. Sampling can change the wording from one run to the next.",
+      "option-2": "Greedy decoding repeats the reply. A second model could repeat the same mistake.",
+      "option-3": "A common draw reflects what the model tends to say. The schedule answers the timing question.",
+    },
+    explanation: "Greedy decoding picks the top token at each step, so the lesson's rerun repeats the same wording. Repetition shows what the model picked. The organizer's current schedule is evidence of the actual time.",
+    takeaway: "Use decoding settings to control repeatability and a source to check facts.",
+    hint: "Separate how the words were chosen from how you could confirm the event time.",
+    lesson: F5, sources: ["jurafsky-martin-slp"],
+  },
+
+  // ── Tool choice (T1) ──────────────────────────────────────────────────────
+  {
+    id: "find-the-passage", type: "verify", title: "Find the passage", rating: 1070, par: 55,
+    prompt: "Which workflow gives you evidence for the claim your report needs?",
+    context: "Made-up assignment: AI search is allowed. Your class report needs to establish whether the town moved recycling pickup during a holiday week. Your class packet has no pickup schedule, so you need a source from outside it.",
+    interaction: choose("Run a cited search, then cite the search tool's summary of the change.", "Ask a chat model for the new pickup day, then ask it to double-check its answer.", "Run a cited search, then open the town notice and check the pickup dates.", "Search the class packet in a notebook tool, then cite a passage about recycling."),
+    solution: pick(2),
+    notes: {
+      "option-1": "A search summary can point to evidence. Open the cited page to see what the notice actually says.",
+      "option-2": "A second generated answer can repeat the first answer's mistake.",
+      "option-4": "A link to the packet helps only if that passage addresses the pickup schedule.",
+    },
+    explanation: "Cited search can find pages outside the packet. The town's own notice is the evidence, and reading it lets you check whether the dates match the claim.",
+    takeaway: "Choose a tool that can find the right material, then verify the claim in the original.",
+    hint: "Which plan gives you a passage covering the exact week?",
+    lesson: T1, sources: ["tool-perplexity-2026", "tool-chatgpt-2026", "tool-notebooklm-2026"],
+  },
+  {
+    id: "check-your-own-equation", type: "verify", title: "Check your own equation", rating: 1120, par: 60,
+    prompt: "Which workflow follows the assignment rule and checks the result against the equation?",
+    context: "Made-up assignment: solve 2(x + 3) = 14 yourself before using a tool. The teacher allows a solver only to check a completed answer.",
+    interaction: choose("Solve on paper, compare with Wolfram|Alpha, then substitute your value into the original equation.", "Solve on paper, compare with Wolfram|Alpha, then accept its result because both answers match.", "Read the solver's first step, finish on paper, then substitute your value into the original equation.", "Solve on paper, compare two chat replies, then keep the value those replies agree on."),
+    solution: pick(0),
+    notes: {
+      "option-2": "This starts with your own work. Agreement is a comparison, while substitution checks the original equation.",
+      "option-3": "The substitution is a good check. Opening the solver for a first step uses it before the rule allows.",
+      "option-4": "This starts on paper, but matching replies leave the original equation unchecked.",
+    },
+    explanation: "Solving on paper gives x = 4. The solver can check your finished work. Substitution lets you verify it directly: 2(4 + 3) equals 14.",
+    takeaway: "Follow the assignment's rule first, then check the result against the original problem.",
+    hint: "Check both when the tool is used and what the final step tests.",
+    lesson: T1, sources: ["bloomfield-hills-ai-guidance", "wolfram-algebra-examples"],
   },
 ];
 
