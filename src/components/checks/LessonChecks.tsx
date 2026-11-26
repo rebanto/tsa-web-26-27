@@ -530,10 +530,12 @@ function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, next
       <fieldset className="mc-list" disabled={revealed}>
         <legend className="visually-hidden">Choose the mistaken sentence</legend>
         {payload.segments.map((seg, i) => (
-          <label key={seg} className="mc-option">
+          <label key={seg} className="mc-option" data-result={revealed ? (i === payload.wrong ? "correct" : i === picked ? "wrong" : undefined) : undefined}>
             <input type="radio" name={`misconception-${check.id}`} checked={picked === i} onChange={() => setPicked(i)} />
             <span className="mc-option__key mono" aria-hidden="true">{i + 1}</span>
             <span>{seg}</span>
+            {revealed && i === payload.wrong && <span className="status" data-status="ok">Mistaken</span>}
+            {revealed && i === picked && i !== payload.wrong && <span className="status" data-status="bad">Your pick</span>}
           </label>
         ))}
       </fieldset>
