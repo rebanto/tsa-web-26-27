@@ -13,7 +13,7 @@ export const SECTIONS = ["fundamentals", "tools", "ethics"] as const;
 export const Section = z.enum(SECTIONS);
 export type Section = z.infer<typeof Section>;
 
-export const PUZZLE_TYPES = ["fact-check", "citation-check", "prompt-surgery", "injection-hunt", "verify", "context-budget", "token-lab", "data-audit", "privacy-triage"] as const;
+export const PUZZLE_TYPES = ["fact-check", "citation-check", "prompt-surgery", "injection-hunt", "verify", "context-budget", "token-lab", "data-audit", "privacy-triage", "trace-steps"] as const;
 /** Families retired in the skill-based redesign. Old saved attempts still parse. */
 export const RETIRED_PUZZLE_TYPES = ["prediction", "debugging", "prompt-repair", "hallucination", "model-behavior"] as const;
 export const CurrentPuzzleType = z.enum(PUZZLE_TYPES);

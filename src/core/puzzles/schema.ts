@@ -41,7 +41,7 @@ export const Puzzle = z.strictObject({
   id: Id,
   type: CurrentPuzzleType,
   title: Text,
-  /** Difficulty on the rating scale. See docs/webmaster/puzzles.md, "Calibration". */
+  /** Difficulty on the rating scale. See docs/webmaster/puzzles.md, "Difficulty and par". */
   rating: z.int().min(800).max(1800),
   /** Target solve time in seconds for a student who knows the lesson. */
   par: z.int().min(20).max(180),

@@ -17,12 +17,15 @@ Every puzzle is a skill the learner can reason through from what is on screen. N
 | Verify it | Pick the check that settles a claim, or the probe that isolates a behavior. | Choose | Model Detective probes and recordings, the algebra substitution check, NASA’s Neptune facts. |
 | Context budget | Work out what still fits in a window. | Spot, choose | The F4 sample chat, counted with cl100k_base and windowed with the F4 model. |
 | Token logic | Reason through how cl100k_base splits text. | Choose, order | The pinned tokenizer, its merge trace and the Token Tax snapshots. |
-| Data audit | Find the skew, the blind spot or the denominator in a sample. | Choose | The F2 sample headlines with the classifier’s two measurements, and E5’s published COMPAS and e-rater figures. |
+| Data audit | Find the skew, the blind spot or the denominator. Compare error costs or spot a leaked input. | Choose | F2 sample headlines, E5’s published COMPAS and e-rater figures, and F11’s made-up package and repair cases. |
 | Privacy triage | Cut private details from a draft, or apply a provider’s policy to a case. | Spot, choose | T4’s “leave private details out” step and the E6 privacy cards. |
+| Trace the steps | Work through a model calculation or search order. | Choose, order | Small made-up inputs for the k-means, neuron, word vector, pixel filter and search operations from F6–F10. |
 
 Token counts, window positions, headline signals and dataset answers are computed in the catalog from repo code at build time. [The puzzle tests](../../tests/puzzles.test.ts) recompute each deterministic answer independently. Recorded excerpts must be verbatim: a spot or sort puzzle that shows recorded lines fails the build if a line isn’t in the recording. Recorded material carries the shared “Recorded from … on …” attribution. Documents the site wrote are labeled “Made-up example”. Source cards restate what the site’s checker confirmed and link to the reference entry.
 
-### Calibration
+The F6–F11 practice stops each link back to their teaching lesson. The puzzle tests recompute their numerical and search answers using the lesson figure helpers. The scenarios label their inputs as made up and cite the registry sources for the underlying methods.
+
+### Difficulty and par
 
 Ratings place each puzzle in a band. Starter (below 1,100) needs one decision from what is visible and has a par of 60 seconds or less. Intermediate (1,100–1,449) needs two or three decisions or one short computation. Advanced (1,450 and up) combines evidence, needs a multi-step computation or turns on a fine distinction, such as unsupported versus made up. Par is the target solve time for a student who knows the lesson. The review reports whether a correct answer was under par. Ratings and pars are editorial estimates to revisit after student testing.
 
@@ -32,7 +35,7 @@ The home page’s daily puzzle rotates through Starter puzzles with a single cho
 
 ## Rating and matching
 
-The starting rating is **1,000**. Puzzle difficulties follow the calibration bands above.
+The starting rating is **1,000**. Puzzle difficulties follow the bands above.
 
 For a learner rating `R` and puzzle difficulty `D`, the expected success probability is `E = 1 / (1 + 10 ** ((D - R) / 400))`. An unassisted correct answer adds `32 × (1 - E)`. A correct answer with the single hint adds `16 × (1 - E)`. An incorrect answer subtracts `32 × E`, including after a hint. Round the signed change to the nearest whole point and clamp the resulting rating to 100–3,000. The timer counts up from player readiness and places no deadline on the answer.
 

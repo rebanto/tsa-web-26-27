@@ -11,6 +11,7 @@ const PATHS: Partial<Record<PuzzleType, string>> = {
   "token-lab": "M3 8h5v8H3zM10 8h4v8h-4zM16 8h5v8h-5z",
   "data-audit": "M4 20V10h3v10M10 20V4h3v16M16 20v-7h3v7M3 20h18",
   "privacy-triage": "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3M12 15v2",
+  "trace-steps": "M4 19h5v-5h5V9h6M16 5l4 4-4 4",
 };
 
 export function PuzzleIcon({ type }: { type: PuzzleType }) {
