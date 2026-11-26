@@ -20,6 +20,7 @@ import { MatchArchive } from "../puzzles/MatchArchive";
 import { learningRoute, routeSections, type RoutePuzzle } from "../../core/learning-route";
 import { lessonNoun } from "../../core/lesson-numbers";
 import { JumpToCurrent, LearningRoute } from "../path/LearningRoute";
+import { Notebook } from "../bench/Notebook";
 import "../../styles/learning-route.css";
 
 export interface ProgressLesson {
@@ -29,6 +30,8 @@ export interface ProgressLesson {
   branch?: string;
   url: string;
   checkIds: string[];
+  /** The lesson's takeaway ("So"), shown in the notebook once it's finished. */
+  finding?: string;
 }
 
 export interface ProgressViewProps {
@@ -101,6 +104,10 @@ export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: Progr
   const parts = useMemo(() => routeSections(route, (lesson) => lesson.section)
     .sort((a, b) => SECTIONS.indexOf(a.part) - SECTIONS.indexOf(b.part)), [route]);
   const here = route.current;
+  const notebook = useMemo(() => {
+    const done = completedIds(events);
+    return lessons.flatMap((l) => done.has(l.id) && l.finding ? [{ id: l.id, title: l.title, url: l.url, finding: l.finding }] : []);
+  }, [events, lessons]);
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview");
   const isEmpty = events.length === 0 && !isSample;
 
@@ -201,6 +208,7 @@ export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: Progr
           })}
         </div>
       </section>
+      <Notebook showBench={!isSample} entries={notebook} />
       {!attempts.length && <p>Puzzle stats unlock after your first puzzle. <a href="/puzzles/">Try one →</a></p>}
       </>}
       {panel === "puzzles" && <>

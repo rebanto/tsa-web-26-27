@@ -18,6 +18,7 @@ const list = coursePath(lessons().map((l) => ({
   branch: FUNDAMENTALS_COURSES.find((course) => course.lessonIds.includes(l.data.id))?.title,
   url: l.url,
   checkIds: l.data.checks.map((check) => check.id),
+  finding: l.data.takeaway.so,
 })));
 const puzzles = visiblePuzzles(list.map((l) => l.url));
 ---
