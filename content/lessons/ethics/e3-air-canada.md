@@ -93,6 +93,10 @@ The [decision](/references/#moffatt-v-air-canada-2024) records what the chatbot 
 
 A support bot that predicts the next piece of text can put together a convincing policy answer without checking the policy. The passenger risks losing money by relying on the wrong instructions, whatever produced them.
 
+<!-- step: Replay the question -->
+
+Run Moffatt's question through four ways a support desk could work. One is what happened. Each of the others changes one thing. Watch what Moffatt would have on the screen when booking. Every step says whether it comes from the decision or is imagined.[@moffatt-v-air-canada-2024]
+
 <!-- step: Decide who should answer for it -->
 
 Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your call. Who saves time when a bot handles questions? Who loses money if the answer is wrong? What would help a passenger check the answer, and who can fix it when the policy changes?
