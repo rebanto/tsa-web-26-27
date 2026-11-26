@@ -169,7 +169,7 @@ export const PRIVACY: PrivacyCard[] = [
     provider: "Google Gemini",
     account: "personal",
     plan: "Personal Google account",
-    checkedOn: "2026-11-25",
+    checkedOn: "2026-11-26",
     lines: [
       { topic: "training", text: "A Gemini History setting decides whether your future chats train Google's AI models. With it off, a chat you send feedback on can still be used. Temporary chats aren't used for training.", sourceId: "gemini-apps-privacy-hub" },
       { topic: "kept", text: "History deletes itself after 18 months unless you pick 3 months, 36 months or never. With History off, chats are still kept about 2 months.", sourceId: "gemini-apps-privacy-hub" },
@@ -181,7 +181,7 @@ export const PRIVACY: PrivacyCard[] = [
     provider: "Google Gemini",
     account: "school",
     plan: "Gemini for Education (school Google account)",
-    checkedOn: "2026-11-24",
+    checkedOn: "2026-11-26",
     lines: [
       { topic: "training", text: "No. Google says school data isn't used to train AI models.", sourceId: "gemini-for-education" },
       { topic: "kept", text: "Your school's admins choose 3, 18 or 36 months. The default is 18 months. With history off, they can keep chats for up to 72 hours.", sourceId: "workspace-gemini-privacy-hub" },
@@ -193,7 +193,7 @@ export const PRIVACY: PrivacyCard[] = [
     provider: "ChatGPT",
     account: "personal",
     plan: "ChatGPT Free (personal account)",
-    checkedOn: "2026-11-24",
+    checkedOn: "2026-11-26",
     lines: [
       { topic: "training", text: "Yes by default. You can turn off \"Improve the model for everyone.\" After a thumbs up or down, that whole chat may still be used for training.", sourceId: "openai-data-controls" },
       { topic: "kept", text: "Saved chats stay until you delete them. A temporary chat stays out of history, but OpenAI may keep a copy up to 30 days for safety.", sourceId: "openai-temporary-chat" },
@@ -205,7 +205,7 @@ export const PRIVACY: PrivacyCard[] = [
     provider: "ChatGPT",
     account: "school",
     plan: "ChatGPT Edu (only if your school has a workspace)",
-    checkedOn: "2026-11-24",
+    checkedOn: "2026-11-26",
     lines: [
       { topic: "training", text: "Not by default, OpenAI says.", sourceId: "openai-data-controls" },
       { topic: "kept", text: "The workspace can set its own retention rules.", sourceId: "openai-data-controls" },
@@ -219,7 +219,7 @@ export const PRIVACY: PrivacyCard[] = [
 export const SOURCE_PAGES: Record<string, { title: string; url: string }> = {
   "gemini-apps-privacy-hub": { title: "Gemini Apps Privacy Hub", url: "https://support.google.com/gemini/answer/13594961?hl=en" },
   "gemini-for-education": { title: "Gemini for Education", url: "https://edu.google.com/intl/ALL_us/ai/gemini-for-education/" },
-  "workspace-gemini-privacy-hub": { title: "Generative AI in Google Workspace Privacy Hub", url: "https://support.google.com/a/answer/15706919?hl=en" },
+  "workspace-gemini-privacy-hub": { title: "Generative AI in Google Workspace Privacy Hub", url: "https://knowledge.workspace.google.com/admin/generative-ai/generative-ai-in-google-workspace-privacy-hub?hl=en" },
   "openai-data-controls": { title: "Data controls in ChatGPT", url: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt" },
   "openai-temporary-chat": { title: "Temporary chat in ChatGPT", url: "https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt" },
 };
