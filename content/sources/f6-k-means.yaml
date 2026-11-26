@@ -1,0 +1,75 @@
+# cspell:ignore palmerpenguins Pygoscelis Presmanes LTER CC0 e90081 ddof Gorman extdata Zenodo PLOS scikit
+- id: palmer-penguins-data
+  kind: dataset
+  title: "Palmer Penguins data"
+  authors: [Allison Horst, Alison Presmanes Hill, Kristen Gorman]
+  year: 2020
+  container: "palmerpenguins R package"
+  url: https://allisonhorst.github.io/palmerpenguins/
+  accessed: "2026-11-25"
+  usedIn: [f6-k-means]
+  license: CC0
+  verified: true
+  note: >-
+    Verified by Codex (agent) on 2026-11-25. The official package documentation lists CC0 in its
+    License section, credits Dr. Kristen Gorman and Palmer Station LTER, and documents three species,
+    344 observations, and the measurement columns. The v0.1.0 inst/extdata/penguins.csv download
+    has SHA-256 f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93.
+    F6 retains the source row number, bill length, flipper length and species for the 342 complete pairs.
+
+- id: palmer-penguins-release
+  kind: software
+  title: "palmerpenguins v0.1.0"
+  authors: [Allison Horst, Alison Presmanes Hill, Kristen Gorman]
+  year: 2020
+  container: "Zenodo, DOI 10.5281/zenodo.3960218"
+  url: https://zenodo.org/records/3960218
+  accessed: "2026-11-25"
+  usedIn: [f6-k-means]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-25. The archive identifies the three package authors, July 2020 release, version and matching GitHub tag."
+
+- id: gorman-penguin-study
+  kind: paper
+  title: "Ecological Sexual Dimorphism and Environmental Variability within a Community of Antarctic Penguins (Genus Pygoscelis)"
+  authors: [Kristen Gorman, Tony Williams, William Fraser]
+  year: 2014
+  container: "PLOS ONE 9(3), e90081"
+  url: https://www.sfu.ca/biology/wildberg/NewCWEPage/papers/GormanetalPLoSOne2014.pdf
+  accessed: "2026-11-25"
+  usedIn: [f6-k-means]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-25 from the published paper, DOI 10.1371/journal.pone.0090081. Methods discuss the bill and flipper measurements for the three penguin species at Palmer Station."
+
+- id: scikit-learn-k-means
+  kind: web
+  title: "Clustering: K-means"
+  authors: [scikit-learn developers]
+  container: "scikit-learn user guide"
+  url: https://scikit-learn.org/stable/modules/clustering.html#k-means
+  accessed: "2026-11-25"
+  usedIn: [f6-k-means]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-25. The guide defines clustering on unlabeled data, describes minimizing the sum of squared distances, explains the nearest-center and mean steps, and notes that convergence depends on starting centers."
+
+- id: scikit-learn-standard-scaler
+  kind: web
+  title: "StandardScaler"
+  authors: [scikit-learn developers]
+  container: "scikit-learn documentation"
+  url: https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html
+  accessed: "2026-11-25"
+  usedIn: [f6-k-means]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-25. The reference gives the feature-wise formula (x − mean) / standard deviation, explains how a large-variance feature can dominate, and specifies the population standard deviation (ddof=0)."
+
+- id: google-cluster-evaluation
+  kind: web
+  title: "Evaluating results"
+  authors: [Google]
+  container: "Machine Learning Crash Course"
+  url: https://developers.google.com/machine-learning/clustering/kmeans/evaluate-results
+  accessed: "2026-11-25"
+  usedIn: [f6-k-means]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-25. The guide asks learners to check whether their chosen features and similarity measure yield meaningful groups."

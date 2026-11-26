@@ -3,8 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
-  ATLAS_ROOT, ATLAS_START, FUNDAMENTALS_COURSES, atlasBranch, atlasLearningPath, atlasProgress,
-  courseAncestors, courseChildren, courseDescendants, searchCourses,
+  ATLAS_ROOT, ATLAS_START, FUNDAMENTALS_COURSES, atlasBranch, atlasBranchSummary, atlasLearningPath, atlasProgress,
+  courseAncestors, courseChildren, courseDescendants, courseTree, featuredBranch, searchCourses,
+  type AtlasTreeNode,
   type AtlasLesson,
 } from "../src/core/course-atlas";
 import type { ProgressEvent } from "../src/core/contracts/events";
@@ -46,6 +47,11 @@ describe("Fundamentals curriculum catalog", () => {
     expect(searchCourses("hierarchical").map((item) => item.id)).toEqual(["hierarchical-clustering"]);
     expect(searchCourses("no-such-course")).toEqual([]);
     expect(searchCourses("  ")).toEqual([]);
+  });
+
+  it("attaches F8 to Embeddings in the Language AI branch", () => {
+    expect(courseAncestors("embeddings").map(({ id }) => id)).toEqual(["language-ai", "embeddings"]);
+    expect(searchCourses("embeddings")[0]?.lessonIds).toEqual(["f8-embeddings"]);
   });
 });
 
@@ -93,14 +99,59 @@ describe("branch layout and progressive disclosure", () => {
     expect(atlasLearningPath([first, lesson], [firstDone, done]).map(({ state }) => state)).toEqual(["done", "done"]);
   });
 
-  it("renders one primary action and keeps planned courses out of the initial map", () => {
-    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: [lesson, first], coursePath: [first, lesson].map((item) => ({ ...item, section: "fundamentals" as const })) }));
-    expect(html).toContain(`href="${lesson.url}"`);
+  it("renders one primary action and the course map open on the branch with the most labs", () => {
+    const tokens: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", url: "/fundamentals/f3-tokens-next-word/", order: 3 };
+    const context: AtlasLesson = { ...lesson, id: "f4-context-window", url: "/fundamentals/f4-context-window/", order: 4 };
+    const all = [first, lesson, tokens, context];
+    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: all, coursePath: all.map((item) => ({ ...item, section: "fundamentals" as const })) }));
     expect(html).toContain(`data-variant="primary" href="${first.url}"`);
     expect(html.match(/data-variant="primary"/g)).toHaveLength(1);
     expect(html).not.toContain('href="/fundamentals/decision-trees/"');
-    expect(html).toContain('aria-label="Published courses"');
-    expect(html).toContain("Show planned topics");
-    expect(html).not.toContain(">Planned</span>");
+    expect(html).toContain('id="course-map"');
+    // The map is on the page, not behind a disclosure, and it comes before the learning path.
+    expect(html).not.toContain("Explore the full map");
+    expect(html.indexOf("Course map")).toBeLessThan(html.indexOf("Learning path"));
+    expect(html.match(/class="atlas__node-label atlas-tree__branch"/g)).toHaveLength(7);
+    expect(html).toMatch(/id="map-language-ai" data-open="true"/);
+    expect(html.match(/data-open="true"/g)?.length).toBeGreaterThanOrEqual(1);
+    // Every course in Language AI is drawn (phone copy and wide copy), with honest states.
+    for (const title of ["Embeddings", "Transformers", "Attention", "Sampling &amp; temperature", "Hallucinations"]) {
+      expect(html).toContain(`<strong>${title}</strong>`);
+    }
+    expect(html).toContain("Lab 3");
+    expect(html).toContain('<span class="visually-hidden">Planned</span>');
+  });
+});
+
+describe("featured map helpers", () => {
+  const flatten = (nodes: AtlasTreeNode[]): string[] => nodes.flatMap((node) => [node.course.id, ...flatten(node.children)]);
+
+  it("nests every course of a branch at every depth, in catalog order", () => {
+    const tree = courseTree("machine-learning");
+    expect(tree.map((node) => node.course.id)).toEqual(["supervised", "unsupervised", "reinforcement"]);
+    expect(tree[0]?.children[0]?.children.map((node) => node.course.id)).toEqual(["logistic-regression", "decision-trees", "nearest-neighbors"]);
+    expect(flatten(tree).sort()).toEqual(courseDescendants("machine-learning").map((item) => item.id).sort());
+    expect(flatten(courseTree(ATLAS_ROOT))).toHaveLength(FUNDAMENTALS_COURSES.length);
+    expect(courseTree("decision-trees")).toEqual([]);
+  });
+
+  it("counts a branch's labs, completions and outlines from the catalog, for any number of lessons", () => {
+    expect(atlasBranchSummary("machine-learning", [lesson], [])).toEqual({ lessons: 1, done: 0, courses: 17, planned: 16 });
+    expect(atlasBranchSummary("machine-learning", [lesson], [done])).toEqual({ lessons: 1, done: 1, courses: 17, planned: 16 });
+    expect(atlasBranchSummary("neural-networks", [lesson], [done])).toEqual({ lessons: 0, done: 0, courses: 6, planned: 6 });
+    // Drafts only count when the caller includes them, and never count as done.
+    const draft: AtlasLesson = { ...lesson, id: "f5-temperature", status: "draft", order: 5 };
+    expect(atlasBranchSummary("language-ai", [draft], [])).toMatchObject({ lessons: 0, planned: 8 });
+    expect(atlasBranchSummary("language-ai", [draft], [], true)).toMatchObject({ lessons: 1, planned: 7 });
+    expect(atlasBranchSummary("no-such-branch", [lesson], [])).toEqual({ lessons: 0, done: 0, courses: 0, planned: 0 });
+  });
+
+  it("opens the branch with the most published lessons, first in catalog order on a tie", () => {
+    expect(featuredBranch([])).toBe(ATLAS_START);
+    expect(featuredBranch([first, lesson])).toBe("foundations");
+    const tokens: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", order: 3 };
+    const context: AtlasLesson = { ...lesson, id: "f4-context-window", order: 4 };
+    expect(featuredBranch([first, lesson, tokens, context])).toBe("language-ai");
+    expect(featuredBranch([first, { ...tokens, status: "draft" }, { ...context, status: "draft" }])).toBe("foundations");
   });
 });

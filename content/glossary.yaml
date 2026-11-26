@@ -25,7 +25,7 @@
   short: A model that sorts each input into one of a fixed set of labels, such as clickbait or normal.
   long: It learns where to draw the line between labels from labeled examples. An AI-writing detector is a classifier with the labels human and AI.
   seeAlso: [Machine learning, False positive]
-  lessons: [f2-train-and-break]
+  lessons: [f2-train-and-break, f11-error-types]
 
 - term: Log loss
   short: A score for predicted probabilities. Take the probability the model gave the true answer, take its negative natural log, and average. Lower is better.
@@ -35,8 +35,18 @@
 
 - term: False positive
   short: When a test flags something that isn't there, such as a detector calling a person's own essay AI-written.
+  seeAlso: [Classifier, False negative]
+  lessons: [e1-false-accusations, e5-bias-data, f11-error-types]
+
+- term: False negative
+  short: When a test misses something that is there, such as a filter letting a clickbait headline through. Also called a miss.
+  seeAlso: [False positive, Classifier]
+  lessons: [f11-error-types]
+
+- term: Data leakage
+  short: When information about the answers slips into training or testing. It can make test scores look better than performance on new examples.
   seeAlso: [Classifier]
-  lessons: [e1-false-accusations, e5-bias-data]
+  lessons: [f11-error-types]
 
 - term: Perplexity (text measure)
   short: How surprising a text is to a language model. Lower perplexity means the model found the text more predictable.
@@ -100,3 +110,23 @@
   short: The number that scales each gradient descent step. It multiplies the slope before the weights move.
   seeAlso: [Gradient descent]
   lessons: [f7-neurons-weights]
+
+- term: Cluster
+  short: A group of examples that are similar under a chosen measure.
+  seeAlso: [Unsupervised learning]
+  lessons: [f6-k-means]
+
+- term: Unsupervised learning
+  short: Looking for patterns in data without using example labels.
+  seeAlso: [Cluster]
+  lessons: [f6-k-means]
+
+- term: Embedding
+  short: A vector, or list of numbers, that a model uses to represent something such as a token.
+  seeAlso: [Token, Cosine similarity]
+  lessons: [f8-embeddings]
+
+- term: Cosine similarity
+  short: A score for how closely two vectors point in the same direction. A score of 1 means they point in the same direction.
+  seeAlso: [Embedding]
+  lessons: [f8-embeddings]

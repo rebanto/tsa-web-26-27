@@ -1,0 +1,46 @@
+# cspell:ignore Debiasing
+- id: mcgillivray-2022-embeddings
+  kind: article
+  title: How to Use Word Embeddings for Natural Language Processing
+  authors: [Barbara McGillivray]
+  year: 2022
+  container: SAGE Research Methods
+  url: https://kclpure.kcl.ac.uk/ws/portalfiles/portal/178190303/How_to_use_word_MCGILLIVRAY_2022_GREEN_AAM.pdf
+  accessed: "2026-11-25"
+  usedIn: [f8-embeddings]
+  verified: true
+  note: "Verified 2026-11-25 against the peer-reviewed manuscript in King's Research Portal. The section Representing word meaning quotes Firth (1957, p. 11) and explains the distributional hypothesis."
+
+- id: qwen25-1-5b-embedding-config
+  kind: software
+  title: Qwen2.5-1.5B-Instruct config.json
+  authors: [Qwen Team, Alibaba Cloud]
+  year: 2024
+  url: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json
+  accessed: "2026-11-25"
+  usedIn: [f8-embeddings]
+  license: Apache-2.0
+  verified: true
+  note: "Verified 2026-11-25. The config at the pinned revision gives hidden_size 1536. Jurafsky and Martin chapter 7 explains that each input token embedding is a row of this width."
+
+- id: bolukbasi-2016
+  kind: paper
+  title: Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings
+  authors: [Tolga Bolukbasi, Kai-Wei Chang, James Y. Zou, Venkatesh Saligrama, Adam T. Kalai]
+  year: 2016
+  container: Advances in Neural Information Processing Systems 29
+  url: https://proceedings.neurips.cc/paper/2016/hash/a486cd07e4ac3d270571622f4f316ec5-Abstract.html
+  accessed: "2026-11-25"
+  usedIn: [f8-embeddings]
+  verified: true
+  note: "Verified 2026-11-25 against the conference proceedings. The paper reports gender stereotypes in word embeddings trained on Google News articles."
+
+- id: f8-flight-text
+  kind: dataset
+  title: Flight sentences for F8
+  authors: [Show Your Work]
+  year: 2026
+  license: CC0-1.0
+  usedIn: [f8-embeddings]
+  verified: true
+  note: "Original text written for this lesson, dedicated to the public domain under CC0 1.0. Verified 2026-11-25 against the exact two sets of sentences in src/figures/f8-embeddings.ts and the Creative Commons CC0 deed."

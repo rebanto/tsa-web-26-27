@@ -46,4 +46,7 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "context-window": "Context window",
   temperature: "Temperature and sampling",
   "neurons-weights": "Neurons, weights and gradient descent",
+  "k-means": "K-means clustering",
+  "error-types": "Error types and fair tests",
+  embeddings: "Word vectors and embeddings",
 };

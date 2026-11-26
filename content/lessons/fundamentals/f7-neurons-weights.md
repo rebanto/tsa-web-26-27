@@ -3,7 +3,7 @@ id: f7-neurons-weights
 section: fundamentals
 order: 7
 title: "Neurons & weights: training goes downhill"
-status: draft
+status: shipped
 predict: "From the starting weights, the first few steps at learning rate 1 lower the loss. If you start over at rate 20, what will happen to the loss?"
 predictChoices:
   - label: "Fall about 20 times faster"
