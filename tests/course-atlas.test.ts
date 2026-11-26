@@ -10,6 +10,7 @@ import {
 } from "../src/core/course-atlas";
 import type { ProgressEvent } from "../src/core/contracts/events";
 import { CourseAtlas } from "../src/components/fundamentals/CourseAtlas";
+import { learningRoute } from "../src/core/learning-route";
 
 const lesson: AtlasLesson = { id: "f2-train-and-break", title: "Train & break a classifier", url: "/fundamentals/f2-train-and-break/", status: "shipped", order: 2 };
 const first: AtlasLesson = { id: "f1-rules-learned-eras", title: "Rules, learned & 3 eras", url: "/fundamentals/f1-rules-learned-eras/", status: "shipped", order: 1 };
@@ -87,7 +88,7 @@ describe("branch layout and progressive disclosure", () => {
   });
 
   it("suggests the first unfinished published lesson without gating later ones", () => {
-    const draft: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", order: 3, status: "draft" };
+    const draft: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", url: "/fundamentals/f3-tokens-next-word/", order: 3, status: "draft" };
     const last: AtlasLesson = { ...lesson, id: "f4-context-window", order: 4 };
     const all = [last, lesson, draft, first];
     const path = atlasLearningPath(all, [done]);
@@ -97,14 +98,30 @@ describe("branch layout and progressive disclosure", () => {
     const firstDone = { ...done, lessonId: first.id };
     expect(atlasLearningPath([first, lesson], [firstDone]).map(({ state }) => state)).toEqual(["done", "next"]);
     expect(atlasLearningPath([first, lesson], [firstDone, done]).map(({ state }) => state)).toEqual(["done", "done"]);
+
+    const draftPuzzle = { id: "draft-puzzle", lesson: draft.url, rating: 1000 };
+    const events = [firstDone, done];
+    const production = learningRoute(path.map(({ lesson }) => lesson), [draftPuzzle], events);
+    const preview = learningRoute(atlasLearningPath(all, events, true).map(({ lesson }) => lesson), [draftPuzzle], events);
+    expect(production.current?.lesson.id).toBe(last.id);
+    expect(production.practice.total).toBe(0);
+    expect(preview.current?.lesson.id).toBe(draft.id);
+    expect(preview.practice.total).toBe(1);
   });
 
   it("renders one primary action and the course map open on the branch with the most labs", () => {
     const tokens: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", url: "/fundamentals/f3-tokens-next-word/", order: 3 };
     const context: AtlasLesson = { ...lesson, id: "f4-context-window", url: "/fundamentals/f4-context-window/", order: 4 };
     const all = [first, lesson, tokens, context];
-    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: all, coursePath: all.map((item) => ({ ...item, section: "fundamentals" as const })) }));
-    expect(html).toContain(`data-variant="primary" href="${first.url}"`);
+    const puzzles = [{ id: "tokens-a", lesson: tokens.url, rating: 1100 }, { id: "tokens-b", lesson: tokens.url, rating: 900 }];
+    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: all, puzzles, coursePath: all.map((item) => ({ ...item, section: "fundamentals" as const })) }));
+    // The next stop is one link to the first lab, and it carries the page's one filled action.
+    expect(html).toMatch(new RegExp(`<li id="stop-${first.id}"[^>]*data-state="next" aria-current="step"[^>]*><a class="route-map__link" href="${first.url}">(?:(?!</a>).)*data-variant="primary">Start lesson`));
+    // A practice stop follows the lab that has puzzles, and links to its easiest puzzle.
+    expect(html).toMatch(new RegExp(`<li id="stop-${tokens.id}".*?</li><li id="practice-${tokens.id}"[^>]*data-kind="practice"[^>]*><a class="route-map__link" href="/puzzles/tokens-b/">`));
+    expect(html).toContain("Lab 3 practice<span class=\"route-map__sep\"> · </span>Not started");
+    expect(html).toContain("0 of 2 puzzles solved");
+    expect(html.match(/data-kind="practice"/g)).toHaveLength(1);
     expect(html.match(/data-variant="primary"/g)).toHaveLength(1);
     expect(html).not.toContain('href="/fundamentals/decision-trees/"');
     expect(html).toContain('id="course-map"');
