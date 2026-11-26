@@ -1,0 +1,60 @@
+# Sources for F9 Pixels & filters (draft). Each one opened and read on the date given.
+# cspell:ignore Bottou Haffner Turko Shaikh Kahng Hohman ConvNets Courville convnets convolutional goodfellow lecun Goodfellow Krizhevsky Crossref Gabor TVCG grayscale CONV
+
+- id: cs231n-image-classification
+  kind: web
+  title: "Image Classification (CS231n course notes)"
+  authors: [Stanford CS231n]
+  container: "CS231n: Deep Learning for Computer Vision, Stanford University"
+  url: https://cs231n.github.io/classification/
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: pixel values and RGB channels. Independently rechecked by Codex (reviewer agent) on 2026-11-25. The CS231n example represents an RGB photo as width × height × 3 values with 8-bit channels from 0 to 255. F9 uses a grayscale drawing with brightness values from 0 to 1."
+
+- id: cs231n-convnets
+  kind: web
+  title: "Convolutional Neural Networks (CNNs / ConvNets) (CS231n course notes)"
+  authors: [Stanford CS231n]
+  container: "CS231n: Deep Learning for Computer Vision, Stanford University"
+  url: https://cs231n.github.io/convolutional-networks/
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: sliding filters and learned weights. Independently rechecked by Codex (reviewer agent) on 2026-11-25. The notes show a filter producing one activation map as it slides, convolution layers stacking those maps, and a valid output of (W − F + 2P) / S + 1. The network training example adjusts weights using labeled images. The notes distinguish convolution layers from other kinds of layers."
+
+- id: goodfellow-deep-learning-ch9
+  kind: book
+  title: "Deep Learning, chapter 9: Convolutional Networks"
+  authors: [Ian Goodfellow, Yoshua Bengio, Aaron Courville]
+  year: 2016
+  container: MIT Press
+  url: https://www.deeplearningbook.org/contents/convnets.html
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: filter orientation and learned edge detectors. Independently rechecked by Codex (reviewer agent) on 2026-11-25. Section 9.1 and equation 9.6 describe cross-correlation without flipping the kernel and explain why libraries often call it convolution. Section 9.9 covers hand-designed kernels for oriented edges. Section 9.10 and figure 9.19 describe learned edge detectors in early layers for natural images."
+
+- id: lecun-1998-gradient
+  kind: paper
+  title: "Gradient-Based Learning Applied to Document Recognition"
+  authors: [Yann LeCun, Léon Bottou, Yoshua Bengio, Patrick Haffner]
+  year: 1998
+  container: "Proceedings of the IEEE, vol. 86, no. 11, pp. 2278–2324"
+  url: https://doi.org/10.1109/5.726791
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9: LeNet-5 and the commercial check reader. Independently rechecked by Codex (reviewer agent) on 2026-11-25 against the published paper and Crossref (DOI 10.1109/5.726791). Section II and figure 2 show LeNet-5 recognizing digits. The introduction names LeNet-5 as the check reader core, and section X describes the deployed system using a convolutional recognizer. The introduction gives a monthly rate while the abstract and section X give a daily rate, so the lesson cites the deployment without a rate."
+
+- id: wang-2020-cnn-explainer
+  kind: paper
+  title: "CNN Explainer: Learning Convolutional Neural Networks with Interactive Visualization"
+  authors: [Zijie J. Wang, Robert Turko, Omar Shaikh, Haekyu Park, Nilaksh Das, Fred Hohman, Minsuk Kahng, Duen Horng (Polo) Chau]
+  year: 2021
+  container: "IEEE Transactions on Visualization and Computer Graphics, vol. 27, no. 2, pp. 1396–1406 (IEEE VIS 2020)"
+  url: https://poloclub.github.io/cnn-explainer/
+  accessed: "2026-11-25"
+  usedIn: [f9-pixels-convolution]
+  verified: true
+  note: "F9 design credit for the sliding window and its arithmetic. Independently rechecked by Codex (reviewer agent) on 2026-11-25 against the paper, the author project description and Crossref (DOI 10.1109/TVCG.2020.3030418). The teaser shows sliding kernels and a view of the underlying dot product. The interactive site loads without readable text in a static fetch."

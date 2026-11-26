@@ -1,0 +1,153 @@
+/*
+ * F9 experience (src/experiences/fundamentals/f9-pixels-convolution.astro,
+ * src/figures/F9Convolution.tsx). Built at 360px first. The drawing itself is literal
+ * grayscale (0 black, 1 white) in both themes; output maps use the accent for positive
+ * sums and the amber "unsure" hue for negative ones, on the page color for 0.
+ */
+.fx-conv { --conv-pos: var(--accent); --conv-neg: var(--unsure); --conv-zero: var(--paper-raised); }
+.fx-conv__head { padding-bottom: var(--space-4); border-bottom: 2px solid var(--ink); }
+.fx-conv__dek { margin: var(--space-3) 0 0; max-width: var(--measure); color: var(--ink-muted); font-size: var(--step-1); line-height: 1.4; }
+.fx-conv__fig { margin: var(--space-5) 0 0; color: var(--ink-muted); font-size: var(--step--1); }
+.fx-conv__fig .mono { margin-inline-end: var(--space-2); color: var(--ink); font-weight: 650; }
+.fx-conv__how { margin: var(--space-4) 0 0; }
+.fx-conv__why { max-width: var(--column); margin-top: var(--space-7); padding-top: var(--space-5); border-top: var(--hairline); }
+.fx-conv__why h2 { margin: 0 0 var(--space-3); font-size: var(--step-2); }
+
+/* ---- Parts ---- */
+.conv { display: grid; gap: var(--space-7); margin-top: var(--space-4); }
+.conv-part { display: grid; gap: var(--space-4); min-width: 0; }
+.conv-part > h2 { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--step-2); }
+.conv-part__n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-1);
+  font-size: var(--step--1);
+}
+.conv-part .fx-prose ol { padding-inline-start: 1.25rem; }
+.conv-predict:empty { display: none; }
+
+/* The sunk stage every part's figure sits on. */
+.conv-board,
+.conv-slide,
+.conv-compare {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gutter) + 4px);
+  padding: var(--space-4) var(--space-3);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-3);
+  background: var(--paper-sunk);
+}
+
+/* ---- Grids ---- */
+.conv-grid { --n: 16; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); aspect-ratio: 1; width: 100%; background: var(--rule-strong); gap: 1px; border: 1px solid var(--rule-strong); }
+.conv-grid__row { display: contents; }
+.conv-grid__cell { display: grid; place-items: center; min-width: 0; overflow: hidden; font-family: var(--font-mono); font-size: clamp(0.5rem, 2.4vw, 0.75rem); line-height: 1; color: #fff; }
+.conv-grid__cell[data-light] { color: #000; }
+.conv-grid--draw { max-width: 30rem; margin-inline: auto; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.conv-grid--draw:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.conv-grid--draw[data-focused] .conv-grid__cell[data-cursor] { outline: 3px solid var(--accent); outline-offset: -2px; position: relative; z-index: 1; }
+/* Output maps are OUT × OUT (14), not the drawing's 16. */
+.conv-grid--map { --n: 14; }
+.conv-grid--map .conv-grid__cell { background: var(--conv-zero); }
+.conv-grid--map .conv-grid__cell[data-empty] {
+  background: repeating-linear-gradient(135deg, var(--paper-sunk) 0 2px, var(--rule) 2px 3px);
+}
+.conv-grid--map .conv-grid__cell[data-current] { outline: 2px solid var(--ink); outline-offset: -1px; position: relative; z-index: 1; }
+.conv-window {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px solid var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--paper-raised);
+  pointer-events: none;
+}
+
+/* ---- Part 1: drawing board ---- */
+.conv-board__tools { display: grid; gap: var(--space-3); }
+.conv-pens > label > span { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--space-1); }
+.conv-swatch { display: inline-block; width: 0.85rem; height: 0.85rem; flex: none; border: 1px solid var(--control); border-radius: 2px; vertical-align: -0.1em; }
+.conv-presets { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tap-gap); }
+.conv-presets__label { width: 100%; font-size: var(--step--1); font-weight: 650; }
+.conv-board__foot { display: grid; gap: var(--space-3); }
+.conv-board__readout { margin: 0; font-size: var(--step--1); }
+.conv-board__pixel { display: block; }
+
+/* ---- Part 2: slide ---- */
+.conv-unlock { justify-self: start; white-space: normal; text-align: start; height: auto; padding-block: var(--space-2); }
+.conv-slide__views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.conv-view { margin: 0; min-width: 0; }
+.conv-view figcaption,
+.conv-compare__item figcaption { margin-bottom: var(--space-2); font-size: var(--step--1); color: var(--ink-muted); overflow-wrap: anywhere; }
+.conv-math { display: grid; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-2); background: var(--paper-raised); border: var(--hairline); }
+.conv-math__title,
+.conv-math__sum { margin: 0; font-size: var(--step--1); }
+.conv-math__body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-5); }
+.conv-math__table { border-collapse: collapse; }
+.conv-math__table td {
+  padding: var(--space-1) var(--space-2);
+  border: var(--hairline);
+  font-size: var(--step--1);
+  text-align: center;
+  white-space: nowrap;
+}
+.conv-math__table td > * { display: block; }
+.conv-math__table td .conv-swatch { margin: 0 auto 2px; }
+.conv-math__table td[data-zero] { color: var(--ink-muted); }
+.conv-math__product { font-weight: 650; }
+.conv-kernel { border-collapse: collapse; }
+.conv-kernel caption { caption-side: top; text-align: start; font-size: var(--step--2); color: var(--ink-muted); padding-bottom: var(--space-1); }
+.conv-kernel td { min-width: 2rem; padding: var(--space-1); border: 1px solid var(--rule-strong); background: var(--paper-raised); text-align: center; font-size: var(--step--1); }
+.conv-kernel td[data-sign="pos"] { background: var(--accent-wash); color: var(--accent-strong); font-weight: 650; }
+.conv-kernel td[data-sign="neg"] { background: var(--unsure-wash); color: var(--unsure); font-weight: 650; }
+.conv-kernel[data-small] td { min-width: 1.35rem; padding: 0 2px; font-size: var(--step--2); }
+.conv-controls { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.conv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
+.conv-key { display: inline-block; width: 0.9rem; height: 0.9rem; border: 1px solid var(--rule-strong); border-radius: 2px; }
+.conv-key[data-sign="pos"] { background: var(--conv-pos); }
+.conv-key[data-sign="neg"] { background: var(--conv-neg); }
+.conv-key[data-sign="zero"] { background: var(--conv-zero); }
+.conv-key[data-sign="empty"] { background: repeating-linear-gradient(135deg, var(--paper-sunk) 0 2px, var(--rule) 2px 3px); }
+.conv-numbers { min-width: 0; }
+.conv-numbers__scroll { overflow-x: auto; max-width: 100%; }
+.conv-line-result:empty { position: absolute; }
+.conv-numbers__table { font-size: var(--step--2); }
+.conv-numbers__table th,
+.conv-numbers__table td { padding: 2px 4px; }
+
+/* ---- Part 3: compare ---- */
+.conv-compare__locked { margin: 0; color: var(--ink-muted); }
+.conv-compare__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
+.conv-compare__item { display: grid; align-content: start; gap: var(--space-2); margin: 0; min-width: 0; }
+.conv-compare__item figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); margin: 0; color: var(--ink); }
+.conv-compare__item figcaption span { color: var(--ink-muted); }
+.conv-compare__note { margin: 0; font-size: var(--step--2); color: var(--ink-muted); }
+.conv-mine { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--hairline); }
+.conv-mine h3 { margin: 0; font-size: var(--step-1); }
+.conv-mine__body { display: grid; gap: var(--space-4); }
+.conv-mine__body > div { display: grid; gap: var(--space-3); align-content: start; }
+.conv-mine__weights { display: grid; grid-template-columns: repeat(3, 4.5rem); gap: var(--space-1); margin: 0; padding: 0; border: 0; min-width: 0; }
+.conv-mine__weights legend { margin-bottom: var(--space-2); padding: 0; font-size: var(--step--1); font-weight: 650; }
+.conv-mine__weights input { width: 100%; min-height: var(--tap); padding: 0 var(--space-2); font-family: var(--font-mono); font-size: 1rem; text-align: center; }
+.conv-mine .conv-compare__item { max-width: 16rem; }
+
+@media (min-width: 600px) {
+  .conv-board,
+  .conv-slide,
+  .conv-compare { margin-inline: 0; padding: var(--space-5); }
+  .conv-compare__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .conv-board { grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); align-items: start; }
+  .conv-board__tools,
+  .conv-board__foot { grid-column: 1; }
+  .conv-board__stage { grid-column: 2; grid-row: 1 / span 2; }
+  .conv-slide__views { max-width: 40rem; }
+  .conv-compare__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .conv-mine__body { grid-template-columns: auto minmax(0, 16rem); gap: var(--space-6); }
+}

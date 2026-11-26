@@ -1,3 +1,4 @@
+# cspell:ignore convolutional grayscale
 # Glossary terms for the Cheat Sheet. Human-written definitions.
 # Lessons mark terms with <Term>; every term a lesson lists must exist here.
 
@@ -8,6 +9,22 @@
 - term: Machine learning
   short: Finding patterns in examples so software can make predictions or decisions on new inputs.
   lessons: [f1-rules-learned-eras, f2-train-and-break]
+
+- term: Pixel
+  short: One spot in a digital image. In grayscale it has one brightness value. In RGB it has three values, one each for red, green and blue.
+  seeAlso: [Convolution]
+  lessons: [f9-pixels-convolution]
+
+- term: Convolution
+  short: Sliding a small grid of weights (a filter) across an image. At each spot, multiply the pixels under it by the weights and add up the products. The sums make a new map.
+  long: A strong response can be positive or negative. Many machine learning libraries skip the textbook step of flipping the filter first and still call it convolution.
+  seeAlso: [Pixel, Convolutional neural network]
+  lessons: [f9-pixels-convolution]
+
+- term: Convolutional neural network
+  short: A neural network that uses convolution layers to find patterns in data such as images. Training can learn the filters' weights. Often called a CNN.
+  seeAlso: [Convolution, Machine learning]
+  lessons: [f9-pixels-convolution]
 
 - term: ELIZA effect
   short: The habit of treating a fluent computer reply as if the machine understands or cares.
@@ -25,18 +42,28 @@
   short: A model that sorts each input into one of a fixed set of labels, such as clickbait or normal.
   long: It learns where to draw the line between labels from labeled examples. An AI-writing detector is a classifier with the labels human and AI.
   seeAlso: [Machine learning, False positive]
-  lessons: [f2-train-and-break]
+  lessons: [f2-train-and-break, f11-error-types]
 
 - term: Log loss
   short: A score for predicted probabilities. Take the probability the model gave the true answer, take its negative natural log, and average. Lower is better.
   long: A confident wrong answer costs far more than an unsure one, which a right-or-wrong count can hide. Next-word training uses the same kind of penalty on the token that actually came next.
   seeAlso: [Classifier, Token]
-  lessons: [f2-train-and-break]
+  lessons: [f2-train-and-break, f7-neurons-weights]
 
 - term: False positive
   short: When a test flags something that isn't there, such as a detector calling a person's own essay AI-written.
+  seeAlso: [Classifier, False negative]
+  lessons: [e1-false-accusations, e5-bias-data, f11-error-types]
+
+- term: False negative
+  short: When a test misses something that is there, such as a filter letting a clickbait headline through. Also called a miss.
+  seeAlso: [False positive, Classifier]
+  lessons: [f11-error-types]
+
+- term: Data leakage
+  short: When information about the answers slips into training or testing. It can make test scores look better than performance on new examples.
   seeAlso: [Classifier]
-  lessons: [e1-false-accusations, e5-bias-data]
+  lessons: [f11-error-types]
 
 - term: Perplexity (text measure)
   short: How surprising a text is to a language model. Lower perplexity means the model found the text more predictable.
@@ -83,3 +110,45 @@
   short: An estimate a search can use to decide what to try next.
   long: "On a grid, the number of horizontal and vertical moves to the goal with walls ignored is a heuristic. A* adds that estimate to the moves it took to reach each square."
   lessons: [f10-search]
+
+- term: Neuron
+  short: "In a neural network, a small calculation: multiply each input by its weight, add them up with a bias, and pass the total through an activation function."
+  long: Real brain cells inspired the name, but a network's neuron is just this arithmetic. A network is many of them, with the outputs of one layer feeding the next.
+  seeAlso: [Weight, Gradient descent]
+  lessons: [f7-neurons-weights]
+
+- term: Weight
+  short: A number a neuron multiplies one input by. A weight farther from zero makes that input count more in the sum. A negative weight flips the sign of its contribution.
+  seeAlso: [Neuron, Gradient descent]
+  lessons: [f7-neurons-weights]
+
+- term: Gradient descent
+  short: Training by small steps. Work out which way each weight would lower the loss, move every weight a little that way, and repeat.
+  long: The learning rate scales each step. Too small and training crawls. Too big and a step can jump past the low point and make the loss worse.
+  seeAlso: [Weight, Learning rate, Log loss]
+  lessons: [f7-neurons-weights]
+
+- term: Learning rate
+  short: The number that scales each gradient descent step. It multiplies the slope before the weights move.
+  seeAlso: [Gradient descent]
+  lessons: [f7-neurons-weights]
+
+- term: Cluster
+  short: A group of examples that are similar under a chosen measure.
+  seeAlso: [Unsupervised learning]
+  lessons: [f6-k-means]
+
+- term: Unsupervised learning
+  short: Looking for patterns in data without using example labels.
+  seeAlso: [Cluster]
+  lessons: [f6-k-means]
+
+- term: Embedding
+  short: A vector, or list of numbers, that a model uses to represent something such as a token.
+  seeAlso: [Token, Cosine similarity]
+  lessons: [f8-embeddings]
+
+- term: Cosine similarity
+  short: A score for how closely two vectors point in the same direction. A score of 1 means they point in the same direction.
+  seeAlso: [Embedding]
+  lessons: [f8-embeddings]

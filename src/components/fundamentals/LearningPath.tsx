@@ -86,6 +86,17 @@ function LessonSketch({ id }: { id: string }) {
       </svg>
     );
   }
+  if (id.startsWith("f9-")) {
+    // A pixel grid with a 3 × 3 window on it, then the map it makes.
+    return (
+      <svg viewBox="0 0 160 64">
+        {Array.from({ length: 25 }, (_, i) => <rect key={i} x={14 + (i % 5) * 10} y={7 + Math.floor(i / 5) * 10} width="10" height="10" className={i % 5 === 2 ? "sk-fill" : "sk-paper"} />)}
+        <rect x="22" y="15" width="34" height="34" rx="2" className="sk-frame" />
+        <path d="M78 32h18m-6-6 6 6-6 6" className="sk-line" />
+        {Array.from({ length: 9 }, (_, i) => <rect key={i} x={110 + (i % 3) * 12} y={14 + Math.floor(i / 3) * 12} width="12" height="12" className={i % 3 === 1 ? "sk-paper" : "sk-wash sk-accent-stroke"} />)}
+      </svg>
+    );
+  }
   if (id.startsWith("f3-")) {
     // Text split into tiles, then one predicted tile.
     return (
@@ -124,6 +135,42 @@ function LessonSketch({ id }: { id: string }) {
         <path d="M56 48V16h48v16" className="sk-line sk-accent" />
         <circle cx="56" cy="48" r="3" className="sk-fill" />
         <circle cx="104" cy="32" r="4" className="sk-paper" />
+      </svg>
+    );
+  }
+  if (id === "f6-k-means") {
+    // Three centers and the points around them.
+    return (
+      <svg viewBox="0 0 160 64">
+        {[[33, 20], [76, 45], [126, 24]].map(([x, y]) => (
+          <g key={x}>
+            <circle cx={x} cy={y} r="6" className="sk-wash sk-accent-stroke" />
+            {[[-16, -5], [-8, 11], [10, 10], [14, -7]].map(([dx, dy]) => (
+              <circle key={dx} cx={x! + dx!} cy={y! + dy!} r="2.5" className="sk-fill" />
+            ))}
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (id.startsWith("f11-")) {
+    // The four boxes: two right, two dashed mistakes.
+    return (
+      <svg viewBox="0 0 160 64">
+        <rect x="48" y="6" width="30" height="24" rx="3" className="sk-fill" />
+        <rect x="82" y="6" width="30" height="24" rx="3" className="sk-wash sk-accent-stroke" />
+        <rect x="48" y="34" width="30" height="24" rx="3" className="sk-wash sk-accent-stroke" />
+        <rect x="82" y="34" width="30" height="24" rx="3" className="sk-paper" />
+      </svg>
+    );
+  }
+  if (id === "f8-embeddings") {
+    return (
+      <svg viewBox="0 0 160 64">
+        <path d="M25 8v45h110M25 23h110M25 38h110M60 8v45M97 8v45" className="sk-line sk-thin" />
+        <circle cx="46" cy="18" r="5" className="sk-paper" />
+        <circle cx="79" cy="34" r="5" className="sk-paper" />
+        <circle cx="119" cy="45" r="5" className="sk-wash sk-accent-stroke" />
       </svg>
     );
   }

@@ -3,7 +3,7 @@ id: f10-search
 section: fundamentals
 order: 10
 title: "How does AI find a route?"
-status: draft
+status: shipped
 predict: "Which search will reach the goal after exploring the fewest squares?"
 predictChoices:
   - label: "Breadth-first (BFS)"

@@ -1,0 +1,58 @@
+# Sources for F11, Accuracy & error types (content/lessons/fundamentals/f11-error-types.md).
+# cspell:ignore scikit mlcc sklearn
+- id: google-mlcc-thresholds
+  kind: web
+  title: "Thresholds and the confusion matrix"
+  authors: [Google]
+  container: Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course/classification/thresholding
+  accessed: "2026-11-25"
+  usedIn: [f11-error-types]
+  verified: true
+  note: "Rechecked by Codex (reviewer agent) on 2026-11-25. The page was last updated 2026-01-12 UTC. It defines the four outcomes using a spam filter, shows how raising the cutoff reduces flags, and explains why the costs of the two mistakes matter when choosing a cutoff. Supports the four boxes and score slider in F11."
+
+- id: google-mlcc-accuracy
+  kind: web
+  title: "Classification: Accuracy, recall, precision, and related metrics"
+  authors: [Google]
+  container: Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall
+  accessed: "2026-11-25"
+  usedIn: [f11-error-types]
+  verified: true
+  note: "Rechecked by Codex (reviewer agent) on 2026-11-25. Defines accuracy and recall, illustrates how an always-negative rule can score 99% when positives make up 1% of the test, and recommends prioritizing recall when misses cost more and false positive rate when false alarms cost more. Supports the two cutoff jobs, the lost-phone check and the rare-clickbait comparison."
+
+- id: google-mlcc-datasets
+  kind: web
+  title: "Datasets: Dividing the original dataset"
+  authors: [Google]
+  container: Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets
+  accessed: "2026-11-25"
+  usedIn: [f11-error-types]
+  verified: true
+  note: "Rechecked by Codex (reviewer agent) on 2026-11-25. Recommends removing training duplicates from the test set and using different data to choose settings and to report final results. Supports the cutoff note, mixing in training headlines and the photo-filter check."
+
+- id: sklearn-cross-validation
+  kind: web
+  title: "Cross-validation: evaluating estimator performance"
+  authors: [scikit-learn]
+  container: scikit-learn 1.9.1 documentation
+  url: https://scikit-learn.org/stable/modules/cross_validation.html
+  accessed: "2026-11-25"
+  usedIn: [f11-error-types]
+  license: BSD-3-Clause
+  verified: true
+  note: "Rechecked by Codex (reviewer agent) on 2026-11-25 against the scikit-learn 1.9.1 docs. The opening explains how a system that repeats training labels can score perfectly when evaluated on the same examples, and recommends a separate test set. Supports the photo-filter check."
+
+- id: sklearn-pitfalls
+  kind: web
+  title: "Common pitfalls and recommended practices: Data leakage"
+  authors: [scikit-learn]
+  container: scikit-learn 1.9.1 documentation
+  url: https://scikit-learn.org/stable/common_pitfalls.html
+  accessed: "2026-11-25"
+  usedIn: [f11-error-types]
+  license: BSD-3-Clause
+  verified: true
+  note: "Rechecked by Codex (reviewer agent) on 2026-11-25 against the scikit-learn 1.9.1 docs. The data leakage section explains why using training information in evaluation or using information that is unavailable at prediction time can inflate performance estimates. Supports both switches in Spot the leak and the glossary entry."
