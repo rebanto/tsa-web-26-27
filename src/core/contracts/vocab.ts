@@ -42,11 +42,11 @@ export const SECTION_INFO: Record<Section, { name: string; question: string; rol
 export const MECHANISMS = [
   "rules-vs-learned",
   "learning-from-data",
+  "convolution",
   "tokens",
   "next-token-probability",
   "context-window",
   "temperature",
-  "convolution",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;

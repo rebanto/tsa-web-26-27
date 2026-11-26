@@ -1,5 +1,5 @@
 /*
- * F9 experience and figure 4.9 (src/experiences/fundamentals/f9-pixels-convolution.astro,
+ * F9 experience (src/experiences/fundamentals/f9-pixels-convolution.astro,
  * src/figures/F9Convolution.tsx). Built at 360px first. The drawing itself is literal
  * grayscale (0 black, 1 white) in both themes; output maps use the accent for positive
  * sums and the amber "unsure" hue for negative ones, on the page color for 0.
@@ -113,7 +113,9 @@
 .conv-key[data-sign="neg"] { background: var(--conv-neg); }
 .conv-key[data-sign="zero"] { background: var(--conv-zero); }
 .conv-key[data-sign="empty"] { background: repeating-linear-gradient(135deg, var(--paper-sunk) 0 2px, var(--rule) 2px 3px); }
+.conv-numbers { min-width: 0; }
 .conv-numbers__scroll { overflow-x: auto; max-width: 100%; }
+.conv-line-result:empty { position: absolute; }
 .conv-numbers__table { font-size: var(--step--2); }
 .conv-numbers__table th,
 .conv-numbers__table td { padding: 2px 4px; }

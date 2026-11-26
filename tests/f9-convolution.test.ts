@@ -16,7 +16,7 @@ const line = drawingById("vertical-line").picture;
 const box = drawingById("box").picture;
 const mapAt = (map: number[], row: number, col: number) => map[row * OUT + col]!;
 
-/** A plain, independent convolution to check the figure's one against. */
+/** Direct multiply-and-add to check the figure's window indexing. */
 function reference(picture: readonly number[], kernel: readonly number[]): number[][] {
   const out: number[][] = [];
   for (let r = 0; r + K <= SIZE; r++) {
@@ -40,8 +40,8 @@ describe("the convolution the page runs", () => {
   });
 
   it("matches an independent multiply-and-add for every filter and drawing", () => {
-    const random = blank().map((_, i) => [0, 0.5, 1][(i * 7 + 3) % 3]!);
-    for (const picture of [...DRAWINGS.map((d) => d.picture), CHECK_BAR, random]) {
+    const mixed = blank().map((_, i) => ((i * i + 13 * i + Math.floor(i / SIZE)) % 17) / 16);
+    for (const picture of [...DRAWINGS.map((d) => d.picture), CHECK_BAR, mixed]) {
       for (const kernel of [...FILTERS.map((f) => f.kernel), COPY_KERNEL, [2, -3, 0, 1, 9, -9, 4, 0, -1]]) {
         expect(convolve(picture, kernel)).toEqual(reference(picture, kernel).flat());
       }
@@ -126,7 +126,7 @@ describe("the first check's answer comes from the same math", () => {
   it("matches the check's stated answer", () => {
     const { lessons } = loadContent(process.cwd()).bundle;
     const lesson = lessons.find((l) => l.data.id === "f9-pixels-convolution")!;
-    expect(lesson.data.status).toBe("draft");
+    expect(lessons.filter((l) => l.data.figure?.number === lesson.data.figure?.number)).toEqual([lesson]);
     const check = lesson.data.checks.find((c) => c.id === "f9-check-bar-map")!;
     const payload = check.payload as { options: string[]; answer: number };
     expect(payload.options[payload.answer]).toMatch(/left and right ends/);

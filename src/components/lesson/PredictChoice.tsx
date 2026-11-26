@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
  * The opening prediction as a choice. Each answer branches to its own short
@@ -10,6 +10,7 @@ export interface PredictChoiceProps {
   lessonId: string;
   question: string;
   choices: { label: string; reply: string }[];
+  confirm?: boolean;
 }
 
 const key = (lessonId: string) => `syw:predict:${lessonId}`;
@@ -36,14 +37,20 @@ export function usePrediction(lessonId: string) {
   return useSyncExternalStore(subscribe, () => readPrediction(lessonId), () => null);
 }
 
-export function PredictChoice({ lessonId, question, choices }: PredictChoiceProps) {
+export function PredictChoice({ lessonId, question, choices, confirm = false }: PredictChoiceProps) {
   const saved = usePrediction(lessonId);
   const picked = saved !== null && Number.isInteger(saved) && saved >= 0 && saved < choices.length ? saved : null;
+  const [selection, setSelection] = useState<number | null>(null);
+  const replyRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const next = document.querySelector<HTMLButtonElement>("[data-prediction-next]");
     if (next && picked !== null) next.textContent = "Continue";
   }, [picked]);
+
+  useEffect(() => {
+    if (confirm && selection !== null && picked !== null) replyRef.current?.focus();
+  }, [confirm, selection, picked]);
 
   function choose(i: number) {
     try {
@@ -60,12 +67,17 @@ export function PredictChoice({ lessonId, question, choices }: PredictChoiceProp
         <legend className="predict__question">{question}</legend>
         {choices.map((c, i) => (
           <label key={i} className="predict__choice">
-            <input type="radio" name={`predict-${lessonId}`} checked={picked === i} onChange={() => choose(i)} />
+            <input type="radio" name={`predict-${lessonId}`} checked={(picked ?? selection) === i} onChange={() => confirm ? setSelection(i) : choose(i)} />
             <span>{c.label}</span>
           </label>
         ))}
+        {confirm && picked === null && (
+          <button type="button" className="button" disabled={selection === null} onClick={() => selection !== null && choose(selection)}>
+            Lock in prediction
+          </button>
+        )}
       </fieldset>
-      <p className="predict__reply" role="status" data-shown={picked !== null || undefined}>
+      <p className="predict__reply" ref={replyRef} tabIndex={confirm ? -1 : undefined} role="status" data-shown={picked !== null || undefined}>
         {picked !== null && (
           <>
             <strong>Your prediction: {choices[picked]!.label}</strong> {choices[picked]!.reply}

@@ -1,6 +1,6 @@
-// cspell:ignore conv grayscale
+// cspell:ignore conv grayscale noninteractive
 /**
- * F9 figure 4.9: pixels and convolution, in three parts that share one drawing.
+ * F9: pixels and convolution, in three parts that share one drawing.
  *
  * 1. Pixels: a 16 × 16 grid you draw on (tap, drag, or arrow keys and Space),
  *    with the number behind every pixel one switch away.
@@ -31,6 +31,8 @@ export interface F9ConvolutionProps {
 
 const SLIDE = filterById("vertical");
 const START_DRAWING = "letter-t";
+const LINE = drawingById("vertical-line");
+const LINE_COLUMN = LINE.picture.indexOf(1);
 
 const gray = (v: number) => {
   const c = Math.round(v * 255);
@@ -64,7 +66,13 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
   const [step, setStep] = useState(0);
   const [running, setRunning] = useState(false);
 
+  function resetSlide() {
+    setRunning(false);
+    setStep(0);
+  }
+
   function loadDrawing(preset: string | null) {
+    resetSlide();
     if (preset === null) {
       setPicture(blank());
       setDrawingName("Blank");
@@ -84,6 +92,7 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
           picture={picture}
           drawingName={drawingName}
           onPaint={(index, value) => {
+            resetSlide();
             // From the latest state, so fast keys and drags never paint over each other.
             setPicture((prev) => {
               if (prev[index] === value) return prev;
@@ -99,8 +108,8 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
 
       <section className="conv-part" aria-labelledby={`${id}-slide`}>
         <h2 id={`${id}-slide`}><span className="conv-part__n mono">2</span> Slide one filter</h2>
-        <div className="fx-predict conv-predict" id="step-predict-title" tabIndex={-1}>{predict}</div>
         <div className="fx-prose">{slide}</div>
+        <div className="fx-predict conv-predict" id="step-predict-title" tabIndex={-1}>{predict}</div>
         <Slider
           picture={picture}
           drawingName={drawingName}
@@ -307,20 +316,19 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
   const { row, col } = stepPosition(step);
   const win = windowAt(picture, SLIDE.kernel, row, col);
   const last = step === STEPS - 1;
+  const showLineResult = !locked && !running && drawingName === LINE.name && step >= LINE_COLUMN;
 
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
-      setStep((s) => {
-        if (s >= STEPS - 1) {
-          setRunning(false);
-          return s;
-        }
-        return s + 1;
-      });
+      setStep((s) => Math.min(STEPS - 1, s + 1));
     }, 14);
     return () => window.clearInterval(timer);
   }, [running, setRunning, setStep]);
+
+  useEffect(() => {
+    if (last && running) setRunning(false);
+  }, [last, running, setRunning]);
 
   function runRest() {
     if (running) {
@@ -331,10 +339,10 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
     else setRunning(true);
   }
 
-  const nonzero = win.products.map((p, i) => ({ p, i })).filter(({ p }) => Math.abs(p) > 1e-9);
-  const meaning = win.sum > 1e-9 ? "Positive: the right column is brighter than the left."
-    : win.sum < -1e-9 ? "Negative: the left column is brighter than the right."
-      : "Zero: the left and right columns are the same.";
+  const nonzero = win.products.filter((product) => product !== 0);
+  const meaning = win.sum > 0 ? "Positive: the right column has a higher total brightness."
+    : win.sum < 0 ? "Negative: the left column has a higher total brightness."
+      : "Zero: the left and right columns have equal totals.";
 
   return (
     <div className="conv-slide" data-locked={locked || undefined}>
@@ -393,10 +401,10 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
           </table>
           <KernelTable kernel={SLIDE.kernel} caption={`${SLIDE.name} filter weights`} />
         </div>
-        <p className="conv-math__sum" aria-live="polite">
+        <p className="conv-math__sum" aria-live={running ? "off" : "polite"}>
           {nonzero.length === 0
             ? <>Add them up: all nine products are 0, so the sum is <strong className="mono">0</strong>.</>
-            : <>Add them up: {nonzero.map(({ p }) => showNumber(p)).join(" + ").replace(/\+ −/g, "− ")} = <strong className="mono">{showSigned(win.sum)}</strong>.</>} {meaning} It goes in the map at row {row + 1}, column {col + 1}.
+            : <>Add them up: {nonzero.map(showNumber).join(" + ").replace(/\+ −/g, "− ")} = <strong className="mono">{showSigned(win.sum)}</strong>.</>} {meaning} It goes in the map at row {row + 1}, column {col + 1}.
         </p>
       </div>
 
@@ -410,28 +418,46 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
 
       <p className="conv-legend"><span className="conv-key" data-sign="pos" aria-hidden="true" /> positive <span className="conv-key" data-sign="neg" aria-hidden="true" /> negative <span className="conv-key" data-sign="zero" aria-hidden="true" /> 0 <span className="conv-key" data-sign="empty" aria-hidden="true" /> not computed yet</p>
 
+      <div className="conv-line-result" role="status">
+        {showLineResult && <p className="conv-math__sum">
+          The map lights up on both sides of the line. In the first row of the map, column {LINE_COLUMN - 1} is {showSigned(map[LINE_COLUMN - 2]!)},
+          column {LINE_COLUMN} is {showSigned(map[LINE_COLUMN - 1]!)} and column {LINE_COLUMN + 1} is {showSigned(map[LINE_COLUMN]!)}.
+          When the window is centered on the line, the white pixels sit under the middle weights, which are all 0.
+          On either side, the line sits under one of the outer columns, which have opposite weights.
+        </p>}
+      </div>
       <details className="disclosure conv-numbers">
         <summary>The output map as numbers</summary>
-        <div className="conv-numbers__scroll">
-          <table className="table conv-numbers__table">
-            <caption>{SLIDE.name} filter on {drawingName}: positions computed so far ({step + 1} of {STEPS})</caption>
-            <thead>
-              <tr><th scope="col"><span className="visually-hidden">Row</span></th>{Array.from({ length: OUT }, (_, c) => <th key={c} scope="col" className="num">{c + 1}</th>)}</tr>
-            </thead>
-            <tbody>
-              {Array.from({ length: OUT }, (_, r) => (
-                <tr key={r}>
-                  <th scope="row" className="num">{r + 1}</th>
-                  {Array.from({ length: OUT }, (_, c) => {
-                    const i = r * OUT + c;
-                    return <td key={c} className="num mono">{i > step ? "·" : showNumber(map[i]!)}</td>;
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <MapNumbers name={`${SLIDE.name} on ${drawingName}`} map={map} count={step + 1} />
       </details>
+    </div>
+  );
+}
+
+function MapNumbers({ name, map, count = STEPS }: { name: string; map: number[]; count?: number }) {
+  return (
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables.
+    <div className="conv-numbers__scroll" role="region" aria-label={`${name} output values`} tabIndex={0}>
+      <table className="table conv-numbers__table">
+        <caption>{name} ({count} of {STEPS} positions shown)</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span className="visually-hidden">Row</span></th>
+            {Array.from({ length: OUT }, (_, c) => <th key={c} scope="col" className="num">{c + 1}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: OUT }, (_, r) => (
+            <tr key={r}>
+              <th scope="row" className="num">{r + 1}</th>
+              {Array.from({ length: OUT }, (_, c) => {
+                const i = r * OUT + c;
+                return <td key={c} className="num mono">{i >= count ? "·" : showNumber(map[i]!)}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -479,6 +505,7 @@ function Compare({ picture, drawingName, locked, onPreset }: {
   const id = useId();
   const [raw, setRaw] = useState<string[]>(() => COPY_KERNEL.map(String));
   const [mine, setMine] = useState<number[]>(() => [...COPY_KERNEL]);
+  const [mapIndex, setMapIndex] = useState(0);
   const maps = useMemo(() => FILTERS.map((f) => convolve(picture, f.kernel)), [picture]);
   const myMap = useMemo(() => convolve(picture, mine), [picture, mine]);
 
@@ -552,6 +579,17 @@ function Compare({ picture, drawingName, locked, onPreset }: {
           <MapView name="Your filter" map={myMap} scale={kernelScale(mine)} kernel={mine} />
         </div>
       </div>
+      <details className="disclosure conv-numbers">
+        <summary>Compare maps as numbers</summary>
+        <label>
+          Filter{" "}
+          <select value={mapIndex} onChange={(e) => setMapIndex(Number(e.target.value))}>
+            {FILTERS.map((filter, i) => <option key={filter.id} value={i}>{filter.name}</option>)}
+            <option value={FILTERS.length}>Your filter</option>
+          </select>
+        </label>
+        <MapNumbers name={FILTERS[mapIndex]?.name ?? "Your filter"} map={maps[mapIndex] ?? myMap} />
+      </details>
     </div>
   );
 }

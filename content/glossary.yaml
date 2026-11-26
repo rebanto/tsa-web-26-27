@@ -10,6 +10,22 @@
   short: Finding patterns in examples so software can make predictions or decisions on new inputs.
   lessons: [f1-rules-learned-eras, f2-train-and-break]
 
+- term: Pixel
+  short: One spot in a digital image. In grayscale it has one brightness value. In RGB it has three values, one each for red, green and blue.
+  seeAlso: [Convolution]
+  lessons: [f9-pixels-convolution]
+
+- term: Convolution
+  short: Sliding a small grid of weights (a filter) across an image. At each spot, multiply the pixels under it by the weights and add up the products. The sums make a new map.
+  long: A strong response can be positive or negative. Many machine learning libraries skip the textbook step of flipping the filter first and still call it convolution.
+  seeAlso: [Pixel, Convolutional neural network]
+  lessons: [f9-pixels-convolution]
+
+- term: Convolutional neural network
+  short: A neural network that uses convolution layers to find patterns in data such as images. Training can learn the filters' weights. Often called a CNN.
+  seeAlso: [Convolution, Machine learning]
+  lessons: [f9-pixels-convolution]
+
 - term: ELIZA effect
   short: The habit of treating a fluent computer reply as if the machine understands or cares.
   lessons: [f1-rules-learned-eras]
@@ -79,19 +95,3 @@
 - term: Prompt injection
   short: Text that tries to make a model ignore or change its instructions. It can come from a user's message or hide in content the model reads.
   lessons: [t5-prompt-injection]
-
-- term: Pixel
-  short: One square of a digital image. To a computer it is a number for its brightness, or three numbers (red, green and blue) for a color pixel.
-  seeAlso: [Convolution]
-  lessons: [f9-pixels-convolution]
-
-- term: Convolution
-  short: Sliding a small grid of weights (a filter) across an image. At each spot, multiply the pixels under it by the weights and add up the products. The sums make a new map.
-  long: The map is large where the image matches the filter's pattern, such as an edge. Most machine learning libraries skip the textbook step of flipping the filter first and still call it convolution.
-  seeAlso: [Pixel, Convolutional neural network]
-  lessons: [f9-pixels-convolution]
-
-- term: Convolutional neural network
-  short: A neural network for images built from layers of convolution filters. Training picks the filters' weights from labeled examples. Often called a CNN.
-  seeAlso: [Convolution, Machine learning]
-  lessons: [f9-pixels-convolution]

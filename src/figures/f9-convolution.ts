@@ -1,12 +1,12 @@
 // cspell:ignore conv grayscale Goodfellow
 /**
- * F9 figure 4.9: pixels and convolution. The real arithmetic the page runs.
+ * F9: pixels and convolution. The real arithmetic the page runs.
  *
  * An image is a 16 × 16 grid of brightness numbers, 0 (black) to 1 (white).
  * A filter is a 3 × 3 grid of weights. Sliding it across the image ("valid"
  * convolution, stride 1, no padding) multiplies the 9 pixels under it by the 9
  * weights and adds the products, giving one number per position: a 14 × 14
- * output map. Like most machine learning libraries we don't flip the kernel
+ * output map. Like many machine learning libraries we don't flip the kernel
  * (strictly, cross-correlation; Goodfellow et al., ch. 9).
  *
  * The drawings are presets we made in code, not photos. Nothing here is

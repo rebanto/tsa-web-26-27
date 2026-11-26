@@ -39,7 +39,7 @@ const steps = lessonSteps(await Astro.slots.render("default"), lesson);
     <F9Convolution client:visible lessonId={lesson.id}>
       <div slot="pixels" set:html={stepHtml(steps, "Pixels are numbers")} />
       <div slot="predict">
-        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
+        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirm />}
       </div>
       <div slot="slide" set:html={stepHtml(steps, "Slide one filter")} />
       <div slot="compare" set:html={stepHtml(steps, "Compare filters")} />
@@ -52,13 +52,13 @@ const steps = lessonSteps(await Astro.slots.render("default"), lesson);
     <div class="fx-prose" set:html={stepHtml(steps, "Why this matters")} />
   </section>
 
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Read the maps" lede="Two new examples. Answer from what you saw the filters do.">
+  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Check what you learned" lede="Two new examples use the same pixels and filters.">
     <figure slot="head" class="conv-check-drawing">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width="96" height="96" role="img" aria-label="Drawing for question 1: a white horizontal bar, 8 pixels long and 2 pixels tall, in the middle of a black 16 by 16 grid.">
         <rect width={SIZE} height={SIZE} fill="#000" />
         {CHECK_BAR.map((v, i) => v > 0 && <rect x={i % SIZE} y={Math.floor(i / SIZE)} width="1" height="1" fill="#fff" />)}
       </svg>
-      <figcaption>Question 1’s drawing: a horizontal bar. It isn’t one of the presets.</figcaption>
+      <figcaption>Question 1’s drawing: a horizontal bar.</figcaption>
     </figure>
   </LessonEnd>
 </article>
