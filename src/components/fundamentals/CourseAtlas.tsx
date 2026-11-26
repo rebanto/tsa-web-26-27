@@ -50,8 +50,16 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
 
   useEffect(() => {
     // Home links straight to a branch with #map-<branch>.
-    const target = window.location.hash.match(/^#map-(.+)$/)?.[1];
-    if (target && BRANCHES.some((branch) => branch.id === target)) setExpanded(target);
+    function openFromHash() {
+      const target = window.location.hash.match(/^#map-(.+)$/)?.[1];
+      if (target && BRANCHES.some((branch) => branch.id === target)) setExpanded(target);
+    }
+    const frame = requestAnimationFrame(openFromHash);
+    window.addEventListener("hashchange", openFromHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openFromHash);
+    };
   }, []);
 
   useEffect(() => {
@@ -176,7 +184,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
       >
         {layout === "inline" && about}
         {layout === "panel" && tree.length > 0 && (
-          <svg className="atlas-tree__subfan" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+          <svg className="atlas-tree__fan" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
             {tree.slice(0, columns).map((node, index) => {
               const start = ((openIndex + 0.5) / BRANCH_COUNT) * 1000;
               const end = ((index + 0.5) / columns) * 1000;

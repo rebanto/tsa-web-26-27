@@ -434,7 +434,7 @@
 @media (min-width: 45rem) {
   .atlas__trail path,
   .atlas__fan path,
-  .atlas-tree__subfan path {
+  .atlas-tree__fan path {
     fill: none;
     stroke: var(--accent);
     stroke-width: 1.5px;
@@ -479,12 +479,12 @@
   }
 
   .atlas__fan path,
-  .atlas-tree__subfan path {
+  .atlas-tree__fan path {
     stroke: var(--control);
   }
 
   .atlas__fan path[data-open],
-  .atlas-tree__subfan path {
+  .atlas-tree__fan path {
     stroke: var(--accent);
   }
 
@@ -538,7 +538,7 @@
     display: block;
   }
 
-  .atlas-tree__subfan {
+  .atlas-tree__fan {
     display: block;
     width: 100%;
     height: var(--space-7);
