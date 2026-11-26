@@ -69,7 +69,7 @@ New visitors had to wade through *How this works* panels, source lists, provenan
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
 | `f2-check-wrong-labels` | A model fits the labels it's given, wrong ones included; the fence moves toward them. | Break It → **Mislabel**: predict, run 20 times, watch the fence move and the held-back score drop. Tapping a dot and flipping its label does the same one point at a time. | ✅ |
-| `f2-check-overfit` | Training accuracy says little; only held-back examples show how it does on new ones. | Break It → **Overfit** (6 headlines, curved fence), with training and held-back scores side by side. | ✅ |
+| `f2-check-overfit` | Spot the Misconception: perfect training accuracy does not guarantee accuracy on new headlines. | The **Observations** explain held-back testing. Break It → **Overfit** puts training and held-back scores side by side. | ✅ |
 
 **🛠 Fixed (accessibility, not a teaching gap): dot targets.** axe flagged `target-size` on `.clf__dot-target` at 360 and 1366: some dots sit 12px apart, so their 44px invisible buttons overlapped. `spreadTargets` (`src/figures/hit-targets.ts`) now nudges the buttons apart just enough and sizes each to the room it has (24–44px). The dots, the nearest-dot pointer click and **Show as table** are unchanged. Tests cover the default data and 25 seeded **Add noise** scatters.
 
