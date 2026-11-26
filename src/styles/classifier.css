@@ -46,6 +46,7 @@
   outline: 1px solid var(--rule-strong);
   border-radius: var(--radius-1);
 }
+/* Size and position come from spreadTargets (src/figures/hit-targets.ts): 24-44px, never overlapping. */
 .clf__dot-target {
   position: absolute;
   width: var(--tap);

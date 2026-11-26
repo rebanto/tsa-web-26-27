@@ -35,6 +35,7 @@ figure:
       - code: "let r = rng() * total;"
         lang: ts
         caption: "Weighted draw in src/figures/f1-demos.ts"
+      - text: "Swap the examples runs the same matcher on a copy of the rules with your edit, and rebuilds the count table from whichever paragraph you pick. A reply or row is marked changed when it differs from the original rules and the first paragraph."
   config:
     corpusLabel: "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)"
     recording: f1-next-token-school
@@ -91,3 +92,7 @@ In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#ca
 The Transformer recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
 
 Guess the next piece of the recorded reply. Reveal the probabilities, then step through the reply.
+
+<!-- step: Swap the examples -->
+
+Here's a test you can run on any machine: change its examples and watch what happens. Edit one of ELIZA's rules and only the reply that rule matches changes. Give the Markov chain the next paragraph of *Alice* and every row of counts changes, because the counts are all it has. ELIZA doesn't notice the new paragraph at all. [@jurafsky-martin-slp]
