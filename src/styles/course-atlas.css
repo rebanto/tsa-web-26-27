@@ -3,7 +3,6 @@
   min-width: 0;
 }
 
-.atlas__path-head,
 .atlas__feature-head {
   display: flex;
   flex-wrap: wrap;
@@ -14,22 +13,16 @@
   border-top: var(--hairline);
 }
 
-.atlas__path-head h2,
-.atlas__path-head p,
 .atlas__feature-head h2,
 .atlas__feature-head p {
   margin: 0;
 }
 
-.atlas__path-head h2,
 .atlas__feature-head h2 {
   font-size: var(--step-1);
 }
 
-.atlas__path-head p,
-.atlas__feature-head p,
-.atlas__step-state,
-.atlas__step-goal {
+.atlas__feature-head p {
   color: var(--ink-muted);
   font-size: var(--step--1);
 }
@@ -643,39 +636,7 @@
 .atlas__spec li { display: flex; align-items: baseline; gap: var(--space-2); }
 .atlas__spec strong { font-family: var(--font-mono); }
 
-.atlas__path {
-  max-width: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: none;
-}
-.atlas__step {
-  position: relative;
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-3) var(--space-4);
-  padding: var(--space-3);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-3);
-  background: var(--paper-raised);
-}
-.atlas__step[data-state="next"] { border: 2px solid var(--accent); padding: calc(var(--space-3) - 1px); }
-.atlas__step[data-state="done"] { background: var(--paper); }
-.atlas__sketch {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 5 / 2;
-  padding: var(--space-1);
-  border-radius: var(--radius-2);
-  background: var(--paper-sunk);
-  color: var(--ink);
-}
-.atlas__sketch svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* The lesson drawings on the learning route (LearningPath.tsx). The route itself: learning-route.css. */
 .sk-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sk-heavy { stroke-width: 3; }
 .sk-thin { stroke-width: 1.5; stroke: var(--bad); }
@@ -687,62 +648,5 @@
 .sk-accent-stroke { stroke: var(--accent); stroke-width: 2; }
 .sk-gone { fill: none; stroke: var(--control); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .sk-frame { fill: none; stroke: var(--accent); stroke-width: 2.5; }
-.atlas__step-copy { min-width: 0; }
-.atlas__step-copy small { display: block; color: var(--ink-muted); font-size: var(--step--1); }
-.atlas__marker {
-  display: inline-block;
-  margin-inline-end: var(--space-2);
-  padding: 0 var(--space-1);
-  border: 1.5px solid currentColor;
-  border-radius: var(--radius-1);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: 650;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-.atlas__step-state { margin: 0 0 var(--space-1); color: var(--ink-muted); font-size: var(--step--1); line-height: 1.4; }
-.atlas__step[data-state="next"] .atlas__step-state { color: var(--accent); font-weight: var(--weight-strong); }
-.atlas__step[data-state="done"] .atlas__step-state { color: var(--ok); }
-.atlas__step h3 { margin: var(--space-1) 0 0; font-size: var(--step-1); line-height: var(--leading-tight); text-wrap: balance; overflow-wrap: break-word; }
-.atlas__step h3 a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  margin-block: calc((var(--tap) - 1.2em) / -2);
-  color: var(--ink);
-  text-decoration-color: var(--control);
-}
-.atlas__step h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-3); }
-.atlas__step:has(h3 a:hover) { border-color: var(--control); }
-.atlas__step h3 a:hover { color: var(--accent); text-decoration-color: currentColor; }
-.atlas__step h3 a:focus-visible { outline: none; }
-.atlas__step:has(h3 a:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-.atlas__step-goal { margin: var(--space-2) 0 0; max-width: 40ch; color: var(--ink-muted); font-size: var(--step--1); line-height: 1.45; }
-.atlas__step .button { margin-top: var(--space-3); min-height: var(--tap); }
-.atlas__step .atlas__step-goal { margin-block: var(--space-4) var(--space-3); }
-.atlas__step-open { margin: var(--space-2) 0 0; color: var(--accent); font-size: var(--step--1); font-weight: var(--weight-strong); }
-
-@media (min-width: 45rem) {
-  .atlas__path { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
-  .atlas__step { grid-template-columns: minmax(0, 1fr); align-content: start; padding: var(--space-4); }
-  .atlas__step[data-state="next"] { padding: calc(var(--space-4) - 1px); }
-  .atlas__sketch { padding: var(--space-3) var(--space-4); }
-}
-@media (min-width: 64rem) {
-  .atlas__path { grid-template-columns: repeat(var(--labs, 4), minmax(0, 1fr)); }
-  .atlas__step { grid-template-rows: auto 1fr; }
-  .atlas__step-copy { display: flex; flex-direction: column; }
-  .atlas__step-open, .atlas__step .button { margin-top: auto; align-self: start; }
-  /* The benches are joined in order by a rail behind them. */
-  .atlas__path { position: relative; }
-  .atlas__step:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    top: 3.5rem;
-    right: calc(-1 * var(--space-4) - 1px);
-    width: calc(var(--space-4) + 1px);
-    border-top: 2px solid var(--ink);
-  }
-  .atlas__step[data-later]:not(:last-child)::before { border-top-style: dashed; border-top-color: var(--control); }
-}
+.atlas__path-section .route-head h2 { font-size: var(--step-1); }
+.atlas__path-section .route-map__goal { max-width: 40ch; }

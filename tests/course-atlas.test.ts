@@ -103,8 +103,14 @@ describe("branch layout and progressive disclosure", () => {
     const tokens: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", url: "/fundamentals/f3-tokens-next-word/", order: 3 };
     const context: AtlasLesson = { ...lesson, id: "f4-context-window", url: "/fundamentals/f4-context-window/", order: 4 };
     const all = [first, lesson, tokens, context];
-    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: all, coursePath: all.map((item) => ({ ...item, section: "fundamentals" as const })) }));
-    expect(html).toContain(`data-variant="primary" href="${first.url}"`);
+    const puzzles = [{ id: "tokens-a", lesson: tokens.url, rating: 1100 }, { id: "tokens-b", lesson: tokens.url, rating: 900 }];
+    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: all, puzzles, coursePath: all.map((item) => ({ ...item, section: "fundamentals" as const })) }));
+    // The next stop is one link to the first lab, and it carries the page's one filled action.
+    expect(html).toMatch(new RegExp(`<li id="stop-${first.id}"[^>]*data-state="next" aria-current="step"[^>]*><a class="route-map__link" href="${first.url}">(?:(?!</a>).)*data-variant="primary">Start lesson`));
+    // A practice stop follows the lab that has puzzles, and links to its easiest puzzle.
+    expect(html).toMatch(new RegExp(`<li id="stop-${tokens.id}".*?</li><li id="practice-${tokens.id}"[^>]*data-kind="practice"[^>]*><a class="route-map__link" href="/puzzles/tokens-b/">`));
+    expect(html).toContain("Practice<span class=\"route-map__sep\"> · </span>Not started · 0 of 2 solved");
+    expect(html.match(/data-kind="practice"/g)).toHaveLength(1);
     expect(html.match(/data-variant="primary"/g)).toHaveLength(1);
     expect(html).not.toContain('href="/fundamentals/decision-trees/"');
     expect(html).toContain('id="course-map"');

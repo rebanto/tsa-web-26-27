@@ -19,8 +19,9 @@ const list = coursePath(lessons().map((l) => ({
   url: l.url,
   checkIds: l.data.checks.map((check) => check.id),
 })));
+const puzzles = visiblePuzzles(list.map((l) => l.url));
 ---
 
 <Base title="Progress" description="Track lesson completion, puzzle rating, accuracy and badges.">
-  <ProgressView client:load lessons={list} catalog={puzzleSummaries(visiblePuzzles(list.map((l) => l.url)))} />
+  <ProgressView client:load lessons={list} catalog={puzzleSummaries(puzzles)} practice={puzzles.map(({ id, lesson, rating }) => ({ id, lesson, rating }))} />
 </Base>

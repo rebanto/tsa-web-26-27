@@ -7,6 +7,7 @@ import {
   atlasProgress, courseAncestors, courseChildren, courseTree, searchCourses,
   type AtlasCourse, type AtlasLesson, type AtlasTreeNode,
 } from "../../core/course-atlas";
+import { learningRoute, type RoutePuzzle } from "../../core/learning-route";
 import { LearningPath } from "./LearningPath";
 import "../../styles/course-atlas.css";
 
@@ -20,7 +21,7 @@ function visible<T extends HTMLElement>(root: HTMLElement | null, selector: stri
   return [...(root?.querySelectorAll<T>(selector) ?? [])].find((element) => element.getClientRects().length > 0);
 }
 
-export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; coursePath: ResumeEntry[] }) {
+export function CourseAtlas({ lessons, coursePath, puzzles = [] }: { lessons: AtlasLesson[]; coursePath: ResumeEntry[]; puzzles?: RoutePuzzle[] }) {
   const id = useId();
   const { events, activeProfile } = useProgressEvents();
   const [expanded, setExpanded] = useState(() => featuredBranch(lessons, true));
@@ -35,6 +36,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
   const plan = useLearningPlan();
   const resume = nextLesson(coursePath, events, plan);
   const path = atlasLearningPath(lessons, events, true, resume?.id ?? null);
+  const route = learningRoute(path.map(({ lesson }) => lesson), puzzles, events, resume?.id ?? null);
   const published = new Map(path.map(({ lesson }) => [lesson.id, lesson]));
   const labNumber = new Map(path.map(({ lesson }, index) => [lesson.id, index + 1]));
   const doneIds = new Set(path.filter(({ state }) => state === "done").map(({ lesson }) => lesson.id));
@@ -334,7 +336,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
         )}
       </section>
 
-      <LearningPath path={path} sample={activeProfile === "sample"} />
+      <LearningPath path={path} route={route} sample={activeProfile === "sample"} />
     </div>
   );
 }

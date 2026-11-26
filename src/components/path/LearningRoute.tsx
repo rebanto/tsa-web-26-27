@@ -1,0 +1,123 @@
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import { serpentine, weave, type LearningRoute as Route, type RouteLesson, type RouteStop } from "../../core/learning-route";
+import "../../styles/learning-route.css";
+
+/** Wide routes run in rows of this many stops (≥ 64rem). Changing it needs no CSS change. */
+const COLUMNS = 4;
+
+export interface LearningRouteProps<L extends RouteLesson> {
+  route: Pick<Route<L>, "stops">;
+  /** What a lesson is called here: "Lab" on the Fundamentals index, "Lesson" or "Case" elsewhere. */
+  noun: string | ((stop: RouteStop<L>) => string);
+  /** Accessible name of the list. */
+  label: string;
+  /** "wide" lays the route out in winding rows on large screens; "column" keeps one weaving column everywhere. */
+  layout?: "wide" | "column";
+  /** The current stop's action is the page's one filled button. Off where the page already has one. */
+  primary?: boolean;
+  /** Extra lines under a stop's title, and a decorative drawing (rendered aria-hidden). */
+  detail?: (stop: RouteStop<L>) => { lines?: ReactNode; sketch?: ReactNode } | undefined;
+}
+
+const nounOf = <L extends RouteLesson>(noun: LearningRouteProps<L>["noun"], stop: RouteStop<L>) =>
+  typeof noun === "function" ? noun(stop) : noun;
+
+function stateText<L extends RouteLesson>(stop: RouteStop<L>) {
+  const status = stop.state === "done" ? "Done" : stop.state === "next" ? "Next" : stop.kind === "practice" && stop.solved > 0 ? "In progress" : "Not started";
+  return stop.kind === "practice" ? `${status} · ${stop.solved} of ${stop.total} solved` : status;
+}
+
+function action<L extends RouteLesson>(stop: RouteStop<L>) {
+  if (stop.kind === "practice") return stop.solved > 0 ? "Continue practice" : "Start practice";
+  return stop.started ? "Continue lesson" : "Start lesson";
+}
+
+/**
+ * A learning route: lessons in order with a practice stop after each lesson
+ * that has puzzles. An ordered list; each stop is one link with its state in
+ * text. The joining line is decoration.
+ */
+export function LearningRoute<L extends RouteLesson>({ route, noun, label, layout = "column", primary = false, detail }: LearningRouteProps<L>) {
+  const { stops } = route;
+  return (
+    <ol className="route-map" data-layout={layout} aria-label={label}>
+      {stops.map((stop, position) => {
+        const next = stops[position + 1];
+        const place = serpentine(position, stops.length, COLUMNS);
+        const name = nounOf(noun, stop);
+        const extra = detail?.(stop);
+        const from = weave(position) * 100;
+        const to = weave(position + 1) * 100;
+        return (
+          <li
+            key={stop.key}
+            id={stop.key}
+            className="route-map__stop"
+            data-kind={stop.kind}
+            data-state={stop.state}
+            aria-current={stop.state === "next" ? "step" : undefined}
+            style={{ "--weave": weave(position), "--row": place.row, "--column": place.column } as CSSProperties}
+          >
+            <a className="route-map__link" href={stop.href}>
+              <span className="route-map__slot" aria-hidden="true">
+                <span className="route-map__node">{stop.state === "done" ? <Check /> : stop.kind === "practice" ? <Boards /> : stop.number}</span>
+              </span>
+              <span className="route-map__text">
+                <span className="route-map__state">
+                  {stop.kind === "lesson" ? <>{name} {stop.number}<span className="route-map__sep"> · </span></> : <>Practice<span className="route-map__sep"> · </span></>}
+                  {stateText(stop)}
+                  <span className="visually-hidden">: </span>
+                </span>
+                <span className="route-map__title">
+                  {stop.kind === "lesson" ? stop.lesson.title : `Practice ${name} ${stop.number}`}
+                  <span className="visually-hidden">. </span>
+                </span>
+                {extra?.lines}
+                {stop.state === "next" && (
+                  <span className={primary ? "button route-map__go" : "route-map__go"} data-variant={primary ? "primary" : undefined}>
+                    {action(stop)} <span aria-hidden="true">→</span>
+                  </span>
+                )}
+              </span>
+              {extra?.sketch && <span className="route-map__sketch" aria-hidden="true">{extra.sketch}</span>}
+            </a>
+            {next && (
+              <span className="route-map__line" data-link={place.link} data-travelled={stop.travelled || undefined} aria-hidden="true">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                  <path d={`M${from} 0C${from} 50 ${to} 50 ${to} 100`} vectorEffect="non-scaling-stroke" />
+                </svg>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** "Jump to where you are": scrolls the current stop into view and moves focus to it. A plain anchor without JavaScript. */
+export function JumpToCurrent({ target, children = "Jump to where you are" }: { target: string; children?: ReactNode }) {
+  function jump(event: MouseEvent<HTMLAnchorElement>) {
+    const stop = document.getElementById(target);
+    const link = stop?.querySelector<HTMLAnchorElement>("a");
+    if (!stop || !link) return;
+    event.preventDefault();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stop.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    link.focus({ preventScroll: true });
+  }
+  return (
+    <a className="route-jump" href={`#${target}`} onClick={jump}>
+      <span aria-hidden="true">↓</span> {children}
+    </a>
+  );
+}
+
+function Check() {
+  return <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+}
+
+/** Two stacked boards: the puzzles' mark. */
+function Boards() {
+  return <svg viewBox="0 0 24 24" focusable="false"><path d="M8 4h11v11M5 8h11v11H5z" /></svg>;
+}

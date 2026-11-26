@@ -1,59 +1,52 @@
-import { useId, type CSSProperties } from "react";
+import { useId } from "react";
 import type { atlasLearningPath } from "../../core/course-atlas";
+import type { LearningRoute as Route, RouteStop } from "../../core/learning-route";
+import { JumpToCurrent, LearningRoute } from "../path/LearningRoute";
 
 type Path = ReturnType<typeof atlasLearningPath>;
+type Lesson = Path[number]["lesson"];
+
+/** Show "Jump to where you are" once the current stop is this far down the route. */
+const JUMP_AFTER = 3;
 
 /**
- * The Fundamentals learning path as a row of lab benches. Each bench carries
- * a small drawing of what you take apart in that lesson (decorative; the
- * title and status carry the meaning).
+ * The Fundamentals learning path as a winding route: each lab, then a
+ * practice stop when the lab has puzzles. Each lab keeps a small drawing of
+ * what you take apart in it (decorative; the title and status carry the
+ * meaning).
  */
-export function LearningPath({ path, sample }: { path: Path; sample: boolean }) {
+export function LearningPath({ path, route, sample }: { path: Path; route: Route<Lesson>; sample: boolean }) {
   const id = useId();
-  const done = path.filter((item) => item.state === "done").length;
+  const courses = new Map(path.map(({ lesson, course }) => [lesson.id, course]));
+  const { lessons, practice, current } = route;
+
+  function detail(stop: RouteStop<Lesson>) {
+    if (stop.kind !== "lesson") return undefined;
+    const course = courses.get(stop.lesson.id);
+    return {
+      lines: course && <>
+        <span className="route-map__more">{course.title}</span>
+        {stop.state === "next" && <span className="route-map__more route-map__goal">{course.goal}</span>}
+      </>,
+      sketch: <LessonSketch id={stop.lesson.id} />,
+    };
+  }
 
   return (
     <section className="atlas__path-section" aria-labelledby={id}>
-      <header className="atlas__path-head">
-        <h2 id={id}>Learning path</h2>
-        <p>{sample && "Sample · "}{done} of {path.length} complete</p>
+      <header className="route-head">
+        <div className="route-head__top">
+          <h2 id={id}>Learning path</h2>
+          {current && current.index >= JUMP_AFTER && <JumpToCurrent target={current.key} />}
+        </div>
+        <p className="route-head__counts">
+          {sample && "Sample · "}<strong>{lessons.done} of {lessons.total}</strong> labs complete
+          {practice.total > 0 && <> · {practice.solved} of {practice.puzzles} practice puzzles solved</>}
+        </p>
+        {lessons.total > 0 && <progress className="route-meter" aria-label="Labs complete" value={lessons.done} max={lessons.total} />}
       </header>
-      {path.length === 0 ? <p>Lessons will appear here after publication.</p> : (
-        <ol className="atlas__path" style={{ "--labs": Math.min(path.length, 5) } as CSSProperties}>
-          {path.map(({ lesson, course, state }, index) => {
-            const title = lesson.title;
-            return (
-              <li
-                key={lesson.id}
-                className="atlas__step"
-                data-state={state}
-                data-later={state === "ahead" || path[index + 1]?.state === "ahead" || undefined}
-                aria-current={state === "next" ? "step" : undefined}
-              >
-                <div className="atlas__sketch" aria-hidden="true"><LessonSketch id={lesson.id} /></div>
-                <div className="atlas__step-copy">
-                  <p className="atlas__step-state">
-                    <span className="atlas__marker">Lab {index + 1}</span>
-                    {state === "done" ? "✓ Complete" : state === "next" ? "Up next" : "Available"}
-                  </p>
-                  {course && <small>{course.title}</small>}
-                  <h3>{state === "next" ? title : <a href={lesson.url}>{title}</a>}</h3>
-                  {course && <p className="atlas__step-goal">{course.goal}</p>}
-                  {state !== "next" && (
-                    <p className="atlas__step-open" aria-hidden="true">{state === "done" ? "Review lesson" : "Open lesson"} →</p>
-                  )}
-                  {state === "next" && (
-                    <>
-                      <a className="button" data-variant="primary" href={lesson.url} aria-label={`Start lesson ${index + 1}: ${title}`}>
-                        Start lesson <span aria-hidden="true">→</span>
-                      </a>
-                    </>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+      {route.stops.length === 0 ? <p>Lessons will appear here after publication.</p> : (
+        <LearningRoute route={route} noun="Lab" label="Fundamentals labs and practice" layout="wide" primary detail={detail} />
       )}
     </section>
   );
