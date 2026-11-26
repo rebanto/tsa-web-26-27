@@ -11,7 +11,7 @@
   accessed: "2026-11-23"
   usedIn: [e1-false-accusations, e4-class-ai-policy]
   verified: true
-  note: "Verified by Codex (agent), 2026-11-23: Checked the authors’ July 2023 paper (arXiv v3), Fig. 1 and accompanying results: seven detectors, 91 TOEFL and 88 U.S. eighth-grade essays, mean TOEFL false-positive rate 61.22%, 18 unanimous false flags, and lower perplexity for those 18."
+  note: "Verified by Codex (agent), 2026-11-23: Checked the authors’ July 2023 paper (arXiv v3), Fig. 1 and accompanying results: seven detectors, 91 TOEFL and 88 U.S. eighth-grade essays, mean TOEFL false-positive rate 61.22%, 18 unanimous false flags, and lower perplexity for those 18. Independently checked by Codex (agent), 2026-11-26: the Evidence locker uses the same 18 of 91 result."
 
 - id: al-ali-2026
   kind: paper
@@ -23,7 +23,7 @@
   accessed: "2026-11-23"
   usedIn: [e1-false-accusations, e4-class-ai-policy]
   verified: true
-  note: "Verified by Codex (agent), 2026-11-23: Checked the EACL paper’s metadata and sections 4–7: its Czech datasets and three detector families showed no systematic bias against non-native speakers. It found that detectors can work without using perplexity."
+  note: "Verified by Codex (agent), 2026-11-23: Checked the EACL paper’s metadata and sections 4–7: its Czech datasets and three detector families showed no systematic bias against non-native speakers. It found that detectors can work without using perplexity. Independently checked by Codex (agent), 2026-11-26: section 5.4 supports the finding reported in the Evidence locker for the Czech detectors and data tested."
 
 - id: fcc-lingo-2024
   kind: case
@@ -70,7 +70,7 @@
   usedIn: [e3-air-canada, e4-class-ai-policy]
   authors: ["Civil Resolution Tribunal of British Columbia"]
   verified: true
-  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Verified by Codex (agent) 2026-11-23 at the team lead's request: Read the tribunal's published reasons for decision, confirming the parties, file, date and member, the advice and policy conflict (paras. 15–23), the member's characterization of Air Canada's defense and finding of negligent misrepresentation (paras. 24–37), and each amount ordered in para. 44. The reasons do not specify the chatbot architecture. E3's Replay the question checked by Claude (agent), 2026-11-25, against the reasons at the linked URL (decision text loaded from item/525448/index.do?iframe=true): para. 2 (employees later said retroactive applications weren't permitted), 13–15 (asked the chatbot the day the grandmother died; the quoted reply about submitting within 90 days), 16–17 (“bereavement fares” hyperlinked to the “Bereavement travel” page, which excludes requests after travel), 18 (relying on the chatbot, booked a flight on November 11 departing November 12, then a return flight), 27 (responsible for all information on its website, static page or chatbot), 28 (no reason given why the page was more trustworthy or why customers should double-check) and 29 (reliance was reasonable). The decision does not mention a warning or disclaimer on the chatbot."
+  note: "URL corrected 2026-11-22: the old item/525338 link opened a different decision (0955824 BC Ltd. v. BC Pallets Inc.). Agent read the decision PDF (9 pages): file SC-2023-005609, issued February 14, 2024, Tribunal Member Christopher C. Rivers; order para. 44: $812.02 total = $650.88 damages + $36.14 pre-judgment interest + $125 CRT fees. Verified by Codex (agent) 2026-11-23 at the team lead's request: Read the tribunal's published reasons for decision, confirming the parties, file, date and member, the advice and policy conflict (paras. 15–23), the member's characterization of Air Canada's defense and finding of negligent misrepresentation (paras. 24–37), and each amount ordered in para. 44. The reasons do not specify the chatbot architecture. E3's Replay the question checked by Claude (agent), 2026-11-25, against the reasons at the linked URL (decision text loaded from item/525448/index.do?iframe=true): para. 2 (employees later said retroactive applications weren't permitted), 13–15 (asked the chatbot the day the grandmother died; the quoted reply about submitting within 90 days), 16–17 (“bereavement fares” hyperlinked to the “Bereavement travel” page, which excludes requests after travel), 18 (relying on the chatbot, booked a flight on November 11 departing November 12, then a return flight), 27 (responsible for all information on its website, static page or chatbot), 28 (no reason given why the page was more trustworthy or why customers should double-check) and 29 (reliance was reasonable). The decision does not mention a warning or disclaimer on the chatbot. Independently checked by Codex (agent), 2026-11-26: matched paragraphs 13–18 and 27–29 to the real replay and verified the award in paragraph 44. The warning and staff handoff are imagined."
 
 - id: keller-story-of-my-life
   kind: book

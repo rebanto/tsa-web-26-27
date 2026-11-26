@@ -21,7 +21,7 @@ const ERAS = [
   { id: "learned", kicker: "Training", name: "Learned patterns", short: "Learned" },
 ] as const;
 
-const SUGGESTIONS = ["I feel worried about my test.", "I am tired.", "I am excited about the game.", "I'm not sure why."];
+const SUGGESTIONS = ["I feel worried about my test.", "I am nervous about the concert.", "I am excited about the game.", "I'm not sure why."];
 
 const MARKOV_LENGTH = 12;
 

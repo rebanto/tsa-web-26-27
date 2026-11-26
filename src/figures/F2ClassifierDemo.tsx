@@ -802,6 +802,15 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
   }, []);
   const targets = spreadTargets(groups.map((g) => ({ x: sx(g.x), y: sy(g.y) })), plotPx);
 
+  const inspectNearest = (clientX: number, clientY: number) => {
+    const bounds = plotRef.current!.getBoundingClientRect();
+    const x = (100 * (clientX - bounds.left)) / bounds.width;
+    const y = (100 * (clientY - bounds.top)) / bounds.height;
+    const distance = (g: Group) => (sx(g.x) - x) ** 2 + (sy(g.y) - y) ** 2;
+    const nearest = groups.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+    onInspect(nearest.members);
+  };
+
   const drawGroup = (g: Group, kind: "train" | "test" | "removed") => {
     const cx = sx(g.x);
     const cy = sy(g.y);
@@ -854,7 +863,18 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
         ))}
       </div>
       <div className="clf__plot" ref={plotRef}>
-        <svg viewBox="0 0 100 100" role="img" aria-labelledby={`${id}-chart`}>
+        <svg
+          viewBox="0 0 100 100"
+          role="img"
+          aria-labelledby={`${id}-chart`}
+          onClick={(event) => {
+            // In a dense plot a visible mark can fall outside every shifted button.
+            // The buttons still provide the keyboard equivalent for all training marks.
+            if (event.target instanceof SVGElement && event.target.matches(".clf__dot--train, .clf__dot--removed")) {
+              inspectNearest(event.clientX, event.clientY);
+            }
+          }}
+        >
           <title id={`${id}-chart`}>{summary}</title>
           <rect x="0" y="0" width="100" height="100" className="clf__bg" />
           {region && region.length > 2 && (
@@ -906,12 +926,7 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
                 onInspect(group.members);
                 return;
               }
-              const bounds = event.currentTarget.parentElement!.getBoundingClientRect();
-              const x = (100 * (event.clientX - bounds.left)) / bounds.width;
-              const y = (100 * (event.clientY - bounds.top)) / bounds.height;
-              const distance = (g: Group) => (sx(g.x) - x) ** 2 + (sy(g.y) - y) ** 2;
-              const nearest = groups.reduce((a, b) => distance(a) <= distance(b) ? a : b, group);
-              onInspect(nearest.members);
+              inspectNearest(event.clientX, event.clientY);
             }}
           />
         ))}

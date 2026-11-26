@@ -60,7 +60,7 @@ New visitors had to wade through *How this works* panels, source lists, provenan
 
 - **ELIZA, change one rule.** Three fixed messages, each matched by a different rule (`i-am`, `feel`, `fallback`). Pick any rule and rewrite its reply: only the message that rule matches changes, and a rule that matches none (`homework`) changes nothing.
 - **Markov chain, change its examples.** Swap the paragraph it counts for the next paragraph of *Alice* (Gutenberg eBook 11, checked by hash; registry `carroll-1865`) or write your own. All three rows of counts (after *her*, *she*, *the*) change, and ELIZA's replies don't, because it never reads the paragraph.
-- Then the test in one line: *change the examples; if the behavior changes, it learned from them.*
+- The tally shows how these two demos differ: one rebuilds its counts from the examples, and the other keeps using the same hand-written rules.
 - **Warm-up sort, not scored:** a hallway thermostat (rules), a photo app that groups faces from tagged photos (learned) and a school bell on a typed schedule (rules). None is in `f1-check-sort`. Each answer explains itself with the swap test.
 - Tests (`tests/f1-demos.test.ts`) check that each rule edit changes exactly the replies that rule matches, that every row changes with the paragraph, the paragraph's hash, and that no warm-up item is in the check.
 
@@ -115,7 +115,7 @@ Added later on 2026-11-25. Read from each lesson's Markdown and experience page;
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
 | `f6-check-update` | Update moves a center to the average of its group (3, 6, 12 → 7). | **Update centers** on the penguin plot, then the practice step "Try an update with one measurement" (2, 4, 9 → 5, different numbers). The checks open after the practice and the species reveal. | ✅ |
-| `f6-check-cluster-label` | Sharing a nearest center says nothing about species. | **Reveal species** after both starts: the agreement tables show rows with more than one species. | ✅ |
+| `f6-check-cluster-label` | Two penguins with the same nearest center can belong to different species. | **Reveal species** after both starts: the agreement tables show rows with more than one species. | ✅ |
 
 **F7 Neurons & weights** (`F7NeuronDemo`, `F7XorDemo`)
 
@@ -218,7 +218,7 @@ The **Human or Not** inspiration (a two-minute chat, then guess human or bot: [h
 
 - Six cards (earlier drafts, version history, a talk about one revision, the detector's score, typing speed, a follow-up task with accommodations) about Sam, a student made up for the practice. The learner sorts each into *Shows how the student worked*, *Says nothing about who wrote it* or *Depends on the student*. Each placed card shows what that evidence can and can't show.
 - The detector card is the only one with factual claims: 18 of 91 human-written TOEFL essays flagged by all seven detectors (`liang-2023`), and no systematic bias against non-native writers in the Czech study's tests (`al-ali-2026`). Both link to References.
-- The twist tells a different story from the ruling's new evidence (which is about handwriting): Sam drafted on library computers that erase files and emailed each draft home. Three cards change (drafts, version history, typing speed). The learner can re-sort, and the locker counts the cards they moved.
+- The twist tells a different story from the ruling's new evidence (which is about handwriting): Sam drafted on library computers that erase files and emailed each draft home. Three cards change (drafts, version history, typing speed), including what each can show. The learner can re-sort, and the locker counts the cards they moved.
 - The Five Lenses paragraph moved from Move 3 into Move 4, where the rulings are.
 - While building it: E1's citations of Al Ali et al. printed as "Ali et al." because `shortCitation` used a name's last word. Surname particles (al, el, van, von, bin, ibn) now stay with the surname. No other registry citation changes.
 - Tests: `tests/ethics-practice.test.ts`.
@@ -240,7 +240,7 @@ The **Human or Not** inspiration (a two-minute chat, then guess human or bot: [h
 **🛠 Built: "Replay the question"** (`src/components/ethics/E3Replay.tsx`, data in `src/figures/e3-replay.ts`), a new entry in the record between the note on cause and the bench.
 
 - Four support-desk designs: the bot answers; the bot answers with a warning; the bot answers and links the policy page (**what happened**); money and policy questions go to staff. Each plays as a four-beat timeline: asks, sees, has in hand when booking, if the answer is wrong. Beats that differ from what happened are marked.
-- Every beat cites its paragraph of 2024 BCCRT 149 or says "Imagined for this replay". Imagined beats describe only what the design puts on the screen; they never guess what Moffatt, the airline or the tribunal would have done. The staff design says what the record shows (employees later told Moffatt retroactive applications weren't allowed, para. 2) and what it can't show. The warning design says the decision doesn't discuss a warning. Paragraphs 2, 13–18 and 27–29 were reread on 2026-11-25 (registry note updated).
+- Every beat cites its paragraphs of 2024 BCCRT 149 or says "Imagined for this replay". The warning design keeps the policy link, so only the warning changes. The staff design shows what the passenger could see if staff are available in time, and what they'd have to act on if staff haven't replied. Neither predicts what the passenger, staff or tribunal would have decided.
 - It leaves out the phone call, which is the liability ruling's new evidence.
 - After all four are replayed, a table shows whether the wrong 90-day instruction is on screen and who answers. A line under it says the table isn't a verdict: which safeguard to require is the second ruling. Nothing is graded or saved.
 - Tests: `tests/ethics-practice.test.ts`.

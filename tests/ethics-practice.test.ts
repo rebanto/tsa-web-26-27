@@ -40,7 +40,7 @@ describe("E3 Replay the question", () => {
       }
       if (!design.real) {
         expect(changedBeats(design).length, design.id).toBeGreaterThan(0);
-        expect(BEATS.some((b) => design.beats[b.key].paras.length === 0), design.id).toBe(true);
+        expect(BEATS.filter((b) => design.beats[b.key].paras.length > 0).map((b) => b.key), design.id).toEqual(["asks"]);
       }
     }
     // What happened is reported entirely from the decision.
@@ -57,6 +57,7 @@ describe("E3 Replay the question", () => {
     const all = DESIGNS.flatMap((d) => BEATS.map((b) => d.beats[b.key].text)).join(" ");
     expect(liability.payload.newEvidence).toMatch(/called/);
     expect(all).not.toMatch(/called|telephone|phone/i);
+    expect(all).not.toMatch(/held Air Canada responsible|negligent misrepresentation/i);
     expect(all).not.toMatch(/\$|380/);
   });
 

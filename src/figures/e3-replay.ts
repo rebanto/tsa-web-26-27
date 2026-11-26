@@ -39,20 +39,13 @@ export interface Design {
   answeredBy: string;
 }
 
-/** The reply the chatbot gave, quoted in para. 15 (the part about travel already taken). */
+/** The chatbot's instruction about travel already taken, paraphrased from para. 15. */
 export const CHATBOT_REPLY =
-  "If you need to travel immediately or have already travelled and would like to submit your ticket for a reduced bereavement rate, kindly do so within 90 days of the date your ticket was issued by completing our Ticket Refund Application form.";
+  "The chatbot said you could request the lower fare even after flying by submitting a refund form within 90 days of the date your ticket was issued.";
 
 const ASKS: Beat = {
   text: "The day their grandmother dies, Moffatt goes to Air Canada's website to book a flight at a bereavement rate and asks the support chatbot about bereavement fares.",
   paras: [13, 14, 15],
-};
-
-const REPLY: Beat = { text: `The chatbot's reply: “${CHATBOT_REPLY}”`, paras: [15] };
-
-const SITE_RESPONSIBLE: Beat = {
-  text: "The wrong instruction came from the airline's own website. The tribunal held that Air Canada is responsible for all the information on its website, “whether the information comes from a static page or a chatbot.”",
-  paras: [27],
 };
 
 export const DESIGNS: readonly Design[] = [
@@ -63,9 +56,9 @@ export const DESIGNS: readonly Design[] = [
     real: false,
     beats: {
       asks: ASKS,
-      sees: { text: "The same reply, with no link under it.", paras: [] },
+      sees: { text: `${CHATBOT_REPLY} In this design, the reply has no policy link.`, paras: [] },
       holds: { text: "One instruction: apply within 90 days, even after flying. Nothing on the screen disagrees with it.", paras: [] },
-      wrong: SITE_RESPONSIBLE,
+      wrong: { text: "There's no policy link to help the passenger check the reply. They'd have to find another way to verify it before paying.", paras: [] },
     },
     wrongInstructionShown: true,
     answeredBy: "The bot",
@@ -77,8 +70,8 @@ export const DESIGNS: readonly Design[] = [
     real: false,
     beats: {
       asks: ASKS,
-      sees: { text: "The same reply, then: “Answers may contain mistakes.”", paras: [] },
-      holds: { text: "The same 90-day instruction. The warning doesn't say which part might be wrong or where the right answer is.", paras: [] },
+      sees: { text: `${CHATBOT_REPLY} This design keeps the policy link and adds “Answers may contain mistakes.”`, paras: [] },
+      holds: { text: "The same two answers disagree. The warning tells the passenger there could be a mistake, but gives no way to tell which answer to trust.", paras: [] },
       wrong: { text: "The instruction on the screen is unchanged. The decision doesn't discuss a warning, so it can't tell you what a warning would have changed for the airline.", paras: [] },
     },
     wrongInstructionShown: true,
@@ -92,7 +85,7 @@ export const DESIGNS: readonly Design[] = [
     beats: {
       asks: ASKS,
       sees: {
-        text: `${REPLY.text} The words “bereavement fares” linked to the airline's Bereavement travel page, which said the policy doesn't apply to requests made after travel.`,
+        text: `${CHATBOT_REPLY} The words “bereavement fares” linked to the airline's Bereavement travel page, which said the policy doesn't apply to requests made after travel.`,
         paras: [15, 16, 17],
       },
       holds: {
@@ -100,7 +93,7 @@ export const DESIGNS: readonly Design[] = [
         paras: [18, 29],
       },
       wrong: {
-        text: "Air Canada argued Moffatt could have found the right information elsewhere on its site. The tribunal said the airline didn't explain why the policy page was more trustworthy than its chatbot, or why customers should have to double-check one part of its website against another.",
+        text: "Air Canada argued Moffatt could find the right information elsewhere on the site. It didn't explain why the policy page deserved more trust than the chatbot.",
         paras: [28],
       },
     },
@@ -116,10 +109,10 @@ export const DESIGNS: readonly Design[] = [
       asks: ASKS,
       sees: { text: "No 90-day instruction. A note that fare and refund questions are answered by staff, and a way to reach them.", paras: [] },
       holds: {
-        text: "Whatever the staff member says. The record shows Air Canada employees later told Moffatt the airline didn't allow retroactive applications. It can't show what a staff member would have said before the booking.",
-        paras: [2],
+        text: "If staff reply in time, Moffatt has their answer to use when booking. If staff haven't replied, Moffatt has a contact option but no fare advice.",
+        paras: [],
       },
-      wrong: { text: "The bot can't give a wrong policy answer it never gives. A person can still get it wrong, and the passenger waits for one while trying to book a flight that leaves the next day.", paras: [18] },
+      wrong: { text: "A staff member could still give the wrong advice. The handoff gives the passenger someone to ask for clarification, and reaching that person could take time.", paras: [] },
     },
     wrongInstructionShown: false,
     answeredBy: "A staff member",
