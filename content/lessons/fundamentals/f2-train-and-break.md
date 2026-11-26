@@ -55,13 +55,14 @@ checks:
     sources: [jurafsky-martin-slp]
   - id: f2-check-overfit
     type: spot-the-misconception
-    prompt: "Which sentence in a classmate's explanation is mistaken?"
+    prompt: "A classmate's classifier got every training headline right. Which sentence in their explanation is mistaken?"
     payload:
       segments:
-        - "The fence moved to fit the headlines we trained it on."
-        - "Since it got every training headline right, it will get new headlines right too."
-      wrong: 1
-      fix: "Test the fence on headlines it never trained on to see how well it handles new examples."
+        - "Training moved the fence to fit the labeled headlines it was given."
+        - "Every training headline now sits on the side of the fence that matches its label."
+        - "So it will get new headlines right too."
+      wrong: 2
+      fix: "A perfect training score doesn't show it will get new headlines right. Test it on headlines it never trained on."
     explanation: "A fence can fit every training headline by picking up quirks of those examples. Those quirks may be missing from new headlines."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, webis-clickbait-17]

@@ -22,7 +22,7 @@ describe("lesson figure numbers", () => {
     const figures = join(process.cwd(), "src/figures");
     for (const file of readdirSync(figures).filter((f) => f.endsWith(".astro"))) {
       const markup = readFileSync(join(figures, file), "utf8");
-      for (const match of markup.matchAll(/\bFig\. (\d+\.\d+)\b/g)) addNumber(match[1]!, file);
+      for (const match of markup.matchAll(/\bFig\. (\d+\.\d+[a-z]?)\b/g)) addNumber(match[1]!, file);
     }
     expect(seen.size).toBeGreaterThan(0);
   });
