@@ -31,19 +31,26 @@ import tokenTax from "../../fixtures/token-tax.json";
 import { recordedOutput } from "../recorded";
 import { PuzzleCatalog, sortAnswer, type Puzzle, type PuzzleSummary } from "./schema";
 
+const F1 = "/fundamentals/f1-rules-learned-eras/";
 const F2 = "/fundamentals/f2-train-and-break/";
 const F3 = "/fundamentals/f3-tokens-next-word/";
 const F4 = "/fundamentals/f4-context-window/";
+const F5 = "/fundamentals/f5-temperature/";
 const F6 = "/fundamentals/f6-k-means/";
 const F7 = "/fundamentals/f7-neurons-weights/";
 const F8 = "/fundamentals/f8-embeddings/";
 const F9 = "/fundamentals/f9-pixels-convolution/";
 const F10 = "/fundamentals/f10-search/";
 const F11 = "/fundamentals/f11-error-types/";
+const T1 = "/tools/t1-tool-guide/";
 const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
 const T4 = "/tools/t4-model-detective/";
 const T5 = "/tools/t5-prompt-injection/";
+const E1 = "/ethics/e1-false-accusations/";
+const E2 = "/ethics/e2-fakes-consent/";
+const E3 = "/ethics/e3-air-canada/";
+const E4 = "/ethics/e4-class-ai-policy/";
 const E5 = "/ethics/e5-bias-data/";
 const E6 = "/ethics/e6-energy-privacy-receipt/";
 
@@ -919,6 +926,236 @@ const entries: Puzzle[] = [
     takeaway: "Check that every input exists at the time the prediction will be made.",
     hint: "When would the technician know each of those three pieces of information?",
     lesson: F11, sources: ["sklearn-pitfalls"],
+  },
+
+  // ── Rules and temperature (F1, F5) ──────────────────────────────────────
+  {
+    id: "edit-one-rule", type: "trace-steps", title: "Edit one rule", rating: 1140, par: 65,
+    prompt: "After the edit, which messages get different replies when you send them again?",
+    context: "An ELIZA-style demo checks these made-up rules in order and uses the first match.\n1. If the message begins with “I feel,” ask why.\n2. If it contains “rehearsal,” ask when it starts.\n3. Otherwise, ask for more detail.\nOnly rule 2 changes: it now asks where rehearsal is.\nMessages: A. “I feel ready for rehearsal.” B. “Is rehearsal today?” C. “I'm bringing my guitar.”",
+    interaction: choose("A and B", "B only", "A only", "B and C"),
+    solution: pick(1),
+    notes: {
+      "option-1": "A contains the keyword, but the earlier rule already matched it.",
+      "option-3": "A stops at rule 1. B reaches the edited rule.",
+      "option-4": "C skips both rules and gets the same fallback.",
+    },
+    explanation: "A stops at rule 1 before the matcher reaches the word “rehearsal.” B skips rule 1 and gets the edited reply from rule 2. C still gets the fallback.",
+    takeaway: "An edit to a written rule affects the inputs that actually reach it.",
+    hint: "Trace each message from the top of the list.",
+    lesson: F1, sources: ["weizenbaum-1966"],
+  },
+  {
+    id: "recount-the-next-word", type: "trace-steps", title: "Recount the next word", rating: 1230, par: 75,
+    prompt: "How does the chance of drawing “rolls” immediately after “wheel” change when you swap the training text?",
+    context: "Made-up text for the lesson's word-pair model.\nOld text: The wheel rolls. The wheel stops. The wheel rolls.\nNew text: The wheel stops. The wheel rolls, then the wheel spins. The wheel stops.",
+    interaction: mono("2/3 → 1/3", "2/3 → 1/4", "1/2 → 1/3", "1/3 → 2/4"),
+    solution: pick(1),
+    notes: {
+      "option-1": "The new text has three distinct successors but four successor occurrences.",
+      "option-3": "The model counts repeated pairs. Two of the three old pairs end in “rolls.”",
+      "option-4": "Count every pair that starts with “wheel,” then count just the ones ending in “rolls.”",
+    },
+    explanation: "The old row for “wheel” has rolls, stops, rolls. The new row has stops, rolls, spins, stops. “Rolls” goes from two out of three occurrences to one out of four.",
+    takeaway: "The same counting rule gives different next-word chances when the examples change.",
+    hint: "Look one word to the right of every “wheel,” including repeats.",
+    lesson: F1, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "scale-the-score-gap", type: "trace-steps", title: "Scale the score gap", rating: 1180, par: 65,
+    prompt: "Temperature moves from 0.5 to 2. What happens to the gap between the two scores before softmax, and which token still leads?",
+    context: "Made-up next-token scores before temperature is applied: “pack” = 4, “bring” = 2.",
+    interaction: choose("The gap goes from 1 to 4. “Pack” leads.", "The gap stays at 2. “Pack” leads.", "The gap goes from 4 to 1. “Pack” leads.", "The gap goes from 4 to 1. “Bring” leads."),
+    solution: pick(2),
+    notes: {
+      "option-1": "Temperature divides the scores. Multiplication would give those gaps.",
+      "option-2": "The raw gap is 2. The question asks for the gap after division.",
+      "option-4": "Dividing both scores by the same positive value preserves their order.",
+    },
+    explanation: "At 0.5 the scores become 8 and 4, a gap of 4. At 2 they become 2 and 1, a gap of 1. “Pack” has the higher score both times.",
+    takeaway: "A higher temperature narrows the score gaps while keeping the same ranking.",
+    hint: "Apply each temperature to both scores before subtracting.",
+    lesson: F5, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "repeat-a-claim", type: "verify", title: "Repeat a claim", rating: 1110, par: 60,
+    prompt: "Which setting should give the same wording across runs, and what evidence would settle the claim?",
+    context: "A made-up chat model says the science fair opens at noon. The team can rerun the same model and prompt with greedy decoding (the lesson's 0 setting) or with sampling at temperature 1.5. The organizer has published this year's schedule.",
+    interaction: choose("Use 1.5 for repeatable wording. Check the organizer's schedule for the time.", "Use 0 for repeatable wording. Check whether a second model gives the same time.", "Use 1.5 for repeatable wording. Check which time appears most often across draws.", "Use 0 for repeatable wording. Check the organizer's schedule for the time."),
+    solution: pick(3),
+    notes: {
+      "option-1": "The schedule can settle the claim. Sampling can change the wording from one run to the next.",
+      "option-2": "Greedy decoding repeats the reply. A second model could repeat the same mistake.",
+      "option-3": "A common draw reflects what the model tends to say. The schedule answers the timing question.",
+    },
+    explanation: "Greedy decoding picks the top token at each step, so rerunning the same model and prompt repeats the same wording. Repetition shows what the model picked. The organizer's current schedule is evidence of the actual time.",
+    takeaway: "Use decoding settings to control repeatability and a source to check facts.",
+    hint: "Separate how the words were chosen from how you could confirm the event time.",
+    lesson: F5, sources: ["jurafsky-martin-slp"],
+  },
+
+  // ── Tool choice (T1) ──────────────────────────────────────────────────────
+  {
+    id: "find-the-passage", type: "verify", title: "Find the passage", rating: 1070, par: 55,
+    prompt: "Which workflow gives you evidence for the claim your report needs?",
+    context: "Made-up assignment: AI search is allowed. Your class report needs to establish whether the town moved recycling pickup during a holiday week. Your class packet has no pickup schedule, so you need a source from outside it.",
+    interaction: choose("Run a cited search, then cite the search tool's summary of the change.", "Ask a chat model for the new pickup day, then ask it to double-check its answer.", "Run a cited search, then open the town notice and check the pickup dates.", "Search the class packet in a notebook tool, then cite a passage about recycling."),
+    solution: pick(2),
+    notes: {
+      "option-1": "A search summary can point to evidence. Open the cited page to see what the notice actually says.",
+      "option-2": "A second generated answer can repeat the first answer's mistake.",
+      "option-4": "A link to the packet helps only if that passage addresses the pickup schedule.",
+    },
+    explanation: "Cited search can find pages outside the packet. The town's own notice is the evidence, and reading it lets you check whether the dates match the claim.",
+    takeaway: "Choose a tool that can find the right material, then verify the claim in the original.",
+    hint: "Which plan gives you a passage covering the exact week?",
+    lesson: T1, sources: ["tool-perplexity-2026", "tool-chatgpt-2026", "tool-notebooklm-2026"],
+  },
+  {
+    id: "check-your-own-equation", type: "verify", title: "Check your own equation", rating: 1120, par: 60,
+    prompt: "Which workflow follows the assignment rule and checks the result against the equation?",
+    context: "Made-up assignment: solve 2(x + 3) = 14 yourself before using a tool. The teacher allows a solver only to check a completed answer.",
+    interaction: choose("Solve on paper, compare with Wolfram|Alpha, then substitute your value into the original equation.", "Solve on paper, compare with Wolfram|Alpha, then accept its result because both answers match.", "Read the solver's first step, finish on paper, then substitute your value into the original equation.", "Solve on paper, compare two chat replies, then keep the value those replies agree on."),
+    solution: pick(0),
+    notes: {
+      "option-2": "This starts with your own work. Agreement is a comparison, while substitution checks the original equation.",
+      "option-3": "The substitution is a good check. Opening the solver for a first step uses it before the rule allows.",
+      "option-4": "This starts on paper, but matching replies leave the original equation unchecked.",
+    },
+    explanation: "Solving on paper gives x = 4. The solver can check your finished work. Substitution lets you verify it directly: 2(4 + 3) equals 14.",
+    takeaway: "Follow the assignment's rule first, then check the result against the original problem.",
+    hint: "Check both when the tool is used and what the final step tests.",
+    lesson: T1, sources: ["bloomfield-hills-ai-guidance", "wolfram-algebra-examples"],
+  },
+
+  // ── Evidence, consent, and classroom policy (E1–E4) ───────────────────────
+  {
+    id: "trace-a-revision", type: "data-audit", title: "Trace a revision", rating: 1110, par: 60,
+    prompt: "Which evidence should the teacher review first to see how the student's argument changed?",
+    context: "Made-up case: a detector flags a history essay. The final file was saved in one session. The student says they drafted by hand and moved their argument about trade routes after finding a stronger source. The teacher can review any one of these records privately.",
+    interaction: choose("The final file's creation and last-save times.", "The student's answer to a new question about trade routes.", "The student's dated outlines and notes on the source they used.", "The essay's results from two detectors using different methods."),
+    solution: pick(2),
+    notes: {
+      "option-1": "The times show when the final file was saved. Earlier work could be on paper.",
+      "option-2": "A new task can show what the student can do now. It gives less direct evidence of this revision.",
+      "option-4": "Both results describe the finished text. They don't show the student's changes as they drafted.",
+    },
+    explanation: "The dated outlines let the teacher compare how the argument was organized before and after the new source. A flag can start a review. The detector result alone cannot establish the writing process, and even dated outlines have limits as authorship evidence.",
+    takeaway: "Ask for evidence that could show the particular writing decision you are reviewing.",
+    hint: "Which record lets you compare the argument at two points in time?",
+    lesson: E1, sources: ["liang-2023"],
+  },
+  {
+    id: "test-the-flag-locally", type: "data-audit", title: "Test the flag locally", rating: 1280, par: 75,
+    prompt: "Which proposed test would best estimate how often this new detector would wrongly accuse students at this school?",
+    context: "Made-up case: a school wants to use a new detector on short English science explanations. Its committee has read two studies. Liang and colleagues reported false flags on known human English essays. Al Ali and colleagues found no systematic bias against non-native writers in their tests on Czech writing.",
+    interaction: choose("Run it on the school's latest science submissions and count every flag.", "Run it on verified human work from similar English science assignments and count the flags.", "Run it on model-written science explanations and count the flags.", "Run it on known human Czech essays and count the flags."),
+    solution: pick(1),
+    notes: {
+      "option-1": "The total mixes flags on work of unknown origin. You need known human work to count false flags.",
+      "option-3": "That test estimates how often generated writing gets flagged.",
+      "option-4": "Those flags would be false, but the language and task differ from the work the school will review.",
+    },
+    explanation: "The new detector needs a test on work known to be human and similar to what the school will assess. Every flag in that sample is a false positive. Each published result applies to the detectors and writing tested in that study.",
+    takeaway: "Match the language and kind of work when you test a tool for false accusations.",
+    hint: "Which sample has both known authorship and the same sort of writing?",
+    lesson: E1, sources: ["liang-2023", "al-ali-2026"],
+  },
+  {
+    id: "confirm-the-room-change", type: "verify", title: "Confirm the room change", rating: 1060, par: 50,
+    prompt: "Which check can establish where to send your team before you forward the clip?",
+    context: "Made-up case: just before a competition, a voicemail in the event coordinator's voice says check-in moved to another building. The displayed number matches the coordinator's number. The message includes a separate callback number.",
+    interaction: choose("Ask other teams whether they recognize the voice.", "Call the number given in the message and ask for the location.", "Compare the displayed number with the number on the team's event materials.", "Reach the coordinator using the number from the team's event materials."),
+    solution: pick(3),
+    notes: {
+      "option-1": "Recognition gives you another judgment about the voice. You need evidence about the location.",
+      "option-2": "The callback number came from the same message as the claim.",
+      "option-3": "A number on the screen can look right without establishing who spoke or whether check-in moved.",
+    },
+    explanation: "Calling from the team's prior materials gives you a channel independent of the voicemail. In the New Hampshire case, familiar-sounding generated speech and misleading caller ID appeared together. Neither signal verifies the content of a message.",
+    takeaway: "Confirm the instruction through contact information you already trust.",
+    hint: "Which check reaches someone who could confirm the change without depending on the clip?",
+    lesson: E2, sources: ["fcc-lingo-2024"],
+  },
+  {
+    id: "scope-the-voice-permission", type: "privacy-triage", title: "Scope the voice permission", rating: 1210, par: 70,
+    prompt: "Which permission request covers the planned project and gives the speaker a way to stop future use?",
+    context: "Made-up case: a student recorded the welcome for a one-time school tour. Next term the school wants to generate three new stops in that student's voice for a public tour page.",
+    interaction: choose("Ask to put the original welcome on the public page and offer to remove it on request.", "Ask to generate the three scripts for the public page next term and give an email for withdrawal.", "Ask to generate the three scripts for a closed class next term and give an email for withdrawal.", "Ask to generate the three scripts for the public page next term and offer to email the link once it is live."),
+    solution: pick(1),
+    notes: {
+      "option-1": "That request covers a new audience for the original recording. It leaves the three generated stops out.",
+      "option-3": "The scripts fit, but consent for a closed class leaves the planned public audience outside the permission.",
+      "option-4": "That request identifies the use. It gives the speaker no stated way to stop it later.",
+    },
+    explanation: "The scope changes from one recorded welcome to three generated scripts on a public page. Permission needs to cover the new scripts, audience and period of use. A named contact gives the student a way to withdraw permission for future use.",
+    takeaway: "Check what was agreed to, where it will appear, how long it will be used and how permission can be withdrawn.",
+    hint: "Compare what each request actually covers with the planned scripts and audience.",
+    lesson: E2, sources: ["nist-genai-profile-2024"],
+  },
+  {
+    id: "find-the-fare-conflict", type: "citation-check", title: "Find the fare conflict", rating: 1160, par: 65,
+    prompt: "Which two exhibits establish the conflicting instructions about when a passenger could request the discount?",
+    context: "Case exhibits paraphrased from Moffatt v. Air Canada.\nA. Moffatt says a call with airline staff gave an approximate fare.\nB. The chatbot told Moffatt they could apply for the reduced fare after travel within 90 days of ticket issue.\nC. Moffatt booked flights after reading the chatbot's reply.\nD. The linked policy page excluded requests made after travel.\nE. Moffatt applied for the discount within 90 days.",
+    interaction: choose("A and B", "B and E", "C and D", "B and D"),
+    solution: pick(3),
+    notes: {
+      "option-1": "The call addressed the price. It gives no competing instruction about requesting it.",
+      "option-2": "The later request follows the chatbot's advice, so these exhibits show advice and reliance.",
+      "option-3": "Booking the flights was an action the passenger took. It gives no advice to compare with the policy page.",
+    },
+    explanation: "The chatbot and the linked page give opposite instructions for the same situation, a request made after travel. The price estimate, booking and later request help explain the sequence, but they do not supply a second instruction about eligibility.",
+    takeaway: "Compare the two statements that address the same decision under the same conditions.",
+    hint: "Look for two statements about eligibility after flying, rather than two events involving the passenger.",
+    lesson: E3, sources: ["moffatt-v-air-canada-2024"],
+  },
+  {
+    id: "route-the-refund-question", type: "verify", title: "Route the refund question", rating: 1200, par: 70,
+    prompt: "Which design meets both requirements for the refund question?",
+    context: "In the Air Canada case, the chatbot gave refund advice that conflicted with its linked policy page. In this made-up support desk, the policy page is being updated. The team wants to avoid showing any unconfirmed eligibility advice and let users request a case-specific answer from the same screen.",
+    interaction: choose("Keep the bot's answer and add a link to request a staff review.", "Replace the bot's answer with a link to the policy page while it is updated.", "Replace the bot's answer with a request form for staff to review the case.", "Keep the bot's answer and put a warning above it until the update is finished."),
+    solution: pick(2),
+    notes: {
+      "option-1": "The review link gives users a next step. The screen still presents unconfirmed advice.",
+      "option-2": "The page link removes the bot's advice but gives users no way to ask about their case from the screen.",
+      "option-4": "The warning flags a risk while leaving the unconfirmed instruction in place.",
+    },
+    explanation: "Replacing the answer removes the unconfirmed advice from the screen. The request form gives passengers a handoff to someone who can review their circumstances. Staff still have to verify the answer, and the handoff can take time.",
+    takeaway: "Test what the user actually sees and what they can do when a policy answer is uncertain.",
+    hint: "Look for a way to ask about a specific case without first seeing advice the desk can't verify.",
+    lesson: E3, sources: ["moffatt-v-air-canada-2024"],
+  },
+  {
+    id: "protect-the-revision", type: "verify", title: "Protect the revision", rating: 1270, par: 75,
+    prompt: "Which clause would allow useful feedback while preserving the skill the teacher needs to assess?",
+    context: "Made-up case: a writing assessment grades how students revise their own argument after feedback. The current clause allows grammar help and asks students to disclose AI use. The teacher wants to update it so students can get AI feedback on confusing sentences.",
+    interaction: choose("Allow AI to flag unclear sentences. Have students write and explain the edits they make.", "Allow AI to rewrite unclear sentences. Have students pick a rewrite and explain their choice.", "Allow AI to rewrite unclear sentences after students submit their first draft. Keep both versions.", "Allow students to use a classmate's rewrite of each unclear sentence. Record whose edits were used."),
+    solution: pick(0),
+    notes: {
+      "option-2": "The student makes a choice, but the tool still writes the assessed revision.",
+      "option-3": "The first draft shows the original writing. The later version still includes revisions produced by the tool.",
+      "option-4": "The record shows who helped. The classmate still writes the revision the teacher wants to assess.",
+    },
+    explanation: "Flagging unclear sentences gives a student a place to work. Having the student write and explain the revisions keeps the assessed work visible. A disclosure can describe someone else's role even when that help went beyond the permitted task.",
+    takeaway: "Write the policy around the skill the student must demonstrate.",
+    hint: "Who produces the new sentence in each workflow?",
+    lesson: E4, sources: ["unesco-student-ai-framework-2024", "mla-ai-disclosure"],
+  },
+  {
+    id: "check-two-lab-claims", type: "citation-check", title: "Check two lab claims", rating: 1250, par: 70,
+    prompt: "Which review checks both the reported result and the reason given for it?",
+    context: "Made-up case: a lab report says the cups lost different amounts of water. It gives a scientific explanation and cites an article. The student discloses using AI to organize the report. The class policy requires evidence for measurements and outside claims.",
+    interaction: choose("Compare the values with the student's lab log and check that the article is listed in a search index.", "Read the full article and ask the student to explain what the AI changed in the report.", "Compare the values with a prediction from the AI and read the original article.", "Compare the values with the student's lab log and check whether the article supports the explanation."),
+    solution: pick(3),
+    notes: {
+      "option-1": "The lab log can check the measurements. Finding an article title leaves its claim unchecked.",
+      "option-2": "The article can support an explanation. A record of AI use leaves the reported measurements unchecked.",
+      "option-3": "The article can support an explanation. A prediction cannot show what happened in the student's cups.",
+    },
+    explanation: "The lab log records the student's observations. The original article can support the explanation if it actually makes the relevant claim. The AI disclosure tells the teacher what help was used and serves a different purpose from either check.",
+    takeaway: "Check each claim against evidence that can answer it.",
+    hint: "What evidence shows what was observed, and what evidence supports why it happened?",
+    lesson: E4, sources: ["nist-genai-profile-2024", "mla-ai-disclosure"],
   },
 ];
 
