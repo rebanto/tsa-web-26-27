@@ -22,9 +22,11 @@
     "spell": "cspell --no-progress \"content/**/*.{md,yaml}\" \"src/**/*.{astro,ts,tsx}\"",
     "check:links": "tsx scripts/check-links.ts",
     "check:budget": "tsx scripts/check-budget.ts",
+    "check:secrets": "tsx scripts/check-secrets.ts",
+    "check:secrets:history": "tsx scripts/check-secrets.ts --history",
     "check:performance": "lhci autorun --config=lighthouse.config.mjs",
     "performance:summary": "tsx scripts/lighthouse-summary.ts",
-    "ci": "npm run validate && npm run rules && npm run lint && npm run typecheck && npm run test && npm run spell && npm run build && npm run check:links && npm run check:budget"
+    "ci": "npm run validate && npm run rules && npm run lint && npm run typecheck && npm run test && npm run spell && npm run build && npm run check:links && npm run check:budget && npm run check:secrets"
   },
   "dependencies": {
     "@astrojs/react": "7.1.4",

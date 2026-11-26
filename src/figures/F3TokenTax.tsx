@@ -152,14 +152,13 @@ export const F3TokenTax = memo(function F3TokenTax({ engine }: { engine: Tokeniz
               <li key={row.code}>
                 <button
                   type="button" className="tax__bar" aria-pressed={row.code === selected}
-                  aria-label={`${row.name}: ${row.tokens} tokens`}
                   onClick={() => setSelected(row.code)}
                 >
                   <span className="tax__name">{row.name}</span>
                   <span className="tax__track" aria-hidden="true">
                     <span className="tax__fill" style={{ width: `${(row.tokens / max) * 100}%` }} />
                   </span>
-                  <span className="tax__count mono">{row.tokens}</span>
+                  <span className="tax__count mono">{row.tokens}<span className="visually-hidden"> tokens</span></span>
                 </button>
               </li>
             ))}

@@ -55,7 +55,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [x] **Calibration overlay dry run:** ask a named model every factual check that exists so far, on eligible confidence checks, with the same five reports; save model check answers. The final run happens in WP8.1, after content lock. *Done 2026-11-23: 14 of 14 parsed, 0 omitted (WP6.2). The neutral-wording re-capture is in PR #43.*
 - [x] Every tool on T1 re-checked; `checked on` dates and primary sources recorded in the registry.
 - [x] Spot the Misconception: at least one in Tools.
-- [ ] No API key anywhere in the repo history or the deployed bundle (checked, not assumed).
+- [x] Scan Git history and the production build for API keys. *2026-11-26: separate scans found zero matches requiring action in the local refs and built text assets. CI runs both checks. The only history exception is a header-only private-key test fixture, scoped to its exact fingerprint, file and full commit hash. The scan covers known credential formats and high-entropy assignments. The release build and the refs available at release time should also be checked.*
 
 ## Exit test
 - [x] T1–T4 are shipped, each with a `because` link and a takeaway explaining the mechanism.
@@ -74,3 +74,4 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 | 2026-11-23 | C · 4.3 | Codex (agent) | T2 implemented as a draft in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15) | Independent philosophy review, Firefox and a physical phone check. F3 must ship before T2 can ship. |
 | 2026-11-23 | C · 4.3 | Codex (agent) | Integrated T2 with the course path and shipped F3 in [PR #15](https://github.com/rebanto/tsa-web-26-27/pull/15). Finalized the article, checked its sources and completed the author philosophy pass. | Arrange independent review of the prose, takeaway and philosophy, and a physical-phone check. |
 | 2026-11-23 | 4.1–4.4 | Codex (agent) | T1–T4 shipped with independent agent philosophy reviews. Batch 2 produced the T2–T4 and E1 specimens. Tool facts have dated primary sources and T3 ships Spot the Misconception. | Physically test all four lessons one-handed. The model comparison still needs the WP7 locked list. |
+| 2026-11-26 | D · 4.4 | Claude (agent) | Secret scan for `dist/` and every ref in git history, run and recorded above; bundle scan added to `npm run ci`. | Rotate nothing: no secret found. Re-run `npm run check:secrets:history` before the final release. |

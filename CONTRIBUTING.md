@@ -25,6 +25,8 @@ Read these first: [docs/webmaster/philosophy.md](docs/webmaster/philosophy.md) (
 | `npm run build` | static build into `dist/` (also validates content) |
 | `npm run check:links` | every internal link, image, script and `#fragment` in `dist/` |
 | `npm run check:budget` | initial JS per page, compressed, against the mobile budget |
+| `npm run check:secrets` | API-key patterns (OpenAI, Anthropic, Google, GitHub, Vercel, AWS, Supabase service role, high-entropy `key=`) in `dist/`; part of `npm run ci` |
+| `npm run check:secrets:history` | the same patterns in commit messages and text patches across all available refs, including merge resolutions. Run separately before a release. CI runs it with a full checkout. History allowlist entries require type, fingerprint, exact file, full commit hash and reason. Findings omit credential values |
 | `npm run check:performance` | mobile Lighthouse on an existing production build, or a specified Vercel preview |
 | `npm run performance:summary` | summarize the raw Lighthouse reports; full reports are Actions artifacts |
 | `npm run ci` | everything above, in CI order |

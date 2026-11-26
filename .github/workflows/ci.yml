@@ -23,11 +23,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # include credentials added and removed earlier in a PR
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: No API keys in git history
+        run: npm run check:secrets:history
       - name: Content contracts and philosophy rules
         run: npm run validate
       - name: Code rules (provenance, XP)
@@ -42,3 +47,5 @@ jobs:
         run: npm run check:links
       - name: JS budget (mobile)
         run: npm run check:budget
+      - name: No API keys in the built site
+        run: npm run check:secrets
