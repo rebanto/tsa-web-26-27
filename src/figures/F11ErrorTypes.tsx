@@ -1,5 +1,5 @@
 /**
- * F11 figure 4.11: measure Lesson 2's classifier four ways. Four small
+ * F11 figure 4.22: measure Lesson 2's classifier four ways. Four small
  * islands, one per station, all reading the same live numbers from
  * f11-error-types.ts:
  *

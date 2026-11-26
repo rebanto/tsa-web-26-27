@@ -19,7 +19,7 @@ takeaway:
   sources: [google-mlcc-accuracy, google-mlcc-thresholds]
 mechanisms: [error-types]
 figure:
-  number: "4.11"
+  number: "4.22"
   title: "Measure the clickbait filter four ways"
   interaction: experiment
   composition: custom

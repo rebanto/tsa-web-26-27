@@ -1,5 +1,5 @@
 /**
- * F7 figure 4.7: one neuron on 16 toy points. Tune its two weights and bias by
+ * F7 figure 4.18: one neuron on 16 toy points. Tune its two weights and bias by
  * hand, then let gradient descent take real steps on the same loss, at a
  * learning rate you pick. Everything is computed here, in the browser, by
  * f7-neuron.ts: the line, the loss, the gradient and every step.

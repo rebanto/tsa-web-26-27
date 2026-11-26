@@ -23,6 +23,7 @@ import T5PromptInjection from "../../figures/T5PromptInjection.astro";
 import T2PromptPairs from "../../figures/T2PromptPairs.astro";
 import F4ContextWindow from "../../figures/F4ContextWindow.astro";
 import F5Temperature from "../../figures/F5Temperature.astro";
+import { F10Search } from "../../figures/F10Search";
 import { F6KMeans } from "../../figures/F6KMeans";
 import E5BiasCases from "../../figures/E5BiasCases.astro";
 import { E6Receipt } from "../../figures/E6Receipt";
@@ -34,6 +35,7 @@ import "../../styles/classifier.css";
 import "../../styles/figures-f1.css";
 import "../../styles/tokenizer.css";
 import "../../styles/next-token.css";
+import "../../styles/search-maze.css";
 import ProvenanceCard from "./ProvenanceCard.astro";
 import HowThisWorks from "./HowThisWorks.astro";
 import MechanismLinks from "./MechanismLinks.astro";
@@ -188,6 +190,8 @@ const steps = [
                     <F4ContextWindow />
                   ) : figure.component === "F5Temperature" ? (
                     <F5Temperature lessonId={lesson.id} />
+                  ) : figure.component === "F10Search" ? (
+                    <F10Search client:visible lessonId={lesson.id} />
                   ) : figure.component === "F6KMeans" ? (
                     <F6KMeans client:load lessonId={lesson.id} />
                   ) : figure.component === "E5BiasCases" ? (

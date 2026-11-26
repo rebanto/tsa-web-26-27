@@ -19,7 +19,7 @@ takeaway:
   so: "When software finds something in a photo, it starts from numbers like these. A filter only finds the pattern its weights describe, whether a person or training chose them."
   sources: [cs231n-convnets]
 figure:
-  number: "4.17"
+  number: "4.20"
   title: "Slide a filter across the pixels"
   interaction: experiment
   composition: custom

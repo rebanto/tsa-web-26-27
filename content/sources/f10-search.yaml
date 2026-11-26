@@ -1,0 +1,33 @@
+- id: berkeley-cs188-uninformed-search
+  kind: web
+  title: "Uninformed Search"
+  authors: [UC Berkeley CS 188]
+  container: Introduction to Artificial Intelligence
+  url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/uninformed.html
+  accessed: "2026-11-25"
+  usedIn: [f10-search]
+  verified: true
+  note: "Codex fetched sections 1.3.1 and 1.3.2 on 2026-11-25. They describe the frontier, stack and queue selection, depth-first search’s lack of an optimality guarantee, and the equal-cost condition for breadth-first search to guarantee an optimal path."
+
+- id: berkeley-cs188-informed-search
+  kind: web
+  title: "Informed Search"
+  authors: [UC Berkeley CS 188]
+  container: Introduction to Artificial Intelligence
+  url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/informed.html
+  accessed: "2026-11-25"
+  usedIn: [f10-search]
+  verified: true
+  note: "Codex fetched sections 1.4.1 through 1.4.4 on 2026-11-25. These sections define the heuristic and Manhattan distance on a grid, explain why ignoring walls gives a lower bound, and give the different priority rules for greedy and A*."
+
+- id: patel-a-star
+  kind: web
+  title: "Introduction to the A* Algorithm"
+  authors: [Amit Patel]
+  year: 2014
+  container: Red Blob Games
+  url: https://www.redblobgames.com/pathfinding/a-star/introduction.html
+  accessed: "2026-11-25"
+  usedIn: [f10-search]
+  verified: true
+  note: "Codex fetched the sections on heuristic search and A* on 2026-11-25. Patel compares four-direction grid searches, demonstrates a longer route from greedy, and explains A*’s shortest-path condition and priority rule. The comparison inspired the lesson’s original mazes."
