@@ -54,15 +54,16 @@ checks:
     explanation: "The model can't tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward them."
     sources: [jurafsky-martin-slp]
   - id: f2-check-overfit
-    type: multiple-choice
-    prompt: "A classifier gets every one of its training examples right. What does that tell you about new examples?"
+    type: spot-the-misconception
+    prompt: "A classmate's classifier got every training headline right. Which sentence in their explanation is mistaken?"
     payload:
-      options:
-        - "It will get new examples right too"
-        - "Not much on its own; you have to test it on examples it never saw"
-        - "It has stopped learning, so it will get new examples wrong"
-      answer: 1
-    explanation: "A model can fit its training examples perfectly and still miss the pattern. Only examples held back from training show how it does on new ones."
+      segments:
+        - "Training moved the fence to fit the labeled headlines it was given."
+        - "Every training headline now sits on the side of the fence that matches its label."
+        - "So it will get new headlines right too."
+      wrong: 2
+      fix: "A perfect training score doesn't show it will get new headlines right. Test it on headlines it never trained on."
+    explanation: "A fence can fit every training headline by picking up quirks of those examples. Those quirks may be missing from new headlines."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning", Classifier, Log loss]
@@ -88,4 +89,4 @@ A model can score well on training headlines and miss new ones. [Jurafsky and Ma
 
 Watch the log loss, too. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
 
-The headlines here are samples we wrote for this lesson, not real news. Some are tricky on purpose: if two headlines have no caps or "!" marks, they look identical to this model.
+The classifier above trains on headline samples we wrote for this lesson. Two headlines with no ALL-CAPS words or "!" marks look identical to this model.

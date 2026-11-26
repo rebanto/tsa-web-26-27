@@ -6,6 +6,7 @@
  */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
+import F2WebisChart from "../../figures/F2WebisChart.astro";
 import { SAMPLE_HEADLINES } from "../../figures/f2-sample-headlines";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
@@ -71,5 +72,6 @@ const heldBack = SAMPLE_HEADLINES.filter((h) => h.set === "test").length;
     </section>
   </div>
 
+  <F2WebisChart />
   <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="lab" heading="Conclusions" lede="Answer from what you saw on the bench." />
 </article>
