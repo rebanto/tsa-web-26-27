@@ -25,6 +25,8 @@ Token counts, window positions, headline signals and dataset answers are compute
 
 The F6–F11 practice stops each link back to their teaching lesson. The puzzle tests recompute their numerical and search answers using the lesson figure helpers. The scenarios label their inputs as made up and cite the registry sources for the underlying methods.
 
+Every shipped lesson has a practice stop on the learning route. F1 and F5 practice rule tracing, word-pair counts and temperature. T1 practices choosing a tool and verifying its answer within an assignment's rules. E1–E4 practice weighing authorship evidence, checking permission and messages, examining contradictory support advice and applying classroom policy.
+
 ### Difficulty and par
 
 Ratings place each puzzle in a band. Starter (below 1,100) needs one decision from what is visible and has a par of 60 seconds or less. Intermediate (1,100–1,449) needs two or three decisions or one short computation. Advanced (1,450 and up) combines evidence, needs a multi-step computation or turns on a fine distinction, such as unsupported versus made up. Par is the target solve time for a student who knows the lesson. The review reports whether a correct answer was under par. Ratings and pars are editorial estimates to revisit after student testing.

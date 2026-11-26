@@ -70,9 +70,10 @@ try {
   const firstStop = route.locator("#stop-f1-rules-learned-eras");
   assert.equal(await firstStop.getAttribute("aria-current"), "step");
   assert.equal(await firstStop.getByRole("link", { name: /Lab 1 · Next\s*:\s*Rules, learned & 3 eras\s*\..*Start lesson/ }).getAttribute("href"), firstLesson);
-  // A practice stop follows each lab that has puzzles and links to a puzzle; F1 has none.
+  // Practice stops link directly to a puzzle.
   assert.match(await route.locator("#practice-f2-train-and-break a").getAttribute("href"), /^\/puzzles\/[a-z0-9-]+\/$/);
-  assert.equal(await route.locator("#practice-f1-rules-learned-eras").count(), 0);
+  assert.equal(await route.locator("#practice-f1-rules-learned-eras a").getAttribute("href"), "/puzzles/edit-one-rule/");
+  assert.equal(await route.locator("#practice-f5-temperature a").getAttribute("href"), "/puzzles/repeat-a-claim/");
   const centers = await route.locator(".route-map__stop").evaluateAll((stops) =>
     stops.map((stop) => {
       const { x, y } = stop.getBoundingClientRect();

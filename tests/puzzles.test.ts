@@ -72,6 +72,9 @@ describe("puzzle catalog", () => {
     const shippedUrls = bundle.lessons.filter((l) => l.data.status === "shipped").map((l) => `/${l.data.section}/${l.data.id}/`);
     const shipped = visiblePuzzles(shippedUrls);
     expect(new Set(shipped.map((p) => p.type)).size).toBeGreaterThanOrEqual(7);
+    for (const url of shippedUrls) {
+      expect(shipped.some((puzzle) => puzzle.lesson === url), url).toBe(true);
+    }
   });
   it("labels made-up documents and ties every other document to a recording", () => {
     for (const p of puzzleCatalog) {
