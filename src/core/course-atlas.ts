@@ -80,7 +80,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
 
   course("validation", "Validation & test sets", "evaluation", "Separate model development from evidence about new examples."),
   course("overfitting", "Overfitting & generalization", "evaluation", "Compare training performance with performance on unseen examples."),
-  course("metrics", "Accuracy & error types", "evaluation", "Compare mistakes that an overall accuracy can hide."),
+  course("metrics", "Accuracy & error types", "evaluation", "Compare mistakes that an overall accuracy can hide.", "f11-error-types"),
   course("data-leakage", "Data leakage", "validation", "Find information that would not be available at prediction time."),
   course("robustness", "Robustness", "evaluation", "Test how a model behaves when the inputs change."),
   course("calibration", "Confidence & correctness", "evaluation", "Compare confidence reports with observed outcomes."),
