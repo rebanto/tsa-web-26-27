@@ -154,7 +154,7 @@ Added later on 2026-11-25. Read from each lesson's Markdown and experience page;
 | `f11-check-cost` | Which mistake is worse depends on the job: when every flag gets checked, a miss costs more. | **Move the cutoff** for two jobs on the same filter, including the tag-only job where a miss loses a warning. The check is a new job (lost phone photos). | ✅ |
 | `f11-check-leak` | Test only on examples kept out of training. | **Spot the leak**: mixing training headlines into the test raises 59% to 69%. | ✅ |
 
-Small observations, not gaps: F9's check asks for a pixel count (5 × 4) the figure never asks for, and F10's condition that the estimate never exceeds the moves left is prose only (*What the estimate changes*). Both are fair transfers of what the figures practice. *2026-11-26, content-lock pass:* F10's prose now says outright that the estimate never overshoots the moves left, in the words its check uses.
+Small observations, not gaps: F9's check asks for a pixel count (5 × 4) the figure never asks for, and F10's condition that the estimate never exceeds the moves left is prose only (*What the estimate changes*). Both are fair transfers of what the figures practice. *2026-11-26, content-lock pass:* F10's prose now says outright that the estimate never overshoots: it is never more than the moves left.
 
 ### T1 Tool guide & model matchmaker
 

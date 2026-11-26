@@ -39,7 +39,7 @@ checks:
         - The request adds context for predicting the next tokens.
         - A longer prompt makes the model verify every claim.
       answer: 1
-    explanation: The model's training doesn't change between prompts. Your request becomes part of the context it predicts from, so a check becomes a likely thing to write next. That doesn't make the model verify anything, so check the solution yourself.
+    explanation: The model's training stays the same between prompts. Your request becomes part of the text it predicts from, so asking for a substitution check makes a check more likely to appear. That doesn't make the model verify anything, so check the math yourself.
     sources: [transformers-text-generation-4573]
   - id: t2-check-recall
     type: multiple-choice

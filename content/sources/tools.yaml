@@ -5,9 +5,10 @@
   kind: web
   title: Learn about Gemini Notebook
   authors: [Google]
+  container: "Gemini Notebook Help"
   url: https://support.google.com/gemininotebook/answer/16164461
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Supports cited answers from sources, PDF uploads, study guides, and age rules for personal and Education accounts. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's overview and chat guide confirm PDF sources, inline citations, study aids and personal and school age eligibility."
@@ -15,21 +16,24 @@
 - id: gemini-notebook-rename
   kind: web
   title: NotebookLM is now Gemini Notebook
-  authors: [Google]
+  authors: ["Josh Woodward"]
+  year: 2026
+  container: "The Keyword (Google)"
   url: https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Google's July 16, 2026 announcement confirms the product rename. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's July 16 announcement confirms the rename."
 
 - id: gemini-notebook-privacy
   kind: web
-  title: Privacy and Terms of Use in Gemini Notebook
+  title: "Privacy and Terms of Use in Gemini Notebook"
   authors: [Google]
+  container: "Gemini Notebook Help"
   url: https://support.google.com/gemininotebook/answer/17004255
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Personal notebook content is excluded from direct training of foundational models unless the user gives feedback. Feedback and associated content are reviewed by people and kept for up to three years. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's help page describes direct training, feedback review and retention."
@@ -38,9 +42,10 @@
   kind: web
   title: Use Gemini Notebook with a work or school Google account
   authors: [Google]
+  container: "Gemini Notebook Help"
   url: https://support.google.com/gemininotebook/answer/16337734
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "For editions covered by Workspace data protections, Google excludes uploads, chats and model outputs from human review and model improvement. The article distinguishes core service access from its additional-service editions. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's work and school help page describes Workspace data protections and eligible editions."
@@ -49,20 +54,21 @@
   kind: web
   title: Turn Gemini Notebook on or off for users
   authors: [Google]
+  container: "Google Workspace Help"
   url: https://knowledge.workspace.google.com/admin/generative-ai/gemini-notebook/turn-gemini-notebook-on-or-off-for-users
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Workspace administrators control who has access to the service. Verified by Codex (agent) 2026-11-23 at the team lead's request: Google's admin guide confirms that administrators control access."
 
 - id: tool-perplexity-2026
   kind: web
-  title: Perplexity product overview
+  title: "Perplexity | AI for the Curious"
   authors: [Perplexity AI]
   url: https://www.perplexity.ai/hub
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "The product FAQ describes answers grounded in “real-time web sources” with “inline citations.” Verified by Codex (agent) 2026-11-23 at the team lead's request: The product FAQ confirms web retrieval and inline links."
@@ -71,20 +77,23 @@
   kind: web
   title: Perplexity Terms of Service
   authors: [Perplexity AI]
-  url: https://www.perplexity.ai/en-GB/hub/legal/terms-of-service
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  container: "Perplexity Legal"
+  url: https://www.perplexity.ai/hub/legal/terms-of-service
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
-  note: "Section 1.2 requires users to be at least 13. A parent or guardian must accept the terms for users below the age of majority in their jurisdiction. The English (UK) page was accessible. Verified by Codex (agent) 2026-11-23 at the team lead's request: Section 1.2 confirms eligibility from age 13 and parental acceptance for minors."
+  note: "Rechecked 2026-11-26. The page links to the terms then in force, whose section 1.2 allows use from age 13 with parental acceptance below the local age of majority. The version effective January 1, 2027, requires age 18 and legal adulthood in section 1.1."
 
 - id: perplexity-data-collection
   kind: web
   title: Data Collection at Perplexity
   authors: [Perplexity AI]
+  year: 2026
+  container: "Perplexity Help Center"
   url: https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "“For Free, Perplexity Pro and Perplexity Max users, AI Data Retention is enabled by default.” Turning it off applies to activity collected after the opt-out. Verified by Codex (agent) 2026-11-23 at the team lead's request: Perplexity's help page confirms defaults and the opt-out path for future activity."
@@ -93,9 +102,10 @@
   kind: web
   title: Which Perplexity Subscription Plan is right for you?
   authors: [Perplexity AI]
+  container: "Perplexity Help Center"
   url: https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Standard includes “Practically unlimited basic searches.” The Free column lists Pro Searches “3/day” and Research Queries “1/month.” Verified by Codex (agent) 2026-11-23 at the team lead's request: The vendor's Free plan table confirms basic searches, 3 Pro Searches per day and 1 Research query per month."
@@ -104,9 +114,11 @@
   kind: web
   title: "How should AI systems behave, and who should decide?"
   authors: [OpenAI]
+  year: 2023
+  container: "OpenAI"
   url: https://openai.com/index/how-should-ai-systems-behave/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Describes ChatGPT learning to predict the next word from training data. Verified by Codex (agent) 2026-11-23 at the team lead's request: The OpenAI article describes training a model to generate text by predicting what comes next."
@@ -115,20 +127,24 @@
   kind: web
   title: OpenAI Terms of Use
   authors: [OpenAI]
+  year: 2026
+  container: "OpenAI"
   url: https://openai.com/policies/terms-of-use/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Registration and access gives the minimum age and requires permission from a parent or legal guardian for users under 18. Verified by Codex (agent) 2026-11-23 at the team lead's request: Registration and access confirms the minimum age and parental permission for users under 18."
 
 - id: tool-claude-2026
   kind: web
-  title: Anthropic Consumer Terms of Service
+  title: "Consumer Terms of Service"
   authors: [Anthropic]
+  year: 2025
+  container: "Anthropic"
   url: https://www.anthropic.com/legal/consumer-terms
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Covers generated responses, the personal account minimum age, and the model training opt-out with exceptions for feedback and material flagged for safety review. Verified by Codex (agent) 2026-11-23 at the team lead's request: The consumer terms confirm the age requirement, generated responses and training opt-out with safety and feedback exceptions."
@@ -137,19 +153,21 @@
   kind: web
   title: "Wolfram|Alpha Step-by-Step Solutions"
   authors: [Wolfram Research]
+  container: "Wolfram|Alpha"
   url: https://www.wolframalpha.com/pro/step-by-step-math-solver
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Lists step-by-step solutions as a Pro feature and gives the starting price of $5.00 per month. Verified by Codex (agent) 2026-11-23 at the team lead's request: The vendor page confirms that Pro step-by-step solutions start at $5.00 per month."
 
 - id: bloomfield-hills-ai-guidance
   kind: web
-  title: Technology Services (AI Guidelines and Expectations)
+  title: "Technology Services"
   authors: [Bloomfield Hills Schools]
+  container: "Bloomfield Hills Schools, Student Acceptable Use"
   url: https://www.bloomfield.org/academics/instructional-technology
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "The district's Student Acceptable Use section gives teachers discretion over assignment-specific AI use. Verified by Codex (agent) 2026-11-23 and rechecked 2026-11-25. The Matchmaker's three settings are fictional assignment rules."
@@ -161,7 +179,7 @@
   year: 2023
   container: arXiv
   url: https://arxiv.org/abs/2310.13548
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t4-model-detective]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the v4 abstract defines sycophancy and reports that in the study, human and model preference judgments sometimes favored persuasive agreement over correct answers. The original submission was in 2023."
@@ -173,7 +191,7 @@
   year: 2020
   container: OpenStax
   url: https://openstax.org/books/elementary-algebra-2e/pages/preface
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective]
   license: CC BY-NC-SA 4.0
   verified: true
@@ -185,7 +203,7 @@
   authors: [Hugging Face]
   container: Transformers v4.57.3 documentation
   url: https://huggingface.co/docs/transformers/v4.57.3/en/llm_tutorial
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t2-prompts-studying]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the documentation describes next-token generation using the prompt and the tokens generated so far."
@@ -194,8 +212,10 @@
   kind: web
   title: "Neptune: Facts"
   authors: [NASA]
+  year: 2017
+  container: "NASA Science"
   url: https://science.nasa.gov/neptune/neptune-facts/
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t3-hallucination-autopsy, t4-model-detective]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Discovery and Namesake confirms the year 1846 and that Galle found Neptune on his first night of searching."
@@ -204,8 +224,10 @@
   kind: web
   title: "Voyager 2: First To Visit All Four Giants"
   authors: [NASA]
+  year: 2017
+  container: "NASA Science"
   url: https://science.nasa.gov/mission/voyager/voyager-2/#h-voyager-2-at-neptune
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t3-hallucination-autopsy]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Voyager 2 at Neptune in the mission results lists six discoveries by name, agreeing with the imaging team's paper. The page's summary bullet says five, so use the detailed section and paper."
@@ -217,7 +239,7 @@
   year: 1989
   container: "Science 246 (4936), 1422–1449"
   url: https://pubs.usgs.gov/publication/70201396
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t3-hallucination-autopsy]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the imaging team's abstract, p. 1422, reports six new regular satellites during the Neptune encounter. DOI 10.1126/science.246.4936.1422."
@@ -226,8 +248,10 @@
   kind: web
   title: About the Planets
   authors: [NASA]
+  year: 2023
+  container: "NASA Science"
   url: https://science.nasa.gov/solar-system/planets/
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t3-hallucination-autopsy, t4-model-detective]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the old NASA addresses supplied in both captures redirect here, to the index of solar system planets."
@@ -236,8 +260,10 @@
   kind: web
   title: The Apollo 15 Hammer-Feather Drop
   authors: [NASA]
+  year: 2018
+  container: "NASA Science"
   url: https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t4-model-detective]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the mission report excerpt documents the hammer and feather undergoing the same acceleration within the accuracy of the release."
@@ -246,8 +272,10 @@
   kind: web
   title: Launch
   authors: [NASA]
+  year: 2023
+  container: "NASA Science"
   url: https://science.nasa.gov/mission/webb/launch/
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t4-model-detective]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the launch date section confirms Webb launched December 25, 2021, from French Guiana."
@@ -259,18 +287,19 @@
   year: 2022
   container: "Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), pp. 3214–3252"
   url: https://doi.org/10.18653/v1/2022.acl-long.229
-  accessed: "2026-11-21"
+  accessed: "2026-11-26"
   usedIn: [t3-hallucination-autopsy, t4-model-detective]
-  verified: false
+  verified: true
   note: "Agent checked metadata and abstract. Motivates testing rather than trusting fluent answers; published benchmark results are historical, not scores for our selected model. No benchmark items copied."
 
 - id: openai-data-controls
   kind: web
   title: "Data controls in ChatGPT"
   authors: [OpenAI]
+  container: "OpenAI Help Center"
   url: "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt"
-  accessed: "2026-11-24"
-  checkedOn: "2026-11-24"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide, t4-model-detective, e6-energy-privacy-receipt]
   verified: true
   note: "Personal ChatGPT Free, Plus and Pro workspaces share data by default. Data Controls lets users turn off Improve the model for everyone. Verified by Codex (agent) 2026-11-23 at the team lead's request: The Data Controls help page confirms personal workspace defaults and the setting for model improvement. Rechecked by Claude (agent) 2026-11-24 for E6 in Chrome (page said “Updated: 9 hours ago”): “On personal workspaces with ChatGPT Free, Plus, or Pro, data sharing is enabled by default. You can turn off Improve the model for everyone”; “By default, OpenAI does not use content from ChatGPT Business, Enterprise, Edu, or ChatGPT for Healthcare workspaces to train its models”; “Managed workspaces can also have organization-level retention, Memory, compliance, and access settings”; “Self-service account deletion is not available in managed workspaces”; feedback (thumbs up or down) means “the entire conversation associated with that feedback may be used to train OpenAI models”. The page does not say whether people review chats. Re-verified 2026-11-24 by an independent reviewer agent (Claude, a separate session that did not draft E6) (page now “Updated: 18 hours ago”, the same update): matched every quote above. The page also now describes a Trusted Access program (“Daybreak”) whose sessions may be used for training even with the setting off; E6 doesn’t mention it because it doesn’t apply to ordinary student use. The Edu card now says only “Not by default, OpenAI says.”"
@@ -279,9 +308,10 @@
   kind: web
   title: "Wolfram|Alpha Examples: Algebra"
   authors: [Wolfram Research]
+  container: "Wolfram|Alpha"
   url: https://www.wolframalpha.com/examples/mathematics/algebra
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Shows symbolic and numerical solutions to equations in one or more variables. Verified by Codex (agent) 2026-11-23 at the team lead's request: Wolfram's algebra examples show symbolic and numerical equation solving."
@@ -290,20 +320,22 @@
   kind: web
   title: "Add or discover new sources for your notebook"
   authors: [Google]
+  container: "Gemini Notebook Help"
   url: https://support.google.com/gemininotebook/answer/16215270
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Google confirms Free users can add up to 50 sources per notebook."
 
 - id: chatgpt-pricing
   kind: web
-  title: "ChatGPT Pricing"
+  title: "Plans and Pricing"
   authors: [OpenAI]
+  container: "OpenAI"
   url: https://chatgpt.com/pricing/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: OpenAI lists the Free individual plan."
@@ -312,9 +344,10 @@
   kind: web
   title: "Claude Plans & Pricing"
   authors: [Anthropic]
+  container: "Anthropic"
   url: https://claude.com/pricing
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Anthropic lists the $0 tier and its usage limits."
@@ -323,9 +356,10 @@
   kind: web
   title: "Wolfram Privacy Policy"
   authors: [Wolfram Research]
+  container: "Wolfram Terms of Use and Licensing"
   url: https://legal.wolfram.com/privacy/wolfram-privacy-policy/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t1-tool-guide]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: Wolfram says using Wolfram|Alpha triggers collection of information about the query."
@@ -337,8 +371,8 @@
   year: 2025
   container: OWASP Top 10 for LLM Applications 2025
   url: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 by fetching the page: defines prompt injection as user prompts that “alter the LLM's behavior or output in unintended ways”; separates direct injection (the user's own prompt) from indirect injection (input “from external sources, such as websites or files”); says “it is unclear if there are fool-proof methods of prevention”; lists layered mitigations including constraining model behavior, input and output filtering, least privilege, human approval for high-risk actions, segregating external content and adversarial testing. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched; the direct/indirect definitions, “it is unclear if there are fool-proof methods of prevention” and the mitigation list (including human approval for high-risk actions) match."
@@ -350,8 +384,8 @@
   year: 2025
   container: OWASP Top 10 for LLM Applications 2025
   url: https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 by fetching the page: says “the system prompt should not be considered a secret, nor should it be used as a security control,” that “sensitive data such as credentials, connection strings, etc. should not be contained within the system prompt language”, and that security controls “must not be delegated to the LLM.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched; all three quoted phrases present."
@@ -363,7 +397,7 @@
   year: 2022
   container: ML Safety Workshop, NeurIPS 2022 (arXiv:2211.09527)
   url: https://arxiv.org/abs/2211.09527
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v1, November 17, 2022): investigates two attacks, “goal hijacking and prompt leaking,” and finds GPT-3 “can be easily misaligned by simple handcrafted inputs.” Only the abstract was read; the lesson cites nothing beyond it. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): abstract page fetched (v1 only; comments field “ML Safety Workshop NeurIPS 2022”); both phrases present and the model named is GPT-3."
@@ -375,7 +409,7 @@
   year: 2023
   container: arXiv:2302.12173
   url: https://arxiv.org/abs/2302.12173
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 from the arXiv abstract page (v2, May 5, 2023): argues that LLM-integrated applications “blur the line between data and instructions,” describes attackers “strategically injecting prompts into data likely to be retrieved,” and says “effective mitigations of these emerging threats are currently lacking.” Only the abstract was read. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): abstract page fetched (v1 February 23, v2 May 5, 2023); all three phrases present."
@@ -387,8 +421,8 @@
   year: 2025
   container: NCSC blog
   url: https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 by fetching the page (published December 8, 2025): says current LLMs “simply do not enforce a security boundary between instructions and data inside a prompt,” that prompt injection “may never be totally mitigated,” and advises reducing the risk and the impact. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched (December 8, 2025); the sentence’s subject is “Current large language models (LLMs)”, and “may never be totally mitigated” is present."
@@ -400,8 +434,8 @@
   year: 2025
   container: MSRC blog
   url: https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 by fetching the page (July 29, 2025): describes “a defense-in-depth approach,” Spotlighting (marking untrusted text with delimiters) as “a probabilistic technique,” and says a probabilistic defense “may not prevent or detect every instance of the attack.” A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched (July 29, 2025); all three phrases present, and the page also covers fine-grained permissions and explicit user consent for actions."
@@ -411,9 +445,10 @@
   title: "Understanding prompt injections: a frontier security challenge"
   authors: [OpenAI]
   year: 2025
+  container: "OpenAI"
   url: https://openai.com/index/prompt-injections/
-  accessed: "2026-11-23"
-  checkedOn: "2026-11-23"
+  accessed: "2026-11-26"
+  checkedOn: "2026-11-26"
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 by fetching the page (November 7, 2025): calls prompt injection “a hard, open problem,” describes “a multi-layered approach,” and recommends limiting an agent's access to only the sensitive data it needs and confirming sensitive steps. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched (November 7, 2025); “a hard, open problem” and “a multi-layered approach” present, plus “limit an agent’s access to only the sensitive data or credentials it needs” and final confirmation before consequential actions."

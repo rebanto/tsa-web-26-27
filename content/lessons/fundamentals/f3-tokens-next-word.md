@@ -78,7 +78,7 @@ checks:
         - "The model’s confidence after it checked a reference"
         - "The share of the model’s training text that mentions Paris"
       answer: 0
-    explanation: "99.6% is how well \"Paris\" fit the text so far as the next token. The model didn't look anything up, and the recorder just picked the top token. Paris is right here, but we know that from a separate source, not from the percentage."
+    explanation: "99.6% is the chance the model gave \"Paris\" as the next token in this reply. It didn't look up the answer or count mentions of Paris in its training text. Paris is the right answer, but a separate source confirms that, not the percentage."
     sources: [qwen25-1-5b-instruct, jurafsky-martin-slp, ville-de-paris-capital]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-22"
@@ -94,7 +94,7 @@ Each tile is a [token](/cheat-sheet/#term-token), a piece of text with a number 
 
 <!-- step: Compare -->
 
-The four versions are translations of the same sentence. The Spanish one leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
+The four versions are translations of the same sentence. The Spanish one leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. [@flores-200] [@petrov-2023]
 
 <!-- step: Predict -->
 

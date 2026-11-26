@@ -14,7 +14,7 @@ predictChoices:
   - label: "Both of those"
     reply: "Hold on to that. The first case file checks both on the same people."
 takeaway:
-  howItWorks: "Records shape each of these systems: arrest records decide how a risk score is judged, human grades shape what an essay scorer learns, and training text shapes which pieces a tokenizer uses."
+  howItWorks: "Records shape each of these systems: arrest records affect how a risk score is judged, human grades affect what an essay scorer learns, and training text affects which pieces a tokenizer uses."
   so: "Before you trust a score about people, ask which records were used, who bears the mistakes, and who chose the fairness test."
   sources: [chouldechova-2017, ramineni-williamson-2018, petrov-2023]
 because: [learning-from-data, tokens, error-types]

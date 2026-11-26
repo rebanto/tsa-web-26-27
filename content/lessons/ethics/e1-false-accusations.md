@@ -89,7 +89,7 @@ Your teacher's screen says "likely AI." You wrote every sentence. What evidence 
 
 Liang and colleagues ran seven GPT detectors, tools that try to spot AI-written text, on two sets of human writing: 91 TOEFL essays, written for an English test by non-native speakers, and 88 U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% [false positives](/cheat-sheet/#term-false-positive), meaning human writing labeled as AI. They seldom flagged the eighth-grade essays.[@liang-2023]
 
-Some detectors use [perplexity](/cheat-sheet/#term-perplexity-text-measure), a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure. Other detectors can learn different clues from labeled examples. A score alone can't tell you the writer's language background.[@liang-2023]
+Some detectors use [perplexity](/cheat-sheet/#term-perplexity-text-measure), a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure.[@liang-2023] Other detectors can learn different clues from labeled examples.[@al-ali-2026] A score alone can't tell you the writer's language background.
 
 A later Czech study found different results. It tested some detectors that worked without measuring how predictable the text was.[@al-ali-2026]
 

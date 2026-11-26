@@ -14,7 +14,7 @@ predictChoices:
   - label: "Higher"
     reply: "See whether the new headlines are easier for the filter."
 takeaway:
-  howItWorks: "At a cutoff, every score becomes a call that is caught, missed, a false alarm or correctly passed, and accuracy adds up only the two right boxes."
+  howItWorks: "At a cutoff, each score becomes a call that lands in one of four boxes (caught, missed, false alarm or correctly passed), and accuracy adds up only two of them, hiding the misses and false alarms."
   so: "Before you trust an accuracy number, ask which mistakes it makes, how rare the thing it looks for is, and whether the test examples were truly new."
   sources: [google-mlcc-accuracy, google-mlcc-thresholds]
 mechanisms: [error-types]

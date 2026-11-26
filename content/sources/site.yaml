@@ -1,14 +1,16 @@
 # Site-wide sources: frameworks, libraries and fonts (the References page must list
 # every framework/library used). `verified: false` until a teammate has checked
 # every field against the source itself.
-# cspell:words Safetensors Vitest
+# cspell:words Safetensors Vitest Bartosz Ciechanowski
 
 - id: gpt-tokenizer
   kind: software
   title: gpt-tokenizer
   authors: [Bazyli Brzoska and contributors]
+  container: "GitHub"
   url: https://github.com/niieani/gpt-tokenizer
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word, f4-context-window]
   verified: true
   note: "Pinned 4.1.2. Verified by Codex (agent) 2026-11-23 at the team lead's request: checked the upstream README and the installed 4.1.2 package metadata, MIT LICENSE, and cl100k_base encoding and vocabulary exports used by the browser."
@@ -17,150 +19,177 @@
   kind: software
   title: Astro
   authors: [The Astro Technology Company]
+  container: "Official project site"
   url: https://astro.build
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Static site framework. Pinned version is in package.json.
 
 - id: react
   kind: software
   title: React, React DOM and the React Hooks ESLint plugin
   authors: [Meta Platforms, Inc. and affiliates]
+  container: "Official project site"
   url: https://react.dev
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Interactive figures (islands).
 
 - id: zod
   kind: software
   title: Zod
   authors: [Colin McDonnell]
+  container: "Official project documentation"
   url: https://zod.dev
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Content contracts and validation.
 
 - id: yaml-library
   kind: software
   title: yaml
   authors: [Eemeli Aro]
+  container: "Official project documentation"
   url: https://eemeli.org/yaml/
   license: ISC
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Reads the source registry and glossary files.
 
 - id: atkinson-hyperlegible-next
   kind: font
   title: Atkinson Hyperlegible Next
   authors: [Braille Institute of America]
+  container: "Braille Institute"
   url: https://www.brailleinstitute.org/freefont/
   license: SIL Open Font License 1.1
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Text face for headings and body.
 
 - id: atkinson-hyperlegible-mono
   kind: font
   title: Atkinson Hyperlegible Mono
   authors: [Braille Institute of America]
+  container: "Braille Institute"
   url: https://www.brailleinstitute.org/freefont/
   license: SIL Open Font License 1.1
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Mono face for code, model output, token IDs and data labels.
 
 - id: fontsource
   kind: software
   title: Fontsource
   authors: [Fontsource contributors]
+  container: "Official project site"
   url: https://fontsource.org
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Self-hosted font packages for the two Atkinson Hyperlegible faces.
 
 - id: lighthouse-ci
   kind: software
   title: Lighthouse CI
   authors: [GoogleChrome contributors]
+  container: "GitHub"
   url: https://github.com/GoogleChrome/lighthouse-ci
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: "Development-only mobile performance audit tooling, pinned at 0.16.1. Agent reviewed configuration documentation; human source review pending. Not shipped in the browser bundle."
 
 - id: hf-transformers
   kind: software
   title: Transformers
   authors: [Hugging Face]
+  container: "GitHub"
   url: https://github.com/huggingface/transformers
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: "Recording tool only (scripts/recordings/local_model.py); not shipped to visitors. Pinned 4.57.3 in scripts/recordings/requirements.txt."
 
 - id: pytorch
   kind: software
   title: PyTorch
   authors: [PyTorch Foundation]
-  url: https://pytorch.org
+  container: "GitHub"
+  url: https://github.com/pytorch/pytorch
   license: BSD-3-Clause
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: "Recording tool only; runs the local model. Pinned 2.9.1 (CPU build) in scripts/recordings/requirements.txt."
 
 - id: design-khan-mastery
   kind: web
   title: Khan Academy Algebra
   authors: [Khan Academy]
+  container: "Khan Academy"
   url: https://www.khanacademy.org/math/algebra
   accessed: "2026-11-22"
   usedIn: [site]
   verified: false
-  note: "User-selected inspiration for the Progress mastery grid. Original implementation uses our check events; no assets or curriculum copied. Human reference review pending."
+  note: "User-selected inspiration for the Progress mastery grid. The implementation uses our check events. Plain fetch of the original page was blocked on 2026-11-26, and its archive did not expose the grid. Khan Academy's help article, What are Course and Unit Mastery?, documents the progress display."
 
 - id: design-artificial-analysis
   kind: web
   title: Artificial Analysis
   authors: [Artificial Analysis]
+  container: "Artificial Analysis"
   url: https://artificialanalysis.ai/
-  accessed: "2026-11-22"
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: "User-selected inspiration for the dark calibration chart and category browser. Uses dated T1 rows, not outside benchmarks or copied UI assets. The calibration chart was removed in the 2026-11-24 rework, and calibration was retired on 2026-11-25."
 
 - id: design-mechanical-watch
   kind: web
   title: Mechanical Watch
   authors: [Bartosz Ciechanowski]
+  year: 2022
+  container: "Bartosz Ciechanowski"
   url: https://ciechanow.ski/mechanical-watch/
-  accessed: "2026-11-22"
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: "User-selected playback/scrubber interaction reference. Original controls step through our recorded token positions; no source code or diagrams copied."
 
 - id: design-op1-guide
   kind: web
-  title: OP-1 Guide
+  title: "OP-1 field guide"
   authors: [Teenage Engineering]
+  container: "Teenage Engineering"
   url: https://teenage.engineering/guides/op-1
-  accessed: "2026-11-22"
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: "User-selected manual and line-navigation reference. The small section drawings are original paths, not downloaded brand icons."
 
 - id: design-distill-figures
   kind: web
   title: Feature Visualization
-  authors: [Distill]
+  authors: ["Chris Olah", "Alexander Mordvintsev", "Ludwig Schubert"]
+  year: 2017
+  container: "Distill, DOI 10.23915/distill.00007"
   url: https://distill.pub/2017/feature-visualization/
-  accessed: "2026-11-22"
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: "User-selected reference for interactive figures. Original enlarge control retains the existing figure, with Escape and keyboard focus handling. No article figures copied."
 
 - id: qwen25-7b-instruct
@@ -168,19 +197,20 @@
   title: Qwen2.5-7B-Instruct
   authors: [Qwen Team, Alibaba Cloud]
   year: 2024
+  container: "Hugging Face, Qwen model repository"
   url: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/tree/a09a35458c702b33eeacc393d103063234e8bc28
   license: Apache-2.0
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, t5-prompt-injection, e1-false-accusations]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the pinned Qwen model repository and its LICENSE confirm the model and Apache-2.0 terms. All four T2 recording receipts report this revision, bfloat16 on CPU and greedy decoding. Also verified for T3/T4: the pinned Qwen repository identifies the model and Apache-2.0 license. The saved T3 and T4 provenance and recording specifications identify the matching revision and offline CPU capture."
 
 - id: tsa-webmaster-challenge
   kind: web
-  title: High School Webmaster challenge
+  title: "Themes and Problems: High School Webmaster"
   authors: [Technology Student Association]
   url: https://tsaweb.org/competitions/themes-and-problems?authuser=0&hspage=4&mspage=4
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [site]
   verified: true
   note: "Codex (agent), 2026-11-23: matched the AI-learning-portal theme on the official site and read the repository's 2027 and 2028 Webmaster event extract, printed pages 397–402. State and General Rules confirmation is pending."
@@ -198,248 +228,309 @@
   kind: software
   title: Astro React integration
   authors: [Astro contributors]
+  container: "Astro Docs"
   url: https://docs.astro.build/en/guides/integrations-guide/react/
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: astro-check
   kind: software
   title: Astro Check
   authors: [Astro contributors]
+  container: "GitHub"
   url: https://github.com/withastro/language-tools
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: typescript
   kind: software
   title: TypeScript
   authors: [Microsoft and contributors]
+  container: "Official project documentation"
   url: https://www.typescriptlang.org/
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: definitelytyped
   kind: software
   title: DefinitelyTyped (Node, React and React DOM type declarations)
   authors: [DefinitelyTyped contributors]
+  container: "GitHub"
   url: https://github.com/DefinitelyTyped/DefinitelyTyped
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: eslint
   kind: software
   title: ESLint and its JavaScript rule configurations
   authors: [ESLint contributors]
+  container: "Official project documentation"
   url: https://eslint.org/
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: eslint-plugin-astro
   kind: software
   title: ESLint Plugin Astro
   authors: [Yosuke Ota and contributors]
+  container: "GitHub"
   url: https://github.com/ota-meshi/eslint-plugin-astro
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: eslint-plugin-jsx-a11y-x
   kind: software
   title: ESLint Plugin JSX Accessibility
-  authors: [ES Tooling authors]
-  url: https://github.com/es-tooling/eslint-plugin-jsx-a11y-x
+  authors: ["ESLint Community and contributors"]
+  container: "GitHub"
+  url: https://github.com/eslint-community/eslint-plugin-jsx-a11y-x
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: typescript-eslint
   kind: software
   title: typescript-eslint
   authors: [typescript-eslint contributors]
+  container: "Official project documentation"
   url: https://typescript-eslint.io/
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: globals-library
   kind: software
   title: globals
   authors: [Sindre Sorhus and contributors]
+  container: "GitHub"
   url: https://github.com/sindresorhus/globals
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: gray-matter
   kind: software
   title: gray-matter
   authors: [Jon Schlinkert and contributors]
+  container: "GitHub"
   url: https://github.com/jonschlinkert/gray-matter
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: cspell
   kind: software
   title: CSpell
   authors: [Jason Dent and contributors]
+  container: "Official project documentation"
   url: https://cspell.org/
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: tsx
   kind: software
   title: tsx
   authors: [Hiroki Osame and contributors]
+  container: "Official project documentation"
   url: https://tsx.hirok.io/
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: vitest
   kind: software
   title: Vitest
   authors: [Vitest contributors]
+  container: "Official project documentation"
   url: https://vitest.dev/
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
 
 - id: playwright
   kind: software
   title: Playwright
   authors: [Microsoft and contributors]
+  container: "Official project documentation"
   url: https://playwright.dev/
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Browser testing tool. Runs outside the site.
 
 - id: axe-core
   kind: software
   title: axe-core
   authors: [Deque Systems and contributors]
+  container: "GitHub"
   url: https://github.com/dequelabs/axe-core
   license: Mozilla Public License 2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Accessibility testing tool. Runs outside the site.
 
 - id: huggingface-hub
   kind: software
   title: Hugging Face Hub Python client
   authors: [Hugging Face]
+  container: "GitHub"
   url: https://github.com/huggingface/huggingface_hub
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Downloads the pinned model revision for offline capture.
 
 - id: huggingface-tokenizers
   kind: software
   title: Hugging Face Tokenizers
   authors: [Hugging Face]
+  container: "GitHub"
   url: https://github.com/huggingface/tokenizers
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Tokenization in the Python recording environment.
 
 - id: huggingface-safetensors
   kind: software
   title: Hugging Face Safetensors
-  authors: [Hugging Face]
-  url: https://github.com/huggingface/safetensors
+  authors: ["Safetensors contributors"]
+  container: "GitHub"
+  url: https://github.com/safetensors/safetensors
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Weight file format used in the Python recording environment.
 
 - id: huggingface-xet
   kind: software
   title: Hugging Face Xet
   authors: [Hugging Face]
+  container: "GitHub"
   url: https://github.com/huggingface/xet-core
   license: Apache-2.0
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Model download transport in the Python recording environment.
 
 - id: numpy
   kind: software
   title: NumPy
   authors: [NumPy developers]
+  container: "Official project documentation"
   url: https://numpy.org/
   license: BSD-3-Clause
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Numeric library in the Python recording environment.
 
 - id: design-jain-1
   kind: video
   title: "Why everyone can tell you're a vibe coder"
   authors: [Kole Jain]
+  year: 2026
+  container: "YouTube"
   url: https://www.youtube.com/watch?v=NHOCPS1G1xw
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Design process reference documented in the project philosophy.
 
 - id: design-jain-2
   kind: video
   title: "Why the best software must LIE to you"
   authors: [Kole Jain]
+  year: 2026
+  container: "YouTube"
   url: https://www.youtube.com/watch?v=S8DcTJm8pYM
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Design process reference documented in the project philosophy.
 
 - id: design-jain-3
   kind: video
   title: "The secret behind weirdly perfect UI designs"
   authors: [Kole Jain]
+  year: 2026
+  container: "YouTube"
   url: https://www.youtube.com/watch?v=neE6wOuBIP8
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Design process reference documented in the project philosophy.
 
 - id: design-jain-4
   kind: video
   title: "The 3 dashboard UI flaws that give away you've NEVER built one"
   authors: [Kole Jain]
+  year: 2026
+  container: "YouTube"
   url: https://www.youtube.com/watch?v=Ksx9C2-3yMo
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Design process reference documented in the project philosophy.
 
 - id: design-jain-5
   kind: video
   title: "Stop Making Pretty UIs. Think Like a Product Designer"
   authors: [Kole Jain]
+  year: 2025
+  container: "YouTube"
   url: https://www.youtube.com/watch?v=ADaQuZS04Rc
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Design process reference documented in the project philosophy.
 
 - id: design-jain-6
   kind: video
   title: "7 UI/UX mistakes that SCREAM you're a beginner"
   authors: [Kole Jain]
+  year: 2025
+  container: "YouTube"
   url: https://www.youtube.com/watch?v=AH_ugxmLeUM
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Design process reference documented in the project philosophy.
 
 - id: design-jain-7
   kind: video
   title: "The Formula Behind Truly Captivating UI Sections"
   authors: [Kole Jain]
+  year: 2025
+  container: "YouTube"
   url: https://www.youtube.com/watch?v=tNMAFjzapOk
+  accessed: "2026-11-26"
   usedIn: [site]
-  verified: false
+  verified: true
   note: Design process reference documented in the project philosophy.

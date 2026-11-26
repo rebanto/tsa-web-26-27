@@ -16,7 +16,7 @@ predictChoices:
   - label: "About the same"
     reply: "Watch the scale under the lines: each gridline is 10 times the one before."
 takeaway:
-  howItWorks: "Longer answers and video clips take more passes through a model, and chats used for training become examples a model learns from."
+  howItWorks: "A text model takes one pass for each new token, a video model refines a whole clip over many passes, and chats used for training become examples a model learns from."
   so: "Before you generate, ask whether you need it, and before you paste, check which account you're signed in with and what it keeps."
   sources: [luccioni-2024-power-hungry, delavande-2025-video-energy, gemini-apps-privacy-hub, openai-data-controls]
 because: [next-token-probability, learning-from-data]

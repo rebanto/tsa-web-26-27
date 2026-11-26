@@ -91,4 +91,4 @@ BFS checks squares one move away, then two moves away, and so on. When it reache
 
 A **heuristic** is an estimate. Here it counts the side-to-side moves plus the up-and-down moves to the goal, as if the walls were gone. That’s called *Manhattan distance*. It can guide the search toward the goal and still miss a detour. [@berkeley-cs188-informed-search]
 
-Greedy uses that estimate alone to choose its next square. A* adds the moves taken so far. Ignoring walls for the estimate can only make the remaining route look shorter or the same. In other words, the estimate never overshoots the real number of moves left, so A* still finds a shortest route here. [@patel-a-star]
+Greedy uses that estimate alone to choose its next square. A* adds the moves taken so far. Ignoring walls for the estimate can only make the remaining route look shorter or the same. In other words, the estimate never overshoots: it is never more than the real number of moves left, so A* still finds a shortest route here. [@patel-a-star]

@@ -56,7 +56,7 @@ checks:
       newEvidence: "Moffatt also called Air Canada about the reduced fare. The call established an approximate price, but the tribunal found no evidence that the employee addressed later refund requests."
     explanation: "Weigh who controls the tool, who benefits from automating support, and what a reasonable user expects when an official company site answers a question."
     sources: [moffatt-v-air-canada-2024]
-    outcome: "On February 14, 2024, Tribunal Member Christopher C. Rivers found Air Canada liable for negligent misrepresentation: the airline carelessly gave wrong information that Moffatt reasonably relied on. He described the airline's defense as effectively treating the chatbot as a separate legal entity. The order in paragraph 44 was CA$812.02 ($650.88 in damages, $36.14 in pre-judgment interest, and $125 in tribunal fees)."
+    outcome: "On February 14, 2024, Tribunal Member Christopher C. Rivers found Air Canada liable for negligent misrepresentation. The airline failed to take reasonable care with the information it gave, and Moffatt lost money by reasonably relying on it. He described the airline's defense as effectively treating the chatbot as a separate legal entity. The order in paragraph 44 was CA$812.02 ($650.88 in damages, $36.14 in pre-judgment interest, and $125 in tribunal fees)."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "The chatbot linked to the written policy, so Moffatt could have caught the conflict. Rivers found that Air Canada gave customers no reason to trust one part of its website over another."
   - id: e3-ruling-disclosure

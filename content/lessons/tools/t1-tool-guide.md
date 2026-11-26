@@ -42,16 +42,16 @@ figure:
         freeTier: "Up to 50 sources per notebook on Free."
         citations: "Links back to your source material."
         privacyNote: "Google excludes personal notebook content from direct training unless you send feedback. People may review feedback and keep it for up to 3 years. Covered work and school accounts exclude uploads, chats and outputs from human review and model improvement."
-        checkedOn: "2026-11-23"
+        checkedOn: "2026-11-26"
         sources: { "Access": tool-notebooklm-2026, "School controls": gemini-notebook-admin, "Limits": gemini-notebook-limits, "Personal privacy": gemini-notebook-privacy, "School privacy": gemini-notebook-workspace }
       - name: "Perplexity"
         taskGroup: "cited-search"
         answerMethod: "looks-up-with-citations"
-        bestForSchool: "Find web sources for a research question. Ages 13 and up. A parent or guardian must accept the terms for users below the local age of majority."
+        bestForSchool: "Find web sources for a research question. Ages 13 and up. A parent or guardian must accept the terms for minors. From January 1, 2027, Perplexity requires you to be at least 18 and a legal adult where you live."
         freeTier: "Basic searches, 3 Pro Searches per day, and 1 Research query per month."
         citations: "Searches the web and links to sources inline."
         privacyNote: "Free, Pro and Max have AI Data Retention on by default. Turn it off in Settings under Preferences to opt out of training on new activity."
-        checkedOn: "2026-11-23"
+        checkedOn: "2026-11-26"
         sources: { "Search and citations": tool-perplexity-2026, "Age": perplexity-terms, "Plans": perplexity-plans, "Privacy": perplexity-data-collection }
       - name: "ChatGPT (OpenAI)"
         taskGroup: "general-chat"
@@ -60,7 +60,7 @@ figure:
         freeTier: "ChatGPT Free is a personal plan."
         citations: "Check factual claims against the original source."
         privacyNote: "Training data sharing is on by default in personal Free, Plus and Pro workspaces. Turn off \"Improve the model for everyone\" in Data Controls."
-        checkedOn: "2026-11-23"
+        checkedOn: "2026-11-26"
         sources: { "How it writes": tool-chatgpt-2026, "Age": openai-terms, "Plans": chatgpt-pricing, "Privacy": openai-data-controls }
       - name: "Claude (Anthropic)"
         taskGroup: "general-chat"
@@ -69,7 +69,7 @@ figure:
         freeTier: "Free plan with usage limits."
         citations: "Check factual claims against the original source."
         privacyNote: "Anthropic may train on personal chats unless you opt out in account settings. Feedback and material flagged for safety review are exceptions."
-        checkedOn: "2026-11-23"
+        checkedOn: "2026-11-26"
         sources: { "Age and privacy": tool-claude-2026, "Plans": claude-pricing }
       - name: "Wolfram|Alpha"
         taskGroup: "math-verification"
@@ -78,7 +78,7 @@ figure:
         freeTier: "Step-by-step solutions require Pro, starting at $5.00 per month."
         citations: "Check a solution by plugging it back into the equation."
         privacyNote: "Wolfram collects information about the query you enter."
-        checkedOn: "2026-11-23"
+        checkedOn: "2026-11-26"
         sources: { "Examples": wolfram-algebra-examples, "Step-by-step pricing": tool-wolframalpha-2026, "Privacy": wolfram-privacy }
 checks:
   - id: t1-check-biology

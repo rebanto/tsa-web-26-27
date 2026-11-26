@@ -93,4 +93,4 @@ Tap a phrase to strike it out. Tap again to bring it back. Keep enough for a use
 
 <!-- step: If you sent the draft -->
 
-For personal Gemini accounts, even with Gemini History off, Google says it keeps future chats for about two months (checked November 25, 2026).[@gemini-apps-privacy-hub] Trim private details before sending.
+For personal Gemini accounts, even with Gemini History off, Google says it keeps future chats for about two months (checked November 26, 2026).[@gemini-apps-privacy-hub] Trim private details before sending.
