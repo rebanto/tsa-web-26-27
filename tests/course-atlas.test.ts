@@ -47,6 +47,11 @@ describe("Fundamentals curriculum catalog", () => {
     expect(searchCourses("no-such-course")).toEqual([]);
     expect(searchCourses("  ")).toEqual([]);
   });
+
+  it("attaches F8 to Embeddings in the Language AI branch", () => {
+    expect(courseAncestors("embeddings").map(({ id }) => id)).toEqual(["language-ai", "embeddings"]);
+    expect(searchCourses("embeddings")[0]?.lessonIds).toEqual(["f8-embeddings"]);
+  });
 });
 
 describe("published progress, not fictional mastery", () => {

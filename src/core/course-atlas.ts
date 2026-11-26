@@ -62,7 +62,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
 
   course("tokens", "Tokens & prediction", "language-ai", "Inspect tokenization and next-token probabilities in a recorded model output.", "f3-tokens-next-word"),
   course("context", "Context windows", "language-ai", "Change a model's context and inspect what it can still use.", "f4-context-window"),
-  course("embeddings", "Embeddings", "language-ai", "Explore numerical representations of tokens and their relationships."),
+  course("embeddings", "Embeddings", "language-ai", "Explore numerical representations of tokens and their relationships.", "f8-embeddings"),
   course("transformers", "Transformers", "language-ai", "Follow information through an educational Transformer."),
   course("attention", "Attention", "transformers", "Inspect how tokens combine information from other positions."),
   course("sampling", "Sampling & temperature", "transformers", "Compare ways to select a token from output probabilities.", "f5-temperature"),
