@@ -8,12 +8,15 @@ import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSect
 import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
 import { HomePlan } from "../components/home/HomePlan";
 import AtlasPreview from "../components/fundamentals/AtlasPreview.astro";
-import HumanOrAiTeaser from "../components/play/HumanOrAiTeaser.astro";
+import { BenchHero } from "../components/bench/BenchHero";
+import { RoutePreview } from "../components/path/RoutePreview";
+import { SHELF } from "../core/bench/shelf";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { lessons } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
 import "../styles/home.css";
 import "../components/home/home-course.css";
+import "../styles/bench.css";
 
 const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
 const atlasLessons = lessons()
@@ -22,6 +25,9 @@ const atlasLessons = lessons()
 const puzzles = visiblePuzzles(path.map(({ url }) => url));
 const candidates = dailyCandidates(puzzles);
 const buildDay = Date.now();
+const shelf = SHELF.filter((item) => item.href !== "/puzzles/");
+const routeLessons = path.map(({ id, title, url, section }) => ({ id, title, url, section }));
+const routePuzzles = puzzles.map(({ id, lesson, rating }) => ({ id, lesson, rating }));
 const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   section,
   name: SECTION_INFO[section].name,
@@ -31,17 +37,43 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
 ---
 
 <Base>
-  <section class="home-hero" aria-labelledby="home-title">
+  <section class="home-hero bn-home-hero" aria-labelledby="home-title">
     <div class="home-hero__copy">
-      <h1 id="home-title">Learn how AI<br />works</h1>
-      <p>Train a classifier. Predict the next word in a reply and check what the model gets wrong.</p>
+      <p class="bn-home-hero__kicker">Show Your Work · AI you can open up</p>
+      <h1 id="home-title">Train a model. Then catch it.</h1>
+      <p>Every lesson here is an experiment you run, on a real model in your browser or a recorded reply labeled with its model and date. Try one now: it takes 20 seconds.</p>
       <div class="home-hero__actions">
         <CourseResume client:load path={path} home />
         <SampleProfileLink client:load />
       </div>
       <HomePlan client:load path={path} />
     </div>
-    <DailyCard client:load candidates={candidates} buildDay={buildDay} />
+    <BenchHero client:load />
+  </section>
+
+  <RoutePreview client:load path={routeLessons} puzzles={routePuzzles} />
+
+  <section class="bn-home-bench" aria-labelledby="home-bench-title">
+    <header class="home-section-head">
+      <h2 id="home-bench-title">On the Bench</h2>
+      <p>Experiments and games that stand on their own. Play one with a friend.</p>
+    </header>
+    <div class="bn-home-bench__grid">
+      <ul class="bn-shelf">
+        {shelf.map((item) => (
+          <li class="bn-shelf__item" data-new={item.fresh || undefined}>
+            <h3><a href={item.href}>{item.title}</a></h3>
+            <p>{item.does}</p>
+            <p class="bn-shelf__meta">{item.meta.map((m) => <span>{m}</span>)}</p>
+          </li>
+        ))}
+        <li class="bn-shelf__item">
+          <h3><a href="/bench/">Everything on the Bench</a></h3>
+          <p>Plus the experiment inside every lesson, in one list.</p>
+        </li>
+      </ul>
+      <DailyCard client:load candidates={candidates} buildDay={buildDay} />
+    </div>
   </section>
 
   <section class="home-sections" id="sections" aria-labelledby="sections-title">
@@ -70,8 +102,6 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
     </div>
     <PuzzleBand client:load />
   </section>
-
-  <HumanOrAiTeaser />
 
   <div class="home-starter">
     <header class="home-section-head">

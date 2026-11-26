@@ -1,0 +1,66 @@
+---
+// cspell:words geirhos
+import Base from "../../layouts/Base.astro";
+import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
+import { TeachModel } from "../../components/bench/TeachModel";
+import { SKIPPED_WORDS } from "../../core/bench/teach";
+import { QUIZ_DECK, TEACH_DECK } from "../../core/bench/teach-decks";
+import { source } from "../../core/content";
+import type { HowItWorks } from "../../core/contracts/lesson";
+import "../../styles/bench.css";
+
+const how: HowItWorks = {
+  summary: "A word-counting classifier (binary Naive Bayes) we wrote ourselves, in src/core/bench/teach.ts. It starts empty and learns only from the reviews you label.",
+  blocks: [
+    { text: `Each review becomes the set of words in it, lowercased, each word counted once. We skip ${SKIPPED_WORDS.length} common words that carry no opinion: ${SKIPPED_WORDS.join(", ")}. The textbook notes that skipping common words usually doesn't help on large data sets. We skip them because with eight examples, words like "the" would turn into clues.` },
+    {
+      code: "P(word | label) = (reviews of that label containing the word + 1)\n                 / (all word counts for that label + words in the vocabulary)\n\nclue(word) = log P(word | Positive) − log P(word | Negative)\nscore = log(Positive reviews taught / Negative reviews taught) + sum of clue(word)\nPositive when score > 0, Negative when score < 0",
+      lang: "text",
+      caption: "Add-one smoothing, as in Jurafsky & Martin, Appendix B.2. The chart's numbers, such as “5.3×”, are e raised to a clue: how many times more likely the model thinks the word is in one label's reviews.",
+    },
+    { text: "Words the model never saw while learning are skipped, as in the textbook. A review with no known words goes to whichever label you taught more. There is no randomness: the same labels always give the same model." },
+    { text: `The ${TEACH_DECK.length} reviews you label and the ${QUIZ_DECK.length} test reviews are made up. We wrote them so that every pizza review you label is positive and every salad review negative. A real review set would hide that pattern among thousands of others. The test reviews pair each food with both opinions, so a model that learned the food instead of the opinion gets caught.` },
+  ],
+};
+const refs = ["jurafsky-martin-slp", "geirhos-2020-shortcut"].map((id) => source(id)!);
+---
+<Base title="Teach the Model" description="Label reviews, and a real model learns from your labels in your browser. Test it, find the shortcut it learned, then fix it."
+  runningHead={{ full: "Bench · Teach the Model", short: "Teach the Model" }}>
+  <div class="bn">
+    <header class="bn-mast">
+      <p class="bn-mast__kicker"><a href="/bench/">Bench</a> · 1 player · 2 minutes</p>
+      <h1>Teach the Model</h1>
+      <p class="bn-mast__lede">
+        Label eight cafeteria reviews. A real model learns from your labels as you tap, in your browser, with no rules written in. Then test it on reviews it has never seen.
+      </p>
+    </header>
+
+    <TeachModel client:load />
+    <noscript><p>Turn on JavaScript to teach the model. How it works is described below.</p></noscript>
+
+    <section class="bn-about" aria-labelledby="bn-about-title">
+      <h2 id="bn-about-title">How it works</h2>
+      <HowThisWorks panel={how} bodyOnly />
+      <div class="bn-about__cols">
+        <div>
+          <h3>What it shows</h3>
+          <p>A model learns whatever separates your examples, including patterns you didn't mean to teach. Your labels can all be right and it can still learn the wrong clue.</p>
+        </div>
+        <div>
+          <h3>Where it comes from</h3>
+          <p><a href="/fundamentals/f2-train-and-break/">Train &amp; break a classifier</a> trains a model on two measurements we chose. Here the model sees the words themselves. <a href="/ethics/e5-bias-data/">Bias in the data</a> shows the same problem in real systems.</p>
+        </div>
+        <div>
+          <h3>Sources</h3>
+          <ul class="bn-about__refs">
+            {refs.map((s) => <li><a href={`/references/#${s.id}`}>{s.authors[0]?.split(" ").at(-1)}{s.authors.length > 2 ? " et al." : s.authors.length === 2 ? ` & ${s.authors[1]?.split(" ").at(-1)}` : ""}, <cite>{s.title}</cite></a></li>)}
+          </ul>
+        </div>
+      </div>
+      <ul class="bn-about__links">
+        <li><a href="/bench/teach-off/">Play Teach-off against someone <span aria-hidden="true">→</span></a></li>
+        <li><a href="/bench/">Back to the Bench</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>

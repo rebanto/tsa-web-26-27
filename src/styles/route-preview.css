@@ -1,0 +1,25 @@
+/* Home's route preview (src/components/path/RoutePreview.tsx): three stops of
+   the learning route, styled by learning-route.css. This file only places it. */
+.home-route {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-5) var(--space-6);
+  border-top: var(--hairline);
+}
+.home-route__head { display: grid; gap: var(--space-1); align-content: start; }
+.home-route__head h2 { margin: 0; font-size: var(--step-2); line-height: var(--leading-heading); letter-spacing: var(--tracking-heading); }
+.home-route__head p { margin: 0; color: var(--ink-muted); font-size: var(--step--1); }
+.home-route__head strong { color: var(--ink); }
+.home-route__all { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); justify-self: start; font-weight: 650; }
+
+/* Tablet widths: no drawings here, so drop their column. */
+@media (min-width: 45rem) and (max-width: 63.999rem) {
+  .home-route .route-map[data-layout="wide"] .route-map__link { grid-template-columns: calc(var(--route-lane) + var(--route-slot)) minmax(0, 1fr); }
+}
+
+@media (min-width: 900px) {
+  .home-route { grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+}
+@media (min-width: 64rem) {
+  .home-route .route-map[data-layout="wide"] { padding-inline: 0; }
+}
