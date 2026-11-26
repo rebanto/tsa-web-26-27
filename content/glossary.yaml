@@ -44,7 +44,7 @@
   lessons: [f11-error-types]
 
 - term: Data leakage
-  short: When a model is built or tested with information it won't have when it's used, so its score looks better than it will do on new examples.
+  short: When information about the answers slips into training or testing. It can make test scores look better than performance on new examples.
   seeAlso: [Classifier]
   lessons: [f11-error-types]
 

@@ -40,7 +40,7 @@ const trained = `${pct(right(TRAINING_REPORT), total(TRAINING_REPORT))}%`;
     <div class="fx-audit__claim" aria-label="The filter's report card">
       <p class="fx-audit__stamp mono">Report card</p>
       <p class="fx-audit__score"><span class="mono">{trained}</span> accurate</p>
-      <p class="fx-audit__small">Clickbait filter from Lesson 2 · {right(TRAINING_REPORT)} of {total(TRAINING_REPORT)} headlines right</p>
+      <p class="fx-audit__small">Clickbait filter from Lesson 2 · {right(TRAINING_REPORT)} of {total(TRAINING_REPORT)} sample headlines right</p>
     </div>
   </header>
 
@@ -52,7 +52,7 @@ const trained = `${pct(right(TRAINING_REPORT), total(TRAINING_REPORT))}%`;
 
   <div class="fx-audit__findings">
     {findings.map((f) => (
-      <section class="finding" id={f.id} aria-labelledby={`${f.id}-title`}>
+      <section class="finding" id={f.id} aria-labelledby={`${f.id}-title`} data-f11-after-prediction={f.n !== "01" || undefined}>
         <h2 class="finding__title" id={`${f.id}-title`}><span class="mono">{f.n}</span> {f.title}</h2>
         <div class="finding__before fx-prose" set:html={stepHtml(steps, f.title)} />
         <div class="finding__unit">
@@ -68,5 +68,29 @@ const trained = `${pct(right(TRAINING_REPORT), total(TRAINING_REPORT))}%`;
 
   {lesson.figure.howItWorks && <p class="fx-audit__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
 
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="audit" heading="Your audit" lede="Two new cases. Answer from what you measured." />
+  <div data-f11-after-prediction>
+    <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="audit" heading="Your audit" lede="Two new cases. Answer from what you measured." />
+  </div>
 </article>
+
+<style>
+  @media (scripting: enabled) {
+    .fx-audit:not([data-f11-predicted]) [data-f11-after-prediction] { display: none; }
+  }
+</style>
+
+<script>
+  import { readPrediction } from "../../components/lesson/PredictChoice";
+
+  const audit = document.querySelector<HTMLElement>(".fx-audit[data-lesson]");
+  const lessonId = audit?.dataset.lesson;
+  if (audit && lessonId) {
+    const reveal = () => {
+      if (readPrediction(lessonId) === null) return;
+      audit.setAttribute("data-f11-predicted", "");
+      document.removeEventListener("syw:predicted", reveal);
+    };
+    document.addEventListener("syw:predicted", reveal);
+    reveal();
+  }
+</script>

@@ -10,9 +10,9 @@ import { predict, train } from "../src/figures/classifier";
 import { SAMPLE_HEADLINES } from "../src/figures/f2-sample-headlines";
 import { F11Cutoff, F11Feed, F11Leak, F11Sort } from "../src/figures/F11ErrorTypes";
 import {
-  DEFAULT_CUTOFF, FEED_SIZES, FIRST_CASES, HELD_BACK, HELD_BACK_CASES, HONEST_REPORT, JOBS, MODEL, SORT_ORDER, TRAINING,
+  DEFAULT_CUTOFF, FEED_SIZES, FIRST_CASES, HELD_BACK, HELD_BACK_CASES, HONEST_REPORT, JOBS, LEAKY_MODEL, MODEL, SORT_ORDER, TRAINING,
   TRAINING_REPORT, alwaysNormal, callsClickbait, cellOf, clickbaitScore, cutoffsMeeting, feed, filedAsClickbait, leakReport, pct, right,
-  table, total,
+  leakyScore, table, total,
 } from "../src/figures/f11-error-types";
 
 const lessonFile = readFileSync(new URL("../content/lessons/fundamentals/f11-error-types.md", import.meta.url), "utf8");
@@ -85,6 +85,7 @@ describe("rare clickbait", () => {
     expect(pct(right(at(28).lazy), total(at(28).lazy))).toBe(50);
     const rare = at(3);
     expect(pct(right(rare.lazy), total(rare.lazy))).toBe(90);
+    expect(pct(right(rare.model), total(rare.model))).toBe(65);
     expect(rare.lazy.caught).toBe(0);
     expect(right(rare.lazy)).toBeGreaterThan(right(rare.model));
     expect(rare.model.caught).toBe(3);
@@ -100,10 +101,20 @@ describe("spot the leak", () => {
     const fair = leakReport({ mixTraining: false, readName: false });
     const mixed = leakReport({ mixTraining: true, readName: false });
     const named = leakReport({ mixTraining: false, readName: true });
+    const both = leakReport({ mixTraining: true, readName: true });
     expect(fair).toEqual(HONEST_REPORT);
     expect(total(mixed)).toBe(80);
     expect([right(mixed), pct(right(mixed), total(mixed))]).toEqual([55, 69]);
     expect([right(named), total(named)]).toEqual([56, 56]);
+    expect([right(both), total(both)]).toEqual([80, 80]);
+  });
+
+  it("the learned name input changes a headline's score independently of its text and label", () => {
+    const clickbait = HELD_BACK.find((p) => p.label === 1)!;
+    const normalName = HELD_BACK.find((p) => p.label === 0)!.id;
+    expect(LEAKY_MODEL.weights[3]).toBeGreaterThan(0);
+    expect(leakyScore(LEAKY_MODEL, clickbait)).toBeGreaterThanOrEqual(DEFAULT_CUTOFF);
+    expect(leakyScore(LEAKY_MODEL, { ...clickbait, id: normalName })).toBeLessThan(DEFAULT_CUTOFF);
   });
 
   it("the leak check's explanation quotes the live numbers", () => {
@@ -113,8 +124,7 @@ describe("spot the leak", () => {
 });
 
 describe("lesson contract", () => {
-  it("is a draft on the metrics course with two checks, each practised on the page first", () => {
-    expect(lesson.status).toBe("draft");
+  it("is on the metrics course with two transfer checks", () => {
     expect(FUNDAMENTALS_COURSES.find((c) => c.id === "metrics")!.lessonIds).toContain("f11-error-types");
     expect(lesson.checks.map((c) => c.id)).toEqual(["f11-check-cost", "f11-check-leak"]);
     // The cost check transfers the "Tag it" job (a person still sees each flag) to a new scenario.

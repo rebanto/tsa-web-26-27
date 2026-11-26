@@ -1,10 +1,10 @@
 /**
- * F11 core: measuring F2's classifier. Nothing here is invented data.
+ * F11 core: measuring F2's classifier on the team's sample headlines.
  *
  * The model is F2's own straight-fence logistic regression (classifier.ts),
  * trained by F2's own `train` on F2's 24 training sample headlines
  * (f2-sample-headlines.ts, written by the team and labeled as samples). F11
- * only changes how the result is *measured*:
+ * changes how the result is measured and adds one input in the name leak:
  *
  * - the four kinds of right and wrong answer on the 56 held-back headlines,
  * - the cutoff on the model's clickbait score (F2 always uses 50),
@@ -108,7 +108,7 @@ export const JOBS: readonly Job[] = [
     id: "hide",
     title: "Hide it",
     what: "Anything flagged is removed from a school news feed. Nobody sees it.",
-    goal: `Hide no more than ${HIDE_MAX_FALSE_ALARMS} real news headlines.`,
+    goal: `Hide no more than ${HIDE_MAX_FALSE_ALARMS} normal headlines.`,
     met: (t) => t["false-alarm"] <= HIDE_MAX_FALSE_ALARMS,
   },
   {

@@ -27,17 +27,17 @@ const CELL_NAME: Record<Cell, string> = {
   passed: "Passed",
 };
 const CELL_MEANS: Record<Cell, string> = {
-  caught: "real clickbait it flagged",
-  missed: "real clickbait it let through",
-  "false-alarm": "real news it flagged",
-  passed: "real news it let through",
+  caught: "clickbait it flagged",
+  missed: "clickbait it let through",
+  "false-alarm": "normal headline it flagged",
+  passed: "normal headline it let through",
 };
 const CELL_REAL: Record<Cell, string> = { caught: "clickbait", missed: "clickbait", "false-alarm": "normal", passed: "normal" };
 const CELL_SAID: Record<Cell, string> = { caught: "clickbait", missed: "normal", "false-alarm": "clickbait", passed: "normal" };
 const isMistake = (cell: Cell) => cell === "missed" || cell === "false-alarm";
 const labelName = (label: 0 | 1) => (label === 1 ? "Clickbait" : "Normal");
 
-const SAMPLE_NOTE = "Sample headlines we wrote for Lesson 2, not real news.";
+const SAMPLE_NOTE = "Sample headlines written for Lesson 2.";
 
 /** "33 of 56 (59%)" */
 const score = (t: Table) => `${right(t)} of ${total(t)} (${pct(right(t), total(t))}%)`;
@@ -329,7 +329,7 @@ export function F11Cutoff() {
           {ok
             ? `✓ Done at cutoff ${cutoff}: ${counts["false-alarm"]} false alarms, ${counts.caught} of 28 clickbait caught.`
             : jobId === "hide"
-              ? `Not yet: ${counts["false-alarm"]} real news headlines would be hidden.`
+              ? `Not yet: ${counts["false-alarm"]} normal headlines would be hidden.`
               : `Not yet: ${counts.caught} of 28 clickbait tagged.`}
         </p>
       </div>
@@ -482,7 +482,7 @@ export function F11Leak() {
           <span>Let the model read each headline’s name</span>
         </label>
         <div id={`${id}-names`} className="f11-names">
-          <p className="f11-note">Every headline in our file has a name. We named clickbait c… and normal n…:</p>
+          <p className="f11-note">In our file, clickbait names start with c or tc. Normal names start with n or tn.</p>
           <ul className="f11-names__list">
             {NAME_EXAMPLES.map((n) => (
               <li key={n}><span className="mono f11-names__id">{n}</span> {byId(n).text}</li>
@@ -496,14 +496,18 @@ export function F11Leak() {
         <p className="f11-report__big"><span className="mono">{pct(right(report), total(report))}%</span> right</p>
         <p className="f11-report__n">{right(report)} of {total(report)} test headlines{readName ? ", with the name as an input" : ""}</p>
         <p className="f11-report__honest" role="status">
-          {leaky
-            ? `Fair test: ${honest}% on ${total(HONEST_REPORT)} new headlines, no names.`
-            : "No leaks: new headlines and only inputs a new headline has."}
+          {mixTraining && readName
+            ? "Training headlines are in the test, and the model can read the names."
+            : mixTraining
+              ? "Training headlines are in the test."
+              : readName
+                ? "The model can read the names."
+                : "Held-back headlines, using only their text."}
         </p>
       </div>
 
       <fieldset className="f11-practice">
-        <legend>The team can report one number. Which tells you how the filter will do on tomorrow’s headlines?</legend>
+        <legend>Which result is the best estimate of how the filter will do on new headlines?</legend>
         <div className="f11-practice__options">
           {choices.map((c) => (
             <label key={c.value} className="option">
