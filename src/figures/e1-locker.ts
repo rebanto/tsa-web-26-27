@@ -42,7 +42,7 @@ export const LOCKER_CARDS: readonly LockerCard[] = [
     detail: "Two earlier drafts of the essay, saved as files.",
     canShow: "How the ideas and sentences changed from one version to the next.",
     cantShow: { text: "Who wrote the first draft. And it only exists if the student kept drafts." },
-    twist: "Sam's drafts are emails Sam sent to themself from the library, each one dated.",
+    twist: "Sam's drafts are dated emails Sam sent home from the library.",
   },
   {
     id: "history",

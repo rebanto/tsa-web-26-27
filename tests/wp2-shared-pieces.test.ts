@@ -52,6 +52,9 @@ describe("source notes", () => {
     expect(shortCitation(weizenbaum)).toBe("Weizenbaum, 1976");
     expect(shortCitation({ ...weizenbaum, authors: ["Daniel Jurafsky", "James H. Martin"], year: undefined })).toBe("Jurafsky & Martin");
     expect(shortCitation({ ...weizenbaum, authors: ["A B", "C D", "E F"], year: 2023 })).toBe("B et al., 2023");
+    // Surname particles stay with the surname (registry al-ali-2026).
+    expect(shortCitation({ ...weizenbaum, authors: ["Adnan Al Ali", "Jindřich Helcl", "Jindřich Libovický"], year: 2026 })).toBe("Al Ali et al., 2026");
+    expect(shortCitation({ ...weizenbaum, authors: ["Ludwig van Beethoven"], year: 1800 })).toBe("van Beethoven, 1800");
     expect(shortCitation({ ...weizenbaum, authors: ["Federal Communications Commission"], year: 2024 })).toBe(
       "Federal Communications Commission, 2024",
     );
