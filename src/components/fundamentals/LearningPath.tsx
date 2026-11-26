@@ -116,6 +116,21 @@ function LessonSketch({ id }: { id: string }) {
       </svg>
     );
   }
+  if (id === "f6-k-means") {
+    // Three centers and the points around them.
+    return (
+      <svg viewBox="0 0 160 64">
+        {[[33, 20], [76, 45], [126, 24]].map(([x, y]) => (
+          <g key={x}>
+            <circle cx={x} cy={y} r="6" className="sk-wash sk-accent-stroke" />
+            {[[-16, -5], [-8, 11], [10, 10], [14, -7]].map(([dx, dy]) => (
+              <circle key={dx} cx={x! + dx!} cy={y! + dy!} r="2.5" className="sk-fill" />
+            ))}
+          </g>
+        ))}
+      </svg>
+    );
+  }
   if (id.startsWith("f11-")) {
     // The four boxes: two right, two dashed mistakes.
     return (
