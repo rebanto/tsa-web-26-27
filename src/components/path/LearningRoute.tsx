@@ -13,6 +13,8 @@ export interface LearningRouteProps<L extends RouteLesson> {
   label: string;
   /** "wide" lays the route out in winding rows on large screens; "column" keeps one weaving column everywhere. */
   layout?: "wide" | "column";
+  /** Stops per row in the wide layout. Defaults to COLUMNS. */
+  columns?: number;
   /** The current stop's action is the page's one filled button. Off where the page already has one. */
   primary?: boolean;
   /** Extra lines under a stop's title, and a decorative drawing (rendered aria-hidden). */
@@ -40,14 +42,14 @@ function action<L extends RouteLesson>(stop: RouteStop<L>) {
  * that has puzzles. An ordered list; each stop is one link with its state in
  * text. The joining line is decoration.
  */
-export function LearningRoute<L extends RouteLesson>({ route, noun, label, layout = "column", primary = false, detail }: LearningRouteProps<L>) {
+export function LearningRoute<L extends RouteLesson>({ route, noun, label, layout = "column", columns = COLUMNS, primary = false, detail }: LearningRouteProps<L>) {
   const { stops } = route;
   return (
     // eslint-disable-next-line jsx-a11y-x/no-redundant-roles -- Preserve the list in Safari when CSS hides the markers.
-    <ol className="route-map" data-layout={layout} role="list" aria-label={label} style={{ "--route-columns": COLUMNS } as CSSProperties}>
+    <ol className="route-map" data-layout={layout} role="list" aria-label={label} style={{ "--route-columns": columns } as CSSProperties}>
       {stops.map((stop, position) => {
         const next = stops[position + 1];
-        const rowEnd = (position + 1) % COLUMNS === 0;
+        const rowEnd = (position + 1) % columns === 0;
         const name = nounOf(noun, stop);
         const extra = detail?.(stop);
         const from = weave(position) * 100;

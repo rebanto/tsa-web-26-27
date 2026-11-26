@@ -2,7 +2,7 @@
  * Site chrome (WP2.1):
  * - Phone: compact top bar with running XP and a "Sections" meter (three
  *   segments, the current section marked; tap for per-section counts) +
- *   fixed bottom tab bar (Learn, Puzzles, Progress, More),
+ *   fixed bottom tab bar (Learn, Bench, Puzzles, Progress, More),
  *   safe-area aware.
  * - Desktop (≥ 900px): wordmark, the three sections with quiet done/total
  *   counts and running XP, then Progress, Cheat Sheet, References. The
@@ -74,7 +74,9 @@ function XpTally({ xp, className }: { xp: number; className: string }) {
   );
 }
 
+/** Bench gathers every hands-on experiment and game, Human or AI? (/play/) included. */
 const UTILITY_LINKS = [
+  { href: "/bench/", label: "Bench" },
   { href: "/puzzles/", label: "Puzzles" },
   { href: "/progress/", label: "Progress" },
   { href: "/cheat-sheet/", label: "Cheat sheet" },
@@ -108,7 +110,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
     <>
       <header className="site-header">
         <div className="page site-header__bar">
-          <a className="site-name" href="/" aria-label={`${SITE.name}, home`}>
+          <a className="site-name" href="/" aria-label={`${SITE.name}, home`} aria-current={currentPath === "/" ? "page" : undefined}>
             <Wordmark />
           </a>
 
@@ -145,7 +147,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
                   <a
                     className="desktop-nav__link"
                     href={link.href}
-                    aria-current={currentPath.startsWith(link.href) || (link.href === "/puzzles/" && currentPath.startsWith("/play/")) ? "page" : undefined}
+                    aria-current={currentPath.startsWith(link.href) || (link.href === "/bench/" && currentPath.startsWith("/play/")) ? "page" : undefined}
                   >
                     {link.label}
                   </a>
@@ -304,13 +306,13 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
     currentPath.startsWith("/tools/") ||
     currentPath.startsWith("/ethics/") || currentPath.startsWith("/practice/");
   const moreLinks = [
-    { href: "/play/", label: "Human or AI?" },
     { href: "/cheat-sheet/", label: "Cheat sheet" },
     { href: "/references/", label: "References" },
     { href: "/about/", label: "About" },
   ];
   const tabs = [
     { href: "/#sections", label: "Learn", active: isLearn, icon: "M12 6v14m0-14C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1Z" },
+    { href: "/bench/", label: "Bench", active: currentPath.startsWith("/bench/") || currentPath.startsWith("/play/"), icon: "M3 9h18M5 9v11M19 9v11M7 9V5h4v4m2 0V6h4v3" },
     { href: "/puzzles/", label: "Puzzles", active: currentPath.startsWith("/puzzles/"), icon: "M4 4h5a3 3 0 0 1 6 0h5v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6Z" },
     { href: "/progress/", label: "Progress", active: currentPath.startsWith("/progress/"), icon: "M4 4v16h16M8 15l4-5 4 2 4-6" },
   ];
@@ -329,7 +331,7 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
         </a>
       ))}
       <button type="button" className="tab-bar__link" aria-haspopup="dialog" aria-expanded={moreOpen}
-        data-current={moreLinks.some(({ href }) => currentPath.startsWith(href)) || undefined}
+        aria-current={moreLinks.some(({ href }) => currentPath.startsWith(href)) ? "location" : undefined}
         onClick={() => setMoreOpen(true)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h1.5m4.75 0h1.5m4.75 0H19" /></svg>
         More

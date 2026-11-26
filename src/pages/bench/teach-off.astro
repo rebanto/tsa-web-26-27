@@ -1,0 +1,50 @@
+---
+// cspell:words geirhos
+import Base from "../../layouts/Base.astro";
+import { TeachOff } from "../../components/bench/TeachOff";
+import { DUEL_PICKS, DUEL_POOL, DUEL_QUIZ } from "../../core/bench/teach-decks";
+import "../../styles/bench.css";
+---
+<Base title="Teach-off" description="Two players each pick four reviews to teach their own model. Both models take the same hidden test. Higher score wins."
+  runningHead={{ full: "Bench · Teach-off", short: "Teach-off" }}>
+  <div class="bn">
+    <header class="bn-mast">
+      <p class="bn-mast__kicker"><a href="/bench/">Bench</a></p>
+      <h1>Teach-off</h1>
+      <p class="bn-mast__lede">
+        Two models, one test. You pick which {DUEL_PICKS} of {DUEL_POOL.length} reviews each model learns from. The higher test score wins.
+      </p>
+    </header>
+
+    <TeachOff client:load />
+    <noscript><p>Turn on JavaScript to play Teach-off.</p></noscript>
+
+    <section class="bn-about" aria-labelledby="bn-about-title">
+      <h2 id="bn-about-title">How it works</h2>
+      <div class="bn-about__cols">
+        <div>
+          <h3>The model</h3>
+          <p>
+            Each player's model is the same word-counting classifier as <a href="/bench/teach/">Teach the Model</a>, trained only on that player's {DUEL_PICKS} picks.
+            The {DUEL_QUIZ.length} test reviews are the same for everyone and are never in the pool.
+          </p>
+        </div>
+        <div>
+          <h3>How picks affect the score</h3>
+          <p>
+            The same picks always give the same score. Our automated tests checked all 200 sets of {DUEL_PICKS} that include both labels.
+            Scores range from 3 to 8 out of {DUEL_QUIZ.length} on these made-up reviews.
+          </p>
+        </div>
+        <div>
+          <h3>The reviews</h3>
+          <p>All reviews are made up. Which cards you pick can make a food name into a <a href="/references/#geirhos-2020-shortcut">shortcut</a> for praise or complaints.</p>
+        </div>
+      </div>
+      <ul class="bn-about__links">
+        <li><a href="/bench/teach/">Teach the Model on your own <span aria-hidden="true">→</span></a></li>
+        <li><a href="/bench/">Back to the Bench</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>

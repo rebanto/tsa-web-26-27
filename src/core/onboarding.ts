@@ -87,6 +87,10 @@ export function nextLesson<T extends { id: string; section: Section }>(path: rea
   return planPath(path, plan?.start ?? "beginning").find((lesson) => !done.has(lesson.id));
 }
 
+export function needsLearningSetup(events: readonly ProgressEvent[], plan: Pick<LearningPlan, "start"> | null): boolean {
+  return !plan && !events.some((event) => event.type === "lesson.completed" || event.type === "ethics.ruling" || (event.type === "check.answered" && event.lessonId !== "home-warmup"));
+}
+
 let cachedRaw: string | null = null;
 let cachedPlan: LearningPlan | null = null;
 

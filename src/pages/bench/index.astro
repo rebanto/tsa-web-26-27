@@ -1,0 +1,81 @@
+---
+/**
+ * The Bench: every hands-on experiment in one place. The stand-alone ones
+ * (Teach the Model, Teach-off, Human or AI?, Puzzles) and the experiment inside
+ * each lesson that runs a real mechanism in the browser.
+ */
+import Base from "../../layouts/Base.astro";
+import HumanOrAiTeaser from "../../components/play/HumanOrAiTeaser.astro";
+import { SHELF } from "../../core/bench/shelf";
+import { lessons } from "../../core/content";
+import { SECTION_INFO } from "../../core/contracts/vocab";
+import { coursePath, figureLabel } from "../../core/lesson-numbers";
+import { visiblePuzzles } from "../../core/puzzles/catalog";
+import "../../styles/bench.css";
+
+const all = lessons();
+const path = coursePath(all.map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
+const puzzleCount = visiblePuzzles(path.map(({ url }) => url)).length;
+const shelf = SHELF.map((item) => (item.href === "/puzzles/" ? { ...item, meta: [`${puzzleCount} puzzles`, ...item.meta] } : item));
+const titleOf = new Map(all.map((l) => [l.data.id, l.data.title]));
+
+// Lesson experiments: every lesson figure that runs a real mechanism in the browser.
+const inLessons = path
+  .map((p) => ({ p, lesson: all.find((l) => l.data.id === p.id)! }))
+  .filter(({ lesson }) => lesson.data.figure.demo)
+  .map(({ p, lesson }) => ({
+    href: p.url,
+    number: figureLabel(p, path),
+    title: lesson.data.figure.title,
+    lesson: lesson.data.title,
+    section: SECTION_INFO[lesson.data.section].name,
+    summary: lesson.data.figure.howItWorks?.summary ?? "",
+  }));
+---
+<Base title="Bench" description="Hands-on AI experiments: teach a real model in your browser, play Teach-off against a friend, guess Human or AI, and solve puzzles."
+  runningHead={{ full: "Bench · Hands-on experiments", short: "Bench" }}>
+  <div class="bn">
+    <header class="bn-mast">
+      <p class="bn-mast__kicker">Bench</p>
+      <h1>Open it up and run it</h1>
+      <p class="bn-mast__lede">
+        Train a model in your browser, inspect recorded AI replies, or try a puzzle. The experiments use local code and recorded examples.
+      </p>
+    </header>
+
+    <section aria-labelledby="bn-shelf-title">
+      <h2 id="bn-shelf-title" class="visually-hidden">Experiments and games</h2>
+      <ul class="bn-shelf bn-shelf--4">
+        {shelf.map((item) => (
+          <li class="bn-shelf__item" data-new={item.fresh || undefined}>
+            <h3><a href={item.href}>{item.title}</a></h3>
+            <p>{item.does}</p>
+            <p class="bn-shelf__meta">{item.meta.map((m) => <span>{m}</span>)}</p>
+            {item.lessons.length > 0 && (
+              <p class="bn-shelf__meta">Builds on {item.lessons.filter((id) => titleOf.has(id)).map((id) => titleOf.get(id)).join(" and ")}</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="bn-about" aria-labelledby="bn-lessons-title">
+      <h2 id="bn-lessons-title">Experiments inside the lessons</h2>
+      <p class="bn-mast__lede">Open a lesson to try its interactive figure.</p>
+      <ul class="bn-shelf">
+        {inLessons.map((item) => (
+          <li class="bn-shelf__item">
+            <p class="bn-shelf__meta"><span>{item.number}</span><span>{item.section}</span></p>
+            <h3><a href={item.href}>{item.title}</a></h3>
+            <p>{item.summary}</p>
+            <p class="bn-shelf__meta"><span>In {item.lesson}</span></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="bn-about">
+      <HumanOrAiTeaser />
+    </div>
+  </div>
+</Base>

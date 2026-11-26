@@ -1,6 +1,6 @@
 ---
 /**
- * Home teaser for the Human or AI? game. Static, no JavaScript. Shows one real human
+ * Teaser for the Human or AI? game. Static, no JavaScript. Shows one real human
  * passage as a taste without saying who wrote it; the game reveals that.
  */
 import { playSpec } from "../../core/play/spec";
@@ -19,9 +19,9 @@ const sampleText = sample.kind === "human" ? sample.text : "";
 ---
 <section class="hoa-teaser" aria-labelledby="hoa-teaser-title">
   <div class="hoa-teaser__copy">
-    <p class="hoa-teaser__kicker">Play · 2 minutes</p>
+    <p class="hoa-teaser__kicker">Play</p>
     <Heading id="hoa-teaser-title" class="hoa-teaser__title">Human or AI?</Heading>
-    <p class="hoa-teaser__lede">Guess who wrote each of the ten texts. Then compare your answers with other players' answers.</p>
+    <p class="hoa-teaser__lede">Guess who wrote each of the {spec.items.length} texts. The game reveals each source after you guess.</p>
     <a class="button hoa-teaser__go" data-variant="primary" href="/play/">Play a round</a>
   </div>
   {sampleText && (

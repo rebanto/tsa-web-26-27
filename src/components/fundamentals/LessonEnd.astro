@@ -10,6 +10,7 @@ import { LessonChecks } from "../checks/LessonChecks";
 import TakeawayCard from "../lesson/TakeawayCard.astro";
 import MechanismLinks from "../lesson/MechanismLinks.astro";
 import DetailsLink from "../lesson/DetailsLink.astro";
+import BenchLink from "../bench/BenchLink.astro";
 import { checkSourcesFor } from "./lesson-parts";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -58,6 +59,7 @@ const headingId = `${lesson.id}-end-title`;
       )}
       {previous && <a class="fx-end__previous" href={previous.url} rel="prev">Previous: {previous.title}</a>}
     </nav>
+    <BenchLink lessonId={lesson.id} />
     <MechanismLinks lesson={{ ...lesson, url }} all={all} />
     {lesson.sources.length > 0 && (
       <aside class="fx-end__sources" aria-label="Lesson sources">
