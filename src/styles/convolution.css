@@ -52,6 +52,8 @@
 .conv-grid--draw { max-width: 30rem; margin-inline: auto; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
 .conv-grid--draw:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .conv-grid--draw[data-focused] .conv-grid__cell[data-cursor] { outline: 3px solid var(--accent); outline-offset: -2px; position: relative; z-index: 1; }
+/* Output maps are OUT × OUT (14), not the drawing's 16. */
+.conv-grid--map { --n: 14; }
 .conv-grid--map .conv-grid__cell { background: var(--conv-zero); }
 .conv-grid--map .conv-grid__cell[data-empty] {
   background: repeating-linear-gradient(135deg, var(--paper-sunk) 0 2px, var(--rule) 2px 3px);

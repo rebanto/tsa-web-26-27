@@ -12,7 +12,7 @@
  *
  * Every number is computed here by src/figures/f9-convolution.ts. No model, no photo.
  */
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { usePrediction } from "../components/lesson/PredictChoice";
 import {
   COPY_KERNEL, DRAWINGS, FILTERS, K, OUT, PENS, SIZE, STEPS, WEIGHT_MAX, WEIGHT_MIN,
@@ -353,7 +353,7 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
         </figure>
         <figure className="conv-view">
           <figcaption>Output map, {OUT} × {OUT}</figcaption>
-          <div className="conv-grid conv-grid--map" style={{ "--n": OUT } as CSSProperties} aria-hidden="true">
+          <div className="conv-grid conv-grid--map" aria-hidden="true">
             {map.map((v, i) => (
               <span
                 key={i}
@@ -394,8 +394,9 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
           <KernelTable kernel={SLIDE.kernel} caption={`${SLIDE.name} filter weights`} />
         </div>
         <p className="conv-math__sum" aria-live="polite">
-          Add them up: {nonzero.length === 0 ? "all nine products are 0" : nonzero.map(({ p }) => showNumber(p)).join(" + ").replace(/\+ −/g, "− ")}{" "}
-          = <strong className="mono">{showSigned(win.sum)}</strong>. {meaning} It goes in the map at row {row + 1}, column {col + 1}.
+          {nonzero.length === 0
+            ? <>Add them up: all nine products are 0, so the sum is <strong className="mono">0</strong>.</>
+            : <>Add them up: {nonzero.map(({ p }) => showNumber(p)).join(" + ").replace(/\+ −/g, "− ")} = <strong className="mono">{showSigned(win.sum)}</strong>.</>} {meaning} It goes in the map at row {row + 1}, column {col + 1}.
         </p>
       </div>
 
