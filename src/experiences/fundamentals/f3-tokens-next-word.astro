@@ -95,7 +95,7 @@ const stations = [
         <p class="station__how">{stations[0].how}</p>
       </header>
       <div class="station__body">
-        <div class="station__unit"><F3TokensDemo client:visible only="split" /></div>
+        <div class="station__unit"><F3TokensDemo client:visible={{ rootMargin: "160px" }} only="split" /></div>
         <div class="station__note fx-prose" set:html={stepHtml(steps, "Split")} />
       </div>
     </section>
@@ -107,7 +107,7 @@ const stations = [
         <p class="station__how">{stations[1].how}</p>
       </header>
       <div class="station__body">
-        <div class="station__unit"><F3TokensDemo client:visible only="compare" /></div>
+        <div class="station__unit"><F3TokensDemo client:idle only="compare" /></div>
         <div class="station__note fx-prose" set:html={stepHtml(steps, "Compare")} />
       </div>
     </section>

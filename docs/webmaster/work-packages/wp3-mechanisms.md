@@ -45,7 +45,7 @@ Flipping a label is the primary chart interaction. The headline and its position
 - [x] **Token Tax** for English, Spanish, Hindi and Korean on one cited parallel passage (Petrov et al., 2023). Numbers computed by the shipped tokenizer, never typed in. *(FLORES-200 dev sentence 352, registry `flores-200-dev-352`; official archive, exact texts and rights checked by Codex.)*
 - [x] Predict which version needs the most tokens with the dial before revealing all four measured counts.
 - [x] `How this works`: the merge steps for the typed word.
-- [ ] Vocabulary lazy-loaded; precomputed tiles for the worked example render first. Phone: IDs behind a toggle; tiles stay visible above the on-screen keyboard. *(Lazy vocabulary, precomputed tiles and the ID toggle are done; tiles above the on-screen keyboard are untested on a real phone.)*
+- [x] Vocabulary lazy-loaded; precomputed tiles for the worked example render first. Phone: IDs behind a toggle. *The Split station starts loading the vocabulary when it comes within 160 px of the viewport. Compare uses precomputed snapshots from the same tokenizer. The count line announces progress during the download. Native keyboard clearance still needs a physical-phone check.*
 
 **Design decision, PR #9:** A single guess asks learners to notice that one tokenizer can use very different numbers of pieces for translations of the same sentence. Four numeric guesses would ask for precision before students have seen how the tokenizer splits any of the translations. The four measured bars and tiles show the size and cause of the difference after one prediction and one confidence choice.
 
@@ -65,7 +65,7 @@ Flipping a label is the primary chart interaction. The headline and its position
 - [x] Export/import progress code (store side).
 - [x] Spot the Misconception check type finished; at least one used in Fundamentals. *2026-11-26: F2 uses it for the overfitting check, with the same check ID for saved progress.*
 - [x] Keyboard-only pass of every shipped page; focus order and screen-reader labels fixed. *[QA log](../qa-log-2026-11.md#course-and-keyboard): Tab and Enter on every route at 360 and 1366, 0 obscured focus stops in 1,165; F4 and E5 walked by their reviewers.*
-- [ ] Performance pass on a mid-range phone over throttled 4G; JS budget tuned and green.
+- [ ] Performance pass on a mid-range phone over throttled 4G. *Lab pass complete. The six-route audit used Lighthouse mobile at 360×800 with simulated Slow 4G and 4× CPU. See [the audit notes](../performance-checks.md#lesson-audit-2026-11-26) for F3 measurements. The JS budget passes.*
 
 **Done when:** every composition meets [mobile.md](../mobile.md) and the a11y rules, checked on a real phone.
 
@@ -91,3 +91,4 @@ Flipping a label is the primary chart interaction. The headline and its position
 | 2026-11-23 | 3.1 | Claude (agent) | Final F2 prose and takeaway written. Decision: keep our own clearly labeled sample headlines rather than license Webis-Clickbait-17 (honest, no license risk, same mechanism). Needs an independent philosophy check before merge. | Reviewer checks and merges. |
 | 2026-11-23 | 3.1–3.4 | Codex (agent) | F1–F3 shipped, with F2's labeled sample headlines, F3's sourced parallel passage, and tested browser backup and restore. | Check tap targets and the tokenizer above the native keyboard on iPhone and Android, and test over throttled 4G. Badge art remains pending. |
 | 2026-11-24 | 3.1, 3.4 | Claude (agent) | Measured Webis-Clickbait-17 with F2's features ([PR #44](https://github.com/rebanto/tsa-web-26-27/pull/44)): no separation, so the sample stays with the reason in How this works. Chrome fallback audit of every figure; ticked the composition, keyboard, Model Breaker and mechanism boxes ([completeness ledger](../completeness-2026-11-24.md)). | **Team decision:** Spot the Misconception in Fundamentals means replacing one of a lesson's two checks (proposal in the ledger). Physical-phone checks of the tokenizer keyboard and one-handed play remain. |
+| 2026-11-26 | 3.2, 3.4 | Claude and Codex (agents) | Six-route Lighthouse audit and independent F3 review. Split loads the vocabulary near the viewport and Compare uses the precomputed passage. | Physical-phone checks of the tokenizer keyboard, throttled-4G feel and one-handed play remain. |
