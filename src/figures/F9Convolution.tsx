@@ -83,8 +83,14 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
         <DrawingBoard
           picture={picture}
           drawingName={drawingName}
-          onChange={(next) => {
-            setPicture(next);
+          onPaint={(index, value) => {
+            // From the latest state, so fast keys and drags never paint over each other.
+            setPicture((prev) => {
+              if (prev[index] === value) return prev;
+              const next = [...prev];
+              next[index] = value;
+              return next;
+            });
             setDrawingName("Your drawing");
           }}
           onPreset={loadDrawing}
@@ -118,10 +124,10 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
 
 /* ---------------------------------------------------------------- Part 1 */
 
-function DrawingBoard({ picture, drawingName, onChange, onPreset }: {
+function DrawingBoard({ picture, drawingName, onPaint, onPreset }: {
   picture: number[];
   drawingName: string;
-  onChange: (next: number[]) => void;
+  onPaint: (index: number, value: number) => void;
   onPreset: (id: string | null) => void;
 }) {
   const id = useId();
@@ -131,21 +137,11 @@ function DrawingBoard({ picture, drawingName, onChange, onPreset }: {
   const [focused, setFocused] = useState(false);
   const drawing = useRef(false);
   const gridRef = useRef<HTMLDivElement>(null);
-  // The picture as painted so far in this drag (state updates land after the next render).
-  const latest = useRef<number[]>([]);
 
   const value = PENS[pen]!.value;
   const lit = picture.filter((v) => v > 0).length;
 
-  function paintAt(index: number, fresh = true) {
-    const base = fresh ? picture : latest.current;
-    latest.current = base;
-    if (base[index] === value) return;
-    const next = [...base];
-    next[index] = value;
-    latest.current = next;
-    onChange(next);
-  }
+  const paintAt = (index: number) => onPaint(index, value);
 
   function cellFrom(e: PointerEvent<HTMLDivElement>): number | null {
     const box = gridRef.current?.getBoundingClientRect();
@@ -170,7 +166,7 @@ function DrawingBoard({ picture, drawingName, onChange, onPreset }: {
     const cell = cellFrom(e);
     if (cell === null) return;
     setCursor(cell);
-    paintAt(cell, false);
+    paintAt(cell);
   }
   const stop = () => {
     drawing.current = false;

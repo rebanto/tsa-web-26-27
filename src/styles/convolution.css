@@ -77,8 +77,6 @@
 .conv-board__pixel { display: block; }
 
 /* ---- Part 2: slide ---- */
-.conv-slide[data-locked] .conv-slide__views,
-.conv-slide[data-locked] .conv-math { opacity: 0.55; }
 .conv-unlock { justify-self: start; white-space: normal; text-align: start; height: auto; padding-block: var(--space-2); }
 .conv-slide__views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .conv-view { margin: 0; min-width: 0; }

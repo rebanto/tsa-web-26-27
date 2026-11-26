@@ -29,10 +29,11 @@ figure:
     summary: "Every number on this page is computed in your browser by a short function we wrote. No model runs and no photo is used: the drawings and the four filters are written in code."
     blocks:
       - code: |-
-          for row in 0 … 13, col in 0 … 13:
+          for each row, col (0 to 13):
             sum = 0
-            for i in 0 … 2, j in 0 … 2:
-              sum += pixel[row + i][col + j] × weight[i][j]
+            for each i, j (0 to 2):
+              p = pixel[row+i][col+j]
+              sum += p × weight[i][j]
             map[row][col] = sum
         lang: text
         caption: "convolve in src/figures/f9-convolution.ts. Pixels run from 0 (black) to 1 (white). The window’s top-left pixel is (row, col)."
