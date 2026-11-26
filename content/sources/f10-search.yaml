@@ -2,6 +2,7 @@
   kind: web
   title: "Uninformed Search"
   authors: [UC Berkeley CS 188]
+  organizationAuthors: [UC Berkeley CS 188]
   container: Introduction to Artificial Intelligence
   url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/uninformed.html
   accessed: "2026-11-26"
@@ -13,6 +14,7 @@
   kind: web
   title: "Informed Search"
   authors: [UC Berkeley CS 188]
+  organizationAuthors: [UC Berkeley CS 188]
   container: Introduction to Artificial Intelligence
   url: https://inst.eecs.berkeley.edu/~cs188/textbook/search/informed.html
   accessed: "2026-11-26"

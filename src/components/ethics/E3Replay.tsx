@@ -48,7 +48,7 @@ export function E3Replay({ sourceHref }: { sourceHref: string }) {
                 <p className="replay__beat-text">{b.text}</p>
                 <p className="replay__beat-src">
                   {b.paras.length > 0
-                    ? <>From the decision, <a href={sourceHref}>para. {b.paras.join(", ")}</a></>
+                    ? <>From the decision, <a href={sourceHref}>{b.paras.length === 1 ? "para." : "paras."} {b.paras.join(", ")}</a></>
                     : "Imagined for this replay"}
                 </p>
               </li>
@@ -58,7 +58,7 @@ export function E3Replay({ sourceHref }: { sourceHref: string }) {
       </section>
 
       <p className="replay__count" aria-live="polite">
-        <span className="visually-hidden">Showing {design.name}, {changed.size} of {BEATS.length} beats differ from what happened. </span>
+        <span className="visually-hidden">Showing “{design.name}.” This replay changes {changed.size} of {BEATS.length} beats. </span>
         {seen.size < DESIGNS.length
           ? `Replayed ${seen.size} of ${DESIGNS.length} designs. Replay the rest to compare them side by side.`
           : `Replayed all ${DESIGNS.length} designs.`}

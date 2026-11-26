@@ -13,6 +13,7 @@ export interface NoteSource {
   id: string;
   title: string;
   authors: readonly string[];
+  organizationAuthors?: readonly string[];
   year?: number;
   container?: string;
 }
@@ -21,8 +22,7 @@ const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;"
 export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!);
 
 // cspell:ignore Organisation
-// Case-sensitive so "AI" ("Perplexity AI") can't match a name; any digit marks a course
-// or group name ("UC Berkeley CS 188", "Stanford CS231n"), never a person.
+// Legacy fallback for entries without explicit group-author metadata.
 const ORGANIZATION =
   /\b(Inc|LLC|Ltd|Company|Corporation|Tribunal|Court|Commission|Institute|Association|Agency|Department|Foundation|Organisation|Organization|University|contributors|developers|authors|maintainers|affiliates|Team|Cloud|Face|Research|Schools|Centre|Center|Work|Analysis|Academy|Platforms|Paris|Workspace|Education|Engineering|AI)\b|\d/;
 
@@ -30,8 +30,8 @@ const ORGANIZATION =
 const SURNAME_PARTICLES = new Set(["al", "el", "van", "von", "bin", "ibn"]);
 
 /** An author's surname; organizations ("Federal Communications Commission") keep their whole name. */
-function surname(author: string): string {
-  if (ORGANIZATION.test(author) || !author.includes(" ")) return author;
+function surname(author: string, organizationAuthors?: readonly string[]): string {
+  if ((organizationAuthors?.includes(author) ?? ORGANIZATION.test(author)) || !author.includes(" ")) return author;
   const words = author.split(" ");
   let start = words.length - 1;
   while (start > 1 && SURNAME_PARTICLES.has(words[start - 1]!.toLowerCase())) start -= 1;
@@ -41,11 +41,12 @@ function surname(author: string): string {
 /** `Weizenbaum, 1976`, `Jurafsky & Martin` or `Liang et al., 2023` (APA-style short form). */
 export function shortCitation(source: NoteSource): string {
   const [first, second] = source.authors;
+  const name = (author: string) => surname(author, source.organizationAuthors);
   const who = !first
     ? source.title
     : source.authors.length === 2
-      ? `${surname(first)} & ${surname(second!)}`
-      : `${surname(first)}${source.authors.length > 2 ? " et al." : ""}`;
+      ? `${name(first)} & ${name(second!)}`
+      : `${name(first)}${source.authors.length > 2 ? " et al." : ""}`;
   return `${who}${source.year ? `, ${source.year}` : ""}`;
 }
 
@@ -60,15 +61,16 @@ export interface SourceNoteOptions {
 export function sourceNoteHtml({ source, n, scope = "sn" }: SourceNoteOptions): string {
   const id = `${scope}-${source.id}-${n}`;
   const cite = escapeHtml(shortCitation(source));
-  const where = source.container ? ` ${escapeHtml(source.container)}.` : "";
+  const period = (text: string) => /[.!?]$/.test(text) ? "" : ".";
+  const where = source.container ? ` ${escapeHtml(source.container)}${period(source.container)}` : "";
   return (
     `<span class="source-note">` +
     `<input type="checkbox" class="source-note__toggle" id="${id}">` +
     `<label class="source-note__marker" for="${id}"><span class="visually-hidden">Source </span>${n}</label>` +
     `<span class="source-note__body" role="note">` +
     `<span class="source-note__n" aria-hidden="true">${n}</span> ` +
-    `<a href="/references/#${escapeHtml(source.id)}">${cite}</a>. ` +
-    `<cite>${escapeHtml(source.title)}</cite>.${where}` +
+    `<a href="/references/#${escapeHtml(source.id)}">${cite}</a>${period(cite)} ` +
+    `<cite>${escapeHtml(source.title)}</cite>${period(source.title)}${where}` +
     `</span></span>`
   );
 }

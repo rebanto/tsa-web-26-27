@@ -15,6 +15,7 @@
   kind: software
   title: Qwen2.5-1.5B-Instruct config.json
   authors: [Qwen Team, Alibaba Cloud]
+  organizationAuthors: [Qwen Team, Alibaba Cloud]
   year: 2024
   container: "Hugging Face, Qwen model repository"
   url: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json
@@ -40,6 +41,7 @@
   kind: dataset
   title: Flight sentences for F8
   authors: [Show Your Work]
+  organizationAuthors: [Show Your Work]
   year: 2026
   license: CC0-1.0
   usedIn: [f8-embeddings]
