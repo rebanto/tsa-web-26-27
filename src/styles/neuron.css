@@ -1,0 +1,149 @@
+/* F7 figure 4.7: one neuron (src/figures/F7NeuronDemo.tsx, F7XorDemo.tsx, F7NeuronParts.tsx). Built at 360px first. */
+.nw { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.nw > *, .nw__panels > *, .nw__stage > *, .nw__panel > *, .nw__layer > * { min-width: 0; }
+.nw__stage, .nw__panels, .nw__panel { display: grid; gap: var(--space-4); align-content: start; }
+.nw__panels { gap: var(--space-6); }
+.nw__panel { padding-top: var(--space-4); border-top: var(--hairline); }
+.nw__panel-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+.nw__panel-title .mono { color: var(--accent-strong); }
+.nw__notes { font-size: var(--step-0); }
+.nw__notes ol, .nw__notes ul { margin: 0; padding-inline-start: 1.25rem; }
+.nw__notes li + li { margin-top: var(--space-2); }
+.nw__data, .nw__status, .nw__land-note { margin: 0; color: var(--ink-muted); font-size: var(--step--1); }
+.nw__status { color: var(--ink); min-height: 1.6em; }
+.nw__score { margin: 0; font-size: var(--step-0); }
+.nw__score strong { font-weight: 650; }
+
+/* ---- Points chart ---- */
+.nw-chart { display: grid; gap: var(--space-1); max-width: 30rem; }
+.nw-chart__axis { margin: 0; color: var(--ink-muted); font-size: var(--step--1); font-family: var(--font-mono); }
+.nw-chart__axis--x { text-align: end; }
+.nw-chart__plot { position: relative; width: 100%; aspect-ratio: 112 / 113; }
+.nw-chart--land .nw-chart__plot { aspect-ratio: 114 / 113; }
+.nw-chart__plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.nw-chart__bg { fill: var(--paper-raised); stroke: var(--rule-strong); stroke-width: 0.3; }
+.nw-chart__region { fill: var(--accent-wash); }
+.nw-chart__grid { stroke: var(--rule-strong); stroke-width: 0.2; }
+.nw-chart__grid[data-zero] { stroke: var(--control); stroke-width: 0.3; }
+.nw-chart__tick { fill: var(--ink-muted); font-family: var(--font-mono); font-size: 4.4px; }
+.nw-chart__line { stroke: var(--accent); stroke-width: 0.8; stroke-linecap: round; }
+.nw-chart__line--hidden { stroke-dasharray: 2 1.4; }
+.nw-chart__dot--filled { fill: var(--ink); }
+.nw-chart__dot--hollow { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.7; }
+.nw-chart__wrong { fill: none; stroke: var(--ink-muted); stroke-width: 0.5; stroke-dasharray: 1.1 0.8; }
+.nw-chart__selected { fill: none; stroke: var(--accent); stroke-width: 0.9; }
+.nw-chart__target {
+  position: absolute;
+  width: var(--tap);
+  height: var(--tap);
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The phone-only copy of the chart beside the step controls. */
+.nw__mini { max-width: 16rem; }
+
+.nw-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--step--1); color: var(--ink-muted); }
+.nw-key li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.nw-key svg, .nw-land__key svg { width: 0.9rem; height: 0.9rem; flex: none; overflow: visible; }
+.nw-key .nw-chart__line { stroke-width: 1.6; }
+.nw-key .nw-chart__wrong { stroke-width: 1; stroke-dasharray: 2 1.4; }
+.nw-key .nw-chart__dot--hollow { stroke-width: 1.2; }
+.nw-key .nw-chart__region { stroke: var(--rule-strong); stroke-width: 1; }
+
+/* ---- Sliders ---- */
+.nw__sliders { display: grid; gap: var(--space-2); }
+.nw-slider { display: grid; gap: 0; }
+.nw-slider label { font-size: var(--step--1); font-weight: 650; }
+.nw-slider__value { margin-inline-start: var(--space-1); color: var(--accent-strong); }
+.nw-slider input[type="range"] { width: 100%; min-height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.nw-slider input[type="range"]:disabled { cursor: not-allowed; }
+.nw-slider__ticks { display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: var(--step--2); }
+.nw-slider__ticks [data-current] { color: var(--accent-strong); font-weight: 700; }
+.nw-slider[data-locked] label, .nw-slider[data-locked] .nw-slider__ticks { color: var(--ink-muted); }
+.nw__unlock { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--step--1); }
+
+/* ---- One point through the neuron ---- */
+.nw__point { display: grid; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-2); background: var(--paper-raised); border: var(--hairline); }
+.nw__point-head { display: grid; gap: var(--space-1); }
+.nw__point-head label { font-size: var(--step--1); font-weight: 650; }
+.nw__point-head select { min-height: var(--tap); max-width: 100%; }
+.nw-neuron { display: block; width: 100%; max-width: 26rem; height: auto; overflow: visible; }
+.nw-neuron__edge { stroke: var(--ink); fill: none; }
+.nw-neuron__node { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.8; }
+.nw-neuron__node--sum { fill: var(--accent-wash); stroke: var(--accent); }
+.nw-neuron__label { fill: var(--ink); font-family: var(--font-mono); font-size: 7px; text-anchor: middle; dominant-baseline: central; }
+.nw-neuron__label--out { font-size: 9px; font-weight: 700; }
+.nw-neuron__w { fill: var(--ink-muted); font-family: var(--font-mono); font-size: 6.5px; text-anchor: middle; }
+.nw-neuron__box { fill: var(--paper); stroke: var(--rule-strong); stroke-width: 0.6; }
+.nw-neuron__curve { fill: none; stroke: var(--ink-muted); stroke-width: 0.8; }
+.nw-neuron__z { fill: var(--accent); }
+.nw__eq { display: grid; gap: var(--space-1); margin: 0; font-size: var(--step--1); overflow-wrap: anywhere; }
+.nw__eq-out { font-family: var(--font-text); }
+
+.nw__run { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.nw__predict { padding: var(--space-3); border-radius: var(--radius-2); background: var(--paper-raised); border: var(--hairline); }
+.nw__predict .predict__confirm { margin-top: var(--space-3); }
+
+/* ---- Loss curve ---- */
+.nw-curve { display: grid; gap: var(--space-1); max-width: 30rem; margin: 0; }
+.nw-curve__caption { font-size: var(--step--1); font-weight: 650; }
+.nw-curve__n { margin-inline-start: var(--space-2); color: var(--ink-muted); font-weight: 400; }
+.nw-curve svg { display: block; width: 100%; height: auto; aspect-ratio: 115 / 64; overflow: visible; }
+.nw-curve__line { fill: none; stroke: var(--accent); stroke-width: 0.6; stroke-linejoin: round; }
+.nw-curve__dot { fill: var(--accent); }
+.nw-curve__dot[data-last] { fill: var(--paper-raised); stroke: var(--accent); stroke-width: 0.6; }
+.nw-curve__x { margin: 0; text-align: center; color: var(--ink-muted); font-size: var(--step--1); }
+
+.nw__table, .nw__landscape { max-width: 100%; }
+.nw__scroll { max-width: 100%; overflow-x: auto; }
+.nw__scroll:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.nw__scroll .table { font-size: var(--step--1); }
+
+/* ---- Landscape ---- */
+.nw-land { display: grid; gap: var(--space-3); margin: var(--space-3) 0 0; }
+.nw-land__caption { font-size: var(--step--1); }
+.nw-land__cell { fill: var(--accent); }
+.nw-land__cell[data-band="0"] { fill-opacity: 0.92; }
+.nw-land__cell[data-band="1"] { fill-opacity: 0.74; }
+.nw-land__cell[data-band="2"] { fill-opacity: 0.58; }
+.nw-land__cell[data-band="3"] { fill-opacity: 0.45; }
+.nw-land__cell[data-band="4"] { fill-opacity: 0.34; }
+.nw-land__cell[data-band="5"] { fill-opacity: 0.24; }
+.nw-land__cell[data-band="6"] { fill-opacity: 0.15; }
+.nw-land__cell[data-band="7"] { fill-opacity: 0.08; }
+.nw-land__cell[data-band="8"] { fill-opacity: 0.03; }
+.nw-land__frame { fill: none; stroke: var(--rule-strong); stroke-width: 0.3; }
+.nw-land__low { fill: none; stroke: var(--paper-raised); stroke-width: 1.1; }
+.nw-land__key .nw-land__low { stroke: var(--ink); stroke-width: 1.4; }
+.nw-land__path-halo { fill: none; stroke: var(--paper-raised); stroke-width: 1.6; stroke-linejoin: round; }
+.nw-land__path { fill: none; stroke: var(--ink); stroke-width: 0.6; stroke-linejoin: round; }
+.nw-land__step { fill: var(--ink); }
+.nw-land__you { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.8; }
+.nw-land__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--step--2); color: var(--ink-muted); font-family: var(--font-mono); }
+.nw-land__key li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.nw-land__key .nw-land__cell { stroke: var(--rule-strong); stroke-width: 0.6; }
+
+/* ---- XOR ---- */
+.nw__layer { display: grid; gap: var(--space-3); }
+.nw__weights { font-size: var(--step--1); }
+
+@media (min-width: 900px) {
+  .nw { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  .nw__stage { position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); }
+  .nw__mini { display: none; }
+  .nw__panel:first-child { padding-top: 0; border-top: 0; }
+}

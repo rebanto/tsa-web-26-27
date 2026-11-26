@@ -6,13 +6,30 @@ import {
   type Params, type ToyPoint,
 } from "../src/figures/f7-neuron";
 
-/** The most points any straight line gets right, by brute force over directions and offsets. */
+/** Exhaust the projection orderings, then try every split in each ordering. */
 function bestLine(points: readonly ToyPoint[]): number {
+  const angles = [0, 2 * Math.PI];
+  for (const [i, a] of points.entries()) {
+    for (const b of points.slice(i + 1)) {
+      if (a.x1 === b.x1 && a.x2 === b.x2) continue;
+      const normal = Math.atan2(b.x1 - a.x1, a.x2 - b.x2) + Math.PI;
+      angles.push(normal, (normal + Math.PI) % (2 * Math.PI));
+    }
+  }
+  angles.sort((a, b) => a - b);
   let best = 0;
-  for (let deg = 0; deg < 360; deg += 0.5) {
-    const w1 = Math.cos((deg * Math.PI) / 180);
-    const w2 = Math.sin((deg * Math.PI) / 180);
-    for (let b = -4; b <= 4; b += 0.01) best = Math.max(best, correctCount({ w1, w2, b }, points));
+  for (let i = 1; i < angles.length; i++) {
+    // Projection order only changes at a pair's normal, where the two points tie.
+    const low = angles[i - 1]!;
+    const high = angles[i]!;
+    if (high - low < 1e-12) continue;
+    const angle = (low + high) / 2;
+    const w1 = Math.cos(angle);
+    const w2 = Math.sin(angle);
+    const scores = points.map((p) => w1 * p.x1 + w2 * p.x2).sort((a, b) => a - b);
+    const cuts = [scores[0]! - 1, scores.at(-1)! + 1];
+    for (let j = 1; j < scores.length; j++) cuts.push((scores[j - 1]! + scores[j]!) / 2);
+    for (const cut of cuts) best = Math.max(best, correctCount({ w1, w2, b: -cut }, points));
   }
   return best;
 }
@@ -63,6 +80,7 @@ describe("one neuron", () => {
     expect(pointLoss(p, hollow)).toBeCloseTo(-Math.log(1 - output(p, hollow)), 12);
     // Stable far out, where 1 − p would round to 0.
     expect(pointLoss({ w1: 100, w2: 0, b: 0 }, { ...hollow, x1: 2 })).toBeCloseTo(200, 6);
+    expect(pointLoss({ w1: 100, w2: 0, b: 0 }, { ...filled, x1: 2 })).toBe(Math.log1p(Math.exp(-200)));
   });
 
   it("has the exact gradient of the loss it shows (finite differences)", () => {
@@ -111,7 +129,7 @@ describe("gradient descent from the starting weights", () => {
     const l = losses(20);
     expect(l[1]!).toBeGreaterThan(l[0]!);
     const rises = l.slice(1).filter((v, i) => v > l[i]!).length;
-    expect(rises).toBeGreaterThanOrEqual(5);
+    expect(rises).toBe(11);
     // It never settles near the lowest loss that a smaller rate reaches.
     expect(Math.min(...l.slice(5))).toBeGreaterThan(0.5);
     // And from the starting weights, 20 steps stay inside the sliders.
@@ -163,9 +181,11 @@ describe("XOR points", () => {
   });
 
   it("leave a trained single neuron near ln 2 and no better than a coin flip", () => {
-    for (const start of [START, { w1: 0, w2: 0, b: 0 }, { w1: 3, w2: -2, b: 1 }]) {
+    for (const start of [START, { w1: 1, w2: 1, b: 0 }, { w1: 0, w2: 0, b: 0 }, { w1: 3, w2: -2, b: 1 }]) {
       const end = descend(start, XOR_POINTS, 1, 200).at(-1)!;
-      expect(loss(end, XOR_POINTS)).toBeCloseTo(Math.log(2), 2);
+      expect(loss(end, XOR_POINTS)).toBeCloseTo(0.692031, 6);
+      const g = gradient(end, XOR_POINTS);
+      expect(Math.hypot(g.w1, g.w2, g.b)).toBeLessThan(1e-6);
       expect(correctCount(end, XOR_POINTS)).toBe(4);
     }
   });

@@ -3,7 +3,7 @@
  *
  * Mechanism ids are frozen at contract freeze (WP1.3) so Tools and Ethics
  * lessons can reference them before the Fundamentals lessons that teach them
- * have shipped. Adding one (e.g. `context-window` for the P1 lesson F4, `temperature` for F5) is a
+ * have shipped. Adding one (e.g. `context-window` for the P1 lesson F4, `temperature` for F5, `neurons-weights` for F7) is a
  * contract change: it needs the platform reviewer.
  * See docs/webmaster/philosophy.md#the-mechanism-map.
  */
@@ -46,6 +46,7 @@ export const MECHANISMS = [
   "next-token-probability",
   "context-window",
   "temperature",
+  "neurons-weights",
   "k-means",
   "error-types",
   "embeddings",
