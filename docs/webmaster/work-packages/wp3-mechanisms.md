@@ -26,7 +26,7 @@
 ## Milestones
 
 ### 3.1 F2 Train & break a classifier · Tue Nov 24 · figure `4.2`
-- [ ] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart. *Decided with evidence 2026-11-24 ([PR #44](https://github.com/rebanto/tsa-web-26-27/pull/44)): Webis-Clickbait-17 is CC BY 4.0, but on its 2,459 posts these two measurements don't separate clickbait (69.1% held back, the same as always guessing "normal"). F2 keeps its labeled sample headlines and says why in How this works. Left unticked because the original wording no longer applies.*
+- [x] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart. *2026-11-26: Figure 4.23 compares all 2,459 Webis-Clickbait-17 training posts before the checks. [PR #44](https://github.com/rebanto/tsa-web-26-27/pull/44) explains why the interactive classifier in Figure 4.2 uses sample headlines.*
 - [x] Our own tiny classifier, explainable line by line. The fence redraws when the learner flips a label or adds a headline.
 - [x] **Break It Mode:** mislabel clickbait as normal, drop half the data, inject noise, overfit. The learner **predicts the most frequent accuracy outcome before Run**, then compares 20 draws and held-back log loss.
 - [x] `How this works`: the update rule and current weights in plain math.

@@ -9,6 +9,7 @@
  *      738075eaf9c4d3af9c16808f5d16ce00) from https://zenodo.org/records/5530410
  *   2. Unzip instances.jsonl and truth.jsonl into one folder
  *   3. npx tsx scripts/f2-real-headline-check.ts <that folder>
+ *      Add --write-chart to regenerate src/figures/f2-webis-chart.json.
  *
  * It measures each post with the figure's own `measure`, trains the figure's
  * own straight-fence logistic regression on two thirds of the posts and scores
@@ -17,9 +18,9 @@
  * guessing gives 50%. The result is recorded in the `webis-clickbait-17`
  * source note and the F2 handoff in WP3.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { logLoss, measure, score, seededRandom, train, type Label, type Point } from "../src/figures/classifier";
+import { BANG_CAP, CAPS_CAP, logLoss, measure, score, seededRandom, train, type Label, type Point } from "../src/figures/classifier";
 
 interface Instance {
   id: string;
@@ -33,7 +34,7 @@ interface Truth {
 
 const dir = process.argv[2];
 if (!dir) {
-  console.error("Usage: npx tsx scripts/f2-real-headline-check.ts <folder with instances.jsonl and truth.jsonl>");
+  console.error("Usage: npx tsx scripts/f2-real-headline-check.ts <folder with instances.jsonl and truth.jsonl> [--write-chart]");
   process.exit(1);
 }
 
@@ -58,6 +59,29 @@ function shuffle<T>(items: readonly T[], seed: number): T[] {
 
 const pct = (part: number, whole: number) => `${((100 * part) / whole).toFixed(1)}%`;
 
+function writeChart(clickbait: Point[], normal: Point[]) {
+  const firstCut = 0.1;
+  const capsBins = ["0%", `>0–${100 * firstCut}%`, `>${100 * firstCut}–<${100 * CAPS_CAP}%`, `≥${100 * CAPS_CAP}%`];
+  const bangBins = Array.from({ length: BANG_CAP + 1 }, (_, i) => i === BANG_CAP ? `≥${i}` : String(i));
+
+  function binCounts(points: Point[]) {
+    const rows = bangBins.map(() => capsBins.map(() => 0));
+    for (const { x, y } of points) {
+      const column = x === 0 ? 0 : x <= firstCut / CAPS_CAP ? 1 : x < 1 ? 2 : 3;
+      const row = Math.round(y * BANG_CAP);
+      rows[row]![column]! += 1;
+    }
+    return rows;
+  }
+
+  // Guard against accidentally building the figure from another split or a partial download.
+  if (clickbait.length !== 762 || normal.length !== 1697) {
+    throw new Error("Expected all 2,459 labeled posts from clickbait17-train-170331.");
+  }
+  const chart = { capsBins, bangBins, clickbait: binCounts(clickbait), normal: binCounts(normal) };
+  writeFileSync(new URL("../src/figures/f2-webis-chart.json", import.meta.url), `${JSON.stringify(chart, null, 2)}\n`);
+}
+
 /** Train on the first two thirds, score the held-back third. */
 function heldBack(points: readonly Point[]) {
   const cut = Math.floor((points.length * 2) / 3);
@@ -78,6 +102,7 @@ for (const field of ["postText", "targetTitle"] as const) {
     .filter((p) => p.text.trim().length > 0 && truth.has(p.id));
   const clickbait = points.filter((p) => p.label === 1);
   const normal = points.filter((p) => p.label === 0);
+  if (field === "postText" && process.argv.includes("--write-chart")) writeChart(clickbait, normal);
 
   console.log(`\n${field}: ${points.length} posts, ${clickbait.length} labeled clickbait by the annotators' mean`);
   for (const [name, group] of [["clickbait", clickbait], ["normal", normal]] as const) {

@@ -88,4 +88,4 @@ A model can score well on training headlines and miss new ones. [Jurafsky and Ma
 
 Watch the log loss, too. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
 
-The headlines here are samples we wrote for this lesson, not real news. Some are tricky on purpose: if two headlines have no caps or "!" marks, they look identical to this model.
+The classifier above trains on headline samples we wrote for this lesson. Two headlines with no ALL-CAPS words or "!" marks look identical to this model.
