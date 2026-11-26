@@ -15,8 +15,8 @@ predictChoices:
     reply: "Open Predict a token and compare how certain the two replies sound."
 mechanisms: [tokens, next-token-probability]
 takeaway:
-  howItWorks: "A tokenizer turns text into numbered pieces. The model uses those pieces to predict what comes next, one token at a time."
-  so: "How the tokenizer splits text changes what fits in a prompt. Check a reply against a source when the facts matter."
+  howItWorks: "A tokenizer turns text into numbered pieces, and the model uses those pieces to predict what comes next, one token at a time."
+  so: "A model writes the likeliest next token, not a checked fact, so check the details that matter against a source."
   sources: [openai-key-concepts, petrov-2023, jurafsky-martin-slp]
 figure:
   number: "4.3"
@@ -67,7 +67,7 @@ checks:
         - "With this tokenizer, this Hindi text takes more token slots than the other three versions."
         - "The Hindi version must have the most characters."
       answer: 1
-    explanation: "Count the tiles to find how much room the text takes in tokens. Some tiles hold only part of a character. Changing the tokenizer can change the count."
+    explanation: "The count belongs to this tokenizer and this text. Another tokenizer can split the same sentence differently. Token counts don't follow character counts either, because some tiles hold only part of a character."
     sources: [flores-200-dev-352, petrov-2023, gpt-tokenizer]
   - id: f3-check-likely-true
     type: multiple-choice
@@ -78,7 +78,7 @@ checks:
         - "The model’s confidence after it checked a reference"
         - "The share of the model’s training text that mentions Paris"
       answer: 0
-    explanation: "The model scored \"Paris\" as a likely start to its reply. We can check that Paris is the capital of France using a separate source. The recorder just picked the top token."
+    explanation: "99.6% is how well \"Paris\" fit the text so far as the next token. The model didn't look anything up, and the recorder just picked the top token. Paris is right here, but we know that from a separate source, not from the percentage."
     sources: [qwen25-1-5b-instruct, jurafsky-martin-slp, ville-de-paris-capital]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-22"
@@ -94,7 +94,7 @@ Each tile is a [token](/cheat-sheet/#term-token), a piece of text with a number 
 
 <!-- step: Compare -->
 
-The four versions share the same idea. The Spanish text leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
+The four versions are translations of the same sentence. The Spanish one leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
 
 <!-- step: Predict -->
 

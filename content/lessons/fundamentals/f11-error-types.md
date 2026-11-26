@@ -14,7 +14,7 @@ predictChoices:
   - label: "Higher"
     reply: "See whether the new headlines are easier for the filter."
 takeaway:
-  howItWorks: "A classifier’s score becomes a call at a cutoff, and every call lands in one of four boxes: caught, missed, false alarm or correctly passed. Accuracy adds two boxes together and hides the other two."
+  howItWorks: "At a cutoff, every score becomes a call that is caught, missed, a false alarm or correctly passed, and accuracy adds up only the two right boxes."
   so: "Before you trust an accuracy number, ask which mistakes it makes, how rare the thing it looks for is, and whether the test examples were truly new."
   sources: [google-mlcc-accuracy, google-mlcc-thresholds]
 mechanisms: [error-types]
@@ -51,7 +51,7 @@ checks:
         - "A miss: it skips a photo that is your phone"
         - "Both. Either mistake is equally likely to keep you from finding your phone"
       answer: 1
-    explanation: "You check every flag, so a false alarm costs you one look. A miss means you never see the photo. It’s like Tag it: a low cutoff catches more and accepts more false alarms."
+    explanation: "You check every flag, so a false alarm costs you one look. A miss means you never see the photo of your phone. It’s like Tag it: a low cutoff catches more and accepts more false alarms."
     sources: [google-mlcc-accuracy]
   - id: f11-check-leak
     type: multiple-choice
@@ -86,7 +86,7 @@ Try two jobs for the same filter. Find a cutoff that does each one.
 
 <!-- step: What the cutoff showed -->
 
-Which mistake matters more depends on the job. Hiding a normal headline is a costly [false alarm](/cheat-sheet/#term-false-positive). In the tag-only job, a [miss](/cheat-sheet/#term-false-negative) means readers lose a warning. Recall is the share of clickbait the filter caught. [@google-mlcc-accuracy] If you use these examples to pick a cutoff, save fresh examples for the final test. [@google-mlcc-datasets]
+Which mistake matters more depends on the job. In **Hide it**, hiding a normal headline is a costly [false alarm](/cheat-sheet/#term-false-positive). In **Tag it**, a [miss](/cheat-sheet/#term-false-negative) means readers lose a warning. Recall is the share of clickbait the filter caught. [@google-mlcc-accuracy] If you use these examples to pick a cutoff, save fresh examples for the final test. [@google-mlcc-datasets]
 
 <!-- step: Rare clickbait -->
 

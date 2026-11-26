@@ -13,8 +13,8 @@ predictChoices:
   - label: "An airline employee"
     reply: "What would you ask an airline employee to confirm?"
 takeaway:
-  howItWorks: "The chatbot gave instructions that conflicted with Air Canada's fare policy. The ruling leaves the chatbot's design unknown."
-  so: "If you run a support bot, decide who will keep its answers accurate. Decide where it should send people when it can't confirm a policy."
+  howItWorks: "The chatbot gave instructions that conflicted with Air Canada's fare policy, and the ruling doesn't say how the chatbot produced them."
+  so: "If you run a support bot, decide who keeps its answers accurate and where it sends people when it can't confirm a policy."
   sources: [moffatt-v-air-canada-2024]
 because: [next-token-probability]
 figure:
@@ -56,7 +56,7 @@ checks:
       newEvidence: "Moffatt also called Air Canada about the reduced fare. The call established an approximate price, but the tribunal found no evidence that the employee addressed later refund requests."
     explanation: "Weigh who controls the tool, who benefits from automating support, and what a reasonable user expects when an official company site answers a question."
     sources: [moffatt-v-air-canada-2024]
-    outcome: "On February 14, 2024, Tribunal Member Christopher C. Rivers found Air Canada liable for negligent misrepresentation. He described the airline's defense as effectively treating the chatbot as a separate legal entity. The order in paragraph 44 was CA$812.02 ($650.88 in damages, $36.14 in pre-judgment interest, and $125 in tribunal fees)."
+    outcome: "On February 14, 2024, Tribunal Member Christopher C. Rivers found Air Canada liable for negligent misrepresentation: the airline carelessly gave wrong information that Moffatt reasonably relied on. He described the airline's defense as effectively treating the chatbot as a separate legal entity. The order in paragraph 44 was CA$812.02 ($650.88 in damages, $36.14 in pre-judgment interest, and $125 in tribunal fees)."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "The chatbot linked to the written policy, so Moffatt could have caught the conflict. Rivers found that Air Canada gave customers no reason to trust one part of its website over another."
   - id: e3-ruling-disclosure

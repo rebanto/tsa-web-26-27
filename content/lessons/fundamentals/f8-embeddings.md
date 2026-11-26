@@ -16,7 +16,7 @@ predictChoices:
 mechanisms: [embeddings]
 because: [tokens]
 takeaway:
-  howItWorks: "A word vector is a list of numbers. Words used in similar contexts can have vectors that point in similar directions."
+  howItWorks: "A word vector is a list of numbers, and words used in similar contexts can get vectors that point in similar directions."
   so: "When a model links two ideas, ask what patterns in its training text might have put them together."
   sources: [jurafsky-martin-slp, bolukbasi-2016]
 figure:
@@ -38,7 +38,7 @@ figure:
 checks:
   - id: f8-check-company
     type: multiple-choice
-    prompt: "In a new text, 'The pear tastes sweet' and 'The peach tastes sweet' are the only sentences about those fruits. Why would pear and peach score 1 in this demo?"
+    prompt: "In a new text, 'The pear tastes sweet' and 'The peach tastes sweet' are the only sentences about those fruits. Why would pear and peach get a cosine similarity of 1 in this demo?"
     payload:
       options:
         - "The nearby words give them matching count patterns."
@@ -65,6 +65,8 @@ terms: [Embedding, Cosine similarity]
 <!-- step: From words to numbers -->
 
 “You shall know a word by the company it keeps,” wrote linguist J. R. Firth. Words used in similar contexts tend to have related meanings. That idea is called the **distributional hypothesis**. [@mcgillivray-2022-embeddings] [@jurafsky-martin-slp]
+
+Our demo turns the idea into numbers. For each word, it counts the words that appear near it. That row of counts is a vector, a list of numbers. [Cosine similarity](/cheat-sheet/#term-cosine-similarity) scores how closely two vectors point the same way, and 1 means exactly the same direction. [@jurafsky-martin-slp]
 
 <!-- figure -->
 

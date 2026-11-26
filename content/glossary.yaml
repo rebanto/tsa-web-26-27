@@ -36,7 +36,7 @@
 
 - term: Five Ethical Lenses
   short: "Five questions for AI cases: who benefits and bears costs, consent, disclosure, substitution, and verification."
-  lessons: [e1-false-accusations, e2-fakes-consent, e3-air-canada, e4-class-ai-policy, e5-bias-data]
+  lessons: [e1-false-accusations, e2-fakes-consent, e3-air-canada, e4-class-ai-policy, e5-bias-data, e6-energy-privacy-receipt]
 
 - term: Classifier
   short: A model that sorts each input into one of a fixed set of labels, such as clickbait or normal.
@@ -83,11 +83,11 @@
   lessons: [e4-class-ai-policy]
 
 - term: Token
-  short: A piece of text that a tokenizer represents with a number.
+  short: A piece of text, such as a word, part of a word or a punctuation mark, that a tokenizer represents with a number.
   lessons: [f3-tokens-next-word, t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, t5-prompt-injection, f5-temperature]
 
 - term: Context window
-  short: The maximum number of tokens a model can consider at once.
+  short: The most tokens a model can read at once. Tokens outside it have no effect on the next prediction.
   lessons: [f4-context-window, t2-prompts-studying, t5-prompt-injection]
 
 - term: Hallucination

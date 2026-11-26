@@ -14,8 +14,8 @@ predictChoices:
     reply: "See how far you get with the words alone before the source appears."
 because: [learning-from-data, next-token-probability, error-types]
 takeaway:
-  howItWorks: "A classifier uses signals from the text. Predictability is one possible signal, and human and generated writing can overlap."
-  so: "A detector flag should start a fair review. Ask for evidence of the writing process before drawing a conclusion."
+  howItWorks: "A detector is a classifier that uses signals from the text, such as how predictable it is, and human and generated writing can overlap on those signals."
+  so: "A detector flag should start a fair review that asks for evidence of the writing process, not end in a conclusion."
   sources: [liang-2023, al-ali-2026]
 figure:
   number: "4.11"
@@ -87,9 +87,9 @@ Your teacher's screen says "likely AI." You wrote every sentence. What evidence 
 
 <!-- step: Compare the detector studies -->
 
-Liang and colleagues ran seven GPT detectors on 91 human-written English TOEFL essays and 88 human-written U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% false positives. They seldom flagged the eighth-grade essays.[@liang-2023]
+Liang and colleagues ran seven GPT detectors, tools that try to spot AI-written text, on two sets of human writing: 91 TOEFL essays, written for an English test by non-native speakers, and 88 U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% [false positives](/cheat-sheet/#term-false-positive), meaning human writing labeled as AI. They seldom flagged the eighth-grade essays.[@liang-2023]
 
-Some detectors use *perplexity*, a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure. Other detectors can learn different clues from labeled examples. A score alone can't tell you the writer's language background.[@liang-2023]
+Some detectors use [perplexity](/cheat-sheet/#term-perplexity-text-measure), a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure. Other detectors can learn different clues from labeled examples. A score alone can't tell you the writer's language background.[@liang-2023]
 
 A later Czech study found different results. It tested some detectors that worked without measuring how predictable the text was.[@al-ali-2026]
 

@@ -16,8 +16,8 @@ predictChoices:
     reply: "See what happens when the search counts steps already taken too."
 mechanisms: [path-search]
 takeaway:
-  howItWorks: "A search tries possible states in a set order. A* picks by adding the moves already taken and an estimate of the moves left."
-  so: "Compare how many squares a search explores with how long its route is. If every move costs the same and you need a shortest route, BFS and A* with this estimate can both find one."
+  howItWorks: "A search tries possible states in a set order, and A* picks the next one by adding the moves already taken to an estimate of the moves left."
+  so: "Exploring the fewest squares and finding a shortest route are different goals, so check which one a search promises."
   sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, patel-a-star]
 figure:
   number: "4.21"
@@ -91,4 +91,4 @@ BFS checks squares one move away, then two moves away, and so on. When it reache
 
 A **heuristic** is an estimate. Here it counts the side-to-side moves plus the up-and-down moves to the goal, as if the walls were gone. That’s called *Manhattan distance*. It can guide the search toward the goal and still miss a detour. [@berkeley-cs188-informed-search]
 
-Greedy uses that estimate alone to choose its next square. A* adds the moves taken so far. Ignoring walls for the estimate can only make the remaining route look shorter or the same, so A* still finds a shortest route here. [@patel-a-star]
+Greedy uses that estimate alone to choose its next square. A* adds the moves taken so far. Ignoring walls for the estimate can only make the remaining route look shorter or the same. In other words, the estimate never overshoots the real number of moves left, so A* still finds a shortest route here. [@patel-a-star]

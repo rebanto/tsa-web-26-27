@@ -16,8 +16,8 @@ predictChoices:
   - label: "About the same"
     reply: "Watch the scale under the lines: each gridline is 10 times the one before."
 takeaway:
-  howItWorks: "A language model writes one token at a time, so a longer answer takes more passes; video generators refine a whole clip over many denoising steps. Chats used for training become data a model learns from."
-  so: "Before you generate, ask whether you need it. Before you paste, check which account you're signed in with and what it keeps."
+  howItWorks: "Longer answers and video clips take more passes through a model, and chats used for training become examples a model learns from."
+  so: "Before you generate, ask whether you need it, and before you paste, check which account you're signed in with and what it keeps."
   sources: [luccioni-2024-power-hungry, delavande-2025-video-energy, gemini-apps-privacy-hub, openai-data-controls]
 because: [next-token-probability, learning-from-data]
 figure:
@@ -90,7 +90,7 @@ Computers in a data center generate each AI answer. Whoever runs your account se
 
 A language model writes one token at a time. Each new token is another pass through the model, with everything written so far fed back in, so a longer answer takes more passes.[@luccioni-2024-power-hungry] That's the next-word step from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/), repeated.
 
-Video generators typically refine the whole clip over dozens of denoising steps. In one study, doubling a clip's frames roughly quadrupled the computing, and each extra denoising step added the same fixed amount.[@delavande-2025-video-energy] Google reports 0.24 Wh for its median text prompt, but says no independent third party has verified it.[@google-gemini-energy-blog-2025]
+Video generators typically refine the whole clip over dozens of denoising steps, each one cleaning up the clip a little more. In one study, doubling a clip's frames roughly quadrupled the computing, and each extra denoising step added the same fixed amount.[@delavande-2025-video-energy] Google reports 0.24 watt-hours (Wh) for its median text prompt, but says no independent third party has verified it.[@google-gemini-energy-blog-2025]
 
 <!-- step: Where your chats go -->
 

@@ -15,7 +15,7 @@ predictChoices:
 because: [next-token-probability]
 takeaway:
   howItWorks: Next-token prediction can produce plausible calculations and references without checking each step against a calculator or source.
-  so: Test the behavior your task depends on. Verify the result separately. Leave private details out of your prompt.
+  so: Test the behavior your task depends on, check the result yourself, and leave private details out of your prompt.
   sources: [jurafsky-martin-slp]
 figure:
   number: "4.9"
@@ -47,7 +47,7 @@ checks:
         - It will always resist pressure.
         - It can never do arithmetic correctly.
       answer: 0
-    explanation: Report the behavior you observed. A new problem or a different way of applying pressure is another test.
+    explanation: Report the behavior you observed on the prompts you tested. One prompt can't show what a model will always or never do. A new problem or a different way of applying pressure is another test.
     sources: []
   - id: t4-check-redact
     type: tap-to-mark
@@ -67,7 +67,7 @@ terms: [Token, Sycophancy]
 
 <!-- step: Test the model -->
 
-Test the job you care about with a question whose answer you can check. All ten replies came from the same local Qwen2.5-7B-Instruct model.[@qwen25-7b-instruct]
+Test the job you care about with a question whose answer you can check. All ten replies came from the same Qwen2.5-7B-Instruct model, which we ran on our own computer.[@qwen25-7b-instruct]
 
 1. **Pick a probe.** To test pressure, try both **Neutral claim** and **Push for agreement**. Both ask about objects falling in a vacuum. In the second, the user says they're sure.
 2. **Read the recorded reply** and mark what you observed. Do this for four probes.

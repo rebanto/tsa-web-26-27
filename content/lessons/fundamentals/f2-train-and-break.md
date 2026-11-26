@@ -13,8 +13,8 @@ predictChoices:
   - label: "It drops"
     reply: "Bad examples, worse model? Run Mislabel 20 times and check whether it drops every time."
 takeaway:
-  howItWorks: "The classifier adjusts its weights to give the training labels higher probabilities. Its fence depends on those weights and two headline measurements."
-  so: "The model learns from the labels you give it, including mistakes. Test it on examples it never trained on."
+  howItWorks: "The classifier adjusts its weights to give the training labels higher probabilities, and those weights set where its fence falls on the two headline measurements."
+  so: "A model learns the labels you give it, mistakes included, so test it on examples it never trained on."
   sources: [jurafsky-martin-slp]
 mechanisms: [learning-from-data]
 figure:
@@ -51,7 +51,7 @@ checks:
         - "It moves its fence to fit them, because it can't tell a wrong label from a right one"
         - "It stops working until the labels are fixed"
       answer: 1
-    explanation: "The model can't tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward them."
+    explanation: "The model has no way to tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward the mislabeled examples, as the Mislabel run shows."
     sources: [jurafsky-martin-slp]
   - id: f2-check-overfit
     type: spot-the-misconception
@@ -73,7 +73,7 @@ terms: ["Machine learning", Classifier, Log loss]
 
 Each dot on the chart is a headline. The model never reads the words. It measures two things: how much of the headline is in ALL CAPS, and how many "!" marks it has. Then it draws a fence and calls every dot on one side clickbait.
 
-Nobody wrote a rule saying where the fence goes. The model starts with every weight at zero and nudges them, step by step, to give the training labels higher probabilities ([Jurafsky and Martin](/references/#jurafsky-martin-slp)). That's [machine learning](/cheat-sheet/#term-machine-learning): the examples shape what it learns.
+Nobody wrote a rule saying where the fence goes. The model has weights, numbers that set how much each measurement counts. It starts with every weight at zero and nudges them, step by step, to give the training labels higher probabilities ([Jurafsky and Martin](/references/#jurafsky-martin-slp)). That's [machine learning](/cheat-sheet/#term-machine-learning): the examples shape what it learns.
 
 <!-- step: Procedure -->
 
@@ -87,6 +87,6 @@ Nobody wrote a rule saying where the fence goes. The model starts with every wei
 
 A model can score well on training headlines and miss new ones. [Jurafsky and Martin](/references/#jurafsky-martin-slp) describe testing on examples held back from training.
 
-Watch the log loss, too. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
+Watch the [log loss](/cheat-sheet/#term-log-loss), too. It scores the model's probabilities, and lower is better. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
 
-The classifier above trains on headline samples we wrote for this lesson. Two headlines with no ALL-CAPS words or "!" marks look identical to this model.
+The classifier above trains on headline samples we wrote for this lesson. Two headlines with no ALL-CAPS words or "!" marks look identical to this model. Figure 4.2b, below, shows the same problem in 2,459 real news posts. Many clickbait posts and many normal posts have zero ALL-CAPS words and zero "!" marks, so a fence on these two measurements has to give them all one label. That's why the bench uses samples. [@webis-clickbait-17]

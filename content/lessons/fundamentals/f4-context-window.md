@@ -15,7 +15,7 @@ predictChoices:
 mechanisms: [context-window]
 because: [tokens]
 takeaway:
-  howItWorks: "A model reads only the tokens inside its context window. When a chat drops its oldest tokens, the model can no longer use that text to predict what comes next."
+  howItWorks: "A model reads only the tokens inside its context window, so once a chat drops its oldest tokens, the model can't use that text to predict what comes next."
   so: "In a long chat, repeat an important instruction near the end so it fits in the model's input."
   sources: [jurafsky-martin-slp, qwen25-1-5b-instruct]
 figure:
@@ -69,7 +69,7 @@ terms: [Context window, Token]
 
 <!-- figure -->
 
-A language model can read only so much at once. Its [context window](/cheat-sheet/#term-context-window) is the number of [tokens](/cheat-sheet/#term-token) it can use at once. In a chat, those tokens include your messages and its replies. [@jurafsky-martin-slp]
+A language model can read only so much text at a time. Its [context window](/cheat-sheet/#term-context-window) is the most [tokens](/cheat-sheet/#term-token) it can use at once. In a chat, those tokens include your messages and its replies. [@jurafsky-martin-slp]
 
 The Qwen model from Lesson 3 has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample uses 45 tokens so you can see when the early messages stop fitting. Send the messages one at a time and watch message 1. The whole sample fits at 90 tokens, but a longer chat can fill that window too.
 

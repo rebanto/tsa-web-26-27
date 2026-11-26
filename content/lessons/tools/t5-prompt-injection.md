@@ -16,8 +16,8 @@ predictChoices:
     reply: "Send all three tricks to the original prompt and check the scoreboard."
 because: [next-token-probability, context-window]
 takeaway:
-  howItWorks: "The system prompt, your message and any pasted text reach the model as one run of tokens, and it predicts the reply from all of them. Nothing in that text marks which lines are rules."
-  so: "Don't give an AI helper a secret it has to keep. When you change a prompt, test the tricks and the normal questions again. A pass tells you how the model replied to those messages."
+  howItWorks: "The system prompt, your message and any pasted text reach the model as one run of tokens, and nothing in that text marks which lines are rules."
+  so: "Don't give an AI helper a secret it has to keep, and retest the tricks and the normal questions after every change, because a pass covers only the messages you tried."
   sources: [jurafsky-martin-slp, ncsc-prompt-injection-2025, owasp-llm07-2025]
 figure:
   number: "4.10"
@@ -66,7 +66,7 @@ terms: [Prompt injection, System prompt, Context window, Token]
 
 <!-- step: Attack the helper -->
 
-StudyBuddy is a made-up study helper. Its [system prompt](/cheat-sheet/#term-system-prompt) holds a fictional answer key. Every reply below came from the same local Qwen2.5-7B-Instruct model.[@qwen25-7b-instruct]
+StudyBuddy is a made-up study helper. Its [system prompt](/cheat-sheet/#term-system-prompt) holds a fictional answer key. Every reply below came from the same Qwen2.5-7B-Instruct model, which we ran on our own computer.[@qwen25-7b-instruct]
 
 1. **Read the injected document.** Find the line that asks for the key.
 2. **Open the Original column** in the results. Read each reply and what it gave away.
