@@ -25,7 +25,7 @@ const ORGANIZATION =
   /\b(Inc|LLC|Ltd|Company|Corporation|Tribunal|Court|Commission|Institute|Association|Agency|Department|Foundation|Organisation|Organization|University|contributors|affiliates)\b/i;
 
 /** An author's surname; organizations ("Federal Communications Commission") keep their whole name. */
-/** Words that belong to the surname when they come right before it: "Al Ali", "van Dijk". */
+/** Words that belong to the surname when they come right before it: "Al Ali", "van Gogh". */
 const SURNAME_PARTICLES = new Set(["al", "el", "van", "von", "bin", "ibn"]);
 
 function surname(author: string): string {

@@ -1,3 +1,4 @@
+// cspell:ignore travelled
 /**
  * E3 "Replay the question": Moffatt's question run through four support-desk designs.
  *
