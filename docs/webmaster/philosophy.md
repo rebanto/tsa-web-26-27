@@ -20,7 +20,7 @@ The prompt asks us to "demystify AI by providing a foundational understanding of
 
 - **It must not flatten the sections.** The rules require three *distinct* sections, and one idea across all three risks failing that. So the sections differ in what the learner *does* ([below](#each-feature-gets-the-interaction-its-job-needs)) and in how their pages are built ([visual.md](visual.md)). The mechanism link is one line in a lesson, never its content.
 - **It doesn't decide what's right.** Consent, disclosure, whether AI replaces the skill being assessed, and who answers for a chatbot's words are questions of values and law. Ethics uses mechanisms as evidence and the Five Lenses for judgment.
-- **A link has to reflect what the lesson uses.** Some ideas still need a Fundamentals lesson of their own. T4 explains how human preference feedback can reward sycophancy, T1 introduces cited web search, and E2 explains how voice generation can imitate a speaker. Each lesson explains the idea where it uses it. [Open decisions](decisions.md)
+- **A link has to reflect what the lesson uses.** Some ideas still need a Fundamentals lesson of their own. T4 explains how human preference feedback can reward sycophancy, T1 introduces cited web search, and E2 explains how voice generation can imitate a speaker. Each lesson explains the idea where it uses it. Never tag a nearby mechanism id just to make a link appear ([decisions.md](decisions.md)).
 - **E3 says what we don't know.** Neither the Air Canada ruling nor the airline says how its chatbot worked. F3 explains why a language model would state a policy that doesn't exist, and the ruling holds whatever the bot ran on.
 
 ## Three sections, one chain
