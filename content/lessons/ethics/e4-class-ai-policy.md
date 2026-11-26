@@ -14,8 +14,8 @@ predictChoices:
     reply: "Start with the disclosure. See how far that gets you in the lab test."
 because: [learning-from-data, next-token-probability]
 takeaway:
-  howItWorks: "A model can offer useful hints or generate the work a student is supposed to practice. Classifiers and generated sources both need independent checks."
-  so: "Write rules that say what help is allowed, what must stay private, and what evidence a student can provide. Try the rules on a hard case before adopting them."
+  howItWorks: "A model can offer useful hints or generate the work a student is supposed to practice, and both detector flags and generated sources need independent checks."
+  so: "Write rules that say what help is allowed, what must stay private and what evidence a student can provide, then try them on a hard case before you adopt them."
   sources: [unesco-student-ai-framework-2024, nist-genai-profile-2024]
 figure:
   number: "4.14"

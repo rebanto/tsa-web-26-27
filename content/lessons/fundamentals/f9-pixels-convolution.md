@@ -15,8 +15,8 @@ predictChoices:
     reply: "Try the Vertical line drawing and see whether any of the sums change."
 mechanisms: [convolution]
 takeaway:
-  howItWorks: "A filter is a small grid of weights. At each spot it multiplies the pixels under it by its weights and adds the products. A strong match can give a large positive or negative sum."
-  so: "When software finds something in a photo, it starts from numbers like these. A filter only finds the pattern its weights describe, whether a person or training chose them."
+  howItWorks: "A filter is a small grid of weights that multiplies the pixels under it and adds the products at each spot, so a strong match gives a large positive or negative sum."
+  so: "Software that finds things in photos starts from pixel numbers, and a filter finds only the pattern its weights describe, whether a person or training chose them."
   sources: [cs231n-convnets]
 figure:
   number: "4.20"
@@ -82,7 +82,7 @@ A grayscale image is a grid with one brightness value per [pixel](/cheat-sheet/#
 
 <!-- step: Slide one filter -->
 
-A filter is a small grid of weights, here 3 × 3. Lay it over 9 pixels, multiply each pixel by the weight on top of it and add up the nine products. The sum goes in the output map at the spot under the window’s center. Then move one pixel over and do it again. In machine learning this is usually called [convolution](/cheat-sheet/#term-convolution). Here the filter keeps the same orientation as it slides. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
+A filter is a small grid of weights, here 3 × 3. Lay it over 9 pixels, multiply each pixel by the weight on top of it and add up the nine products. The sum goes in the output map at the spot under the window’s center. Then move one pixel over and do it again. In machine learning this is usually called [convolution](/cheat-sheet/#term-convolution). Unlike the textbook version, our filter isn’t flipped before it slides. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
 
 The vertical-edge filter has −1 down its left column and 1 down its right, so each sum is the right column minus the left.
 
@@ -98,7 +98,7 @@ The same drawing goes through four filters at once.
 
 1. Pick **Vertical line**. Which maps light up, and which stay blank?
 2. Pick **Box**. Which map lights up on its left and right sides, and which on its top and bottom?
-3. **Your filter** starts by copying the pixels the window can center on. Change its weights so the box’s top and bottom edges light up and its sides stay dark.
+3. **Your filter** starts with 1 in the middle and 0 everywhere else, so its map copies the pixel under the window’s center. Change its weights so the box’s top and bottom edges light up and its sides stay dark.
 
 <!-- step: Why this matters -->
 

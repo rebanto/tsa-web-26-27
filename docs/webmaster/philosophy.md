@@ -70,7 +70,7 @@ Before adding something because other course sites have it, ask: why would someo
 
 - **No streaks, daily goals, level-up pop-ups, leaderboards or "Welcome! Here's how it works" slides in the first-release baseline.** Each one is a habit borrowed from other learning sites, with no reason to exist for a judge who visits once.
 - **The running head (`Ethics · Case 2 of 4`) earns its place:** the judge is alone and needs to know where they are. The progress meter earns its place because completion tracking is required. Both stay small.
-- **Leaving things out is the work.** One lesson, one figure. A second idea becomes a second lesson or gets cut.
+- **Leaving things out is the work.** One lesson, one figure. A second idea becomes a second lesson or gets cut. (F2's static real-data chart, Fig. 4.2b, backs up the same idea as Fig. 4.2, so it stays as that figure's companion. See [decisions.md](decisions.md).)
 
 ### 2. The site carries the complexity, not the learner
 

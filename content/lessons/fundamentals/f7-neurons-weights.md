@@ -14,8 +14,8 @@ predictChoices:
     reply: "Press Reset, set the rate to 20 and run 20 steps. Does the line move at all?"
 mechanisms: [neurons-weights]
 takeaway:
-  howItWorks: "This neuron multiplies each input by a weight, adds a bias and squashes the total into an output between 0 and 1. Gradient descent uses the loss to decide how to move the weights and bias."
-  so: "The loss tells training what to aim for. Here the lowest loss and the highest number of correct guesses come from different settings. Check the measure you actually care about."
+  howItWorks: "A neuron multiplies each input by a weight, adds a bias and squashes the total to between 0 and 1, and gradient descent moves those numbers to lower the loss."
+  so: "Training aims for the lowest loss, which doesn’t always give the most right answers, so check the measure you actually care about."
   sources: [cs231n-neural-networks-1, goodfellow-bengio-courville-2016]
 figure:
   number: "4.18"
@@ -77,7 +77,7 @@ Our neuron gets two inputs, x₁ and x₂, for a point’s position on the chart
 
 <!-- step: Tune it by hand -->
 
-1. Drag **w₁**, **w₂** and **b**. Watch the line turn and slide, and the loss change. Get the loss as low as you can. The lowest possible is about 0.29.
+1. Drag **w₁**, **w₂** and **b**. Watch the line turn and slide, and the loss change. Get the loss as low as you can. The lowest possible is about 0.29. Watch the right count too: the lowest-loss setting gets 13 of 16 points right, but the best straight line gets 14.
 2. **Reset to the start**, then **Follow point 8**. Its x₂ is negative. Raise w₂ from 1 to 3. What happens to the output? Reset again and try the same change on point 7, whose x₂ is positive.
 3. Reset and set w₂ to 0. Now x₂ is ignored, and the line stands straight up.
 
@@ -102,4 +102,4 @@ In 1958, Frank Rosenblatt described the perceptron, an early model that could le
 
 Adding a hidden layer with its own activation functions lets the network learn shapes a straight line can’t capture. We picked this network’s numbers by hand. To learn them from data, gradient descent needs the slope for each weight, including those in the hidden layer. Backpropagation works those out from the output layer back toward the input. David Rumelhart, Geoffrey Hinton and Ronald Williams helped popularize it in 1986. [@goodfellow-bengio-courville-2016] [@rumelhart-hinton-williams-1986]
 
-In the [course map](/fundamentals/), Neural Networks goes on to Layers & activations, Deep Learning and Loss & gradient descent, which leads to Backpropagation.
+On the [course map](/fundamentals/), Neural Networks leads on to Layers & activations, Deep Learning, and Loss & gradient descent, which leads to Backpropagation.

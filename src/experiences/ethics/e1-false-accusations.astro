@@ -116,7 +116,7 @@ const moves = [
       <section class="e1-move e1-hearing" id="e1-hearing" aria-labelledby="e1-hearing-title" tabindex="-1">
         <p class="e1-move__n">Move 4</p>
         <h2 id="e1-hearing-title">{moves[3]!.title}</h2>
-        <p class="e1-hearing__lead">You're the teacher. Weigh the reasons for each ruling. Each ruling earns the same XP.</p>
+        <p class="e1-hearing__lead">You're the teacher. Weigh the reasons for each ruling. Each ruling earns the same XP, whatever you decide.</p>
         {rulings && <div class="case-page-prose" set:html={rulings.html} />}
         <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
           allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}

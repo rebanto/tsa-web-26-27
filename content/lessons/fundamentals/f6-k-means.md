@@ -57,7 +57,7 @@ checks:
         - "They have exactly the same bill and flipper lengths, because a group shares one measurement."
         - "Both are nearest the same center, but their species could still differ."
       answer: 2
-    explanation: "Two penguins can share a nearest center even if their species differ. The agreement table used a separate column of species labels from the dataset."
+    explanation: "A group only tells you which center a penguin is nearest. K-means never sees species. The agreement table had to bring in the dataset's separate species column, and some groups held more than one species."
     sources: [scikit-learn-k-means, palmer-penguins-data]
 sources: [palmer-penguins-data, palmer-penguins-release, gorman-penguin-study, scikit-learn-k-means, scikit-learn-standard-scaler, google-cluster-evaluation]
 terms: [Cluster, Unsupervised learning]
@@ -66,6 +66,8 @@ terms: [Cluster, Unsupervised learning]
 <!-- step: Group the penguins -->
 
 Each dot is a penguin from the Palmer Penguins dataset. It shows two measurements: bill length and flipper length. [@palmer-penguins-data] We scaled both so a step on either axis represents the same amount of spread. [@scikit-learn-standard-scaler]
+
+K-means sorts points into a number of groups you choose, called k. Here k is 3. Each group has a center, and each point joins the center nearest to it. [@scikit-learn-k-means]
 
 1. Pick a center and move it, or use the starting positions. Press **Assign points** to send each penguin to its nearest center.
 2. Press **Update centers** to move each center to the average of its group. Keep alternating until zero penguins switch groups. [@scikit-learn-k-means]

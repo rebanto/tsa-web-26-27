@@ -69,7 +69,7 @@ checks:
           bin: 0
         - label: "Keyboard predictor trained on sample sentences"
           bin: 1
-    explanation: "The calculator and ELIZA script follow written instructions. In the two trained examples, the data shapes what gets flagged or suggested."
+    explanation: "The calculator and the ELIZA script follow instructions a person wrote. The spam filter and the keyboard predictor learned from examples, so different examples would change what they flag or suggest."
     sources: [weizenbaum-1966, jurafsky-martin-slp]
 sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp, qwen25-1-5b-instruct]
 terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
@@ -89,7 +89,7 @@ In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#ca
 
 <!-- step: Learned patterns -->
 
-The Transformer recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
+The third machine is a Transformer, the kind of neural network behind today's chatbots. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
 
 Guess the next piece of the recorded reply. Reveal the probabilities, then step through the reply.
 
