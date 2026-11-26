@@ -304,6 +304,9 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
     font-weight: 650;
   }
   .cs-term__name {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
     color: var(--ink);
     text-decoration: none;
   }
@@ -409,6 +412,9 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
     }
     .cs-term__meta {
       display: none;
+    }
+    .cs-term__name {
+      min-height: 0;
     }
     .cs-take__title a,
     .cs-term__name {

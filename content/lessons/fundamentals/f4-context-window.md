@@ -13,6 +13,7 @@ predictChoices:
   - label: "None of it"
     reply: "Check whether every tile in the first message is crossed out by the end."
 mechanisms: [context-window]
+because: [tokens]
 takeaway:
   howItWorks: "A model reads only the tokens inside its context window. When a chat drops its oldest tokens, the model can no longer use that text to predict what comes next."
   so: "In a long chat, repeat an important instruction near the end so it fits in the model's input."
