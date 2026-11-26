@@ -95,6 +95,7 @@ describe("puzzle catalog", () => {
     const candidates = dailyCandidates(puzzleCatalog);
     expect(candidates.length).toBeGreaterThan(4);
     expect(new Set(candidates.map((p) => p.type)).size).toBeGreaterThanOrEqual(4);
+    expect(candidates.map(({ id }) => id)).toEqual(expect.arrayContaining(["raise-the-bias", "predict-before-repair"]));
     for (const puzzle of candidates) {
       expect(difficulty(puzzle.rating)).toBe("Starter");
       expect(puzzle.par).toBeLessThanOrEqual(60);
