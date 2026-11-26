@@ -49,7 +49,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("regularization", "Regularization", "regression", "Investigate how constraints can change a model's fit."),
   course("clustering", "Clustering", "unsupervised", "Group similar examples and question what the groups mean."),
   course("anomalies", "Anomaly Detection", "unsupervised", "Find unusual examples and investigate possible false alarms."),
-  course("k-means", "K-means", "clustering", "Move cluster centers and track which examples change groups."),
+  course("k-means", "K-means", "clustering", "Move cluster centers and track which examples change groups.", "f6-k-means"),
   course("hierarchical-clustering", "Hierarchical Clustering", "clustering", "Build a hierarchy of groups from similarities."),
   course("rewards", "Rewards & policies", "reinforcement", "Examine how a reward influences an agent's behavior."),
   course("exploration", "Exploration & exploitation", "reinforcement", "Balance trying new actions against using current evidence."),
