@@ -10,6 +10,7 @@ import {
 } from "../src/core/course-atlas";
 import type { ProgressEvent } from "../src/core/contracts/events";
 import { CourseAtlas } from "../src/components/fundamentals/CourseAtlas";
+import { learningRoute } from "../src/core/learning-route";
 
 const lesson: AtlasLesson = { id: "f2-train-and-break", title: "Train & break a classifier", url: "/fundamentals/f2-train-and-break/", status: "shipped", order: 2 };
 const first: AtlasLesson = { id: "f1-rules-learned-eras", title: "Rules, learned & 3 eras", url: "/fundamentals/f1-rules-learned-eras/", status: "shipped", order: 1 };
@@ -87,7 +88,7 @@ describe("branch layout and progressive disclosure", () => {
   });
 
   it("suggests the first unfinished published lesson without gating later ones", () => {
-    const draft: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", order: 3, status: "draft" };
+    const draft: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", url: "/fundamentals/f3-tokens-next-word/", order: 3, status: "draft" };
     const last: AtlasLesson = { ...lesson, id: "f4-context-window", order: 4 };
     const all = [last, lesson, draft, first];
     const path = atlasLearningPath(all, [done]);
@@ -97,6 +98,15 @@ describe("branch layout and progressive disclosure", () => {
     const firstDone = { ...done, lessonId: first.id };
     expect(atlasLearningPath([first, lesson], [firstDone]).map(({ state }) => state)).toEqual(["done", "next"]);
     expect(atlasLearningPath([first, lesson], [firstDone, done]).map(({ state }) => state)).toEqual(["done", "done"]);
+
+    const draftPuzzle = { id: "draft-puzzle", lesson: draft.url, rating: 1000 };
+    const events = [firstDone, done];
+    const production = learningRoute(path.map(({ lesson }) => lesson), [draftPuzzle], events);
+    const preview = learningRoute(atlasLearningPath(all, events, true).map(({ lesson }) => lesson), [draftPuzzle], events);
+    expect(production.current?.lesson.id).toBe(last.id);
+    expect(production.practice.total).toBe(0);
+    expect(preview.current?.lesson.id).toBe(draft.id);
+    expect(preview.practice.total).toBe(1);
   });
 
   it("renders one primary action and the course map open on the branch with the most labs", () => {

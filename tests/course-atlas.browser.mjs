@@ -61,11 +61,29 @@ const openBranches = (page) => page.locator('.atlas__branches button[aria-expand
 try {
   const desktop = await pageAt(1440, 900);
   const path = desktop.getByRole("region", { name: "Learning path" });
-  const titles = await path.locator("h3").allTextContents();
+  const route = path.getByRole("list", { name: "Fundamentals labs and practice" });
+  const titles = (await route.locator('.route-map__stop[data-kind="lesson"] .route-map__title').allTextContents())
+    .map((title) => title.replace(/\.\s*$/, ""));
   // Lessons are added to the catalog in parallel, so only the start of the path is fixed.
   assert.ok(titles.length >= 5);
   assert.equal(titles[0], "Rules, learned & 3 eras");
-  assert.equal(await path.getByRole("link", { name: "Start lesson 1: Rules, learned & 3 eras" }).getAttribute("href"), firstLesson);
+  const firstStop = route.locator("#stop-f1-rules-learned-eras");
+  assert.equal(await firstStop.getAttribute("aria-current"), "step");
+  assert.equal(await firstStop.getByRole("link", { name: /Lab 1 · Next\s*:\s*Rules, learned & 3 eras\s*\..*Start lesson/ }).getAttribute("href"), firstLesson);
+  // A practice stop follows each lab that has puzzles and links to a puzzle; F1 has none.
+  assert.match(await route.locator("#practice-f2-train-and-break a").getAttribute("href"), /^\/puzzles\/[a-z0-9-]+\/$/);
+  assert.equal(await route.locator("#practice-f1-rules-learned-eras").count(), 0);
+  const centers = await route.locator(".route-map__stop").evaluateAll((stops) =>
+    stops.map((stop) => {
+      const { x, y } = stop.getBoundingClientRect();
+      return { x, y };
+    }),
+  );
+  for (const [i, current] of centers.slice(1).entries()) {
+    const previous = centers[i];
+    assert.ok(current.y > previous.y || (current.y === previous.y && current.x > previous.x),
+      "Desktop stops must read left to right in DOM order.");
+  }
   assert.equal(await desktop.locator('[data-variant="primary"]').count(), 1);
 
   // The course map is open on the page, above the learning path, with one branch opened.
@@ -136,8 +154,8 @@ try {
     { type: "lesson.completed", at: 1, lessonId: "f2-train-and-break", section: "fundamentals" },
   ] })));
   await desktop.reload();
-  await path.getByText(/^1 of \d+ complete$/).waitFor();
-  assert.match(await branches.getByRole("button", { name: /^Machine Learning/ }).textContent(), /1 of 1 done/);
+  await path.getByText(/^1 of \d+ labs complete/).waitFor();
+  assert.match(await branches.getByRole("button", { name: /^Machine Learning/ }).textContent(), /1 of \d+ done/);
   await desktop.close();
 
   // Home links open a branch directly.
@@ -147,7 +165,7 @@ try {
 
   const phone = await pageAt(390, 844, true);
   await noPageOverflow(phone);
-  const steps = await phone.locator(".atlas__step").all();
+  const steps = await phone.locator(".route-map__stop").all();
   assert.ok((await steps[1].boundingBox()).y > (await steps[0].boundingBox()).y);
   const phoneBranch = phone.locator("#map-machine-learning .atlas-tree__branch");
   await phoneBranch.click();
@@ -180,7 +198,7 @@ try {
 
   const withoutScript = await browser.newPage({ javaScriptEnabled: false });
   await withoutScript.goto(url);
-  assert.equal(await withoutScript.getByRole("link", { name: "Start lesson 1: Rules, learned & 3 eras" }).getAttribute("href"), firstLesson);
+  assert.equal(await withoutScript.locator("#stop-f1-rules-learned-eras a").getAttribute("href"), firstLesson);
   assert.equal(await withoutScript.getByRole("list", { name: "Curriculum branches" }).isVisible(), true);
   assert.equal(await withoutScript.getByRole("searchbox").isVisible(), false);
   assert.deepEqual(errors, []);

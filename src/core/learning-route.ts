@@ -36,8 +36,8 @@ interface StopBase<L extends RouteLesson> {
   href: string;
   /** Position on the route, counting practice stops. */
   index: number;
-  /** True when the line from this stop to the next one has been travelled (it lies before where you are). */
-  travelled: boolean;
+  /** True when the line from this stop to the next one has been traveled (it lies before where you are). */
+  traveled: boolean;
 }
 
 export interface LessonStop<L extends RouteLesson = RouteLesson> extends StopBase<L> {
@@ -52,6 +52,8 @@ export interface PracticeStop<L extends RouteLesson = RouteLesson> extends StopB
   puzzles: string[];
   solved: number;
   total: number;
+  /** Its lesson is done but some puzzles aren't solved: recommended, never required. */
+  open: boolean;
 }
 
 export type RouteStop<L extends RouteLesson = RouteLesson> = LessonStop<L> | PracticeStop<L>;
@@ -83,9 +85,9 @@ export function puzzlesByLesson(puzzles: readonly RoutePuzzle[]): Map<string, Ro
  * `nextId` is the lesson the rest of the site calls next (from the learner's
  * plan). `undefined` means "the first unfinished lesson on this route"; `null`
  * means the whole course is finished. One stop at most is "next":
- * - normally the next lesson;
- * - but if the lesson just before it is done and its practice is not, that
- *   practice stop comes first (practice follows the lesson it belongs to);
+ * - the next lesson, matching Home's Continue and each lesson's Up next link
+ *   (practice is recommended, never required; unfinished practice after a
+ *   finished lesson is marked `open`);
  * - when the course is finished (`null`, or `undefined` with every lesson
  *   done), the first unfinished practice stop.
  * A `nextId` that names a lesson outside this route (another section) marks
@@ -105,8 +107,8 @@ export function learningRoute<L extends RouteLesson>(
 
   const stops: RouteStop<L>[] = [];
   lessons.forEach((lesson, position) => {
-    const base = { lesson, number: position + 1, travelled: false };
-    stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, started: started.has(lesson.id),state: done.has(lesson.id) ? "done" : "ahead", href: lesson.url, index: stops.length });
+    const base = { lesson, number: position + 1, traveled: false };
+    stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, started: started.has(lesson.id), state: done.has(lesson.id) ? "done" : "ahead", href: lesson.url, index: stops.length });
     const own = byLesson.get(lesson.url) ?? [];
     if (!own.length) return;
     const solvedHere = own.filter((puzzle) => solved.has(puzzle.id)).length;
@@ -121,6 +123,7 @@ export function learningRoute<L extends RouteLesson>(
       puzzles: own.map((puzzle) => puzzle.id),
       solved: solvedHere,
       total: own.length,
+      open: done.has(lesson.id) && solvedHere < own.length,
     });
   });
 
@@ -132,18 +135,18 @@ export function learningRoute<L extends RouteLesson>(
 
   let current: RouteStop<L> | undefined;
   if (nextLesson) {
-    const before = stops[nextLesson.index - 1];
-    const pendingPractice = before?.kind === "practice" && before.state !== "done" && done.has(before.lesson.id);
-    current = pendingPractice ? before : nextLesson;
+    // Practice is recommended, not required: "next" is the lesson the rest of the site
+    // (Home's Continue, each lesson's Up next) also points to. Skipped practice stays open.
+    current = nextLesson;
   } else if (allLessonsDone && (nextId === undefined || nextId === null)) {
     current = stops.find((stop) => stop.state !== "done");
   }
   if (current) current.state = "next";
 
-  // Lines are travelled up to where you are; with no current stop, up to the last finished one.
+  // Lines are traveled up to where you are; with no current stop, up to the last finished one.
   let frontier = current?.index ?? -1;
   if (!current) stops.forEach((stop) => { if (stop.state === "done") frontier = stop.index; });
-  stops.forEach((stop) => { stop.travelled = stop.index + 1 <= frontier; });
+  stops.forEach((stop) => { stop.traveled = stop.index + 1 <= frontier; });
 
   return { stops, current, ...counts(stops) };
 }
@@ -187,24 +190,4 @@ export function routeSections<L extends RouteLesson, K>(route: LearningRoute<L>,
 /** A gentle left-right weave: 0 at the left of the lane, 1 at the right, six stops per sway. */
 export function weave(index: number): number {
   return Math.round(((1 - Math.cos((index * Math.PI) / 3)) / 2) * 1000) / 1000;
-}
-
-export type SerpentineLink = "right" | "left" | "turn-right" | "turn-left";
-
-/**
- * Where stop `index` of `count` sits on a wide route that runs left to right,
- * turns down, and runs back (boustrophedon), and which way its line leaves.
- * Rows and columns are 1-based for CSS grid. The last stop has no line.
- */
-export function serpentine(index: number, count: number, columns: number) {
-  const row = Math.floor(index / columns);
-  const step = index % columns;
-  const forward = row % 2 === 0;
-  const column = forward ? step : columns - 1 - step;
-  let link: SerpentineLink | undefined;
-  if (index < count - 1) {
-    if (step === columns - 1) link = forward ? "turn-right" : "turn-left";
-    else link = forward ? "right" : "left";
-  }
-  return { row: row + 1, column: column + 1, link };
 }

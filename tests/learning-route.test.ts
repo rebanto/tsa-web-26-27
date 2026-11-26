@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ProgressEvent } from "../src/core/contracts/events";
-import { learningRoute, puzzlesByLesson, routeSections, serpentine, solvedPuzzles, weave, type RoutePuzzle } from "../src/core/learning-route";
+import { learningRoute, puzzlesByLesson, routeSections, solvedPuzzles, weave, type RoutePuzzle } from "../src/core/learning-route";
+import { planPath } from "../src/core/onboarding";
 
 const lesson = (n: number) => ({ id: `f${n}-lesson`, title: `Lesson ${n}`, url: `/fundamentals/f${n}-lesson/` });
 const lessons = [1, 2, 3, 4].map(lesson);
@@ -31,7 +32,7 @@ describe("learning route", () => {
     const route = learningRoute(lessons, puzzles, []);
     expect(summary([])).toEqual(["L1:next", "L2:ahead", "P2:ahead", "L3:ahead", "L4:ahead", "P4:ahead"]);
     expect(route.current?.key).toBe("stop-f1-lesson");
-    expect(route.stops.some((stop) => stop.travelled)).toBe(false);
+    expect(route.stops.some((stop) => stop.traveled)).toBe(false);
   });
 
   it("sends practice to the easiest unsolved puzzle and counts n of m", () => {
@@ -48,10 +49,14 @@ describe("learning route", () => {
     expect([...solvedPuzzles([attempt("a", false), attempt("b", true), attempt("b", false)])]).toEqual(["b"]);
   });
 
-  it("makes the practice for a just-finished lesson the next stop", () => {
-    expect(summary([completed(1), completed(2)])).toEqual(["L1:done", "L2:done", "P2:next", "L3:ahead", "L4:ahead", "P4:ahead"]);
+  it("keeps the next lesson as the next stop and leaves the just-finished lesson's practice open", () => {
+    expect(summary([completed(1), completed(2)])).toEqual(["L1:done", "L2:done", "P2:ahead", "L3:next", "L4:ahead", "P4:ahead"]);
     const route = learningRoute(lessons, puzzles, [completed(1), completed(2)]);
-    expect(route.stops.map((stop) => stop.travelled)).toEqual([true, true, false, false, false, false]);
+    expect(route.stops.map((stop) => stop.traveled)).toEqual([true, true, true, false, false, false]);
+    const practice = route.stops[2]!;
+    expect(practice.kind === "practice" && practice.open).toBe(true);
+    const unopened = route.stops[5]!;
+    expect(unopened.kind === "practice" && unopened.open).toBe(false);
   });
 
   it("moves on once the learner finishes the next lesson, leaving the skipped practice unfinished", () => {
@@ -76,7 +81,7 @@ describe("learning route", () => {
     const route = learningRoute(lessons, puzzles, everything, null);
     expect(route.current).toBeUndefined();
     expect(route.stops.every((stop) => stop.state === "done")).toBe(true);
-    expect(route.stops.map((stop) => stop.travelled)).toEqual([true, true, true, true, true, false]);
+    expect(route.stops.map((stop) => stop.traveled)).toEqual([true, true, true, true, true, false]);
     expect(route.practice).toEqual({ done: 2, total: 2, solved: 3, puzzles: 3 });
   });
 
@@ -121,9 +126,20 @@ describe("route layout helpers", () => {
     expect(Array.from({ length: 7 }, (_, i) => weave(i))).toEqual([0, 0.25, 0.75, 1, 0.75, 0.25, 0]);
   });
 
-  it("lays a wide route out as rows that run alternately left and right", () => {
-    const cells = Array.from({ length: 7 }, (_, i) => serpentine(i, 7, 3));
-    expect(cells.map(({ row, column }) => `${row}.${column}`)).toEqual(["1.1", "1.2", "1.3", "2.3", "2.2", "2.1", "3.1"]);
-    expect(cells.map(({ link }) => link)).toEqual(["right", "right", "turn-right", "left", "left", "turn-left", undefined]);
+  it("keeps final practice in its own section when the next lesson is across the section boundary", () => {
+    const tools = { ...lesson(5), section: "tools" as const };
+    const path = [...lessons.map((item) => ({ ...item, section: "fundamentals" as const })), tools];
+    const events = lessons.map((_, index) => completed(index + 1));
+    const route = learningRoute(planPath(path, "beginning"), puzzles, events);
+    const [fundamentals, toolsSection] = routeSections(route, (item) => item.section);
+    // The next stop is the Tools lesson; Fundamentals' last practice stays open, not "next".
+    expect(fundamentals?.current).toBeUndefined();
+    expect(toolsSection?.current?.key).toBe(`stop-${tools.id}`);
+    const last = fundamentals?.stops.at(-1);
+    expect(last?.kind === "practice" && last.open).toBe(true);
+
+    const toolsFirst = learningRoute(planPath(path, "tools"), puzzles, events);
+    expect(toolsFirst.current?.key).toBe(`stop-${tools.id}`);
+    expect(toolsFirst.stops.some((stop) => stop.traveled)).toBe(false);
   });
 });

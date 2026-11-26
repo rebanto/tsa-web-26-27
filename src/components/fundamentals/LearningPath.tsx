@@ -1,10 +1,9 @@
 import { useId } from "react";
 import type { atlasLearningPath } from "../../core/course-atlas";
-import type { LearningRoute as Route, RouteStop } from "../../core/learning-route";
+import type { LearningRoute as Route, RouteLesson, RouteStop } from "../../core/learning-route";
 import { JumpToCurrent, LearningRoute } from "../path/LearningRoute";
 
 type Path = ReturnType<typeof atlasLearningPath>;
-type Lesson = Path[number]["lesson"];
 
 /** Show "Jump to where you are" once the current stop is this far down the route. */
 const JUMP_AFTER = 3;
@@ -15,12 +14,12 @@ const JUMP_AFTER = 3;
  * what you take apart in it (decorative; the title and status carry the
  * meaning).
  */
-export function LearningPath({ path, route, sample }: { path: Path; route: Route<Lesson>; sample: boolean }) {
+export function LearningPath({ path, route, sample }: { path: Path; route: Route<RouteLesson>; sample: boolean }) {
   const id = useId();
   const courses = new Map(path.map(({ lesson, course }) => [lesson.id, course]));
   const { lessons, practice, current } = route;
 
-  function detail(stop: RouteStop<Lesson>) {
+  function detail(stop: RouteStop) {
     if (stop.kind !== "lesson") return undefined;
     const course = courses.get(stop.lesson.id);
     return {

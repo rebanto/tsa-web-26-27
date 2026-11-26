@@ -9,7 +9,7 @@ import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 import { badges as computeBadges } from "../../core/badges";
 import { useLearningPlan } from "../lesson/CourseResume";
-import { nextLesson } from "../../core/onboarding";
+import { planPath } from "../../core/onboarding";
 import type { PuzzleSummary } from "../../core/puzzles/schema";
 import { puzzleAttempts } from "../../core/puzzles/rating";
 import { summarizePuzzles } from "../../core/puzzles/stats";
@@ -71,12 +71,13 @@ export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: Progr
   const isSample = activeProfile === "sample";
 
   const plan = useLearningPlan();
+  const start = isSample ? "beginning" : plan?.start ?? "beginning";
+  const plannedPath = useMemo(() => planPath(lessons, start), [lessons, start]);
   const summary = useMemo(() => {
     const counts = completion(events, lessons);
     const answers = firstAnswers(events);
     const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
     return {
-      next: nextLesson(lessons, events, isSample ? null : plan),
       profile: ethicsProfile(events),
       xp: totalXp(events),
       rightFirst: answers.filter((a) => a.correct).length,
@@ -90,15 +91,16 @@ export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: Progr
       lessonsDone: SECTIONS.reduce((sum, s) => sum + counts[s].done, 0),
       lessonsTotal: SECTIONS.reduce((sum, s) => sum + counts[s].total, 0),
     };
-  }, [events, lessons, plan, isSample]);
-  const { next, profile, xp, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
+  }, [events, lessons]);
+  const { profile, xp, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
   const lessonIds = useMemo(() => lessons.map((l) => l.id), [lessons]);
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   // One route across the whole course, so the page has one "next" stop; drawn as one part per section.
-  const route = useMemo(() => learningRoute(lessons, practice, events, next?.id ?? null), [lessons, practice, events, next]);
-  const parts = useMemo(() => routeSections(route, (lesson) => lesson.section), [route]);
-  const here = parts.find((part) => part.current)?.current;
+  const route = useMemo(() => learningRoute(plannedPath, practice, events), [plannedPath, practice, events]);
+  const parts = useMemo(() => routeSections(route, (lesson) => lesson.section)
+    .sort((a, b) => SECTIONS.indexOf(a.part) - SECTIONS.indexOf(b.part)), [route]);
+  const here = route.current;
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview");
   const isEmpty = events.length === 0 && !isSample;
 
@@ -118,7 +120,8 @@ export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: Progr
       <div className="pv-resume">
         {here ? <><div><span className="eyebrow">{here.kind === "practice" ? "Next stop" : "Next lesson"}</span>
             <strong>{here.kind === "practice" ? `Practice: ${here.lesson.title}` : here.lesson.title}</strong>
-            {here.kind === "practice" && <p>{here.solved} of {here.total} puzzles solved</p>}
+            {here.kind === "practice" && <p>{here.solved} of {here.total} {plural(here.total, "puzzle")} solved</p>}
+            {here.kind === "practice" && lessonsDone === lessonsTotal && <p>All lessons complete.</p>}
             {isEmpty && <p>Finish this lesson to mark your first step on your route.</p>}</div>
             <div className="pv-resume__actions">
               <a className="button button--primary" href={here.href}>{here.kind === "practice" ? (here.solved ? "Continue practice" : "Start practice") : "Open lesson"} →</a>
