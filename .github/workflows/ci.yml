@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the secret scan reads the whole history
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
@@ -42,3 +44,7 @@ jobs:
         run: npm run check:links
       - name: JS budget (mobile)
         run: npm run check:budget
+      - name: No API keys in the built site
+        run: npm run check:secrets
+      - name: No API keys anywhere in git history
+        run: npm run check:secrets:history
