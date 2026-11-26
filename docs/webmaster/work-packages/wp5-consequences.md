@@ -51,7 +51,7 @@ The sub-question is *What does it change for people?* Tracing each harm to a mec
 - [x] E1–E4 are shipped, each with a `because` link and a "why it happened" step naming the mechanism.
 - [x] No `✓` / `✗` on any ruling. The Ethics Profile changes visibly after one case.
 - [x] Every case cites primary sources; every specimen's origin and permission are recorded.
-- [x] The lesson figures fit at 360px in Chromium touch emulation. The capstone prints on one Letter page. Physical-phone review remains open.
+- [x] The lesson figures fit at 360px in Chromium touch emulation. The capstone prints on one Letter page. Physical-phone review remains open. *2026-11-26: the phone review was replaced by **Chrome device emulation, not a physical device** (team lead decision 2026-11-26). E1–E6 were played to the end by touch on four phone sizes and a tablet. The E6 receipt's dimmed lines now keep AA text contrast ([device pass](../qa-log-2026-11.md#device-and-screen-reader-pass-chrome-emulation-2026-11-26)).*
 
 ## Human-only work
 - Secure and retain permission privately before any future use of student writing or real-person media. The current activities use public-domain books, existing model recordings and original fictional scenarios.

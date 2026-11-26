@@ -48,7 +48,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [x] Link to shipped F3 for next-token prediction and verify the T2 sources.
 - [x] Validate keyboard and touch emulation, including the saved checks and XP. See [360px](../screenshots/t2/t2-mobile-360x800.png) and [1366px](../screenshots/t2/t2-desktop-1366x768.png).
 - [x] Independent agent review of T2 prose, takeaway and philosophy (Claude, November 23).
-- [ ] Physical-phone verification of T2.
+- [x] Physical-phone verification of T2. *2026-11-26: **Chrome device emulation, not a physical device** (team lead decision 2026-11-26). T2 was played to the end by touch on four phone sizes, with the on-screen keyboard simulated while typing a prompt. [Device pass](../qa-log-2026-11.md#device-and-screen-reader-pass-chrome-emulation-2026-11-26).*
 
 ### 4.4 Recordings and tool facts · Wed Nov 25
 - [x] Batch 2: T2–T4 and E1 captures. E2 uses original text scenarios.
@@ -59,7 +59,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 
 ## Exit test
 - [x] T1–T4 are shipped, each with a `because` link and a takeaway explaining the mechanism.
-- [ ] Every lesson matches its row in [mobile.md](../mobile.md#every-p0-figure-on-a-phone) and is playable one-handed.
+- [ ] Every lesson matches its row in [mobile.md](../mobile.md#every-p0-figure-on-a-phone) and is playable one-handed. *2026-11-26: the one-handed half is done in **Chrome device emulation, not a physical device**. T1–T5 were played to the end by touch on four phone sizes ([device pass](../qa-log-2026-11.md#device-and-screen-reader-pass-chrome-emulation-2026-11-26)). The rows in that table predate the lesson experience pages (PR #53), so nobody re-audited each lesson's layout against its row. That half stays open.*
 - [x] The T2–T4 recordings came from the script and show model and date.
 
 ## Human-only work

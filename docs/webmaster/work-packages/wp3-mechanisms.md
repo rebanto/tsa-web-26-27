@@ -72,7 +72,7 @@ Flipping a label is the primary chart interaction. The headline and its position
 ## Exit test
 - [x] F1, F2 and F3 are shipped. Each lesson's `How this works` shows the mechanism or the code behind its figure.
 - [x] Every mechanism id is taught by a shipped lesson, so downstream lessons can ship. *`rules-vs-learned` F1, `learning-from-data` F2, `tokens` and `next-token-probability` F3, `context-window` F4: all shipped (checked 2026-11-24).*
-- [ ] All three demos are fully playable one-handed on a real phone.
+- [x] All three demos are fully playable one-handed on a real phone. *2026-11-26: **Chrome device emulation, not a physical device** (team lead decision 2026-11-26). F1, F2 and F3 (and every other lesson) were played to the end by touch alone at 393, 375, 360 and 412 px wide. The answer button sat in the lower two-thirds of the screen after each pick. [Device pass](../qa-log-2026-11.md#device-and-screen-reader-pass-chrome-emulation-2026-11-26).*
 
 ## Human-only work
 - F2 and F3 prose, checks and takeaways (drafts in [spec.md](../spec.md#every-lesson-mapped)); choosing the headlines and the parallel passage.

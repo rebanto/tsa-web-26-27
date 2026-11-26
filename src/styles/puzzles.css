@@ -8,7 +8,7 @@
 }
 .pz-mast { padding-block: var(--space-6) var(--space-4); border-bottom: 1px solid var(--ink); margin-bottom: var(--space-5); }
 .pz-mast h1 { font-size: var(--step-5); line-height: 1; margin: 0; }
-.pz-nav { display: flex; align-items: center; gap: var(--space-4); }
+.pz-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
 .pz-nav a, .pz-link, .pz-back, .pv-sec__name {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: 600;
 }
@@ -73,6 +73,7 @@
 .pz-player-main, .pz-player-aside, .pz-dashboard-grid > *, .pz-feature-copy { min-width: 0; }
 .pz-player-head { display: flex; justify-content: space-between; align-items: start; gap: var(--space-3); border-bottom: 1px solid var(--ink); padding-bottom: var(--space-4); }
 .pz-player-head h1 { margin: 0; max-width: 24ch; }
+.pz-player-head > :not(.pz-timer) { min-width: 0; } /* the title wraps beside the timer at large text sizes */
 .pz-player-head .eyebrow { color: var(--accent); }
 .pz-timer { flex: none; text-align: right; }
 .pz-timer strong { display: block; font-size: var(--step-1); line-height: 1.25; }

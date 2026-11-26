@@ -7,6 +7,7 @@
 /* ---------- The control in the running head ---------- */
 .running-head .page:has(.running-head__details) {
   display: flex;
+  flex-wrap: wrap; /* large text sizes: Details drops to its own line instead of off the screen */
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
