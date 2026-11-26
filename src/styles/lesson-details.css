@@ -159,7 +159,7 @@
 }
 .details-part pre {
   max-width: 100%;
-  overflow-x: auto;
+  white-space: pre-wrap;
   font-size: 0.8125rem;
 }
 .details-part code {

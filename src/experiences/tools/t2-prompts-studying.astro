@@ -3,6 +3,7 @@
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
 import LessonClose from "../../components/tools/LessonClose.astro";
+import { BalancePractice } from "../../components/tools/BalancePractice";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import { source } from "../../core/content";
 import { recordedOutput } from "../../core/recorded";
@@ -64,6 +65,7 @@ const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
   <nav class="t2w__rounds" aria-label="Rounds on the workbench">
     {rounds.map((round) => <a href={`#t2-${round.id}`}><small>{round.name}</small><span>{round.title}</span></a>)}
     <a href="#t2-golf"><small>Round 3</small><span>Prompt golf</span></a>
+    <a href="#t2-balance"><small>Round 4</small><span>Keep it balanced</span></a>
   </nav>
 
   {rounds.map((round) => (
@@ -111,15 +113,14 @@ const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
   </section>
 
   <section class="t2w__why" aria-label="What changed and how to check it">
-    <div class="t2w__check">
-      <p class="tk-tag">Check the math</p>
-      <div class="t2w__sub" aria-label="Substitution check for x equals 5">
-        <p><span class="mono">3<i>x</i> + 5 = 20</span><small>original</small></p>
-        <p><span class="mono">3(5) + 5</span><small>put in x = 5</small></p>
-        <p><span class="mono">15 + 5 = 20</span><small>both sides match ✓</small></p>
-      </div>
+    <section class="t2w__round" id="t2-balance" aria-labelledby="t2-balance-title">
+      <header class="t2w__round-head">
+        <p class="tk-tag">Round 4</p>
+        <h2 id="t2-balance-title">Keep it balanced</h2>
+      </header>
       <div class="tk-prose" set:html={prose.get("Check the math")} />
-    </div>
+      <BalancePractice client:visible />
+    </section>
     <div class="t2w__changed">
       <p class="tk-tag">Explain what changed</p>
       <div class="tk-prose" set:html={prose.get("Explain what changed")} />

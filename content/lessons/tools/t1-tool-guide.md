@@ -22,7 +22,16 @@ figure:
   number: "4.6"
   title: "Compare how tools answer school questions"
   composition: annotated-specimen
-  demo: false
+  demo: true
+  howItWorks:
+    summary: The assignment rule filters the tool matches before the task does.
+    blocks:
+      - text: No AI clears every match. Checking only sets the first step to doing the work by hand and clears the matches for drafting and brainstorming. The cards come from the same tool catalog in all three modes.
+      - code: |
+          const fits = rule === "none" || (rule === "check" && task === "general-chat")
+            ? []
+            : filterTools(specs, task);
+        lang: js
   config:
     initialTask: study-from-notes
     specs:
@@ -140,8 +149,8 @@ You have ten minutes before class. Do you need a practice question, a page you c
 
 <!-- step: Compare the tools -->
 
-1. **Choose a school task.** Try **Find a source** for the opening question.
-2. **Read How to verify** on a tool's card. Switch tasks and compare how you'd check each answer.
+1. **Try a teacher's assignment rule.** Choose **Find a source**, then switch between the three rules for a sample library report.[@bloomfield-hills-ai-guidance]
+2. **Compare the plans.** Which rules let you use a tool, and when? On a matching card, read **How to verify**.
 
 <!-- figure -->
 
@@ -153,6 +162,4 @@ You have ten minutes before class. Do you need a practice question, a page you c
 
 <!-- step: Match the assignment -->
 
-If your teacher asks for your own reaction without AI, start with the chapter. Pick a line that made you pause and write down why.
-
-In the Matchmaker, pick what fits the assignment.
+Read each assignment's rule before choosing how to do the work.
