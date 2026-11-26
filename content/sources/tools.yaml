@@ -66,6 +66,7 @@
   kind: web
   title: "Perplexity | AI for the Curious"
   authors: [Perplexity AI]
+  organizationAuthors: [Perplexity AI]
   url: https://www.perplexity.ai/hub
   accessed: "2026-11-26"
   checkedOn: "2026-11-26"
@@ -77,6 +78,7 @@
   kind: web
   title: Perplexity Terms of Service
   authors: [Perplexity AI]
+  organizationAuthors: [Perplexity AI]
   container: "Perplexity Legal"
   url: https://www.perplexity.ai/hub/legal/terms-of-service
   accessed: "2026-11-26"
@@ -89,6 +91,7 @@
   kind: web
   title: Data Collection at Perplexity
   authors: [Perplexity AI]
+  organizationAuthors: [Perplexity AI]
   year: 2026
   container: "Perplexity Help Center"
   url: https://www.perplexity.ai/help-center/en/articles/11564572-data-collection-at-perplexity
@@ -102,6 +105,7 @@
   kind: web
   title: Which Perplexity Subscription Plan is right for you?
   authors: [Perplexity AI]
+  organizationAuthors: [Perplexity AI]
   container: "Perplexity Help Center"
   url: https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you
   accessed: "2026-11-26"
@@ -153,6 +157,7 @@
   kind: web
   title: "Wolfram|Alpha Step-by-Step Solutions"
   authors: [Wolfram Research]
+  organizationAuthors: [Wolfram Research]
   container: "Wolfram|Alpha"
   url: https://www.wolframalpha.com/pro/step-by-step-math-solver
   accessed: "2026-11-26"
@@ -165,6 +170,7 @@
   kind: web
   title: "Technology Services"
   authors: [Bloomfield Hills Schools]
+  organizationAuthors: [Bloomfield Hills Schools]
   container: "Bloomfield Hills Schools, Student Acceptable Use"
   url: https://www.bloomfield.org/academics/instructional-technology
   accessed: "2026-11-26"
@@ -201,6 +207,7 @@
   kind: web
   title: Text generation
   authors: [Hugging Face]
+  organizationAuthors: [Hugging Face]
   container: Transformers v4.57.3 documentation
   url: https://huggingface.co/docs/transformers/v4.57.3/en/llm_tutorial
   accessed: "2026-11-26"
@@ -308,6 +315,7 @@
   kind: web
   title: "Wolfram|Alpha Examples: Algebra"
   authors: [Wolfram Research]
+  organizationAuthors: [Wolfram Research]
   container: "Wolfram|Alpha"
   url: https://www.wolframalpha.com/examples/mathematics/algebra
   accessed: "2026-11-26"
@@ -356,6 +364,7 @@
   kind: web
   title: "Wolfram Privacy Policy"
   authors: [Wolfram Research]
+  organizationAuthors: [Wolfram Research]
   container: "Wolfram Terms of Use and Licensing"
   url: https://legal.wolfram.com/privacy/wolfram-privacy-policy/
   accessed: "2026-11-26"
@@ -368,6 +377,7 @@
   kind: web
   title: "LLM01:2025 Prompt Injection"
   authors: [OWASP Gen AI Security Project]
+  organizationAuthors: [OWASP Gen AI Security Project]
   year: 2025
   container: OWASP Top 10 for LLM Applications 2025
   url: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
@@ -381,6 +391,7 @@
   kind: web
   title: "LLM07:2025 System Prompt Leakage"
   authors: [OWASP Gen AI Security Project]
+  organizationAuthors: [OWASP Gen AI Security Project]
   year: 2025
   container: OWASP Top 10 for LLM Applications 2025
   url: https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/
@@ -418,6 +429,7 @@
   kind: web
   title: "Prompt injection is not SQL injection (it may be worse)"
   authors: [Dave Chismon, UK National Cyber Security Centre]
+  organizationAuthors: [UK National Cyber Security Centre]
   year: 2025
   container: NCSC blog
   url: https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection
@@ -431,6 +443,7 @@
   kind: web
   title: "How Microsoft defends against indirect prompt injection attacks"
   authors: [Andrew Paverd, Microsoft Security Response Center]
+  organizationAuthors: [Microsoft Security Response Center]
   year: 2025
   container: MSRC blog
   url: https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks

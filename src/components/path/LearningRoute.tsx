@@ -51,6 +51,7 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
         const next = stops[position + 1];
         const rowEnd = (position + 1) % columns === 0;
         const name = nounOf(noun, stop);
+        const title = stop.kind === "lesson" ? stop.lesson.title : `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`;
         const extra = detail?.(stop);
         const from = weave(position) * 100;
         const to = weave(position + 1) * 100;
@@ -75,8 +76,8 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
                   <span className="visually-hidden">: </span>
                 </span>
                 <span className="route-map__title">
-                  {stop.kind === "lesson" ? stop.lesson.title : `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`}
-                  <span className="visually-hidden">. </span>
+                  {title}
+                  <span className="visually-hidden">{/[.!?]$/.test(title) ? " " : ". "}</span>
                 </span>
                 {extra?.lines}
                 {stop.state === "next" && (

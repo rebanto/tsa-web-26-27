@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { answerKey } from "../src/components/checks/answer-keys";
 import { passing, thresholdAt, thresholdKey } from "../src/components/compositions/threshold";
 import { figureLabel, sectionPosition } from "../src/core/lesson-numbers";
+import { Source } from "../src/core/contracts/registry";
 import { whereThisShowsUp, whyItHappens } from "../src/core/mechanisms";
 import { citeSourcesInHtml, shortCitation, sourceNoteHtml, type NoteSource } from "../src/core/source-notes";
 
@@ -41,8 +42,10 @@ describe("lesson numbering", () => {
   it("numbers by position among the lessons on this build, never by a gap", () => {
     expect(sectionPosition({ id: "f3", section: "fundamentals" }, all)).toBe(2);
     expect(sectionPosition({ id: "e3", section: "ethics" }, all)).toBe(1);
-    expect(figureLabel({ id: "f1", section: "fundamentals" }, all)).toBe("Fig. 1.1");
-    expect(figureLabel({ id: "e3", section: "ethics" }, all)).toBe("Fig. 3.1");
+  });
+
+  it("keeps the figure number declared by the lesson", () => {
+    expect(figureLabel({ number: "4.2" })).toBe("Fig. 4.2");
   });
 });
 
@@ -73,6 +76,25 @@ describe("source notes", () => {
     expect(html).toContain('href="/references/#weizenbaum-1976"');
     expect(html).toContain("Computer Power &amp; Human Reason");
     expect(html).not.toContain("<script");
+  });
+
+  it("uses explicit group credits for mixed bylines ahead of the fallback", () => {
+    const authors = ["Jordan Paris", "Example Press"];
+    const group = Source.parse({
+      id: "example-credit",
+      kind: "book",
+      title: "Example title",
+      authors,
+      organizationAuthors: ["Example Press"],
+      verified: false,
+    });
+    expect(shortCitation(group)).toBe("Paris & Example Press");
+    expect(Source.safeParse({ ...group, organizationAuthors: ["Typo Press"] }).success).toBe(false);
+  });
+
+  it("uses the punctuation already at the end of a citation, title or container", () => {
+    const source = { ...weizenbaum, authors: ["A B", "C D", "E F"], year: undefined, title: "A question?", container: "Example Inc." };
+    expect(sourceNoteHtml({ source, n: 1 })).toContain("B et al.</a> <cite>A question?</cite> Example Inc.");
   });
 
   it("turns [@id] in lesson HTML into numbered notes and leaves code alone", () => {

@@ -228,7 +228,7 @@ function DrawingBoard({ picture, drawingName, onPaint, onPreset }: {
           className="conv-grid conv-grid--draw"
           role="grid"
           tabIndex={0}
-          aria-label={`Drawing, ${SIZE} by ${SIZE} pixels. Arrow keys move, Space paints with the ${PENS[pen]!.label.toLowerCase()} pen, Shift with an arrow paints as it moves.`}
+          aria-label={`Drawing, ${SIZE} by ${SIZE} pixels. Use the arrow keys to move and Space to paint with the ${PENS[pen]!.label.toLowerCase()} pen. Hold Shift while pressing an arrow key to paint as you move.`}
           aria-activedescendant={`${id}-px-${cursor}`}
           data-focused={focused || undefined}
           onPointerDown={onPointerDown}

@@ -25,7 +25,7 @@ const inLessons = path
   .filter(({ lesson }) => lesson.data.figure.demo)
   .map(({ p, lesson }) => ({
     href: p.url,
-    number: figureLabel(p, path),
+    number: figureLabel(lesson.data.figure),
     title: lesson.data.figure.title,
     lesson: lesson.data.title,
     section: SECTION_INFO[lesson.data.section].name,

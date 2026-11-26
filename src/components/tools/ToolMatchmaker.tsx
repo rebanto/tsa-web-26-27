@@ -53,7 +53,7 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
         ) : rule === "check" ? (
           <p><strong>Do the work yourself first.</strong> {CHECK_ONLY[task]}</p>
         ) : (
-          <p><strong>{fits.length} of {specs.length}</strong> {fits.length === 1 ? "tool is" : "tools are"} built for "{jobLabel}".</p>
+          <p>For “{jobLabel},” the matchmaker found <strong>{fits.length} of {specs.length}</strong> tools.</p>
         )}
       </div>
       <fieldset className="mm__jobs">

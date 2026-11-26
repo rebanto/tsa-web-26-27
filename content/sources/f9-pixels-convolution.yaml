@@ -5,6 +5,7 @@
   kind: web
   title: "Image Classification"
   authors: [Stanford CS231n]
+  organizationAuthors: [Stanford CS231n]
   container: "CS231n: Deep Learning for Computer Vision, Stanford University"
   url: https://cs231n.github.io/classification/
   accessed: "2026-11-26"
@@ -16,6 +17,7 @@
   kind: web
   title: "Convolutional Neural Networks (CNNs / ConvNets)"
   authors: [Stanford CS231n]
+  organizationAuthors: [Stanford CS231n]
   container: "CS231n: Deep Learning for Computer Vision, Stanford University"
   url: https://cs231n.github.io/convolutional-networks/
   accessed: "2026-11-26"

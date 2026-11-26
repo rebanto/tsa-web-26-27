@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { PlayItem, Verdict } from "../../core/play/catalog";
 import { createCrowd, type CrowdStat, type CrowdStatus } from "../../core/play/crowd";
-import { buildRound } from "../../core/play/round";
+import { buildRound, ROUND_SIZE } from "../../core/play/round";
 import { bestKey, EMPTY_RUN, formatTime, recordGuess, shareText, summarize, type RunState } from "../../core/play/score";
 
 interface Props {
@@ -244,7 +244,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
         <section className="hoa-intro" aria-labelledby="hoa-intro-title">
           <h2 id="hoa-intro-title" className="hoa-intro__title">Who wrote each text?</h2>
           <p className="hoa-intro__lede">
-            Guess who wrote each of the ten texts. Some came from published writers. We recorded the rest from an AI model.{" "}
+            Guess who wrote each text. A round has up to {ROUND_SIZE} texts. Some came from published writers. We recorded the rest from an AI model.{" "}
             <a href={lessonHref}>Writing style is a weak clue</a>. After each guess, check the source to see who wrote it.
           </p>
           <ul className="hoa-keys" aria-label="Keyboard shortcuts">

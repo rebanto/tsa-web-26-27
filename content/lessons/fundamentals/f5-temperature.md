@@ -52,7 +52,7 @@ figure:
 checks:
   - id: f5-check-order
     type: multiple-choice
-    prompt: "For “Students learn best when they…”, you slide from 0.2 to 1.5. What happens to the five listed tokens?"
+    prompt: "You slide from 0.2 to 1.5 for “Students learn best when they…”. What happens to the five listed tokens?"
     payload:
       options:
         - "They keep the same order, but the top token’s lead shrinks."
@@ -94,7 +94,7 @@ The model from Lesson 3 gives every possible next [token](/cheat-sheet/#term-tok
 
 Below 1, the gaps between scores grow, so the top token gets even more likely. Above 1, the gaps shrink: the top token loses chance, and the many rare tokens gain. The order never changes. At 1.5, “are” still leads, but all the other tokens together get 72%. Each one is unlikely, but together they take most of the chance.
 
-When the model is sure, like “Paris”, the top token stays far ahead even at 1.5.
+When the model strongly favors a token such as “Paris,” that token stays far ahead even at 1.5.
 
 <!-- step: Roll the dice -->
 

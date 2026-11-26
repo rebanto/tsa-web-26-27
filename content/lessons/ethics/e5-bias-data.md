@@ -93,6 +93,6 @@ Decide which mistake matters more and who it affects. Use the [Five Ethical Lens
 
 <!-- step: Grades and languages -->
 
-ETS trained e-rater to predict human scores. In one study its average for argument essays written at test centers in China was above the human average. For African American test takers, it was below. ETS researchers found that e-rater appeared to give extra weight to organization and development. Both are linked to essay length.[@ramineni-williamson-2018]
+ETS trained e-rater to predict human scores. In one study, its average for argument essays written at test centers in China was above the human average. For African American test takers, it was below. ETS researchers found that e-rater appeared to give extra weight to organization and development. Both are linked to essay length.[@ramineni-williamson-2018]
 
 The text used to train a tokenizer shapes its vocabulary. If billing is per token, a translation that takes twice as many tokens costs twice as much to process as input.[@petrov-2023]
