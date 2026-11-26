@@ -47,6 +47,6 @@ Practice answers (`practice.answered`) are a newer event type in the same versio
 
 ## Mechanism gaps and remaining choices
 
-F3 must ship before E3 under the current link. Context windows, human-approval training, retrieval and voice/face generation still need accurately sourced teaching coverage before dependent lessons ship. Explain needed context in place until a reviewed Fundamentals home exists; do not add unverified mechanism ids or pretend a nearby mechanism explains it.
+F3 must ship before E3 under the current link. F4 now teaches the context window. Human-approval training, retrieval and voice/face generation still need accurately sourced Fundamentals coverage. Explain needed context in place until a reviewed Fundamentals home exists; do not add unverified mechanism ids or pretend a nearby mechanism explains it.
 
 No framework, host, name, roles, deadlines or optional live-model service is approved by these shared-rule changes. See the [roadmap](../roadmap.md) for Webmaster scope and open decisions. The [Software Development roadmap](https://github.com/sreyassabbani/tsa-sd-26-27/blob/main/docs/roadmap.md#software-development-is-a-separate-decision) tracks that entry’s concept decision.
