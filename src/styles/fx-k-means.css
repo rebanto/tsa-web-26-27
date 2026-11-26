@@ -42,18 +42,23 @@
 .k-means__picker input { accent-color: var(--accent); margin: 0; }
 
 .k-means__plot {
-  display: block;
+  position: relative;
   inline-size: min(100%, 27rem);
   margin-inline: auto;
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-2);
   background: var(--paper-raised);
   color: var(--ink);
+}
+.k-means__plot-target {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   cursor: crosshair;
   touch-action: manipulation;
 }
-.k-means__plot:disabled { opacity: 1; cursor: default; }
 .k-means__plot svg { display: block; inline-size: 100%; block-size: auto; }
 .k-means__plot text { fill: var(--ink); font-size: 11px; }
 .k-means__grid line { stroke: var(--rule); stroke-width: 0.8; }
@@ -104,6 +109,11 @@
 .k-means__practice p:empty { display: none; }
 .k-means .disclosure .k-means__table { margin-block: var(--space-3); }
 .fx-k-means:not(:has([data-f6-ready])) .fx-end { display: none; }
+body:has(.fx-k-means) #details-how pre {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 @media (min-width: 600px) {
   .k-means__sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); }

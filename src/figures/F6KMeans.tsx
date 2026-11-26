@@ -179,7 +179,7 @@ export function F6KMeans({ lessonId }: { lessonId: string }) {
           </tbody>
         </table>
       )}
-      {mayReveal && <p>Compare the totals. A smaller total means points sit closer to their centers overall, in squared distance. Reveal the species to see what those groups mean.</p>}
+      {mayReveal && !revealed && <p>A smaller total means a tighter fit to these measurements. Reveal the species to see which penguins landed together.</p>}
       {revealed && groups && <Agreement groups={groups} k={centers.length} />}
 
       <details className="disclosure">

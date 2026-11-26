@@ -46,7 +46,7 @@ export function PenguinPlot({
   }
 
   return (
-    <button type="button" className="k-means__plot" aria-label={`Place center ${groupName(selected)} on the plot. Use the sliders with a keyboard.`} disabled={!canPlace} onClick={place}>
+    <div className="k-means__plot">
       <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         {ticks.map((tick) => (
           <g key={tick} className="k-means__grid">
@@ -83,7 +83,10 @@ export function PenguinPlot({
           );
         })}
       </svg>
-    </button>
+      {canPlace && (
+        <button type="button" className="k-means__plot-target" aria-label={`Place center ${groupName(selected)} on the plot. Use the sliders with a keyboard.`} onClick={place} />
+      )}
+    </div>
   );
 }
 

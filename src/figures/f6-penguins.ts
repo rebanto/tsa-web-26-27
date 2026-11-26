@@ -1,8 +1,8 @@
-// cspell:ignore palmerpenguins extdata
+// cspell:ignore palmerpenguins extdata Adélie
 // palmerpenguins v0.1.0, inst/extdata/penguins.csv (CC0).
 // Original data row (1-based), bill length (mm), flipper length (mm), species index.
 // Rows missing either length are omitted. Species indices are for the reveal only.
-export const PENGUIN_SPECIES = ["Ad?lie", "Chinstrap", "Gentoo"] as const;
+export const PENGUIN_SPECIES = ["Adélie", "Chinstrap", "Gentoo"] as const;
 
 export const PENGUIN_ROWS: readonly (readonly [number, number, number, 0 | 1 | 2])[] = [
   [1, 39.1, 181, 0],

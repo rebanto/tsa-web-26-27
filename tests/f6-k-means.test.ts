@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { FUNDAMENTALS_COURSES } from "../src/core/course-atlas";
 import { assign, millimeters, PENGUIN_POINTS, speciesCounts, squaredDistanceTotal, STARTS, update } from "../src/figures/f6-k-means";
-import { PENGUIN_ROWS } from "../src/figures/f6-penguins";
+import { PENGUIN_ROWS, PENGUIN_SPECIES } from "../src/figures/f6-penguins";
 
 describe("F6 k-means", () => {
   it("standardizes the 342 retained measurement pairs and preserves the original units and species", () => {
     const rowIds = new Set(PENGUIN_ROWS.map(([id]) => id));
     expect(Array.from({ length: 344 }, (_, i) => i + 1).filter((id) => !rowIds.has(id))).toEqual([4, 272]);
     expect(PENGUIN_POINTS).toHaveLength(342);
+    expect(PENGUIN_SPECIES).toEqual(["Adélie", "Chinstrap", "Gentoo"]);
     for (const axis of ["x", "y"] as const) {
       const values = PENGUIN_POINTS.map((p) => p[axis]);
       expect(values.reduce((sum, value) => sum + value, 0) / values.length).toBeCloseTo(0, 10);
