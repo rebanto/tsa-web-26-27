@@ -33,6 +33,8 @@ const MAX_HISTORY = 201;
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lerp = (a: Params, b: Params, t: number): Params => ({ w1: a.w1 + (b.w1 - a.w1) * t, w2: a.w2 + (b.w2 - a.w2) * t, b: a.b + (b.b - a.b) * t });
 const ease = (t: number) => 1 - (1 - t) ** 3;
+/** A factor in a product: negatives in parentheses. */
+const paren = (v: number) => (Number(v.toFixed(1)) < 0 ? `(${fmt(v)})` : fmt(v));
 const rateText = (r: number) => (r < 1 ? String(r) : r.toFixed(0));
 
 export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7NeuronDemoProps) {
@@ -186,7 +188,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
             <NeuronDiagram params={shown} point={selected} />
             <p className="nw__eq mono" aria-live="polite">
               <span>z = w₁·x₁ + w₂·x₂ + b</span>
-              <span>= {fmt(current.w1)}×{fmt(selected.x1)} {signed(current.w2 * selected.x2, 2)} {signed(current.b)} = {fmt(z, 2)}</span>
+              <span>= {paren(current.w1)}×{paren(selected.x1)} + {paren(current.w2)}×{paren(selected.x2)} {signed(current.b)} = {fmt(z, 2)}</span>
               <span className="nw__eq-out">σ(z) = {fmt(p, 2)} → says {labelName(verdict)}. {pointName(selected)} is {labelName(selected.y)}: {verdict === selected.y ? "right" : "wrong"}.</span>
             </p>
           </div>
@@ -292,7 +294,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
           <details className="disclosure nw__landscape" onToggle={(e) => setLandscape(e.currentTarget.open)}>
             <summary>Optional: see the loss landscape</summary>
             <p className="nw__land-note">
-              Every spot on this map is one pair of weights, shaded by its loss. Darker is lower. Each step moves downhill. The bias is held at its current value, so the map redraws when b changes.
+              Every spot on this map is one pair of weights, shaded by its loss. Stronger color means lower loss. Each step moves downhill. The bias is held at its current value, so the map redraws when b changes.
             </p>
             {landscape && <Landscape points={POINTS} params={shown} path={history} />}
           </details>

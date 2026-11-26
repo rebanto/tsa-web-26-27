@@ -28,15 +28,15 @@ figure:
   howItWorks:
     summary: "Everything here runs in your browser: the toy points, the neuron, the loss, its exact gradient and every step of gradient descent (src/figures/f7-neuron.ts). No model is recorded or called."
     blocks:
-      - code: "z = w₁ × x₁ + w₂ × x₂ + b\noutput = σ(z) = 1 / (1 + e^(−z))   // says filled when output ≥ 0.5, which is when z ≥ 0"
+      - code: "z = w₁ × x₁ + w₂ × x₂ + b\noutput = σ(z)\n       = 1 / (1 + e^(−z))"
         lang: text
-        caption: "One neuron. The line on the chart is every point where z = 0. The shaded side is where z > 0."
-      - code: "loss = average over the 16 points of\n  −ln(output)       for a filled point\n  −ln(1 − output)   for a hollow point"
+        caption: "One neuron. It says filled when its output is 0.5 or more, which is when z ≥ 0. The line on the chart is every point where z = 0."
+      - code: "loss = average of\n  −ln(output)      if filled\n  −ln(1 − output)  if hollow"
         lang: text
         caption: "Log loss with the natural log, as in Lesson 2. The code computes it as ln(1 + e^z) − label × z, the same number without rounding to 0 or infinity."
-      - code: "for each of w₁, w₂ and b:\n  slope = average over the points of (output − label) × the input it multiplies (1 for b)\n  new value = value − learning rate × slope\n// all three move at once, using the slopes from before the step"
+      - code: "slope(w₁) = avg((out − y) × x₁)\nslope(w₂) = avg((out − y) × x₂)\nslope(b)  = avg(out − y)\nw₁ ← w₁ − rate × slope(w₁)\nw₂ ← w₂ − rate × slope(w₂)\nb  ← b − rate × slope(b)"
         lang: text
-        caption: "One step of gradient descent with the exact gradient of the loss above. The tests compare every slope against tiny nudges to the weights (finite differences)."
+        caption: "One step of gradient descent with the exact gradient of the loss above: out is the neuron’s output, y the label (1 filled, 0 hollow), averaged over the 16 points. All three numbers move at once, using the slopes from before the step. The tests compare every slope against tiny nudges to the weights (finite differences)."
       - text: "The 16 toy points are made by code, not measured. A seeded random number generator (mulberry32, seed 7) draws x₁ and x₂ between −1.8 and 1.8, rounded to one decimal. A point is filled when x₁ + 0.6 × x₂, plus a random nudge between −0.6 and 0.6, is above 0. The nudges put a few points on the wrong side, so no straight line gets all 16 right. The best line gets 14. The lowest possible loss, about 0.29, gets 13."
       - text: "The neuron starts at w₁ = −1, w₂ = 1, b = 0.5 (loss 1.01, 6 of 16 right). The learning rate snaps to 0.1, 0.3, 1, 3, 10 or 20. From the start, rates up to 3 lower the loss on every step, and 0.1 is still above 0.6 after 20 steps. At 20, the first step raises the loss and it keeps bouncing. If a step would take a number past the sliders’ range (−10 to 10), the figure stops instead of taking it."
       - text: "Take one step and Run 20 steps glide the line from each position to the next. With reduced motion on, it jumps. Moving a slider by hand starts a new loss curve from where you left it."
