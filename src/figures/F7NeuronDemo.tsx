@@ -194,7 +194,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
           </div>
           <details className="disclosure nw__table">
             <summary>The points as a table</summary>
-            <div className="nw__scroll">
+            <div className="nw__scroll" tabIndex={0} role="region" aria-label="Points table, scrolls sideways">
               <table className="table">
                 <caption>Each point, its weighted sum z and the neuron’s output σ(z)</caption>
                 <thead><tr><th scope="col">Point</th><th scope="col" className="num">x₁</th><th scope="col" className="num">x₂</th><th scope="col">Label</th><th scope="col" className="num">z</th><th scope="col" className="num">σ(z)</th><th scope="col">Neuron</th></tr></thead>
@@ -272,7 +272,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
           />
           <details className="disclosure nw__table">
             <summary>Every step as a table</summary>
-            <div className="nw__scroll">
+            <div className="nw__scroll" tabIndex={0} role="region" aria-label="Steps table, scrolls sideways">
               <table className="table">
                 <caption>Weights, bias and loss after each step</caption>
                 <thead><tr><th scope="col" className="num">Step</th><th scope="col" className="num">w₁</th><th scope="col" className="num">w₂</th><th scope="col" className="num">b</th><th scope="col" className="num">Loss</th></tr></thead>

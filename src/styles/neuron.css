@@ -1,6 +1,6 @@
 /* F7 figure 4.7: one neuron (src/figures/F7NeuronDemo.tsx, F7XorDemo.tsx, F7NeuronParts.tsx). Built at 360px first. */
 .nw { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-.nw > *, .nw__panels > *, .nw__stage > * { min-width: 0; }
+.nw > *, .nw__panels > *, .nw__stage > *, .nw__panel > *, .nw__layer > * { min-width: 0; }
 .nw__stage, .nw__panels, .nw__panel { display: grid; gap: var(--space-4); align-content: start; }
 .nw__panels { gap: var(--space-6); }
 .nw__panel { padding-top: var(--space-4); border-top: var(--hairline); }
@@ -109,6 +109,7 @@
 
 .nw__table, .nw__landscape { max-width: 100%; }
 .nw__scroll { max-width: 100%; overflow-x: auto; }
+.nw__scroll:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .nw__scroll .table { font-size: var(--step--1); }
 
 /* ---- Landscape ---- */
