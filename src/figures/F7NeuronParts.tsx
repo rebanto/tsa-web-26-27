@@ -169,11 +169,13 @@ export function NeuronDiagram({ params, point }: { params: Params; point: Pick<T
 
 interface LossCurveProps {
   losses: number[];
+  firstStep: number;
+  rises: number;
   summary: string;
 }
 
 /** Loss after each step, from 0. Straight segments between the measured steps. */
-export function LossCurve({ losses, summary }: LossCurveProps) {
+export function LossCurve({ losses, firstStep, rises, summary }: LossCurveProps) {
   const id = useId();
   const top = Math.max(1.2, Math.ceil(Math.max(...losses) * 2) / 2);
   const span = Math.max(20, Math.ceil((losses.length - 1) / 10) * 10);
@@ -181,7 +183,10 @@ export function LossCurve({ losses, summary }: LossCurveProps) {
   const y = (v: number) => 50 - (v / top) * 50;
   return (
     <figure className="nw-curve">
-      <figcaption className="nw-curve__caption" id={`${id}-cap`}>Loss after each step <span className="nw-curve__n">n = {losses.length} {losses.length === 1 ? "position" : "positions"}</span></figcaption>
+      <figcaption className="nw-curve__caption" id={`${id}-cap`}>
+        Loss after each step <span className="nw-curve__n">n = {losses.length} {losses.length === 1 ? "position" : "positions"}</span>
+        {losses.length > 1 && <span className="nw-curve__n">Loss rose in {rises} of {losses.length - 1} steps shown</span>}
+      </figcaption>
       <svg viewBox="-11 -4 115 64" role="img" aria-labelledby={`${id}-title`}>
         <title id={`${id}-title`}>{summary}</title>
         <rect x="0" y="0" width="100" height="50" className="nw-chart__bg" />
@@ -192,7 +197,7 @@ export function LossCurve({ losses, summary }: LossCurveProps) {
           </g>
         ))}
         {[0, span / 2, span].map((t) => (
-          <text key={t} x={x(t)} y="56.5" textAnchor="middle" className="nw-chart__tick">{t}</text>
+          <text key={t} x={x(t)} y="56.5" textAnchor={t === span ? "end" : "middle"} className="nw-chart__tick">{firstStep + t}</text>
         ))}
         {losses.length > 1 && <polyline points={losses.map((v, i) => `${x(i)},${y(v)}`).join(" ")} className="nw-curve__line" />}
         {losses.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === losses.length - 1 ? 1.6 : 0.9} className="nw-curve__dot" data-last={i === losses.length - 1 || undefined} />)}

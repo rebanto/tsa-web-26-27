@@ -86,17 +86,17 @@
   lessons: [f7-neurons-weights]
 
 - term: Weight
-  short: A number a neuron multiplies one input by. A big weight makes that input matter more; a negative one makes it push the output the other way.
+  short: A number a neuron multiplies one input by. A weight farther from zero makes that input count more in the sum. A negative weight flips the sign of its contribution.
   seeAlso: [Neuron, Gradient descent]
   lessons: [f7-neurons-weights]
 
 - term: Gradient descent
   short: Training by small steps. Work out which way each weight would lower the loss, move every weight a little that way, and repeat.
-  long: The size of each step is the learning rate. Too small and training crawls. Too big and a step can jump past the low point and make the loss worse.
+  long: The learning rate scales each step. Too small and training crawls. Too big and a step can jump past the low point and make the loss worse.
   seeAlso: [Weight, Learning rate, Log loss]
   lessons: [f7-neurons-weights]
 
 - term: Learning rate
-  short: How big a step gradient descent takes each time. It multiplies the slope before the weights move.
+  short: The number that scales each gradient descent step. It multiplies the slope before the weights move.
   seeAlso: [Gradient descent]
   lessons: [f7-neurons-weights]

@@ -7,7 +7,7 @@
  * The lesson prose for each part arrives as the named slots `tune` and `steps`.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { PredictChoice, usePrediction } from "../components/lesson/PredictChoice";
+import { PredictChoice, useValidPrediction } from "../components/lesson/PredictChoice";
 import {
   BIAS_MAX, DEFAULT_RATE, RATES, START, TOY_POINTS, WEIGHT_MAX,
   correctCount, inRange, loss, output, predicted, step, weightedSum,
@@ -29,6 +29,11 @@ const TWEEN_MS = 240;
 const PAUSE_MS = 90;
 /** The longest history the curve keeps. */
 const MAX_HISTORY = 201;
+interface Position {
+  params: Params;
+  step: number;
+  rate?: number;
+}
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lerp = (a: Params, b: Params, t: number): Params => ({ w1: a.w1 + (b.w1 - a.w1) * t, w2: a.w2 + (b.w2 - a.w2) * t, b: a.b + (b.b - a.b) * t });
@@ -39,10 +44,10 @@ const rateText = (r: number) => (r < 1 ? String(r) : r.toFixed(0));
 
 export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7NeuronDemoProps) {
   const id = useId();
-  const prediction = usePrediction(lessonId);
+  const prediction = useValidPrediction(lessonId, choices.length);
   // `shown` is what's drawn (it glides during a step); `history` holds the real positions.
   const [shown, setShown] = useState<Params>(START);
-  const [history, setHistory] = useState<Params[]>([START]);
+  const [history, setHistory] = useState<Position[]>([{ params: START, step: 0 }]);
   const [rateIndex, setRateIndex] = useState<number>(RATES.indexOf(DEFAULT_RATE as (typeof RATES)[number]));
   const [selectedId, setSelectedId] = useState("p8");
   const [running, setRunning] = useState(false);
@@ -53,13 +58,15 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
   /** The latest real position, so a stopped glide can snap to it. */
   const latest = useRef<Params>(START);
 
-  const current = history.at(-1)!;
+  const last = history.at(-1)!;
+  const current = last.params;
   const rate = RATES[rateIndex]!;
   const locked = prediction === null;
   const selected = POINTS.find((p) => p.id === selectedId) ?? POINTS[0]!;
   const currentLoss = loss(current, POINTS);
   const right = correctCount(current, POINTS);
-  const losses = history.map((p) => loss(p, POINTS));
+  const losses = history.map(({ params }) => loss(params, POINTS));
+  const rises = losses.slice(1).filter((value, i) => value - losses[i]! > 1e-12).length;
 
   useEffect(() => () => {
     runToken.current++;
@@ -105,10 +112,10 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
       if (!inRange(next)) {
         const key = (["w1", "w2", "b"] as const).find((k) => Math.abs(next[k]) > (k === "b" ? BIAS_MAX : WEIGHT_MAX))!;
         const name = key === "b" ? "b" : key === "w1" ? "w₁" : "w₂";
-        setNotice(`The next step would move ${name} to ${fmt(next[key])}, past this figure’s range. A rate this big jumps far past the low point. Lower the rate or reset.`);
+        setNotice(`The next step would move ${name} to ${fmt(next[key])}, past this figure’s range. Lower the rate or reset.`);
         break;
       }
-      path = [...path, next].slice(-MAX_HISTORY);
+      path = [...path, { params: next, step: last.step + i + 1, rate }].slice(-MAX_HISTORY);
       latest.current = next;
       setHistory(path);
       if (reducedMotion() && count > 1) {
@@ -128,7 +135,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
     latest.current = next;
     setNotice(null);
     setShown(next);
-    setHistory([next]);
+    setHistory([{ params: next, step: 0 }]);
   }
 
   function reset() {
@@ -235,13 +242,13 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
             <button type="button" className="button" data-variant="quiet" onClick={reset}>Reset</button>
           </div>
           <p className="nw__status" role="status">
-            {notice ?? (history.length > 1
-              ? `Step ${history.length - 1} at learning rate ${rateText(rate)}: loss ${fmt(losses.at(-2)!, 2)} → ${fmt(currentLoss, 2)}.`
-              : `Learning rate ${rateText(rate)}. No steps yet from here.`)}
+            {notice ?? (last.rate === undefined
+              ? `Learning rate ${rateText(rate)}. No steps yet from here.`
+              : `Step ${last.step} at learning rate ${rateText(last.rate)}: loss ${fmt(losses.at(-2)!, 2)} → ${fmt(currentLoss, 2)}.`)}
           </p>
 
           <div className="fx-predict nw__predict" id="f7-predict" tabIndex={-1}>
-            <PredictChoice lessonId={lessonId} question={question} choices={choices} />
+            <PredictChoice lessonId={lessonId} question={question} choices={choices} confirmChoice />
           </div>
 
           <div className="nw-slider nw-slider--rate" data-locked={locked || undefined}>
@@ -257,7 +264,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
               value={rateIndex}
               disabled={locked}
               aria-valuetext={`Learning rate ${rateText(rate)}`}
-              onChange={(e) => { stopRun(); setRateIndex(Number(e.target.value)); }}
+              onChange={(e) => { stopRun(); setNotice(null); setRateIndex(Number(e.target.value)); }}
             />
             <ol className="nw-slider__ticks mono" aria-hidden="true">
               {RATES.map((r, i) => <li key={r} data-current={i === rateIndex || undefined}>{rateText(r)}</li>)}
@@ -267,21 +274,24 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
 
           <LossCurve
             losses={losses}
+            firstStep={history[0]!.step}
+            rises={rises}
             summary={history.length > 1
-              ? `Loss over ${history.length - 1} steps: from ${fmt(losses[0]!, 2)} to ${fmt(currentLoss, 2)}, lowest ${fmt(Math.min(...losses), 2)}. ${losses.slice(1).filter((v, i) => v > losses[i]!).length} steps made it worse.`
+              ? `Loss over ${history.length - 1} steps: from ${fmt(losses[0]!, 2)} to ${fmt(currentLoss, 2)}, lowest ${fmt(Math.min(...losses), 2)}.`
               : `One position so far, loss ${fmt(currentLoss, 2)}.`}
           />
+          {rises > 0 && <p className="nw__status">The slope points downhill where the step starts. If the step is too big, it can go past the low point and land higher.</p>}
           <details className="disclosure nw__table">
-            <summary>Every step as a table</summary>
+            <summary>Steps as a table</summary>
             {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe scrollable-region-focusable) */}
             <div className="nw__scroll" tabIndex={0} role="region" aria-label="Steps table, scrolls sideways">
               <table className="table">
                 <caption>Weights, bias and loss after each step</caption>
                 <thead><tr><th scope="col" className="num">Step</th><th scope="col" className="num">w₁</th><th scope="col" className="num">w₂</th><th scope="col" className="num">b</th><th scope="col" className="num">Loss</th></tr></thead>
                 <tbody>
-                  {history.map((h, i) => (
-                    <tr key={i}>
-                      <th scope="row" className="num">{i}</th>
+                  {history.map(({ params: h, step: index }, i) => (
+                    <tr key={index}>
+                      <th scope="row" className="num">{index}</th>
                       <td className="num mono">{fmt(h.w1, 2)}</td>
                       <td className="num mono">{fmt(h.w2, 2)}</td>
                       <td className="num mono">{fmt(h.b, 2)}</td>
@@ -296,9 +306,9 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
           <details className="disclosure nw__landscape" onToggle={(e) => setLandscape(e.currentTarget.open)}>
             <summary>Optional: see the loss landscape</summary>
             <p className="nw__land-note">
-              Every spot on this map is one pair of weights, shaded by its loss. Stronger color means lower loss. Each step moves downhill. The bias is held at its current value, so the map redraws when b changes.
+              Stronger color means lower loss at the current bias. The trail shows where the weights have been. Earlier steps may have used a different bias, so their losses are on the curve above.
             </p>
-            {landscape && <Landscape points={POINTS} params={shown} path={history} />}
+            {landscape && <Landscape points={POINTS} params={shown} path={history.map(({ params }) => params)} />}
           </details>
         </section>
       </div>

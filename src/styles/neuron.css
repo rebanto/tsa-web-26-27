@@ -96,6 +96,7 @@
 
 .nw__run { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
 .nw__predict { padding: var(--space-3); border-radius: var(--radius-2); background: var(--paper-raised); border: var(--hairline); }
+.nw__predict .predict__confirm { margin-top: var(--space-3); }
 
 /* ---- Loss curve ---- */
 .nw-curve { display: grid; gap: var(--space-1); max-width: 30rem; margin: 0; }

@@ -61,7 +61,7 @@ export function F7XorDemo() {
   return (
     <div className="nw nw--xor">
       <div className="nw__stage">
-        <p className="nw__data">8 toy points in the XOR pattern: filled where exactly one of x₁ and x₂ is positive.</p>
+        <p className="nw__data">8 toy points placed by hand. XOR means a point is filled when exactly one of x₁ and x₂ is positive.</p>
         {layer
           ? <PointsChart points={POINTS} cells={TWO_LAYER_CELLS} lines={HIDDEN_LINES} verdict={twoLayerVerdict} summary={`The two-layer network’s filled area covers the top-left and bottom-right corners. It gets ${TWO_LAYER_RIGHT} of 8 right.`} />
           : <PointsChart points={POINTS} params={params} summary={`One neuron’s line on the XOR points. It gets ${right} of 8 right.`} />}
@@ -95,7 +95,7 @@ export function F7XorDemo() {
           </div>
           <p className="nw__status" role="status">
             {trained
-              ? `After ${TRAIN_STEPS} steps at rate ${TRAIN_RATE}: w₁ ${fmt(params.w1, 2)}, w₂ ${fmt(params.w2, 2)}, b ${fmt(params.b, 2)}. Loss ${fmt(currentLoss, 3)}, ${right} of 8 right. The lowest loss one neuron can reach here is about 0.693, the loss of answering 0.5 for every point.`
+              ? `After ${TRAIN_STEPS} steps at rate ${TRAIN_RATE}: w₁ ${fmt(params.w1, 2)}, w₂ ${fmt(params.w2, 2)}, b ${fmt(params.b, 2)}. Loss ${fmt(currentLoss, 3)}, ${right} of 8 right. The neuron assigns probabilities close to 0.5. It can only separate points with one straight line.`
               : "The best any straight line can do here is 6 of 8."}
           </p>
         </section>
@@ -119,7 +119,7 @@ export function F7XorDemo() {
                 </tbody>
               </table>
               <p className="nw__status">
-                Hidden A fires near the bottom-right corner, hidden B near the top-left. The output neuron fires when either does. Each hidden neuron draws one line; together they fence off both filled corners.
+                We chose these weights by hand. Hidden A gives a high output near the bottom-right corner. Hidden B does the same near the top-left. The last neuron adds their weighted outputs and uses that sum to pick out both filled corners.
               </p>
             </div>
           )}

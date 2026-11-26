@@ -128,11 +128,12 @@ function softplus(z: number): number {
 
 /**
  * One point's log loss: −ln(p) for a filled point, −ln(1 − p) for a hollow one.
- * Written as softplus(z) − y·z, which is the same number without rounding to 0 or ∞.
+ * Written as softplus(−z) for a filled point and softplus(z) for a hollow one,
+ * so even a confident prediction does not require taking the log of zero.
  */
 export function pointLoss(p: Params, pt: ToyPoint): number {
   const z = weightedSum(p, pt);
-  return softplus(z) - pt.y * z;
+  return softplus(pt.y === 1 ? -z : z);
 }
 
 /** The average log loss over the points (natural log). Lower is better. */
@@ -263,9 +264,9 @@ export function gridMinimum(grid: number[][], max = WEIGHT_MAX): { w1: number; w
 /**
  * A hand-set two-layer network for the XOR points. Hidden neuron A fires when
  * x1 is well above x2 (bottom-right corner), hidden neuron B when x2 is well
- * above x1 (top-left corner). The output neuron fires when either one does.
- * We picked these nine numbers by hand; finding them from the data is what
- * backpropagation does.
+ * above x1 (top-left corner). The output neuron uses both sigmoid outputs.
+ * We picked these nine numbers by hand. Training could instead use gradient
+ * descent with gradients computed by backpropagation.
  */
 export const XOR_HIDDEN: readonly Params[] = [
   { w1: 3, w2: -3, b: -2 },

@@ -42,7 +42,7 @@
   accessed: "2026-11-25"
   usedIn: [f7-neurons-weights]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-25: title, author, journal, volume, issue, pages and year confirmed from the DOI’s Crossref record (the publisher page needs a login). The lesson’s claim that the perceptron learned its weights from examples is taken from Goodfellow, Bengio and Courville (2016), section 1.2.1, which cites this paper; the full paper was not read."
+  note: "Claude (agent) checked the publication details against Crossref on 2026-11-25. Codex (agent) checked the original paper on Stanford’s course site on 2026-11-25. Page 392 explains how reinforcing active units changes which response is likely to recur when the same stimulus is presented later. Goodfellow, Bengio and Courville (2016), section 1.2.1, also describe the perceptron as learning from examples."
 
 - id: minsky-papert-1969
   kind: book
@@ -50,11 +50,11 @@
   authors: [Marvin Minsky, Seymour A. Papert]
   year: 1969
   container: "MIT Press (expanded edition 1988; reissued 2017)"
-  url: https://doi.org/10.7551/mitpress/11301.001.0001
+  url: https://mitpress.mit.edu/9780262534772/perceptrons/
   accessed: "2026-11-25"
   usedIn: [f7-neurons-weights]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-25 from the MIT Press description of the 2017 reissue (Crossref record for the DOI): “In 1969, ten years after the discovery of the perceptron … Marvin Minsky and Seymour Papert published Perceptrons, their analysis of the computational capabilities of perceptrons”, which “showed the limitations of a class of computing machines”; “Perhaps as a result, research turned away from the perceptron.” The XOR example is from Goodfellow, Bengio and Courville (2016), section 1.2.1, which cites this book. The book itself was not read."
+  note: "Claude and Codex (agents) checked the description of the 2017 MIT Press reissue on 2026-11-25. It dates the original book to 1969 and describes its mathematical analysis of the limits of a class of computing machines. The linked description was read. The original book was not read. The separate claim that a straight line cannot solve XOR is supported by Goodfellow, Bengio and Courville (2016), sections 1.2.1 and 6.1."
 
 - id: rumelhart-hinton-williams-1986
   kind: paper
@@ -66,4 +66,4 @@
   accessed: "2026-11-25"
   usedIn: [f7-neurons-weights]
   verified: true
-  note: "Verified by Claude (agent) 2026-11-25: title, authors, journal, volume, issue, pages and date (October 1986) confirmed from the DOI’s Crossref record (the publisher page needs a login). The lesson only names it as where back-propagation was popularized for training networks with hidden layers, following Goodfellow, Bengio and Courville (2016), section 1.2.1. The paper itself was not read."
+  note: "Claude (agent) checked the publication details against Crossref on 2026-11-25. Codex (agent) checked the journal scan on the Bau Lab paper archive on 2026-11-25. Pages 533–534 compute derivatives backward through the layers using the chain rule. The claim about popularization follows Goodfellow, Bengio and Courville (2016), section 1.2.1."
