@@ -47,6 +47,10 @@ const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
 const T4 = "/tools/t4-model-detective/";
 const T5 = "/tools/t5-prompt-injection/";
+const E1 = "/ethics/e1-false-accusations/";
+const E2 = "/ethics/e2-fakes-consent/";
+const E3 = "/ethics/e3-air-canada/";
+const E4 = "/ethics/e4-class-ai-policy/";
 const E5 = "/ethics/e5-bias-data/";
 const E6 = "/ethics/e6-energy-privacy-receipt/";
 
@@ -1022,6 +1026,136 @@ const entries: Puzzle[] = [
     takeaway: "Follow the assignment's rule first, then check the result against the original problem.",
     hint: "Check both when the tool is used and what the final step tests.",
     lesson: T1, sources: ["bloomfield-hills-ai-guidance", "wolfram-algebra-examples"],
+  },
+
+  // ── Evidence, consent, and classroom policy (E1–E4) ───────────────────────
+  {
+    id: "trace-a-revision", type: "data-audit", title: "Trace a revision", rating: 1110, par: 60,
+    prompt: "Which evidence should the teacher review first to see how the student's argument changed?",
+    context: "Made-up case: a detector flags a history essay. The final file was saved in one session. The student says they drafted by hand and moved their argument about trade routes after finding a stronger source. The teacher can review any one of these records privately.",
+    interaction: choose("The final file's creation and last-save times.", "The student's answer to a new question about trade routes.", "The student's dated outlines and notes on the source they used.", "The essay's results from two detectors using different methods."),
+    solution: pick(2),
+    notes: {
+      "option-1": "The times show when the final file was saved. Earlier work could be on paper.",
+      "option-2": "A new task can show what the student can do now. It gives less direct evidence of this revision.",
+      "option-4": "Both results describe the finished text. They don't show the student's changes as they drafted.",
+    },
+    explanation: "The dated outlines let the teacher compare how the argument was organized before and after the new source. A flag can start a review. The detector result alone cannot establish the writing process, and even dated outlines have limits as authorship evidence.",
+    takeaway: "Ask for evidence that could show the particular writing decision you are reviewing.",
+    hint: "Which record lets you compare the argument at two points in time?",
+    lesson: E1, sources: ["liang-2023"],
+  },
+  {
+    id: "test-the-flag-locally", type: "data-audit", title: "Test the flag locally", rating: 1280, par: 75,
+    prompt: "Which proposed test would most directly show how often this new detector wrongly flags human writing like the work the school will review?",
+    context: "Made-up case: a school wants to use a new detector on short English science explanations. Its committee has read two studies. Liang and colleagues reported false flags on known human English essays. Al Ali and colleagues found no systematic bias against non-native writers in their tests on Czech writing.",
+    interaction: choose("Run it on the school's unreviewed science submissions and count every flag.", "Run it on verified human work from similar English science assignments and count the flags.", "Run it on model-written science explanations and count the flags.", "Run it on known human Czech essays and count the flags."),
+    solution: pick(1),
+    notes: {
+      "option-1": "The total mixes flags on work of unknown origin. You need known human work to count false flags.",
+      "option-3": "That test estimates how often generated writing gets flagged.",
+      "option-4": "Those flags would be false, but the language and task differ from the work the school will review.",
+    },
+    explanation: "The new detector needs a test on work known to be human and similar to what the school will assess. Every flag in that sample is a false positive. Each published result applies to the detectors and writing tested in that study.",
+    takeaway: "Match the language and kind of work when you test a tool for false accusations.",
+    hint: "Which sample has both known authorship and the same sort of writing?",
+    lesson: E1, sources: ["liang-2023", "al-ali-2026"],
+  },
+  {
+    id: "confirm-the-room-change", type: "verify", title: "Confirm the room change", rating: 1060, par: 50,
+    prompt: "Which check can establish where to send your team before you forward the clip?",
+    context: "Made-up case: just before a competition, a voicemail in the event coordinator's voice says check-in moved to another building. The displayed number matches the coordinator's number. The message includes a separate callback number.",
+    interaction: choose("Ask other teams whether they recognize the voice.", "Call the number given in the message and ask for the location.", "Compare the displayed number with the number on the team's event materials.", "Reach the coordinator using the number from the team's event materials."),
+    solution: pick(3),
+    notes: {
+      "option-1": "Recognition gives you another judgment about the voice. You need evidence about the location.",
+      "option-2": "The callback number came from the same message as the claim.",
+      "option-3": "A number on the screen can look right without establishing who spoke or whether check-in moved.",
+    },
+    explanation: "Calling from the team's prior materials gives you a channel independent of the voicemail. In the New Hampshire case, familiar-sounding generated speech and misleading caller ID appeared together. Neither signal verifies the content of a message.",
+    takeaway: "Confirm the instruction through contact information you already trust.",
+    hint: "Which check reaches someone who could confirm the change without depending on the clip?",
+    lesson: E2, sources: ["fcc-lingo-2024"],
+  },
+  {
+    id: "scope-the-voice-permission", type: "privacy-triage", title: "Scope the voice permission", rating: 1210, par: 70,
+    prompt: "Which permission request covers the planned project and gives the speaker a way to stop future use?",
+    context: "Made-up case: a student recorded the welcome for a one-time school tour. Next term the school wants to generate three new stops in that student's voice for a public tour page.",
+    interaction: choose("Ask to put the original welcome on the public page and offer to remove it on request.", "Ask to generate the three scripts for the public page next term and give an email for withdrawal.", "Ask to generate the three scripts for a closed class next term and give an email for withdrawal.", "Ask to generate the three scripts for the public page next term and offer to email the link once it is live."),
+    solution: pick(1),
+    notes: {
+      "option-1": "That request covers a new audience for the original recording. It leaves the three generated stops out.",
+      "option-3": "The scripts fit, but consent for a closed class leaves the planned public audience outside the permission.",
+      "option-4": "That request identifies the use. It gives the speaker no stated way to stop it later.",
+    },
+    explanation: "The scope changes from one recorded welcome to three generated scripts on a public page. Permission needs to cover the new scripts, audience and period of use. A named contact gives the student a way to withdraw permission for future use.",
+    takeaway: "Check what was agreed to, where it will appear, how long it will be used and how permission can be withdrawn.",
+    hint: "Compare what each request actually covers with the planned scripts and audience.",
+    lesson: E2, sources: ["nist-genai-profile-2024"],
+  },
+  {
+    id: "find-the-fare-conflict", type: "citation-check", title: "Find the fare conflict", rating: 1160, par: 65,
+    prompt: "Which two exhibits establish the conflicting instructions about when a passenger could request the discount?",
+    context: "Case exhibits paraphrased from Moffatt v. Air Canada.\nA. A call with airline staff established an approximate fare.\nB. The chatbot told Moffatt they could apply for the reduced fare after travel within 90 days of ticket issue.\nC. Moffatt booked flights after reading the chatbot's reply.\nD. The linked policy page excluded requests made after travel.\nE. Moffatt applied for the discount within 90 days.",
+    interaction: choose("A and B", "B and E", "C and D", "B and D"),
+    solution: pick(3),
+    notes: {
+      "option-1": "The call addressed the price. It gives no competing instruction about requesting it.",
+      "option-2": "The later request follows the chatbot's advice, so these exhibits show advice and reliance.",
+      "option-3": "Booking the flights was an action the passenger took. It gives no advice to compare with the policy page.",
+    },
+    explanation: "The chatbot and the linked page give opposite instructions for the same situation, a request made after travel. The price estimate, booking and later request help explain the sequence, but they do not supply a second instruction about eligibility.",
+    takeaway: "Compare the two statements that address the same decision under the same conditions.",
+    hint: "Look for two statements about eligibility after flying, rather than two events involving the passenger.",
+    lesson: E3, sources: ["moffatt-v-air-canada-2024"],
+  },
+  {
+    id: "route-the-refund-question", type: "verify", title: "Route the refund question", rating: 1200, par: 70,
+    prompt: "Which design meets both requirements for the refund question?",
+    context: "In the Air Canada case, the chatbot gave refund advice that conflicted with its linked policy page. In this made-up support desk, the policy page is being updated. The team wants to avoid showing any unconfirmed eligibility advice and let users request a case-specific answer from the same screen.",
+    interaction: choose("Keep the bot's answer and add a link to request a staff review.", "Replace the bot's answer with a link to the policy page while it is updated.", "Replace the bot's answer with a request form for staff to review the case.", "Keep the bot's answer and put a warning above it until the update is finished."),
+    solution: pick(2),
+    notes: {
+      "option-1": "The review link gives users a next step. The screen still presents unconfirmed advice.",
+      "option-2": "The page link removes the bot's advice but gives users no way to ask about their case from the screen.",
+      "option-4": "The warning flags a risk while leaving the unconfirmed instruction in place.",
+    },
+    explanation: "Replacing the answer removes the unconfirmed advice from the screen. The request form gives passengers a handoff to someone who can review their circumstances. Staff still have to verify the answer, and the handoff can take time.",
+    takeaway: "Test what the user actually sees and what they can do when a policy answer is uncertain.",
+    hint: "Look for a way to ask about a specific case without first seeing advice the desk can't verify.",
+    lesson: E3, sources: ["moffatt-v-air-canada-2024"],
+  },
+  {
+    id: "protect-the-revision", type: "verify", title: "Protect the revision", rating: 1270, par: 75,
+    prompt: "Which clause would allow useful feedback while preserving the skill the teacher needs to assess?",
+    context: "Made-up case: a writing assessment grades how students revise their own argument after feedback. The teacher wants to let AI flag confusing sentences while ensuring students choose and write their revisions. The current clause allows grammar help and asks students to disclose AI use.",
+    interaction: choose("Allow AI to flag unclear sentences. Have students write and explain the edits they make.", "Allow AI to rewrite unclear sentences. Have students pick a rewrite and explain their choice.", "Allow AI to rewrite unclear sentences after students submit their first draft. Keep both versions.", "Allow students to use a classmate's rewrite of each unclear sentence. Record whose edits were used."),
+    solution: pick(0),
+    notes: {
+      "option-2": "The student makes a choice, but the tool still writes the assessed revision.",
+      "option-3": "The first draft shows the original writing. The later version still includes revisions produced by the tool.",
+      "option-4": "The record shows who helped. The classmate still writes the revision the teacher wants to assess.",
+    },
+    explanation: "Flagging unclear sentences gives a student a place to work. Having the student write and explain the revisions keeps the assessed work visible. A disclosure can describe someone else's role even when that help went beyond the permitted task.",
+    takeaway: "Write the policy around the skill the student must demonstrate.",
+    hint: "Who produces the new sentence in each workflow?",
+    lesson: E4, sources: ["unesco-student-ai-framework-2024", "mla-ai-disclosure"],
+  },
+  {
+    id: "check-two-lab-claims", type: "citation-check", title: "Check two lab claims", rating: 1250, par: 70,
+    prompt: "Which review checks both the reported result and the reason given for it?",
+    context: "Made-up case: a lab report says the cups lost different amounts of water. It gives a scientific explanation and cites an article. The student discloses using AI to organize the report. The class policy requires evidence for measurements and outside claims.",
+    interaction: choose("Compare the values with the student's lab log and check that the article is listed in a search index.", "Read the full article and ask the student to explain what the AI changed in the report.", "Compare the values with a prediction from the AI and read the original article.", "Compare the values with the student's lab log and check whether the article supports the explanation."),
+    solution: pick(3),
+    notes: {
+      "option-1": "The lab log can check the measurements. Finding an article title leaves its claim unchecked.",
+      "option-2": "The article can support an explanation. A record of AI use leaves the reported measurements unchecked.",
+      "option-3": "The article can support an explanation. A prediction cannot show what happened in the student's cups.",
+    },
+    explanation: "The lab log records the student's observations. The original article can support the explanation if it actually makes the relevant claim. The AI disclosure tells the teacher what help was used and serves a different purpose from either check.",
+    takeaway: "Check each claim against evidence that can answer it.",
+    hint: "What evidence shows what was observed, and what evidence supports why it happened?",
+    lesson: E4, sources: ["nist-genai-profile-2024", "mla-ai-disclosure"],
   },
 ];
 
