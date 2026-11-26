@@ -612,16 +612,3 @@
 @media (max-width: 600px) { .badge-row .badge__text { grid-template-columns: 1fr; gap: .25rem; } }
 
 
-@media (min-width: 900px) {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-5);
-  }
-    display: block;
-    border-bottom: 0;
-  }
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: var(--space-2);
-  }
-}
