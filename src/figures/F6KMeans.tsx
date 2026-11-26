@@ -12,24 +12,23 @@ const practiceMean = update(practicePoints, [0, 0, 0], [practiceCenter])[0]!.x;
 const noChanges: ReadonlySet<number> = new Set();
 
 type Phase = "place" | "assign" | "update" | "settled";
-type Result = { total: number; sizes: number[] };
+type Result = { total: number; sizes: number[]; groups: readonly number[] };
 
 function measureResult(groups: readonly number[], centers: readonly Point[]): Result {
   const sizes = centers.map(() => 0);
   groups.forEach((group) => sizes[group]!++);
-  return { sizes, total: squaredDistanceTotal(PENGUIN_POINTS, groups, centers) };
+  return { sizes, groups, total: squaredDistanceTotal(PENGUIN_POINTS, groups, centers) };
 }
 
-function Agreement({ groups, k }: { groups: readonly number[]; k: number }) {
+function Agreement({ groups, k, start }: { groups: readonly number[]; k: number; start: number }) {
   const counts = speciesCounts(groups, k);
   const mixed = counts.findIndex((row) => row.filter((count) => count > 0).length > 1);
   const mixedSpecies = counts[mixed]?.flatMap((count, index) => count ? [`${count} ${PENGUIN_SPECIES[index]}`] : []) ?? [];
   const splitSpecies = PENGUIN_SPECIES.findIndex((_, index) => counts.filter((row) => row[index]! > 0).length > 1);
   return (
     <div className="k-means__agreement">
-      <SpeciesLegend />
       <table className="k-means__table">
-        <caption>Penguins per group and species</caption>
+        <caption>Start {start} · penguins per group and species</caption>
         <thead><tr><th scope="col">Group</th>{PENGUIN_SPECIES.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody>
           {counts.map((row, i) => (
@@ -37,11 +36,12 @@ function Agreement({ groups, k }: { groups: readonly number[]; k: number }) {
           ))}
         </tbody>
       </table>
-      <p>
-        {mixed >= 0 && <>Group {groupName(mixed)} contains {new Intl.ListFormat("en").format(mixedSpecies)} penguins. </>}
-        {splitSpecies >= 0 && <>Look down the {PENGUIN_SPECIES[splitSpecies]} column. That species appears in more than one group. </>}
-        K-means grouped the measurements. The species names came from the dataset.
-      </p>
+      {(mixed >= 0 || splitSpecies >= 0) && (
+        <p>
+          {mixed >= 0 && <>Group {groupName(mixed)} contains {new Intl.ListFormat("en").format(mixedSpecies)} penguins. </>}
+          {splitSpecies >= 0 && <>Look down the {PENGUIN_SPECIES[splitSpecies]} column. That species appears in more than one group.</>}
+        </p>
+      )}
     </div>
   );
 }
@@ -161,7 +161,7 @@ export function F6KMeans({ lessonId }: { lessonId: string }) {
 
       <p className="k-means__status" role="status">
         {phase === "place" && (predicted ? "Move the starting centers or assign points as they are." : "Species names are hidden.")}
-        {phase === "update" && (changed.size > 0 ? `${changed.size} penguins switched groups (ringed on the plot).` : "Each penguin went to its nearest center.")}
+        {phase === "update" && (changed.size > 0 ? `${changed.size} ${changed.size === 1 ? "penguin" : "penguins"} switched groups (ringed on the plot).` : "Each penguin went to its nearest center.")}
         {phase === "assign" && "Each group with points now has its average as its center. The next Assign checks who switches."}
         {phase === "settled" && "0 penguins switched. The groups and centers have settled."}
         {empty.length > 0 && ` Empty ${empty.length === 1 ? "center" : "centers"} ${empty.join(", ")} stay in place on Update.`}
@@ -180,7 +180,13 @@ export function F6KMeans({ lessonId }: { lessonId: string }) {
         </table>
       )}
       {mayReveal && !revealed && <p>A smaller total means a tighter fit to these measurements. Reveal the species to see which penguins landed together.</p>}
-      {revealed && groups && <Agreement groups={groups} k={centers.length} />}
+      {revealed && (
+        <div className="k-means__agreement">
+          <SpeciesLegend />
+          {runs.map((run, i) => run && <Agreement key={i} groups={run.groups} k={run.sizes.length} start={i + 1} />)}
+          <p>K-means grouped the measurements. The species names came from the dataset.</p>
+        </div>
+      )}
 
       <details className="disclosure">
         <summary>Plot data as tables</summary>
@@ -207,7 +213,7 @@ export function F6KMeans({ lessonId }: { lessonId: string }) {
       {comparedSpecies && (
         <div className="k-means__practice">
           <h3>Try an update with one measurement</h3>
-          <p>Three points in one group measure 2, 4 and 9. The center is at 2.</p>
+          <p>Three points in one group measure 2, 4 and 9. The center is at 2. The two checks appear once you try this.</p>
           <button className="button" type="button" onClick={() => setPracticed(true)} aria-disabled={practiced}>Update the practice center</button>
           <p role="status">{practiced && <>The center moves from 2 to <strong>{practiceMean}</strong>. Add the three values (15), then divide by the number of points (3).</>}</p>
         </div>

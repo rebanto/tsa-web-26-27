@@ -53,9 +53,9 @@ checks:
     prompt: "A penguin with a 46 mm bill and a 195 mm flipper lands in Group B with another penguin. What can you tell from this alone?"
     payload:
       options:
-        - "They belong to the same species."
-        - "They have exactly the same measurements."
-        - "Their measurements led to the same nearest center. Their species could differ."
+        - "They belong to the same species, because a group is built to match one species."
+        - "They have exactly the same bill and flipper lengths, because a group shares one measurement."
+        - "Both are nearest the same center, but their species could still differ."
       answer: 2
     explanation: "Two penguins can share a nearest center even if their species differ. The agreement table used a separate column of species labels from the dataset."
     sources: [scikit-learn-k-means, palmer-penguins-data]
@@ -69,7 +69,7 @@ Each dot is a penguin from the Palmer Penguins dataset. It shows two measurement
 
 1. Pick a center and move it, or use the starting positions. Press **Assign points** to send each penguin to its nearest center.
 2. Press **Update centers** to move each center to the average of its group. Keep alternating until zero penguins switch groups. [@scikit-learn-k-means]
-3. Try another start and compare the totals. Then **Reveal species** and read across a row. How many species landed in that group?
+3. Try another start and compare the squared distance totals: each penguin's squared distance to its center, added up. Smaller means tighter. Then **Reveal species** and read across a row. How many species landed in that group?
 
 [Unsupervised learning](/cheat-sheet/#term-unsupervised-learning) looks for patterns in examples without using labels. Here the patterns are [clusters](/cheat-sheet/#term-cluster): groups built from the measurements. You need separate evidence to decide what those groups mean. [@scikit-learn-k-means] [@google-cluster-evaluation]
 
