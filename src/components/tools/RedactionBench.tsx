@@ -1,11 +1,11 @@
 import { useState } from "react";
 
 const DRAFT = [
-  { id: "topic", text: "Help me practice finding the area of a triangle." },
   { id: "name", text: "I’m studying with Casey Reed." },
+  { id: "topic", text: "Help me practice finding the area of a triangle." },
   { id: "grade", text: "Casey got a D on the last homework." },
-  { id: "test", text: "I can paste a problem from tomorrow’s sealed test." },
   { id: "hint", text: "Start with a hint about where to look in the diagram." },
+  { id: "test", text: "I can paste a problem from tomorrow’s sealed test." },
 ] as const;
 
 type Detail = (typeof DRAFT)[number]["id"];
