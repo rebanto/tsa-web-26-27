@@ -18,15 +18,17 @@ These [Lighthouse lab measurements](https://developer.chrome.com/docs/lighthouse
 
 ## Lesson audit (2026-11-26)
 
-`LIGHTHOUSE_SET=lessons npm run check:performance` swaps the default five routes for Home, `/bench/teach/`, F3, F9, T2 and E5 (the routes with heavy figures). Run it from a built `dist/`; the temporary server compresses like Vercel does. `npm run performance:summary` prints each run.
+`LIGHTHOUSE_SET=lessons npm run check:performance` swaps the default five routes for Home, `/bench/teach/`, F3, F9, T2 and E5. Run it from a built `dist/` through Lighthouse CI's local compressed server. `npm run performance:summary` prints each run.
 
 The default set stays short because the deploy workflow audits it on every deploy and Actions minutes are limited.
 
-Lighthouse stops at the load event and TBT, so it does not time the F3 vocabulary download that follows hydration. For that, load the page in Chrome with Slow 4G (1.6 Mbit/s, 150 ms) and 4× CPU slowdown, and time when `#token-text` stops being disabled.
+F3's vocabulary loads when the Split station approaches the viewport. A top-of-page Lighthouse navigation measures the initial page. To time the interaction, use a fresh Chrome page with the cache disabled, 1.6 Mbit/s down, 150 ms latency and 4× CPU slowdown. Scroll to `#token-text` and time when it becomes enabled.
+
+The independent F3 rerun used Lighthouse 13.6.0, Chrome 158 and a local Brotli-compressed production build. At 360×800, the median of three top-of-page runs transferred 684 kB with idle loading and 244 kB with loading near the viewport. Both had a median performance score of 100, LCP of about 1.35 s and CLS of 0. Median TBT fell from 14.5 ms to 0 ms. In three separate throttled runs per version, a reader who jumped to Split at 7.4 s found it already ready with idle loading and waited about 2.5 s with loading near the viewport. Readers who stayed at the top avoided the vocabulary download.
 
 ## Secret scan
 
-`npm run check:secrets` (in `npm run ci`) scans `dist/`. `npm run check:secrets:history` scans every added line and commit message on every ref. Neither prints a value; see [CONTRIBUTING](../../CONTRIBUTING.md) and `scripts/check-secrets.ts`. If either reports a real key, rotate it at the provider before anything else.
+`npm run check:secrets` (in `npm run ci`) scans `dist/`. `npm run check:secrets:history` scans commit messages and text patch additions across available refs. It needs a full checkout. Findings omit credential values. See [CONTRIBUTING](../../CONTRIBUTING.md) and `scripts/check-secrets.ts`. If either check reports a real key, rotate it at the provider before anything else.
 
 ## Pull requests and deployed previews
 

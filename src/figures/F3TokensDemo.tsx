@@ -32,11 +32,11 @@ const TokenTileItems = memo(function TokenTileItems({ tiles, selectedIndex, show
     <li key={`${index}-${tile.id}`}>
       <button
         type="button" className="token-tile" aria-pressed={index === selectedIndex}
-        aria-label={`Token ${index + 1}: ${showTokenText(tile.text)}; ID ${tile.id}`}
         onClick={() => onSelect(index)}
       >
         <span>{showTokenText(tile.text)}</span>
         {showIds && <small>{tile.id}</small>}
+        <span className="visually-hidden"> Token {index + 1}{!showIds && `, ID ${tile.id}`}</span>
       </button>
     </li>
   ));
@@ -96,6 +96,8 @@ export function F3TokensDemo({ children, workings, only }: {
   }, []);
 
   useEffect(() => {
+    // The Compare station uses the same tokenizer's precomputed passage snapshots.
+    if (only === "compare") return;
     let active = true;
     import("./tokenizer-engine").then(({ tokenizerEngine }) => {
       if (active) {
@@ -106,7 +108,7 @@ export function F3TokensDemo({ children, workings, only }: {
       if (active) setLoadFailed(true);
     });
     return () => { active = false; };
-  }, [loadAttempt]);
+  }, [loadAttempt, only]);
 
   // The field updates on every keystroke; tokenizing and redrawing the tiles
   // follow as a non-urgent update, so typing stays responsive on a slow phone.
