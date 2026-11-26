@@ -29,7 +29,8 @@ const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default")
     </div>
   </header>
 
-  <section aria-label={lesson.figure.title}>
+  <section aria-labelledby="t5r-figure">
+    <h2 id="t5r-figure" class="visually-hidden">{lesson.figure.title}</h2>
     <RedTeam />
   </section>
 

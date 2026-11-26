@@ -77,7 +77,7 @@ const panels = F5_PROMPTS.map(({ id, label }) => {
             <div class="temp-fig__samples">
               {sampleTemperatures.map((t) => (
                 <div>
-                  <h4 class="temp-fig__samples-title">Temperature {showTemperature(t)}</h4>
+                  <h3 class="temp-fig__samples-title">Temperature {showTemperature(t)}</h3>
                   <ol class="temp-fig__draws">
                     {scan.samples.filter((s) => s.temperature === t).map((s) => (
                       <li><span class="mono">{s.output}</span> <span class="temp-fig__seed">seed {s.seed}</span></li>
