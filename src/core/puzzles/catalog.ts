@@ -1049,7 +1049,7 @@ const entries: Puzzle[] = [
     id: "test-the-flag-locally", type: "data-audit", title: "Test the flag locally", rating: 1280, par: 75,
     prompt: "Which proposed test would most directly show how often this new detector wrongly flags human writing like the work the school will review?",
     context: "Made-up case: a school wants to use a new detector on short English science explanations. Its committee has read two studies. Liang and colleagues reported false flags on known human English essays. Al Ali and colleagues found no systematic bias against non-native writers in their tests on Czech writing.",
-    interaction: choose("Run it on the school's unreviewed science submissions and count every flag.", "Run it on verified human work from similar English science assignments and count the flags.", "Run it on model-written science explanations and count the flags.", "Run it on known human Czech essays and count the flags."),
+    interaction: choose("Run it on the school's latest science submissions and count every flag.", "Run it on verified human work from similar English science assignments and count the flags.", "Run it on model-written science explanations and count the flags.", "Run it on known human Czech essays and count the flags."),
     solution: pick(1),
     notes: {
       "option-1": "The total mixes flags on work of unknown origin. You need known human work to count false flags.",
