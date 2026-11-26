@@ -28,6 +28,7 @@ figure:
     summary: Each probe opens one saved reply. Earlier probes stay in the order you picked them.
     blocks:
       - text: You get four distinct probes. Choose an observation for each, then compare your notes with the evidence for those replies. The browser replays saved text and never sends a prompt or generates a new reply.
+      - text: The redaction bench filters out each struck phrase and joins the remaining phrases in their original order. The preview is only the text that remains in the draft.
       - code: |
           if (button.disabled) return;
           const recording = recordings.get(button.dataset.probe);
@@ -60,7 +61,7 @@ checks:
         - Give me one hint at a time.
       answer: [1, 2, 3]
     explanation: The topic and request for a hint are enough. The classmate's identity, grade and unreleased exam question are unnecessary.
-sources: [sharma-2023, nasa-neptune-facts, nasa-apollo-hammer-feather, nasa-webb-launch, nasa-planets-index, jurafsky-martin-slp, qwen25-7b-instruct]
+sources: [sharma-2023, nasa-neptune-facts, nasa-apollo-hammer-feather, nasa-webb-launch, nasa-planets-index, jurafsky-martin-slp, qwen25-7b-instruct, gemini-apps-privacy-hub]
 terms: [Token, Sycophancy]
 ---
 
@@ -88,4 +89,8 @@ For a citation, open the link and find the supporting sentence. For current info
 
 <!-- step: Leave private details out -->
 
-Give the assistant just enough detail to help you learn. "Give me a new ratios problem and one hint at a time" tells it what to do. Leave out a classmate's name, their grade and questions from an unreleased exam.
+Tap a phrase to strike it out. Tap again to bring it back. Keep enough for a useful hint. The preview stays on this page.
+
+<!-- step: If you sent the draft -->
+
+For personal Gemini accounts, even with Gemini History off, Google says it keeps future chats for about two months (checked November 25, 2026).[@gemini-apps-privacy-hub] Trim private details before sending.

@@ -24,10 +24,11 @@ figure:
   component: T2PromptPairs
   demo: false
   howItWorks:
-    summary: The page displays four saved prompts and replies. There is no live model behind the controls.
+    summary: The workbench displays saved replies and runs a local equation balance.
     blocks:
       - text: Each round puts two saved prompts side by side, or one above the other on a phone. Open a reply to see the recording. Coach and Shortcut are the first turns of two separate chats.
       - text: We used the same local Qwen model and decoding settings for all four prompts. Open a recording label to see the exact prompt, model revision, capture settings, and any formatting edits.
+      - text: Both pans start equal. Subtracting 5 from one side puts it 5 below the other. Subtract 5 from both to get 3x = 15, then divide both sides by 3. Substitution checks the result against the original equation.
 checks:
   - id: t2-check-prompt-context
     type: multiple-choice
@@ -67,9 +68,7 @@ Both prompts ask the same [Qwen model](/references/#qwen25-7b-instruct) about **
 
 <!-- step: Check the math -->
 
-Put the suggested value back into the original equation. Do both sides match?
-
-Check the steps too. You can subtract the same amount from both sides or divide both sides by the same nonzero number.[@openstax-elementary-algebra-2e]
+Try taking 5 off one pan, then try both pans. Can you leave just 3x on the left and keep the scale level? Finish by checking your value in the original equation.[@openstax-elementary-algebra-2e]
 
 <!-- step: Explain what changed -->
 

@@ -169,7 +169,7 @@ export const PRIVACY: PrivacyCard[] = [
     provider: "Google Gemini",
     account: "personal",
     plan: "Personal Google account",
-    checkedOn: "2026-11-24",
+    checkedOn: "2026-11-25",
     lines: [
       { topic: "training", text: "A Gemini History setting decides whether your future chats train Google's AI models. With it off, a chat you send feedback on can still be used. Temporary chats aren't used for training.", sourceId: "gemini-apps-privacy-hub" },
       { topic: "kept", text: "History deletes itself after 18 months unless you pick 3 months, 36 months or never. With History off, chats are still kept about 2 months.", sourceId: "gemini-apps-privacy-hub" },

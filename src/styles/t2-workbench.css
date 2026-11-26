@@ -212,30 +212,78 @@
   padding-top: var(--space-6);
   border-top: 1px solid var(--rule);
 }
-.t2w__sub {
+.balance {
   display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.balance__scale {
+  width: min(100%, 19rem);
+  padding: var(--space-5) var(--space-3) 0;
+  background: var(--paper-sunk);
+}
+.balance__beam {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  border-bottom: 3px solid var(--ink);
+  transform-origin: center bottom;
+}
+.balance__scale[data-heavier="left"] .balance__beam {
+  transform: rotate(-6deg);
+}
+.balance__scale[data-heavier="right"] .balance__beam {
+  transform: rotate(6deg);
+}
+.balance__pan {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap);
+  padding: var(--space-1);
+  border: 1px solid var(--rule-strong);
+  border-bottom: 0;
+  background: var(--paper-raised);
+  font-family: var(--font-mono);
+}
+.balance__stand {
+  width: 32px;
+  height: 30px;
+  margin-inline: auto;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.balance__controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-.t2w__sub p {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px dashed var(--rule-strong);
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
-.t2w__sub .mono {
-  font-size: var(--step-1);
-}
-.t2w__sub small {
-  color: var(--ink-muted);
-}
-.t2w__sub p:last-child small {
-  color: var(--ok);
+.balance__controls legend {
+  margin-bottom: var(--space-2);
   font-weight: var(--weight-strong);
+}
+.balance__controls .button {
+  padding-inline: var(--space-1);
+}
+.balance .button {
+  min-height: 44px;
+}
+.balance .button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.balance__result p {
+  margin: 0;
+}
+.balance__result p + p {
+  margin-top: var(--space-1);
+}
+.balance__divide {
+  justify-self: start;
 }
 @media (min-width: 900px) {
   .t2w__why {
