@@ -151,7 +151,7 @@
 .f11-accuracy { margin: var(--space-2) 0 0; font-size: var(--step--1); }
 .f11-scores { font-size: var(--step--1); }
 .f11-scores td:first-child { min-width: 12rem; }
-.f11-strip { max-width: 44rem; }
+.f11-strip { max-width: 30rem; }
 .f11-cutoff__table { max-width: 28rem; }
 
 /* ---- 03 Rare clickbait ---- */

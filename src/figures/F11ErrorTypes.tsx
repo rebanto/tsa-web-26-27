@@ -259,13 +259,13 @@ function ScoreStrip({ cutoff }: { cutoff: number }) {
   const rows = Math.max(...bait.map((p) => p.level), ...normal.map((p) => p.level)) + 1;
   const half = rows * STEP + 6;
   const axis = 22 + half;
-  const height = axis + half + 40;
+  const height = axis + half + 54;
   const line = sx(cutoff - 0.5);
   return (
     <svg className="f11-strip" viewBox={`0 0 ${STRIP_W} ${height}`} aria-hidden="true" focusable="false">
-      <rect x={line} y={18} width={Math.max(0, STRIP_W - PAD - line)} height={height - 52} className="f11-strip__flag" />
+      <rect x={line} y={18} width={Math.max(0, STRIP_W - PAD - line)} height={height - 66} className="f11-strip__flag" />
       <text x={PAD} y={12} className="f11-strip__label">Really clickbait ▲</text>
-      <text x={PAD} y={height - 24} className="f11-strip__label">Really normal ▼</text>
+      <text x={PAD} y={height - 38} className="f11-strip__label">Really normal ▼</text>
       <line x1={PAD} x2={STRIP_W - PAD} y1={axis} y2={axis} className="f11-strip__axis" />
       {[0, 25, 50, 75, 100].map((t) => (
         <g key={t}>
@@ -278,10 +278,11 @@ function ScoreStrip({ cutoff }: { cutoff: number }) {
       {normal.map(({ c, x, level }) => (
         <rect key={c.id} x={x - R} y={axis + 7 - R + level * STEP} width={2 * R} height={2 * R} className="f11-dot" data-flagged={c.score >= cutoff || undefined} />
       ))}
-      <line x1={line} x2={line} y1={18} y2={height - 34} className="f11-strip__cut" />
+      <line x1={line} x2={line} y1={18} y2={height - 48} className="f11-strip__cut" />
       {[0, 25, 50, 75, 100].map((t) => (
-        <text key={t} x={sx(t)} y={height - 6} textAnchor="middle" className="f11-strip__tick">{t}</text>
+        <text key={t} x={sx(t)} y={height - 20} textAnchor="middle" className="f11-strip__tick">{t}</text>
       ))}
+      <text x={STRIP_W / 2} y={height - 4} textAnchor="middle" className="f11-strip__label">Clickbait score · {HELD_BACK_CASES.length} held-back headlines</text>
     </svg>
   );
 }

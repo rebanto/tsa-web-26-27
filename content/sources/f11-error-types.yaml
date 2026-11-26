@@ -3,7 +3,7 @@
 - id: google-mlcc-thresholds
   kind: web
   title: "Thresholds and the confusion matrix"
-  authors: [Google for Developers]
+  authors: [Google]
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/classification/thresholding
   accessed: "2026-11-25"
@@ -14,7 +14,7 @@
 - id: google-mlcc-accuracy
   kind: web
   title: "Classification: Accuracy, recall, precision, and related metrics"
-  authors: [Google for Developers]
+  authors: [Google]
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall
   accessed: "2026-11-25"
@@ -25,7 +25,7 @@
 - id: google-mlcc-datasets
   kind: web
   title: "Datasets: Dividing the original dataset"
-  authors: [Google for Developers]
+  authors: [Google]
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets
   accessed: "2026-11-25"
@@ -36,7 +36,7 @@
 - id: sklearn-cross-validation
   kind: web
   title: "Cross-validation: evaluating estimator performance"
-  authors: [scikit-learn developers]
+  authors: [scikit-learn]
   container: scikit-learn 1.9.1 documentation
   url: https://scikit-learn.org/stable/modules/cross_validation.html
   accessed: "2026-11-25"
@@ -48,7 +48,7 @@
 - id: sklearn-pitfalls
   kind: web
   title: "Common pitfalls and recommended practices: Data leakage"
-  authors: [scikit-learn developers]
+  authors: [scikit-learn]
   container: scikit-learn 1.9.1 documentation
   url: https://scikit-learn.org/stable/common_pitfalls.html
   accessed: "2026-11-25"
