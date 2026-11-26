@@ -73,7 +73,7 @@ const formatDate = (iso: string) =>
   });
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 const authorList = (authors: string[]) =>
-  authors.length <= 2 ? authors.join(" and ") : `${authors.slice(0, -1).join(", ")}, and ${authors.at(-1)}`;
+  authors.at(-1) === "et al." ? authors.join(", ") : authors.length <= 2 ? authors.join(" and ") : `${authors.slice(0, -1).join(", ")}, and ${authors.at(-1)}`;
 
 function usage(s: Source) {
   const lessonIds = s.usedIn.filter((id) => id !== "site");
