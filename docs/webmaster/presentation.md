@@ -80,7 +80,7 @@ Who we are, the problem (students use AI every day without knowing how it works,
 
 - What's the one idea behind the site, and how do the three sections connect?
 - How is XP counted? Explain first attempts and the flat Ethics amount; never equate XP with model training.
-- Why did you remove the "how sure are you?" questions and the calibration chart? (Retired Nov 24–25; see the [decisions](decisions.md).)
+- Why did you remove the "how sure are you?" questions and the calibration chart? (Retired Nov 24–25; see the [decisions](decisions.md).) Suggested answer: "Early versions asked you to rate how sure you were before each answer and charted your calibration. When we reworked the lessons to cut clutter, every check went down to one question about the mechanism, and the confidence step was the first thing to go. Predictions still make you commit before you see the answer, and XP depends only on whether you were right."
 - Why the Ethics Profile instead of simple quizzes or Elo leaderboards?
 - Why no login, and how is progress saved?
 - How did you decide what to teach in each section?

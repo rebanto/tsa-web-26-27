@@ -21,8 +21,10 @@ const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;"
 export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!);
 
 // cspell:ignore Organisation
+// Case-sensitive so "AI" ("Perplexity AI") can't match a name; any digit marks a course
+// or group name ("UC Berkeley CS 188", "Stanford CS231n"), never a person.
 const ORGANIZATION =
-  /\b(Inc|LLC|Ltd|Company|Corporation|Tribunal|Court|Commission|Institute|Association|Agency|Department|Foundation|Organisation|Organization|University|contributors|affiliates)\b/i;
+  /\b(Inc|LLC|Ltd|Company|Corporation|Tribunal|Court|Commission|Institute|Association|Agency|Department|Foundation|Organisation|Organization|University|contributors|developers|authors|maintainers|affiliates|AI)\b|\d/;
 
 /** Words that belong to the surname when they come right before it: "Al Ali", "van Gogh". */
 const SURNAME_PARTICLES = new Set(["al", "el", "van", "von", "bin", "ibn"]);
