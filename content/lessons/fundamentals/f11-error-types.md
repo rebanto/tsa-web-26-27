@@ -1,4 +1,5 @@
 ---
+# cspell:ignore mlcc sklearn
 id: f11-error-types
 section: fundamentals
 order: 11

@@ -133,7 +133,6 @@ function Headline({ c, children }: { c: Case; children?: ReactNode }) {
 // Station 1: sort the mistakes
 // ---------------------------------------------------------------------------
 
-const EMPTY: Table = { caught: 0, "false-alarm": 0, missed: 0, passed: 0 };
 
 export function F11Sort({ lessonId }: { lessonId: string }) {
   const prediction = usePrediction(lessonId);
@@ -184,7 +183,7 @@ export function F11Sort({ lessonId }: { lessonId: string }) {
           ) : null}
           <p className="f11-status" role="status">
             {miss && current
-              ? `Not that box. It’s really ${labelName(current.label).toLowerCase()}, and the model said ${current.score >= DEFAULT_CUTOFF ? "clickbait" : "normal"}.`
+              ? `Not that box. It’s really ${labelName(current.label).toLowerCase()}: use the ${labelName(current.label)} row. The model said ${current.score >= DEFAULT_CUTOFF ? "clickbait" : "normal"}: use the ${current.score >= DEFAULT_CUTOFF ? "Clickbait" : "Normal"} column.`
               : last && !done
                 ? `${CELL_NAME[cellOf(last, DEFAULT_CUTOFF)]}: ${CELL_MEANS[cellOf(last, DEFAULT_CUTOFF)]}.`
                 : ""}
@@ -242,7 +241,7 @@ const R = 3.6;
 const STEP = 8;
 const sx = (s: number) => PAD + (s / 100) * (STRIP_W - 2 * PAD);
 
-/** Beeswarm: each dot at its exact score, lifted until it clears earlier dots. */
+/** A swarm of dots: each dot at its exact score, lifted until it clears earlier dots. */
 function stack(cases: readonly Case[]) {
   const placed: { c: Case; x: number; level: number }[] = [];
   for (const c of [...cases].sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))) {
@@ -259,14 +258,14 @@ function ScoreStrip({ cutoff }: { cutoff: number }) {
   const normal = useMemo(() => stack(HELD_BACK_CASES.filter((c) => c.label === 0)), []);
   const rows = Math.max(...bait.map((p) => p.level), ...normal.map((p) => p.level)) + 1;
   const half = rows * STEP + 6;
-  const axis = 18 + half;
-  const height = axis + half + 30;
+  const axis = 22 + half;
+  const height = axis + half + 40;
   const line = sx(cutoff - 0.5);
   return (
     <svg className="f11-strip" viewBox={`0 0 ${STRIP_W} ${height}`} aria-hidden="true" focusable="false">
-      <rect x={line} y={10} width={Math.max(0, STRIP_W - PAD - line)} height={height - 36} className="f11-strip__flag" />
+      <rect x={line} y={18} width={Math.max(0, STRIP_W - PAD - line)} height={height - 52} className="f11-strip__flag" />
       <text x={PAD} y={12} className="f11-strip__label">Really clickbait ▲</text>
-      <text x={PAD} y={height - 22} className="f11-strip__label">Really normal ▼</text>
+      <text x={PAD} y={height - 24} className="f11-strip__label">Really normal ▼</text>
       <line x1={PAD} x2={STRIP_W - PAD} y1={axis} y2={axis} className="f11-strip__axis" />
       {[0, 25, 50, 75, 100].map((t) => (
         <g key={t}>
@@ -279,7 +278,7 @@ function ScoreStrip({ cutoff }: { cutoff: number }) {
       {normal.map(({ c, x, level }) => (
         <rect key={c.id} x={x - R} y={axis + 7 - R + level * STEP} width={2 * R} height={2 * R} className="f11-dot" data-flagged={c.score >= cutoff || undefined} />
       ))}
-      <line x1={line} x2={line} y1={6} y2={height - 30} className="f11-strip__cut" />
+      <line x1={line} x2={line} y1={18} y2={height - 34} className="f11-strip__cut" />
       {[0, 25, 50, 75, 100].map((t) => (
         <text key={t} x={sx(t)} y={height - 6} textAnchor="middle" className="f11-strip__tick">{t}</text>
       ))}

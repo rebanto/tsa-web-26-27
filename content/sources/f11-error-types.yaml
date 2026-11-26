@@ -1,5 +1,5 @@
 # Sources for F11, Accuracy & error types (content/lessons/fundamentals/f11-error-types.md).
-# cspell:ignore scikit
+# cspell:ignore scikit mlcc sklearn
 - id: google-mlcc-thresholds
   kind: web
   title: "Thresholds and the confusion matrix"

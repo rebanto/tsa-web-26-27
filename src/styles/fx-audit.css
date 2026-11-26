@@ -151,10 +151,8 @@
 .f11-accuracy { margin: var(--space-2) 0 0; font-size: var(--step--1); }
 .f11-scores { font-size: var(--step--1); }
 .f11-scores td:first-child { min-width: 12rem; }
-@media (min-width: 720px) {
-  .f11-cutoff { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .f11-jobs, .f11-job, .f11-callout, .f11-cutoff .f11-more { grid-column: 1 / -1; }
-}
+.f11-strip { max-width: 44rem; }
+.f11-cutoff__table { max-width: 28rem; }
 
 /* ---- 03 Rare clickbait ---- */
 .f11-feed { display: grid; gap: var(--space-4); }
