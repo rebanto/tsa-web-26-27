@@ -170,7 +170,7 @@ const entries: Puzzle[] = [
   {
     id: "science-fair-date", type: "fact-check", title: "Two notes, two dates", rating: 860, par: 35,
     prompt: "Suppose a reply says \"The science fair is on December 2.\" Based only on these notes, what's wrong with it?",
-    context: "Two fictional school notes. One dated October 1, 2026 says December 2. One dated November 21, 2026 says December 4.",
+    context: "Two fictional school notes. The October 1, 2026, note says December 2. The November 21, 2026, note says December 4.",
     interaction: choose("It used the older note. The newer note moved the fair to December 4.", "Nothing. One of the notes says December 2.", "Neither note gives a date."),
     solution: pick(0),
     notes: { "option-2": "A sentence can match a source and still be out of date. The November note replaces the October one.", "option-3": "Both notes give a date. Read the evidence before you judge it." },
@@ -824,7 +824,7 @@ const entries: Puzzle[] = [
   {
     id: "count-around-cranes", type: "trace-steps", title: "Count around cranes", rating: 1080, par: 60,
     prompt: "What are the counts for paper, fold, we and tables around the word cranes, in that order?",
-    context: "Made-up text: Today we fold paper cranes slowly. Paper cranes decorate tables.\nCount words up to two positions away on either side of each cranes. Stop at sentence ends and ignore capitalization and punctuation.",
+    context: "Made-up text: Today we fold paper cranes slowly. Paper cranes decorate tables.\nCount words up to two positions away on either side of each occurrence of “cranes.” Stop at sentence ends and ignore capitalization and punctuation.",
     interaction: mono("(1, 1, 0, 1)", "(2, 0, 0, 0)", "(2, 1, 1, 1)", "(2, 1, 0, 1)"),
     solution: pick(3),
     notes: {

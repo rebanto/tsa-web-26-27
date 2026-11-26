@@ -29,6 +29,7 @@
   kind: case
   title: "Lingo Telecom, LLC: Order and Consent Decree (DA 24-790)"
   authors: [Federal Communications Commission]
+  organizationAuthors: [Federal Communications Commission]
   year: 2024
   container: "FCC Record, Enforcement Bureau, DA 24-790 (Aug. 21, 2024)"
   url: https://docs.fcc.gov/public/attachments/DA-24-790A1_Rcd.pdf
@@ -53,6 +54,7 @@
   kind: article
   title: "Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile"
   authors: [National Institute of Standards and Technology]
+  organizationAuthors: [National Institute of Standards and Technology]
   year: 2024
   container: NIST AI 600-1
   url: https://doi.org/10.6028/NIST.AI.600-1
@@ -115,6 +117,7 @@
   kind: web
   title: "Beyond Citation: Describing AI Use in Your Work"
   authors: [Modern Language Association]
+  organizationAuthors: [Modern Language Association]
   year: 2025
   container: MLA Style Center
   url: https://style.mla.org/describing-ai-use/
@@ -127,6 +130,7 @@
   kind: web
   title: "How do I cite generative AI in MLA style? (Updated and Revised)"
   authors: [Modern Language Association]
+  organizationAuthors: [Modern Language Association]
   year: 2025
   container: MLA Style Center
   url: https://style.mla.org/citing-generative-ai-updated-revised/
@@ -312,6 +316,7 @@
   kind: web
   title: "Gemini for Education"
   authors: [Google for Education]
+  organizationAuthors: [Google for Education]
   container: "Google for Education"
   url: https://edu.google.com/intl/ALL_us/ai/gemini-for-education/
   accessed: "2026-11-26"
@@ -324,6 +329,7 @@
   kind: web
   title: "Generative AI in Google Workspace Privacy Hub"
   authors: [Google Workspace]
+  organizationAuthors: [Google Workspace]
   container: "Google Workspace Help"
   url: https://knowledge.workspace.google.com/admin/generative-ai/generative-ai-in-google-workspace-privacy-hub?hl=en
   accessed: "2026-11-26"
