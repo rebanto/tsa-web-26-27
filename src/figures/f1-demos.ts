@@ -51,7 +51,7 @@ export const F1_SWAP_PARAGRAPHS = [
 ] as const;
 
 /** One rule matches each of the first two; nothing but the fallback matches the third. */
-export const F1_SWAP_MESSAGES = ["I am tired of sitting by my sister.", "I feel sleepy.", "A white rabbit ran by."] as const;
+export const F1_SWAP_MESSAGES = ["I am bored of sitting by my sister.", "I feel sleepy.", "A white rabbit ran by."] as const;
 
 /** Words that appear in both paragraphs, so each has a row to compare. */
 export const F1_SWAP_START_WORDS = ["her", "she", "the"] as const;

@@ -95,4 +95,4 @@ Guess the next piece of the recorded reply. Reveal the probabilities, then step 
 
 <!-- step: Swap the examples -->
 
-Here's a test you can run on any machine: change its examples and watch what happens. Edit one of ELIZA's rules and only the reply that rule matches changes. Give the Markov chain the next paragraph of *Alice* and every row of counts changes, because the counts are all it has. ELIZA doesn't notice the new paragraph at all. [@jurafsky-martin-slp]
+Edit one of ELIZA's reply rules, then give the Markov chain the next paragraph of *Alice*. Compare which replies and counts change. The chain counts word pairs in its examples to figure out what can come next. [@jurafsky-martin-slp]

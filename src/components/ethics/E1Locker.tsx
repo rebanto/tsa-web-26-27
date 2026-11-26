@@ -23,6 +23,7 @@ export function E1Locker({ cites }: { cites: Record<string, LockerCite> }) {
   const allSorted = sorted === LOCKER_CARDS.length;
   const moved = firstSort ? movedCards(firstSort, sort) : [];
   const twistRef = useRef<HTMLDivElement>(null);
+  const firstBinRef = useRef<HTMLButtonElement>(null);
   const addTwist = () => {
     setFirstSort(sort);
     window.requestAnimationFrame(() => twistRef.current?.focus());
@@ -41,25 +42,29 @@ export function E1Locker({ cites }: { cites: Record<string, LockerCite> }) {
               ? "You haven't moved any cards since the new detail."
               : `You moved ${moved.length} ${moved.length === 1 ? "card" : "cards"}: ${moved.map((m) => LOCKER_CARDS.find((c) => c.id === m)!.title.toLowerCase()).join(", ")}.`}
           </p>
-          <button type="button" className="button" onClick={() => { setSort({}); setFirstSort(null); }}>Start over</button>
+          <button type="button" className="button" onClick={() => {
+            setSort({});
+            setFirstSort(null);
+            firstBinRef.current?.focus();
+          }}>Start over</button>
         </div>
       )}
 
       <ol className="locker__cards">
         {LOCKER_CARDS.map((card) => {
           const bin = sort[card.id];
-          const changed = twisted && card.twist;
+          const changed = twisted ? card.twist : undefined;
           return (
-            <li key={card.id} className="locker__card" data-changed={changed || undefined}>
+            <li key={card.id} className="locker__card" data-changed={Boolean(changed) || undefined}>
               <fieldset className="locker__set">
                 <legend className="locker__title">
                   {card.title}
                   {changed && <span className="locker__flag">new detail</span>}
                 </legend>
-                <p className="locker__detail">{changed ? card.twist : card.detail}</p>
+                <p className="locker__detail">{changed?.detail ?? card.detail}</p>
                 <div className="locker__bins">
                   {LOCKER_BINS.map((b) => (
-                    <button key={b.id} type="button" className="locker__bin" aria-pressed={bin === b.id} onClick={() => setSort((s) => ({ ...s, [card.id]: b.id }))}>
+                    <button key={b.id} type="button" className="locker__bin" ref={card === LOCKER_CARDS[0] && b === LOCKER_BINS[0] ? firstBinRef : undefined} aria-pressed={bin === b.id} onClick={() => setSort((s) => ({ ...s, [card.id]: b.id }))}>
                       {b.label}
                     </button>
                   ))}
@@ -68,10 +73,10 @@ export function E1Locker({ cites }: { cites: Record<string, LockerCite> }) {
               {bin && (
                 <dl className="locker__note">
                   <dt>Can show</dt>
-                  <dd>{card.canShow}</dd>
+                  <dd>{changed?.canShow ?? card.canShow}</dd>
                   <dt>Can&apos;t show</dt>
                   <dd>
-                    {card.cantShow.text}
+                    {changed?.cantShow ?? card.cantShow.text}
                     {card.cantShow.sources?.map((sid) => cites[sid] && (
                       <span key={sid}> <a href={cites[sid]!.href}>{cites[sid]!.cite}</a></span>
                     ))}

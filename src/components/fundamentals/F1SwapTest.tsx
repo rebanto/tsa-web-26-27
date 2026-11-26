@@ -10,7 +10,7 @@
  * Then a three-item warm-up sort applies the same test to tools that aren't in the
  * lesson's check. Nothing here is scored or saved.
  */
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import {
   ELIZA_RULES,
   F1_SWAP_MESSAGES,
@@ -122,7 +122,7 @@ export function F1SwapTest() {
             ) : (
               <p className="swap__quote">{text}</p>
             )}
-            <p className="swap__hint">From Lewis Carroll, <cite>Alice&apos;s Adventures in Wonderland</cite> (1865), chapter I. Public domain.</p>
+            {paragraph !== "own" && <p className="swap__hint">From Lewis Carroll, <cite>Alice&apos;s Adventures in Wonderland</cite> (1865), chapter I. Public domain.</p>}
           </fieldset>
           <ol className="swap__outputs" aria-label="What the chain can write next after the same three words">
             {rows.map((row) => {
@@ -131,7 +131,7 @@ export function F1SwapTest() {
                 <li key={row.word} data-changed={changed || undefined}>
                   <p className="swap__in">After <span className="mono">&ldquo;{row.word}&rdquo;</span></p>
                   <p className="swap__out mono">
-                    {row.now || <span className="swap__none">never appears</span>}
+                    {row.now || <span className="swap__none">no next word counted</span>}
                     {changed && <span className="swap__changed">changed</span>}
                   </p>
                   {changed && row.before && <p className="swap__before">Paragraph 1 had: <span className="mono">{row.before}</span></p>}
@@ -147,7 +147,7 @@ export function F1SwapTest() {
       </div>
 
       <p className="swap__so">
-        <strong>The test:</strong> change the examples. If the behavior changes, it learned from them. If only rewriting a rule changes it, it follows hand-written rules.
+        <strong>What changed?</strong> The Markov chain rebuilds its counts from the new examples. This ELIZA demo uses the same reply rules until you edit them.
       </p>
     </div>
   );
@@ -157,6 +157,7 @@ export function F1SwapTest() {
 export function F1WarmupSort() {
   const id = useId();
   const [picks, setPicks] = useState<Record<string, "rules" | "learned">>({});
+  const firstBinRef = useRef<HTMLButtonElement>(null);
   const done = F1_WARMUP.filter((item) => picks[item.id]).length;
   return (
     <div className="warmup">
@@ -170,7 +171,7 @@ export function F1WarmupSort() {
                 <legend className="warmup__label" id={`${id}-${i}`}>{item.label}</legend>
                 <div className="warmup__bins">
                   {(["rules", "learned"] as const).map((bin) => (
-                    <button key={bin} type="button" className="warmup__bin" aria-pressed={pick === bin} onClick={() => setPicks((p) => ({ ...p, [item.id]: bin }))}>
+                    <button key={bin} type="button" className="warmup__bin" ref={i === 0 && bin === "rules" ? firstBinRef : undefined} aria-pressed={pick === bin} onClick={() => setPicks((p) => ({ ...p, [item.id]: bin }))}>
                       {bin === "rules" ? "Hand-written rules" : "Learned from examples"}
                     </button>
                   ))}
@@ -190,7 +191,10 @@ export function F1WarmupSort() {
       </ol>
       <div className="warmup__foot">
         <p className="warmup__count" aria-live="polite">{done} of {F1_WARMUP.length} sorted · not scored</p>
-        {done > 0 && <button type="button" className="button" onClick={() => setPicks({})}>Sort again</button>}
+        {done > 0 && <button type="button" className="button" onClick={() => {
+          setPicks({});
+          firstBinRef.current?.focus();
+        }}>Sort again</button>}
       </div>
     </div>
   );

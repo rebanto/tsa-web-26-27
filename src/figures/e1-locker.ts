@@ -30,7 +30,7 @@ export interface LockerCard {
   canShow: string;
   cantShow: LockerNote;
   /** The card after the twist, when the twist changes it. */
-  twist?: string;
+  twist?: { detail: string; canShow: string; cantShow: string };
 }
 
 export const LOCKER_STUDENT = "Sam (made up for this practice) is asked about an essay a detector flagged.";
@@ -42,7 +42,11 @@ export const LOCKER_CARDS: readonly LockerCard[] = [
     detail: "Two earlier drafts of the essay, saved as files.",
     canShow: "How the ideas and sentences changed from one version to the next.",
     cantShow: { text: "Who wrote the first draft. And it only exists if the student kept drafts." },
-    twist: "Sam's drafts are dated emails Sam sent home from the library.",
+    twist: {
+      detail: "Sam's drafts are dated emails Sam sent home from the library.",
+      canShow: "Which versions Sam sent home and how the writing changed between them.",
+      cantShow: "Who typed each version or what happened between emails.",
+    },
   },
   {
     id: "history",
@@ -50,7 +54,11 @@ export const LOCKER_CARDS: readonly LockerCard[] = [
     detail: "The document's saved history: many short sessions over a week.",
     canShow: "When text was added, cut and rewritten.",
     cantShow: { text: "Who was typing. And it only exists if the student wrote in a tool that saves versions." },
-    twist: "Sam's history shows one session: the whole essay pasted in at once.",
+    twist: {
+      detail: "Sam's history shows one session: the whole essay pasted in at once.",
+      canShow: "When the final text was pasted into this document.",
+      cantShow: "How many versions existed elsewhere or who wrote them.",
+    },
   },
   {
     id: "revision",
@@ -75,7 +83,11 @@ export const LOCKER_CARDS: readonly LockerCard[] = [
     detail: "The editor's log shows long stretches of fast, steady typing.",
     canShow: "How fast text arrived in the file.",
     cantShow: { text: "Where the words came from. Retyping your own notes is fast typing too." },
-    twist: "There's no typing to measure: the text was pasted in.",
+    twist: {
+      detail: "There's no typing to measure: the text was pasted in.",
+      canShow: "The text arrived all at once.",
+      cantShow: "How quickly Sam typed at the library or where the words came from.",
+    },
   },
   {
     id: "followup",
