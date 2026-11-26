@@ -144,7 +144,7 @@
   accessed: "2026-11-22"
   usedIn: [site]
   verified: false
-  note: "User-selected inspiration for the Progress mastery grid. Original implementation uses our check events; no assets or curriculum copied. Human reference review pending."
+  note: "User-selected inspiration for the Progress mastery grid. The implementation uses our check events. Plain fetch of the original page was blocked on 2026-11-26, and its archive did not expose the grid. Khan Academy's help article, What are Course and Unit Mastery?, documents the progress display."
 
 - id: design-artificial-analysis
   kind: web

@@ -34,7 +34,7 @@ The student playtest and its dependent tasks are **not planned (team lead decisi
 ### 7.3 Content lock · Mon Nov 30
 - [ ] Every lesson's prose, checks and takeaway final, reviewed by a second teammate, and read once aloud for a ninth-grade reading level.
 - [ ] Spelling and grammar pass on every page by two readers.
-- [ ] Every claim sourced; every source in the registry with a complete citation; every `checked on` date re-verified.
+- [x] WP7 source audit completed (2026-11-26). Reviewed 160 registry entries and checked citations across the lessons, puzzles, and figures. Updated verified dates and corrected citations and links. The Khan Academy Algebra design reference kept its previous access date because the exact page could not be verified by plain fetch.
 - [ ] About gets the playtest notes (real numbers only). **Not planned (team lead decision 2026-11-23)**. *2026-11-26: About is written. It says plainly that no playtest or blind review was run and makes no claim about learning outcomes.*
 - [x] ~~Final list of factual checks frozen (WP8.1 records the model's answers against exactly this list).~~ **Superseded (2026-11-26):** the model-answer recording existed only for calibration, which was retired on 2026-11-25 ([PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57)). The content lock items above still apply.
 

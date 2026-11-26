@@ -45,7 +45,7 @@
   accessed: "2026-11-26"
   usedIn: [f9-pixels-convolution]
   verified: true
-  note: "F9: LeNet-5 and the commercial check reader. Independently rechecked by Codex (reviewer agent) on 2026-11-25 against the published paper and Crossref (DOI 10.1109/5.726791). Section II and figure 2 show LeNet-5 recognizing digits. The introduction names LeNet-5 as the check reader core, and section X describes the deployed system using a convolutional recognizer. The introduction gives a monthly rate while the abstract and section X give a daily rate, so the lesson cites the deployment without a rate."
+  note: "F9: LeNet-5 and the commercial check reader. Independently rechecked by Codex (reviewer agent) on 2026-11-25 against the published paper and Crossref (DOI 10.1109/5.726791). Section II and figure 2 show LeNet-5 recognizing digits. The introduction names LeNet-5 as the check reader core, and section X describes the deployed system using a convolutional recognizer. The introduction gives a monthly rate while the abstract and section X give a daily rate, so the lesson cites the deployment without a rate. Rechecked 2026-11-26 in the linked author copy, pp. 1–2, which names LeNet-5 and describes commercial use in US banks."
 
 - id: wang-2020-cnn-explainer
   kind: paper
