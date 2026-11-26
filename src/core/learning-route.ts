@@ -52,6 +52,8 @@ export interface PracticeStop<L extends RouteLesson = RouteLesson> extends StopB
   puzzles: string[];
   solved: number;
   total: number;
+  /** Its lesson is done but some puzzles aren't solved: recommended, never required. */
+  open: boolean;
 }
 
 export type RouteStop<L extends RouteLesson = RouteLesson> = LessonStop<L> | PracticeStop<L>;
@@ -83,9 +85,9 @@ export function puzzlesByLesson(puzzles: readonly RoutePuzzle[]): Map<string, Ro
  * `nextId` is the lesson the rest of the site calls next (from the learner's
  * plan). `undefined` means "the first unfinished lesson on this route"; `null`
  * means the whole course is finished. One stop at most is "next":
- * - normally the next lesson;
- * - but if the lesson just before it is done and its practice is not, that
- *   practice stop comes first (practice follows the lesson it belongs to);
+ * - the next lesson, matching Home's Continue and each lesson's Up next link
+ *   (practice is recommended, never required; unfinished practice after a
+ *   finished lesson is marked `open`);
  * - when the course is finished (`null`, or `undefined` with every lesson
  *   done), the first unfinished practice stop.
  * A `nextId` that names a lesson outside this route (another section) marks
@@ -121,6 +123,7 @@ export function learningRoute<L extends RouteLesson>(
       puzzles: own.map((puzzle) => puzzle.id),
       solved: solvedHere,
       total: own.length,
+      open: done.has(lesson.id) && solvedHere < own.length,
     });
   });
 
@@ -132,9 +135,9 @@ export function learningRoute<L extends RouteLesson>(
 
   let current: RouteStop<L> | undefined;
   if (nextLesson) {
-    const before = stops[nextLesson.index - 1];
-    const pendingPractice = before?.kind === "practice" && before.state !== "done" && done.has(before.lesson.id);
-    current = pendingPractice ? before : nextLesson;
+    // Practice is recommended, not required: "next" is the lesson the rest of the site
+    // (Home's Continue, each lesson's Up next) also points to. Skipped practice stays open.
+    current = nextLesson;
   } else if (allLessonsDone && (nextId === undefined || nextId === null)) {
     current = stops.find((stop) => stop.state !== "done");
   }

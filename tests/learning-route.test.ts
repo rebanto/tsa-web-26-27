@@ -49,10 +49,14 @@ describe("learning route", () => {
     expect([...solvedPuzzles([attempt("a", false), attempt("b", true), attempt("b", false)])]).toEqual(["b"]);
   });
 
-  it("makes the practice for a just-finished lesson the next stop", () => {
-    expect(summary([completed(1), completed(2)])).toEqual(["L1:done", "L2:done", "P2:next", "L3:ahead", "L4:ahead", "P4:ahead"]);
+  it("keeps the next lesson as the next stop and leaves the just-finished lesson's practice open", () => {
+    expect(summary([completed(1), completed(2)])).toEqual(["L1:done", "L2:done", "P2:ahead", "L3:next", "L4:ahead", "P4:ahead"]);
     const route = learningRoute(lessons, puzzles, [completed(1), completed(2)]);
-    expect(route.stops.map((stop) => stop.traveled)).toEqual([true, true, false, false, false, false]);
+    expect(route.stops.map((stop) => stop.traveled)).toEqual([true, true, true, false, false, false]);
+    const practice = route.stops[2]!;
+    expect(practice.kind === "practice" && practice.open).toBe(true);
+    const unopened = route.stops[5]!;
+    expect(unopened.kind === "practice" && unopened.open).toBe(false);
   });
 
   it("moves on once the learner finishes the next lesson, leaving the skipped practice unfinished", () => {
@@ -128,8 +132,11 @@ describe("route layout helpers", () => {
     const events = lessons.map((_, index) => completed(index + 1));
     const route = learningRoute(planPath(path, "beginning"), puzzles, events);
     const [fundamentals, toolsSection] = routeSections(route, (item) => item.section);
-    expect(fundamentals?.current?.key).toBe("practice-f4-lesson");
-    expect(toolsSection?.current).toBeUndefined();
+    // The next stop is the Tools lesson; Fundamentals' last practice stays open, not "next".
+    expect(fundamentals?.current).toBeUndefined();
+    expect(toolsSection?.current?.key).toBe(`stop-${tools.id}`);
+    const last = fundamentals?.stops.at(-1);
+    expect(last?.kind === "practice" && last.open).toBe(true);
 
     const toolsFirst = learningRoute(planPath(path, "tools"), puzzles, events);
     expect(toolsFirst.current?.key).toBe(`stop-${tools.id}`);

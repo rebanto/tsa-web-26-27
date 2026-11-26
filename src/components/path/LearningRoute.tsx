@@ -25,6 +25,7 @@ const nounOf = <L extends RouteLesson>(noun: LearningRouteProps<L>["noun"], stop
 function stateText<L extends RouteLesson>(stop: RouteStop<L>) {
   if (stop.state === "done") return "Done";
   if (stop.state === "next") return "Next";
+  if (stop.kind === "practice" && stop.open) return stop.solved > 0 ? "In progress · optional" : "Ready to practice · optional";
   const started = stop.kind === "practice" ? stop.solved > 0 : stop.started;
   return started ? "In progress" : "Not started";
 }
