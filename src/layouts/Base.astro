@@ -79,6 +79,7 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
       </div>
     )}
     <SiteHeader client:idle siteLessons={siteLessons} currentPath={currentPath} runningHead={runningHead} />
+    <MobileTabBar client:load currentPath={currentPath} />
     <slot name="masthead" />
     <main id="main" class="page" tabindex="-1">
       <slot />
@@ -117,7 +118,6 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
         <slot name="footer" />
       </div>
     </footer>
-    <MobileTabBar client:load currentPath={currentPath} />
   </body>
 </html>
 

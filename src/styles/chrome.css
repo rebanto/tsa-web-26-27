@@ -348,10 +348,10 @@ html {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.tab-bar__link:is([aria-current="page"], [data-current]) {
+.tab-bar__link[aria-current] {
   color: var(--accent);
 }
-.tab-bar__link:is([aria-current="page"], [data-current])::before {
+.tab-bar__link[aria-current]::before {
   content: "";
   position: absolute;
   top: -1px;

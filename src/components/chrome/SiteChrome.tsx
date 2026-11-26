@@ -2,7 +2,7 @@
  * Site chrome (WP2.1):
  * - Phone: compact top bar with running XP and a "Sections" meter (three
  *   segments, the current section marked; tap for per-section counts) +
- *   fixed bottom tab bar (Learn, Puzzles, Progress, More),
+ *   fixed bottom tab bar (Learn, Bench, Puzzles, Progress, More),
  *   safe-area aware.
  * - Desktop (≥ 900px): wordmark, the three sections with quiet done/total
  *   counts and running XP, then Progress, Cheat Sheet, References. The
@@ -110,7 +110,7 @@ export function SiteHeader({ siteLessons, currentPath, runningHead }: SiteHeader
     <>
       <header className="site-header">
         <div className="page site-header__bar">
-          <a className="site-name" href="/" aria-label={`${SITE.name}, home`}>
+          <a className="site-name" href="/" aria-label={`${SITE.name}, home`} aria-current={currentPath === "/" ? "page" : undefined}>
             <Wordmark />
           </a>
 
@@ -306,7 +306,6 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
     currentPath.startsWith("/tools/") ||
     currentPath.startsWith("/ethics/") || currentPath.startsWith("/practice/");
   const moreLinks = [
-    { href: "/play/", label: "Human or AI?" },
     { href: "/cheat-sheet/", label: "Cheat sheet" },
     { href: "/references/", label: "References" },
     { href: "/about/", label: "About" },
@@ -332,7 +331,7 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
         </a>
       ))}
       <button type="button" className="tab-bar__link" aria-haspopup="dialog" aria-expanded={moreOpen}
-        data-current={moreLinks.some(({ href }) => href !== "/play/" && currentPath.startsWith(href)) || undefined}
+        aria-current={moreLinks.some(({ href }) => currentPath.startsWith(href)) ? "location" : undefined}
         onClick={() => setMoreOpen(true)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h1.5m4.75 0h1.5m4.75 0H19" /></svg>
         More
