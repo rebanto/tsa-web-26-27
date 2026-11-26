@@ -1,0 +1,77 @@
+---
+import chart from "./f2-webis-chart.json";
+
+const groups = [
+  { label: "Clickbait", rows: chart.clickbait },
+  { label: "Normal", rows: chart.normal },
+].map((group) => ({ ...group, total: group.rows.flat().reduce((sum, count) => sum + count, 0) }));
+const total = groups.reduce((sum, group) => sum + group.total, 0);
+const bangBins = chart.bangBins.map((label, index) => ({ label, index })).reverse();
+---
+
+<figure class="webis-chart">
+  <figcaption>
+    <strong>Fig. 4.2b · Clickbait vs. normal in real news posts</strong>
+    <p>We measured the text of {total.toLocaleString("en-US")} news posts from Twitter. Five people rated each post, and it counts as clickbait when at least three of them rated it “considerably” or “heavily” clickbait. Read across for the share of words in ALL CAPS and up for the number of “!” marks. Each cell counts posts with both measurements. The strongest shading marks cells containing at least 10% of their group.</p>
+  </figcaption>
+  <div class="webis-chart__panels">
+    {groups.map(({ label, rows, total }) => (
+      <table>
+        <caption>{label} · n = {total.toLocaleString("en-US")}</caption>
+        <colgroup><col /></colgroup>
+        <colgroup span={chart.capsBins.length}></colgroup>
+        <thead>
+          <tr><th scope="col" rowspan="2">“!” count</th><th scope="colgroup" colspan={chart.capsBins.length}>ALL-CAPS share</th></tr>
+          <tr>{chart.capsBins.map((bin) => <th scope="col">{bin}</th>)}</tr>
+        </thead>
+        <tbody>
+          {bangBins.map(({ label, index }) => (
+            <tr>
+              <th scope="row">{label}</th>
+              {rows[index]!.map((count) => (
+                <td data-density={count >= total / 10 ? "high" : count > 0 ? "some" : undefined}>{count}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    ))}
+  </div>
+  <p>Compare the bottom-left cells. Both groups have many posts with zero ALL-CAPS words and zero “!” marks. They land in the same spot, so a fence using these two measurements alone has to give them all the same label.</p>
+  <p class="webis-chart__source">Data: <a href="/references/#webis-clickbait-17">Webis-Clickbait-17</a>, March 2017 training split (CC BY 4.0).</p>
+</figure>
+
+<style>
+  .webis-chart {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-6) 0 0;
+    font-size: var(--step--1);
+  }
+  .webis-chart p { margin: var(--space-2) 0 0; }
+  .webis-chart__panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-4);
+  }
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    font-weight: 650;
+    text-align: left;
+    margin-bottom: var(--space-2);
+  }
+  th, td {
+    border: var(--hairline);
+    padding: var(--space-2) 2px;
+    text-align: center;
+  }
+  th { background: var(--paper-sunk); }
+  td[data-density="some"] { background: color-mix(in srgb, var(--accent) 9%, var(--paper)); }
+  td[data-density="high"] { background: color-mix(in srgb, var(--accent) 22%, var(--paper)); }
+  .webis-chart__source { color: var(--ink-muted); }
+</style>
