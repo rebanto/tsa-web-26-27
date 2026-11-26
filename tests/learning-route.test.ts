@@ -31,7 +31,7 @@ describe("learning route", () => {
     const route = learningRoute(lessons, puzzles, []);
     expect(summary([])).toEqual(["L1:next", "L2:ahead", "P2:ahead", "L3:ahead", "L4:ahead", "P4:ahead"]);
     expect(route.current?.key).toBe("stop-f1-lesson");
-    expect(route.stops.some((stop) => stop.travelled)).toBe(false);
+    expect(route.stops.some((stop) => stop.traveled)).toBe(false);
   });
 
   it("sends practice to the easiest unsolved puzzle and counts n of m", () => {
@@ -51,7 +51,7 @@ describe("learning route", () => {
   it("makes the practice for a just-finished lesson the next stop", () => {
     expect(summary([completed(1), completed(2)])).toEqual(["L1:done", "L2:done", "P2:next", "L3:ahead", "L4:ahead", "P4:ahead"]);
     const route = learningRoute(lessons, puzzles, [completed(1), completed(2)]);
-    expect(route.stops.map((stop) => stop.travelled)).toEqual([true, true, false, false, false, false]);
+    expect(route.stops.map((stop) => stop.traveled)).toEqual([true, true, false, false, false, false]);
   });
 
   it("moves on once the learner finishes the next lesson, leaving the skipped practice unfinished", () => {
@@ -76,7 +76,7 @@ describe("learning route", () => {
     const route = learningRoute(lessons, puzzles, everything, null);
     expect(route.current).toBeUndefined();
     expect(route.stops.every((stop) => stop.state === "done")).toBe(true);
-    expect(route.stops.map((stop) => stop.travelled)).toEqual([true, true, true, true, true, false]);
+    expect(route.stops.map((stop) => stop.traveled)).toEqual([true, true, true, true, true, false]);
     expect(route.practice).toEqual({ done: 2, total: 2, solved: 3, puzzles: 3 });
   });
 

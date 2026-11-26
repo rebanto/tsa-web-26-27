@@ -226,3 +226,7 @@ Guided lessons show one stage or check at a time. The segmented stepper names ea
 ## 2026-11-24 · Site backgrounds
 
 The page shell uses light and dark linework. Waves mark Home, a branching network marks Fundamentals, prompt brackets mark Tools, and speech bubbles mark Ethics. Puzzles uses stacked boards, while individual puzzles and lesson review use a path of checkpoints. Other pages use ruled notebook lines (circuit traces were removed: 6.4 bans circuits). The lines are painted only in the side margins beside the page column, never behind text, so phones show none. The lines settle into place on load. Reduced motion keeps them still, and forced colors hides the decoration.
+
+## 2026-11-26 · Learning route
+
+At the team lead's request, the Fundamentals learning path and the Progress module map became one winding route: each lesson, then a practice stop when the lesson has puzzles. It borrows the idea of a course-path screen (a winding path, done and next states, a thin progress bar, jump to where you are), not its look: hairline nodes on paper, ✓ for done, the accent and a second ring for the one next stop, solid ink line up to where you are and dashed after. No glow, gradients, tiles or art. On phones the nodes weave gently in a narrow lane with labels in one column; at 1366 the Fundamentals route runs in rows that turn at the ends. Details and rules: [fundamentals-atlas.md](fundamentals-atlas.md#winding-route--2026-11-26).

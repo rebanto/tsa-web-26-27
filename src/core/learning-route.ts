@@ -36,8 +36,8 @@ interface StopBase<L extends RouteLesson> {
   href: string;
   /** Position on the route, counting practice stops. */
   index: number;
-  /** True when the line from this stop to the next one has been travelled (it lies before where you are). */
-  travelled: boolean;
+  /** True when the line from this stop to the next one has been traveled (it lies before where you are). */
+  traveled: boolean;
 }
 
 export interface LessonStop<L extends RouteLesson = RouteLesson> extends StopBase<L> {
@@ -105,7 +105,7 @@ export function learningRoute<L extends RouteLesson>(
 
   const stops: RouteStop<L>[] = [];
   lessons.forEach((lesson, position) => {
-    const base = { lesson, number: position + 1, travelled: false };
+    const base = { lesson, number: position + 1, traveled: false };
     stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, started: started.has(lesson.id),state: done.has(lesson.id) ? "done" : "ahead", href: lesson.url, index: stops.length });
     const own = byLesson.get(lesson.url) ?? [];
     if (!own.length) return;
@@ -140,10 +140,10 @@ export function learningRoute<L extends RouteLesson>(
   }
   if (current) current.state = "next";
 
-  // Lines are travelled up to where you are; with no current stop, up to the last finished one.
+  // Lines are traveled up to where you are; with no current stop, up to the last finished one.
   let frontier = current?.index ?? -1;
   if (!current) stops.forEach((stop) => { if (stop.state === "done") frontier = stop.index; });
-  stops.forEach((stop) => { stop.travelled = stop.index + 1 <= frontier; });
+  stops.forEach((stop) => { stop.traveled = stop.index + 1 <= frontier; });
 
   return { stops, current, ...counts(stops) };
 }

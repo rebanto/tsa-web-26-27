@@ -81,7 +81,7 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
               {extra?.sketch && <span className="route-map__sketch" aria-hidden="true">{extra.sketch}</span>}
             </a>
             {next && (
-              <span className="route-map__line" data-link={place.link} data-travelled={stop.travelled || undefined} aria-hidden="true">
+              <span className="route-map__line" data-link={place.link} data-traveled={stop.traveled || undefined} aria-hidden="true">
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
                   <path d={`M${from} 0C${from} 50 ${to} 50 ${to} 100`} vectorEffect="non-scaling-stroke" />
                 </svg>
