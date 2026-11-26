@@ -97,4 +97,8 @@ A later Czech study found different results. It tested some detectors that worke
 
 A draft, a version history, or a conversation about a revision can show how a student worked. Ask what the student can share. Someone who wrote offline may have no version history.
 
+Sort the evidence in the locker below. Each card says what it can and can't show, and none of the bins is marked right.
+
+<!-- step: Make your rulings -->
+
 Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your ruling. Who benefits and who bears the cost? Who agreed? What should the student disclose? Did AI replace the skill being tested? What evidence could you verify?

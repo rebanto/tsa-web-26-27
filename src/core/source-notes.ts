@@ -24,9 +24,16 @@ export const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => ESCA
 const ORGANIZATION =
   /\b(Inc|LLC|Ltd|Company|Corporation|Tribunal|Court|Commission|Institute|Association|Agency|Department|Foundation|Organisation|Organization|University|contributors|affiliates)\b/i;
 
+/** Words that belong to the surname when they come right before it: "Al Ali", "van Gogh". */
+const SURNAME_PARTICLES = new Set(["al", "el", "van", "von", "bin", "ibn"]);
+
 /** An author's surname; organizations ("Federal Communications Commission") keep their whole name. */
 function surname(author: string): string {
-  return ORGANIZATION.test(author) || !author.includes(" ") ? author : author.split(" ").at(-1)!;
+  if (ORGANIZATION.test(author) || !author.includes(" ")) return author;
+  const words = author.split(" ");
+  let start = words.length - 1;
+  while (start > 1 && SURNAME_PARTICLES.has(words[start - 1]!.toLowerCase())) start -= 1;
+  return words.slice(start).join(" ");
 }
 
 /** `Weizenbaum, 1976`, `Jurafsky & Martin` or `Liang et al., 2023` (APA-style short form). */

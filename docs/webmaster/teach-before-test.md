@@ -1,6 +1,6 @@
 # Teach before test
 
-Audit, 2026-11-25, at the team lead's request: *"make sure all the concepts are actually taught interactively before being tested on."* For every check in all 16 lessons, this page names the concept the check tests and the interactive moment on the lesson's experience page that teaches it first. Each gap gets a flag and a concrete teaching moment. Read it as someone who has never visited the site: they open a lesson, play with it, and answer the checks. Could they answer from what they *did*, not just from what they read?
+Audit, 2026-11-25, at the team lead's request: *"make sure all the concepts are actually taught interactively before being tested on."* For every check in all 22 lessons, this page names the concept the check tests and the interactive moment on the lesson's experience page that teaches it first. Each gap gets a flag and a concrete teaching moment. Read it as someone who has never visited the site: they open a lesson, play with it, and answer the checks. Could they answer from what they *did*, not just from what they read? The first pass covered the 16 lessons shipped by then. F6–F11 were added to the audit later on 2026-11-25, after they shipped; [their section](#f6f11-audited-after-they-shipped) records what was found without changing those lessons.
 
 Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53): one experience page per lesson in `src/experiences/`, the Human or AI? game and the skill puzzles). It adds to those pages; it doesn't replace them.
 
@@ -12,24 +12,30 @@ Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/
 
 | Lesson | Checks | Status | Built here | Highest-value follow-up |
 | --- | --- | --- | --- | --- |
-| F1 Rules, learned & 3 eras | 2 | ✅ 🟡 | — | Bring a sort warm-up back (the rework dropped it) |
-| F2 Train & break a classifier | 2 | ✅ ✅ | — | Teach Bob (a wow piece, not a gap) |
+| F1 Rules, learned & 3 eras | 2 | ✅ 🛠 | 🛠 Swap the examples + three-item warm-up sort | — |
+| F2 Train & break a classifier | 2 | ✅ ✅ | 🛠 Dot targets no longer overlap (accessibility, not a gap) | Teach Bob (a wow piece, not a gap) |
 | F3 Tokens, next word & hallucinations | 2 | ✅ ✅ | 🛠 Generation loop on the Mars reply | — |
 | F4 Context window | 2 | ✅ ✅ | — | — |
 | F5 Temperature | 2 | ✅ ✅ | — | — |
+| F6 K-means | 2 | ✅ ✅ | — | — |
+| F7 Neurons & weights | 2 | ✅ ✅ | — | — |
+| F8 Embeddings | 2 | ✅ ✅ | — | — |
+| F9 Pixels & convolution | 2 | ✅ ✅ | — | — |
+| F10 Search | 2 | ✅ ✅ | — | — |
+| F11 Accuracy & error types | 2 | ✅ ✅ | — | — |
 | T1 Tool guide & matchmaker | 3 | ✅ 🛠 ✅ | 🛠 Assignment rule filter | — |
 | T2 Prompts & studying | 2 | 🛠 🛠 | 🛠 Prompt golf and Keep it balanced | — |
 | T3 Hallucination autopsy | 2 | ✅ ✅ | — | — |
 | T4 Model detective | 2 | ✅ 🛠 | 🛠 Redaction bench | — |
 | T5 Prompt injection | 2 | ✅ ✅ | — | Prompt Wars on the recorded grid (wow) |
-| E1 False accusations | 2 | ✅ 🟡 | — | Evidence locker sort |
+| E1 False accusations | 2 | ✅ 🛠 | 🛠 Evidence locker | — |
 | E2 Fakes & consent | 2 | ✅ ✅ | — | — |
-| E3 Air Canada | 2 | ✅ 🟡 | — | Replay Moffatt's question through each safeguard |
+| E3 Air Canada | 2 | ✅ 🛠 | 🛠 Replay the question | — |
 | E4 Class AI policy | 2 | ✅ ✅ | — | — |
 | E5 Bias in the data | 2 | ✅ ✅ | 🛠 Program the car (Moral Machine pairs) | — |
 | E6 Energy & privacy receipt | 2 | ✅ ✅ | — | — |
 
-Across the 33 audited checks, 30 are now taught interactively (26 ✅ at the initial audit, 4 🛠 closed since then). Prompt golf closed the T2 prompt-context gap. The assignment rule filter, Keep it balanced and the redaction bench close the remaining Tools gaps. Three 🟡 checks remain under [Follow-up](#follow-up-for-the-next-agents).
+All 45 audited checks are now taught interactively. The first 16 lessons have 33: 26 were ✅ at the initial audit and 7 are 🛠 closed since then. Prompt golf closed the T2 prompt-context gap. The assignment rule filter, Keep it balanced and the redaction bench closed the Tools gaps. Swap the examples, the evidence locker and Replay the question closed the last three (F1, E1, E3). Each of the 12 checks in F6–F11 was already taught by its lesson's own figure when the lesson shipped. No 🟡 or 🔴 remain. [Follow-up](#follow-up-for-the-next-agents) now lists only wow pieces and one small observation.
 
 ## Clutter: the Details sheet (built)
 
@@ -48,9 +54,15 @@ New visitors had to wade through *How this works* panels, source lists, provenan
 | Check | Concept tested | Taught first by | Status |
 | --- | --- | --- | --- |
 | `f1-check-era`: which demo fills a fixed template? | A rule-based system turns input into output with hand-written templates. | Era 1 of `F1EraTimeline`: type into the ELIZA-style chat and watch "I am …" fill a template. | ✅ |
-| `f1-check-sort`: sort calculator, spam filter, ELIZA, keyboard predictor | Rules vs. learned from examples, generalized to tools the learner hasn't seen. | ELIZA (rules) and the Markov chain ("change the paragraph and the same counting rule gives a different table") teach the distinction. The rework dropped the old sort warm-up (`F1ErasDemo`, still used only by `LessonView`). The experience never practices applying the distinction to an everyday tool before the check asks for it. | 🟡 |
+| `f1-check-sort`: sort calculator, spam filter, ELIZA, keyboard predictor | Rules vs. learned from examples, generalized to tools the learner hasn't seen. | ELIZA (rules) and the Markov chain ("change the paragraph and the same counting rule gives a different table") teach the distinction. The rework dropped the old sort warm-up (`F1ErasDemo`, still used only by `LessonView`). The experience never practiced applying the distinction to an everyday tool before the check asked for it. 🛠 **Now: Swap the examples, then a three-item warm-up sort.** | 🟡 → 🛠 |
 
-**Fix for `f1-check-sort` (follow-up): "Swap the examples."** Give two machines the same new input and let the learner change one thing about each. Edit ELIZA's rule list and its reply changes only where a rule matches. Swap the Markov chain's paragraph and every reply changes. That's the test the check needs: *if you change the examples, does the behavior change?* Then a three-item warm-up sort using items **not** in the check (`F1_SORT_EXAMPLES` already has the thermostat). Borrows **Google's AI Quests**, where students gather data and build models to see how their decisions change the outcome ([Google Research](https://research.google/ai-quests/intl/en_us/about); [Stanford Accelerator for Learning](https://acceleratelearning.stanford.edu/story/stanford-and-google-develop-ai-educational-game-for-teens)), but on our two real in-browser machines. It teaches the mechanism (where behavior comes from) instead of the labels.
+**🛠 Built: "Swap the examples"** (`src/components/fundamentals/F1SwapTest.tsx`, data in `src/figures/f1-demos.ts`), a section after the timeline. The timeline's last button now leads to it. Borrows the idea of **Google's AI Quests**, where students gather data and build models to see how their decisions change the outcome ([Google Research](https://research.google/ai-quests/intl/en_us/about); [Stanford Accelerator for Learning](https://acceleratelearning.stanford.edu/story/stanford-and-google-develop-ai-educational-game-for-teens)), on our two real in-browser machines.
+
+- **ELIZA, change one rule.** Three fixed messages, each matched by a different rule (`i-am`, `feel`, `fallback`). Pick any rule and rewrite its reply: only the message that rule matches changes, and a rule that matches none (`homework`) changes nothing.
+- **Markov chain, change its examples.** Swap the paragraph it counts for the next paragraph of *Alice* (Gutenberg eBook 11, checked by hash; registry `carroll-1865`) or write your own. All three rows of counts (after *her*, *she*, *the*) change, and ELIZA's replies don't, because it never reads the paragraph.
+- The tally shows how these two demos differ: one rebuilds its counts from the examples, and the other keeps using the same hand-written rules.
+- **Warm-up sort, not scored:** a hallway thermostat (rules), a photo app that groups faces from tagged photos (learned) and a school bell on a typed schedule (rules). None is in `f1-check-sort`. Each answer explains itself with the swap test.
+- Tests (`tests/f1-demos.test.ts`) check that each rule edit changes exactly the replies that rule matches, that every row changes with the paragraph, the paragraph's hash, and that no warm-up item is in the check.
 
 ### F2 Train & break a classifier
 
@@ -58,6 +70,8 @@ New visitors had to wade through *How this works* panels, source lists, provenan
 | --- | --- | --- | --- |
 | `f2-check-wrong-labels` | A model fits the labels it's given, wrong ones included; the fence moves toward them. | Break It → **Mislabel**: predict, run 20 times, watch the fence move and the held-back score drop. Tapping a dot and flipping its label does the same one point at a time. | ✅ |
 | `f2-check-overfit` | Training accuracy says little; only held-back examples show how it does on new ones. | Break It → **Overfit** (6 headlines, curved fence), with training and held-back scores side by side. | ✅ |
+
+**🛠 Fixed (accessibility, not a teaching gap): dot targets.** axe flagged `target-size` on `.clf__dot-target` at 360 and 1366: some dots sit 12px apart, so their 44px invisible buttons overlapped. `spreadTargets` (`src/figures/hit-targets.ts`) now nudges the buttons apart just enough and sizes each to the room it has (24–44px). The dots, the nearest-dot pointer click and **Show as table** are unchanged. Tests cover the default data and 25 seeded **Add noise** scatters.
 
 **Wow follow-up (not a gap): "Teach Bob."** Start an untrained classifier ("Bob") at zero weights. The learner labels headlines one at a time from a shuffled deck, and Bob's fence redraws after each label using the same logistic regression (`src/figures/classifier.ts`). After 8 labels Bob takes a quiz on the held-back headlines and gets a report card: training score vs. quiz score. A "sabotage" button lets the learner teach Bob a few wrong labels on purpose and watch the quiz score respond. Borrows **Teach Bob**: the learner teaches an AI and the AI's performance reflects the teaching. It fits F2's mechanism exactly: the fence *is* the labels you gave. Uses the team-written sample headlines (labeled as samples), with no new data.
 
@@ -91,6 +105,54 @@ Shipped in PR #57; its experience page came with Aarav's [PR #54](https://github
 | `f5-check-order` | Temperature divides every score, so the order stays the same and the lead shrinks. | The temperature slider over three recorded distributions. | ✅ |
 | `f5-check-true` | Low temperature means repeatable, not true. | The Mars prompt plus the **Five recorded draws** disclosure. | ✅ |
 
+
+### F6–F11: audited after they shipped
+
+Added later on 2026-11-25. Read from each lesson's Markdown and experience page; these lessons weren't changed in this pass. Each check is taught by the lesson's own figure before the check, with different numbers or a different example from the check.
+
+**F6 K-means** (`F6KMeans`)
+
+| Check | Concept tested | Taught first by | Status |
+| --- | --- | --- | --- |
+| `f6-check-update` | Update moves a center to the average of its group (3, 6, 12 → 7). | **Update centers** on the penguin plot, then the practice step "Try an update with one measurement" (2, 4, 9 → 5, different numbers). The checks open after the practice and the species reveal. | ✅ |
+| `f6-check-cluster-label` | Two penguins with the same nearest center can belong to different species. | **Reveal species** after both starts: the agreement tables show rows with more than one species. | ✅ |
+
+**F7 Neurons & weights** (`F7NeuronDemo`, `F7XorDemo`)
+
+| Check | Concept tested | Taught first by | Status |
+| --- | --- | --- | --- |
+| `f7-check-weight` | A weight multiplies its own input, so a bigger weight on a negative input lowers the output. | **Follow point 8** (x₂ negative) and raise w₂ from 1 to 3, then the same change on point 7 (x₂ positive). The check uses different numbers. | ✅ |
+| `f7-check-rate` | Too large a learning rate overshoots the low point and makes the loss jump. | The prediction, then **Run 20 steps** at rate 20 (the check uses 50), and 0.1 for comparison. | ✅ |
+
+**F8 Embeddings** (`F8Embeddings`)
+
+| Check | Concept tested | Taught first by | Status |
+| --- | --- | --- | --- |
+| `f8-check-company` | Words with matching count patterns score 1 (same direction). | **Count the company** builds each word's count row; **Map and neighbors** scores them, and after the swap the top neighbor scores 1.00. The check uses pear and peach, not flight words. | ✅ |
+| `f8-check-swap` | Changing a word's sentences changes its neighbors. | **Change the text**: swap plane's fuel sentences for wind sentences and watch a different word move to the top. | ✅ |
+
+**F9 Pixels & convolution** (`F9Convolution`)
+
+| Check | Concept tested | Taught first by | Status |
+| --- | --- | --- | --- |
+| `f9-check-bar-map` | The vertical-edge filter lights up where the left and right columns differ: a horizontal bar's ends. | The prediction and **Vertical line** step-through, then **Compare filters** on **Box**: the vertical-edge map lights the box's left and right sides, not its top and bottom. The check's bar is a new drawing. | ✅ |
+| `f9-check-numbers` | A grayscale image is one brightness number per pixel. | Paint the grid with **Show numbers** on: each square changes one number. | ✅ |
+
+**F10 Search** (`F10Search`)
+
+| Check | Concept tested | Taught first by | Status |
+| --- | --- | --- | --- |
+| `f10-check-shortest` | BFS and A* (with an estimate that never overshoots) find a shortest route; DFS and greedy may not. | **Compare all four** (Moves column), then move the goal or walls and compare again. | ✅ |
+| `f10-check-estimate` | With the moves taken tied, A* explores the smaller estimate first. | **Load greedy trap**, step BFS and A* once each and compare **Frontier order**. | ✅ |
+
+**F11 Accuracy & error types** (`F11Sort`, `F11Cutoff`, `F11Feed`, `F11Leak`)
+
+| Check | Concept tested | Taught first by | Status |
+| --- | --- | --- | --- |
+| `f11-check-cost` | Which mistake is worse depends on the job: when every flag gets checked, a miss costs more. | **Move the cutoff** for two jobs on the same filter, including the tag-only job where a miss loses a warning. The check is a new job (lost phone photos). | ✅ |
+| `f11-check-leak` | Test only on examples kept out of training. | **Spot the leak**: mixing training headlines into the test raises 59% to 69%. | ✅ |
+
+Small observations, not gaps: F9's check asks for a pixel count (5 × 4) the figure never asks for, and F10's condition that the estimate never exceeds the moves left is prose only (*What the estimate changes*). Both are fair transfers of what the figures practice.
 
 ### T1 Tool guide & model matchmaker
 
@@ -148,11 +210,18 @@ Shipped in PR #57; its experience page came with Aarav's [PR #54](https://github
 | Ruling | Concept weighed | Taught first by | Status |
 | --- | --- | --- | --- |
 | `e1-ruling-flag` | A detector score can't establish authorship; weigh what a flag costs the writer. | Move 1 game (guess who wrote it, then see the source); Move 2: 18 of 91 human TOEFL essays flagged by all seven detectors, as a unit chart. Aman's Human or AI? game (`/play/`) does the same at length. | ✅ |
-| `e1-ruling-review` | Choose evidence that shows the writing process and is fair to a student with no version history. | Move 3 is prose; the ruling's new evidence adds the handwritten-draft twist. | 🟡 |
+| `e1-ruling-review` | Choose evidence that shows the writing process and is fair to a student with no version history. | Move 3 was prose; the ruling's new evidence adds the handwritten-draft twist. 🛠 **Now: the evidence locker in Move 3.** | 🟡 → 🛠 |
 
 The **Human or Not** inspiration (a two-minute chat, then guess human or bot: [humanornot.so](https://humanornot.so/); Jannai et al., [arXiv:2305.20010](https://arxiv.org/abs/2305.20010)) is already covered by the E1 game and Human or AI?, which use recorded excerpts.
 
-**Fix for `e1-ruling-review` (follow-up): "Evidence locker."** Six evidence cards (a draft, a version history, a talk about one revision, a detector score, typing speed, a follow-up task with accommodations). The learner sorts each into *shows how the student worked* / *says nothing about who wrote it* / *depends on the student*. Then the "no version history" twist flips one card. Judge shape: no right answer is marked. Every claim about detectors cites Liang et al. 2023 / Al Ali et al. 2026, already in the registry.
+**🛠 Built: "Evidence locker"** (`src/components/ethics/E1Locker.tsx`, data in `src/figures/e1-locker.ts`), in Move 3. Judge-shaped: no bin is marked right, and nothing is scored or saved.
+
+- Six cards (earlier drafts, version history, a talk about one revision, the detector's score, typing speed, a follow-up task with accommodations) about Sam, a student made up for the practice. The learner sorts each into *Shows how the student worked*, *Says nothing about who wrote it* or *Depends on the student*. Each placed card shows what that evidence can and can't show.
+- The detector card is the only one with factual claims: 18 of 91 human-written TOEFL essays flagged by all seven detectors (`liang-2023`), and no systematic bias against non-native writers in the Czech study's tests (`al-ali-2026`). Both link to References.
+- The twist tells a different story from the ruling's new evidence (which is about handwriting): Sam drafted on library computers that erase files and emailed each draft home. Three cards change (drafts, version history, typing speed), including what each can show. The learner can re-sort, and the locker counts the cards they moved.
+- The Five Lenses paragraph moved from Move 3 into Move 4, where the rulings are.
+- While building it: E1's citations of Al Ali et al. printed as "Ali et al." because `shortCitation` used a name's last word. Surname particles (al, el, van, von, bin, ibn) now stay with the surname. No other registry citation changes.
+- Tests: `tests/ethics-practice.test.ts`.
 
 ### E2 Fakes, consent and synthetic media
 
@@ -166,9 +235,15 @@ The **Human or Not** inspiration (a two-minute chat, then guess human or bot: [h
 | Ruling | Concept weighed | Taught first by | Status |
 | --- | --- | --- | --- |
 | `e3-ruling-liability` | A company answers for every part of its site, chatbot included. | Exhibits A–C entered into the record, with the "before you pay" choice. | ✅ |
-| `e3-ruling-disclosure` | Which safeguard actually changes what happens when the bot is wrong. | The exhibit B choice touches it; the safeguards themselves aren't tried. | 🟡 |
+| `e3-ruling-disclosure` | Which safeguard actually changes what happens when the bot is wrong. | The exhibit B choice touched it; the safeguards themselves weren't tried. 🛠 **Now: Replay the question, entry Q in the record before the bench.** | 🟡 → 🛠 |
 
-**Fix for `e3-ruling-disclosure` (follow-up): "Replay the question."** Moffatt's question runs through four support-desk designs: bot answers; bot answers with a warning; bot answers with a link to the policy page; money and policy questions route to staff. For each, a timeline shows what Moffatt would have seen and done, using only the facts in the decision (registry `moffatt-v-air-canada-2024`). It's deterministic and judge-shaped, and it shows that a warning tells you nothing new while routing changes the outcome.
+**🛠 Built: "Replay the question"** (`src/components/ethics/E3Replay.tsx`, data in `src/figures/e3-replay.ts`), a new entry in the record between the note on cause and the bench.
+
+- Four support-desk designs: the bot answers; the bot answers with a warning; the bot answers and links the policy page (**what happened**); money and policy questions go to staff. Each plays as a four-beat timeline: asks, sees, has in hand when booking, if the answer is wrong. Beats that differ from what happened are marked.
+- Every beat cites its paragraphs of 2024 BCCRT 149 or says "Imagined for this replay". The warning design keeps the policy link, so only the warning changes. The staff design shows what the passenger could see if staff are available in time, and what they'd have to act on if staff haven't replied. Neither predicts what the passenger, staff or tribunal would have decided.
+- It leaves out the phone call, which is the liability ruling's new evidence.
+- After all four are replayed, a table shows whether the wrong 90-day instruction is on screen and who answers. A line under it says the table isn't a verdict: which safeguard to require is the second ruling. Nothing is graded or saved.
+- Tests: `tests/ethics-practice.test.ts`.
 
 ### E4 Write your class's AI policy
 
@@ -211,22 +286,20 @@ The **Human or Not** inspiration (a two-minute chat, then guess human or bot: [h
 | Teach Bob | F2 Teach Bob | Follow-up (wow, not a gap) |
 | Moral Machine | E5 Program the car | 🛠 built |
 | Human or Not | E1 game and Human or AI? | Already covered by the rework (#53) |
-| Google's AI Quests | F1 Swap the examples | Follow-up |
+| Google's AI Quests | F1 Swap the examples | 🛠 built |
 
 The ChatGPT share link with a longer list returned no conversation content to a plain fetch, so it wasn't used.
 
 ## Other work checked
 
 - **Aman's rework (#53)** already teaches 26 of the 33 checks interactively. This PR doesn't change his layouts. The Details sheet attaches through the lesson route and the shared end components (`LessonEnd`, `LessonClose`, `CaseClose`). Each experience page changed by a line or two where a *How this works* panel sat.
-- **Aarav's PR #54** (now merged) (UI fixes, F5 page, References) touches `SiteChrome.tsx` and the lesson route's styles but not the running head's markup. The Details control is a separate block inside `RunningHead`. The axe findings left on main (Tools takeaway contrast, phone meter label, F2 dot target size) are fixed or tracked there, so this PR doesn't duplicate those fixes.
+- **Aarav's PR #54** (now merged) (UI fixes, F5 page, References) touches `SiteChrome.tsx` and the lesson route's styles but not the running head's markup. The Details control is a separate block inside `RunningHead`. The axe findings left on main then (Tools takeaway contrast, phone meter label) were fixed or tracked there. The F2 dot target size finding was still on main on 2026-11-25 and is now fixed (see F2 above).
 - **The teammate building standalone "wow" demos**: as of 2026-11-25 there's no remote branch or open PR for it. This PR stays inside the lesson experience pages, so the two shouldn't overlap.
 
 ## Follow-up for the next agents
 
 In priority order. Each is sized to one PR, deterministic or recorded only, and phone-first.
 
-1. **F1 Swap the examples + three-item sort** closes 🟡 `f1-check-sort`.
-2. **E3 Replay the question** closes 🟡 `e3-ruling-disclosure`.
-3. **E1 Evidence locker** closes 🟡 `e1-ruling-review`.
-4. **F2 Teach Bob** (wow).
-5. **T5 Prompt Wars** on the recorded grid (wow).
+1. **F2 Teach Bob** (wow).
+2. **T5 Prompt Wars** on the recorded grid (wow).
+3. **Short citations for organizations** (not a teaching gap). `shortCitation` keeps an author's last word unless the name matches its organization pattern, so a few registry entries print oddly: `gemini-for-education` as "Education", the two Berkeley CS 188 notes as "188", `bloomfield-hills-ai-guidance` as "Schools", the two OWASP entries as "Project", `f8-flight-text` as "Work" and `ville-de-paris-capital` as "Paris". Widen the pattern or give those entries a short name.

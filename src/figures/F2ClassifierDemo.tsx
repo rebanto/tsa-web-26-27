@@ -40,6 +40,7 @@ import {
 import { CheckAnswerButton } from "../components/checks/CheckBar";
 import { experimentReducer, initialExperiment } from "./f2-experiment";
 import { SAMPLE_HEADLINES, SAMPLE_HEADLINES_ARE_PLACEHOLDERS } from "./f2-sample-headlines";
+import { spreadTargets } from "./hit-targets";
 
 export interface F2ClassifierDemoProps {
   headlines?: readonly Headline[];
@@ -767,6 +768,9 @@ function useChartModel(model: Model): Model {
   return displayed;
 }
 
+/** Plot width assumed for the server render, before the browser measures it (a 360px phone). */
+const PLOT_PX_BEFORE_MEASURE = 280;
+
 function Chart({ id, model, points, removed, changed, testPoints, selected, own, summary, onInspect }: ChartProps) {
   // A straight fence gets an exact shaded polygon; a curved one is shaded cell by cell and traced as a line.
   const display = useChartModel(model);
@@ -783,6 +787,29 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
   const fence = fenceSegment(display, LO, HI);
   const groups = groupByPosition(points);
   const testGroups = groupByPosition(testPoints);
+  // Invisible tap targets, nudged apart where dots sit closer than a finger so no two overlap.
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [plotPx, setPlotPx] = useState(PLOT_PX_BEFORE_MEASURE);
+  useEffect(() => {
+    const plot = plotRef.current;
+    if (!plot || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry?.contentRect.width;
+      if (width) setPlotPx(width);
+    });
+    observer.observe(plot);
+    return () => observer.disconnect();
+  }, []);
+  const targets = spreadTargets(groups.map((g) => ({ x: sx(g.x), y: sy(g.y) })), plotPx);
+
+  const inspectNearest = (clientX: number, clientY: number) => {
+    const bounds = plotRef.current!.getBoundingClientRect();
+    const x = (100 * (clientX - bounds.left)) / bounds.width;
+    const y = (100 * (clientY - bounds.top)) / bounds.height;
+    const distance = (g: Group) => (sx(g.x) - x) ** 2 + (sy(g.y) - y) ** 2;
+    const nearest = groups.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+    onInspect(nearest.members);
+  };
 
   const drawGroup = (g: Group, kind: "train" | "test" | "removed") => {
     const cx = sx(g.x);
@@ -835,8 +862,19 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
           <span key={t} style={{ top: `${sy(t)}%` }}>{t * BANG_CAP}{t === 1 && "+"}</span>
         ))}
       </div>
-      <div className="clf__plot">
-        <svg viewBox="0 0 100 100" role="img" aria-labelledby={`${id}-chart`}>
+      <div className="clf__plot" ref={plotRef}>
+        <svg
+          viewBox="0 0 100 100"
+          role="img"
+          aria-labelledby={`${id}-chart`}
+          onClick={(event) => {
+            // In a dense plot a visible mark can fall outside every shifted button.
+            // The buttons still provide the keyboard equivalent for all training marks.
+            if (event.target instanceof SVGElement && event.target.matches(".clf__dot--train, .clf__dot--removed")) {
+              inspectNearest(event.clientX, event.clientY);
+            }
+          }}
+        >
           <title id={`${id}-chart`}>{summary}</title>
           <rect x="0" y="0" width="100" height="100" className="clf__bg" />
           {region && region.length > 2 && (
@@ -872,28 +910,23 @@ function Chart({ id, model, points, removed, changed, testPoints, selected, own,
             {groups.map((group) => drawCount(group, "train"))}
           </g>
         </svg>
-        {groups.map((group) => (
+        {groups.map((group, i) => (
           <button
             key={group.key}
             type="button"
             className="clf__dot-target"
-            style={{ left: `${sx(group.x)}%`, top: `${sy(group.y)}%` }}
+            style={{ left: `${targets[i]!.x}%`, top: `${targets[i]!.y}%`, width: `${targets[i]!.size}px`, height: `${targets[i]!.size}px` }}
             aria-label={group.members.length === 1
               ? `Inspect ${group.members[0]!.text}`
               : `Inspect ${group.members.length} training headlines at ${pct(group.x * CAPS_CAP)} ALL-CAPS and ${+(group.y * BANG_CAP).toFixed(1)} exclamation marks`}
             onClick={(event) => {
-              // Nearby dots can have overlapping touch targets. Select the nearest mark
-              // on a pointer click, and the focused button on keyboard activation.
+              // A target can sit a few pixels off its dot (see spreadTargets). Select the
+              // nearest mark on a pointer click, and the focused button on keyboard activation.
               if (event.detail === 0) {
                 onInspect(group.members);
                 return;
               }
-              const bounds = event.currentTarget.parentElement!.getBoundingClientRect();
-              const x = (100 * (event.clientX - bounds.left)) / bounds.width;
-              const y = (100 * (event.clientY - bounds.top)) / bounds.height;
-              const distance = (g: Group) => (sx(g.x) - x) ** 2 + (sy(g.y) - y) ** 2;
-              const nearest = groups.reduce((a, b) => distance(a) <= distance(b) ? a : b, group);
-              onInspect(nearest.members);
+              inspectNearest(event.clientX, event.clientY);
             }}
           />
         ))}
