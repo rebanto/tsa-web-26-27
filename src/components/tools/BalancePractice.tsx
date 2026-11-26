@@ -34,17 +34,17 @@ export function BalancePractice() {
         ))}
       </fieldset>
 
+      <button type="button" className="button balance__divide" disabled={side !== "both"}
+        aria-pressed={divided} onClick={() => setDivided((value) => !value)}>
+        Divide both sides by 3
+      </button>
+
       <div className="balance__result" role="status">
         <p><strong className="mono">{left} {comparison} {right}.</strong>{" "}
           {heavier ? `The ${heavier} side is now heavier by 5.` : "Both sides balance."}
         </p>
         {divided && <p>Check in the original equation: 3(5) + 5 = 20. Both sides equal 20.</p>}
       </div>
-
-      <button type="button" className="button balance__divide" disabled={side !== "both"}
-        aria-pressed={divided} onClick={() => setDivided((value) => !value)}>
-        Divide both sides by 3
-      </button>
     </div>
   );
 }

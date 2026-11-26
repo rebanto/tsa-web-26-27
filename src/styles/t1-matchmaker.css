@@ -115,13 +115,12 @@
 }
 
 .mm__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
   padding-block: var(--space-3);
   border-block: 1px solid var(--rule);
+}
+.mm__status {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--rule-strong);
 }
 .mm__status p {
   margin: 0;
