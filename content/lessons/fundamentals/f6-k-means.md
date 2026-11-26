@@ -4,7 +4,7 @@ id: f6-k-means
 section: fundamentals
 order: 6
 title: "Can k-means sort penguins by species?"
-status: draft
+status: shipped
 predict: "We hide the species names. Will k-means with three centers rediscover the three species?"
 predictChoices:
   - label: "Yes, one species per group"

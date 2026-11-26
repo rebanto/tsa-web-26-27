@@ -47,6 +47,8 @@ export const MECHANISMS = [
   "context-window",
   "temperature",
   "k-means",
+  "error-types",
+  "embeddings",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;

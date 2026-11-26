@@ -137,8 +137,17 @@ export const TRAIN_SETTINGS: Record<Degree, TrainSettings> = {
  */
 export function train(points: readonly Point[], degree: Degree, settings: TrainSettings = TRAIN_SETTINGS[degree]): Model {
   const rows = points.map((p) => ({ f: expand(p.x, p.y, degree), label: p.label }));
-  const weights = new Array<number>(rows[0]?.f.length ?? expand(0, 0, degree).length).fill(0);
-  if (rows.length === 0) return { degree, weights };
+  return { degree, weights: fitWeights(rows, expand(0, 0, degree).length, settings) };
+}
+
+/**
+ * The gradient descent inside `train`, for any list of inputs per example
+ * (each row's `f` starts with the constant 1). Exported so F11 can add an
+ * input and train the same way; `train` itself is unchanged.
+ */
+export function fitWeights(rows: readonly { f: readonly number[]; label: Label }[], size: number, settings: TrainSettings): number[] {
+  const weights = new Array<number>(rows[0]?.f.length ?? size).fill(0);
+  if (rows.length === 0) return weights;
   const n = rows.length;
   const gradient = new Array<number>(weights.length);
   for (let step = 0; step < settings.steps; step++) {
@@ -151,7 +160,7 @@ export function train(points: readonly Point[], degree: Degree, settings: TrainS
     }
     for (let i = 0; i < weights.length; i++) weights[i]! += (settings.rate * gradient[i]!) / n;
   }
-  return { degree, weights };
+  return weights;
 }
 
 export interface Score {
