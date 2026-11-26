@@ -4,7 +4,7 @@ id: f11-error-types
 section: fundamentals
 order: 11
 title: "Accuracy & error types: what one score hides"
-status: draft
+status: shipped
 predict: "A clickbait filter got 22 of 24 headlines right: 92%. How will it score on headlines it hasn't seen?"
 predictChoices:
   - label: "About the same"

@@ -38,10 +38,10 @@ async function audit(page) {
   assert.deepEqual(violations, []);
 }
 
-async function pageAt(width, height, isMobile = false) {
+async function pageAt(width, height, isMobile = false, hash = "") {
   const page = await browser.newPage({ viewport: { width, height }, isMobile, hasTouch: isMobile, reducedMotion: "reduce" });
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(url);
+  await page.goto(url + hash);
   await page.locator('astro-island[component-export="CourseAtlas"]:not([ssr])').waitFor({ state: "attached" });
   await page.evaluate(() => globalThis.document.fonts.ready);
   return page;
@@ -55,74 +55,68 @@ async function noPageOverflow(page) {
   assert.equal(content, width);
 }
 
+const focusedText = (page) => page.evaluate(() => globalThis.document.activeElement?.textContent.trim() ?? "");
+const openBranches = (page) => page.locator('.atlas__branches button[aria-expanded="true"]');
+
 try {
   const desktop = await pageAt(1440, 900);
   const path = desktop.getByRole("region", { name: "Learning path" });
-  assert.deepEqual(await path.locator("h3").allTextContents(), [
-    "AI Foundations", "Classification", "Tokens & prediction", "Context windows",
-  ]);
-  assert.equal(await path.getByRole("link", { name: "Start lesson 1: AI Foundations" }).getAttribute("href"), firstLesson);
-  assert.equal(await path.getByRole("link", { name: "Context windows" }).getAttribute("href"), "/fundamentals/f4-context-window/");
-  assert.equal(await path.locator('[data-variant="primary"]').count(), 1);
-  assert.equal(await desktop.getByRole("searchbox").isVisible(), false);
+  const titles = await path.locator("h3").allTextContents();
+  // Lessons are added to the catalog in parallel, so only the start of the path is fixed.
+  assert.ok(titles.length >= 5);
+  assert.equal(titles[0], "Rules, learned & 3 eras");
+  assert.equal(await path.getByRole("link", { name: "Start lesson 1: Rules, learned & 3 eras" }).getAttribute("href"), firstLesson);
+  assert.equal(await desktop.locator('[data-variant="primary"]').count(), 1);
+
+  // The course map is open on the page, above the learning path, with one branch opened.
+  const map = desktop.getByRole("region", { name: "Course map" });
+  assert.equal(await map.isVisible(), true);
+  assert.equal(await desktop.getByText("Explore the full map").count(), 0);
+  assert.ok((await map.boundingBox()).y < (await path.boundingBox()).y);
+  const branches = map.getByRole("list", { name: "Curriculum branches" });
+  assert.equal(await branches.locator(":scope > li").count(), 7);
+  assert.equal(await openBranches(desktop).count(), 1);
+  assert.equal(await desktop.getByRole("searchbox", { name: "Find a course" }).isVisible(), true);
   await noPageOverflow(desktop);
   await audit(desktop);
   await capture(desktop, "desktop-first");
   await capture(desktop, "desktop-full", { fullPage: true });
 
-  await desktop.getByText("Explore the full map").click();
-  assert.match(await desktop.locator(".atlas__explore > summary").textContent(), /4 lessons available · 50 planned topics/);
-  const available = desktop.getByRole("group", { name: "Published courses" });
-  const foundations = available.getByRole("button", { name: "AI Foundations Lesson available" });
-  assert.equal(await available.locator(".atlas__node-label").count(), 4);
-  assert.equal(await foundations.getAttribute("aria-expanded"), "false");
-  assert.equal(await desktop.locator(".atlas__details").count(), 0);
-  await available.scrollIntoViewIfNeeded();
-  await audit(desktop);
-  await capture(desktop, "desktop-explore");
-  await foundations.focus();
+  // Keyboard: search → branch buttons → open Machine Learning → its courses → details → Escape.
+  await desktop.getByRole("searchbox").focus();
+  await desktop.keyboard.press("Tab");
+  assert.match(await focusedText(desktop), /^AI Foundations/);
+  await desktop.keyboard.press("Tab");
+  assert.match(await focusedText(desktop), /^Machine Learning/);
   await desktop.keyboard.press("Enter");
-  const sheet = desktop.getByRole("complementary", { name: "AI Foundations" });
-  await sheet.waitFor();
-  assert.equal(await sheet.getByRole("link", { name: "Open lesson" }).getAttribute("href"), firstLesson);
+  const machineLearning = branches.getByRole("button", { name: /^Machine Learning/ });
+  assert.equal(await machineLearning.getAttribute("aria-expanded"), "true");
+  assert.equal(await openBranches(desktop).count(), 1);
+  const courses = desktop.getByRole("group", { name: "Machine Learning courses" }).filter({ visible: true });
+  assert.equal(await courses.count(), 1);
+  assert.equal(await courses.getByRole("button", { name: /^Decision Trees/ }).isVisible(), true);
+  const supervised = courses.getByRole("button", { name: "Supervised Learning Planned", exact: true });
+  await supervised.focus();
+  await desktop.keyboard.press("Enter");
+  const supervisedDetails = desktop.getByRole("complementary", { name: "Supervised Learning" });
+  await supervisedDetails.waitFor();
+  assert.equal(await supervisedDetails.getByText("Planned — outline only").isVisible(), true);
   await audit(desktop);
-  await capture(desktop, "desktop-explore-selected");
-  await available.getByRole("button", { name: "Classification Lesson available" }).click();
-  const otherDetails = desktop.getByRole("complementary", { name: "Classification" });
-  await otherDetails.waitFor();
+  await capture(desktop, "desktop-branch-details");
+  await supervisedDetails.getByRole("button", { name: "Classification" }).click();
+  const classification = desktop.getByRole("complementary", { name: "Classification" });
+  assert.equal(await classification.getByRole("link", { name: "Open lesson" }).getAttribute("href"), "/fundamentals/f2-train-and-break/");
   await desktop.keyboard.press("Escape");
-  await otherDetails.waitFor({ state: "hidden" });
+  await classification.waitFor({ state: "hidden" });
   await desktop.waitForFunction(() => globalThis.document.activeElement?.textContent.includes("Classification"));
+  await machineLearning.press("Enter");
+  assert.equal(await openBranches(desktop).count(), 0);
+  await noPageOverflow(desktop);
 
+  // Search reaches every course, planned ones labeled, and opens its branch.
   const search = desktop.getByRole("searchbox", { name: "Find a course" });
   await search.fill("context window");
   assert.equal(await desktop.getByRole("button", { name: /Context windows.*Lesson available/ }).count(), 1);
-  await search.fill("decision trees");
-  assert.equal(await desktop.getByRole("button", { name: /Decision Trees/ }).count(), 0);
-  await search.clear();
-
-  await desktop.getByRole("checkbox", { name: "Show planned topics" }).check();
-  const overview = desktop.getByRole("group", { name: "All branches", exact: true });
-  assert.equal(await overview.locator(".atlas__node-label").count(), 7);
-  await noPageOverflow(desktop);
-  await capture(desktop, "desktop-all-branches");
-  await overview.getByRole("button", { name: "Machine Learning Planned", exact: true }).click();
-  await desktop.getByRole("complementary", { name: "Machine Learning" }).waitFor();
-  assert.equal(await desktop.locator("dialog:modal").count(), 0);
-  await desktop.locator(".atlas__explore").evaluate((element) => element.scrollIntoView({ block: "start" }));
-  await capture(desktop, "desktop-all-branches-selected");
-  const drill = overview.getByRole("button", { name: "Show subtopics of Machine Learning" });
-  await drill.press("Enter");
-  const branch = desktop.getByRole("group", { name: "Machine Learning", exact: true });
-  await branch.getByRole("button", { name: "Supervised Learning Planned", exact: true }).click();
-  const supervised = desktop.getByRole("complementary", { name: "Supervised Learning" });
-  await supervised.getByRole("button", { name: "Classification" }).click();
-  const classification = desktop.getByRole("complementary", { name: "Classification" });
-  assert.equal(await classification.getByRole("link", { name: "Open lesson" }).getAttribute("href"), "/fundamentals/f2-train-and-break/");
-  await classification.getByRole("button", { name: "Close" }).click();
-  await classification.waitFor({ state: "hidden" });
-  await desktop.waitForFunction(() => globalThis.document.activeElement?.textContent.includes("Classification"));
-
   await search.fill("unmatched topic");
   assert.match(await desktop.getByRole("status").filter({ hasText: "No courses found" }).textContent(), /No courses found/);
   await search.press("Escape");
@@ -132,58 +126,53 @@ try {
   const planned = desktop.getByRole("complementary", { name: "Decision Trees" });
   assert.equal(await planned.getByText("Planned — outline only").isVisible(), true);
   assert.equal(await planned.getByRole("link").count(), 0);
+  assert.equal(await machineLearning.getAttribute("aria-expanded"), "true");
   await planned.getByRole("button", { name: "Close" }).click();
   await planned.waitFor({ state: "hidden" });
   assert.equal(await desktop.evaluate(() => globalThis.localStorage.getItem("progress:v1")), null);
 
-  await desktop.evaluate(() => globalThis.localStorage.setItem("progress:v1", JSON.stringify({ version: 1, active: "sample", events: [] })));
+  // Saved progress lights up the map; outlines never count.
+  await desktop.evaluate(() => globalThis.localStorage.setItem("progress:v1", JSON.stringify({ version: 1, active: "mine", events: [
+    { type: "lesson.completed", at: 1, lessonId: "f2-train-and-break", section: "fundamentals" },
+  ] })));
   await desktop.reload();
-  await path.getByText("Sample · 2 of 4 complete").waitFor();
-  assert.equal(await path.getByRole("link", { name: "Start lesson 3: Tokens & prediction" }).count(), 1);
+  await path.getByText(/^1 of \d+ complete$/).waitFor();
+  assert.match(await branches.getByRole("button", { name: /^Machine Learning/ }).textContent(), /1 of 1 done/);
   await desktop.close();
+
+  // Home links open a branch directly.
+  const linked = await pageAt(1366, 768, false, "#map-computer-vision");
+  await linked.waitForFunction(() => globalThis.document.querySelector("#map-computer-vision button")?.getAttribute("aria-expanded") === "true");
+  await linked.close();
 
   const phone = await pageAt(390, 844, true);
   await noPageOverflow(phone);
   const steps = await phone.locator(".atlas__step").all();
   assert.ok((await steps[1].boundingBox()).y > (await steps[0].boundingBox()).y);
-  await capture(phone, "phone-path");
-  await phone.getByText("Explore the full map").click();
-  const phoneMap = phone.getByRole("group", { name: "Published courses" });
-  assert.equal((await phoneMap.boundingBox()).width, (await phone.getByRole("searchbox").boundingBox()).width);
-  await phone.getByRole("button", { name: "AI Foundations Lesson available" }).click();
-  const phoneSheet = phone.getByRole("complementary", { name: "AI Foundations" });
+  const phoneBranch = phone.locator("#map-machine-learning .atlas-tree__branch");
+  await phoneBranch.click();
+  const inline = phone.getByRole("group", { name: "Machine Learning courses" }).filter({ visible: true });
+  assert.ok((await inline.boundingBox()).y > (await phoneBranch.boundingBox()).y, "The branch opens in place, under its node.");
+  await noPageOverflow(phone);
+  await capture(phone, "phone-branch");
+  await inline.getByRole("button", { name: /^Classification/ }).click();
+  const phoneSheet = phone.getByRole("complementary", { name: "Classification" });
   await phoneSheet.waitFor();
   const rectangle = await phoneSheet.boundingBox();
   assert.ok(rectangle && rectangle.x === 0 && rectangle.y > 0);
   const tabBar = await phone.getByRole("navigation", { name: "Phone navigation" }).boundingBox();
   assert.equal(Math.round(rectangle.y + rectangle.height), Math.round(tabBar.y));
-  const contextNode = phoneMap.getByRole("button", { name: "Context windows Lesson available" });
-  const contextBox = await contextNode.boundingBox();
-  assert.ok(contextBox.y + contextBox.height < rectangle.y, "The sheet leaves other published courses tappable.");
   await audit(phone);
   await capture(phone, "phone-bottom-sheet");
-  await contextNode.click();
-  await phone.getByRole("complementary", { name: "Context windows" }).getByRole("button", { name: "Close" }).click();
-  await phone.getByRole("checkbox", { name: "Show planned topics" }).check();
-  await phone.getByRole("button", { name: "Machine Learning Planned", exact: true }).click();
-  await phone.getByRole("complementary", { name: "Machine Learning" }).waitFor();
-  await audit(phone);
-  await capture(phone, "phone-all-branches-selected");
-  const evaluation = phone.getByRole("button", { name: "AI Evaluation Planned", exact: true });
-  await evaluation.evaluate((element) => element.scrollIntoView({ block: "center" }));
-  await evaluation.click();
-  await phone.getByRole("complementary", { name: "AI Evaluation" }).waitFor();
   await phone.keyboard.press("Escape");
-  await phone.getByRole("complementary", { name: "AI Evaluation" }).waitFor({ state: "hidden" });
+  await phoneSheet.waitFor({ state: "hidden" });
   await phone.close();
 
   const narrow = await pageAt(360, 640, true);
   await noPageOverflow(narrow);
-  await narrow.getByText("Explore the full map").click();
+  await narrow.locator("#map-foundations .atlas-tree__branch").click();
   await noPageOverflow(narrow);
-  await narrow.getByRole("checkbox", { name: "Show planned topics" }).check();
-  await noPageOverflow(narrow);
-  await narrow.getByRole("button", { name: "AI Foundations Lesson available" }).click();
+  await narrow.getByRole("group", { name: "AI Foundations courses" }).filter({ visible: true }).getByRole("button", { name: /^AI Foundations/ }).click();
   await noPageOverflow(narrow);
   await narrow.getByRole("link", { name: "Open lesson" }).click();
   await narrow.waitForURL(`**${firstLesson}`);
@@ -191,8 +180,9 @@ try {
 
   const withoutScript = await browser.newPage({ javaScriptEnabled: false });
   await withoutScript.goto(url);
-  assert.equal(await withoutScript.getByRole("link", { name: "Start lesson 1: AI Foundations" }).getAttribute("href"), firstLesson);
-  assert.equal(await withoutScript.getByText("Explore the full map").isVisible(), false);
+  assert.equal(await withoutScript.getByRole("link", { name: "Start lesson 1: Rules, learned & 3 eras" }).getAttribute("href"), firstLesson);
+  assert.equal(await withoutScript.getByRole("list", { name: "Curriculum branches" }).isVisible(), true);
+  assert.equal(await withoutScript.getByRole("searchbox").isVisible(), false);
   assert.deepEqual(errors, []);
   console.log("Fundamentals browser checks passed.");
 } finally {

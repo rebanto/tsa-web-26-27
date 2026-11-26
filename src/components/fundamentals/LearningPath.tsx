@@ -127,6 +127,16 @@ function LessonSketch({ id }: { id: string }) {
       </svg>
     );
   }
+  if (id === "f8-embeddings") {
+    return (
+      <svg viewBox="0 0 160 64">
+        <path d="M25 8v45h110M25 23h110M25 38h110M60 8v45M97 8v45" className="sk-line sk-thin" />
+        <circle cx="46" cy="18" r="5" className="sk-paper" />
+        <circle cx="79" cy="34" r="5" className="sk-paper" />
+        <circle cx="119" cy="45" r="5" className="sk-wash sk-accent-stroke" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 160 64">
       <rect x="10" y="20" width="140" height="24" rx="4" className="sk-paper" />

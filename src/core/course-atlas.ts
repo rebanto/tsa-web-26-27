@@ -62,7 +62,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
 
   course("tokens", "Tokens & prediction", "language-ai", "Inspect tokenization and next-token probabilities in a recorded model output.", "f3-tokens-next-word"),
   course("context", "Context windows", "language-ai", "Change a model's context and inspect what it can still use.", "f4-context-window"),
-  course("embeddings", "Embeddings", "language-ai", "Explore numerical representations of tokens and their relationships."),
+  course("embeddings", "Embeddings", "language-ai", "Explore numerical representations of tokens and their relationships.", "f8-embeddings"),
   course("transformers", "Transformers", "language-ai", "Follow information through an educational Transformer."),
   course("attention", "Attention", "transformers", "Inspect how tokens combine information from other positions."),
   course("sampling", "Sampling & temperature", "transformers", "Compare ways to select a token from output probabilities.", "f5-temperature"),
@@ -149,4 +149,43 @@ export function atlasProgress(id: string, lessons: readonly AtlasLesson[], event
   const published = lessons.filter((lesson) => ids.has(lesson.id) && (includeDrafts || lesson.status === "shipped"));
   const doneIds = completedLessons(events);
   return { total: published.length, done: published.filter((lesson) => doneIds.has(lesson.id)).length };
+}
+
+export interface AtlasTreeNode {
+  course: AtlasCourse;
+  children: AtlasTreeNode[];
+}
+
+/** Every course under `id`, nested at every depth, in catalog order. */
+export function courseTree(id: string, courses = FUNDAMENTALS_COURSES): AtlasTreeNode[] {
+  const seen = new Set<string>([id]);
+  const build = (parent: string): AtlasTreeNode[] => courseChildren(parent, courses)
+    .filter((course) => !seen.has(course.id) && Boolean(seen.add(course.id)))
+    .map((course) => ({ course, children: build(course.id) }));
+  return build(id);
+}
+
+/**
+ * A branch at a glance: published lessons anywhere in it, how many of those are
+ * done, and how many of its courses are still outlines. Counts come from each
+ * course's lessonIds, so new lessons show up without touching this.
+ */
+export function atlasBranchSummary(id: string, lessons: readonly AtlasLesson[], events: readonly ProgressEvent[], includeDrafts = false) {
+  const { total, done } = atlasProgress(id, lessons, events, true, includeDrafts);
+  const available = new Set(lessons.filter((lesson) => includeDrafts || lesson.status === "shipped").map((lesson) => lesson.id));
+  const own = FUNDAMENTALS_COURSES.find((item) => item.id === id);
+  const courses = [...(own ? [own] : []), ...courseDescendants(id)];
+  const planned = courses.filter((course) => !course.lessonIds.some((lessonId) => available.has(lessonId))).length;
+  return { lessons: total, done, courses: courses.length, planned };
+}
+
+/** The top-level branch with the most published lessons (first in catalog order on a tie), so the map opens on real content. */
+export function featuredBranch(lessons: readonly AtlasLesson[], includeDrafts = false) {
+  let best = courseChildren(ATLAS_ROOT)[0]?.id ?? ATLAS_START;
+  let most = -1;
+  for (const branch of courseChildren(ATLAS_ROOT)) {
+    const count = atlasBranchSummary(branch.id, lessons, [], includeDrafts).lessons;
+    if (count > most) [best, most] = [branch.id, count];
+  }
+  return best;
 }
