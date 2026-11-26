@@ -51,7 +51,7 @@
   title: "Perceptrons: An Introduction to Computational Geometry"
   authors: [Marvin Minsky, Seymour A. Papert]
   year: 1969
-  container: "MIT Press. Original edition 1969; expanded edition 1988; reissued 2017."
+  container: "MIT Press. Original edition 1969; expanded edition 1988; reissued 2017"
   url: https://web.archive.org/web/20251004203428/https://mitpress.mit.edu/9780262534772/perceptrons/
   accessed: "2026-11-26"
   usedIn: [f7-neurons-weights]
