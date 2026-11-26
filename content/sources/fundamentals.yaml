@@ -1,13 +1,14 @@
 # Fundamentals sources. Seeded from the Webmaster planning docs (WP1.5) and WP2.3.
-# cspell:ignore pretraining Évolution historique Statut
+# cspell:ignore pretraining Évolution historique Statut NLLB Mairie
 # Verification notes list who opened each source and what they checked.
 
 - id: openai-key-concepts
   kind: web
   title: Key concepts
   authors: [OpenAI]
+  container: "OpenAI API documentation"
   url: https://developers.openai.com/api/docs/concepts
-  accessed: "2026-11-21"
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word]
   verified: true
   note: "Background for the token definition. Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the Tokens section and checked how tokens represent parts of text."
@@ -16,8 +17,10 @@
   kind: software
   title: tiktoken
   authors: [OpenAI]
+  container: "GitHub, openai/tiktoken"
   url: https://github.com/openai/tiktoken
   license: MIT
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word]
   verified: true
   note: "Reference for the browser port and educational merge tracing. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the MIT license and README explanation of reversible byte-pair encoding, byte lengths and token IDs."
@@ -30,7 +33,7 @@
   container: Communications of the ACM, vol. 9, no. 1, pp. 36–45
   url: https://courses.cs.umbc.edu/471/papers/weizenbaum.eliza.1966.pdf
   usedIn: [f1-rules-learned-eras]
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   verified: true
   note: "Planned for F1 (ELIZA rule-based demo). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the original paper (Purdue scan), confirming the January 1966 issue, pages 36–45, keyword-triggered decomposition and templates that reassemble replies."
 
@@ -42,7 +45,7 @@
   container: W. H. Freeman
   usedIn: [f1-rules-learned-eras]
   url: "https://cyborgdigitalculture.wordpress.com/wp-content/uploads/2013/09/24-weizenbaum-03.pdf"
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   verified: true
   note: "Planned for F1 (the ELIZA effect). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the 1976 introduction in the excerpted facsimile. Weizenbaum recounts that his secretary asked him to leave after a few exchanges with DOCTOR."
 
@@ -50,14 +53,14 @@
   kind: book
   title: "Alice's Adventures in Wonderland"
   authors: [Lewis Carroll]
-  year: 1865
-  container: "Macmillan (1865); Project Gutenberg eBook 11, Millennium Fulcrum Edition 3.0"
-  url: "https://ftp.gwdg.de/pub/misc/gutenberg/1/11/11-pdf.pdf"
+  year: 1866
+  container: "Macmillan, 1866 edition, chapter I. Wikisource transcription."
+  url: https://en.wikisource.org/wiki/Alice%27s_Adventures_in_Wonderland_(1866)/Chapter_1
   usedIn: [f1-rules-learned-eras, play-human-or-ai]
   license: "Public domain in the United States"
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   verified: true
-  note: "Opening paragraph used for F1's Markov chain count table. Verified by Codex (agent) 2026-11-23 at the team lead's request: Compared the demo corpus with Chapter I of Project Gutenberg eBook #11 (Millennium Fulcrum Edition 3.0, German academic mirror). The demo preserves the opening paragraph's words and omits the dialogue quotation marks. Human or AI? (/play/) shows the same F1 corpus text, with the quotation marks still omitted and labelled as such. F1's Swap the examples also counts Chapter I's second paragraph ('So she was considering in her own mind … ran close by her.'). Checked by Claude (agent), 2026-11-25, against https://ftp.gwdg.de/pub/misc/gutenberg/1/11/11.txt (lines 49–53): joined onto one line it matches character for character, SHA-256 bcc1283dd130bea7e0770f8d354880f7ee1085748a4c5ee7d75cc59cef3d21fa (tests/f1-demos.test.ts). Independently checked by Codex (agent), 2026-11-26: fetched the mirror text, joined the second paragraph with single spaces and reproduced the hash."
+  note: "Rechecked 2026-11-26. Chapter I of the 1866 Macmillan edition matches the opening used in F1 and Human or AI? with dialogue quotation marks omitted. The previously linked Millennium Fulcrum PDF ends the question with singular conversation, which differs from the site. F1’s Swap the examples uses the second paragraph of the Project Gutenberg mirror text at https://ftp.gwdg.de/pub/misc/gutenberg/1/11/11.txt, which differs from the 1866 edition in punctuation and capitalization."
 
 - id: petrov-2023
   kind: paper
@@ -66,19 +69,19 @@
   year: 2023
   container: Advances in Neural Information Processing Systems 36 (NeurIPS 2023)
   url: https://arxiv.org/abs/2305.15425
-  accessed: "2026-11-21"
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word, e5-bias-data]
   verified: true
   note: "The paper measures tokenizer-specific differences across translations. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the NeurIPS 2023 paper, including the FLORES-200 comparison and variation across encoders in section 4. The introduction supports the context and per-token cost claims. Re-verified by an independent reviewer agent (Claude, a separate session that did not draft E5), 2026-11-23: for E5, downloaded arXiv 2305.15425 and matched “at least 2.5 times more for the same task as users of English” and “heavily influenced by the biases of the corpus source”."
 
 - id: jurafsky-martin-slp
   kind: book
-  title: Speech and Language Processing
+  title: "Speech and Language Processing: An Introduction to Natural Language Processing, Computational Linguistics, and Speech Recognition with Language Models"
   authors: [Daniel Jurafsky, James H. Martin]
   year: 2026
   container: "3rd edition draft, August 19, 2026"
   url: https://web.stanford.edu/~jurafsky/slp3/
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [f1-rules-learned-eras, f2-train-and-break, f3-tokens-next-word, f4-context-window, t5-prompt-injection, f5-temperature, f8-embeddings, bench-teach]
   verified: true
   note: "Bench (Teach the Model, Teach-off): verified by Claude (agent) 2026-11-25 against the PDF of Appendix B, “Naive Bayes, Text Classification, and Sentiment” (draft of August 19, 2026): B.1 represents a document as a bag of words; B.2 gives add-one (Laplace) smoothing (equation B.14), says unknown words in the test document are ignored, and notes that a stop word list usually doesn’t improve performance; B.4 describes binary multinomial naive Bayes, which clips each word’s count in a document at 1. The Bench model follows B.2’s algorithm (figure B.2) with binary counts and skips 28 common words, which the Bench page lists and explains. Background for F1 n-grams, F2 logistic regression and F3 tokenization, decoding and pretraining. F5: verified by Claude (agent) 2026-11-24 against the PDF of chapter 7 (draft of August 19, 2026): section 7.6.1 says greedy decoding always takes the highest-probability token and is deterministic; 7.6.2 says “the most common method for decoding in large language models involves sampling”; 7.6.3 says temperature sampling divides the logit by a temperature before the softmax, that τ < 1 raises the most probable tokens and lowers rare ones (as τ approaches 0 it becomes greedy), and that τ > 1 flattens the distribution; 7.6.4 covers top-k and top-p. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the August 19, 2026 draft. F3 uses chapter 2 section 2.4 for byte-pair tokenization and chapter 7 sections 7.6 and 7.7 for decoding and negative log loss (equation 7.54). Chapters 3 and 4 cover the topics used by F1 and F2. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: downloaded the chapter 7 PDF (draft of August 19, 2026) and matched 7.6.1 (greedy decoding always takes the most likely token and is deterministic), 7.6.2 (“the most common method for decoding in large language models involves sampling”) and 7.6.3 (divide the logit by τ before the softmax; as τ approaches 0 it becomes greedy; τ > 1 flattens the distribution). 7.6.3 also says methods that favor the most probable words tend to be rated more factual, so F5 says a low temperature doesn’t make a reply true, not that it is no more accurate. F8: verified 2026-11-25 against chapter 5 sections 5.2–5.5 (distributional hypothesis, count vectors and cosine similarity) and chapter 7 section 7.4 (learned token embeddings). The August 19, 2026 draft numbers Embeddings as chapter 5."
@@ -90,8 +93,8 @@
   year: 2007
   container: "Journal of the American Statistical Association, vol. 102, no. 477, pp. 359–378"
   url: https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf
-  accessed: "2026-11-22"
-  verified: false
+  accessed: "2026-11-26"
+  verified: true
   note: "Background for the separate confidence score, not the factual or ethics XP amounts. That score and the rest of calibration were retired on 2026-11-25 (docs/webmaster/decisions.md), so no current feature relies on this source. Human source review pending."
 
 - id: webis-clickbait-17
@@ -102,7 +105,7 @@
   year: 2018
   container: Zenodo
   url: https://doi.org/10.5281/zenodo.5530410
-  accessed: "2026-11-24"
+  accessed: "2026-11-26"
   usedIn: [f2-train-and-break, f11-error-types]
   license: CC BY 4.0
   verified: true
@@ -114,8 +117,9 @@
   title: FLORES-200 Evaluation Benchmark
   authors: [NLLB Team]
   year: 2022
+  container: "NLLB: No Language Left Behind, GitHub"
   url: https://github.com/facebookresearch/flores/tree/main/flores200
-  accessed: "2026-11-21"
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word]
   license: CC BY-SA 4.0
   verified: true
@@ -126,9 +130,10 @@
   title: Qwen2.5-1.5B-Instruct
   authors: [Qwen Team, Alibaba Cloud]
   year: 2024
+  container: "Hugging Face, Qwen model repository"
   url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
   license: Apache-2.0
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [f1-rules-learned-eras, f3-tokens-next-word, f4-context-window, f5-temperature]
   verified: true
   note: "The local recorder uses commit 989aa7980e4cf806f80c7fef2b1adb7bc71aa306. F5's temperature scans use the same commit in float32 (Claude agent, 2026-11-24). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the model card and Apache-2.0 LICENSE at the pinned commit. Checked the float32 CPU greedy recorder and recording provenance. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: at the pinned commit, the model card says apache-2.0, config.json has vocab_size 151936, and tokenizer_config.json’s 22 added tokens end at ID 151664 (151,665 IDs in use), as F5’s How this works says."
@@ -138,9 +143,10 @@
   title: "Qwen2.5-1.5B-Instruct generation_config.json"
   authors: [Qwen Team, Alibaba Cloud]
   year: 2024
+  container: "Hugging Face, Qwen model repository"
   url: "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json"
   license: Apache-2.0
-  accessed: "2026-11-24"
+  accessed: "2026-11-26"
   usedIn: [f5-temperature]
   verified: true
   note: "The model's default generation settings at the pinned commit: do_sample true, temperature 0.7, top_p 0.8, top_k 20, repetition_penalty 1.1. Verified by Claude (agent) 2026-11-24 twice: fetched the file at this URL, and read the same file in the snapshot the recorder downloaded for that commit. F5's recordings do not use these settings: they record pure temperature scans, greedy replies and seeded samples with no top-k or top-p. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the raw file at the pinned commit and matched do_sample true, temperature 0.7, top_p 0.8, top_k 20 and repetition_penalty 1.1."
@@ -151,7 +157,7 @@
   authors: [Hugging Face]
   container: Transformers documentation
   url: https://huggingface.co/docs/transformers/generation_strategies
-  accessed: "2026-11-24"
+  accessed: "2026-11-26"
   usedIn: [f5-temperature]
   verified: true
   note: "Verified by Claude (agent) 2026-11-24 from a fetch of the page: “Greedy search is the default decoding strategy. It selects the next most likely token at each step.” and “Sampling, or multinomial sampling, randomly selects a token based on the probability distribution over the entire model's vocabulary.” The page does not discuss temperature itself. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the page and matched both quotes. The page also says greedy search is the Transformers library’s default, so F5 cites it only for what sampling means, not for how apps are usually set up."
@@ -162,7 +168,7 @@
   authors: [Hugging Face]
   container: Transformers documentation
   url: https://huggingface.co/docs/transformers/main_classes/text_generation
-  accessed: "2026-11-24"
+  accessed: "2026-11-26"
   usedIn: [f5-temperature]
   verified: true
   note: "Verified by Claude (agent) 2026-11-24 from a fetch of the page: do_sample is “Whether or not to use sampling ; use greedy decoding otherwise”; temperature is “The value used to module the next token probabilities” and is set in a model's generation_config.json (default 1.0 if unset); top_k keeps “The number of highest probability vocabulary tokens”; top_p keeps “the smallest set of most probable tokens with probabilities that add up to top_p or higher”. Supports “keep only its most likely tokens” for Qwen's top-k and top-p defaults. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the page and matched the do_sample, temperature, top_k and top_p descriptions, including that each is read from a model’s generation_config.json."
@@ -174,6 +180,7 @@
   year: 2024
   container: arXiv:2412.15115
   url: https://arxiv.org/abs/2412.15115
+  accessed: "2026-11-26"
   usedIn: [f1-rules-learned-eras, f3-tokens-next-word]
   verified: true
   note: "Describes the model family used for the recordings. Verified by Codex (agent) 2026-11-23 at the team lead's request: Checked the initial December 2024 submission date, title, author group and the 1.5B Instruct variant in the full report."
@@ -188,7 +195,7 @@
   year: 2022
   container: "FLORES-200 Evaluation Benchmark, dev split; cite as NLLB Team et al. (2022), No Language Left Behind: Scaling Human-Centered Machine Translation, arXiv:2207.04672"
   url: https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz
-  accessed: "2026-11-22"
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word, e5-bias-data, play-human-or-ai]
   license: CC BY-SA 4.0
   verified: true
@@ -222,8 +229,10 @@
   kind: web
   title: Mars
   authors: [NASA]
+  year: 2023
+  container: "NASA Science"
   url: https://science.nasa.gov/mars/
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word, f5-temperature]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: NASA lists robotic missions and describes astronauts reaching Mars as a future goal. NASA's Why Moon to Mars? architecture paper explicitly confirms that only robotic missions have explored Mars. Re-verified for F5 by an independent reviewer agent (Claude, a separate session that did not draft F5), 2026-11-24: re-fetched the page: Mars is “the only planet we know of inhabited entirely by robots”, and robotic missions are “pathfinders to eventually get astronauts to the surface”. Supports F5’s “nobody has walked on Mars yet”."
@@ -232,8 +241,9 @@
   kind: web
   title: "Évolution historique"
   authors: [Ville de Paris]
+  container: "Mairie du 6e arrondissement"
   url: https://mairie06.paris.fr/pages/evolution-historique-9527
-  accessed: "2026-11-23"
+  accessed: "2026-11-26"
   usedIn: [f3-tokens-next-word]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the city’s Statut de Paris section identifies Paris as the capital of France."
@@ -246,7 +256,7 @@
   year: 2020
   container: "arXiv:2004.07780 (perspective article published in Nature Machine Intelligence)"
   url: https://arxiv.org/abs/2004.07780
-  accessed: "2026-11-25"
+  accessed: "2026-11-26"
   usedIn: [bench-teach]
   verified: true
   note: "Verified by Claude (agent) 2026-11-25 at the team lead's request, from the arXiv abstract page (v5, revised 21 Nov 2023): the abstract defines shortcuts as “decision rules that perform well on standard benchmarks but fail to transfer to more challenging testing conditions”, and the arXiv comment says it is a perspective article published at Nature Machine Intelligence (DOI 10.1038/s42256-020-00257-z). The publisher page needed a sign-in, so volume and pages are not cited. Teach the Model uses only the definition."

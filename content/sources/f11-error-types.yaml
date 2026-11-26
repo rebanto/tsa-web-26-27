@@ -6,7 +6,7 @@
   authors: [Google]
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/classification/thresholding
-  accessed: "2026-11-25"
+  accessed: "2026-11-26"
   usedIn: [f11-error-types]
   verified: true
   note: "Rechecked by Codex (reviewer agent) on 2026-11-25. The page was last updated 2026-01-12 UTC. It defines the four outcomes using a spam filter, shows how raising the cutoff reduces flags, and explains why the costs of the two mistakes matter when choosing a cutoff. Supports the four boxes and score slider in F11."
@@ -17,7 +17,7 @@
   authors: [Google]
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall
-  accessed: "2026-11-25"
+  accessed: "2026-11-26"
   usedIn: [f11-error-types]
   verified: true
   note: "Rechecked by Codex (reviewer agent) on 2026-11-25. Defines accuracy and recall, illustrates how an always-negative rule can score 99% when positives make up 1% of the test, and recommends prioritizing recall when misses cost more and false positive rate when false alarms cost more. Supports the two cutoff jobs, the lost-phone check and the rare-clickbait comparison."
@@ -28,7 +28,7 @@
   authors: [Google]
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets
-  accessed: "2026-11-25"
+  accessed: "2026-11-26"
   usedIn: [f11-error-types]
   verified: true
   note: "Rechecked by Codex (reviewer agent) on 2026-11-25. Recommends removing training duplicates from the test set and using different data to choose settings and to report final results. Supports the cutoff note, mixing in training headlines and the photo-filter check."
@@ -39,7 +39,7 @@
   authors: [scikit-learn]
   container: scikit-learn 1.9.1 documentation
   url: https://scikit-learn.org/stable/modules/cross_validation.html
-  accessed: "2026-11-25"
+  accessed: "2026-11-26"
   usedIn: [f11-error-types]
   license: BSD-3-Clause
   verified: true
@@ -51,7 +51,7 @@
   authors: [scikit-learn]
   container: scikit-learn 1.9.1 documentation
   url: https://scikit-learn.org/stable/common_pitfalls.html
-  accessed: "2026-11-25"
+  accessed: "2026-11-26"
   usedIn: [f11-error-types]
   license: BSD-3-Clause
   verified: true
