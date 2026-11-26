@@ -73,7 +73,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("convolution", "Convolution", "computer-vision", "Slide a filter across an image and inspect its output."),
   course("object-detection", "Object Detection", "computer-vision", "Distinguish assigning an image label from locating objects."),
 
-  course("search", "Search algorithms", "search-planning", "Compare strategies for exploring possible solutions."),
+  course("search", "Search algorithms", "search-planning", "Compare strategies for exploring possible solutions.", "f10-search"),
   course("heuristics", "Heuristics", "search", "Test how an estimate changes a search's choices."),
   course("planning", "Planning", "search-planning", "Construct a sequence of actions toward a goal."),
   course("game-search", "Game trees", "search-planning", "Explore choices and responses in a small game."),

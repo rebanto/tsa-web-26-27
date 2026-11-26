@@ -78,3 +78,8 @@
 - term: Prompt injection
   short: Text that tries to make a model ignore or change its instructions. It can come from a user's message or hide in content the model reads.
   lessons: [t5-prompt-injection]
+
+- term: Heuristic
+  short: An estimate a search can use to decide what to try next.
+  long: "On a grid, the number of horizontal and vertical moves to the goal with walls ignored is a heuristic. A* adds that estimate to the moves it took to reach each square."
+  lessons: [f10-search]

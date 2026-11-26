@@ -113,7 +113,8 @@
     "COMPAS",
     "promptgolf",
     "haspopup",
-    "substitut"
+    "substitut",
+    "astar"
   ],
   "overrides": [
     {
