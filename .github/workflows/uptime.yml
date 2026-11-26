@@ -1,6 +1,6 @@
 name: Uptime
 
-# Checks production every 15 minutes (WP2.4). When a page doesn't answer 200,
+# Checks production every hour (WP2.4; was every 15 minutes, slowed to save Actions minutes). When a page doesn't answer 200,
 # it opens one GitHub issue labelled `uptime`, or comments on the one that's
 # already open (at most once an hour), and the run fails, so GitHub also emails
 # whoever watches Actions. Close the issue by hand once the site is back.
@@ -11,7 +11,7 @@ name: Uptime
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
