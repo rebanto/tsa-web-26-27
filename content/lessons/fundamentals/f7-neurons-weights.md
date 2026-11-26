@@ -14,7 +14,7 @@ predictChoices:
     reply: "Press Reset, set the rate to 20 and run 20 steps. Does the line move at all?"
 mechanisms: [neurons-weights]
 takeaway:
-  howItWorks: "A neuron multiplies each input by a weight, adds a bias and squashes the total to between 0 and 1, and gradient descent moves those numbers to lower the loss."
+  howItWorks: "This neuron multiplies its inputs by weights, adds a bias and squeezes the result between 0 and 1, while gradient descent uses the loss to guide changes to the weights and bias."
   so: "Training aims for the lowest loss, which doesn’t always give the most right answers, so check the measure you actually care about."
   sources: [cs231n-neural-networks-1, goodfellow-bengio-courville-2016]
 figure:
@@ -77,7 +77,7 @@ Our neuron gets two inputs, x₁ and x₂, for a point’s position on the chart
 
 <!-- step: Tune it by hand -->
 
-1. Drag **w₁**, **w₂** and **b**. Watch the line turn and slide, and the loss change. Get the loss as low as you can. The lowest possible is about 0.29. Watch the right count too: the lowest-loss setting gets 13 of 16 points right, but the best straight line gets 14.
+1. Drag **w₁**, **w₂** and **b**. Watch the line turn and slide, and the loss change. Get the loss as low as you can. The lowest possible is about 0.29. That setting gets 13 of 16 points right. See if you can find a line that gets 14 right, the best possible count.
 2. **Reset to the start**, then **Follow point 8**. Its x₂ is negative. Raise w₂ from 1 to 3. What happens to the output? Reset again and try the same change on point 7, whose x₂ is positive.
 3. Reset and set w₂ to 0. Now x₂ is ignored, and the line stands straight up.
 

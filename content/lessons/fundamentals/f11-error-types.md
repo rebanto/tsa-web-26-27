@@ -14,7 +14,7 @@ predictChoices:
   - label: "Higher"
     reply: "See whether the new headlines are easier for the filter."
 takeaway:
-  howItWorks: "At a cutoff, each score becomes a call that lands in one of four boxes (caught, missed, false alarm or correctly passed), and accuracy adds up only two of them, hiding the misses and false alarms."
+  howItWorks: "The cutoff turns each score into a yes-or-no call, and accuracy is the share of calls the filter gets right, counting both catches and correct passes."
   so: "Before you trust an accuracy number, ask which mistakes it makes, how rare the thing it looks for is, and whether the test examples were truly new."
   sources: [google-mlcc-accuracy, google-mlcc-thresholds]
 mechanisms: [error-types]
@@ -51,7 +51,7 @@ checks:
         - "A miss: it skips a photo that is your phone"
         - "Both. Either mistake is equally likely to keep you from finding your phone"
       answer: 1
-    explanation: "You check every flag, so a false alarm costs you one look. A miss means you never see the photo of your phone. It’s like Tag it: a low cutoff catches more and accepts more false alarms."
+    explanation: "You check every flag, so a false alarm costs you one look. A miss leaves the photo of your phone off the list of photos you check. It’s like Tag it: lowering the cutoff can catch more photos and flag more wrong ones."
     sources: [google-mlcc-accuracy]
   - id: f11-check-leak
     type: multiple-choice

@@ -13,7 +13,7 @@ predictChoices:
   - label: An algebra solver
     reply: Look at the solver's row and see what kind of answer you can check.
 takeaway:
-  howItWorks: "A chat model generates text from learned patterns, a cited answer brings in source material, and an algebra solver applies math procedures."
+  howItWorks: "A chat model generates text from learned patterns, a search tool can bring in source material, and an algebra solver applies math procedures."
   so: "Decide whether you need to check the wording, a source or the math, then pick a tool that lets you check it, or do the work yourself."
   sources: [tool-chatgpt-2026, tool-perplexity-2026, wolfram-algebra-examples]
 because: [rules-vs-learned]
@@ -92,7 +92,7 @@ checks:
         - "ChatGPT with only the topic name"
         - "Use no AI"
       answer: 0
-    explanation: "Gemini Notebook can use the packet as a source and link you to the passages behind its answers. ChatGPT with only the topic name has nothing from your packet to check against, and Wolfram|Alpha is built for math."
+    explanation: "Gemini Notebook can use the packet as a source and link you to passages to check its answers. ChatGPT with just the topic name lacks the packet, and Wolfram|Alpha is built for math. You can write your own practice questions, but Gemini Notebook fits if you want a tool to make them from the packet."
     sources: [tool-notebooklm-2026]
   - id: t1-check-none
     type: multiple-choice

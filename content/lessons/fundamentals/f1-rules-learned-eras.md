@@ -89,7 +89,7 @@ In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#ca
 
 <!-- step: Learned patterns -->
 
-The third machine is a Transformer, the kind of neural network behind today's chatbots. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
+The third machine is a Transformer, a kind of model that learns which parts of the text to pay attention to. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
 
 Guess the next piece of the recorded reply. Reveal the probabilities, then step through the reply.
 

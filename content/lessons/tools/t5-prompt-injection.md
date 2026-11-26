@@ -16,7 +16,7 @@ predictChoices:
     reply: "Send all three tricks to the original prompt and check the scoreboard."
 because: [next-token-probability, context-window]
 takeaway:
-  howItWorks: "The system prompt, your message and any pasted text reach the model as one run of tokens, and nothing in that text marks which lines are rules."
+  howItWorks: "The system prompt, your message and any pasted text reach the model as one run of tokens, and the app needs its own controls to protect private data."
   so: "Don't give an AI helper a secret it has to keep, and retest the tricks and the normal questions after every change, because a pass covers only the messages you tried."
   sources: [jurafsky-martin-slp, ncsc-prompt-injection-2025, owasp-llm07-2025]
 figure:

@@ -57,7 +57,7 @@ checks:
         - "They have exactly the same bill and flipper lengths, because a group shares one measurement."
         - "Both are nearest the same center, but their species could still differ."
       answer: 2
-    explanation: "A group only tells you which center a penguin is nearest. K-means never sees species. The agreement table had to bring in the dataset's separate species column, and some groups held more than one species."
+    explanation: "Penguins with different measurements can be nearest the same center. The groups use bill and flipper lengths alone, so the agreement table uses the dataset's separate species column to show which species landed together."
     sources: [scikit-learn-k-means, palmer-penguins-data]
 sources: [palmer-penguins-data, palmer-penguins-release, gorman-penguin-study, scikit-learn-k-means, scikit-learn-standard-scaler, google-cluster-evaluation]
 terms: [Cluster, Unsupervised learning]

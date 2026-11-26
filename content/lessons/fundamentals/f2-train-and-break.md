@@ -14,7 +14,7 @@ predictChoices:
     reply: "Bad examples, worse model? Run Mislabel 20 times and check whether it drops every time."
 takeaway:
   howItWorks: "The classifier adjusts its weights to give the training labels higher probabilities, and those weights set where its fence falls on the two headline measurements."
-  so: "A model learns the labels you give it, mistakes included, so test it on examples it never trained on."
+  so: "Wrong labels can shape what a model learns, so test it on examples it never trained on."
   sources: [jurafsky-martin-slp]
 mechanisms: [learning-from-data]
 figure:
@@ -51,7 +51,7 @@ checks:
         - "It moves its fence to fit them, because it can't tell a wrong label from a right one"
         - "It stops working until the labels are fixed"
       answer: 1
-    explanation: "The model has no way to tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward the mislabeled examples, as the Mislabel run shows."
+    explanation: "The classifier uses the labels you give it for training. It keeps running with the wrong labels and moves its fence to fit them, as the Mislabel run shows."
     sources: [jurafsky-martin-slp]
   - id: f2-check-overfit
     type: spot-the-misconception
@@ -89,4 +89,4 @@ A model can score well on training headlines and miss new ones. [Jurafsky and Ma
 
 Watch the [log loss](/cheat-sheet/#term-log-loss), too. It scores the model's probabilities, and lower is better. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
 
-The classifier above trains on headline samples we wrote for this lesson. Two headlines with no ALL-CAPS words or "!" marks look identical to this model. Figure 4.2b, below, shows the same problem in 2,459 real news posts. Many clickbait posts and many normal posts have zero ALL-CAPS words and zero "!" marks, so a fence on these two measurements has to give them all one label. That's why the bench uses samples. [@webis-clickbait-17]
+The classifier above trains on headline samples we wrote for this lesson. Two headlines with no ALL-CAPS words or "!" marks look identical to this model. Figure 4.2b, below, shows the same problem in 2,459 real news posts. Many clickbait posts and many normal posts have zero ALL-CAPS words and zero "!" marks, so a fence on these two measurements has to give those posts the same prediction. That's why the bench uses samples. [@webis-clickbait-17]

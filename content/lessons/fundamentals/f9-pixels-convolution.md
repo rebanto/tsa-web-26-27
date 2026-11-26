@@ -15,7 +15,7 @@ predictChoices:
     reply: "Try the Vertical line drawing and see whether any of the sums change."
 mechanisms: [convolution]
 takeaway:
-  howItWorks: "A filter is a small grid of weights that multiplies the pixels under it and adds the products at each spot, so a strong match gives a large positive or negative sum."
+  howItWorks: "At each spot, the filter multiplies each pixel value by the weight over it and adds the results to show how strongly the pixels match the filter's pattern."
   so: "Software that finds things in photos starts from pixel numbers, and a filter finds only the pattern its weights describe, whether a person or training chose them."
   sources: [cs231n-convnets]
 figure:

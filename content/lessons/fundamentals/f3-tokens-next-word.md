@@ -16,7 +16,7 @@ predictChoices:
 mechanisms: [tokens, next-token-probability]
 takeaway:
   howItWorks: "A tokenizer turns text into numbered pieces, and the model uses those pieces to predict what comes next, one token at a time."
-  so: "A model writes the likeliest next token, not a checked fact, so check the details that matter against a source."
+  so: "The tokenizer affects how much text fits in a prompt, and next-token prediction can produce wrong details, so check important claims against a source."
   sources: [openai-key-concepts, petrov-2023, jurafsky-martin-slp]
 figure:
   number: "4.3"

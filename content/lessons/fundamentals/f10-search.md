@@ -17,7 +17,7 @@ predictChoices:
 mechanisms: [path-search]
 takeaway:
   howItWorks: "A search tries possible states in a set order, and A* picks the next one by adding the moves already taken to an estimate of the moves left."
-  so: "Exploring the fewest squares and finding a shortest route are different goals, so check which one a search promises."
+  so: "When every move costs the same, use BFS or A* with the estimate shown here if you need a shortest route."
   sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, patel-a-star]
 figure:
   number: "4.21"

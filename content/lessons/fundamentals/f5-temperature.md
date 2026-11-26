@@ -17,7 +17,7 @@ mechanisms: [temperature]
 because: [next-token-probability]
 takeaway:
   howItWorks: "Temperature divides the model’s scores before they become chances: a low value makes the top token even more likely, and a high value spreads the chances toward rarer tokens."
-  so: "Temperature changes how varied a reply is, not whether it’s true, so check facts at any setting."
+  so: "Temperature controls how varied replies can be, so check important claims at any setting."
   sources: [jurafsky-martin-slp]
 figure:
   number: "4.5"
