@@ -54,7 +54,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("rewards", "Rewards & policies", "reinforcement", "Examine how a reward influences an agent's behavior."),
   course("exploration", "Exploration & exploitation", "reinforcement", "Balance trying new actions against using current evidence."),
 
-  course("neurons", "Neurons & weights", "neural-networks", "Adjust weights and observe the output of a small network."),
+  course("neurons", "Neurons & weights", "neural-networks", "Adjust weights and observe the output of a small network.", "f7-neurons-weights"),
   course("layers", "Layers & activations", "neural-networks", "Inspect how successive layers transform an input."),
   course("loss", "Loss & gradient descent", "neural-networks", "Follow small parameter changes that reduce a loss."),
   course("deep-learning", "Deep Learning", "neural-networks", "Investigate how adding layers changes the patterns a network can fit."),

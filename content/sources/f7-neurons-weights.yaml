@@ -1,0 +1,69 @@
+# Sources for F7 Neurons & weights (content/lessons/fundamentals/f7-neurons-weights.md).
+
+- id: cs231n-neural-networks-1
+  kind: web
+  title: "Neural Networks Part 1: Setting up the Architecture"
+  container: "CS231n: Deep Learning for Computer Vision, Stanford University course notes"
+  url: https://cs231n.github.io/neural-networks-1/
+  accessed: "2026-11-25"
+  usedIn: [f7-neurons-weights]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-25: opened the page. Under “Modeling one neuron”, each neuron “performs a dot product with the input and its weights, adds the bias and applies the non-linearity (or activation function)”, and the code computes np.sum(inputs * self.weights) + self.bias. Under “Sigmoid”, σ(x) = 1/(1 + e^−x) squashes a number into the range between 0 and 1. Under “Single neuron as a linear classifier” and “Binary Softmax classifier”, one neuron with the cross-entropy loss is a binary classifier, also known as logistic regression. The page names no author beyond the course."
+
+- id: cs231n-optimization-1
+  kind: web
+  title: "Optimization: Stochastic Gradient Descent"
+  container: "CS231n: Deep Learning for Computer Vision, Stanford University course notes"
+  url: https://cs231n.github.io/optimization-1/
+  accessed: "2026-11-25"
+  usedIn: [f7-neurons-weights]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-25: opened the page. Under “Gradient Descent”, “the procedure of repeatedly evaluating the gradient and then performing a parameter update is called Gradient Descent”, with the update weights += - step_size * weights_grad. Under “Effect of step size”, small steps make “consistent but very small progress”, and “for a large step size we will overshoot and make the loss worse”. The summary adds that if the step size is too low progress is steady but slow, and if too high it can be faster but more risky."
+
+- id: goodfellow-bengio-courville-2016
+  kind: book
+  title: Deep Learning
+  authors: [Ian Goodfellow, Yoshua Bengio, Aaron Courville]
+  year: 2016
+  container: MIT Press
+  url: https://www.deeplearningbook.org/
+  accessed: "2026-11-25"
+  usedIn: [f7-neurons-weights]
+  verified: true
+  note: "Verified by Claude (agent) 2026-11-25 against the free online chapters. 4.3 (Gradient-Based Optimization): “We can decrease f by moving in the direction of the negative gradient. This is known as the method of steepest descent, or gradient descent”, x′ = x − ε∇f(x), “where ε is the learning rate, a positive scalar determining the size of the step”. 6.1 (Example: Learning XOR): a linear model “is not able to represent the XOR function”; a feedforward network “with one hidden layer containing two hidden units” solves it; “In this example, we simply specified the solution”, and in practice “a gradient-based optimization algorithm can find parameters”. 1.2.1: “the perceptron (Rosenblatt, 1958, 1962) became the first model that could learn the weights that defined the categories given examples”; linear models “cannot learn the XOR function”, and critics “caused a backlash against biologically inspired learning in general (Minsky and Papert, 1969)”; connectionism popularized “the back-propagation algorithm (Rumelhart et al., 1986a …)”, “the dominant approach to training deep models”. 6.5: back-propagation “allows the information from the cost to then flow backward through the network in order to compute the gradient”, and “refers only to the method for computing the gradient, while another algorithm, such as stochastic gradient descent, is used to perform learning using this gradient”. Citation details from the site’s BibTeX entry."
+
+- id: rosenblatt-1958
+  kind: paper
+  title: "The perceptron: A probabilistic model for information storage and organization in the brain"
+  authors: [Frank Rosenblatt]
+  year: 1958
+  container: "Psychological Review, vol. 65, no. 6, pp. 386–408"
+  url: https://doi.org/10.1037/h0042519
+  accessed: "2026-11-25"
+  usedIn: [f7-neurons-weights]
+  verified: true
+  note: "Claude (agent) checked the publication details against Crossref on 2026-11-25. Codex (agent) checked the original paper on Stanford’s course site on 2026-11-25. Page 392 explains how reinforcing active units changes which response is likely to recur when the same stimulus is presented later. Goodfellow, Bengio and Courville (2016), section 1.2.1, also describe the perceptron as learning from examples."
+
+- id: minsky-papert-1969
+  kind: book
+  title: "Perceptrons: An Introduction to Computational Geometry"
+  authors: [Marvin Minsky, Seymour A. Papert]
+  year: 1969
+  container: "MIT Press (expanded edition 1988; reissued 2017)"
+  url: https://mitpress.mit.edu/9780262534772/perceptrons/
+  accessed: "2026-11-25"
+  usedIn: [f7-neurons-weights]
+  verified: true
+  note: "Claude and Codex (agents) checked the description of the 2017 MIT Press reissue on 2026-11-25. It dates the original book to 1969 and describes its mathematical analysis of the limits of a class of computing machines. The linked description was read. The original book was not read. The separate claim that a straight line cannot solve XOR is supported by Goodfellow, Bengio and Courville (2016), sections 1.2.1 and 6.1."
+
+- id: rumelhart-hinton-williams-1986
+  kind: paper
+  title: Learning representations by back-propagating errors
+  authors: [David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams]
+  year: 1986
+  container: "Nature, vol. 323, no. 6088, pp. 533–536"
+  url: https://doi.org/10.1038/323533a0
+  accessed: "2026-11-25"
+  usedIn: [f7-neurons-weights]
+  verified: true
+  note: "Claude (agent) checked the publication details against Crossref on 2026-11-25. Codex (agent) checked the journal scan on the Bau Lab paper archive on 2026-11-25. Pages 533–534 compute derivatives backward through the layers using the chain rule. The claim about popularization follows Goodfellow, Bengio and Courville (2016), section 1.2.1."
