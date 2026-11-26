@@ -20,6 +20,8 @@
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Check } from "../../core/contracts/checks";
+import type { SpotTheMisconceptionPayload } from "../../checks/generic";
+import type { z } from "zod";
 import { LENS_LABELS, type Lens, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP } from "../../core/scoring";
 import { ethicsProfile, factualRevealSummary, firstRulings } from "../../core/selectors";
@@ -506,7 +508,7 @@ function TapToMarkCheck({ check, lessonId, sources, onDone, onNext, nextLabel, c
 
 function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRef }: SingleCheckProps) {
   const record = useRecordFactual();
-  const payload = check.payload as { segments: string[]; wrong: number; fix: string };
+  const payload = check.payload as z.infer<typeof SpotTheMisconceptionPayload>;
   const [picked, setPicked] = useState<number | null>(null);
   const [answeredAt, setAnsweredAt] = useState<number | null>(null);
   const revealed = answeredAt !== null;
@@ -525,13 +527,18 @@ function SpotMisconceptionCheck({ check, lessonId, sources, onDone, onNext, next
     <div>
       <p className="check-card__prompt">{check.prompt}</p>
       <KeyHint options={payload.segments.length} />
-      <div className="segment-list">
+      <fieldset className="mc-list" disabled={revealed}>
+        <legend className="visually-hidden">Choose the mistaken sentence</legend>
         {payload.segments.map((seg, i) => (
-          <button key={seg} type="button" className="segment-btn" aria-pressed={picked === i} disabled={revealed} onClick={() => setPicked(i)}>
-            {seg}
-          </button>
+          <label key={seg} className="mc-option" data-result={revealed ? (i === payload.wrong ? "correct" : i === picked ? "wrong" : undefined) : undefined}>
+            <input type="radio" name={`misconception-${check.id}`} checked={picked === i} onChange={() => setPicked(i)} />
+            <span className="mc-option__key mono" aria-hidden="true">{i + 1}</span>
+            <span>{seg}</span>
+            {revealed && i === payload.wrong && <span className="status" data-status="ok">Mistaken</span>}
+            {revealed && i === picked && i !== payload.wrong && <span className="status" data-status="bad">Your pick</span>}
+          </label>
         ))}
-      </div>
+      </fieldset>
       <SubmitBar revealed={revealed} answerReady={canAnswer} submit={submit} />
       {answeredAt !== null && (
         <FactualReveal

@@ -5,6 +5,7 @@ import "../src/checks";
 import { Check } from "../src/core/contracts/checks";
 import { EthicsReveal, FactualReveal, LessonChecks, stepStates } from "../src/components/checks/LessonChecks";
 import { getClientStore } from "../src/core/client-store";
+import { totalXp } from "../src/core/selectors";
 
 const factualCases = [
   { type: "multiple-choice", payload: { options: ["A", "B", "C"], answer: 0 } },
@@ -36,6 +37,50 @@ describe("shared check controls", () => {
     expect(html).toContain("Consent");
     expect(html).not.toContain("How sure are you?");
     expect(html).not.toContain("Not quite");
+  });
+});
+
+describe("Spot the Misconception", () => {
+  const check = {
+    id: "misconception-a",
+    type: "spot-the-misconception",
+    prompt: "Find the mistaken sentence.",
+    payload: {
+      segments: ["The model fits its training set.", "It will always be right on new examples."],
+      wrong: 1,
+      fix: "Test on held-back examples.",
+    },
+    explanation: "The training set can contain quirks absent from new examples.",
+  };
+
+  it("requires one valid answer index and distinct, nonempty sentences", () => {
+    expect(Check.safeParse(check).success).toBe(true);
+    for (const payload of [
+      { ...check.payload, wrong: 2 },
+      { ...check.payload, wrong: [1] },
+      { ...check.payload, segments: ["Same sentence", "Same sentence "] },
+      { ...check.payload, fix: " " },
+    ]) {
+      expect(Check.safeParse({ ...check, payload }).success).toBe(false);
+    }
+  });
+
+  it("offers native single-select controls and withholds the correction until answered", () => {
+    const html = renderToStaticMarkup(createElement(LessonChecks, {
+      lessonId: "lesson-a", section: "fundamentals", checks: [Check.parse(check)],
+    }));
+    expect(html).toContain("Choose the mistaken sentence");
+    expect(html.match(/type="radio"/g)).toHaveLength(2);
+    for (const sentence of check.payload.segments) expect(html).toContain(sentence);
+    expect(html).not.toContain(check.payload.fix);
+    expect(html).not.toContain(check.explanation);
+  });
+
+  it("earns factual XP only for a correct first answer", () => {
+    const first = { type: "check.answered", at: 1, lessonId: "lesson-a", checkId: check.id, correct: true } as const;
+    const retry = { ...first, at: 2 };
+    expect(totalXp([first, retry])).toBe(100);
+    expect(totalXp([{ ...first, correct: false }, retry])).toBe(0);
   });
 });
 

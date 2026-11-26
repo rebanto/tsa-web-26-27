@@ -35,8 +35,8 @@ The student playtest and its dependent tasks are **not planned (team lead decisi
 - [ ] Every lesson's prose, checks and takeaway final, reviewed by a second teammate, and read once aloud for a ninth-grade reading level.
 - [ ] Spelling and grammar pass on every page by two readers.
 - [ ] Every claim sourced; every source in the registry with a complete citation; every `checked on` date re-verified.
-- [ ] About gets the playtest notes (real numbers only). **Not planned (team lead decision 2026-11-23)**.
-- [ ] Final list of factual checks frozen (WP8.1 records the model's answers against exactly this list).
+- [ ] About gets the playtest notes (real numbers only). **Not planned (team lead decision 2026-11-23)**. *2026-11-26: About is written. It says plainly that no playtest or blind review was run and makes no claim about learning outcomes.*
+- [x] ~~Final list of factual checks frozen (WP8.1 records the model's answers against exactly this list).~~ **Superseded (2026-11-26):** the model-answer recording existed only for calibration, which was retired on 2026-11-25 ([PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57)). The content lock items above still apply.
 
 ## Exit test
 - [ ] Zero open high-severity findings.

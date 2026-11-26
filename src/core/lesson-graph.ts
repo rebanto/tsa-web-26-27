@@ -41,3 +41,16 @@ export function buildLessonGraph(lessons: readonly GraphLesson[]) {
 export function graphNeighbors(id: string, edges: readonly GraphEdge[]): Set<string> {
   return new Set([id, ...edges.filter((edge) => edge.source === id || edge.target === id).flatMap((edge) => [edge.source, edge.target])]);
 }
+
+export function mechanismConnections({ nodes, edges }: ReturnType<typeof buildLessonGraph>) {
+  const lessons = new Map(nodes.flatMap((node) => node.lesson ? [[node.id, node.lesson] as const] : []));
+
+  return MECHANISMS.map((mechanism) => {
+    const id = `mechanism:${mechanism}`;
+    const teachers = edges.filter((edge) => edge.relation === "teaches" && edge.target === id)
+      .map((edge) => lessons.get(edge.source)!);
+    const downstream = edges.filter((edge) => edge.relation === "applies" && edge.source === id)
+      .map((edge) => lessons.get(edge.target)!);
+    return { mechanism, teachers, downstream };
+  });
+}

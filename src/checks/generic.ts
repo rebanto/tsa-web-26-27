@@ -38,11 +38,15 @@ export const TapToMarkPayload = z
 export const SpotTheMisconceptionPayload = z
   .strictObject({
     /** A classmate's almost-right explanation, split into tappable sentences or clauses. */
-    segments: z.array(z.string().min(1)).min(2),
+    segments: z.array(z.string().trim().min(1)).min(2).max(9),
     /** Index of the wrong assumption. */
     wrong: z.number().int().min(0),
     /** The corrected version of that segment. */
-    fix: z.string().min(1),
+    fix: z.string().trim().min(1),
+  })
+  .refine((p) => new Set(p.segments).size === p.segments.length, {
+    message: "each sentence or claim must be distinct",
+    path: ["segments"],
   })
   .refine((p) => p.wrong < p.segments.length, { message: "`wrong` must index into `segments`", path: ["wrong"] });
 

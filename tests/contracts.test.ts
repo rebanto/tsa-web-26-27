@@ -127,10 +127,16 @@ describe("cross-lesson rules", () => {
     expect(errors.join()).toMatch(/no shipped Fundamentals lesson teaches it yet/);
   });
 
-  it("allows a draft lesson to trace to a draft mechanism", () => {
+  it("rejects a draft Tools lesson tracing to a draft mechanism", () => {
     const draftTeacher = { ...clone(sampleFundamentals), status: "draft" as const };
     const draftTools = { ...clone(sampleTools), status: "draft" as const };
-    expect(crossValidate({ lessons: entries(draftTeacher, draftTools), sources, glossary: [] })).toEqual([]);
+    const errors = crossValidate({ lessons: entries(draftTeacher, draftTools), sources, glossary: [] });
+    expect(errors.join()).toMatch(/no shipped Fundamentals lesson teaches it yet/);
+  });
+
+  it("rejects an unknown prerequisite even when another one is valid", () => {
+    const tools = { ...clone(sampleTools), because: ["rules-vs-learned", "unregistered"] };
+    expect(errorsFor(tools, "content/lessons/tools/x.md").join()).toContain("because.1");
   });
 
   it("rejects a source id that isn't in the registry", () => {

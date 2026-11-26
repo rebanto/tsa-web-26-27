@@ -18,6 +18,7 @@ takeaway:
   so: "Before you trust an accuracy number, ask which mistakes it makes, how rare the thing it looks for is, and whether the test examples were truly new."
   sources: [google-mlcc-accuracy, google-mlcc-thresholds]
 mechanisms: [error-types]
+because: [learning-from-data]
 figure:
   number: "4.22"
   title: "Measure the clickbait filter four ways"

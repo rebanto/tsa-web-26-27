@@ -10,52 +10,47 @@
 | Lane | Work | Milestones | Claimed by |
 | --- | --- | --- | --- |
 | A. Home | final Home, phone order, warm-up readout | 6.1 | |
-| B. Progress + Sample Profile | 4 widgets, calibration overlay, sample dataset | 6.2 | |
+| B. Progress + Sample Profile | completion, XP, Ethics Profile, badges, sample data | 6.2 | |
 | C. Supporting pages | Cheat Sheet, About, References, 404 | 6.3 | |
 | D. Brand + mechanism audit | wordmark, favicon, badge criteria, mechanism map | 6.4 | |
 
 ## Milestones
 
 ### 6.1 Home, final · Fri Nov 27
-- [x] One plain sentence saying what the site is; three sections with their sub-questions (*How does it actually work? · How do you use it well? · What does it change for people?*).
-- [ ] **15-second warm-up**: 4 cards with the dial, then the one-line readout ("You said Certain 3 times and were right 2"). Finishing it ticks Fundamentals progress and offers the rest of F1, Tools or Ethics.
-- [ ] **Foldout syllabus**: every **shipped** lesson with a one-line sample of its activity and live `0 of N` counts; three sections above the fold at `1366×768`.
-- [ ] **Phone order** ([mobile.md](../mobile.md#home-on-a-phone)): sentence → three-section strip → warm-up → syllabus → Preview Sample Student Profile.
+- [x] Home introduces the course in the opening paragraph. **Choose a section** lists all three sections with their sub-questions and completion counts ([PR #73](https://github.com/rebanto/tsa-web-26-27/pull/73)).
+- [x] **Warm-up.** The old timed version with a confidence dial was superseded by [PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53) and [PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57). The current warm-up shows four cards, one at a time, and ends with “You got N of 4 right.” A correct first answer earns XP. The end offers Go to Fundamentals, See your progress and Try again. [PR #48](https://github.com/rebanto/tsa-web-26-27/pull/48) first removed the unmeasured duration. The rework brought it back and [PR #77](https://github.com/rebanto/tsa-web-26-27/pull/77) removed it again.
+- [x] **Foldout syllabus superseded** by the Workbench Home ([PR #73](https://github.com/rebanto/tsa-web-26-27/pull/73)). “Your route” shows nearby stops and lesson completion ([PR #70](https://github.com/rebanto/tsa-web-26-27/pull/70), [PR #73](https://github.com/rebanto/tsa-web-26-27/pull/73)). “Choose a section” shows per-section counts, followed by the course map preview ([PR #60](https://github.com/rebanto/tsa-web-26-27/pull/60), [PR #73](https://github.com/rebanto/tsa-web-26-27/pull/73)). All three section links and their counts are in the desktop header.
+- [x] **Original phone order superseded.** At 360px the order is introduction and start/sample links → Teach the Model → Your route → On the Bench → Choose a section and the course map → AI puzzles → Warm-up ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53), [PR #73](https://github.com/rebanto/tsa-web-26-27/pull/73)). The phone tab bar links to each course section. See [mobile.md](../mobile.md#home-on-a-phone).
 
 ### 6.2 Progress and Sample Profile · Sat Nov 28
-- [x] **Course completion + XP:** shared course rows with lesson completion marks and counts per Part, followed by XP. Explain the reward math and the separate confidence score.
-- [x] Show first-answer calibration in one square, responsive chart with an exact-numbers disclosure.
-- [x] **Confidence Calibration**: your accuracy at 25% / about 33% / 50% / 75% / 95% **with the recorded model on the same axes**, a plain-language reading, and a table fallback. Square and full width on phones. The chart and table support a labeled comparison, with the method in the [recording guide](../recording-pipeline.md#calibration-checks-retired-2026-11-25). *Done 2026-11-23 (Codex, finished by Claude agent): Progress shows Qwen2.5-7B-Instruct as a second labeled series (capture date, n = 14), a one-line reading note and a link to the method. The capture runs again for the locked list in WP8.1.*
-- [x] **Ethics Profile** widget drawing `ethicsProfile` (WP5.1). It shows which lenses were chosen and whether new evidence changed the learner's call.
-- [x] **Skill Badges** slot and earn logic: 8–10 badges rewarding understanding, not volume, each stating its criteria in plain words. Hidden until the art is in (WP8.1); never shown as placeholders. *Done 2026-11-23 (Claude agent): 10 badges computed from progress events in `src/core/badges.ts` (first answers only, honest confidence, changed calls, lens variety), line-drawn marks in `BadgeArt.tsx`, shown on Progress with each rule in plain words. A teammate may redraw the marks.*
-- [x] Empty state: "Start lesson 1" and labeled sample preview. Backup and restore controls.
-- [x] Sample completion uses published lesson IDs and the persistent Sample Student Profile ribbon.
-- [x] **Sample Student Profile:** labeled sample data for course completion, XP, confidence and Ethics Profile. Its persistent ribbon offers **Switch back to yours** and leaves the visitor's own progress intact.
+- [x] **Course completion + XP.** Progress shows XP and completion totals above the route, which marks finished lessons and shows counts per section ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53), [PR #70](https://github.com/rebanto/tsa-web-26-27/pull/70)). “How XP is counted” explains 100 XP for a correct first answer and 77 XP per distinct Ethics ruling. The confidence score was retired ([PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57)).
+- [x] **Calibration chart and model comparison superseded.** The rework removed the chart ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53)), and calibration was retired on 2026-11-25 ([PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57)). The captures are in the [archive](../archive/calibration-2026-11/README.md).
+- [x] **Ethics Profile.** Progress shows which lenses were chosen and whether new evidence changed the learner’s call ([PR #16](https://github.com/rebanto/tsa-web-26-27/pull/16), [PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53)).
+- [x] **Skill Badges.** The Progress Badges panel shows nine badges with line-drawn art and plain-language criteria. The original set landed in [PR #22](https://github.com/rebanto/tsa-web-26-27/pull/22). Calibrated Thinker was retired in [PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57).
+- [x] **Empty state and backup.** Empty Progress has an “Open lesson” route card and a “Sample profile” button. “Back up or move your progress” provides backup and restore controls ([PR #20](https://github.com/rebanto/tsa-web-26-27/pull/20), [PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53), [PR #70](https://github.com/rebanto/tsa-web-26-27/pull/70)).
+- [x] **Sample Student Profile.** Labeled sample completion, XP and Ethics Profile use shipped lessons and separate data. The persistent ribbon says “Viewing a sample student” and offers “Back to my progress” ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53)). Sample confidence was retired ([PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57)).
 
 ### 6.3 Cheat Sheet, About, References, 404 · Sat Nov 28
-- [x] Put shipped takeaways in course order before the glossary. Put the mechanism map behind a disclosure.
-- [x] Give the About page scannable headings and keep the site's provenance and source practices visible.
-- [x] Group the complete source registry with anchor links. Serve the Plan of Work Log directly from References.
-- [ ] **Cheat Sheet / Glossary:** opens with every shipped lesson's takeaway in order (generated from lesson files), then core terms (Token, Hallucination, Temperature, Context Window, Five Ethical Lenses, MLA/APA AI-disclosure format) and the terms each lesson marked. *2026-11-24: [PR #47](https://github.com/rebanto/tsa-web-26-27/pull/47) adds Temperature and AI disclosure (MLA and APA), plus the terms F2, E1 and E5 explain, with a test. Tick when it merges.*
-- [ ] **About:** who we are, how we built it, design process, the one idea in two sentences, and **"How this site works"** (provenance, Highlight AI Examples, one source registry, measured numbers only, `checked on` dates, no live AI and why). Playtest notes are added in WP7.
-- [ ] **References:** filterable bibliography (MLA/APA) from all `sources/*`, filter by section, tagged with where each source is used; every framework/library; slots for the Copyright Checklist PDF, Plan of Work Log, permissions and AI reflection (filled in WP8.2). Linked from header and footer.
-- [x] **404:** "This page doesn't exist" with Back to the course and a progress-aware Continue link. The marked-up example links back to F3. *Note 2026-11-24: the redesign (`7865004`) replaced Continue with Go to Home plus the three section links.*
+- [x] **Cheat Sheet.** The page lists takeaways from shipped lessons in course order, followed by core terms and lesson links ([PR #47](https://github.com/rebanto/tsa-web-26-27/pull/47)). “Lesson connections” opens a map generated from the lesson files ([PR #75](https://github.com/rebanto/tsa-web-26-27/pull/75)).
+- [x] **About.** The page introduces the team, project, design process and how the site works. It discloses AI assistance and describes recordings, labeled examples, source notes and local progress. The student playtest and blind judging session are [out of scope](../decisions.md) ([PR #77](https://github.com/rebanto/tsa-web-26-27/pull/77)).
+- [x] **References.** Search and section filters cover the source registry, with linked “Used in” tags, software and font credits, and a direct Plan of Work Log download. The rebuild uses one author–year citation format ([PR #54](https://github.com/rebanto/tsa-web-26-27/pull/54)). The Copyright Checklist, applicable permissions and AI Reflection remain tracked in WP8.2.
+- [x] **404.** The page explains the missing address and offers Home and the three course sections. Its labeled, made-up chatbot reply links to F3. The rework superseded the progress-aware Continue link ([PR #26](https://github.com/rebanto/tsa-web-26-27/pull/26), [PR #53](https://github.com/rebanto/tsa-web-26-27/pull/53)).
 
 ### 6.4 Brand and mechanism audit · Sat Nov 28
-- [x] Wordmark, favicon and social preview image for the locked name. *Favicon (PR #7); `public/og.png` 1200×630 link preview with Open Graph tags on every page (2026-11-23).* No robots, brains, sparkles, circuits or purple-blue gradients.
-- [ ] Optional mascot: drawn by a teammate and shown to 5 honest people. Ship without it if it doesn't land.
-- [x] Badge art brief to the teammate who draws (art due WP8.1). *Superseded 2026-11-23: an agent drew flat line marks; a teammate may still redraw them.*
-- [ ] **Mechanism map audit:** generate the map of every `because` link. Every Tools and Ethics lesson points at a shipped mechanism, every mechanism has downstream lessons, and [philosophy.md](../philosophy.md#the-mechanism-map) matches.
-- [ ] Walk both spine paths (F3 → T3 → E3, F2/F3 → E1) on a phone and a Chromebook in under five minutes.
+- [x] Wordmark, favicon ([PR #7](https://github.com/rebanto/tsa-web-26-27/pull/7)) and a 1200×630 social preview image ([PR #22](https://github.com/rebanto/tsa-web-26-27/pull/22)).
+- [ ] Optional mascot: drawn by a teammate and shown to 5 honest people. Ship without it if it doesn't land. *2026-11-26: still open, and optional. It's human-only work (principles.md rules out generated mascots), and none has been drawn. The site ships without one.*
+- [x] **Badge art brief superseded.** The badges use line marks made during [PR #22](https://github.com/rebanto/tsa-web-26-27/pull/22).
+- [x] **Mechanism map audit (2026-11-26, [PR #75](https://github.com/rebanto/tsa-web-26-27/pull/75)).** The Cheat Sheet and `npm run mechanism-map` generate the same connections from lesson frontmatter. CI checks for a shipped teacher for each registered mechanism and validates every Tools and Ethics prerequisite. Temperature, k-means, neurons and weights, embeddings, convolution, and path search currently have no declared downstream lessons. [Mechanism map and link criteria](../philosophy.md#the-mechanism-map)
+- [ ] Walk both spine paths (F3 → T3 → E3, F2/F3 → E1) on a phone and a Chromebook in under five minutes. *2026-11-26: still needed. It needs people with physical devices (see the [QA log](../qa-log-2026-11.md)).*
 
 ## Exit test (feature complete)
-- [ ] WP3, WP4 and WP5 are closed: all 11 P0 lessons shipped.
-- [x] Every [P0 page](../spec.md#site-map-sorted-by-priority) is live. The References submission PDFs are tracked in WP8.2.
-- [ ] Home → warm-up → visible progress change in under 30 seconds, on a phone and a Chromebook.
-- [ ] No page anywhere without the AI theme, including 404. No number on any page that we didn't measure.
+- [ ] WP3, WP4 and WP5 are closed: all 11 P0 lessons shipped. *2026-11-26: all 22 lessons on main are `status: shipped`, including the 11 P0 lessons. The packages stay open only for their physical-phone and human-review items, which need people.*
+- [x] Every [P0 page](../spec.md#site-map-sorted-by-priority) is included in the current build. The References submission PDFs remain tracked in WP8.2.
+- [ ] Home → warm-up → visible progress change in under 30 seconds, on a phone and a Chromebook. *2026-11-26: partly superseded. The Workbench Home ([PR #73](https://github.com/rebanto/tsa-web-26-27/pull/73)) opens on Teach the Model, and the warm-up is now the last block. Answering a warm-up card still records a check event and changes the header XP. The timed physical-device run is still needed (people).*
+- [x] **Theme and numbers sweep.** The built pages keep the AI theme, including the standalone course setup and the 404 chatbot example. The Home warm-up heading drops its unmeasured duration ([PR #48](https://github.com/rebanto/tsa-web-26-27/pull/48), [PR #77](https://github.com/rebanto/tsa-web-26-27/pull/77)). The timed physical-device check remains open.
 
 ## Human-only work
-- About text, badge criteria wording, brand drawings, mascot.
+- Badge criteria wording, brand drawings, mascot. About was drafted with AI assistance at the team lead’s request.
 
 ## Handoff log
 | Date | Lane | Who | State | Next step |
@@ -63,3 +58,4 @@
 | 2026-11-21 | all | — | package written | waits on WP2 |
 | 2026-11-23 | B, C and T1 figure | Codex (agent) | Course-path Progress, task-only tool browser and calm supporting pages. Independent F2 philosophy review and copy corrections. | Add the recorded calibration series when data is available, complete the remaining Glossary and About content, supply the TSA PDFs, and run the physical-device pass. |
 | 2026-11-23 | 6.1–6.4 | Codex (agent) | All 11 lessons and supporting pages are live. Verified Continue, completion, XP, calibration and profile isolation. The release branch adds a sample Ethics case and explicit References paperwork statuses. | Confirm both spine walks and the warm-up on real devices. Complete badge art, the WP7-locked model comparison, the About playtest note and the approved PDFs and permissions. |
+| 2026-11-26 | 6.1–6.4 | Claude (agent) | About written from repo facts. Each open item reconciled against the current site (done, superseded with its PR, or still needed). The theme and numbers sweep removed the unmeasured "15-second" warm-up label. The atlas's retired "Confidence & correctness" outline was removed. | People: spine walks and the timed warm-up on real devices, the optional mascot. Team: decide whether F5–F11's mechanisms need downstream `because` links. |

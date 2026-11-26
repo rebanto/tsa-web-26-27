@@ -26,7 +26,7 @@
 ## Milestones
 
 ### 3.1 F2 Train & break a classifier · Tue Nov 24 · figure `4.2`
-- [ ] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart. *Decided with evidence 2026-11-24 ([PR #44](https://github.com/rebanto/tsa-web-26-27/pull/44)): Webis-Clickbait-17 is CC BY 4.0, but on its 2,459 posts these two measurements don't separate clickbait (69.1% held back, the same as always guessing "normal"). F2 keeps its labeled sample headlines and says why in How this works. Left unticked because the original wording no longer applies.*
+- [x] Real Clickbait vs. Normal headlines (cited), two text measurements (`ALL-CAPS` share and `!` count) on a 2D chart. *2026-11-26: Figure 4.2b compares all 2,459 Webis-Clickbait-17 training posts before the checks. [PR #44](https://github.com/rebanto/tsa-web-26-27/pull/44) explains why the interactive classifier in Figure 4.2 uses sample headlines.*
 - [x] Our own tiny classifier, explainable line by line. The fence redraws when the learner flips a label or adds a headline.
 - [x] **Break It Mode:** mislabel clickbait as normal, drop half the data, inject noise, overfit. The learner **predicts the most frequent accuracy outcome before Run**, then compares 20 draws and held-back log loss.
 - [x] `How this works`: the update rule and current weights in plain math.
@@ -63,7 +63,7 @@ Flipping a label is the primary chart interaction. The headline and its position
 ### 3.4 Platform hardening · Wed Nov 25
 - [x] All 6 compositions: reduced-motion fallback and text/table fallback; worked state renders before heavy code loads. *Chrome audit 2026-11-24 (emulated, 360px, reduced motion): every lesson figure renders a worked state without JavaScript, no animation runs under reduced motion, and every chart prints its values or has a table, aria-label or list alternative ([ledger](../completeness-2026-11-24.md)).*
 - [x] Export/import progress code (store side).
-- [ ] Spot the Misconception check type finished; at least one used in Fundamentals.
+- [x] Spot the Misconception check type finished; at least one used in Fundamentals. *2026-11-26: F2 uses it for the overfitting check, with the same check ID for saved progress.*
 - [x] Keyboard-only pass of every shipped page; focus order and screen-reader labels fixed. *[QA log](../qa-log-2026-11.md#course-and-keyboard): Tab and Enter on every route at 360 and 1366, 0 obscured focus stops in 1,165; F4 and E5 walked by their reviewers.*
 - [x] Performance pass on a mid-range phone over throttled 4G; JS budget tuned and green. *2026-11-26, `LIGHTHOUSE_SET=lessons npm run check:performance` (Lighthouse mobile, 360×800, simulated Slow 4G and 4× CPU, median of 3 against a local production build) on Home, /bench/teach/, F3, F9, T2 and E5. Every page scored 100 before and after (LCP 0.9–1.4 s, TBT 0–15 ms, CLS 0), so Lighthouse found no regression to fix; the figures are in this PR's description and [performance-checks.md](../performance-checks.md#lesson-audit-2026-11-26). The one real wait was the tokenizer vocabulary (above). The largest page's JS is 121.8 KB of the 150 KB budget (Home). Lab emulation, not a physical phone.*
 
