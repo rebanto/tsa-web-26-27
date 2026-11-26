@@ -184,7 +184,7 @@ export const PRIVACY: PrivacyCard[] = [
     checkedOn: "2026-11-26",
     lines: [
       { topic: "training", text: "No. Google says school data isn't used to train AI models.", sourceId: "gemini-for-education" },
-      { topic: "kept", text: "Your school's admins choose 3, 18 or 36 months. The default is 18 months. With history off, they can keep chats for up to 72 hours.", sourceId: "workspace-gemini-privacy-hub" },
+      { topic: "kept", text: "Your school's admins choose 3, 18 or 36 months. The default is 18 months. With history off, Google can keep chats for up to 72 hours.", sourceId: "workspace-gemini-privacy-hub" },
       { topic: "people", text: "Google says school data isn't reviewed by people.", sourceId: "gemini-for-education" },
       { topic: "choices", text: "Admins decide whether chats are saved and for how long. Ask your school what it set.", sourceId: "workspace-gemini-privacy-hub" },
     ],

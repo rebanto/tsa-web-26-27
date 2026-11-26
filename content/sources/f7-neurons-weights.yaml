@@ -50,13 +50,13 @@
   kind: book
   title: "Perceptrons: An Introduction to Computational Geometry"
   authors: [Marvin Minsky, Seymour A. Papert]
-  year: 1988
-  container: "MIT Press, expanded edition (1988). Original edition published in 1969."
-  url: https://archive.org/details/perceptronsintro00mins
+  year: 1969
+  container: "MIT Press. Original edition 1969; expanded edition 1988; reissued 2017."
+  url: https://web.archive.org/web/20251004203428/https://mitpress.mit.edu/9780262534772/perceptrons/
   accessed: "2026-11-26"
   usedIn: [f7-neurons-weights]
   verified: true
-  note: "Claude and Codex (agents) checked the description of the 2017 MIT Press reissue on 2026-11-25. It dates the original book to 1969 and describes its mathematical analysis of the limits of a class of computing machines. The linked description was read. The original book was not read. The separate claim that a straight line cannot solve XOR is supported by Goodfellow, Bengio and Courville (2016), sections 1.2.1 and 6.1."
+  note: "Claude and Codex (agents) checked the description of the 2017 MIT Press reissue on 2026-11-25. It dates the original book to 1969 and describes its mathematical analysis of the limits of a class of computing machines. The linked description was read. The original book was not read. Rechecked by Claude (reviewer agent) on 2026-11-26 in the archived MIT Press page (the live page returns 403 to a plain fetch): “In 1969 … Marvin Minsky and Seymour Papert published Perceptrons” and “provided mathematical analysis that showed the limitations of a class of computing machines.” The Internet Archive scan of the 1988 edition is borrow-only and needs a sign-in, so it is not linked. The separate claim that a straight line cannot solve XOR is supported by Goodfellow, Bengio and Courville (2016), sections 1.2.1 and 6.1."
 
 - id: rumelhart-hinton-williams-1986
   kind: paper
