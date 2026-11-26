@@ -53,6 +53,23 @@ export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned,
     }
   };
 
+  const step = (className: string) => (
+    <div className={className}>
+      {era > 0 && (
+        <button type="button" className="button" onClick={() => go(era - 1, true)}>
+          <span aria-hidden="true">←</span> {ERAS[era - 1]!.short}
+        </button>
+      )}
+      {era < ERAS.length - 1 ? (
+        <button type="button" className="button" data-variant="primary" onClick={() => go(era + 1, true)}>
+          Next: {ERAS[era + 1]!.name} <span aria-hidden="true">→</span>
+        </button>
+      ) : (
+        <a className="button" data-variant="primary" href="#f1-swap">Next: Swap the examples <span aria-hidden="true">↓</span></a>
+      )}
+    </div>
+  );
+
   return (
     <div className="eras" data-era={current.id} ref={root}>
       <nav className="eras__rail" aria-label="Timeline">
@@ -81,6 +98,10 @@ export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned,
       </nav>
 
       <div className="eras__panel" id={`${id}-panel`}>
+        {/* Desktop: the placard and the step buttons stay together in one sticky column,
+            so the sticky placard never slides over the buttons. Phones show the step
+            after the exhibit instead; only one copy is displayed at a time. */}
+        <div className="eras__side">
         <aside className="eras__placard" aria-label={`About ${current.name.toLowerCase()}`}>
           <p className="eras__placard-kicker">{current.kicker}</p>
           <h2 className="eras__placard-title">{current.name}</h2>
@@ -88,6 +109,8 @@ export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned,
           <div className="eras__placard-body" hidden={era !== 1}>{counts}</div>
           <div className="eras__placard-body" hidden={era !== 2}>{learned}</div>
         </aside>
+        {step("eras__step eras__step--side")}
+        </div>
         <div className="eras__exhibit" hidden={era !== 0}>
           {predict}
           <ElizaExhibit />
@@ -98,20 +121,7 @@ export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned,
         <div className="eras__exhibit" hidden={era !== 2}>
           {children ?? <p className="mono">No recorded model probabilities are attached to this lesson yet.</p>}
         </div>
-        <div className="eras__step">
-          {era > 0 && (
-            <button type="button" className="button" onClick={() => go(era - 1, true)}>
-              <span aria-hidden="true">←</span> {ERAS[era - 1]!.short}
-            </button>
-          )}
-          {era < ERAS.length - 1 ? (
-            <button type="button" className="button" data-variant="primary" onClick={() => go(era + 1, true)}>
-              Next: {ERAS[era + 1]!.name} <span aria-hidden="true">→</span>
-            </button>
-          ) : (
-            <a className="button" data-variant="primary" href="#f1-swap">Next: Swap the examples <span aria-hidden="true">↓</span></a>
-          )}
-        </div>
+        {step("eras__step eras__step--end")}
       </div>
     </div>
   );

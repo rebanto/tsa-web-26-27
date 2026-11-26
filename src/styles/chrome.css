@@ -281,6 +281,7 @@ html {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  min-width: var(--tap);
   margin-block: calc((var(--tap) - 1.4em) / -2);
   color: var(--ink);
   font-weight: 600;
@@ -423,6 +424,7 @@ html {
 @media (pointer: coarse) {
   .site-footer__links a {
     min-height: var(--tap);
+    min-width: var(--tap); /* short words like "About" reach the 44px goal */
   }
 }
 .ai-switch {
@@ -457,6 +459,10 @@ html {
   .site-header {
     position: sticky;
     top: 0;
+  }
+  /* Focus moves, Shift+Tab and in-page jumps stop below the sticky header, not under it. */
+  html {
+    scroll-padding-block-start: calc(3.5rem + var(--space-2));
   }
   .site-header__bar {
     min-height: 3.5rem;

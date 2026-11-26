@@ -94,7 +94,9 @@
 .eras__placard-body { font-size: var(--step-0); }
 .eras__exhibit { display: grid; gap: var(--space-5); min-width: 0; }
 .eras__exhibit[hidden], .eras__placard-body[hidden] { display: none; }
+.eras__side { display: contents; }
 .eras__step { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
+.eras__step--side { display: none; }
 .eras__step .button { white-space: normal; text-align: start; }
 
 @media (min-width: 1024px) {
@@ -104,8 +106,11 @@
     column-gap: var(--space-7);
   }
   .eras__exhibit { grid-column: 1; grid-row: 1 / span 2; }
-  .eras__placard { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); align-self: start; }
-  .eras__step { grid-column: 2; grid-row: 2; align-self: start; }
+  /* Placard and step buttons stick together, so the placard never covers the buttons. */
+  .eras__side { display: grid; gap: var(--space-5); grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); align-self: start; min-width: 0; }
+  .eras__placard { min-width: 0; }
+  .eras__step--side { display: flex; }
+  .eras__step--end { display: none; }
   .eras__stop { padding-top: 2rem; }
   .eras__name { font-size: var(--step-0); }
 }

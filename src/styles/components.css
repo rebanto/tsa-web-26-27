@@ -899,6 +899,13 @@ html:has(.sheet[open]) {
   transform: translate(-50%, -50%);
 }
 
+/* That tap area reaches into the lines around the marker. Links there stay on top,
+ * so a tap on a link follows the link instead of opening the note. */
+:is(p, li):has(.source-note__marker) a[href] {
+  position: relative;
+  z-index: 1;
+}
+
 .source-note__toggle:focus-visible + .source-note__marker {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

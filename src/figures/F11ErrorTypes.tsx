@@ -75,9 +75,13 @@ function Matrix({ counts, caption, onPick, disabled, named, lit }: MatrixProps) 
             className="f11-box__button"
             disabled={disabled}
             onClick={() => onPick(cell)}
-            aria-label={`Really ${CELL_REAL[cell]}, model said ${CELL_SAID[cell]}${shown ? `: ${CELL_NAME[cell]}` : ""}, ${counts[cell]} so far`}
           >
-            {body}
+            {/* The visible name and count stay in the accessible name (WCAG 2.5.3, label in name). */}
+            <span className="visually-hidden">Really {CELL_REAL[cell]}, model said {CELL_SAID[cell]}{shown ? ": " : ", unnamed box, "}</span>
+            <span className="f11-box__name">{shown ? CELL_NAME[cell] : <span aria-hidden="true">?</span>}</span>
+            <span className="visually-hidden"> </span>
+            <span className="f11-box__count mono">{counts[cell]}</span>
+            <span className="visually-hidden"> so far</span>
           </button>
         ) : (
           <div className="f11-box__static">{body}</div>
