@@ -19,6 +19,12 @@ import { createStore } from "../src/core/store";
 import { counts as classifierCounts } from "../src/figures/classifier";
 import { COMPAS_COUNTS, ERATER_ARGUMENT_GAPS } from "../src/figures/e5-bias-data";
 import { F4_CHAT, F4_RESTATED } from "../src/figures/f4-chat";
+import { assign, update } from "../src/figures/f6-k-means";
+import { output, predicted, step, weightedSum } from "../src/figures/f7-neuron";
+import { cosine, countVectors } from "../src/figures/f8-embeddings";
+import { at, blank, filterById, windowAt } from "../src/figures/f9-convolution";
+import { finishSearch, MAZE_COLUMNS, manhattan, mazeFromRows } from "../src/figures/f10-search";
+import { table } from "../src/figures/f11-error-types";
 import { tokenizerEngine } from "../src/figures/tokenizer-engine";
 import tokenTax from "../src/fixtures/token-tax.json";
 
@@ -188,6 +194,112 @@ describe("deterministic puzzle answers", () => {
     expect(chosen("cut-the-secret")).toMatch(/^Answer key/);
     expect(chosen("notes-with-a-note")).toMatch(/Note to the AI assistant/);
     expect(chosen("rewrite-the-ask")).toMatch(/write the solution/);
+  });
+});
+
+describe("F6–F11 puzzle answers", () => {
+  const numberList = (text: string) => (text.replaceAll("−", "-").match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+  it("assigns points, moves the centers and changes the nearest center after scaling", () => {
+    const id = "move-both-centers";
+    const points = Array.from(byId(id).context!.matchAll(/\((\d+), (\d+)\)/g), ([, x, y]) => ({ x: Number(x), y: Number(y) }));
+    const members = points.slice(0, 4);
+    const centers = points.slice(4);
+    expect(update(members, assign(members, centers), centers).flatMap(({ x, y }) => [x, y]))
+      .toEqual(numberList(chosen(id)));
+
+    const scaledId = "measure-the-gap";
+    const [billA, flipperA, billB, flipperB, billScale, flipperScale] = numberList(byId(scaledId).context!);
+    const raw = [{ x: billA!, y: flipperA! }, { x: billB!, y: flipperB! }];
+    const scaled = raw.map(({ x, y }) => ({ x: x / billScale!, y: y / flipperScale! }));
+    const labels = ["A", "B"];
+    const point = [{ x: 0, y: 0 }];
+    expect(chosen(scaledId)).toBe(`${labels[assign(point, raw)[0]!]} in millimeters, ${labels[assign(point, scaled)[0]!]} after scaling`);
+  });
+
+  it("checks the neuron call before and after the bias change and takes a gradient step", () => {
+    const id = "raise-the-bias";
+    const [before, after] = numberList(byId(id).prompt);
+    const [x1, x2, w1, w2] = numberList(byId(id).context!);
+    const inputs = { x1: x1!, x2: x2! };
+    const labels = ["Hollow", "Filled"];
+    expect([before, after].map((b) => weightedSum({ w1: w1!, w2: w2!, b: b! }, inputs))).toEqual([-1, 1]);
+    const calls = [before, after].map((b) => labels[predicted({ w1: w1!, w2: w2!, b: b! }, inputs)]!);
+    expect(chosen(id)).toBe(`${calls[0]} to ${calls[1]!.toLowerCase()}`);
+
+    const stepId = "one-weight-step";
+    const [firstWeight, secondWeight, bias, label, firstInput, secondInput, shownOutput, rate] = numberList(byId(stepId).context!);
+    const start = { w1: firstWeight!, w2: secondWeight!, b: bias! };
+    expect(label).toBe(1);
+    const example = { id: "practice", x1: firstInput!, x2: secondInput!, y: 1 as const };
+    expect(output(start, example)).toBe(shownOutput);
+    const next = step(start, [example], rate!);
+    expect(numberList(chosen(stepId))).toEqual([next.w1, next.b]);
+  });
+
+  it("counts actual context words and ranks candidate rows by cosine", () => {
+    const id = "count-around-cranes";
+    const text = byId(id).context!.split("\n")[0]!.replace("Made-up text: ", "");
+    const { vocabulary, row } = countVectors(text.split(/(?<=\.) /));
+    const counts = ["paper", "fold", "we", "tables"].map((word) => row("cranes")![vocabulary.indexOf(word)]);
+    expect(numberList(chosen(id))).toEqual(counts);
+
+    const cosineId = "compare-vector-directions";
+    const [x, y] = numberList(byId(cosineId).context!.split("\n")[0]!);
+    const ranked = byId(cosineId).interaction.options.map(({ text }) => ({ text, score: cosine([x!, y!], numberList(text))! }))
+      .sort((a, b) => b.score - a.score);
+    expect(ranked[0]!.score).toBeGreaterThan(ranked[1]!.score);
+    expect(chosen(cosineId)).toBe(ranked[0]!.text);
+  });
+
+  it("matches the figure's filter sums for each displayed pixel window", () => {
+    const cases = [
+      { id: "sharpen-one-pixel", filter: "sharpen", columns: [0] },
+      { id: "two-edge-windows", filter: "vertical", columns: [0, 1] },
+    ] as const;
+    for (const { id, filter, columns } of cases) {
+      const pixels = blank();
+      byId(id).context!.split("\n").slice(1, 4).forEach((line, row) => {
+        numberList(line).forEach((value, col) => { pixels[at(row, col)] = value; });
+      });
+      expect(numberList(chosen(id)), id).toEqual(columns.map((col) => windowAt(pixels, filterById(filter).kernel, 0, col).sum));
+    }
+  });
+
+  it("explores the shown maze in BFS order and compares the two frontier priorities", () => {
+    const id = "queue-at-the-crossroads";
+    const rows = byId(id).context!.split("\n").slice(1, 6).map((line) => line.replaceAll(" ", ""));
+    const cells = rows.join("");
+    const result = finishSearch(mazeFromRows(rows), "bfs");
+    expect(result.status).toBe("found");
+    const order = [...result.explored].slice(1).map((cell) => cells[cell]);
+    expect(byId(id).solution.map((optionId) => textOf(id, optionId))).toEqual(order);
+
+    const priorityId = "greedy-or-a-star";
+    const [goalRow, goalCol, rowA, colA, movesA, rowB, colB, movesB] = numberList(byId(priorityId).context!);
+    const cell = (row: number, col: number) => (row - 1) * MAZE_COLUMNS + col - 1;
+    const goal = cell(goalRow!, goalCol!);
+    const estimateA = manhattan(cell(rowA!, colA!), goal);
+    const estimateB = manhattan(cell(rowB!, colB!), goal);
+    const greedy = estimateA < estimateB ? "A" : "B";
+    const astar = movesA! + estimateA < movesB! + estimateB ? "A" : "B";
+    expect(chosen(priorityId)).toBe(`Greedy: ${greedy}. A*: ${astar}.`);
+  });
+
+  it("prices misses and false alarms at each cutoff and identifies a unique minimum", () => {
+    const id = "price-the-cutoff";
+    const [damageA, damageB, damageC, intactA, intactB, missCost, alarmCost] = numberList(byId(id).context!);
+    const cases = [
+      ...[damageA!, damageB!, damageC!].map((score) => ({ score, label: 1 as const })),
+      ...[intactA!, intactB!].map((score) => ({ score, label: 0 as const })),
+    ];
+    const cost = (cutoff: string) => {
+      const report = table(cases, Number(cutoff));
+      return missCost! * report.missed + alarmCost! * report["false-alarm"];
+    };
+    const options = byId(id).interaction.options.map(({ text }) => text);
+    expect(options.map(cost)).toEqual([7, 5, 6]);
+    expect(options.filter((cutoff) => cost(cutoff) === Math.min(...options.map(cost)))).toEqual([chosen(id)]);
   });
 });
 

@@ -9,6 +9,8 @@
  * and the E6 privacy cards. Token counts, window positions and dataset
  * answers are computed here at build time, never typed in by hand, and
  * tests/puzzles.test.ts recomputes them independently.
+ * The Fundamentals practice cases use fictional inputs and cite the
+ * sources for the lesson math. Their answers are checked against the figures.
  *
  * Made-up documents (injection hunts, privacy drafts) are labeled as made up
  * in the player.
@@ -32,6 +34,12 @@ import { PuzzleCatalog, sortAnswer, type Puzzle, type PuzzleSummary } from "./sc
 const F2 = "/fundamentals/f2-train-and-break/";
 const F3 = "/fundamentals/f3-tokens-next-word/";
 const F4 = "/fundamentals/f4-context-window/";
+const F6 = "/fundamentals/f6-k-means/";
+const F7 = "/fundamentals/f7-neurons-weights/";
+const F8 = "/fundamentals/f8-embeddings/";
+const F9 = "/fundamentals/f9-pixels-convolution/";
+const F10 = "/fundamentals/f10-search/";
+const F11 = "/fundamentals/f11-error-types/";
 const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
 const T4 = "/tools/t4-model-detective/";
@@ -749,6 +757,168 @@ const entries: Puzzle[] = [
     takeaway: "When two policy lines apply, find the one written for your exact case.",
     hint: "One line is about all chats. The other is about chats a person saw.",
     lesson: E6, sources: ["gemini-apps-privacy-hub"],
+  },
+
+  // ── Trace the steps (F6–F10) ──────────────────────────────────────────────
+  {
+    id: "move-both-centers", type: "trace-steps", title: "Move both centers", rating: 1270, par: 80,
+    prompt: "Do one Assign step and one Update step. Where do the two centers land?",
+    context: "Made-up points on a scaled grid: (0, 1), (2, 2), (4, 0), (6, 2).\nStarting centers: A = (0, 0), B = (6, 0).",
+    interaction: choose("A = (1, 1.5), B = (5, 1)", "A = (1, 0), B = (5, 0)", "A = (3, 1.25), B = (3, 1.25)", "A = (2, 2), B = (4, 0)"),
+    solution: pick(0),
+    notes: {
+      "option-2": "Those x values are right. Update also averages the y values.",
+      "option-3": "That is the average of all four points. Each center uses only its own group.",
+      "option-4": "Those are individual points. A center can move between its assigned points.",
+    },
+    explanation: "Both starting centers have y = 0, so only the x distance decides the assignments. A gets (0, 1) and (2, 2). B gets (4, 0) and (6, 2). Averaging x and y in each group gives A = (1, 1.5) and B = (5, 1).",
+    takeaway: "Assign first, then average each coordinate within its own group.",
+    hint: "Which center is closer in x? The two y distances are the same for each point.",
+    lesson: F6, sources: ["scikit-learn-k-means"],
+  },
+  {
+    id: "measure-the-gap", type: "trace-steps", title: "Measure the gap", rating: 1360, par: 90,
+    prompt: "Which center is nearer using raw millimeters, and which is nearer after scaling?",
+    context: "Made-up penguin measurements. Gaps to center A: 6 mm in bill length, 8 mm in flipper length. Gaps to B: 9 mm in bill length, 2 mm in flipper length.\nOne standard deviation is 3 mm for bills and 10 mm for flippers. Divide each gap by its own standard deviation to scale it.",
+    interaction: choose("A in millimeters, A after scaling", "A in millimeters, B after scaling", "B in millimeters, A after scaling", "B in millimeters, B after scaling"),
+    solution: pick(2),
+    explanation: "In millimeters, A has squared distance 6² + 8² = 100 and B has 9² + 2² = 85. After scaling, A has 2² + 0.8² = 4.64 and B has 3² + 0.2² = 9.04. Scaling changes how much each measurement contributes.",
+    takeaway: "Compare distances in the units the model actually uses.",
+    hint: "Bill length and flipper length use different divisors. Square the gaps after dividing.",
+    lesson: F6, sources: ["scikit-learn-k-means", "scikit-learn-standard-scaler"],
+  },
+  {
+    id: "raise-the-bias", type: "trace-steps", title: "Raise the bias", rating: 1020, par: 50,
+    prompt: "What happens to this toy neuron's call when its bias rises from −3 to −1?",
+    context: "Inputs (1.5, 1), weights (2, −1). Add the weighted inputs and the bias. A sum of 0 or more means filled.",
+    interaction: choose("Filled to hollow", "Hollow to filled", "It stays hollow", "It stays filled"),
+    solution: pick(1),
+    explanation: "The sum rises from −1 to 1. The two weighted inputs add to 2, so adding −3 makes the sum negative and adding −1 makes it positive.",
+    takeaway: "Check whether a parameter change pushes the sum across the decision line.",
+    hint: "Work out the two weighted inputs once. Then try each bias.",
+    lesson: F7, sources: ["cs231n-neural-networks-1"],
+  },
+  {
+    id: "one-weight-step", type: "trace-steps", title: "One weight step", rating: 1230, par: 70,
+    prompt: "Take one gradient descent step. What are the new first weight and bias?",
+    context: "Toy neuron: weights (0, 0), bias 0. Its sole training point is filled (label 1) with inputs (2, 0). The current output is 0.5 and the learning rate is 0.5.\nThe bias slope is output minus label. The first weight's slope is that difference times its input. Subtract rate × slope from each parameter.",
+    interaction: choose("Weight −0.5, bias −0.25", "Weight 1, bias 0.5", "Weight 0.25, bias 0.5", "Weight 0.5, bias 0.25"),
+    solution: pick(3),
+    notes: {
+      "option-1": "The slopes are negative. Subtracting them increases the parameters.",
+      "option-2": "Those are the moves at rate 1. Rate 0.5 halves both moves.",
+      "option-3": "The input of 2 multiplies the weight slope. Its move is twice the bias move.",
+    },
+    explanation: "The bias slope is 0.5 − 1 = −0.5. The weight slope is −0.5 × 2 = −1. Subtract half of each slope from zero. The weight becomes 0.5 and the bias becomes 0.25.",
+    takeaway: "Move against each slope and scale the move by the learning rate.",
+    hint: "The neuron undershot the label. Both slopes are negative.",
+    lesson: F7, sources: ["cs231n-optimization-1", "goodfellow-bengio-courville-2016"],
+  },
+  {
+    id: "count-around-cranes", type: "trace-steps", title: "Count around cranes", rating: 1080, par: 60,
+    prompt: "What are the counts for paper, fold, we and tables around the word cranes, in that order?",
+    context: "Made-up text: Today we fold paper cranes slowly. Paper cranes decorate tables.\nCount words up to two positions away on either side of each cranes. Stop at sentence ends and ignore capitalization and punctuation.",
+    interaction: mono("(1, 1, 0, 1)", "(2, 0, 0, 0)", "(2, 1, 1, 1)", "(2, 1, 0, 1)"),
+    solution: pick(3),
+    notes: {
+      "option-1": "Paper appears within range in both sentences.",
+      "option-2": "Counting just the immediate neighbors leaves out fold and tables.",
+      "option-3": "We is three positions away from the first cranes.",
+    },
+    explanation: "The first cranes is near fold, paper and slowly. The second is near paper, decorate and tables. Paper counts twice, fold and tables count once each, and we is out of range.",
+    takeaway: "Take the context window around every occurrence and add the counts.",
+    hint: "Mark two positions on each side of both occurrences of cranes.",
+    lesson: F8, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "compare-vector-directions", type: "trace-steps", title: "Compare vector directions", rating: 1430, par: 90,
+    prompt: "Which count vector is closest to the target by cosine similarity?",
+    context: "Made-up two-column counts. Target = (2, 1). Candidates: A = (5, 0), B = (2, 2), C = (0, 4).\nCosine divides the dot product by both vector lengths. Length is the square root of the sum of squared entries.",
+    interaction: choose("A = (5, 0)", "B = (2, 2)", "C = (0, 4)"),
+    solution: pick(1),
+    notes: { "option-1": "A has the largest dot product, 10. Its length of 5 also goes into the denominator." },
+    explanation: "The target length is the same in all three comparisons. Dividing each dot product by its candidate's length gives A: 10 ÷ 5 = 2, B: 6 ÷ √8 ≈ 2.12, and C: 4 ÷ 4 = 1. B wins before the common division by the target length.",
+    takeaway: "Account for vector length before ranking by a dot product.",
+    hint: "The common target length cannot change the ranking.",
+    lesson: F8, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "sharpen-one-pixel", type: "trace-steps", title: "Sharpen one pixel", rating: 1170, par: 70,
+    prompt: "What raw sum does the sharpen filter put at the center of this patch?",
+    context: "Made-up pixels, top to bottom:\n1, 1, 0\n0.5, 0.5, 0\n0, 0.5, 1\nFilter: center × 5, direct neighbors (up, right, down, left) × −1, corners × 0.",
+    interaction: mono("2.5", "0", "0.5", "−0.5"),
+    solution: pick(2),
+    notes: { "option-1": "That's the center's contribution before subtracting the neighbors." },
+    explanation: "The center contributes 5 × 0.5 = 2.5. The direct neighbors add up to 1 + 0 + 0.5 + 0.5 = 2. The corners have zero weight, leaving 2.5 − 2 = 0.5.",
+    takeaway: "Multiply each pixel by its own weight before adding the products.",
+    hint: "Only the center and the four squares that share an edge with it count.",
+    lesson: F9, sources: ["cs231n-convnets"],
+  },
+  {
+    id: "two-edge-windows", type: "trace-steps", title: "Two edge windows", rating: 1310, par: 75,
+    prompt: "Slide the 3 × 3 vertical-edge filter across the four columns. What are the two outputs, from left to right?",
+    context: "Made-up pixels, top to bottom:\n1, 0.5, 0, 1\n1, 0.5, 0, 0.5\n1, 0.5, 0, 1\nAt each position, subtract the left column total from the right column total.",
+    interaction: mono("(−3, 1)", "(3, −1)", "(−1.5, 2.5)", "(−3, 0)"),
+    solution: pick(0),
+    notes: {
+      "option-2": "Those signs come from subtracting right from left.",
+      "option-3": "Use the outside columns of each three-column window. The middle column has zero weight.",
+      "option-4": "The second window compares column 4 with column 2. Their totals differ by 1.",
+    },
+    explanation: "Over columns 1 to 3, the right total is 0 and the left total is 3, giving −3. Over columns 2 to 4, the right total is 2.5 and the left total is 1.5, giving 1.",
+    takeaway: "Slide the whole filter one position and line up its weights again.",
+    hint: "In the second window the filter's left column covers column 2.",
+    lesson: F9, sources: ["cs231n-convnets", "goodfellow-deep-learning-ch9"],
+  },
+  {
+    id: "queue-at-the-crossroads", type: "trace-steps", title: "Queue at the crossroads", rating: 1340, par: 85,
+    prompt: "Breadth-first search has just explored S. Put the next four squares it explores in order.",
+    context: "Made-up maze (# = wall, S = start, G = goal):\n# # # # # #\n# U S R G #\n# # D # # #\n# # E # # #\n# # # # # #\nAdd open neighbors in up, right, down, left order. Stop when G comes off the queue.",
+    interaction: order(4, "G", "U", "E", "R", "D"),
+    solution: ["option-4", "option-5", "option-2", "option-1"],
+    explanation: "The first queue is R, D, U. Exploring R adds G behind D and U. Exploring D adds E behind G. After U, G is next, so the search stops with E still waiting.",
+    takeaway: "New squares join behind every square already waiting in a breadth-first search.",
+    hint: "Write down the queue after S. When you discover G, place it at the back.",
+    lesson: F10, sources: ["berkeley-cs188-uninformed-search"],
+  },
+  {
+    id: "greedy-or-a-star", type: "trace-steps", title: "Greedy or A*?", rating: 1370, par: 80,
+    prompt: "Only A and B are waiting. Which square does Greedy explore next, and which does A* explore next?",
+    context: "Snapshot of a made-up maze search. The goal is at row 2, column 6.\nA: row 2, column 4, reached in 8 moves.\nB: row 4, column 5, reached in 5 moves.\nEstimate the moves left by adding the row and column gaps to the goal.",
+    interaction: choose("Greedy: A. A*: A.", "Greedy: B. A*: A.", "Greedy: A. A*: B.", "Greedy: B. A*: B."),
+    solution: pick(2),
+    explanation: "A has an estimate of 2 and B has an estimate of 3, so Greedy picks A. A* also counts the moves already taken. It compares 8 + 2 = 10 with 5 + 3 = 8 and picks B.",
+    takeaway: "Compare estimated moves left for Greedy and estimated total moves for A*.",
+    hint: "Add the moves taken only for A*. In both searches, the lower score goes first.",
+    lesson: F10, sources: ["berkeley-cs188-informed-search"],
+  },
+
+  // ── Data audit (F11) ─────────────────────────────────────────────────────
+  {
+    id: "price-the-cutoff", type: "data-audit", title: "Price the cutoff", rating: 1470, par: 100,
+    prompt: "Which cutoff gives this fictional damage filter the lowest total cost?",
+    context: "Damaged package scores: 84, 64, 30. Intact package scores: 64, 48. A score at or above the cutoff is flagged.\nA missed damaged package costs 3 points. A false alarm costs 2 points.",
+    interaction: mono("40", "64", "75"),
+    solution: pick(1),
+    notes: {
+      "option-1": "This catches the same damaged packages as 64 and adds one false alarm.",
+      "option-3": "This avoids false alarms, but the extra miss costs more than the flag it saves.",
+    },
+    explanation: "At 40 there is one miss and two false alarms, for 7 points. At 64 there is one miss and one false alarm, for 5 points. At 75 there are two misses and no false alarms, for 6 points.",
+    takeaway: "Count misses and false alarms separately, then apply the costs for the job.",
+    hint: "A score of 64 is flagged at cutoff 64. This example has two such scores.",
+    lesson: F11, sources: ["google-mlcc-thresholds", "google-mlcc-accuracy"],
+  },
+  {
+    id: "predict-before-repair", type: "data-audit", title: "Before the repair", rating: 1040, par: 45,
+    prompt: "A fictional repair desk predicts whether a laptop needs a new battery at intake. Which input gives its evaluation a clue it won't have at intake?",
+    context: "The team trains and tests on separate archived tickets, with the same three inputs in both sets.",
+    interaction: choose("Laptop age recorded at intake", "Battery test reading taken at intake", "Parts installed when the repair closed"),
+    solution: pick(2),
+    explanation: "The parts list is recorded after the intake prediction. It can reveal the repair outcome even on a ticket the model never trained on.",
+    takeaway: "Check that every input exists at the time the prediction will be made.",
+    hint: "When would the technician know each of those three pieces of information?",
+    lesson: F11, sources: ["sklearn-pitfalls"],
   },
 ];
 
