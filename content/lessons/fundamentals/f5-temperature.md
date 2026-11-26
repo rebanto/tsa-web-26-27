@@ -14,6 +14,7 @@ predictChoices:
   - label: "Nothing changes"
     reply: "Slide from 0.2 to 1.5 and check whether any percentage moves."
 mechanisms: [temperature]
+because: [next-token-probability]
 takeaway:
   howItWorks: "Temperature divides the model’s scores before they become chances. A low value makes the top token even more likely. A high value spreads the chances toward rarer tokens."
   so: "A high temperature gives more varied replies and a low one more repeatable replies. Neither makes a claim true, so check facts either way."

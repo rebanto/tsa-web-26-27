@@ -14,6 +14,7 @@ predictChoices:
   - label: "Balloon"
     reply: "Look for the words that balloon shares with plane."
 mechanisms: [embeddings]
+because: [tokens]
 takeaway:
   howItWorks: "A word vector is a list of numbers. Words used in similar contexts can have vectors that point in similar directions."
   so: "When a model links two ideas, ask what patterns in its training text might have put them together."

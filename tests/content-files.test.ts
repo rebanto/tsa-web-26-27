@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { loadContent } from "../scripts/lib/load-content";
+import { sampleFundamentals } from "../src/fixtures/sample-lessons";
 
 let root: string;
 beforeEach(() => {
@@ -31,4 +32,18 @@ it("reports malformed glossary YAML without throwing a parser stack", () => {
 it("reports a missing glossary file through normal validation", () => {
   unlinkSync(join(root, "content/glossary.yaml"));
   expect(loadContent(root).errors.join()).toMatch(/content\/glossary.yaml.*could not read/);
+});
+
+it("reports a registered mechanism taught only by a draft, even without incoming links", () => {
+  const folder = join(root, "content/lessons/fundamentals");
+  mkdirSync(folder, { recursive: true });
+  const writeTeacher = (status: "draft" | "shipped") => {
+    const lesson = { ...sampleFundamentals, status, mechanisms: ["k-means"] };
+    writeFileSync(join(folder, "teacher.md"), `---\n${JSON.stringify(lesson, null, 2)}\n---\n`);
+  };
+  const error = '"k-means" has no shipped Fundamentals lesson that teaches it.';
+  writeTeacher("draft");
+  expect(loadContent(root).errors).toContain(error);
+  writeTeacher("shipped");
+  expect(loadContent(root).errors).not.toContain(error);
 });

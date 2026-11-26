@@ -92,14 +92,14 @@ export function crossValidate(bundle: ContentBundle): string[] {
     }
   }
 
-  // A shipped lesson may only trace back to a mechanism taught by a shipped Fundamentals lesson.
+  // Tools and Ethics prerequisites must have a shipped Fundamentals teacher.
   const shippedTeachers = mechanismTeachers(lessons, true);
   for (const lesson of lessons) {
-    if (lesson.data.status !== "shipped") continue;
+    if (lesson.data.status !== "shipped" && lesson.data.section === "fundamentals") continue;
     for (const m of lesson.data.because ?? []) {
       if (!shippedTeachers.has(m)) {
         errors.push(
-          `${lesson.file}: shipped lesson traces back to "${m}", but no shipped Fundamentals lesson teaches it yet. Ship the mechanism first, or keep this lesson as a draft.`,
+          `${lesson.file}: lesson traces back to "${m}", but no shipped Fundamentals lesson teaches it yet.`,
         );
       }
     }

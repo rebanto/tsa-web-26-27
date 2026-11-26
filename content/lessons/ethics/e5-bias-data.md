@@ -17,7 +17,7 @@ takeaway:
   howItWorks: "Arrest records shape how a risk score is evaluated. Human grades shape what an essay scorer learns. Training text shapes which pieces a tokenizer uses."
   so: "Before you trust a score about people, ask which records were used, who bears the mistakes, and who chose the fairness test."
   sources: [chouldechova-2017, ramineni-williamson-2018, petrov-2023]
-because: [learning-from-data, tokens]
+because: [learning-from-data, tokens, error-types]
 figure:
   number: "4.15"
   title: "Case files: risk scores, essay scores and token counts"

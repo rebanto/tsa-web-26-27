@@ -12,7 +12,7 @@ predictChoices:
     reply: "Notice which style feels familiar, then see where the excerpt came from."
   - label: "Evidence outside the text"
     reply: "See how far you get with the words alone before the source appears."
-because: [learning-from-data, next-token-probability]
+because: [learning-from-data, next-token-probability, error-types]
 takeaway:
   howItWorks: "A classifier uses signals from the text. Predictability is one possible signal, and human and generated writing can overlap."
   so: "A detector flag should start a fair review. Ask for evidence of the writing process before drawing a conclusion."

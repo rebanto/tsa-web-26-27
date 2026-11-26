@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "validate": "tsx scripts/validate-content.ts",
+    "mechanism-map": "tsx scripts/mechanism-map.ts",
     "rules": "tsx scripts/check-rules.ts",
     "typecheck": "astro check",
     "lint": "eslint .",
