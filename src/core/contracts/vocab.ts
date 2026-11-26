@@ -42,6 +42,7 @@ export const SECTION_INFO: Record<Section, { name: string; question: string; rol
 export const MECHANISMS = [
   "rules-vs-learned",
   "learning-from-data",
+  "convolution",
   "tokens",
   "next-token-probability",
   "context-window",

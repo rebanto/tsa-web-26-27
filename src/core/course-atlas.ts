@@ -70,7 +70,7 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
 
   course("pixels", "Pixels & features", "computer-vision", "Change an image and inspect the information represented by its pixels."),
   course("image-classification", "Image Classification", "computer-vision", "Compare image predictions against labeled test examples."),
-  course("convolution", "Convolution", "computer-vision", "Slide a filter across an image and inspect its output."),
+  course("convolution", "Convolution", "computer-vision", "Slide a filter across an image and inspect its output.", "f9-pixels-convolution"),
   course("object-detection", "Object Detection", "computer-vision", "Distinguish assigning an image label from locating objects."),
 
   course("search", "Search algorithms", "search-planning", "Compare strategies for exploring possible solutions."),

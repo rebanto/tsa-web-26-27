@@ -41,6 +41,7 @@ export function whereThisShowsUp<T extends LessonRef>(lesson: LessonRef, all: re
 export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "rules-vs-learned": "Rules vs. learned behavior",
   "learning-from-data": "Learning from data",
+  convolution: "Convolution filters",
   tokens: "Tokens",
   "next-token-probability": "Next-token probability",
   "context-window": "Context window",

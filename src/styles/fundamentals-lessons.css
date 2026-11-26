@@ -37,6 +37,7 @@
 .fx-predict .predict__choices:disabled .predict__choice:not(:has(input:checked)) { color: var(--ink-muted); }
 .fx-predict .predict__reply { margin: var(--space-3) 0 0; font-size: var(--step--1); }
 .fx-predict .predict__reply:not([data-shown]) { display: none; }
+.predict__confirm { margin-top: var(--space-3); }
 
 /* ---- The end of the lesson (LessonEnd.astro) ---- */
 .fx-end { margin-top: var(--space-8); }
