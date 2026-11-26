@@ -101,7 +101,7 @@ export function PromptGolf({ rounds }: Props) {
         <p>Write the shortest prompt you think would get all three holes from the same model. The caddie only checks whether your words <em>ask</em> for each hole. It can&apos;t run a model, and nothing you type leaves this page.</p>
         <label className="golf__label" htmlFor={`${id}-draft`}>Your prompt</label>
         <textarea id={`${id}-draft`} className="golf__draft" rows={3} value={draft} onChange={(e) => setDraft(e.target.value)}
-          placeholder="Solve 3x + 5 = 20 …" />
+          placeholder="Write a prompt for 3x + 5 = 20" />
         <ul className="golf__caddie" aria-label="What your prompt asks for">
           {HOLES.map((h) => <li key={h.id} data-hit={yours[h.id] || undefined}><span aria-hidden="true">{yours[h.id] ? "✓" : "–"}</span> {h.name}: {yours[h.id] ? "asked" : "not asked yet"}</li>)}
         </ul>

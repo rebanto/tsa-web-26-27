@@ -131,7 +131,7 @@ export function golfRound(spec: GolfSpec, recording: RecordedOutput): GolfRound 
  * that ask; it can't tell whether a model would follow them, and nothing is sent anywhere.
  */
 const ASKS: Record<Hole, RegExp> = {
-  steps: /\b(steps?|show (your |the )?work|walk me through|solve|solution|how to)\b/i,
+  steps: /\b(steps?|show (your |the )?work|walk me through|solution)\b/i,
   why: /\b(why|explain|reason|justify|valid|because)\b/i,
   check: /\b(check|verify|substitut\w*|plug\w*( it)? back|prove)\b/i,
 };
