@@ -25,6 +25,8 @@ Read these first: [docs/webmaster/philosophy.md](docs/webmaster/philosophy.md) (
 | `npm run build` | static build into `dist/` (also validates content) |
 | `npm run check:links` | every internal link, image, script and `#fragment` in `dist/` |
 | `npm run check:budget` | initial JS per page, compressed, against the mobile budget |
+| `npm run check:secrets` | API-key patterns (OpenAI, Anthropic, Google, GitHub, Vercel, AWS, Supabase service role, high-entropy `key=`) in `dist/`; part of `npm run ci` |
+| `npm run check:secrets:history` | the same patterns in every commit on every ref (`git log -p --all`); not in `npm run ci`, run by the CI workflow and before a release. Never prints a value |
 | `npm run check:performance` | mobile Lighthouse on an existing production build, or a specified Vercel preview |
 | `npm run performance:summary` | summarize the raw Lighthouse reports; full reports are Actions artifacts |
 | `npm run ci` | everything above, in CI order |
