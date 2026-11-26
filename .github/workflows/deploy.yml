@@ -1,8 +1,9 @@
 name: Deploy
 
 # Deploys with the Vercel CLI instead of Vercel's GitHub app: production on every
-# push to main, a preview on every pull request from this repo. Each preview then
-# gets a mobile Lighthouse run, and both results are posted to the PR.
+# push to main, and a preview for a pull request from this repo only when it has
+# the `preview` label (to save Actions minutes). Each deploy then gets a mobile
+# Lighthouse run, and PR results are posted to the PR.
 #
 # Needs: secret VERCEL_TOKEN, variables VERCEL_ORG_ID and VERCEL_PROJECT_ID
 # (see CONTRIBUTING.md, "Deploys").
@@ -11,6 +12,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: read
@@ -28,7 +30,11 @@ jobs:
   deploy:
     name: Deploy to Vercel
     # Forks don't get the token, so they skip deploys (CI still runs).
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       contains(github.event.pull_request.labels.*.name, 'preview') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'preview'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:

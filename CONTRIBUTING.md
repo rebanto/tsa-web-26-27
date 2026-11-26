@@ -35,13 +35,13 @@ The validation workflow runs `npm run ci` on every PR and every push to `main`; 
 
 Hosting is Vercel (project `tsa-web-26-27`, production at https://tsa-web-26-27.vercel.app). `.github/workflows/deploy.yml` deploys with the Vercel CLI, not Vercel's GitHub app:
 
-- **Every PR from this repo** gets a preview deploy. A comment on the PR gives the preview link and its mobile Lighthouse results, and it updates on every push. Open the link on your phone.
+- **A PR from this repo with the `preview` label** gets a preview deploy (add the label when you want to check it on a phone; unlabeled PRs skip it to save Actions minutes). A comment on the PR gives the preview link and its mobile Lighthouse results, and it updates on every push. Open the link on your phone. CI skips draft PRs and runs once a PR is marked ready.
 - **Previews also build draft lessons** (marked "~ Draft", hidden from search engines) and the component page at `/dev/components/`, so you can check your work on a real phone. Production builds shipped lessons only.
 - **Every push to `main`** deploys production.
 - PRs from forks get CI but no deploy, because they can't see the token.
-- **Uptime:** `.github/workflows/uptime.yml` requests `/` and `/progress/` on production every 15 minutes. If either doesn't answer 200, it opens one issue labelled `uptime` (or comments on the open one, at most hourly) and the run fails. Close the issue once the site is back. Run it by hand from the Actions tab with "Run workflow".
+- **Uptime:** `.github/workflows/uptime.yml` requests `/` and `/progress/` on production every hour. If either doesn't answer 200, it opens one issue labelled `uptime` (or comments on the open one, at most hourly) and the run fails. Close the issue once the site is back. Run it by hand from the Actions tab with "Run workflow".
 
-The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the "Rebanto's projects" team; it expires every 90 days, so replace it in Settings → Secrets and variables → Actions) and the repo variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. You never need a Vercel account to open a preview. Deploy from your own machine only if the workflow is down: `npx vercel deploy` (needs access to the Vercel team).
+The workflow needs the repo secret `VERCEL_TOKEN` (a Vercel token scoped to the "Rebanto's projects" team; it expires every 90 days, so replace it in Settings → Secrets and variables → Actions) and the repo variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. You never need a Vercel account to open a preview. Deploy from your own machine only if the workflow is down (for example, when the month's Actions minutes run out). Use the workflow's steps from a clean checkout of main after `npm run ci` passes: `npx vercel@53.1.0 pull --yes --environment=production`, `npx vercel@53.1.0 build --prod`, delete `.git` (the Hobby plan refuses commit authors who aren't on the Vercel team), then `npx vercel@53.1.0 deploy --prebuilt --prod`. Each step needs `--token` with a token for the Vercel team.
 
 
 ## Where things live
