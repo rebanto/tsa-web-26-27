@@ -30,7 +30,7 @@ figure:
     summary: "The four searches run on the current maze. Each step takes one square off the frontier. If it’s the goal, the search ends. Otherwise it adds open neighbors that can still be explored."
     blocks:
       - text: "The frontier holds squares waiting to be explored. The grid marks them with a plus and highlights the square that will come off next. The explored count includes the start and, if reached, the goal. The path length counts moves between squares. Run to goal repeats Step until the goal comes off the frontier or the frontier runs out."
-      - text: "Neighbors are considered up, right, down, then left. BFS takes the oldest entry first. DFS puts the current square’s neighbors at the front in that same direction order, moving up entries already waiting there. It never visits an explored square again. Greedy and A* use the rules below and break equal scores by earlier insertion."
+      - text: "Neighbors are considered up, right, down, then left. BFS takes the oldest entry first. DFS puts the current square’s neighbors at the front in that same direction order. If one of them is already waiting, DFS moves it to the front. No search visits an explored square again. Greedy and A* use the rules below and break equal scores by earlier insertion."
       - code: |-
           rows = |row − goal row|
           cols = |col − goal col|
@@ -40,7 +40,7 @@ figure:
           A* = moves + estimate
         lang: text
         caption: "The rules in src/figures/f10-search.ts. The lower score goes first."
-      - text: "A* replaces a waiting route if it finds a shorter way to that square. A move costs one and changes the estimate by at most one. That keeps the estimate consistent, meaning that going through a neighbor can’t lower the estimated total. Once A* explores a square it already has a shortest route to it. Every accepted route remembers where it came from, so the final path follows those links back from the goal."
+      - text: "A* replaces a waiting route if it finds a shorter way to that square. A move costs one and changes the estimate by at most one. So going through a neighbor can’t lower the estimated total, which is called being consistent. This is our own working from these rules, and the tests check it against BFS on many mazes. When that holds, A* already has a shortest route to a square once it explores the square. Every accepted route remembers where it came from, so the final path follows those links back from the goal."
       - text: "The mazes were made for this lesson. Red Blob Games inspired the grid comparison. Both the step display and the comparison table run the same search code."
   config: {}
 checks:
