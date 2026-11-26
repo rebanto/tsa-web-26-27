@@ -1,23 +1,30 @@
 import { nextLesson } from "../../core/onboarding";
 import { CourseResume, useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useProgressEvents } from "../../core/client-store";
 import {
-  ATLAS_ROOT, FUNDAMENTALS_COURSES, atlasBranch, atlasLearningPath,
-  atlasProgress, courseAncestors, courseChildren, searchCourses,
-  type AtlasCourse, type AtlasLesson,
+  ATLAS_ROOT, FUNDAMENTALS_COURSES, atlasBranchSummary, atlasLearningPath, featuredBranch,
+  atlasProgress, courseAncestors, courseChildren, courseTree, searchCourses,
+  type AtlasCourse, type AtlasLesson, type AtlasTreeNode,
 } from "../../core/course-atlas";
 import { LearningPath } from "./LearningPath";
 import "../../styles/course-atlas.css";
 
-const BRANCH_COUNT = courseChildren(ATLAS_ROOT).length;
+const BRANCHES = courseChildren(ATLAS_ROOT);
+const BRANCH_COUNT = BRANCHES.length;
+/** Wide screens show a branch's courses in at most this many columns. */
+const PANEL_COLUMNS = 5;
+
+/** The copy of a node that is on screen: the tree renders a phone copy and a wide copy of the open branch. */
+function visible<T extends HTMLElement>(root: HTMLElement | null, selector: string) {
+  return [...(root?.querySelectorAll<T>(selector) ?? [])].find((element) => element.getClientRects().length > 0);
+}
 
 export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; coursePath: ResumeEntry[] }) {
   const id = useId();
   const { events, activeProfile } = useProgressEvents();
-  const [focus, setFocus] = useState(ATLAS_ROOT);
+  const [expanded, setExpanded] = useState(() => featuredBranch(lessons, true));
   const [selected, setSelected] = useState("");
-  const [showPlanned, setShowPlanned] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const map = useRef<HTMLDivElement>(null);
@@ -29,15 +36,23 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
   const resume = nextLesson(coursePath, events, plan);
   const path = atlasLearningPath(lessons, events, true, resume?.id ?? null);
   const published = new Map(path.map(({ lesson }) => [lesson.id, lesson]));
-  const branch = atlasBranch(focus);
+  const labNumber = new Map(path.map(({ lesson }, index) => [lesson.id, index + 1]));
+  const doneIds = new Set(path.filter(({ state }) => state === "done").map(({ lesson }) => lesson.id));
   const selectedCourse = FUNDAMENTALS_COURSES.find((course) => course.id === selected);
   const openLessons = selectedCourse?.lessonIds.flatMap((lessonId) => published.get(lessonId) ?? []) ?? [];
   const completed = selectedCourse ? atlasProgress(selectedCourse.id, lessons, events, false, true).done : 0;
   const children = courseChildren(selected);
-  const available = [...new Set(path.flatMap(({ course }) => course ?? []))];
-  const plannedCount = FUNDAMENTALS_COURSES.length - available.length;
-  const matches = searchCourses(query).filter((course) => showPlanned || isPublished(course))
-    .sort((left, right) => Number(isPublished(right)) - Number(isPublished(left)));
+  const availableCount = new Set(path.flatMap(({ course }) => course?.id ?? [])).size;
+  const plannedCount = FUNDAMENTALS_COURSES.length - availableCount;
+  const matches = searchCourses(query).sort((left, right) => Number(isPublished(right)) - Number(isPublished(left)));
+  const openBranch = BRANCHES.find((branch) => branch.id === expanded);
+  const openIndex = BRANCHES.findIndex((branch) => branch.id === expanded);
+
+  useEffect(() => {
+    // Home links straight to a branch with #map-<branch>.
+    const target = window.location.hash.match(/^#map-(.+)$/)?.[1];
+    if (target && BRANCHES.some((branch) => branch.id === target)) setExpanded(target);
+  }, []);
 
   useEffect(() => {
     if (!detailsOpen) return;
@@ -45,7 +60,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
       if (event.defaultPrevented || event.key !== "Escape") return;
       setDetailsOpen(false);
       if (details.current?.contains(document.activeElement)) {
-        (map.current?.querySelector<HTMLButtonElement>('[aria-current="true"]') ?? search.current)?.focus();
+        (visible<HTMLButtonElement>(map.current, '[aria-current="true"]') ?? search.current)?.focus();
       }
     }
     window.addEventListener("keydown", dismiss);
@@ -54,7 +69,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
 
   useEffect(() => {
     if (!detailsOpen || !window.matchMedia("(width < 45rem)").matches) return;
-    const currentNode = map.current?.querySelector('[aria-current="true"]');
+    const currentNode = visible(map.current, '[aria-current="true"]');
     if (currentNode && details.current &&
         currentNode.getBoundingClientRect().bottom > details.current.getBoundingClientRect().top) {
       currentNode.scrollIntoView({ block: "center" });
@@ -62,18 +77,12 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
   }, [selected, detailsOpen]);
 
   function focusSelectedNode() {
-    requestAnimationFrame(() => map.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus());
+    requestAnimationFrame(() => visible<HTMLButtonElement>(map.current, '[aria-current="true"]')?.focus());
   }
 
-  function goToBranch(courseId: string) {
+  function toggleBranch(branchId: string) {
     setDetailsOpen(false);
-    setFocus(courseId);
-    setSelected(courseId);
-    if (courseId === ATLAS_ROOT) {
-      requestAnimationFrame(() => map.current?.querySelector<HTMLElement>(".atlas__map-root")?.focus());
-    } else {
-      focusSelectedNode();
-    }
+    setExpanded((current) => (current === branchId ? "" : branchId));
   }
 
   function showCourse(courseId: string) {
@@ -82,8 +91,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
   }
 
   function locateCourse(courseId: string) {
-    const parents = courseAncestors(courseId);
-    setFocus(parents.at(-2)?.id ?? courseId);
+    setExpanded(courseAncestors(courseId)[0]?.id ?? expanded);
     setQuery("");
     showCourse(courseId);
     requestAnimationFrame(() => closeButton.current?.focus());
@@ -93,31 +101,100 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
     return course.lessonIds.some((lessonId) => published.has(lessonId));
   }
 
-  function courseNode(course: AtlasCourse, canDrill: boolean) {
-    const current = selected === course.id;
+  /** One course in an open branch: a solid mark and its lab number if it has a lesson, a dashed mark if it is an outline. */
+  function courseRow(course: AtlasCourse, intro = false) {
+    const labs = course.lessonIds.flatMap((lessonId) => labNumber.get(lessonId) ?? []);
+    const done = labs.length > 0 && course.lessonIds.every((lessonId) => !published.has(lessonId) || doneIds.has(lessonId));
+    const current = detailsOpen && selected === course.id;
     return (
-      <div className="atlas__node" data-published={isPublished(course)} data-current={current}>
-        <button
-          type="button"
-          className="atlas__node-label"
-          aria-current={current ? "true" : undefined}
-          aria-controls={detailsOpen ? `${id}-details` : undefined}
-          aria-expanded={current && detailsOpen}
-          onClick={() => showCourse(course.id)}
-        >
+      <button
+        type="button"
+        className="atlas-tree__course"
+        data-state={done ? "done" : labs.length ? "published" : "planned"}
+        aria-current={current ? "true" : undefined}
+        aria-expanded={current}
+        aria-controls={current ? `${id}-details` : undefined}
+        onClick={() => showCourse(course.id)}
+      >
+        <span className="atlas-tree__mark" aria-hidden="true" />
+        <span className="atlas-tree__name">
           <strong>{course.title}</strong>
-          <span>{isPublished(course) ? "Lesson available" : "Planned"}</span>
-        </button>
-        {canDrill && courseChildren(course.id).length > 0 && (
-          <button
-            type="button"
-            className="atlas__drill"
-            aria-label={`Show subtopics of ${course.title}`}
-            onClick={() => goToBranch(course.id)}
-          >
-            <span aria-hidden="true">→</span>
-          </button>
+          {(intro || labs.length > 0) && (
+            <small>
+              {[intro ? "Branch introduction" : "", labs.length ? `Lab ${labs.join(", ")}` : ""].filter(Boolean).join(" · ")}
+              {done && <span className="atlas-tree__done"> · ✓ Complete</span>}
+            </small>
+          )}
+          {labs.length === 0 && <span className="visually-hidden">Planned</span>}
+        </span>
+      </button>
+    );
+  }
+
+  function nested(nodes: AtlasTreeNode[]) {
+    return (
+      <ul className="atlas-tree__nested">
+        {nodes.map((node) => (
+          <li key={node.course.id}>
+            {courseRow(node.course)}
+            {node.children.length > 0 && nested(node.children)}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  function branchSummary(branch: AtlasCourse) {
+    const { lessons: labs, done, planned } = atlasBranchSummary(branch.id, lessons, events, true);
+    const labWord = labs === 1 ? "lab" : "labs";
+    const first = labs ? (done ? `${done} of ${labs} done` : `${labs} ${labWord}`) : "Planned";
+    const second = labs ? (planned ? `${planned} planned` : "") : `${planned} topics`;
+    return (
+      <span className="atlas-tree__meta">
+        <span>{first}</span>
+        {second && <><span className="atlas-tree__sep"> · </span><span>{second}</span></>}
+      </span>
+    );
+  }
+
+  /** The open branch, drawn twice: inline under its node on phones, and as a full-width fan on wide maps. */
+  function branchCourses(branch: AtlasCourse, layout: "inline" | "panel") {
+    const tree = courseTree(branch.id);
+    const columns = Math.min(tree.length, PANEL_COLUMNS);
+    const about = (
+      <div className="atlas-tree__about">
+        {courseRow(branch, true)}
+        <p>{branch.goal}</p>
+      </div>
+    );
+    return (
+      <div
+        className={`atlas-tree__${layout}`}
+        id={`${id}-${layout}`}
+        role="group"
+        aria-label={`${branch.title} courses`}
+      >
+        {layout === "inline" && about}
+        {layout === "panel" && tree.length > 0 && (
+          <svg className="atlas-tree__subfan" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+            {tree.slice(0, columns).map((node, index) => {
+              const start = ((openIndex + 0.5) / BRANCH_COUNT) * 1000;
+              const end = ((index + 0.5) / columns) * 1000;
+              return <path key={node.course.id} d={`M ${start} 0 C ${start} 32, ${end} 32, ${end} 64`} vectorEffect="non-scaling-stroke" />;
+            })}
+          </svg>
         )}
+        {tree.length > 0 && (
+          <ul className="atlas-tree__columns" style={{ "--columns": columns } as CSSProperties}>
+            {tree.map((node) => (
+              <li key={node.course.id}>
+                {courseRow(node.course)}
+                {node.children.length > 0 && nested(node.children)}
+              </li>
+            ))}
+          </ul>
+        )}
+        {layout === "panel" && about}
       </div>
     );
   }
@@ -136,147 +213,120 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
       </header>
 
       {resume && resume.section !== "fundamentals" && <CourseResume path={coursePath} />}
-      <LearningPath path={path} sample={activeProfile === "sample"} />
 
-      <details
-        className="atlas__explore disclosure"
-        onToggle={(event) => {
-          const disclosure = event.currentTarget;
-          if (disclosure.open && disclosure.getBoundingClientRect().bottom > window.innerHeight) {
-            disclosure.scrollIntoView({ block: "start" });
-          }
-        }}
-      >
-        <summary>
-          <span>Explore the full map</span>
-          <small>{path.length} {path.length === 1 ? "lesson" : "lessons"} available · {plannedCount} planned topics</small>
-        </summary>
-        <div className="atlas__explore-body">
-          <div className="atlas__toolbar">
-            {showPlanned && focus !== ATLAS_ROOT && (
-              <nav className="atlas__breadcrumbs" aria-label="Parent branches">
-                <button type="button" onClick={() => { setQuery(""); goToBranch(ATLAS_ROOT); }}>All branches</button>
-                {branch.parents.map((parent) => (
-                  <span key={parent.id}>
-                    <span aria-hidden="true">/</span>
-                    <button type="button" onClick={() => { setQuery(""); goToBranch(parent.id); }}>{parent.title}</button>
-                  </span>
-                ))}
-              </nav>
-            )}
-            <label className="atlas__planned">
-              <input type="checkbox" checked={showPlanned} onChange={(event) => {
-                setShowPlanned(event.target.checked);
-                setFocus(ATLAS_ROOT);
-                setSelected("");
-                setDetailsOpen(false);
-              }} />
-              Show planned topics
-            </label>
-            <input ref={search}
-              className="atlas__search"
-              type="search"
-              aria-label="Find a course"
-              placeholder="Find a course"
-              value={query}
-              onChange={(event) => { setQuery(event.target.value); setDetailsOpen(false); }}
-              onKeyDown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }}
-            />
+      <section className="atlas__feature" id="course-map" aria-labelledby={`${id}-map-title`}>
+        <header className="atlas__feature-head">
+          <div>
+            <h2 id={`${id}-map-title`}>Course map</h2>
+            <p>{path.length} {path.length === 1 ? "lab" : "labs"} so far in {BRANCH_COUNT} branches · {plannedCount} planned topics. Open a branch to see every course in it.</p>
           </div>
-          {query.trim() ? (
-            <div className="atlas__results">
-              <p role="status">{matches.length ? `${matches.length} matching course${matches.length === 1 ? "" : "s"}` : showPlanned ? "No courses found. Try another search." : "No courses found. Try showing planned topics."}</p>
-              {matches.length > 0 && (
+          <input ref={search}
+            className="atlas__search"
+            type="search"
+            aria-label="Find a course"
+            placeholder="Find a course"
+            value={query}
+            onChange={(event) => { setQuery(event.target.value); setDetailsOpen(false); }}
+            onKeyDown={(event) => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }}
+          />
+        </header>
+        <p className="atlas__legend">
+          <span><span className="atlas-tree__mark" data-state="published" aria-hidden="true" /> Has a hands-on lab</span>
+          <span><span className="atlas-tree__mark" data-state="planned" aria-hidden="true" /> Planned outline, no lesson yet</span>
+        </p>
+        {query.trim() ? (
+          <div className="atlas__results">
+            <p role="status">{matches.length ? `${matches.length} matching course${matches.length === 1 ? "" : "s"}` : "No courses found. Try another search."}</p>
+            {matches.length > 0 && (
+              <ul>
+                {matches.map((course) => (
+                  <li key={course.id}>
+                    <button type="button" onClick={() => locateCourse(course.id)}>
+                      <strong>{course.title}</strong>
+                      <span>{isPublished(course) ? "Lesson available" : "Planned"} · {courseAncestors(course.id).slice(0, -1).map((parent) => parent.title).join(" / ") || "All branches"}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : (
+          <div className="atlas__map atlas-tree" data-overview ref={map} data-open={expanded || undefined}>
+            <div className="atlas__map-top">
+              <p className="atlas__map-root">{BRANCH_COUNT} curriculum branches</p>
+            </div>
+            <svg className="atlas__fan" viewBox={`0 0 ${BRANCH_COUNT * 100} 64`} preserveAspectRatio="none" aria-hidden="true">
+              {BRANCHES.map((branch, index) => {
+                const start = BRANCH_COUNT * 50;
+                const end = index * 100 + 50;
+                return <path key={branch.id} data-open={branch.id === expanded || undefined} d={`M ${start} 0 C ${start} 32, ${end} 32, ${end} 64`} vectorEffect="non-scaling-stroke" />;
+              })}
+            </svg>
+            <ul className="atlas__branches" aria-label="Curriculum branches">
+              {BRANCHES.map((branch) => {
+                const open = branch.id === expanded;
+                const summary = atlasBranchSummary(branch.id, lessons, events, true);
+                return (
+                  <li key={branch.id} id={`map-${branch.id}`} data-open={open || undefined}>
+                    <div className="atlas__node" data-published={summary.lessons > 0} data-current={open}>
+                      <button
+                        type="button"
+                        className="atlas__node-label atlas-tree__branch"
+                        aria-expanded={open}
+                        aria-controls={open ? `${id}-inline ${id}-panel` : undefined}
+                        onClick={() => toggleBranch(branch.id)}
+                      >
+                        <strong>{branch.title}</strong>
+                        {branchSummary(branch)}
+                      </button>
+                    </div>
+                    {open && branchCourses(branch, "inline")}
+                  </li>
+                );
+              })}
+            </ul>
+            {openBranch && branchCourses(openBranch, "panel")}
+          </div>
+        )}
+        {detailsOpen && selectedCourse && (
+          <aside ref={details} className="atlas__details" id={`${id}-details`} aria-labelledby={`${id}-detail-title`}>
+            <div className="atlas__detail-head">
+              <h2 id={`${id}-detail-title`}>{selectedCourse.title}</h2>
+              <button ref={closeButton} type="button" className="button" aria-label="Close course details" onClick={() => {
+                setDetailsOpen(false);
+                focusSelectedNode();
+              }}><span aria-hidden="true">×</span></button>
+            </div>
+            <div aria-live="polite">
+              <p className="atlas__detail-status">
+                {openLessons.length ? (completed === openLessons.length ? "✓ Complete" : "Published lesson") : "Planned — outline only"}
+              </p>
+              <p className="atlas__detail-goal">{selectedCourse.goal}</p>
+            </div>
+            {openLessons.map((lesson) => (
+              <a key={lesson.id} className="button" href={lesson.url}>
+                {openLessons.length === 1 ? "Open lesson" : lesson.title} <span aria-hidden="true">→</span>
+              </a>
+            ))}
+            {children.length > 0 && (
+              <section className="atlas__subtopics" aria-labelledby={`${id}-subtopics`}>
+                <h3 id={`${id}-subtopics`}>Subtopics</h3>
                 <ul>
-                  {matches.map((course) => (
-                    <li key={course.id}>
-                      <button type="button" onClick={() => locateCourse(course.id)}>
-                        <strong>{course.title}</strong>
-                        <span>{isPublished(course) ? "Lesson available" : "Planned"} · {courseAncestors(course.id).slice(0, -1).map((parent) => parent.title).join(" / ") || "All branches"}</span>
+                  {children.map((child) => (
+                    <li key={child.id}>
+                      <button type="button" onClick={() => locateCourse(child.id)}>
+                        {child.title} <span aria-hidden="true">→</span>
                       </button>
                     </li>
                   ))}
                 </ul>
-              )}
-            </div>
-          ) : !showPlanned ? (
-            <div className="atlas__map" ref={map} role="group" aria-label="Published courses">
-              <ul className="atlas__available">
-                {available.map((course) => <li key={course.id}>{courseNode(course, false)}</li>)}
-              </ul>
-            </div>
-          ) : (
-            <div
-              className="atlas__map"
-              data-overview={focus === ATLAS_ROOT || undefined}
-              ref={map}
-              role="group"
-              aria-label={branch.course?.title ?? "All branches"}
-            >
-              <div className="atlas__map-top">
-                {branch.course ? courseNode(branch.course, false) : (
-                  <p className="atlas__map-root" tabIndex={-1}>{BRANCH_COUNT} curriculum branches</p>
-                )}
-              </div>
-              {branch.children.length > 0 && (
-                <>
-                  <svg
-                    className="atlas__fan"
-                    viewBox={`0 0 ${branch.children.length * 100} 64`}
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                  >
-                    {branch.children.map((child, index) => {
-                      const start = branch.children.length * 50;
-                      const end = index * 100 + 50;
-                      return <path key={child.id} d={`M ${start} 0 C ${start} 32, ${end} 32, ${end} 64`} vectorEffect="non-scaling-stroke" />;
-                    })}
-                  </svg>
-                  <ul className="atlas__branches" aria-label="Subtopics">
-                    {branch.children.map((child) => <li key={child.id}>{courseNode(child, true)}</li>)}
-                  </ul>
-                </>
-              )}
-            </div>
-          )}
-          {detailsOpen && selectedCourse && (
-            <aside ref={details} className="atlas__details" id={`${id}-details`} aria-labelledby={`${id}-detail-title`}>
-              <div className="atlas__detail-head">
-                <h2 id={`${id}-detail-title`}>{selectedCourse.title}</h2>
-                <button ref={closeButton} type="button" className="button" aria-label="Close course details" onClick={() => {
-                  setDetailsOpen(false);
-                  focusSelectedNode();
-                }}><span aria-hidden="true">×</span></button>
-              </div>
-              <div aria-live="polite">
-                <p className="atlas__detail-status">
-                  {openLessons.length ? (completed === openLessons.length ? "✓ Complete" : "Published lesson") : "Outline only"}
-                </p>
-                <p className="atlas__detail-goal">{selectedCourse.goal}</p>
-              </div>
-              {openLessons.map((lesson) => (
-                <a key={lesson.id} className="button" href={lesson.url}>
-                  {openLessons.length === 1 ? "Open lesson" : lesson.title} <span aria-hidden="true">→</span>
-                </a>
-              ))}
-              {showPlanned && children.length > 0 && (
-                <section className="atlas__subtopics" aria-labelledby={`${id}-subtopics`}>
-                  <h3 id={`${id}-subtopics`}>Subtopics</h3>
-                  <ul>
-                    {children.map((child) => (
-                      <li key={child.id}>
-                        <button type="button" onClick={() => locateCourse(child.id)}>
-                          {child.title} <span aria-hidden="true">→</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </aside>
-          )}
-        </div>
-      </details>
+              </section>
+            )}
+          </aside>
+        )}
+      </section>
+
+      <LearningPath path={path} sample={activeProfile === "sample"} />
     </div>
   );
 }
