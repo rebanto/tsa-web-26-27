@@ -1,4 +1,5 @@
 ---
+// cspell:words geirhos
 import Base from "../../layouts/Base.astro";
 import { TeachOff } from "../../components/bench/TeachOff";
 import { DUEL_PICKS, DUEL_POOL, DUEL_QUIZ } from "../../core/bench/teach-decks";
@@ -8,10 +9,10 @@ import "../../styles/bench.css";
   runningHead={{ full: "Bench · Teach-off", short: "Teach-off" }}>
   <div class="bn">
     <header class="bn-mast">
-      <p class="bn-mast__kicker"><a href="/bench/">Bench</a> · 2 players · 1 minute</p>
+      <p class="bn-mast__kicker"><a href="/bench/">Bench</a></p>
       <h1>Teach-off</h1>
       <p class="bn-mast__lede">
-        Two models, one test. You pick which {DUEL_PICKS} of {DUEL_POOL.length} reviews each model learns from, and the model that learned the better clues wins.
+        Two models, one test. You pick which {DUEL_PICKS} of {DUEL_POOL.length} reviews each model learns from. The higher test score wins.
       </p>
     </header>
 
@@ -29,15 +30,15 @@ import "../../styles/bench.css";
           </p>
         </div>
         <div>
-          <h3>Is it skill or luck?</h3>
+          <h3>How picks affect the score</h3>
           <p>
-            Skill. Nothing is random: the same picks always give the same score. Across every pick of {DUEL_PICKS} that includes both labels,
-            scores run from 3 to 8 out of {DUEL_QUIZ.length}. Our automated tests check that range.
+            The same picks always give the same score. Our automated tests checked all 200 sets of {DUEL_PICKS} that include both labels.
+            Scores range from 3 to 8 out of {DUEL_QUIZ.length} on these made-up reviews.
           </p>
         </div>
         <div>
           <h3>The reviews</h3>
-          <p>All reviews are made up. We wrote them so each food shows up with both opinions in some cards and with only one opinion in others.</p>
+          <p>All reviews are made up. Which cards you pick can make a food name into a <a href="/references/#geirhos-2020-shortcut">shortcut</a> for praise or complaints.</p>
         </div>
       </div>
       <ul class="bn-about__links">

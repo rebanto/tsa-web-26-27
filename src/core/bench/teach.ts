@@ -2,7 +2,7 @@
  * Teach the Model: the real code the Bench experiments run.
  *
  * A binary multinomial Naive Bayes text classifier (Jurafsky & Martin,
- * Speech and Language Processing, the Naive Bayes chapter). It learns only
+ * Speech and Language Processing, Appendix B.2 and B.4). It learns only
  * from the examples the visitor labels:
  *
  *   1. Each review becomes the set of words in it (each word counted once per
@@ -107,9 +107,9 @@ export function priorWeight(model: Model): number {
 
 export interface WordEvidence {
   word: string;
-  /** False for skipped words and words the model never saw in training. */
+  /** True only when this occurrence contributes to the score. */
   counted: boolean;
-  reason?: "skipped" | "unseen";
+  reason?: "skipped" | "unseen" | "repeated";
   weight: number;
 }
 
@@ -118,8 +118,6 @@ export interface Verdict {
   label: Label | null;
   score: number;
   prior: number;
-  /** The model's probability that the review is Positive. */
-  pPositive: number;
   /** One entry per word in reading order (repeats included, counted once). */
   evidence: WordEvidence[];
 }
@@ -133,11 +131,10 @@ export function classify(model: Model, text: string): Verdict {
   const evidence = words(text).map((word): WordEvidence => {
     if (SKIPPED.has(word)) return { word, counted: false, reason: "skipped", weight: 0 };
     if (!known.has(word)) return { word, counted: false, reason: "unseen", weight: 0 };
+    if (counted.has(word)) return { word, counted: false, reason: "repeated", weight: 0 };
     const weight = wordWeight(model, word);
-    if (!counted.has(word)) {
-      counted.add(word);
-      score += weight;
-    }
+    counted.add(word);
+    score += weight;
     return { word, counted: true, weight };
   });
   // Round away floating-point dust so an exact balance reads as a tie.
@@ -146,7 +143,6 @@ export function classify(model: Model, text: string): Verdict {
     label: rounded > 0 ? "pos" : rounded < 0 ? "neg" : null,
     score: rounded,
     prior,
-    pPositive: 1 / (1 + Math.exp(-rounded)),
     evidence,
   };
 }

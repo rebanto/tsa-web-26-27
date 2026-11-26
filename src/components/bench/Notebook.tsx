@@ -51,7 +51,7 @@ export function Notebook({ entries, showBench }: { entries: NotebookEntry[]; sho
           {bench.length > 0 ? (
             <ul>{bench.map((b) => <li key={b.href}><a href={b.href}>{b.title}</a> {b.line}</li>)}</ul>
           ) : (
-            <p className="nb__empty">No Bench runs yet. <a href="/bench/teach/">Teach the Model</a> takes two minutes.</p>
+            <p className="nb__empty">Try <a href="/bench/teach/">Teach the Model</a> to save your first result here.</p>
           )}
         </div>
       )}

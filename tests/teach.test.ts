@@ -45,7 +45,9 @@ describe("Teach the Model: the Naive Bayes engine", () => {
 
   it("counts a repeated word once in a review it judges (binary Naive Bayes)", () => {
     const model = train(TEACH_DECK);
-    expect(classify(model, "pizza pizza pizza").score).toBeCloseTo(classify(model, "pizza").score, 12);
+    const repeated = classify(model, "pizza pizza pizza");
+    expect(repeated.score).toBeCloseTo(classify(model, "pizza").score, 12);
+    expect(repeated.evidence.map((word) => word.counted)).toEqual([true, false, false]);
   });
 
   it("formats odds", () => {
@@ -67,7 +69,7 @@ describe("Teach the Model: the decks teach what the page says", () => {
     expect(strongestShortcut(honest, SHORTCUT_WORDS)?.word).toBe("pizza");
   });
 
-  it("Home's 20-second run: four honest labels, then it misreads “Loved the salad.” on the word salad", () => {
+  it("Home's four-label run misreads “Loved the salad.” on the word salad", () => {
     const model = train(TEACH_DECK.slice(0, 4));
     const probe = QUIZ_DECK.find((e) => e.id === "q5")!;
     expect(probe.text).toBe("Loved the salad.");

@@ -12,14 +12,14 @@ import "../../styles/bench.css";
 const how: HowItWorks = {
   summary: "A word-counting classifier (binary Naive Bayes) we wrote ourselves, in src/core/bench/teach.ts. It starts empty and learns only from the reviews you label.",
   blocks: [
-    { text: `Each review becomes the set of words in it, lowercased, each word counted once. We skip ${SKIPPED_WORDS.length} common words that carry no opinion: ${SKIPPED_WORDS.join(", ")}. The textbook notes that skipping common words usually doesn't help on large data sets. We skip them because with eight examples, words like "the" would turn into clues.` },
+    { text: `Each review becomes a set of lowercase words, each counted once, as in Appendix B.4. We chose to skip ${SKIPPED_WORDS.length} common words so you can focus on the others: ${SKIPPED_WORDS.join(", ")}. Jurafsky and Martin note that skipping common words usually doesn't improve text classification.` },
     {
       code: "P(word | label) = (reviews of that label containing the word + 1)\n                 / (all word counts for that label + words in the vocabulary)\n\nclue(word) = log P(word | Positive) − log P(word | Negative)\nscore = log(Positive reviews taught / Negative reviews taught) + sum of clue(word)\nPositive when score > 0, Negative when score < 0",
       lang: "text",
-      caption: "Add-one smoothing, as in Jurafsky & Martin, Appendix B.2. The chart's numbers, such as “5.3×”, are e raised to a clue: how many times more likely the model thinks the word is in one label's reviews.",
+      caption: "Add-one smoothing, as in Jurafsky & Martin, Appendix B.2. The chart's numbers compare the word's likelihood under the two labels. For example, 5.3× Positive means the model assigns the word a likelihood 5.3 times as high under Positive as under Negative.",
     },
-    { text: "Words the model never saw while learning are skipped, as in the textbook. A review with no known words goes to whichever label you taught more. There is no randomness: the same labels always give the same model." },
-    { text: `The ${TEACH_DECK.length} reviews you label and the ${QUIZ_DECK.length} test reviews are made up. We wrote them so that every pizza review you label is positive and every salad review negative. A real review set would hide that pattern among thousands of others. The test reviews pair each food with both opinions, so a model that learned the food instead of the opinion gets caught.` },
+    { text: "Words the model never saw while learning are skipped, as in the textbook. With no known words, the model uses the more common training label. If the scores match, it reports a tie. The same labels always give the same model." },
+    { text: `We made up the ${TEACH_DECK.length} starter reviews, the counterexamples and the ${QUIZ_DECK.length} test reviews. In the starter set, every pizza review praises the food and every salad review complains about it. The test includes positive salad reviews and negative pizza reviews to see how the model handles that reversal.` },
   ],
 };
 const refs = ["jurafsky-martin-slp", "geirhos-2020-shortcut"].map((id) => source(id)!);
@@ -28,10 +28,10 @@ const refs = ["jurafsky-martin-slp", "geirhos-2020-shortcut"].map((id) => source
   runningHead={{ full: "Bench · Teach the Model", short: "Teach the Model" }}>
   <div class="bn">
     <header class="bn-mast">
-      <p class="bn-mast__kicker"><a href="/bench/">Bench</a> · 1 player · 2 minutes</p>
+      <p class="bn-mast__kicker"><a href="/bench/">Bench</a></p>
       <h1>Teach the Model</h1>
       <p class="bn-mast__lede">
-        Label eight cafeteria reviews. A real model learns from your labels as you tap, in your browser, with no rules written in. Then test it on reviews it has never seen.
+        Label eight cafeteria reviews and watch which words the model links to praise or complaints. A food can become a shortcut if it keeps showing up with the same label. Test the model on new reviews to see what it picked up.
       </p>
     </header>
 
@@ -44,7 +44,7 @@ const refs = ["jurafsky-martin-slp", "geirhos-2020-shortcut"].map((id) => source
       <div class="bn-about__cols">
         <div>
           <h3>What it shows</h3>
-          <p>A model learns whatever separates your examples, including patterns you didn't mean to teach. Your labels can all be right and it can still learn the wrong clue.</p>
+          <p>Correct labels can still teach the wrong clue. In our starter set, the model can use a food name as a <a href="/references/#geirhos-2020-shortcut">shortcut</a> for the reviewer's opinion.</p>
         </div>
         <div>
           <h3>Where it comes from</h3>

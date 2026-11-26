@@ -244,7 +244,8 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
         <section className="hoa-intro" aria-labelledby="hoa-intro-title">
           <h2 id="hoa-intro-title" className="hoa-intro__title">Who wrote each text?</h2>
           <p className="hoa-intro__lede">
-            Guess who wrote each of the ten texts. Some came from published writers. We recorded the rest from an AI model. Compare your answers with other players' answers when crowd stats are available.
+            Guess who wrote each of the ten texts. Some came from published writers. We recorded the rest from an AI model.{" "}
+            <a href={lessonHref}>Writing style is a weak clue</a>. After each guess, check the source to see who wrote it.
           </p>
           <ul className="hoa-keys" aria-label="Keyboard shortcuts">
             <li><kbd>H</kbd> Human</li>

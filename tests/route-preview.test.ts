@@ -19,8 +19,9 @@ const view = (events: ProgressEvent[], plan: { start: "beginning" | "tools" } | 
   routePreview(path, puzzles, events, plan).stops.map((stop) => `${stop.kind === "lesson" ? stop.lesson.id : `practice:${stop.lesson.id}`}:${stop.state}`);
 
 describe("Home route preview", () => {
-  it("starts at the first lesson for a new visitor", () => {
-    expect(view([])).toEqual(["f1-a:next", "practice:f1-a:ahead", "f2-b:ahead"]);
+  it("previews the first lesson while the main action opens setup", () => {
+    expect(view([])).toEqual(["f1-a:ahead", "practice:f1-a:ahead", "f2-b:ahead"]);
+    expect(view([], { start: "beginning" })).toEqual(["f1-a:next", "practice:f1-a:ahead", "f2-b:ahead"]);
   });
 
   it("shows one stop before next and one after", () => {
@@ -45,10 +46,11 @@ describe("Home route preview", () => {
     expect(view(done("t1-c", "t2-d", "e1-e"), { start: "tools" })).toEqual(["e1-e:done", "f1-a:next", "practice:f1-a:ahead"]);
   });
 
-  it("when every lesson is done, marks the first unfinished practice, as /fundamentals/ does", () => {
+  it("when every lesson is done, leaves Next unmarked even with unfinished optional practice", () => {
     const all = done(...path.map((l) => l.id));
     const preview = routePreview(path, puzzles, all, null);
-    expect(preview.current?.kind).toBe("practice");
+    expect(preview.current).toBeUndefined();
+    expect(preview.stops.every((stop) => stop.state !== "next")).toBe(true);
     expect(preview.lessons).toEqual({ done: 5, total: 5 });
   });
 
@@ -58,6 +60,10 @@ describe("Home route preview", () => {
       for (const plan of [null, { start: "beginning" as const }, { start: "tools" as const }]) {
         const continueTo = nextLesson(path, events, plan);
         const preview = routePreview(path, puzzles, events, plan);
+        if (events.length === 0 && plan === null) {
+          expect(preview.current).toBeUndefined();
+          continue;
+        }
         expect(preview.current?.kind).toBe("lesson");
         expect(preview.current?.lesson.id).toBe(continueTo?.id);
         // And it is the same stop the whole route marks next.
