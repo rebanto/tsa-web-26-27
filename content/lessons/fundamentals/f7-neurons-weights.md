@@ -18,7 +18,7 @@ takeaway:
   so: "The loss tells training what to aim for. Here the lowest loss and the highest number of correct guesses come from different settings. Check the measure you actually care about."
   sources: [cs231n-neural-networks-1, goodfellow-bengio-courville-2016]
 figure:
-  number: "4.7"
+  number: "4.18"
   title: "One neuron, its line and its loss"
   interaction: experiment
   composition: custom

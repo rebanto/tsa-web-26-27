@@ -20,7 +20,7 @@ takeaway:
   so: "Compare how many squares a search explores with how long its route is. If every move costs the same and you need a shortest route, BFS and A* with this estimate can both find one."
   sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, patel-a-star]
 figure:
-  number: "4.10"
+  number: "4.21"
   title: "Four searches on one maze"
   interaction: experiment
   composition: custom
