@@ -31,7 +31,7 @@
   short: A score for predicted probabilities. Take the probability the model gave the true answer, take its negative natural log, and average. Lower is better.
   long: A confident wrong answer costs far more than an unsure one, which a right-or-wrong count can hide. Next-word training uses the same kind of penalty on the token that actually came next.
   seeAlso: [Classifier, Token]
-  lessons: [f2-train-and-break]
+  lessons: [f2-train-and-break, f7-neurons-weights]
 
 - term: False positive
   short: When a test flags something that isn't there, such as a detector calling a person's own essay AI-written.
@@ -78,3 +78,25 @@
 - term: Prompt injection
   short: Text that tries to make a model ignore or change its instructions. It can come from a user's message or hide in content the model reads.
   lessons: [t5-prompt-injection]
+
+- term: Neuron
+  short: "In a neural network, a small calculation: multiply each input by its weight, add them up with a bias, and pass the total through an activation function."
+  long: Real brain cells inspired the name, but a network's neuron is just this arithmetic. A network is many of them, with the outputs of one layer feeding the next.
+  seeAlso: [Weight, Gradient descent]
+  lessons: [f7-neurons-weights]
+
+- term: Weight
+  short: A number a neuron multiplies one input by. A big weight makes that input matter more; a negative one makes it push the output the other way.
+  seeAlso: [Neuron, Gradient descent]
+  lessons: [f7-neurons-weights]
+
+- term: Gradient descent
+  short: Training by small steps. Work out which way each weight would lower the loss, move every weight a little that way, and repeat.
+  long: The size of each step is the learning rate. Too small and training crawls. Too big and a step can jump past the low point and make the loss worse.
+  seeAlso: [Weight, Learning rate, Log loss]
+  lessons: [f7-neurons-weights]
+
+- term: Learning rate
+  short: How big a step gradient descent takes each time. It multiplies the slope before the weights move.
+  seeAlso: [Gradient descent]
+  lessons: [f7-neurons-weights]

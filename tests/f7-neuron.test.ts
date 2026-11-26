@@ -163,7 +163,7 @@ describe("XOR points", () => {
   });
 
   it("leave a trained single neuron near ln 2 and no better than a coin flip", () => {
-    for (const start of [START, { w1: 0, w2: 0, b: 0 }, { w1: 3, w2: -2, b: 1 }]) {
+    for (const start of [START, { w1: 1, w2: 1, b: 0 }, { w1: 0, w2: 0, b: 0 }, { w1: 3, w2: -2, b: 1 }]) {
       const end = descend(start, XOR_POINTS, 1, 200).at(-1)!;
       expect(loss(end, XOR_POINTS)).toBeCloseTo(Math.log(2), 2);
       expect(correctCount(end, XOR_POINTS)).toBe(4);
