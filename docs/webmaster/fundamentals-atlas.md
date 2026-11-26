@@ -4,7 +4,7 @@ Implemented at the team lead's request from the approved branching-atlas and foc
 
 ## Curriculum structure
 
-The atlas has seven curriculum branches and 54 separate course outlines. Each parent is its own introductory course; its children are more specific courses. The map is a learning structure, not a strict taxonomy of AI methods or an enforced prerequisite order.
+The atlas has seven curriculum branches and 53 separate course outlines. (It had 54 until 2026-11-26, when the planned "Confidence & correctness" outline was removed: calibration was retired on 2026-11-25, and F11 Accuracy & error types already teaches the error-type and cutoff ideas under Evaluation.) Each parent is its own introductory course; its children are more specific courses. The map is a learning structure, not a strict taxonomy of AI methods or an enforced prerequisite order.
 
 The catalog lives in `src/core/course-atlas.ts`. Each course has a stable id, a parent, a learning goal and zero or more existing lesson ids. There are no generated lesson routes or invented time estimates. A course with no available lesson is labeled planned and can be inspected without pretending its content has been written.
 

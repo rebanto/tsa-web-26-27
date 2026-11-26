@@ -70,7 +70,7 @@ See [recording-pipeline.md](../recording-pipeline.md). **2026-11-22:** the first
 **Done when:** each page is live, on theme, and correct at 360px and `1366×768`.
 
 ## Exit test
-- [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → F3 → E3 → Progress, and every counter, XP total and calibration point is right.
+- [ ] On a real phone and on a Chromebook, a teammate who didn't build it goes Home → warm-up → F1 → T1 → F3 → E3 → Progress, and every counter, XP total and calibration point is right. *2026-11-26: there are no calibration points any more (retired 2026-11-25, [PR #57](https://github.com/rebanto/tsa-web-26-27/pull/57)). The rest of the walk still needs a person on real devices.*
 - [x] Link checker, validation and JS budget green on production.
 
 ## Human-only work
