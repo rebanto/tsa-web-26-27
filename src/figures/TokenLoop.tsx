@@ -175,7 +175,7 @@ export function TokenLoop({ prompt, positions, modelName, vocabularySize, childr
         <p className="loop__verdict">
           {predictionVerdict(guess, first, second)} After writing <span className="mono">{showToken(positions[0]!.token)}</span>,
           it gave <span className="mono">{showToken(positions[1]!.token)}</span> <strong>{pct(second)}</strong>, up from {pct(first)}.
-          The scores measure how well a piece fits the text so far, and the text so far now starts with a name.
+          The scores measure how well a piece fits the text so far, and after &ldquo;Y&rdquo; very few pieces fit.
         </p>
       )}
 
@@ -189,7 +189,7 @@ export function TokenLoop({ prompt, positions, modelName, vocabularySize, childr
             ))}
           </ul>
           <p>
-            Multiply the {total} picks and the model scored this exact reply at about{" "}
+            Multiply the {total} picks and the model scored these {total} pieces, in this order, at about{" "}
             <strong>{Math.round(sequenceProbability(positions) * 100)}%</strong>. Every pass took a token it rated likely.
             None of them checked a fact.
           </p>
