@@ -3,7 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+  # Draft PRs skip CI to save Actions minutes; it runs when the PR is marked ready.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ["docs/**"]
 
 permissions:
   contents: read
@@ -15,7 +18,9 @@ concurrency:
 jobs:
   check:
     name: Validate, test, build, check
+    if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
