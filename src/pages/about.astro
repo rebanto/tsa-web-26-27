@@ -1,11 +1,95 @@
 ---
+/**
+ * About: who we are, how we built it, the design process, the one idea and
+ * how the site works. Every fact here comes from the repository: the commit
+ * authors, docs/webmaster/decisions.md, the merged pull requests and the
+ * source registry. No biographies, quotes or claims we can't point to.
+ */
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config/site";
-import { lessons } from "../core/content";
+import { lessons, source } from "../core/content";
 
 // The classifier lesson's "How this works" panel is the clearest example of
 // the real code behind a demo. Only linked when that lesson is on this build.
 const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
+const REPO = "https://github.com/rebanto/tsa-web-26-27";
+const pr = (n: number) => `${REPO}/pull/${n}`;
+const challenge = source("tsa-webmaster-challenge");
+
+/** What each person's work in the repository shows (commit authors and merged PRs). */
+const team = [
+  {
+    name: "Rebanto Nath",
+    did: "Team lead. Chose the stack, the name and the web address, dropped fixed roles so anyone could claim any task, and set up deploys. Directed the AI agents that drafted and checked lessons.",
+  },
+  {
+    name: "Aman Sreejesh",
+    did: "Built the first classifier demo and its Break It mode. Redesigned the site's look, then reworked it: a page of its own for every lesson, skill puzzles, the Human or AI? game and onboarding.",
+  },
+  {
+    name: "Aarav Nagar",
+    did: "Built the tokenizer activity and the recording setup, with phone checks. Made the first “show your work” redesign, built the Fundamentals course atlas and rebuilt References.",
+  },
+  {
+    name: "Daivik",
+    did: "Shaped the early spec and visual direction, and built the walking skeleton: the first version of the site that ran end to end.",
+  },
+  {
+    name: "Sreyas Sabbani",
+    did: "Rewrote and tightened the philosophy the lessons follow, and added the official competition guides to the project.",
+  },
+];
+
+/** Design process, in order, from decisions.md and the merged PRs. */
+const steps = [
+  {
+    when: "Nov 17–21",
+    title: "One idea before any pages",
+    text: "We wrote down the idea below, the rules every lesson follows, and which mechanism explains each Tools and Ethics lesson.",
+  },
+  {
+    when: "Nov 22–23",
+    title: "Show your work",
+    text: "Aarav's redesign gave the site the look of its name: graph paper, a ballpoint-blue accent and red-pen ✓ and ✗. Aman's redesign then became the visual base.",
+    prs: [4, 26],
+  },
+  {
+    when: "Nov 24",
+    title: "Every lesson its own page",
+    text: "Aman's rework replaced one shared lesson template with a different experience per section: a lab bench for Fundamentals, a workshop for Tools and a casebook for Ethics. It also added puzzles and Human or AI?.",
+    prs: [53, 54],
+  },
+  {
+    when: "Nov 25",
+    title: "Calibration retired",
+    text: "Early versions asked how sure you were before each answer and charted it. The rework cut that step so each check asks one question about how the system works. XP for a check depends only on whether your first answer was right.",
+    prs: [57],
+  },
+  {
+    when: "Nov 25",
+    title: "The Details sheet",
+    text: "How this works, recording details, terms and sources moved into one sheet that opens from Details, so the lesson itself stays clear.",
+    prs: [56],
+  },
+  {
+    when: "Nov 25–26",
+    title: "Teach before test",
+    text: "We matched every check to the part of its lesson that teaches it. Where a check asked about something the lesson never had you try, we added a step that does, until every check was covered.",
+    prs: [56, 66, 67],
+  },
+  {
+    when: "Nov 24–26",
+    title: "A map and a route",
+    text: "Aarav's course atlas lays Fundamentals out as branching courses and now sits open on the section page. A winding route puts practice stops between the lessons.",
+    prs: [34, 60, 70],
+  },
+  {
+    when: "Nov 26",
+    title: "The Workbench",
+    text: "Home now opens on an experiment: label four reviews, watch a real model train, then catch its mistake. Every hands-on experiment is on the Bench.",
+    prs: [73],
+  },
+];
 ---
 
 <Base title="About" runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
@@ -13,58 +97,168 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
     <header class="ab-head">
       <h1>About</h1>
       <p class="lede">
-        {SITE.name} is a course on how AI works, how to use it at school, and how it affects people.
-        The demos show how each system produces its results.
+        {SITE.name} is a course on how AI works, how to use it at school, and how it affects people. We built it for
+        the{" "}
+        {challenge?.url ? <a href={challenge.url}>TSA High School Webmaster event</a> : "TSA High School Webmaster event"}.
       </p>
+      <nav class="ab-jump" aria-label="On this page">
+        <a href="#idea">The idea</a>
+        <a href="#team">Who we are</a>
+        <a href="#built">How we built it</a>
+        <a href="#process">Design process</a>
+        <a href="#works">How this site works</a>
+      </nav>
     </header>
 
-    <dl class="ab-facts">
-      <div>
-        <dt>The demos are real</dt>
-        <dd>
-          ELIZA's rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
-          <em>How this works</em> panel with the code or equation it uses
-          {classifier ? (
-            <>
-              , like{" "}
-              <a href={`${classifier.url}#how-this-works`}>the one under the classifier in {classifier.data.title}</a>.
-            </>
-          ) : (
-            "."
-          )}
-        </dd>
-      </div>
-      <div>
-        <dt>No live AI</dt>
-        <dd>
-          Nothing on the site calls a language model. We recorded each model output once. Everyone sees the same text with the model name, date and prompt.
-          <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md">
-            Read how we recorded the examples
-          </a>.
-        </dd>
-      </div>
-      <div>
-        <dt>Who wrote what</dt>
-        <dd>
-          Students wrote the lessons. An AI tool edited the wording. The <em>Outline AI-written examples</em> switch
-          in the footer outlines the labeled model recordings on the page.
-        </dd>
-      </div>
-      <div>
-        <dt>One list of sources</dt>
-        <dd>
-          The notes beside each lesson and the <a href="/references/">References</a> page read from the same source
-          files. Tool facts carry the date we checked them. The <a href="/references/#rf-paperwork">TSA documentation</a> includes our Plan of Work Log.
-        </dd>
-      </div>
-      <div>
-        <dt>Where we save progress</dt>
-        <dd>
-          XP and completion stay in your browser when local storage is available. To move to
-          another device, use the backup code on <a href="/progress/">Progress</a>.
-        </dd>
-      </div>
-    </dl>
+    <section class="ab-idea" aria-labelledby="idea">
+      <h2 id="idea" class="ab-h2">The idea</h2>
+      <p>
+        <strong>Every behavior has a mechanism, and you can see it.</strong> Once you understand an AI system well
+        enough to predict what it will do, including when it will be wrong, it stops being magic.
+      </p>
+    </section>
+
+    <section aria-labelledby="team">
+      <h2 id="team" class="ab-h2">Who we are</h2>
+      <p class="ab-intro">
+        Five of us have work in the project's history. Here is what each person's work there shows.
+      </p>
+      <dl class="ab-facts">
+        {team.map((person) => (
+          <div>
+            <dt>{person.name}</dt>
+            <dd>{person.did}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="built">
+      <h2 id="built" class="ab-h2">How we built it</h2>
+      <dl class="ab-facts">
+        <div>
+          <dt>Pages first</dt>
+          <dd>
+            Astro builds every page as plain HTML, so lessons can be read before any script loads. React runs only the
+            parts you interact with. Every lesson, source and recording is checked against a schema when the site builds.
+            The full list of software and fonts is in the <a href="/references/#rf-credits">credits</a>.
+          </dd>
+        </div>
+        <div>
+          <dt>Recorded once</dt>
+          <dd>
+            Each model example was recorded one time from open-weights Qwen2.5 models running on our own computer, with
+            the prompt, settings and any edits written down.
+          </dd>
+        </div>
+        <div>
+          <dt>Checked every time</dt>
+          <dd>
+            Before a change goes live, one command checks the content, code rules, types, tests, spelling, the build,
+            every link inside the site and the size of its scripts.
+          </dd>
+        </div>
+        <div>
+          <dt>With AI agents</dt>
+          <dd>
+            Students wrote the lessons. AI agents (Anthropic's Claude and OpenAI's Codex) helped draft and edit the
+            wording and the code at the team lead's request, and checked sources against the originals. Source notes
+            say which agent checked them and when.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="process">
+      <h2 id="process" class="ab-h2">Our design process</h2>
+      <p class="ab-intro">
+        Each step is a change in the <a href={REPO}>project's history</a>, in order. We haven't watched students use the site
+        or run a blind review, so we don't claim what it does for learning.
+      </p>
+      <ol class="ab-facts ab-steps">
+        {steps.map((step) => (
+          <li>
+            <p class="ab-step__head">
+              <span class="ab-step__when">{step.when}</span>
+              <span class="ab-step__title">{step.title}</span>
+            </p>
+            <p class="ab-step__text">
+              {step.text}
+              {step.prs && (
+                <span class="ab-step__prs">
+                  {" "}
+                  {step.prs.map((n, i) => (
+                    <>
+                      {i > 0 && ", "}
+                      <a href={pr(n)}>PR #{n}</a>
+                    </>
+                  ))}
+                </span>
+              )}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="works">
+      <h2 id="works" class="ab-h2">How this site works</h2>
+      <dl class="ab-facts">
+        <div>
+          <dt>The demos are real</dt>
+          <dd>
+            ELIZA's rules, the Markov word counts, the classifier and the XP math all run in your browser. Each one has a{" "}
+            <em>How this works</em> panel with the code or equation it uses
+            {classifier ? (
+              <>
+                , like{" "}
+                <a href={`${classifier.url}#how-this-works`}>the one under the classifier in {classifier.data.title}</a>.
+              </>
+            ) : (
+              "."
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>No live AI</dt>
+          <dd>
+            Nothing on the site calls a language model. We recorded each model output once, so everyone sees the same
+            text and can check it, and nothing you type is sent to a model. Each recording names its model, date and
+            prompt.{" "}
+            <a href={`${REPO}/blob/main/docs/webmaster/recording-pipeline.md`}>Read how we recorded the examples</a>.
+          </dd>
+        </div>
+        <div>
+          <dt>AI examples are marked</dt>
+          <dd>
+            The <em>Outline AI-written examples</em> switch in the footer outlines every labeled model recording on the
+            page, so you can tell our words from a model's at a glance.
+          </dd>
+        </div>
+        <div>
+          <dt>One list of sources</dt>
+          <dd>
+            The notes beside each lesson and the <a href="/references/">References</a> page read from the same source
+            files. Facts about tools carry the date we checked them. The{" "}
+            <a href="/references/#rf-paperwork">TSA documentation</a> includes our Plan of Work Log.
+          </dd>
+        </div>
+        <div>
+          <dt>Measured numbers only</dt>
+          <dd>
+            Every number comes from something we measured, like a recording or a count your browser makes, or from a
+            source we cite. If we couldn't measure it, we left the number out. Made-up examples are labeled as made up.
+          </dd>
+        </div>
+        <div>
+          <dt>Where we save progress</dt>
+          <dd>
+            XP and completion stay in your browser when local storage is available. To move to another device, use the
+            backup code on <a href="/progress/">Progress</a>.
+          </dd>
+        </div>
+      </dl>
+    </section>
   </article>
 </Base>
 
@@ -85,25 +279,74 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
     max-width: var(--measure);
     color: var(--ink);
   }
+  .ab-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-4);
+    font-size: var(--step--1);
+  }
+  .ab-jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .ab section {
+    margin-bottom: var(--space-7);
+  }
+  .ab-h2 {
+    font-size: var(--step-2);
+    margin: 0 0 var(--space-3);
+  }
+  .ab-intro {
+    max-width: var(--measure);
+    color: var(--ink-muted);
+    margin: 0 0 var(--space-4);
+  }
+  .ab-idea p {
+    max-width: var(--measure);
+    font-size: var(--step-1);
+    margin: 0;
+  }
   .ab-facts {
     margin: 0;
+    padding: 0;
+    list-style: none;
     border-top: 1px solid var(--ink);
   }
-  .ab-facts > div {
+  .ab-facts > div,
+  .ab-facts > li {
     display: grid;
     gap: var(--space-1) var(--space-6);
     padding-block: var(--space-4);
     border-bottom: var(--hairline);
   }
-  .ab-facts dt {
+  .ab-facts dt,
+  .ab-step__title {
     font-weight: 650;
   }
-  .ab-facts dd {
+  .ab-facts dd,
+  .ab-step__text {
     margin: 0;
     color: var(--ink-muted);
   }
+  .ab-step__head {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .ab-step__when {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .ab-step__prs {
+    white-space: nowrap;
+  }
   @media (min-width: 48rem) {
-    .ab-facts > div {
+    .ab-facts > div,
+    .ab-facts > li {
       grid-template-columns: 13rem 1fr;
       padding-block: var(--space-5);
     }
