@@ -27,7 +27,7 @@ const allLessons = lessons();
 const path = coursePath(allLessons.map(({data, url}) => ({id: data.id, title: data.title, section: data.section, order: data.order, url})));
 const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
 // Practice stops on the Fundamentals route: only the fields the route needs, so the puzzle catalog stays on the server.
-const practice = section === "fundamentals" ? visiblePuzzles(list.map(({ url }) => url)).map(({ id, lesson, rating }) => ({ id, lesson, rating })) : [];
+const practice = section === "fundamentals" ? visiblePuzzles(path.map(({ url }) => url)).map(({ id, lesson, rating }) => ({ id, lesson, rating })) : [];
 ---
 
 <Base title={info.name}>

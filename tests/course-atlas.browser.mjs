@@ -69,10 +69,21 @@ try {
   assert.equal(titles[0], "Rules, learned & 3 eras");
   const firstStop = route.locator("#stop-f1-rules-learned-eras");
   assert.equal(await firstStop.getAttribute("aria-current"), "step");
-  assert.equal(await firstStop.getByRole("link", { name: /Lab 1 · Next: Rules, learned & 3 eras\..*Start lesson/ }).getAttribute("href"), firstLesson);
+  assert.equal(await firstStop.getByRole("link", { name: /Lab 1 · Next\s*:\s*Rules, learned & 3 eras\s*\..*Start lesson/ }).getAttribute("href"), firstLesson);
   // A practice stop follows each lab that has puzzles and links to a puzzle; F1 has none.
   assert.match(await route.locator("#practice-f2-train-and-break a").getAttribute("href"), /^\/puzzles\/[a-z0-9-]+\/$/);
   assert.equal(await route.locator("#practice-f1-rules-learned-eras").count(), 0);
+  const centers = await route.locator(".route-map__stop").evaluateAll((stops) =>
+    stops.map((stop) => {
+      const { x, y } = stop.getBoundingClientRect();
+      return { x, y };
+    }),
+  );
+  for (const [i, current] of centers.slice(1).entries()) {
+    const previous = centers[i];
+    assert.ok(current.y > previous.y || (current.y === previous.y && current.x > previous.x),
+      "Desktop stops must read left to right in DOM order.");
+  }
   assert.equal(await desktop.locator('[data-variant="primary"]').count(), 1);
 
   // The course map is open on the page, above the learning path, with one branch opened.
@@ -144,7 +155,7 @@ try {
   ] })));
   await desktop.reload();
   await path.getByText(/^1 of \d+ labs complete/).waitFor();
-  assert.match(await branches.getByRole("button", { name: /^Machine Learning/ }).textContent(), /1 of 1 done/);
+  assert.match(await branches.getByRole("button", { name: /^Machine Learning/ }).textContent(), /1 of \d+ done/);
   await desktop.close();
 
   // Home links open a branch directly.

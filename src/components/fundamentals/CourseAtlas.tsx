@@ -1,5 +1,5 @@
-import { nextLesson } from "../../core/onboarding";
-import { CourseResume, useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
+import { nextLesson, planPath } from "../../core/onboarding";
+import { useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { useProgressEvents } from "../../core/client-store";
 import {
@@ -7,7 +7,7 @@ import {
   atlasProgress, courseAncestors, courseChildren, courseTree, searchCourses,
   type AtlasCourse, type AtlasLesson, type AtlasTreeNode,
 } from "../../core/course-atlas";
-import { learningRoute, type RoutePuzzle } from "../../core/learning-route";
+import { learningRoute, routeSections, type RoutePuzzle } from "../../core/learning-route";
 import { LearningPath } from "./LearningPath";
 import "../../styles/course-atlas.css";
 
@@ -34,9 +34,13 @@ export function CourseAtlas({ lessons, coursePath, puzzles = [] }: { lessons: At
   const search = useRef<HTMLInputElement>(null);
 
   const plan = useLearningPlan();
-  const resume = nextLesson(coursePath, events, plan);
+  const plannedPath = planPath(coursePath, activeProfile === "sample" ? "beginning" : plan?.start ?? "beginning");
+  const resume = nextLesson(plannedPath, events, null);
   const path = atlasLearningPath(lessons, events, true, resume?.id ?? null);
-  const route = learningRoute(path.map(({ lesson }) => lesson), puzzles, events, resume?.id ?? null);
+  const courseRoute = learningRoute(plannedPath, puzzles, events, resume?.id ?? null);
+  const route = routeSections(courseRoute, (lesson) => lesson.section).find((part) => part.part === "fundamentals")
+    ?? learningRoute([], [], []);
+  const nextStop = courseRoute.current;
   const published = new Map(path.map(({ lesson }) => [lesson.id, lesson]));
   const labNumber = new Map(path.map(({ lesson }, index) => [lesson.id, index + 1]));
   const doneIds = new Set(path.filter(({ state }) => state === "done").map(({ lesson }) => lesson.id));
@@ -222,7 +226,11 @@ export function CourseAtlas({ lessons, coursePath, puzzles = [] }: { lessons: At
         </ul>
       </header>
 
-      {resume && resume.section !== "fundamentals" && <CourseResume path={coursePath} />}
+      {nextStop && nextStop.lesson.section !== "fundamentals" && (
+        <a className="pz-link" href={nextStop.href}>
+          {nextStop.kind === "practice" ? "Next stop: Practice" : "Next lesson:"} {nextStop.lesson.title} <span aria-hidden="true">→</span>
+        </a>
+      )}
 
       <section className="atlas__feature" id="course-map" aria-labelledby={`${id}-map-title`}>
         <header className="atlas__feature-head">

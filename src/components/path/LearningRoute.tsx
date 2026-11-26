@@ -1,5 +1,5 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import { serpentine, weave, type LearningRoute as Route, type RouteLesson, type RouteStop } from "../../core/learning-route";
+import { weave, type LearningRoute as Route, type RouteLesson, type RouteStop } from "../../core/learning-route";
 import "../../styles/learning-route.css";
 
 /** Wide routes run in rows of this many stops (≥ 64rem). Changing it needs no CSS change. */
@@ -23,7 +23,10 @@ const nounOf = <L extends RouteLesson>(noun: LearningRouteProps<L>["noun"], stop
   typeof noun === "function" ? noun(stop) : noun;
 
 function stateText<L extends RouteLesson>(stop: RouteStop<L>) {
-  return stop.state === "done" ? "Done" : stop.state === "next" ? "Next" : stop.kind === "practice" && stop.solved > 0 ? "In progress" : "Not started";
+  if (stop.state === "done") return "Done";
+  if (stop.state === "next") return "Next";
+  const started = stop.kind === "practice" ? stop.solved > 0 : stop.started;
+  return started ? "In progress" : "Not started";
 }
 
 function action<L extends RouteLesson>(stop: RouteStop<L>) {
@@ -39,10 +42,11 @@ function action<L extends RouteLesson>(stop: RouteStop<L>) {
 export function LearningRoute<L extends RouteLesson>({ route, noun, label, layout = "column", primary = false, detail }: LearningRouteProps<L>) {
   const { stops } = route;
   return (
-    <ol className="route-map" data-layout={layout} aria-label={label}>
+    // eslint-disable-next-line jsx-a11y-x/no-redundant-roles -- Preserve the list in Safari when CSS hides the markers.
+    <ol className="route-map" data-layout={layout} role="list" aria-label={label} style={{ "--route-columns": COLUMNS } as CSSProperties}>
       {stops.map((stop, position) => {
         const next = stops[position + 1];
-        const place = serpentine(position, stops.length, COLUMNS);
+        const rowEnd = (position + 1) % COLUMNS === 0;
         const name = nounOf(noun, stop);
         const extra = detail?.(stop);
         const from = weave(position) * 100;
@@ -55,7 +59,7 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
             data-kind={stop.kind}
             data-state={stop.state}
             aria-current={stop.state === "next" ? "step" : undefined}
-            style={{ "--weave": weave(position), "--row": place.row, "--column": place.column } as CSSProperties}
+            style={{ "--weave": weave(position) } as CSSProperties}
           >
             <a className="route-map__link" href={stop.href}>
               <span className="route-map__slot" aria-hidden="true">
@@ -81,7 +85,7 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
               {extra?.sketch && <span className="route-map__sketch" aria-hidden="true">{extra.sketch}</span>}
             </a>
             {next && (
-              <span className="route-map__line" data-link={place.link} data-traveled={stop.traveled || undefined} aria-hidden="true">
+              <span className="route-map__line" data-return={rowEnd || undefined} data-traveled={stop.traveled || undefined} aria-hidden="true">
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
                   <path d={`M${from} 0C${from} 50 ${to} 50 ${to} 100`} vectorEffect="non-scaling-stroke" />
                 </svg>

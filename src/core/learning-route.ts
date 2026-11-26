@@ -106,7 +106,7 @@ export function learningRoute<L extends RouteLesson>(
   const stops: RouteStop<L>[] = [];
   lessons.forEach((lesson, position) => {
     const base = { lesson, number: position + 1, traveled: false };
-    stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, started: started.has(lesson.id),state: done.has(lesson.id) ? "done" : "ahead", href: lesson.url, index: stops.length });
+    stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, started: started.has(lesson.id), state: done.has(lesson.id) ? "done" : "ahead", href: lesson.url, index: stops.length });
     const own = byLesson.get(lesson.url) ?? [];
     if (!own.length) return;
     const solvedHere = own.filter((puzzle) => solved.has(puzzle.id)).length;
@@ -187,24 +187,4 @@ export function routeSections<L extends RouteLesson, K>(route: LearningRoute<L>,
 /** A gentle left-right weave: 0 at the left of the lane, 1 at the right, six stops per sway. */
 export function weave(index: number): number {
   return Math.round(((1 - Math.cos((index * Math.PI) / 3)) / 2) * 1000) / 1000;
-}
-
-export type SerpentineLink = "right" | "left" | "turn-right" | "turn-left";
-
-/**
- * Where stop `index` of `count` sits on a wide route that runs left to right,
- * turns down, and runs back (boustrophedon), and which way its line leaves.
- * Rows and columns are 1-based for CSS grid. The last stop has no line.
- */
-export function serpentine(index: number, count: number, columns: number) {
-  const row = Math.floor(index / columns);
-  const step = index % columns;
-  const forward = row % 2 === 0;
-  const column = forward ? step : columns - 1 - step;
-  let link: SerpentineLink | undefined;
-  if (index < count - 1) {
-    if (step === columns - 1) link = forward ? "turn-right" : "turn-left";
-    else link = forward ? "right" : "left";
-  }
-  return { row: row + 1, column: column + 1, link };
 }

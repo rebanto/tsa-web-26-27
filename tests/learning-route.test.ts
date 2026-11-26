@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ProgressEvent } from "../src/core/contracts/events";
-import { learningRoute, puzzlesByLesson, routeSections, serpentine, solvedPuzzles, weave, type RoutePuzzle } from "../src/core/learning-route";
+import { learningRoute, puzzlesByLesson, routeSections, solvedPuzzles, weave, type RoutePuzzle } from "../src/core/learning-route";
+import { planPath } from "../src/core/onboarding";
 
 const lesson = (n: number) => ({ id: `f${n}-lesson`, title: `Lesson ${n}`, url: `/fundamentals/f${n}-lesson/` });
 const lessons = [1, 2, 3, 4].map(lesson);
@@ -121,9 +122,17 @@ describe("route layout helpers", () => {
     expect(Array.from({ length: 7 }, (_, i) => weave(i))).toEqual([0, 0.25, 0.75, 1, 0.75, 0.25, 0]);
   });
 
-  it("lays a wide route out as rows that run alternately left and right", () => {
-    const cells = Array.from({ length: 7 }, (_, i) => serpentine(i, 7, 3));
-    expect(cells.map(({ row, column }) => `${row}.${column}`)).toEqual(["1.1", "1.2", "1.3", "2.3", "2.2", "2.1", "3.1"]);
-    expect(cells.map(({ link }) => link)).toEqual(["right", "right", "turn-right", "left", "left", "turn-left", undefined]);
+  it("keeps final practice in its own section when the next lesson is across the section boundary", () => {
+    const tools = { ...lesson(5), section: "tools" as const };
+    const path = [...lessons.map((item) => ({ ...item, section: "fundamentals" as const })), tools];
+    const events = lessons.map((_, index) => completed(index + 1));
+    const route = learningRoute(planPath(path, "beginning"), puzzles, events);
+    const [fundamentals, toolsSection] = routeSections(route, (item) => item.section);
+    expect(fundamentals?.current?.key).toBe("practice-f4-lesson");
+    expect(toolsSection?.current).toBeUndefined();
+
+    const toolsFirst = learningRoute(planPath(path, "tools"), puzzles, events);
+    expect(toolsFirst.current?.key).toBe(`stop-${tools.id}`);
+    expect(toolsFirst.stops.some((stop) => stop.traveled)).toBe(false);
   });
 });

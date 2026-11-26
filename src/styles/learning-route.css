@@ -2,8 +2,8 @@
  * The learning route (src/components/path/LearningRoute.tsx).
  * Phone first: one column. Nodes weave gently inside a narrow lane on the
  * left; labels line up in one column to their right, so the line never runs
- * under text. Wide Fundamentals routes (≥ 64rem) run in rows that turn at the
- * ends. The joining line is decoration: solid ink up to where you are,
+ * under text. Wide Fundamentals routes (≥ 64rem) read left to right in rows.
+ * The joining line is decoration: solid ink up to where you are,
  * dashed after.
  */
 .route-map {
@@ -12,7 +12,6 @@
   --route-gap: var(--space-4);
   --route-col-gap: var(--space-5);
   --route-row-gap: var(--space-6);
-  --route-turn: var(--space-6);
   isolation: isolate;
   max-width: none;
   margin: 0;
@@ -163,16 +162,17 @@
   .route-map__sketch svg { display: block; width: 100%; height: auto; overflow: visible; }
 }
 
-/* Wide screens: rows that run left to right, turn, and run back. */
+/* Wide screens: the connector returns to the left between rows. */
 @media (min-width: 64rem) {
   .route-map[data-layout="wide"] {
+    --route-edge: var(--space-4);
     --route-slot: 4rem;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--route-columns), minmax(0, 1fr));
     gap: var(--route-row-gap) var(--route-col-gap);
-    padding-inline: var(--route-turn);
+    padding-inline: var(--space-6);
   }
-  .route-map[data-layout="wide"] .route-map__stop { grid-row: var(--row); grid-column: var(--column); padding: 0; }
+  .route-map[data-layout="wide"] .route-map__stop { padding: 0; }
   .route-map[data-layout="wide"] .route-map__link {
     display: flex;
     flex-direction: column;
@@ -190,18 +190,44 @@
     left: 50%;
     width: calc(100% + var(--route-col-gap));
     height: 0;
-    border-top: 2px dashed var(--control);
+    border: 0 dashed var(--control);
+    border-top-width: 2px;
   }
   .route-map[data-layout="wide"] .route-map__line svg { display: none; }
-  .route-map[data-layout="wide"] .route-map__line[data-link="left"] { left: auto; right: 50%; }
-  .route-map[data-layout="wide"] .route-map__line[data-link^="turn"] {
-    width: calc(50% + var(--route-turn) - var(--space-2));
-    height: calc(100% + var(--route-row-gap));
-    border: 2px dashed var(--control);
+  .route-map[data-layout="wide"] .route-map__line[data-return] {
+    /* This line starts on the last grid item and spans the whole row. */
+    --route-previous-cells: calc(var(--route-columns) - 1);
+    --route-to-first-cell: calc((100% + var(--route-col-gap)) * var(--route-previous-cells));
+    left: calc(-1 * (var(--route-to-first-cell) + var(--route-edge)));
+    width: calc(var(--route-to-first-cell) + 100% + 2 * var(--route-edge));
+    height: calc(100% + var(--route-row-gap) / 2 - var(--route-slot) / 2 + 1px);
+    border-width: 0 0 2px;
   }
-  .route-map[data-layout="wide"] .route-map__line[data-link="turn-right"] { border-left-width: 0; border-radius: 0 var(--space-7) var(--space-7) 0; }
-  .route-map[data-layout="wide"] .route-map__line[data-link="turn-left"] { left: auto; right: 50%; border-right-width: 0; border-radius: var(--space-7) 0 0 var(--space-7); }
   .route-map[data-layout="wide"] .route-map__line[data-traveled] { border-color: var(--ink); border-style: solid; }
+  .route-map[data-layout="wide"] .route-map__line[data-return]::before,
+  .route-map[data-layout="wide"] .route-map__line[data-return]::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    width: calc((100% - 2 * var(--route-edge) - var(--route-previous-cells) * var(--route-col-gap)) / (2 * var(--route-columns)) + var(--route-edge));
+    border: 2px;
+    border-style: inherit;
+    border-color: inherit;
+  }
+  .route-map[data-layout="wide"] .route-map__line[data-return]::before {
+    top: 0;
+    right: 0;
+    height: calc(100% + 2px);
+    border-width: 2px 2px 0 0;
+    border-top-right-radius: var(--radius-2);
+  }
+  .route-map[data-layout="wide"] .route-map__line[data-return]::after {
+    top: 100%;
+    left: 0;
+    height: calc((var(--route-row-gap) + var(--route-slot)) / 2 - 1px);
+    border-width: 0 0 2px 2px;
+    border-bottom-left-radius: var(--radius-2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
