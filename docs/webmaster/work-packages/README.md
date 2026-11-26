@@ -79,7 +79,7 @@ These let many lanes run at once. WP1 writes them as code (types + JSON schema +
    - `figure.interaction`: explore, experiment, investigate, compare, judge or build
    - `predict`: required for experiments; optional elsewhere
    - Fundamentals: `mechanisms`, the mechanism ids it teaches. The ids are fixed at contract freeze so later lessons can reference them early: `rules-vs-learned`, `learning-from-data`, `tokens`, `next-token-probability`.
-   - Tools and Ethics: `because`, at least one mechanism id. A **shipped** lesson may only point at a mechanism taught by a **shipped** Fundamentals lesson. Drafts may point at drafts.
+   - Tools and Ethics: `because`, at least one mechanism id taught by a **shipped** Fundamentals lesson. This also applies to draft Tools and Ethics lessons.
 
    **Only `status: shipped` lessons count in any denominator or appear in navigation.**
 2. **Check record.** `id`, `section`, `theme`, `type`, `prompt`, `payload`, `explanation`, `sources`, and `model` + `date` where a model was involved. (The `confidence: true` opt-in and its dial were retired on 2026-11-25.) Ethics rulings also carry `outcome`, `lenses` and `counterArgument`, and are never graded right or wrong.

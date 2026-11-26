@@ -20,7 +20,7 @@ The prompt asks us to "demystify AI by providing a foundational understanding of
 
 - **It must not flatten the sections.** The rules require three *distinct* sections, and one idea across all three risks failing that. So the sections differ in what the learner *does* ([below](#each-feature-gets-the-interaction-its-job-needs)) and in how their pages are built ([visual.md](visual.md)). The mechanism link is one line in a lesson, never its content.
 - **It doesn't decide what's right.** Consent, disclosure, whether AI replaces the skill being assessed, and who answers for a chatbot's words are questions of values and law. Ethics uses mechanisms as evidence and the Five Lenses for judgment.
-- **A link has to be true, not just tagged.** Some P0 lessons depend on ideas no P0 lesson teaches: the context window (T2, T4), training on human approval (T4's sycophancy), search the model cites (T1), and models that *generate* a voice or face (E2). Until each has a home, the lesson explains it in place. Never tag a nearby mechanism id just to make a link appear ([decisions.md](decisions.md)).
+- **A link has to reflect what the lesson uses.** Some ideas still need a Fundamentals lesson of their own. T4 explains how human preference feedback can reward sycophancy, T1 introduces cited web search, and E2 explains how voice generation can imitate a speaker. Each lesson explains the idea where it uses it. Never tag a nearby mechanism id just to make a link appear ([decisions.md](decisions.md)).
 - **E3 says what we don't know.** Neither the Air Canada ruling nor the airline says how its chatbot worked. F3 explains why a language model would state a policy that doesn't exist, and the ruling holds whatever the bot ran on.
 
 ## Three sections, one chain
@@ -35,14 +35,9 @@ Read in order, the subtitles state the site's argument: **how it works → how t
 
 ### The mechanism map
 
-```
- F1 rules vs. learned ──┬──> T1 how tools get answers ──> E2 fakes
-                        │
- F2 learning from data ─┼──> T4 failure modes ───────────> E1 detectors
-                        │                                    ^
- F3 tokens + next word ─┴──> T2 prompts, T3 hallucination ─┴─> E3 Air Canada
-                                                          all ──> E4 policy
-```
+Open **Lesson connections** on the Cheat Sheet (`/cheat-sheet/#connections-title`) or run `npm run mechanism-map` to see the map generated from lesson frontmatter. Each mechanism lists the Fundamentals lesson that teaches it, followed by every lesson that declares it in `because`.
+
+CI requires a shipped Fundamentals teacher for each registered mechanism and checks every Tools and Ethics prerequisite against those teachers. The map shows when a taught mechanism has no downstream link yet.
 
 **Spine walkthroughs** for judges and the interview: **F3 → T3 → E3** (how a model produces a confident falsehood → catch it claim by claim → a tribunal decides who pays), and **F2/F3 → E1** (a detector is a classifier → it flags non-native writers).
 

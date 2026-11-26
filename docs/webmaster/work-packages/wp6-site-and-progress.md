@@ -45,7 +45,7 @@
 - [x] Wordmark, favicon and social preview image for the locked name. *Favicon (PR #7); `public/og.png` 1200×630 link preview with Open Graph tags on every page (2026-11-23).* No robots, brains, sparkles, circuits or purple-blue gradients.
 - [ ] Optional mascot: drawn by a teammate and shown to 5 honest people. Ship without it if it doesn't land.
 - [x] Badge art brief to the teammate who draws (art due WP8.1). *Superseded 2026-11-23: an agent drew flat line marks; a teammate may still redraw them.*
-- [ ] **Mechanism map audit:** generate the map of every `because` link. Every Tools and Ethics lesson points at a shipped mechanism, every mechanism has downstream lessons, and [philosophy.md](../philosophy.md#the-mechanism-map) matches.
+- [x] **Mechanism map audit (2026-11-26).** The Cheat Sheet and `npm run mechanism-map` generate the same connections from lesson frontmatter. CI checks for a shipped teacher for each registered mechanism and validates every Tools and Ethics prerequisite. Temperature, k-means, neurons and weights, embeddings, convolution, and path search currently have no declared downstream lessons. [Mechanism map and link criteria](../philosophy.md#the-mechanism-map)
 - [ ] Walk both spine paths (F3 → T3 → E3, F2/F3 → E1) on a phone and a Chromebook in under five minutes.
 
 ## Exit test (feature complete)
