@@ -47,6 +47,7 @@ export const MECHANISMS = [
   "next-token-probability",
   "context-window",
   "temperature",
+  "path-search",
   "neurons-weights",
   "k-means",
   "error-types",

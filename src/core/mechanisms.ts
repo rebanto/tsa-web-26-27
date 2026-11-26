@@ -46,6 +46,7 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "next-token-probability": "Next-token probability",
   "context-window": "Context window",
   temperature: "Temperature and sampling",
+  "path-search": "Search strategies and heuristics",
   "neurons-weights": "Neurons, weights and gradient descent",
   "k-means": "K-means clustering",
   "error-types": "Error types and fair tests",

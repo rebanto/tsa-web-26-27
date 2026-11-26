@@ -17,7 +17,7 @@ takeaway:
   so: "Before naming a cluster, check what you measured and what the group actually contains."
   sources: [scikit-learn-k-means, google-cluster-evaluation]
 figure:
-  number: "4.6"
+  number: "4.17"
   title: "One set of measurements, two starts"
   interaction: experiment
   composition: custom

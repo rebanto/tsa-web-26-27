@@ -106,6 +106,11 @@
   short: Text that tries to make a model ignore or change its instructions. It can come from a user's message or hide in content the model reads.
   lessons: [t5-prompt-injection]
 
+- term: Heuristic
+  short: An estimate a search can use to decide what to try next.
+  long: "On a grid, the number of horizontal and vertical moves to the goal with walls ignored is a heuristic. A* adds that estimate to the moves it took to reach each square."
+  lessons: [f10-search]
+
 - term: Neuron
   short: "In a neural network, a small calculation: multiply each input by its weight, add them up with a bias, and pass the total through an activation function."
   long: Real brain cells inspired the name, but a network's neuron is just this arithmetic. A network is many of them, with the outputs of one layer feeding the next.

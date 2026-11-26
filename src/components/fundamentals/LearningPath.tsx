@@ -127,6 +127,17 @@ function LessonSketch({ id }: { id: string }) {
       </svg>
     );
   }
+  if (id.startsWith("f10-")) {
+    return (
+      <svg viewBox="0 0 160 64">
+        <path d="M48 8h64v48H48z M64 8v48 M80 8v48 M96 8v48 M48 24h64 M48 40h64" className="sk-line sk-thin" />
+        <path d="M64 24h16v16H64z M80 40h16v16H80z" className="sk-fill" />
+        <path d="M56 48V16h48v16" className="sk-line sk-accent" />
+        <circle cx="56" cy="48" r="3" className="sk-fill" />
+        <circle cx="104" cy="32" r="4" className="sk-paper" />
+      </svg>
+    );
+  }
   if (id === "f6-k-means") {
     // Three centers and the points around them.
     return (

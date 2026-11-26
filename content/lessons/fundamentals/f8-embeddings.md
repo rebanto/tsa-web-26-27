@@ -19,7 +19,7 @@ takeaway:
   so: "When a model links two ideas, ask what patterns in its training text might have put them together."
   sources: [jurafsky-martin-slp, bolukbasi-2016]
 figure:
-  number: "4.8"
+  number: "4.19"
   title: "Build word vectors from a few sentences"
   interaction: experiment
   composition: custom
