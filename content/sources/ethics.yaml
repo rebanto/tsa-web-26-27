@@ -165,7 +165,7 @@
 - id: propublica-machine-bias-2016
   kind: article
   title: "Machine Bias"
-  authors: ["Julia Angwin", "Jeff Larson", "Lauren Kirchner", "Surya Mattu"]
+  authors: ["Julia Angwin", "Jeff Larson", "Surya Mattu", "Lauren Kirchner"]
   year: 2016
   container: ProPublica (May 23, 2016)
   url: https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing
