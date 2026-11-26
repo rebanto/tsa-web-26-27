@@ -94,7 +94,7 @@ Each tile is a [token](/cheat-sheet/#term-token), a piece of text with a number 
 
 <!-- step: Compare -->
 
-The four versions share the same idea. The Spanish text leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. ([FLORES-200](https://github.com/facebookresearch/flores/tree/main/flores200), [Petrov and colleagues](https://arxiv.org/abs/2305.15425))
+The four versions share the same idea. The Spanish text leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer could split them differently. Extra tokens take up more room in a model's prompt and can cost more when a service charges by the token. [@flores-200] [@petrov-2023]
 
 <!-- step: Predict -->
 
