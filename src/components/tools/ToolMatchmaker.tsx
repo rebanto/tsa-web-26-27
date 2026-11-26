@@ -47,6 +47,15 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
           </label>
         ))}
       </fieldset>
+      <div className="mm__status" role="status">
+        {rule === "none" ? (
+          <p><strong>Use no AI.</strong> {BY_HAND[task]}</p>
+        ) : rule === "check" ? (
+          <p><strong>Do the work yourself first.</strong> {CHECK_ONLY[task]}</p>
+        ) : (
+          <p><strong>{fits.length} of {specs.length}</strong> {fits.length === 1 ? "tool is" : "tools are"} built for "{jobLabel}".</p>
+        )}
+      </div>
       <fieldset className="mm__jobs">
         <legend className="mm__legend">I need to…</legend>
         {jobs.map((job) => (
@@ -59,15 +68,6 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
       </fieldset>
 
       <div className="mm__bar">
-        <div className="mm__status" role="status">
-          {rule === "none" ? (
-            <p><strong>Use no AI.</strong> {BY_HAND[task]}</p>
-          ) : rule === "check" ? (
-            <p><strong>Do the work yourself first.</strong> {CHECK_ONLY[task]}</p>
-          ) : (
-            <p><strong>{fits.length} of {specs.length}</strong> {fits.length === 1 ? "tool is" : "tools are"} built for "{jobLabel}".</p>
-          )}
-        </div>
         <button type="button" className="button mm__toggle" aria-expanded={finePrint} aria-controls={`${group}-grid`} onClick={() => setFinePrint((open) => !open)}>
           {finePrint ? "Hide access, privacy and sources" : "Show access, privacy and sources"}
         </button>
