@@ -988,7 +988,7 @@ const entries: Puzzle[] = [
       "option-2": "Greedy decoding repeats the reply. A second model could repeat the same mistake.",
       "option-3": "A common draw reflects what the model tends to say. The schedule answers the timing question.",
     },
-    explanation: "Greedy decoding picks the top token at each step, so the lesson's rerun repeats the same wording. Repetition shows what the model picked. The organizer's current schedule is evidence of the actual time.",
+    explanation: "Greedy decoding picks the top token at each step, so rerunning the same model and prompt repeats the same wording. Repetition shows what the model picked. The organizer's current schedule is evidence of the actual time.",
     takeaway: "Use decoding settings to control repeatability and a source to check facts.",
     hint: "Separate how the words were chosen from how you could confirm the event time.",
     lesson: F5, sources: ["jurafsky-martin-slp"],
@@ -1047,7 +1047,7 @@ const entries: Puzzle[] = [
   },
   {
     id: "test-the-flag-locally", type: "data-audit", title: "Test the flag locally", rating: 1280, par: 75,
-    prompt: "Which proposed test would most directly show how often this new detector wrongly flags human writing like the work the school will review?",
+    prompt: "Which proposed test would best estimate how often this new detector would wrongly accuse students at this school?",
     context: "Made-up case: a school wants to use a new detector on short English science explanations. Its committee has read two studies. Liang and colleagues reported false flags on known human English essays. Al Ali and colleagues found no systematic bias against non-native writers in their tests on Czech writing.",
     interaction: choose("Run it on the school's latest science submissions and count every flag.", "Run it on verified human work from similar English science assignments and count the flags.", "Run it on model-written science explanations and count the flags.", "Run it on known human Czech essays and count the flags."),
     solution: pick(1),
@@ -1096,7 +1096,7 @@ const entries: Puzzle[] = [
   {
     id: "find-the-fare-conflict", type: "citation-check", title: "Find the fare conflict", rating: 1160, par: 65,
     prompt: "Which two exhibits establish the conflicting instructions about when a passenger could request the discount?",
-    context: "Case exhibits paraphrased from Moffatt v. Air Canada.\nA. A call with airline staff established an approximate fare.\nB. The chatbot told Moffatt they could apply for the reduced fare after travel within 90 days of ticket issue.\nC. Moffatt booked flights after reading the chatbot's reply.\nD. The linked policy page excluded requests made after travel.\nE. Moffatt applied for the discount within 90 days.",
+    context: "Case exhibits paraphrased from Moffatt v. Air Canada.\nA. Moffatt says a call with airline staff gave an approximate fare.\nB. The chatbot told Moffatt they could apply for the reduced fare after travel within 90 days of ticket issue.\nC. Moffatt booked flights after reading the chatbot's reply.\nD. The linked policy page excluded requests made after travel.\nE. Moffatt applied for the discount within 90 days.",
     interaction: choose("A and B", "B and E", "C and D", "B and D"),
     solution: pick(3),
     notes: {
@@ -1128,7 +1128,7 @@ const entries: Puzzle[] = [
   {
     id: "protect-the-revision", type: "verify", title: "Protect the revision", rating: 1270, par: 75,
     prompt: "Which clause would allow useful feedback while preserving the skill the teacher needs to assess?",
-    context: "Made-up case: a writing assessment grades how students revise their own argument after feedback. The teacher wants to let AI flag confusing sentences while ensuring students choose and write their revisions. The current clause allows grammar help and asks students to disclose AI use.",
+    context: "Made-up case: a writing assessment grades how students revise their own argument after feedback. The current clause allows grammar help and asks students to disclose AI use. The teacher wants to update it so students can get AI feedback on confusing sentences.",
     interaction: choose("Allow AI to flag unclear sentences. Have students write and explain the edits they make.", "Allow AI to rewrite unclear sentences. Have students pick a rewrite and explain their choice.", "Allow AI to rewrite unclear sentences after students submit their first draft. Keep both versions.", "Allow students to use a classmate's rewrite of each unclear sentence. Record whose edits were used."),
     solution: pick(0),
     notes: {
