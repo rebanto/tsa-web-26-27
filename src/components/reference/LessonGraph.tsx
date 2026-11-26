@@ -84,7 +84,7 @@ export function LessonGraph({ lessons }: { lessons: GraphLesson[] }) {
               <dt>{MECHANISM_LABELS[mechanism]}</dt>
               <dd>
                 <p><strong>Taught in</strong> <LessonLinks lessons={teachers} /></p>
-                <p>{downstream.length > 0 ? <><strong>Used in</strong> <LessonLinks lessons={downstream} /></> : "No linked applications yet."}</p>
+                <p>{downstream.length > 0 ? <><strong>Used in</strong> <LessonLinks lessons={downstream} /></> : "No other lesson builds on it yet."}</p>
               </dd>
             </div>
           ))}
