@@ -59,7 +59,7 @@ describe("source notes", () => {
       "Federal Communications Commission, 2024",
     );
     // Group and course names keep their whole name, not a last word.
-    for (const group of ["UC Berkeley CS 188", "Stanford CS231n", "scikit-learn developers", "ES Tooling authors", "Perplexity AI"]) {
+    for (const group of ["UC Berkeley CS 188", "Stanford CS231n", "scikit-learn developers", "ES Tooling authors", "Perplexity AI", "Hugging Face", "NLLB Team", "Wolfram Research", "Show Your Work", "Ville de Paris"]) {
       expect(shortCitation({ ...weizenbaum, authors: [group], year: undefined })).toBe(group);
     }
     expect(shortCitation({ ...weizenbaum, authors: [] })).toBe("Computer Power & Human Reason, 1976");

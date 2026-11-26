@@ -51,7 +51,7 @@ export function BenchHero() {
   return (
     <section className="bn-hero-card" aria-labelledby="bn-hero-title">
       <div className="bn-hero-card__head">
-        <h2 id="bn-hero-title">Teach the model</h2>
+        <h2 id="bn-hero-title">Teach the Model</h2>
         <span className="bn-hero-card__step" aria-live="polite">
           {judged ? "Done" : current ? `${taught.length + 1} of ${CARDS.length}` : "Ready"}
         </span>
