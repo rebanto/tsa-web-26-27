@@ -1,124 +1,46 @@
 // cspell:ignore rulebook
-/**
- * F1 lesson experience: three ways a computer has produced a reply, laid out
- * as a timeline you move along. Each stop pairs a working exhibit with its
- * placard (the lesson prose, rendered on the server and passed in as slots).
- *
- *  1. Written rules: our ELIZA-style script. The whole rulebook sits beside the
- *     chat, checked top to bottom; the first rule that matches lights up.
- *  2. Counted pairs: a bigram Markov chain over the Alice paragraph, one
- *     weighted draw at a time, with the row of counts it drew from.
- *  3. Learned patterns: the recorded Qwen next-token fan (children).
- *
- * Every reply and count comes from src/figures/f1-demos.ts.
- */
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { ELIZA_RULES, buildMarkovModel, runEliza, type ElizaReply, type MarkovTransition } from "../../figures/f1-demos";
 
-const ERAS = [
-  { id: "rules", kicker: "1966", name: "Written rules", short: "Rules" },
-  { id: "counts", kicker: "Counting", name: "Counted word pairs", short: "Counts" },
-  { id: "learned", kicker: "Training", name: "Learned patterns", short: "Learned" },
-] as const;
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { Button } from "../ui/button";
 
 const SUGGESTIONS = ["I feel worried about my test.", "I am nervous about the concert.", "I am excited about the game.", "I'm not sure why."];
-
 const MARKOV_LENGTH = 12;
 
 export interface F1EraTimelineProps {
   corpusText: string;
   corpusLabel: string;
-  /** Placard prose for each stop (server-rendered HTML). */
   rules?: ReactNode;
   counts?: ReactNode;
   learned?: ReactNode;
-  /** The prediction question, shown at the first stop. */
-  predict?: ReactNode;
-  /** The recorded next-token fan with its provenance card. */
   children?: ReactNode;
 }
 
-export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned, predict, children }: F1EraTimelineProps) {
-  const id = useId();
-  const [era, setEra] = useState(0);
-  const current = ERAS[era]!;
-
-  const root = useRef<HTMLDivElement>(null);
-  const placardTitle = useRef<HTMLHeadingElement>(null);
-  const go = (next: number, fromStep = false) => {
-    setEra(Math.max(0, Math.min(ERAS.length - 1, next)));
-    if (fromStep) requestAnimationFrame(() => {
-      placardTitle.current?.focus({ preventScroll: true });
-      const timeline = root.current;
-      if (timeline && timeline.getBoundingClientRect().top < 0) {
-        timeline.scrollIntoView({ block: "start" });
-      }
-    });
-  };
+export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned, children }: F1EraTimelineProps) {
+  const panel = "grid min-w-0 gap-4 data-[state=inactive]:hidden";
+  const tab = "data-[state=active]:border-primary data-[state=active]:bg-primary-wash data-[state=active]:text-primary";
 
   return (
-    <div className="eras" data-era={current.id} ref={root}>
-      <nav className="eras__rail" aria-label="Timeline">
-        <ol className="eras__stops">
-          {ERAS.map((e, i) => (
-            <li key={e.id} data-state={i === era ? "current" : i < era ? "past" : "ahead"}>
-              <button type="button" className="eras__stop" aria-pressed={i === era} aria-controls={`${id}-panel`} onClick={() => go(i)}>
-                <span className="eras__kicker">{e.kicker}</span>
-                <span className="eras__name">{e.name}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <label className="visually-hidden" htmlFor={`${id}-scrub`}>Move along the timeline</label>
-        <input
-          id={`${id}-scrub`}
-          className="eras__scrub"
-          type="range"
-          min={0}
-          max={ERAS.length - 1}
-          step={1}
-          value={era}
-          aria-valuetext={`${current.kicker}: ${current.name}`}
-          onChange={(event) => go(Number(event.target.value))}
-        />
-      </nav>
-
-      <div className="eras__panel" id={`${id}-panel`}>
-        <div className="eras__side">
-          <aside className="eras__placard" aria-label={`About ${current.name.toLowerCase()}`}>
-            <p className="eras__placard-kicker">{current.kicker}</p>
-            <h2 className="eras__placard-title" tabIndex={-1} ref={placardTitle}>{current.name}</h2>
-            <div className="eras__placard-body" hidden={era !== 0}>{rules}</div>
-            <div className="eras__placard-body" hidden={era !== 1}>{counts}</div>
-            <div className="eras__placard-body" hidden={era !== 2}>{learned}</div>
-          </aside>
-        </div>
-        <div className="eras__exhibit" hidden={era !== 0}>
-          {predict}
-          <ElizaExhibit />
-        </div>
-        <div className="eras__exhibit" hidden={era !== 1}>
-          <MarkovExhibit corpusText={corpusText} corpusLabel={corpusLabel} />
-        </div>
-        <div className="eras__exhibit" hidden={era !== 2}>
-          {children ?? <p className="mono">No recorded model probabilities are attached to this lesson yet.</p>}
-        </div>
-        <div className="eras__step">
-          {era > 0 && (
-            <button type="button" className="button" onClick={() => go(era - 1, true)}>
-              <span aria-hidden="true">←</span> {ERAS[era - 1]!.short}
-            </button>
-          )}
-          {era < ERAS.length - 1 ? (
-            <button type="button" className="button" data-variant="primary" onClick={() => go(era + 1, true)}>
-              Next: {ERAS[era + 1]!.name} <span aria-hidden="true">→</span>
-            </button>
-          ) : (
-            <a className="button" data-variant="primary" href="#f1-swap">Next: Swap the examples <span aria-hidden="true">↓</span></a>
-          )}
-        </div>
-      </div>
-    </div>
+    <Tabs defaultValue="rules">
+      <TabsList aria-label="Ways to write a reply">
+        <TabsTrigger value="rules" className={tab}>Written rules</TabsTrigger>
+        <TabsTrigger value="counts" className={tab}>Word pairs</TabsTrigger>
+        <TabsTrigger value="learned" className={tab}>Learned patterns</TabsTrigger>
+      </TabsList>
+      <TabsContent value="rules" forceMount className={panel}>
+        {rules}
+        <ElizaExhibit />
+      </TabsContent>
+      <TabsContent value="counts" forceMount className={panel}>
+        {counts}
+        <MarkovExhibit corpusText={corpusText} corpusLabel={corpusLabel} />
+      </TabsContent>
+      <TabsContent value="learned" forceMount className={panel}>
+        {learned}
+        {children}
+      </TabsContent>
+    </Tabs>
   );
 }
 
@@ -158,7 +80,7 @@ function ElizaExhibit() {
         <form className="eliza__form" onSubmit={(event) => { event.preventDefault(); send(input); }}>
           <label className="visually-hidden" htmlFor={`${id}-say`}>Say something to ELIZA</label>
           <input id={`${id}-say`} type="text" value={input} autoComplete="off" placeholder="Type a message" onChange={(event) => setInput(event.target.value)} />
-          <button type="submit" className="button" data-variant="primary" disabled={!input.trim()}>Send</button>
+          <Button type="submit" disabled={!input.trim()}>Send message</Button>
         </form>
         <div className="eliza__chips" role="group" aria-label="Try one of these">
           {SUGGESTIONS.map((s) => (
@@ -275,9 +197,9 @@ function MarkovExhibit({ corpusText, corpusLabel }: { corpusText: string; corpus
       </section>
 
       <div className="markov__actions">
-        <button type="button" className="button" data-variant="primary" onClick={draw} disabled={done}>
+        <Button onClick={draw} disabled={done}>
           {done ? (row.length === 0 ? "No next word" : `Stopped at ${MARKOV_LENGTH} words`) : <>Draw a word after "{currentWord}"</>}
-        </button>
+        </Button>
         <p className="markov__hint">A word that appears twice as often is twice as likely to be drawn.</p>
       </div>
 

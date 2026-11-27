@@ -9,37 +9,27 @@
  * cl100k_base encoder at build time (src/figures/context-window-tokens.ts);
  * which of them fit is decided by applyWindow (src/figures/context-window.ts).
  */
-import { Fragment, useId, useState, type ReactNode } from "react";
-import { usePrediction } from "../lesson/PredictChoice";
+import { Fragment, useId, useState } from "react";
+import { Button } from "../ui/button";
 import { applyWindow, type ChatTurn } from "../../figures/context-window";
 import { F4_WINDOWS } from "../../figures/f4-chat";
 import { showTokenText } from "../../figures/tokenizer-model";
 
 export interface ForgettingChatProps {
-  lessonId: string;
   turns: ChatTurn[];
   /** The last message with the rule said again. */
   restated: ChatTurn;
-  /** The prediction question (server-rendered island). */
-  predict?: ReactNode;
-  /** Narration shown beside the window from the start. */
-  explain?: ReactNode;
-  /** Narration shown once the rule has started to slide out. */
-  restate?: ReactNode;
 }
 
 const tokenText = (tok: string) => showTokenText(tok.length > 1 && tok.startsWith(" ") ? tok.slice(1) : tok);
 const startsWithSpace = (tok: string) => tok.length > 1 && tok.startsWith(" ");
 
-export function ForgettingChat({ lessonId, turns, restated, predict, explain, restate: restateNote }: ForgettingChatProps) {
+export function ForgettingChat({ turns, restated }: ForgettingChatProps) {
   const id = useId();
-  const prediction = usePrediction(lessonId);
-  const [skipped, setSkipped] = useState(false);
   const [shown, setShown] = useState(0);
   const [size, setSize] = useState<number>(F4_WINDOWS[0]);
   const [restate, setRestate] = useState(false);
 
-  const ready = prediction !== null || skipped;
   const atEnd = shown === turns.length;
   const visible = turns.slice(0, shown).map((t, i) => (atEnd && restate && i === turns.length - 1 ? restated : t));
   const result = applyWindow(visible, size);
@@ -48,7 +38,6 @@ export function ForgettingChat({ lessonId, turns, restated, predict, explain, re
   const flat = result.turns.flatMap((turn, ti) => turn.tokens.map((tok, j) => ({ tok, out: j < turn.outside, rule: Boolean(turn.rule) || (atEnd && restate && ti === turns.length - 1 && isRuleToken(turn.tokens, j)), turn: ti })));
   const dropped = flat.filter((t) => t.out);
   const kept = flat.filter((t) => !t.out);
-  const ruleStarted = result.rule === "partial" || result.rule === "out";
 
   const ruleLine =
     shown === 0 ? "Nothing sent yet."
@@ -62,13 +51,6 @@ export function ForgettingChat({ lessonId, turns, restated, predict, explain, re
         <h2 id={`${id}-chat`}>Water-cycle tutor</h2>
         <span className="forget__sample">Sample chat we wrote · no model runs</span>
       </header>
-
-      <div className="forget__predict fx-predict">{predict}</div>
-      {!ready && (
-        <p className="forget__skip">
-          <button type="button" className="button button--quiet" onClick={() => setSkipped(true)}>Skip the prediction</button>
-        </p>
-      )}
 
       <ol className="forget__log" aria-label="Sample chat, oldest message first">
         {result.turns.map((turn, i) => (
@@ -147,10 +129,6 @@ export function ForgettingChat({ lessonId, turns, restated, predict, explain, re
           </ul>
         </div>
 
-        <div className="forget__notes">
-          <div className="fx-prose">{explain}</div>
-          <div className="fx-prose forget__restate-note" hidden={!ruleStarted && !atEnd}>{restateNote}</div>
-        </div>
       </section>
       <div className="forget__composer">
         <p className="forget__status" role="status">
@@ -159,11 +137,9 @@ export function ForgettingChat({ lessonId, turns, restated, predict, explain, re
           {atEnd && restate && " The restated rule in the last message is inside."}
         </p>
         <div className="forget__send">
-          <button type="button" className="button" data-variant="primary" disabled={!ready || atEnd} onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>
-            {!ready ? "Predict first, then send" : atEnd ? "End of the sample chat" : shown === 0 ? "Send message 1" : `Send message ${shown + 1}`}
-          </button>
+          {!atEnd && <Button onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>Send message {shown + 1}</Button>}
           {shown > 0 && (
-            <button type="button" className="button" onClick={() => { setShown(0); setRestate(false); }}>Start over</button>
+            <Button variant="outline" onClick={() => { setShown(0); setRestate(false); }}>Start over</Button>
           )}
         </div>
         {atEnd && (

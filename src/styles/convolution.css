@@ -1,34 +1,17 @@
 /*
  * F9 experience (src/experiences/fundamentals/f9-pixels-convolution.astro,
  * src/figures/F9Convolution.tsx). Built at 360px first. The drawing itself is literal
- * grayscale (0 black, 1 white) in both themes; output maps use the accent for positive
- * sums and the amber "unsure" hue for negative ones, on the page color for 0.
+ * grayscale (0 black, 1 white) in both themes; output maps use blue for positive
+ * sums, foreground gray for negative sums and the card surface for 0.
  */
-.fx-conv { --conv-pos: var(--accent); --conv-neg: var(--unsure); --conv-zero: var(--paper-raised); }
-.fx-conv__head { padding-bottom: var(--space-4); border-bottom: 2px solid var(--ink); }
-.fx-conv__dek { margin: var(--space-3) 0 0; max-width: var(--measure); color: var(--ink-muted); font-size: var(--step-1); line-height: 1.4; }
-.fx-conv__fig { margin: var(--space-5) 0 0; color: var(--ink-muted); font-size: var(--step--1); }
-.fx-conv__fig .mono { margin-inline-end: var(--space-2); color: var(--ink); font-weight: 650; }
-.fx-conv__how { margin: var(--space-4) 0 0; }
-.fx-conv__why { max-width: var(--column); margin-top: var(--space-7); padding-top: var(--space-5); border-top: var(--hairline); }
-.fx-conv__why h2 { margin: 0 0 var(--space-3); font-size: var(--step-2); }
+.conv { --conv-pos: var(--accent); --conv-neg: var(--ink); --conv-zero: var(--paper-raised); }
 
 /* ---- Parts ---- */
 .conv { display: grid; gap: var(--space-7); margin-top: var(--space-4); }
 .conv-part { display: grid; gap: var(--space-4); min-width: 0; }
 .conv-part > h2 { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--step-2); }
-.conv-part__n {
-  display: inline-grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: none;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius-1);
-  font-size: var(--step--1);
-}
 .conv-part .fx-prose ol { padding-inline-start: 1.25rem; }
-.conv-predict:empty { display: none; }
+
 
 /* The sunk stage every part's figure sits on. */
 .conv-board,
@@ -103,11 +86,11 @@
 .conv-math__table td[data-zero] { color: var(--ink-muted); }
 .conv-math__product { font-weight: 650; }
 .conv-kernel { border-collapse: collapse; }
-.conv-kernel caption { caption-side: top; text-align: start; font-size: var(--step--2); color: var(--ink-muted); padding-bottom: var(--space-1); }
+.conv-kernel caption { caption-side: top; text-align: start; font-size: var(--step--1); color: var(--ink-muted); padding-bottom: var(--space-1); }
 .conv-kernel td { min-width: 2rem; padding: var(--space-1); border: 1px solid var(--rule-strong); background: var(--paper-raised); text-align: center; font-size: var(--step--1); }
 .conv-kernel td[data-sign="pos"] { background: var(--accent-wash); color: var(--accent-strong); font-weight: 650; }
 .conv-kernel td[data-sign="neg"] { background: var(--unsure-wash); color: var(--unsure); font-weight: 650; }
-.conv-kernel[data-small] td { min-width: 1.35rem; padding: 0 2px; font-size: var(--step--2); }
+.conv-kernel[data-small] td { min-width: 1.35rem; padding: 0 2px; font-size: var(--step--1); }
 .conv-controls { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
 .conv-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
 .conv-key { display: inline-block; width: 0.9rem; height: 0.9rem; border: 1px solid var(--rule-strong); border-radius: 2px; }
@@ -118,7 +101,7 @@
 .conv-numbers { min-width: 0; }
 .conv-numbers__scroll { overflow-x: auto; max-width: 100%; }
 .conv-line-result:empty { position: absolute; }
-.conv-numbers__table { font-size: var(--step--2); }
+.conv-numbers__table { font-size: var(--step--1); }
 .conv-numbers__table th,
 .conv-numbers__table td { padding: 2px 4px; }
 
@@ -128,7 +111,7 @@
 .conv-compare__item { display: grid; align-content: start; gap: var(--space-2); margin: 0; min-width: 0; }
 .conv-compare__item figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-2); margin: 0; color: var(--ink); }
 .conv-compare__item figcaption span { color: var(--ink-muted); }
-.conv-compare__note { margin: 0; font-size: var(--step--2); color: var(--ink-muted); }
+.conv-compare__note { margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
 .conv-mine { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: var(--hairline); }
 .conv-mine h3 { margin: 0; font-size: var(--step-1); }
 .conv-mine__body { display: grid; gap: var(--space-4); }

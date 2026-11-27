@@ -1,67 +1,28 @@
 ---
-/**
- * F7 experience: a tuning bench. One neuron on 16 toy points fills the bench:
- * tune it by hand, then let gradient descent take real steps on the same loss.
- * Below it, the XOR points show where one neuron runs out and layers begin.
- */
-import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { F7NeuronDemo } from "../../figures/F7NeuronDemo";
 import { F7XorDemo } from "../../figures/F7XorDemo";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
-import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
-import "../../styles/fundamentals-lessons.css";
 import "../../styles/neuron.css";
-import "../../styles/fx-bench.css";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
-interface Props {
-  lesson: LessonFrontmatter;
-  all: Ref[];
-  url: string;
-  previous?: { url: string; title: string };
-  next?: { url: string; title: string };
-}
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+type Props = ComponentProps<typeof ShortLesson>;
+const { lesson } = Astro.props;
+const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 ---
 
-<article class="lesson fx fx-bench" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <header class="fx-bench__head">
-    <h1>{lesson.title}</h1>
-    <dl class="fx-bench__spec">
-      <div><dt>Model</dt><dd>One neuron: 2 weights and a bias</dd></div>
-      <div><dt>Inputs</dt><dd>x₁ and x₂, a point’s position</dd></div>
-      <div><dt>Data</dt><dd>16 toy points made by code</dd></div>
-      <div><dt>Loss</dt><dd>Average log loss</dd></div>
-    </dl>
-  </header>
-
-  <section class="fx-bench__intro" aria-labelledby="bench-intro">
-    <h2 id="bench-intro">A neuron is a small sum</h2>
-    <div class="fx-prose" set:html={stepHtml(steps, "A neuron is a small sum")} />
-  </section>
-
-  <section class="fx-bench__stage" aria-label={`Fig. ${lesson.figure.number}: ${lesson.figure.title}`}>
-    <p class="fx-bench__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
-    {lesson.predict && lesson.predictChoices && (
-      <F7NeuronDemo client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices}>
-        <div slot="tune" set:html={stepHtml(steps, "Tune it by hand")} />
-        <div slot="steps" set:html={stepHtml(steps, "Let gradient descent take steps")} />
-      </F7NeuronDemo>
-    )}
-    {lesson.figure.howItWorks && <p class="fx-bench__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
-  </section>
-
-  <section class="fx-bench__xor" aria-labelledby="bench-xor">
-    <h2 id="bench-xor">One line isn’t enough</h2>
-    <div class="fx-prose" set:html={stepHtml(steps, "One line isn't enough")} />
-    <div class="fx-bench__stage fx-bench__stage--xor">
+<ShortLesson {...Astro.props}>
+  <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="figure">
+    <F7NeuronDemo client:visible lessonId={lesson.id} choices={lesson.predictChoices ?? []}>
+      <div slot="tune" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Tune it by hand")} />
+      <div slot="steps" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Let gradient descent take steps")} />
+    </F7NeuronDemo>
+    <section class="grid min-w-0 gap-3 border-t border-border pt-5">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>When one line falls short</h2>
+      <div class="prose" set:html={stepHtml(steps, "One line isn't enough")} />
       <F7XorDemo client:visible />
-    </div>
-    <h2>Why networks add layers</h2>
-    <div class="fx-prose" set:html={stepHtml(steps, "Why networks add layers")} />
-  </section>
-
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="bench" heading="Check the bench" lede="Answer from what the neuron did when you moved it." />
-</article>
+    </section>
+  </Fragment>
+  <Fragment slot="after" set:html={stepHtml(steps, "Why networks add layers")} />
+</ShortLesson>

@@ -1,96 +1,36 @@
 ---
-/**
- * F11 experience: an audit of a report card. The filter's report says 92%;
- * four numbered findings test that number: which mistakes it hides, where
- * the cutoff sits, how rare clickbait is, and whether the test leaked. Each
- * finding is prose beside one small island of Lesson 2's real classifier.
- */
-import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { F11Cutoff, F11Feed, F11Leak, F11Sort } from "../../figures/F11ErrorTypes";
-import { TRAINING_REPORT, pct, right, total } from "../../figures/f11-error-types";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
-import { PredictChoice } from "../../components/lesson/PredictChoice";
-import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
-import "../../styles/fundamentals-lessons.css";
 import "../../styles/fx-audit.css";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
-interface Props {
-  lesson: LessonFrontmatter;
-  all: Ref[];
-  url: string;
-  previous?: { url: string; title: string };
-  next?: { url: string; title: string };
-}
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
-const findings = [
-  { id: "finding-sort", n: "01", title: "Sort the mistakes", after: "What sorting showed" },
-  { id: "finding-cutoff", n: "02", title: "Move the cutoff", after: "What the cutoff showed" },
-  { id: "finding-rare", n: "03", title: "Rare clickbait", after: "What rare clickbait showed" },
-  { id: "finding-leak", n: "04", title: "Spot the leak", after: "What the leaks showed" },
-] as const;
-const trained = `${pct(right(TRAINING_REPORT), total(TRAINING_REPORT))}%`;
+type Props = ComponentProps<typeof ShortLesson>;
+const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 ---
 
-<article class="lesson fx fx-audit" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <header class="fx-audit__head">
-    <h1>{lesson.title}</h1>
-    <div class="fx-audit__claim" aria-label="The filter's report card">
-      <p class="fx-audit__stamp mono">Report card</p>
-      <p class="fx-audit__score"><span class="mono">{trained}</span> accurate</p>
-      <p class="fx-audit__small">Clickbait filter from Lesson 2 · {right(TRAINING_REPORT)} of {total(TRAINING_REPORT)} sample headlines right</p>
-    </div>
-  </header>
-
-  <section class="fx-audit__predict fx-predict" id="step-predict-title" tabindex="-1" aria-label="Before you start">
-    {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
-  </section>
-
-  <p class="fx-audit__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
-
-  <div class="fx-audit__findings">
-    {findings.map((f) => (
-      <section class="finding" id={f.id} aria-labelledby={`${f.id}-title`} data-f11-after-prediction={f.n !== "01" || undefined}>
-        <h2 class="finding__title" id={`${f.id}-title`}><span class="mono">{f.n}</span> {f.title}</h2>
-        <div class="finding__before fx-prose" set:html={stepHtml(steps, f.title)} />
-        <div class="finding__unit">
-          {f.n === "01" && <F11Sort client:visible lessonId={lesson.id} />}
-          {f.n === "02" && <F11Cutoff client:visible />}
-          {f.n === "03" && <F11Feed client:visible />}
-          {f.n === "04" && <F11Leak client:visible />}
-        </div>
-        <div class="finding__after fx-prose" set:html={stepHtml(steps, f.after)} />
-      </section>
-    ))}
-  </div>
-
-  {lesson.figure.howItWorks && <p class="fx-audit__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
-
-  <div data-f11-after-prediction>
-    <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="audit" heading="Your audit" lede="Two new cases. Answer from what you measured." />
-  </div>
-</article>
-
-<style>
-  @media (scripting: enabled) {
-    .fx-audit:not([data-f11-predicted]) [data-f11-after-prediction] { display: none; }
-  }
-</style>
-
-<script>
-  import { readPrediction } from "../../components/lesson/PredictChoice";
-
-  const audit = document.querySelector<HTMLElement>(".fx-audit[data-lesson]");
-  const lessonId = audit?.dataset.lesson;
-  if (audit && lessonId) {
-    const reveal = () => {
-      if (readPrediction(lessonId) === null) return;
-      audit.setAttribute("data-f11-predicted", "");
-      document.removeEventListener("syw:predicted", reveal);
-    };
-    document.addEventListener("syw:predicted", reveal);
-    reveal();
-  }
-</script>
+<ShortLesson {...Astro.props}>
+  <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="figure">
+    <section id="finding-sort" class="grid min-w-0 gap-3">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Sort the mistakes</h2>
+      <div class="prose" set:html={stepHtml(steps, "Sort the mistakes")} />
+      <F11Sort client:visible lessonId={Astro.props.lesson.id} />
+    </section>
+    <section id="finding-cutoff" class="grid min-w-0 gap-3 border-t border-border pt-5">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Move the cutoff</h2>
+      <div class="prose" set:html={stepHtml(steps, "Move the cutoff")} />
+      <F11Cutoff client:visible />
+    </section>
+    <section id="finding-rare" class="grid min-w-0 gap-3 border-t border-border pt-5">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Rare clickbait</h2>
+      <div class="prose" set:html={stepHtml(steps, "Rare clickbait")} />
+      <F11Feed client:visible />
+    </section>
+    <section id="finding-leak" class="grid min-w-0 gap-3 border-t border-border pt-5">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Spot the leak</h2>
+      <div class="prose" set:html={stepHtml(steps, "Spot the leak")} />
+      <F11Leak client:visible />
+    </section>
+  </Fragment>
+</ShortLesson>

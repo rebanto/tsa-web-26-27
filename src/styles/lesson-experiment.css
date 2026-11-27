@@ -1,22 +1,3 @@
-.lesson-experiment {
-  max-width: var(--column);
-  margin-inline: auto;
-}
-
-.lesson-experiment > .fx-prose,
-.lesson-experiment > .fx-predict {
-  margin-block: var(--space-5);
-}
-
-.experiment {
-  margin: var(--space-6) 0;
-  padding-block: var(--space-3);
-  border-block: var(--hairline);
-}
-
-.experiment > figcaption { font-size: var(--step--1); color: var(--ink-muted); }
-.experiment > :last-child { margin-bottom: 0; }
-
 .experiment__controls {
   display: flex;
   flex-wrap: wrap;
