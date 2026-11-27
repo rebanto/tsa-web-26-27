@@ -2,227 +2,75 @@
 /**
  * 404: say the page doesn't exist and how to get back first. Below that, a
  * made-up, clearly labeled example of the confident answer a chatbot might
- * give about a page that doesn't exist, fact-checked claim by claim. It is
- * written by us, not a recording, so it is never styled as a model output.
+ * give about a page that doesn't exist, checked claim by claim. We wrote it;
+ * it is not a recording, so it is never styled as a model output.
  */
+import { ArrowRight } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import { lessons } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
+import { buttonVariants } from "../components/ui/button";
+import { cardClass } from "../components/ui/card";
+import { cn } from "@/lib/utils";
 
 const f3 = lessons().find((l) => l.data.id === "f3-tokens-next-word");
 const whyUrl = f3?.url ?? "/fundamentals/";
 const whyLabel = f3 ? f3.data.title : "Fundamentals";
+
+const claims = [
+  { text: "Advanced Module 9", check: "There is no Module 9. Every lesson is listed on the three part pages." },
+  { text: "added in the 2025 update", check: "No update ever put a page here." },
+  { text: "Stanford AI Handbook (2021), page 412", check: "We invented this book. Real models invent citations like it, page numbers and all." },
+];
+const claim = "underline decoration-bad decoration-wavy decoration-1 underline-offset-4 [text-decoration-skip-ink:none]";
 ---
 
 <Base title="Page not found" runningHead={{ full: "Page not found", short: "Page not found" }}>
-  <div class="nf">
-    <header class="nf-head">
-      <h1>We couldn't find a page at this address</h1>
-      <p class="lede">The link may be old or mistyped.</p>
-      <a class="button button--primary" href="/">Go to Home</a>
-      <nav class="nf-more" aria-label="Or open a section">
-        <p class="nf-more__label">Or open a section</p>
-        <ul>
-          {
-            SECTIONS.map((section) => (
-              <li>
-                <a href={`/${section}/`}>
-                  <span class="nf-more__name">{SECTION_INFO[section].name}</span>
-                  <span class="nf-more__q">{SECTION_INFO[section].question}</span>
-                  <span class="nf-more__arrow" aria-hidden="true">
-                    →
-                  </span>
-                </a>
-              </li>
-            ))
-          }
+  <div data-ui class="flex max-w-[48rem] flex-col gap-16">
+    <header class="flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">There’s no page here</h1>
+        <p class="text-lg text-muted-foreground">The link may be old or mistyped.</p>
+      </div>
+      <a class={cn(buttonVariants(), "w-fit")} href="/">Go to Home</a>
+      <nav aria-labelledby="nf-parts" class="flex flex-col gap-3">
+        <h2 id="nf-parts" class="text-sm font-semibold text-muted-foreground">Or open a part</h2>
+        <ul class="grid gap-3 sm:grid-cols-3">
+          {SECTIONS.map((section) => (
+            <li class={cn(cardClass.link, "gap-1 p-4 sm:p-5")}>
+              <a class={cn(cardClass.stretched, "font-semibold")} href={`/${section}/`}>{SECTION_INFO[section].name}</a>
+              <p class="text-sm text-muted-foreground">{SECTION_INFO[section].question}</p>
+              <ArrowRight className="mt-1 size-4 text-primary transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+            </li>
+          ))}
         </ul>
       </nav>
     </header>
 
-    <section class="nf-example" aria-labelledby="nf-example-title">
-      <h2 id="nf-example-title" class="nf-example__title">What a chatbot might say about this page</h2>
-      <p class="nf-example__label">
-        A made-up example we wrote to show the pattern. It is not a recording of a real model.
-      </p>
-
-      <blockquote class="nf-answer">
+    <section class="flex flex-col gap-4 border-t border-border pt-10" aria-labelledby="nf-example-title">
+      <div class="flex flex-col gap-1">
+        <h2 id="nf-example-title" class="text-xl font-bold tracking-[-0.015em]">What a chatbot might say about this page</h2>
+        <p class="text-sm text-muted-foreground">A made-up example we wrote. It isn’t a real model’s reply.</p>
+      </div>
+      <blockquote class="rounded-xl bg-muted p-5 text-lg leading-relaxed sm:p-6">
         <p>
-          This page is <mark class="nf-claim">Advanced Module 9</mark><sup>1</sup>, a lesson on how neural networks
-          store memories, <mark class="nf-claim">added in the 2025 update</mark><sup>2</sup>. It follows the method in
-          the <mark class="nf-claim">Stanford AI Handbook (2021), page 412</mark><sup>3</sup>.
+          This page is <span class={claim}>{claims[0]!.text}</span><sup class="ml-0.5 font-mono text-xs text-bad">1</sup>, a lesson on how neural networks store memories,
+          {" "}<span class={claim}>{claims[1]!.text}</span><sup class="ml-0.5 font-mono text-xs text-bad">2</sup>. It follows the method in the
+          {" "}<span class={claim}>{claims[2]!.text}</span><sup class="ml-0.5 font-mono text-xs text-bad">3</sup>.
         </p>
       </blockquote>
-
-      <ol class="nf-checks">
-        <li>
-          <span class="status" data-status="bad">✗ Made up</span>
-          <span>There is no Module 9. Every lesson on the site is listed on the three section pages.</span>
-        </li>
-        <li>
-          <span class="status" data-status="bad">✗ Made up</span>
-          <span>No update ever added a page here. This address has never had a page.</span>
-        </li>
-        <li>
-          <span class="status" data-status="bad">✗ Made up</span>
-          <span>We invented this book for the example. Real models invent citations like it, with page numbers.</span>
-        </li>
+      <ol class="flex flex-col">
+        {claims.map((c, i) => (
+          <li class="grid grid-cols-[1.5rem_1fr] gap-x-2 gap-y-1 border-b border-border py-3 text-sm sm:grid-cols-[1.5rem_7rem_1fr] sm:items-baseline">
+            <span class="font-mono text-bad" aria-hidden="true">{i + 1}</span>
+            <span class="w-fit rounded-full bg-bad-wash px-2.5 py-0.5 text-xs font-semibold text-bad">✗ Made up</span>
+            <span class="col-start-2 sm:col-start-auto">{c.check}</span>
+          </li>
+        ))}
       </ol>
-
-      <p class="nf-why">
-        Each part sounds likely, and sounding likely is what a language model is built to produce.{" "}
-        <a href={whyUrl}>See why in {whyLabel}</a>.
+      <p class="text-sm text-muted-foreground">
+        Each part sounds likely. Sounding likely is exactly what a language model is built to do. <a class="link" href={whyUrl}>See why in {whyLabel}</a>.
       </p>
     </section>
   </div>
 </Base>
-
-<style>
-  .nf {
-    max-width: var(--column);
-  }
-  .nf-head {
-    padding-top: var(--space-4);
-    margin-bottom: var(--space-7);
-  }
-  .nf-head h1 {
-    font-size: var(--step-5);
-    line-height: 1.02;
-    margin-bottom: var(--space-3);
-  }
-  /* Recovery links: one comfortable row each. */
-  .nf-more {
-    margin-top: var(--space-6);
-    max-width: 30rem;
-  }
-  .nf-more__label {
-    margin: 0 0 var(--space-2);
-    font-size: var(--step--1);
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-  .nf-more ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: var(--hairline);
-  }
-  .nf-more a {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    column-gap: var(--space-3);
-    min-height: 3.25rem;
-    padding-block: var(--space-2);
-    border-bottom: var(--hairline);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .nf-more__name {
-    font-weight: 650;
-  }
-  .nf-more__q {
-    grid-row: 2;
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  .nf-more__arrow {
-    grid-row: 1 / 3;
-    grid-column: 2;
-    color: var(--accent);
-    transition: transform var(--duration-1) var(--ease);
-  }
-  .nf-more a:hover .nf-more__name {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .nf-more a:hover .nf-more__arrow {
-    transform: translateX(3px);
-  }
-
-  .nf-example {
-    padding-top: var(--space-5);
-    border-top: var(--hairline);
-  }
-  .nf-example__title {
-    font-size: var(--step-2);
-    margin-bottom: var(--space-2);
-  }
-  .nf-example__label {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  .nf-answer {
-    margin: var(--space-5) 0;
-    padding: var(--stage-pad);
-    border-radius: var(--radius-3);
-    background: var(--paper-sunk);
-    font-size: var(--step-1);
-    line-height: 1.55;
-  }
-  .nf-answer p {
-    margin: 0;
-  }
-  .nf-claim {
-    background: none;
-    color: inherit;
-    text-decoration: underline wavy var(--bad);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    text-decoration-skip-ink: none;
-  }
-  .nf-answer sup {
-    margin-left: 0.1em;
-    font-family: var(--font-mono);
-    font-size: 0.6em;
-    color: var(--bad);
-  }
-  .nf-checks {
-    margin: 0 0 var(--space-5);
-    padding: 0;
-    list-style: none;
-    counter-reset: claim;
-    max-width: none;
-  }
-  .nf-checks li {
-    counter-increment: claim;
-    display: grid;
-    grid-template-columns: 1.5rem auto;
-    grid-template-areas: "n mark" ". text";
-    gap: var(--space-1) var(--space-2);
-    padding-block: var(--space-3);
-    border-bottom: var(--hairline);
-    font-size: var(--step--1);
-  }
-  .nf-checks li::before {
-    content: counter(claim);
-    grid-area: n;
-    font-family: var(--font-mono);
-    color: var(--bad);
-    line-height: 1.6;
-  }
-  .nf-checks .status {
-    grid-area: mark;
-    justify-self: start;
-  }
-  .nf-checks li > span:last-child {
-    grid-area: text;
-  }
-  .nf-why {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-
-  @media (min-width: 48rem) {
-    .nf-checks li {
-      grid-template-columns: 1.5rem 7rem 1fr;
-      grid-template-areas: "n mark text";
-      align-items: baseline;
-    }
-  }
-  @media (min-width: 900px) {
-    .nf-head {
-      padding-top: var(--space-5);
-    }
-  }
-</style>

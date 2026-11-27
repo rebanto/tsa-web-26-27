@@ -5,18 +5,20 @@
  * move to the bottom tab bar (TabBar.astro). Static except ProgressChip.
  */
 import { SITE } from "../../config/site";
-import { ProgressChip, Wordmark, type SiteLessonRef } from "./SiteChrome";
+import { AccountMenu, ProgressChip, Wordmark, type SiteLessonRef } from "./SiteChrome";
+import type { ProgressEvent } from "../../core/contracts/events";
 import { NAV_PLACES, isActivePlace } from "./nav";
 
 interface Props {
   siteLessons: SiteLessonRef[];
   currentPath: string;
+  demoEvents: ProgressEvent[];
 }
-const { siteLessons, currentPath } = Astro.props;
+const { siteLessons, currentPath, demoEvents } = Astro.props;
 ---
 
 <header class="site-header sticky top-0 z-40 border-b border-border bg-background" data-ui>
-  <div class="page flex h-14 items-center gap-6">
+  <div class="page flex h-14 items-center gap-2 sm:gap-6">
     <a
       class="-mx-1 inline-flex h-11 items-center rounded-md px-1 no-underline focus-visible:outline-2 focus-visible:outline-ring"
       href="/"
@@ -46,8 +48,9 @@ const { siteLessons, currentPath } = Astro.props;
         })}
       </ul>
     </nav>
-    <div class="ml-auto flex items-center">
-      <ProgressChip client:idle siteLessons={siteLessons} />
+    <div class="ml-auto flex items-center gap-2">
+      <ProgressChip client:load siteLessons={siteLessons} initialEvents={demoEvents} />
+      <AccountMenu client:load />
     </div>
   </div>
 </header>

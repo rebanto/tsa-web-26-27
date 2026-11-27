@@ -3,15 +3,16 @@
  * Cheat sheet: every lesson's takeaway in teaching order (Fundamentals, then
  * Tools, then Ethics), then the glossary as a term / definition list. Each
  * term keeps its `#term-<slug>` anchor: lesson <Term> links point at it.
- * Section anchors under Takeaways, an A–Z index under Terms, and a Print
- * button with a print stylesheet that turns the page into a handout.
+ * Part anchors under Takeaways, an A–Z index under Terms, and a Print button;
+ * `print:` utilities turn the page into a compact handout.
  */
+import { Printer } from "lucide-react";
 import Base from "../layouts/Base.astro";
-import "../styles/reference-pages.css";
 import { LessonGraph } from "../components/reference/LessonGraph";
 import "../styles/lesson-graph.css";
 import { glossary, lessons } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
+import { buttonVariants } from "../components/ui/button";
 
 const all = lessons();
 const graphLessons = all.map(({ data, url }) => ({
@@ -31,142 +32,107 @@ const slug = (t: string) =>
 const lessonById = new Map(all.map((l) => [l.data.id, l]));
 /** A–Z: each letter that starts a term links to its first term. */
 const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${slug(t.term)}`])).entries()];
+
+const h2 = "scroll-mt-24 border-b border-border pb-3 text-2xl font-bold tracking-[-0.02em] sm:text-3xl print:pb-1 print:text-[13pt]";
+const jump = "inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground no-underline hover:text-foreground";
+const inline = "font-semibold text-primary no-underline underline-offset-4 hover:underline";
+const rowTitle = "text-foreground no-underline hover:text-primary hover:underline print:text-black";
 ---
 
-<Base title="Cheat sheet" runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
-  <header class="reference-mast cs-head">
-    <h1>Cheat sheet</h1>
-    <p class="lede">Find lesson takeaways in course order. Look up terms below.</p>
-    <div class="cs-tools">
-      <nav class="reference-jump" aria-label="On this page">
-        <a href="#takeaways">Takeaways</a>
-        <a href="#terms">Terms</a>
-        <a href="#connections-title">Lesson connections</a>
-      </nav>
-      <button type="button" class="button cs-print" data-print hidden>Print this sheet</button>
-    </div>
-  </header>
-
-  <section class="cs-block" aria-labelledby="takeaways">
-    <h2 id="takeaways" class="cs-h2">Takeaways</h2>
-    {
-      bySection.length > 1 && (
-        <nav class="cs-index" aria-label="Takeaways by section">
-          {bySection.map(({ section }) => (
-            <a href={`#takeaways-${section}`}>{SECTION_INFO[section].name}</a>
-          ))}
+<Base title="Cheat sheet" description="Every lesson's takeaway and every term, on one page." runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
+  <div data-ui class="flex flex-col gap-12 sm:gap-16 print:gap-4">
+    <header class="flex flex-col gap-4">
+      <div class="flex max-w-[42rem] flex-col gap-2">
+        <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl print:text-[20pt]">Cheat sheet</h1>
+        <p class="text-lg text-muted-foreground print:text-[10pt]">Every lesson’s takeaway and every term, on one page.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <nav class="flex flex-wrap gap-x-5" aria-label="On this page">
+          <a class={jump} href="#takeaways">Takeaways</a>
+          <a class={jump} href="#terms">Terms</a>
+          <a class={jump} href="#connections-title">Connections</a>
         </nav>
-      )
-    }
-    {
-      bySection.length === 0 ? (
-        <p class="muted">Takeaways appear here in teaching order as each lesson passes review.</p>
-      ) : (
-        bySection.map(({ section, list }) => (
-          <div class="cs-group" id={`takeaways-${section}`}>
-            <h3 class="cs-group__title">
-              {SECTION_INFO[section].name}
-              <span class="cs-group__q">{SECTION_INFO[section].question}</span>
-            </h3>
-            <ol class="cs-takeaways">
-              {list.map((l) => (
-                <li class="cs-take">
-                  <h4 class="cs-take__title">
-                    <a href={l.url}>{l.data.title} <span aria-hidden="true">→</span></a>
-                  </h4>
-                  <dl class="cs-take__pair">
-                    <dt>How it works</dt>
-                    <dd>{l.data.takeaway.howItWorks}</dd>
-                    <dt>So</dt>
-                    <dd>{l.data.takeaway.so}</dd>
-                  </dl>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))
-      )
-    }
-  </section>
+        <button type="button" class={buttonVariants({ variant: "outline" })} data-print hidden><Printer aria-hidden="true" /> Print sheet</button>
+      </div>
+    </header>
 
-  <section class="cs-block" aria-labelledby="terms">
-    <h2 id="terms" class="cs-h2">Terms</h2>
-    {
-      letters.length > 1 && (
-        <nav class="cs-index cs-index--az" aria-label="Terms A to Z">
+    <section class="flex flex-col gap-6 print:gap-2" aria-labelledby="takeaways">
+      <h2 id="takeaways" class={h2}>Takeaways</h2>
+      {bySection.length > 1 && (
+        <nav class="-mt-3 flex flex-wrap gap-x-5 print:hidden" aria-label="Takeaways by part">
+          {bySection.map(({ section }) => <a class={jump} href={`#takeaways-${section}`}>{SECTION_INFO[section].name}</a>)}
+        </nav>
+      )}
+      {bySection.length === 0 ? (
+        <p class="text-muted-foreground">Nothing yet. Takeaways appear here as lessons pass review.</p>
+      ) : bySection.map(({ section, list }) => (
+        <div class="flex scroll-mt-24 flex-col gap-2" id={`takeaways-${section}`}>
+          <h3 class="flex flex-wrap items-baseline gap-x-3 text-xl font-bold tracking-[-0.015em] print:text-[11pt]">
+            {SECTION_INFO[section].name}
+            <span class="text-sm font-normal text-muted-foreground">{SECTION_INFO[section].question}</span>
+          </h3>
+          <ol>
+            {list.map((l) => (
+              <li class="grid gap-x-6 gap-y-1 border-t border-border py-4 md:grid-cols-[14rem_1fr] print:break-inside-avoid print:grid-cols-[9.5rem_1fr] print:py-1">
+                <h4 class="font-semibold"><a class={rowTitle} href={l.url}>{l.data.title}</a></h4>
+                <dl class="grid max-w-[42rem] gap-x-4 gap-y-1 sm:grid-cols-[6.5rem_1fr] print:grid-cols-[5rem_1fr]">
+                  <dt class="text-sm font-semibold text-muted-foreground">How it works</dt>
+                  <dd>{l.data.takeaway.howItWorks}</dd>
+                  <dt class="text-sm font-semibold text-muted-foreground">So</dt>
+                  <dd>{l.data.takeaway.so}</dd>
+                </dl>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </section>
+
+    <section class="flex flex-col gap-4 print:gap-2" aria-labelledby="terms">
+      <h2 id="terms" class={h2}>Terms</h2>
+      {letters.length > 1 && (
+        <nav class="-mt-1 flex flex-wrap print:hidden" aria-label="Terms A to Z">
           {letters.map(([letter, id]) => (
-            <a href={`#${id}`}>{letter}</a>
+            <a class="inline-flex size-11 items-center justify-center rounded-md text-sm font-semibold text-muted-foreground no-underline hover:bg-accent hover:text-foreground" href={`#${id}`}>{letter}</a>
           ))}
         </nav>
-      )
-    }
-    <dl class="cs-terms">
-      {
-        terms.map((item) => {
+      )}
+      <dl>
+        {terms.map((item) => {
           const taught = item.lessons.map((id) => lessonById.get(id)).filter((l) => l !== undefined);
           // Lessons on this build that mark the term but aren't where it's taught.
           const usedIn = all.filter((l) => l.data.terms.includes(item.term) && !item.lessons.includes(l.data.id));
           return (
-            <div class="cs-term" id={`term-${slug(item.term)}`}>
-              <dt>
-                <a class="cs-term__name" href={`#term-${slug(item.term)}`}>
-                  {item.term}
-                </a>
-              </dt>
-              <dd>
-                <p class="cs-term__short">{item.short}</p>
-                {item.long && <p>{item.long}</p>}
+            <div class="grid scroll-mt-24 gap-x-6 gap-y-1 border-b border-border py-4 target:rounded-md target:bg-primary-wash target:px-3 md:grid-cols-[14rem_1fr] print:break-inside-avoid print:grid-cols-[9.5rem_1fr] print:py-1" id={`term-${slug(item.term)}`}>
+              <dt class="font-semibold"><a class={rowTitle} href={`#term-${slug(item.term)}`}>{item.term}</a></dt>
+              <dd class="flex max-w-[42rem] flex-col gap-2">
+                <p>{item.short}</p>
+                {item.long && <p class="text-muted-foreground">{item.long}</p>}
                 {(taught.length > 0 || usedIn.length > 0 || item.seeAlso.length > 0) && (
-                  <p class="cs-term__meta">
-                    {taught.length > 0 && (
-                      <span>
-                        Taught in{" "}
-                        {taught.map((l, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            <a href={l.url}>{l.data.title}</a>
-                          </>
-                        ))}
-                      </span>
-                    )}
-                    {usedIn.length > 0 && (
-                      <span>
-                        {taught.length > 0 ? "Also used in" : "Used in"}{" "}
-                        {usedIn.map((l, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            <a href={l.url}>{l.data.title}</a>
-                          </>
-                        ))}
-                      </span>
-                    )}
-                    {item.seeAlso.length > 0 && (
-                      <span>
-                        See also{" "}
-                        {item.seeAlso.map((t, i) => (
-                          <>
-                            {i > 0 && ", "}
-                            <a href={`#term-${slug(t)}`}>{t}</a>
-                          </>
-                        ))}
-                      </span>
-                    )}
+                  <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground print:hidden">
+                    {taught.length > 0 && <span>Taught in {taught.map((l, i) => <>{i > 0 && ", "}<a class={inline} href={l.url}>{l.data.title}</a></>)}</span>}
+                    {usedIn.length > 0 && <span>{taught.length > 0 ? "Also used in" : "Used in"} {usedIn.map((l, i) => <>{i > 0 && ", "}<a class={inline} href={l.url}>{l.data.title}</a></>)}</span>}
+                    {item.seeAlso.length > 0 && <span>See also {item.seeAlso.map((t, i) => <>{i > 0 && ", "}<a class={inline} href={`#term-${slug(t)}`}>{t}</a></>)}</span>}
                   </p>
                 )}
               </dd>
             </div>
           );
-        })
-      }
-    </dl>
-  </section>
-  <section class="cs-block cs-connections" aria-labelledby="connections-title">
-    <h2 id="connections-title" class="cs-h2">Lesson connections</h2>
-    <details class="disclosure">
-      <summary>Explore the mechanism map</summary>
-      <LessonGraph client:visible lessons={graphLessons} />
-    </details>
-  </section>
+        })}
+      </dl>
+    </section>
+
+    <section class="flex flex-col gap-3 print:hidden" aria-labelledby="connections-title">
+      <h2 id="connections-title" class={h2}>Lesson connections</h2>
+      <p class="text-muted-foreground">Which Fundamentals lessons explain the ideas used in Tools and Ethics.</p>
+      <details class="group">
+        <summary class="inline-flex min-h-11 cursor-pointer list-none items-center font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          <span class="group-open:hidden">Open the map</span><span class="hidden group-open:inline">Close the map</span>
+        </summary>
+        <LessonGraph client:visible lessons={graphLessons} />
+      </details>
+    </section>
+  </div>
 </Base>
 
 <script>
@@ -177,248 +143,3 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
     print.addEventListener("click", () => window.print());
   }
 </script>
-
-<style>
-  .cs-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-  }
-  /* Small in-section index: track anchors, A–Z letters. */
-  .cs-index {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-4);
-    padding-block: var(--space-2);
-    border-bottom: var(--hairline);
-    font-size: var(--step--1);
-    font-weight: 600;
-  }
-  .cs-index a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-  }
-  .cs-index--az {
-    gap: 0 var(--space-1);
-  }
-  .cs-index--az a {
-    min-width: var(--tap);
-    justify-content: center;
-    text-decoration: none;
-  }
-  .cs-index--az a:hover {
-    text-decoration: underline;
-  }
-  .cs-group {
-    scroll-margin-top: var(--space-5);
-  }
-
-  .cs-block {
-    max-width: 56rem;
-    margin-bottom: var(--space-8);
-    scroll-margin-top: var(--space-5);
-  }
-  .cs-h2 {
-    padding-bottom: var(--space-3);
-    margin-bottom: 0;
-    border-bottom: 1px solid var(--ink);
-    scroll-margin-top: var(--space-5);
-  }
-
-  .cs-group {
-    margin-top: var(--space-6);
-  }
-  .cs-group__title {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-3);
-    font-size: var(--step-1);
-    margin-bottom: var(--space-2);
-  }
-  .cs-group__q {
-    font-size: var(--step--1);
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--ink-muted);
-  }
-  .cs-takeaways {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-width: none;
-  }
-  .cs-take {
-    padding-block: var(--space-4);
-    border-top: var(--hairline);
-  }
-  .cs-take__title {
-    font-size: var(--step-0);
-    font-weight: 650;
-    letter-spacing: 0;
-    margin-bottom: var(--space-2);
-  }
-  .cs-take__title a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .cs-take__title a:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .cs-take__pair {
-    display: grid;
-    gap: var(--space-1) var(--space-4);
-    margin: 0;
-  }
-  .cs-take__pair dt {
-    font-size: var(--step--1);
-    font-weight: 600;
-    color: var(--ink-muted);
-  }
-  .cs-take__pair dd {
-    margin: 0 0 var(--space-2);
-    max-width: var(--measure);
-  }
-
-  .cs-terms {
-    margin: 0;
-  }
-  .cs-term {
-    display: grid;
-    gap: var(--space-1) var(--space-6);
-    padding-block: var(--space-4);
-    border-bottom: var(--hairline);
-    scroll-margin-top: var(--space-5);
-  }
-  .cs-term:target {
-    margin-inline: calc(-1 * var(--space-3));
-    padding-inline: var(--space-3);
-    border-radius: var(--radius-2);
-    background: var(--accent-wash);
-  }
-  .cs-term dt {
-    font-weight: 650;
-  }
-  .cs-term__name {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .cs-term__name:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .cs-term dd {
-    margin: 0;
-  }
-  .cs-term dd p {
-    margin-bottom: var(--space-2);
-  }
-  .cs-term dd p:last-child {
-    margin-bottom: 0;
-  }
-  .cs-term__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-4);
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-
-  @media (min-width: 48rem) {
-    .cs-take {
-      display: grid;
-      grid-template-columns: 14rem 1fr;
-      gap: var(--space-5);
-    }
-    .cs-take__title {
-      margin: 0;
-    }
-    .cs-take__pair {
-      grid-template-columns: 6.5rem 1fr;
-    }
-    .cs-term {
-      grid-template-columns: 14rem 1fr;
-    }
-  }
-  @media (min-width: 900px) {
-    .cs-group,
-    .cs-term,
-    .cs-block,
-    .cs-h2 {
-      scroll-margin-top: calc(3.5rem + var(--space-5));
-    }
-  }
-
-  /* ---------- Print: a compact handout ---------- */
-  @media print {
-    .cs-tools,
-    .cs-index, .cs-connections {
-      display: none;
-    }
-    .cs-head {
-      margin-bottom: 10pt;
-      padding: 0;
-    }
-    .cs-head h1 {
-      font-size: 20pt;
-      margin-bottom: 2pt;
-    }
-    .cs-head .lede {
-      font-size: 10pt;
-      color: #333;
-    }
-    .cs-block {
-      max-width: none;
-      margin-bottom: 12pt;
-    }
-    .cs-h2 {
-      font-size: 13pt;
-      padding-bottom: 3pt;
-      border-bottom-color: #000;
-      break-after: avoid;
-    }
-    .cs-group {
-      margin-top: 8pt;
-    }
-    .cs-group__title {
-      font-size: 11pt;
-      break-after: avoid;
-    }
-    .cs-take,
-    .cs-term {
-      display: grid;
-      grid-template-columns: 9.5rem 1fr;
-      gap: 0 10pt;
-      padding-block: 5pt;
-      break-inside: avoid;
-    }
-    .cs-take__pair {
-      grid-template-columns: 5rem 1fr;
-    }
-    .cs-take__pair dd {
-      margin-bottom: 2pt;
-    }
-    .cs-term:target {
-      background: none;
-      margin-inline: 0;
-      padding-inline: 0;
-    }
-    .cs-term__meta {
-      display: none;
-    }
-    .cs-term__name {
-      min-height: 0;
-    }
-    .cs-take__title a,
-    .cs-term__name {
-      color: #000;
-    }
-  }
-</style>
