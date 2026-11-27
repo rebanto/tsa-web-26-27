@@ -39,7 +39,7 @@ export const SECTION_INFO: Record<Section, { name: string; question: string; rol
   },
 };
 
-export const RELEASE_MECHANISMS = [
+export const MECHANISMS = [
   "rules-vs-learned",
   "learning-from-data",
   "convolution",
@@ -57,11 +57,6 @@ export const RELEASE_MECHANISMS = [
   "decision-trees",
   "nearest-neighbors",
   "regularization",
-] as const;
-
-// New lessons can register their own mechanisms while they undergo review.
-export const MECHANISMS = [
-  ...RELEASE_MECHANISMS,
   "perceptron-learning",
   "training-labels",
   "conditional-probability",

@@ -45,7 +45,7 @@
   accessed: "2026-11-27"
   usedIn: [f29-pixel-values]
   verified: true
-  note: "Codex opened the recommendation on 2026-11-27. Sections 4.4.3 and 4.5 describe equal color intensities and a single grayscale sample. Section 11.2.1 lists 8 bits as a permitted depth for grayscale PNG. Claude (reviewer agent) rechecked on 2026-11-27: section 4.2 says all-zero samples are black and maximum samples (2^depth − 1, so 255 at 8 bits) are white, and section 7.2 says each greyscale pixel is a single sample."
+  note: "Codex opened the recommendation on 2026-11-27. Sections 4.4.3 and 4.5 describe equal color intensities and a single grayscale sample. Section 11.2.1 lists 8 bits as a permitted depth for grayscale PNG. Claude (reviewer agent) rechecked on 2026-11-27: section 4.2 says all-zero samples are black and maximum samples (2^depth − 1, so 255 at 8 bits) are white, and section 7.2 says each gray pixel of color type 0 is a single sample."
 
 - id: sklearn-nearest-centroid
   kind: web
@@ -69,7 +69,7 @@
   accessed: "2026-11-27"
   usedIn: [f31-object-detection]
   verified: true
-  note: "Codex opened the paper on 2026-11-27. The abstract describes predicting category scores and locating objects with boxes; section 3.2 discusses localization errors and overlap. Claude (reviewer agent) rechecked on 2026-11-27: the arXiv record lists ECCV 2016, and section 2.2 matches default boxes to ground truth at a jaccard overlap above 0.5."
+  note: "Codex opened the paper on 2026-11-27. The abstract describes predicting category scores and locating objects with boxes; section 3.2 discusses localization errors and overlap. Claude (reviewer agent) rechecked on 2026-11-27: the arXiv record lists the European Conference on Computer Vision 2016, and section 2.2 matches default boxes to ground truth at a jaccard overlap above 0.5."
 
 - id: torchvision-box-iou
   kind: web
