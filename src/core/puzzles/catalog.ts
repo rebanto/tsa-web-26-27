@@ -1,4 +1,4 @@
-// cspell:ignore tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn telgarsky vaswani
+// cspell:ignore pishro torchvision tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn telgarsky vaswani
 /**
  * The puzzle catalog. Every puzzle is a skill a student can reason through
  * from what is on the screen, and every review says why the answer is right.
@@ -49,6 +49,13 @@ const F20 = "/fundamentals/f20-backpropagation/";
 const F21 = "/fundamentals/f21-transformers/";
 const F22 = "/fundamentals/f22-attention/";
 const F23 = "/fundamentals/f23-hallucinations/";
+const F25 = "/fundamentals/f25-early-ai/";
+const F26 = "/fundamentals/f26-training-labels/";
+const F27 = "/fundamentals/f27-probability/";
+const F28 = "/fundamentals/f28-training-inference/";
+const F29 = "/fundamentals/f29-pixel-values/";
+const F30 = "/fundamentals/f30-image-classification/";
+const F31 = "/fundamentals/f31-object-detection/";
 const T1 = "/tools/t1-tool-guide/";
 const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
@@ -1042,6 +1049,108 @@ const entries: Puzzle[] = [
     takeaway: "Compare estimated moves left for Greedy and estimated total moves for A*.",
     hint: "Add the moves taken only for A*. In both searches, the lower score goes first.",
     lesson: F10, sources: ["berkeley-cs188-informed-search"],
+  },
+
+  {
+    id: "teach-right-only-no", type: "trace-steps", title: "Teach “Right only” as no", rating: 1150, par: 70,
+    prompt: "Teach the perceptron that “Right only” means no. What are the new bias and right weight?",
+    context: "Made-up perceptron: bias −1, left weight 0, right weight 1. An on light is 1, an off light is 0, yes is 1 and no is 0.\nScore = bias + left weight × left + right weight × right. A score of 0 or more means yes.\nError = label − prediction. Add the error to the bias, and add the error × light to each weight.",
+    interaction: mono("(−2, 0)", "(0, 2)", "(−1, 0)", "(−2, 1)"),
+    solution: pick(0),
+    notes: {
+      "option-2": "The perceptron said yes when the label was no, so the error is −1. Adding it lowers both numbers.",
+      "option-3": "The bias changes on every miss, not only the weights.",
+      "option-4": "The right light was on, so its weight changes too.",
+    },
+    explanation: "“Right only” scores −1 + 0 + 1 = 0, so the perceptron says yes. The label is no, so the error is 0 − 1 = −1. The bias drops to −2 and the right weight drops to 0. The left light was off, so its weight stays 0.",
+    takeaway: "On a miss, the bias and the weights of the lights that were on all move in the same direction.",
+    hint: "Find the perceptron’s answer first. Then work out the error.",
+    lesson: F25, sources: ["rosenblatt-1958"],
+  },
+  {
+    id: "flip-a-blue-keep", type: "trace-steps", title: "Flip a blue Keep", rating: 1050, par: 50,
+    prompt: "Ticket 2 is relabeled Return. What do a new blue ticket and a new orange ticket get?",
+    context: "Made-up tickets: 1 Blue Return, 2 Blue Keep, 3 Blue Keep, 4 Orange Return, 5 Orange Return, 6 Orange Keep. The model predicts Return for a color only when more than half of that color’s labels say Return.",
+    interaction: choose("Blue: Keep. Orange: Return.", "Blue: Return. Orange: Return.", "Blue: Return. Orange: Keep.", "Blue: Keep. Orange: Keep."),
+    solution: pick(1),
+    explanation: "After the flip, 2 of 3 blue labels say Return. The orange labels did not change, and 2 of 3 already said Return. Both colors get Return.",
+    takeaway: "One edited label changes only the count for its own color.",
+    hint: "Count the Return labels for each color after the flip.",
+    lesson: F26, sources: ["google-supervised-learning"],
+  },
+  {
+    id: "drum-from-mixed", type: "trace-steps", title: "A drum from which deck?", rating: 1080, par: 50,
+    prompt: "The card shows a drum. What is the chance it came from the Mixed deck?",
+    context: "Made-up decks: the Music deck has 1 guitar and 1 drum. The Mixed deck has 1 guitar and 5 drums. Every card is equally likely to be drawn.",
+    interaction: mono("5/8", "5/6", "1/6", "6/8"),
+    solution: pick(1),
+    notes: {
+      "option-1": "The clue rules out the guitars. Count only the drum cards in the bottom.",
+      "option-3": "That is the chance for the Music deck.",
+      "option-4": "That is the chance of drawing a drum before you know anything.",
+    },
+    explanation: "Six cards show a drum. Five of them are in the Mixed deck, so the chance is 5/6.",
+    takeaway: "Divide by the cards that still fit the clue, not by every card.",
+    hint: "How many cards show a drum in total?",
+    lesson: F27, sources: ["pishro-nik-bayes"],
+  },
+  {
+    id: "predict-train-predict", type: "trace-steps", title: "Predict, train, predict", rating: 1120, par: 65,
+    prompt: "You ask for a prediction, train with a 2-minute wait, then ask again. What are the two predictions?",
+    context: "Made-up bus model: it predicts the average of its training waits. Its training waits are 3, 5 and 10 minutes.",
+    interaction: choose("6 min, then 6 min", "6 min, then 5 min", "5 min, then 5 min", "6 min, then 2 min"),
+    solution: pick(1),
+    notes: {
+      "option-1": "Training on the new wait changes the average before the second request.",
+      "option-3": "The first request comes before training, so it uses the old average.",
+      "option-4": "The model predicts the average of all its waits, not the newest one.",
+    },
+    explanation: "Before training, the average is (3 + 5 + 10) ÷ 3 = 6. Training adds the 2-minute wait, so the average becomes (3 + 5 + 10 + 2) ÷ 4 = 5.",
+    takeaway: "Predicting reads the model. Only training changes it.",
+    hint: "Work out the average before and after the new wait joins.",
+    lesson: F28, sources: ["google-supervised-learning"],
+  },
+  {
+    id: "same-average-picture", type: "trace-steps", title: "Same average, new picture", rating: 1000, par: 45,
+    prompt: "Which 2 × 2 grayscale image has the same average brightness as 0, 255 / 255, 0?",
+    context: "Each image lists its top row, then its bottom row. 0 is black and 255 is white.",
+    interaction: mono("255, 255 / 0, 0", "255, 255 / 255, 0", "128, 128 / 0, 0", "0, 0 / 0, 255"),
+    solution: pick(0),
+    explanation: "The original adds up to 510, so its average is 510 ÷ 4 = 127.5. Only 255, 255 / 0, 0 also adds up to 510. It is a different picture with the same average.",
+    takeaway: "An average keeps the total brightness and loses where each value sits.",
+    hint: "Compare the sums. Every image has four pixels.",
+    lesson: F29, sources: ["w3c-png-grayscale"],
+  },
+  {
+    id: "closer-average", type: "trace-steps", title: "Which average is closer?", rating: 1250, par: 80,
+    prompt: "Which average image is closer to the test image by squared distance?",
+    context: "Made-up four-pixel images, 0 for black and 1 for white.\nAverage A: (1, 0.5, 0, 0). Average B: (0, 0, 0.5, 1). Test: (0, 1, 1, 0).\nSquare the difference at each position and add the four results.",
+    interaction: choose("Average A", "Average B", "A tie"),
+    solution: pick(2),
+    notes: {
+      "option-1": "A’s distance is 1 + 0.25 + 1 + 0 = 2.25. Work out B’s before deciding.",
+      "option-2": "B’s distance is 0 + 1 + 0.25 + 1 = 2.25. Work out A’s before deciding.",
+    },
+    explanation: "A: 1² + 0.5² + 1² + 0² = 2.25. B: 0² + 1² + 0.5² + 1² = 2.25. The distances match, so neither label wins.",
+    takeaway: "Add every squared difference before you pick a label.",
+    hint: "Square each gap, including the 0.5s.",
+    lesson: F30, sources: ["sklearn-nearest-centroid"],
+  },
+  {
+    id: "shifted-box-score", type: "trace-steps", title: "Score a shifted box", rating: 1300, par: 80,
+    prompt: "What is the guess box’s intersection over union with the marked box?",
+    context: "Made-up grid. The marked box starts at column 1, row 1 and is 4 squares wide and 4 tall. The guess box is the same size and starts at column 3, row 2.",
+    interaction: mono("6/26", "6/32", "6/16", "10/26"),
+    solution: pick(0),
+    notes: {
+      "option-2": "32 counts the 6 shared squares twice. Count them once.",
+      "option-3": "16 is one box. The union covers both boxes.",
+      "option-4": "10 is the part of one box the other misses. The top of the fraction is the shared area.",
+    },
+    explanation: "The boxes overlap 2 columns wide and 3 rows tall, so they share 6 squares. Together they cover 16 + 16 − 6 = 26 squares. The score is 6/26, about 23%.",
+    takeaway: "Count shared squares once when you add up the union.",
+    hint: "Find how many columns and rows both boxes cover.",
+    lesson: F31, sources: ["torchvision-box-iou"],
   },
 
   // ── Data audit (F11) ─────────────────────────────────────────────────────

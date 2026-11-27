@@ -64,6 +64,13 @@ export const MECHANISMS = [
   "decision-trees",
   "nearest-neighbors",
   "regularization",
+  "perceptron-learning",
+  "training-labels",
+  "conditional-probability",
+  "training-vs-inference",
+  "pixel-values",
+  "image-distance",
+  "box-overlap",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;

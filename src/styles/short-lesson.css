@@ -12,7 +12,6 @@
 .sl__fig { margin: 0 0 var(--space-3); font-size: var(--step--1); color: var(--ink-muted); }
 .sl__how { margin: var(--space-3) 0 0; font-size: var(--step--1); }
 .sl__experiment { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
-.sl__experiment[disabled] .slc { pointer-events: none; }
 .sl__experiment[disabled] .slf__results { display: none; }
 
 /* Figure parts */
@@ -80,3 +79,168 @@
 .slv { margin: 0; font-size: var(--step--1); }
 .slv[data-ok="true"] { color: var(--ok); }
 .slv[data-ok="false"] { color: var(--bad); }
+
+.short-lesson {
+  max-width: var(--lesson-width);
+  margin-inline: auto;
+}
+
+.short-lesson__body {
+  max-width: var(--column);
+  margin-inline: auto;
+}
+
+.short-lesson__body > * + *,
+.short-lesson__body > section > * + * {
+  margin-block-start: var(--space-4);
+}
+
+.short-lesson__figure {
+  margin-inline: 0;
+  border-block: var(--hairline);
+  padding-block: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.short-lesson__figure figcaption {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+.short-demo,
+.short-demo__control {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.short-demo p,
+.short-lesson__figure > p {
+  margin: 0;
+}
+
+.short-demo__control select,
+.short-demo__control input,
+.short-demo .button {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.short-demo__control select {
+  font: inherit;
+  color: var(--ink);
+  background-color: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-2);
+  padding-inline: var(--space-2);
+}
+
+.short-demo__control:has(input) {
+  width: min(100%, 22rem);
+}
+
+.short-demo__control input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.short-demo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.short-demo__readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.short-demo caption {
+  text-align: left;
+}
+
+.short-demo :is(th, td) {
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.short-demo td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.short-demo__pixels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(44px, 3.5rem));
+  gap: 8px;
+}
+
+.short-demo__pixels button {
+  width: 100%;
+  min-height: 44px;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule-strong);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.short-demo__pixels button:hover {
+  border-color: var(--accent);
+}
+
+.short-demo__pixels button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.short-demo__pixels button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.short-demo__digits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.short-demo__digit {
+  width: 5rem;
+  font-size: var(--step--1);
+}
+
+.short-demo__digit-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--digit-width), minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule-strong);
+}
+
+.short-demo__scene {
+  position: relative;
+  width: min(100%, 13rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--rule-strong);
+  background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+
+.short-demo__scene > div {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.short-demo__actual {
+  border: 2px solid var(--ink);
+  background: var(--accent-wash);
+}
+
+.short-demo__guess {
+  border: 2px dashed var(--accent);
+}

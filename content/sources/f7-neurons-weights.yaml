@@ -43,11 +43,11 @@
   authors: [Frank Rosenblatt]
   year: 1958
   container: "Psychological Review, vol. 65, no. 6, pp. 386–408, DOI 10.1037/h0042519"
-  url: https://web.archive.org/web/20250416122043/https://www.ling.upenn.edu/courses/cogs501/Rosenblatt1958.pdf
-  accessed: "2026-11-26"
-  usedIn: [f7-neurons-weights]
+  url: https://www.cs.cmu.edu/~epxing/Class/10715/reading/Rosenblatt.perceptron.pdf
+  accessed: "2026-11-27"
+  usedIn: [f7-neurons-weights, f25-early-ai]
   verified: true
-  note: "Claude (agent) checked the publication details against Crossref on 2026-11-25. Codex (agent) checked the original paper on Stanford’s course site on 2026-11-25. Page 392 explains how reinforcing active units changes which response is likely to recur when the same stimulus is presented later. Goodfellow, Bengio and Courville (2016), section 1.2.1, also describe the perceptron as learning from examples."
+  note: "Claude checked the publication details against Crossref on 2026-11-25. Codex reopened the original paper on 2026-11-27. Page 392 describes how reinforcing active units changes which response is likely when the same stimulus recurs. Claude (reviewer agent) reopened the CMU scan on 2026-11-27: page 389 says a unit fires when the algebraic sum of its excitatory and inhibitory inputs reaches its threshold. F25 writes that threshold as a bias and uses the later textbook error-correction update on two inputs."
 
 - id: minsky-papert-1969
   kind: book

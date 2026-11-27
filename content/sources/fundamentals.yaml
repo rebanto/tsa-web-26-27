@@ -32,7 +32,7 @@
   year: 1966
   container: Communications of the ACM, vol. 9, no. 1, pp. 36–45
   url: https://courses.cs.umbc.edu/471/papers/weizenbaum.eliza.1966.pdf
-  usedIn: [f1-rules-learned-eras]
+  usedIn: [f1-rules-learned-eras, f25-early-ai]
   accessed: "2026-11-26"
   verified: true
   note: "Planned for F1 (ELIZA rule-based demo). Verified by Codex (agent) 2026-11-23 at the team lead's request: Opened the original paper (Purdue scan), confirming the January 1966 issue, pages 36–45, keyword-triggered decomposition and templates that reassemble replies."

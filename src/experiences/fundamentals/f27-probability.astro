@@ -1,0 +1,12 @@
+---
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { ProbabilityExercise } from "../../figures/FoundationExercises";
+
+type Props = ComponentProps<typeof ShortLesson>;
+---
+
+<ShortLesson {...Astro.props}>
+  <slot />
+  <ProbabilityExercise slot="figure" client:visible />
+</ShortLesson>

@@ -63,4 +63,11 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   transformer: "The Transformer pipeline",
   attention: "Attention: queries, keys and values",
   "reply-probability": "Likely text vs. checked facts",
+  "perceptron-learning": "Perceptron learning",
+  "training-labels": "Training labels",
+  "conditional-probability": "Conditional probability",
+  "training-vs-inference": "Training and inference",
+  "pixel-values": "Pixel values",
+  "image-distance": "Image classification by distance",
+  "box-overlap": "Bounding box overlap",
 };
