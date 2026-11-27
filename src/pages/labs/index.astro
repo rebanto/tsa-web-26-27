@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import { cardClass } from "../../components/ui/card";
+
+const labs = [
+  { path: "transformer", title: "Transformer Explorer", description: "Follow a real prompt from tokens through attention to the next-token draw." },
+  { path: "gradient", title: "Gradient landscape", description: "Roll down a 3D loss surface and change the way a model learns." },
+];
+---
+
+<Base title="Labs" description="Explore how AI works with interactive experiments.">
+  <div data-ui class="py-8 sm:py-12">
+    <h1 class="text-4xl sm:text-5xl font-bold leading-[1.05] tracking-[-0.03em]">Labs</h1>
+    <p class="mt-2 text-lg text-muted-foreground">Explore how AI works with interactive experiments.</p>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+      {labs.map((lab) => (
+        <li class={cardClass.link}>
+          <h2 class="text-xl font-bold"><a href={`/labs/${lab.path}/`} class={cardClass.stretched}>{lab.title} <span aria-hidden="true">→</span></a></h2>
+          <p class="mt-2 text-muted-foreground">{lab.description}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

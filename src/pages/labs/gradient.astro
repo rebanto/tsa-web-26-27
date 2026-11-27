@@ -1,0 +1,87 @@
+---
+// cspell:ignore mlcc
+import LabPage from "../../components/labs/LabPage.astro";
+import { buttonVariants } from "../../components/ui/button";
+import { LINE_POINTS } from "../../figures/f18-loss";
+import { landscapes, startingPoint } from "../../labs/gradient-math";
+import { defaultAngle, landscapeScene } from "../../labs/gradient-scene";
+
+const surface = landscapes.line;
+const initial = startingPoint(surface, surface.start);
+const scene = landscapeScene(surface, defaultAngle);
+const control = buttonVariants({ variant: "outline" });
+---
+
+<LabPage title="Gradient landscape" description="Roll down a 3D loss surface and see how a model learns from its mistakes.">
+  <div data-gradient class="lab-workbench">
+    <figure class="lab-viewport">
+      <div class="lab-figure-head">
+        <strong data-surface-title>{surface.label}</strong>
+        <span class="lab-copy">Height = loss</span>
+      </div>
+      <svg viewBox="0 0 600 335" aria-hidden="true">
+        <g data-mesh set:html={scene.mesh} />
+        <g data-trail set:html={scene.trail([initial])} />
+      </svg>
+      <figcaption class="lab-figure-foot">
+        <span>Step <code data-step>0</code></span>
+        <span>Loss <code data-loss>{initial.loss.toFixed(3)}</code></span>
+        <span>Position <code data-position>{surface.start.map((n) => n.toFixed(2)).join(", ")}</code></span>
+      </figcaption>
+    </figure>
+
+    <section class="lab-controls" aria-labelledby="descent-title">
+      <h2 id="descent-title">Set up a run</h2>
+      <p class="lab-copy text-sm" data-surface-description>{surface.description}</p>
+      <fieldset class="lab-form border-0 p-0 m-0" disabled data-controls aria-label="Gradient controls">
+        <div>
+          <label for="landscape">Surface</label>
+          <select id="landscape" data-surface>
+            {Object.entries(landscapes).map(([id, candidate]) => <option value={id}>{candidate.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="lab-field-label" for="rate">Learning rate <span class="lab-number" data-rate-value>{surface.rate}</span></label>
+          <input id="rate" data-rate type="range" min="0.005" max="1.5" step="0.005" value={surface.rate} />
+          <label class="lab-field-label" for="momentum">Momentum <span class="lab-number" data-momentum-value>0</span></label>
+          <input id="momentum" data-momentum type="range" min="0" max="0.95" step="0.05" value="0" />
+        </div>
+        <fieldset>
+          <legend>Start position</legend>
+          <div class="lab-field-row">
+            {([0, 1] as const).map((i) => <div>
+              <label class="lab-field-label" for={`start-${i}`}><span data-axis={i}>{surface.axes[i]}</span><span class="lab-number" data-start-value={i}>{surface.start[i]}</span></label>
+              <input id={`start-${i}`} data-start={i} type="range" min={surface.bounds[i][0]} max={surface.bounds[i][1]} step="0.1" value={surface.start[i]} />
+            </div>)}
+          </div>
+        </fieldset>
+        <div class="lab-actions">
+          <button type="button" class={buttonVariants({})} data-run>Run descent</button>
+          <button type="button" class={control} data-one-step>Step</button>
+          <button type="button" class={control} data-reset>Reset</button>
+        </div>
+        <div class="lab-actions" aria-label="Rotate surface">
+          <button type="button" class={control} data-rotate="-1">← Rotate</button>
+          <button type="button" class={control} data-rotate="1">Rotate →</button>
+        </div>
+      </fieldset>
+      <p data-status class="lab-hint" role="status">Try a step, then compare the loss.</p>
+      <noscript><p>Enable JavaScript to run the descent and rotate the surface.</p></noscript>
+    </section>
+  </div>
+
+  <details class="lab-notes">
+    <summary>How this works</summary>
+    <p>The ball marks the current pair of values. The gradient tells how quickly the loss rises along each axis.</p>
+    <p>Each step subtracts the gradient times the learning rate. Momentum carries a fraction of the previous move forward.</p>
+    <p>The line fit uses <code>y = slope × x + intercept</code>. It minimizes the average squared error on these made-up points:</p>
+    <p class="lab-number">{LINE_POINTS.map(({ x, y }) => `(${x}, ${y})`).join(" · ")}</p>
+    <p>Continue with <a href="/fundamentals/f18-loss-gradient-descent/">F18 Loss and gradient descent</a> or <a href="/fundamentals/f20-backpropagation/">F20 Backpropagation</a>.</p>
+    <p><a href="/references/#google-mlcc-gradient-descent">Source for gradient descent</a></p>
+  </details>
+</LabPage>
+
+<script>
+  import { mountLab } from "../../labs/mount";
+  mountLab("[data-gradient]", () => import("../../labs/gradient-client"));
+</script>

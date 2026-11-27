@@ -1,0 +1,11 @@
+- id: gpt2-small
+  kind: web
+  title: GPT-2 Small model card
+  authors: [OpenAI]
+  organizationAuthors: [OpenAI]
+  container: Hugging Face
+  url: https://huggingface.co/openai-community/gpt2
+  accessed: "2026-11-27"
+  usedIn: [site]
+  verified: true
+  note: "The model card describes GPT-2 Small, the English text completion model used by Transformer Explorer."

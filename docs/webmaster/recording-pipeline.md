@@ -88,6 +88,12 @@ The Claude agent ran it once, downloading the pinned weights first, with 14.9 GB
 
 At 0.2 all fifteen draws matched the greedy reply. At 1, the learn prompt gave `are engaged.` three times, `be inspired.` and `understand the material.`; the other two prompts varied only by a final period. At T = 1 the learn and Paris scans repeat the first-batch F1 and F3 captures of the same prompts: the same tokens and displayed percentages, with log probabilities within 1.2 × 10⁻⁵. That gap is float32 rounding between separate runs on the CPU; it is not bit-for-bit like the same-day re-run noted above.
 
+## Transformer Explorer trace
+
+The lab uses GPT-2 Small at `607a30d783dfa663caf39e06633721c8d4cfcd7e`. The runner reuses the pinned local loader and runs one CPU float32 forward pass with eager attention. The prompt is `The keys to the cabinet`, sent as plain text without a chat template. From a cache containing that exact revision, run `python scripts/recordings/transformer-trace.py` to print the plan or add `--execute` to record it. The runner is offline and refuses to overwrite an artifact or receipt.
+
+The provenance JSON holds token IDs, the first eight coordinates of the token embeddings and layer 1 MLP outputs, four attention matrices, and the six highest scores with their original probabilities. The binary sidecar holds the entire vocabulary as little-endian float32 scores followed by the JSON array of decoded display strings. Its SHA-256 is in the trace. The page fetches the sidecar when the learner opens Chances, then recalculates the full softmax locally.
+
 ## Calibration checks (retired 2026-11-25)
 
 The team lead retired calibration on 2026-11-25, following the 2026-11-24 rework that removed the confidence prompts and the Progress calibration chart. The site no longer asks learners how sure they are, no lesson check carries `confidence: true`, and nothing on the site reads a model's answers to our checks. The `npm run record -- --calibration` command, its recorder, the model-answer contract and the validation that required a calibration answer for every shipped confidence check were removed. F5 and T5 had been held as drafts only for that requirement; they shipped the same day without a calibration capture.
