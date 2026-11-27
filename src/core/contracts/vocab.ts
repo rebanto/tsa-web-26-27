@@ -39,7 +39,7 @@ export const SECTION_INFO: Record<Section, { name: string; question: string; rol
   },
 };
 
-export const MECHANISMS = [
+export const RELEASE_MECHANISMS = [
   "rules-vs-learned",
   "learning-from-data",
   "convolution",
@@ -57,6 +57,18 @@ export const MECHANISMS = [
   "decision-trees",
   "nearest-neighbors",
   "regularization",
+] as const;
+
+// New lessons can register their own mechanisms while they undergo review.
+export const MECHANISMS = [
+  ...RELEASE_MECHANISMS,
+  "perceptron-learning",
+  "training-labels",
+  "conditional-probability",
+  "training-vs-inference",
+  "pixel-values",
+  "image-distance",
+  "box-overlap",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;
