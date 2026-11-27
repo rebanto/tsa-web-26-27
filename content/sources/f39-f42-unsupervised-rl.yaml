@@ -21,7 +21,7 @@
   accessed: "2026-11-27"
   usedIn: [f39-hierarchical-clustering]
   verified: true
-  note: "Codex checked the distance criterion on 2026-11-27. The cut keeps points together if their height of joining is at most the threshold. Reviewer (Claude) re-opened it on 2026-11-27: the distance criterion allows no greater a cophenetic distance than t, so a merge exactly at the cut is kept."
+  note: "Codex checked the distance criterion on 2026-11-27. The cut keeps points together if their height of joining is at most the threshold. Reviewer (Claude) re-opened it on 2026-11-27: its distance criterion keeps points together when they join at a height no greater than the threshold t, so a merge exactly at the cut is kept."
 
 - id: chandola-anomaly-survey
   kind: paper
