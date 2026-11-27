@@ -61,21 +61,14 @@ sources: [goodfellow-bengio-courville-2016, montufar-2014, telgarsky-2016]
 terms: [Deep learning]
 ---
 
-<!-- step: Deep means many layers -->
+[Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] What can a stack of layers do that one layer needs more neurons to do?
 
-[Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] Why not one very wide layer instead?
-
-Here every layer uses two ReLU neurons, the kind you met in [Layers & activations](/fundamentals/f17-layers-activations/). Together they make a triangle: 0 goes to 0, 0.5 goes to 1, and 1 goes back to 0. The next layer applies that same fold to the result. [@telgarsky-2016]
+Each layer uses 2 ReLU neurons. Together they make a triangle: 0 goes to 0, 0.5 goes to 1, and 1 goes to 0. The next layer folds the result in the same way. [@telgarsky-2016]
 
 <!-- figure -->
 
-<!-- step: Try it -->
+Pick 1 to 5 layers and count the straight pieces. Move the slider to follow one input through the layers.
 
-1. Pick 1, 2, 3, 4 and 5 layers. Compare the number of straight pieces each time.
-2. Follow one input with the slider. Each layer’s output is the next layer’s input.
+Each fold doubles the pieces. 5 layers with 10 neurons make 32 pieces. With one input and one layer, each ReLU neuron can bend the line once. That layer needs at least 31 neurons to make 32 pieces. Stacking layers can save neurons for some patterns. [@montufar-2014] [@telgarsky-2016] [@goodfellow-bengio-courville-2016]
 
-<!-- step: Why depth helps -->
-
-Each fold doubles the straight pieces. Five layers with ten neurons total make 32 pieces. One layer with one input can bend at most once per ReLU neuron, so it would need at least 31 neurons for 32 pieces. Researchers have shown how stacking layers can save neurons for some patterns. [@montufar-2014] [@telgarsky-2016] [@goodfellow-bengio-courville-2016]
-
-We set these weights by hand. A real network has to find its weights by training, and a network that could draw a pattern may still fail to learn it from data. [@goodfellow-bengio-courville-2016]
+We picked these weights by hand. A real network finds weights by training. Even a network that can draw a pattern may fail to learn it from data. [@goodfellow-bengio-courville-2016]

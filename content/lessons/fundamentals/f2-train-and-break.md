@@ -69,24 +69,14 @@ sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning", Classifier, Log loss]
 ---
 
-<!-- step: Setup -->
+Each dot is a sample headline we wrote. The filter measures how many words use ALL CAPS and how many “!” marks appear. It calls headlines on one side of its line clickbait.
 
-Each dot on the chart is a headline. The model never reads the words. It measures two things: how much of the headline is in ALL CAPS, and how many "!" marks it has. Then it draws a fence and calls every dot on one side clickbait.
-
-Nobody wrote a rule saying where the fence goes. The model has weights, numbers that set how much each measurement counts. It starts with every weight at zero and nudges them, step by step, to give the training labels higher probabilities ([Jurafsky and Martin](/references/#jurafsky-martin-slp)). That's [machine learning](/cheat-sheet/#term-machine-learning): the examples shape what it learns.
-
-<!-- step: Procedure -->
-
-1. **Tap a dot** on the chart and flip its label. Watch the fence move.
-2. **Break it.** Pick a way to damage the training data, predict what happens, then run it 20 times.
-3. **Type your own headline** and see which side of the fence it lands on.
+Machine learning uses examples to adjust a model. Here, weights set how much each measurement counts. They start at zero and change in small steps to give the training labels higher chances. [@jurafsky-martin-slp]
 
 <!-- figure -->
 
-<!-- step: Observations -->
+Flip a dot’s label and watch the line move. Then pick a way to break the training data and run it 20 times. Type a headline to see where it lands.
 
-A model can score well on training headlines and miss new ones. [Jurafsky and Martin](/references/#jurafsky-martin-slp) describe testing on examples held back from training.
+Test on headlines the model has never seen. It can score well on training headlines and still miss new ones. Log loss scores the chances the model gives. Lower is better, and confident mistakes cost more. [@jurafsky-martin-slp]
 
-Watch the [log loss](/cheat-sheet/#term-log-loss), too. It scores the model's probabilities, and lower is better. It penalizes confident mistakes more heavily, which a right-or-wrong count can hide.
-
-The classifier above trains on headline samples we wrote for this lesson. Two headlines with no ALL-CAPS words or "!" marks look identical to this model. Figure 4.2b, below, shows the same problem in 2,459 real news posts. Many clickbait posts and many normal posts have zero ALL-CAPS words and zero "!" marks, so a fence on these two measurements has to give them all one label. That's why the bench uses samples. [@webis-clickbait-17]
+In 2,459 real Webis posts, many clickbait and normal posts share the same measurements: zero ALL-CAPS words and zero “!” marks. The filter has to give them the same label. That overlap is why the demo starts with sample headlines. [@webis-clickbait-17]
