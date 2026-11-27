@@ -68,9 +68,9 @@ const sub = "text-base text-muted-foreground";
         <p class="max-w-[34rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
           Run real models in your browser. Catch their mistakes. Decide how AI should be used.
         </p>
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
           <StartButton client:load path={path} />
-          <a class="inline-flex h-12 items-center text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline" href="/progress/?profile=sample">
+          <a class="inline-flex h-11 items-center self-start text-sm font-semibold sm:h-12 text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline" href="/progress/?profile=sample">
             Or see a sample student
           </a>
         </div>

@@ -22,6 +22,17 @@ const ROWS = 4;
 /** Words shown in the sentence line before older ones fold into "…". */
 const SHOWN_WORDS = 7;
 
+/** A weighted draw: each option's chance is its count over the row total. */
+function weightedDraw(options: readonly MarkovTransition[], rng: () => number = Math.random): string {
+  const total = options.reduce((sum, o) => sum + o.count, 0);
+  let r = rng() * total;
+  for (const option of options) {
+    r -= option.count;
+    if (r <= 0) return option.nextWord;
+  }
+  return options[0]!.nextWord;
+}
+
 export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
   const id = useId();
   const model = useMemo(() => buildMarkovModel(CORPUS), []);
@@ -46,18 +57,9 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
     setAnnounce(next?.length ? `Added “${word}”. ${next.length} possible next ${next.length === 1 ? "word" : "words"}.` : `Added “${word}”. The model never saw a word after it.`);
   }
 
-  /** A weighted draw: each option's chance is its count over the row total. */
   function draw() {
     if (!options.length) return;
-    let r = Math.random() * total;
-    let chosen = options[0]!.nextWord;
-    for (const option of options) {
-      r -= option.count;
-      if (r <= 0) {
-        chosen = option.nextWord;
-        break;
-      }
-    }
+    const chosen = weightedDraw(options);
     setDrawn(chosen);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     timer.current = window.setTimeout(() => add(chosen), reduce ? 0 : 450);

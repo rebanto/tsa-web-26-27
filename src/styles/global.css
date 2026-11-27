@@ -151,7 +151,7 @@
    * lesson frame) starts from Tailwind's reset and is styled by utilities,
    * except inside .prose, which brings these defaults back.
    */
-  :where(h1, h2, h3, h4):not(:where([data-ui] *)), .prose :where(h1, h2, h3, h4) {
+  :is(h1, h2, h3, h4):not(:where([data-ui], [data-ui] *)), .prose :where(h1, h2, h3, h4) {
     font-weight: var(--weight-heading);
     line-height: var(--leading-heading);
     letter-spacing: var(--tracking-heading);
@@ -159,31 +159,31 @@
     text-wrap: balance;
     color: var(--foreground);
   }
-  :where(h1):not(:where([data-ui] *)), .prose :where(h1) {
+  :is(h1):not(:where([data-ui], [data-ui] *)), .prose :where(h1) {
     font-size: var(--step-4);
     font-weight: 700;
     letter-spacing: var(--tracking-display);
     line-height: 1.1;
     margin-bottom: 1rem;
   }
-  :where(h2):not(:where([data-ui] *)), .prose :where(h2) { font-size: var(--step-3); }
-  :where(h3):not(:where([data-ui] *)), .prose :where(h3) { font-size: var(--step-2); line-height: var(--leading-tight); }
-  :where(h4):not(:where([data-ui] *)), .prose :where(h4) { font-size: var(--step-1); line-height: var(--leading-tight); letter-spacing: 0; }
+  :is(h2):not(:where([data-ui], [data-ui] *)), .prose :where(h2) { font-size: var(--step-3); }
+  :is(h3):not(:where([data-ui], [data-ui] *)), .prose :where(h3) { font-size: var(--step-2); line-height: var(--leading-tight); }
+  :is(h4):not(:where([data-ui], [data-ui] *)), .prose :where(h4) { font-size: var(--step-1); line-height: var(--leading-tight); letter-spacing: 0; }
 
-  :where(p, ul, ol, dl):not(:where([data-ui] *)), .prose :where(p, ul, ol, dl) {
+  :is(p, ul, ol, dl):not(:where([data-ui], [data-ui] *)), .prose :where(p, ul, ol, dl) {
     margin: 0 0 1rem;
   }
-  :where(p, ul, ol):not(:where([data-ui] *)), .prose :where(p, ul, ol) {
+  :is(p, ul, ol):not(:where([data-ui], [data-ui] *)), .prose :where(p, ul, ol) {
     max-width: var(--measure);
   }
-  :where(p):not(:where([data-ui] *)), .prose :where(p) { text-wrap: pretty; }
-  :where(ul, ol):not(:where([data-ui] *)), .prose :where(ul, ol) { padding-left: 1.25em; }
-  :where(ul):not(:where([data-ui] *)), .prose :where(ul) { list-style: disc; }
-  :where(ol):not(:where([data-ui] *)), .prose :where(ol) { list-style: decimal; }
+  :is(p):not(:where([data-ui], [data-ui] *)), .prose :where(p) { text-wrap: pretty; }
+  :is(ul, ol):not(:where([data-ui], [data-ui] *)), .prose :where(ul, ol) { padding-left: 1.25em; }
+  :is(ul):not(:where([data-ui], [data-ui] *)), .prose :where(ul) { list-style: disc; }
+  :is(ol):not(:where([data-ui], [data-ui] *)), .prose :where(ol) { list-style: decimal; }
   .prose :where(li + li) { margin-top: 0.25rem; }
   .prose > :last-child { margin-bottom: 0; }
 
-  :where(a):not(:where([data-ui] *)), .prose :where(a), a.link {
+  :is(a):not(:where([data-ui], [data-ui] *)), .prose :where(a), a.link {
     color: var(--primary);
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
@@ -191,23 +191,23 @@
     text-underline-offset: 0.2em;
     transition: text-decoration-color var(--duration-1) ease;
   }
-  :where(a):not(:where([data-ui] *)):hover, .prose :where(a):hover, a.link:hover {
+  :is(a):not(:where([data-ui], [data-ui] *)):hover, .prose :where(a):hover, a.link:hover {
     text-decoration-color: currentColor;
   }
 
-  :where(code):not(:where(pre *)) {
+  code:not(:where(pre *)) {
     padding: 0.05em 0.3em;
     border-radius: var(--radius-1);
     background: var(--muted);
   }
-  :where(pre) {
+  pre {
     overflow-x: auto;
     padding: 0.75rem 1rem;
     background: var(--muted);
     border-radius: var(--radius-2);
     line-height: 1.5;
   }
-  :where(kbd) {
+  kbd {
     display: inline-grid;
     place-items: center;
     min-width: 1.5em;
@@ -221,7 +221,7 @@
     font-size: 0.75em;
     line-height: 1;
   }
-  :where(hr):not(:where([data-ui] *)) {
+  :is(hr):not(:where([data-ui], [data-ui] *)) {
     border-top: 1px solid var(--border);
     margin: 2rem 0;
   }

@@ -21,8 +21,8 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div data-slot="card-header" className={cn("flex flex-col gap-1", className)} {...props} />;
 }
-export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 data-slot="card-title" className={cn(cardClass.title, className)} {...props} />;
+export function CardTitle({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+  return <h3 data-slot="card-title" className={cn(cardClass.title, className)} {...props}>{children}</h3>;
 }
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return <p data-slot="card-description" className={cn(cardClass.description, className)} {...props} />;
