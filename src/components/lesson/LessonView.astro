@@ -24,6 +24,7 @@ import F4ContextWindow from "../../figures/F4ContextWindow.astro";
 import F5Temperature from "../../figures/F5Temperature.astro";
 import { F10Search } from "../../figures/F10Search";
 import { F6KMeans } from "../../figures/F6KMeans";
+import { SupervisedDemo } from "../../figures/SupervisedDemo";
 import E5BiasCases from "../../figures/E5BiasCases.astro";
 import { E6Receipt } from "../../figures/E6Receipt";
 import { recordedOutput } from "../../core/recorded";
@@ -77,6 +78,7 @@ const fan: Omit<NextTokenFanProps, "children" | "comparison"> | undefined = reco
 };
 // `[@source-id]` in the prose becomes a numbered source note (margin note from 900px).
 const prose = citeSourcesInHtml(await Astro.slots.render("default"), findSource, `${lesson.section}/${lesson.id}.md`);
+const isSupervised = figure.composition === "custom" && figure.component === "SupervisedDemo";
 const figLabel = figureLabel(figure);
 const proseSteps = splitProse(prose);
 ---
@@ -87,9 +89,9 @@ const proseSteps = splitProse(prose);
   </header>
 
   {lesson.predict && (
-    <section class="mx-auto w-full max-w-[42rem]" id="step-predict" aria-label="Predict">
+    <section class="mx-auto w-full max-w-[42rem]" id="step-predict" aria-label="Predict" tabindex="-1">
       {lesson.predictChoices ? (
-        <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+        <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice={isSupervised} />
       ) : (
         <p class="callout"><strong class="callout__label">Predict first.</strong> {lesson.predict}</p>
       )}
@@ -154,6 +156,8 @@ const proseSteps = splitProse(prose);
                     <F10Search client:visible lessonId={lesson.id} />
                   ) : figure.component === "F6KMeans" ? (
                     <F6KMeans client:load lessonId={lesson.id} />
+                  ) : isSupervised ? (
+                    <SupervisedDemo client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
                   ) : figure.component === "E5BiasCases" ? (
                     <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
                   ) : figure.component === "E6Receipt" ? (

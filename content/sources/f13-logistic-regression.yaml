@@ -1,0 +1,12 @@
+# cspell:ignore scikit mlcc
+- id: google-mlcc-sigmoid
+  kind: web
+  title: "Logistic regression: Calculating a probability with the sigmoid function"
+  authors: [Google]
+  organizationAuthors: [Google]
+  container: Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course/logistic-regression/sigmoid-function
+  accessed: "2026-11-27"
+  usedIn: [f13-logistic-regression]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-27. Checked the linear score, sigmoid equation and graph showing that the output approaches 0 and 1."
