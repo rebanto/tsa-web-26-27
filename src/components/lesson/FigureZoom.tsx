@@ -21,8 +21,7 @@ export function FigureZoom({ label, number, children }: { label: string; number:
       ref={frame}
       open
       className="figure-zoom"
-      role={expanded ? undefined : "presentation"}
-      aria-labelledby={expanded ? "lesson-figure-caption" : undefined}
+      aria-labelledby="lesson-figure-caption"
       onCancel={(event) => {
         event.preventDefault();
         setModal(false);
