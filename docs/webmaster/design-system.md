@@ -135,6 +135,7 @@ Older classes (`.button`, `.chip`, `.option`, `.mc-option`, `.check-card`, `.she
 - **Phone tab bar** (static, below 900px): Learn, Bench, Puzzles, Progress, More. More opens a sheet with Cheat sheet, References, About.
 - **Lesson bar**: only on lessons. Breadcrumb ("Fundamentals / Lesson 3 of 11") and the one **Details** button.
 - **Footer**: one sentence on how the site was made, two short link lists, the "Outline AI-written examples" switch.
+- `.ui-isolate`: put it on a wrapper when new `[data-ui]` markup sits inside an older page whose unlayered CSS would override utilities (the lesson outro uses it).
 - `[data-ui]` marks markup styled only by utilities. Outside it (and inside `.prose`) element defaults for headings, paragraphs, lists and links still apply, so older pages and lesson prose keep their rhythm.
 
 ## 4. Page templates

@@ -1066,3 +1066,26 @@ html:has(.sheet[open]) {
   60% { transform: scale(1.05); }
   100% { transform: none; }
 }
+
+/*
+ * .ui-isolate: new UI placed inside an older page (the lesson outro sits inside
+ * each experience's <article>). Older experience CSS is unlayered, so rules like
+ * `.fx-desk h2` would beat Tailwind utilities. Inside .ui-isolate, [data-ui]
+ * elements roll those properties back to the layered (utility) values.
+ * The check engine inside it isn't [data-ui], so it keeps its own styles.
+ */
+.ui-isolate.ui-isolate :is([data-ui], [data-ui] *) {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+  letter-spacing: revert-layer;
+  color: revert-layer;
+  margin: revert-layer;
+  padding: revert-layer;
+  max-width: revert-layer;
+  border: revert-layer;
+  background: revert-layer;
+  text-transform: revert-layer;
+  text-decoration: revert-layer;
+  list-style: revert-layer;
+}
