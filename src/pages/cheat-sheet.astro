@@ -13,6 +13,7 @@ import "../styles/lesson-graph.css";
 import { glossary, lessons } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { buttonVariants } from "../components/ui/button";
+import { glossarySlug as slug } from "../core/knowledge-graph";
 
 const all = lessons();
 const graphLessons = all.map(({ data, url }) => ({
@@ -24,11 +25,6 @@ const bySection = SECTIONS.map((section) => ({
   list: all.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order),
 })).filter((g) => g.list.length > 0);
 const terms = [...glossary()].sort((a, b) => a.term.localeCompare(b.term));
-const slug = (t: string) =>
-  t
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 const lessonById = new Map(all.map((l) => [l.data.id, l]));
 /** A–Z: each letter that starts a term links to its first term. */
 const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${slug(t.term)}`])).entries()];
