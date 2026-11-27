@@ -25,7 +25,7 @@ export function E3Replay({ sourceHref }: { sourceHref: string }) {
       <div className="replay__designs" role="group" aria-label="Support-desk design">
         {DESIGNS.map((d, i) => (
           <button key={d.id} type="button" className="replay__design" aria-pressed={current === d.id} aria-controls={`${id}-run`} onClick={() => pick(d.id)}>
-            <span className="replay__n mono">{i + 1}</span>
+            <span className="replay__n">{i + 1}</span>
             <span className="replay__name">{d.name}</span>
             {d.real && <span className="replay__real">What happened</span>}
           </button>
