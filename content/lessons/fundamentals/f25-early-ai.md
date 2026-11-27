@@ -40,7 +40,7 @@ checks:
     type: multiple-choice
     prompt: "Why does teaching “Left only” also change the answer for “Both off”?"
     payload:
-      options: ["The update changes the bias used on every input","Both lights turn on","Training changes only the right weight"]
+      options: ["The update changes the bias used on every input","The left weight counts even when the left light is off","Training changes only the right weight"]
       answer: 0
     explanation: "Both off adds zero from the lights, so its score is the bias. The bias rises from −1 to 0 and reaches the yes cutoff."
     sources: [rosenblatt-1958]
@@ -64,4 +64,4 @@ Frank Rosenblatt described the perceptron in 1958. Its connections could change 
 
 Try a small perceptron on a made-up task with two lights. An off light is 0 and an on light is 1. Multiply each light by its [weight](/cheat-sheet/#term-weight), then add the two products and a starting value called the bias. A score of zero or higher means yes.
 
-Teach “Left only” as yes. The machine missed that example, so it adds 1 to the left weight and the bias. The right light was off, so its weight stays put. Now try “Both off.” If the task says yes only when the left light is on, that update fixed one answer and broke another. Try the [ELIZA activity](/fundamentals/f1-rules-learned-eras/) to see what changes when you edit a written rule.
+Teach “Left only” as yes. The machine missed that example, so it adds 1 to the left weight and the bias. The right light was off, so its weight stays put. Now try “Both off.” It flips to yes, though no light is on. If the goal is yes only when the left light is on, that one update fixed one answer and broke another. Try the [ELIZA activity](/fundamentals/f1-rules-learned-eras/) to see what changes when you edit a written rule.
