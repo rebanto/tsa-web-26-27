@@ -10,7 +10,9 @@ import { useEffect, useRef, useState } from "react";
 import { SITE } from "../../config/site";
 import type { Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
-import { useHighlightAi, useProgressEvents } from "../../core/client-store";
+import { getClientStore, useDemoAccount, useHighlightAi, useProgressEvents } from "../../core/client-store";
+import type { ProgressEvent } from "../../core/contracts/events";
+import { Button, buttonVariants } from "../ui/button";
 import { cn } from "@/lib/utils";
 
 export interface SiteLessonRef {
@@ -56,8 +58,8 @@ function Ring({ value, max }: { value: number; max: number }) {
  * Header progress: a ring for lessons done and the running XP. When XP goes
  * up (an answer just counted) the number pops once, to confirm, then settles.
  */
-export function ProgressChip({ siteLessons }: { siteLessons: SiteLessonRef[] }) {
-  const { events, activeProfile } = useProgressEvents();
+export function ProgressChip({ siteLessons, initialEvents }: { siteLessons: SiteLessonRef[]; initialEvents: readonly ProgressEvent[] }) {
+  const { events, activeProfile } = useProgressEvents(initialEvents);
   const counts = completion(events, siteLessons);
   const done = counts.fundamentals.done + counts.tools.done + counts.ethics.done;
   const total = counts.fundamentals.total + counts.tools.total + counts.ethics.total;
@@ -71,12 +73,12 @@ export function ProgressChip({ siteLessons }: { siteLessons: SiteLessonRef[] }) 
   return (
     <a
       href="/progress/"
-      className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-semibold text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-10"
+      className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-2 text-sm font-semibold whitespace-nowrap text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-10 sm:px-3"
     >
       <Ring value={done} max={total} />
-      <span className="tabular-nums">{done}/{total}</span>
+      <span className="tabular-nums" aria-hidden="true">{done}/{total}</span>
       <span className="h-4 w-px bg-border" aria-hidden="true" />
-      <span key={bumped} className={cn("tabular-nums text-reward-ink", bumped > 0 && "animate-pop")}>
+      <span key={bumped} aria-hidden="true" className={cn("tabular-nums", xp > 0 && "text-reward-ink", bumped > 0 && "animate-pop")}>
         {xp.toLocaleString("en-US")} XP
       </span>
       <span className="sr-only">
@@ -84,6 +86,77 @@ export function ProgressChip({ siteLessons }: { siteLessons: SiteLessonRef[] }) 
         {done} of {total} lessons done, {xp} XP. Open Progress
       </span>
     </a>
+  );
+}
+
+export function AccountMenu() {
+  const demo = useDemoAccount();
+  const name = demo ? "Demo Student" : "Guest";
+  const [confirm, setConfirm] = useState<"demo" | "guest" | null>(null);
+  const [message, setMessage] = useState("");
+  const menu = useRef<HTMLDetailsElement>(null);
+  const trigger = useRef<HTMLElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (confirm) confirmButton.current?.focus();
+  }, [confirm]);
+
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) menu.current.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
+
+  const close = () => {
+    if (menu.current) menu.current.open = false;
+    trigger.current?.focus();
+  };
+
+  const reset = () => {
+    const seed = confirm === "demo";
+    getClientStore().resetAccount(seed);
+    setMessage(seed ? "Demo progress restored." : "Guest progress is ready.");
+    close();
+  };
+
+  const item = "w-full justify-start";
+  return (
+    <details
+      className="relative"
+      ref={menu}
+      onToggle={(event) => { if (!event.currentTarget.open) setConfirm(null); }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && menu.current?.open) {
+          event.stopPropagation();
+          close();
+        }
+      }}
+    >
+      <summary
+        ref={trigger}
+        aria-label={`Account: ${name}`}
+        className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-muted text-sm font-bold hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:size-10 [&::-webkit-details-marker]:hidden"
+      >
+        <span aria-hidden="true">{demo ? "DS" : "G"}</span>
+      </summary>
+      <div className="absolute end-0 top-full z-50 mt-2 grid w-60 gap-2 rounded-xl bg-card p-3 shadow-float">
+        <p className="px-4 font-bold">{name}</p>
+        <hr className="border-border" />
+        {confirm ? <>
+          <p className="px-4 text-sm text-muted-foreground">This replaces progress saved in this browser.</p>
+          <Button variant="outline" ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</Button>
+          <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
+        </> : <>
+          <a className={cn(buttonVariants({ variant: "ghost" }), item)} href="/progress/">View progress</a>
+          <Button className={item} variant="ghost" onClick={() => setConfirm("demo")}>Reset demo</Button>
+          <Button className={item} variant="ghost" onClick={() => setConfirm("guest")}>Start fresh</Button>
+        </>}
+      </div>
+      <span role="status" className="sr-only">{message}</span>
+    </details>
   );
 }
 
