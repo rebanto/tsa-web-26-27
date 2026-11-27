@@ -75,30 +75,40 @@ terms: ["Five Ethical Lenses", Classifier, False positive, "Perplexity (text mea
 
 <!-- step: Face the flag -->
 
-Your teacher's screen says "likely AI." You wrote every sentence. What evidence would let you make your case?
+Your teacher's screen says "likely AI." You wrote every sentence. What evidence would help you make your case?
 
 <!-- step: Guess who wrote it -->
 
 1. Read the excerpt, then tap **A person** or **An AI model**.
 2. See where it came from.
-3. Try the next excerpt and see whether you still trust the same clues.
+3. Try the next one. Do you still trust the same clues?
 
 <!-- figure -->
 
 <!-- step: Compare the detector studies -->
 
-Liang and colleagues ran seven GPT detectors, tools that try to spot AI-written text, on two sets of human writing: 91 TOEFL essays, written for an English test by non-native speakers, and 88 U.S. eighth-grade essays. On the TOEFL essays, the detectors averaged about 61% [false positives](/cheat-sheet/#term-false-positive), meaning human writing labeled as AI. They seldom flagged the eighth-grade essays.[@liang-2023]
+A GPT detector is a tool that tries to spot AI-written text.
 
-Some detectors use [perplexity](/cheat-sheet/#term-perplexity-text-measure), a measure of how surprising text is to a language model. The TOEFL essays all seven detectors flagged were more predictable by that measure.[@liang-2023] Other detectors can learn different clues from labeled examples.[@al-ali-2026] A score alone can't tell you the writer's language background.
+Liang and colleagues ran seven of them on two sets of human writing. One was 91 TOEFL essays, written for an English test by non-native speakers. The other was 88 U.S. eighth-grade essays.[@liang-2023]
 
-A later Czech study found different results. It tested some detectors that worked without measuring how predictable the text was.[@al-ali-2026]
+On the TOEFL essays, the detectors averaged about 61% [false positives](/cheat-sheet/#term-false-positive), meaning human writing labeled as AI. They seldom flagged the eighth-grade essays.[@liang-2023]
+
+Some detectors use [perplexity](/cheat-sheet/#term-perplexity-text-measure), a measure of how surprising text is to a language model. The TOEFL essays that all seven detectors flagged were more predictable by that measure.[@liang-2023]
+
+Other detectors can learn different clues from labeled examples.[@al-ali-2026] A later Czech study tested some detectors that don't measure predictability and found different results.[@al-ali-2026] A score alone can't tell you the writer's language background.
 
 <!-- step: Choose evidence for a fair review -->
 
-A draft, a version history, or a conversation about a revision can show how a student worked. Ask what the student can share. Someone who wrote offline may have no version history.
+A draft, a version history, or a talk about a revision can show how a student worked. Ask what the student can share. Someone who wrote offline may have no version history.
 
-Sort the evidence in the locker below. Each card says what it can and can't show, and none of the bins is marked right.
+Sort the evidence below. Each card says what it can and can't show. No bin is marked right.
 
 <!-- step: Make your rulings -->
 
-Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your ruling. Who benefits and who bears the cost? Who agreed? What should the student disclose? Did AI replace the skill being tested? What evidence could you verify?
+You're the teacher. Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to rule.
+
+- Who benefits, and who bears the cost?
+- Who agreed?
+- What should the student disclose?
+- Did AI replace the skill being tested?
+- What evidence could you check?

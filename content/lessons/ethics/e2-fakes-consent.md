@@ -26,7 +26,7 @@ figure:
   config:
     steps:
       - heading: "Classroom scenario: a draft announcement"
-        fact: "A fictional school club wants an audio announcement in a student's voice. The student agreed to record one announcement for tomorrow's meeting. The club wants to use the file to generate reminders for the rest of the year."
+        fact: "A made-up school club wants an audio announcement in a student's voice. The student agreed to record one announcement for tomorrow's meeting. Now the club wants to use the file to generate reminders for the rest of the year."
         decision:
           prompt: "The club needs a reminder for next week. What would you do?"
           choices:
@@ -37,12 +37,12 @@ figure:
             - label: "Ask another club member to read it"
               reply: "The club can share a reminder without reusing the first student's voice. The new reader gets their own say."
       - heading: "Check the message"
-        fact: "A classmate forwards a clip saying the meeting moved. A familiar voice is a clue, but you can check the current message against the club's official calendar or ask its organizer through a channel you already use."
+        fact: "A classmate forwards a clip saying the meeting moved. A familiar voice is a clue, not proof. Check the club's official calendar, or ask the organizer through a channel you already use."
       - heading: "Real case: the New Hampshire primary"
-        fact: "On January 21, 2024, two days before the New Hampshire Democratic primary, voters received calls using a generated imitation of President Joe Biden's voice to discourage voting in that primary. The calls displayed a number associated with someone else."
+        fact: "On January 21, 2024, New Hampshire voters got calls in a generated imitation of President Joe Biden's voice. The calls tried to discourage voting in the state's Democratic primary two days later. They showed a number linked to someone else."
         source: fcc-lingo-2024
       - heading: "What the FCC investigated"
-        fact: "Lingo Telecom completed 3,978 calls and gave them its highest level of caller ID attestation. That attestation concerns the calling number. It does not establish who spoke or whether the message was true."
+        fact: "Lingo Telecom completed 3,978 calls and gave them its highest level of caller ID attestation. That attestation is about the calling number. It does not show who spoke or whether the message was true."
         source: fcc-lingo-2024
 checks:
   - id: e2-ruling-permission
@@ -73,22 +73,28 @@ sources: [fcc-lingo-2024, nist-genai-profile-2024, jia-2018-speech]
 terms: ["Five Ethical Lenses"]
 ---
 
+<!-- step: The case -->
+
+A school club wants to reuse a student's recorded voice. Later, a familiar voice tells you the meeting moved. When can you reuse a voice, and when can you trust one?
+
 <!-- step: Decide what the club can reuse -->
 
-1. Compare what the student agreed to with what the club now wants, then pick how to handle the next reminder.
+1. Compare what the student agreed to with what the club now wants. Pick how to handle the next reminder.
 2. Follow a forwarded clip and decide how you'd check it.
-3. Open the New Hampshire case and see what the caller ID could tell voters.
+3. Open the New Hampshire case. See what caller ID could tell voters.
 
 <!-- figure -->
 
 <!-- step: Trace where the voice came from -->
 
-A voice generator learns patterns from examples of speech. Some systems pick up traits from a recording and use them to generate new speech.[@jia-2018-speech] A message can sound familiar even when the person you think you hear never said it.[@nist-genai-profile-2024]
+A voice generator learns patterns from examples of speech. Some systems pick up traits from a recording and use them to make new speech.[@jia-2018-speech] A message can sound familiar even when that person never said it.[@nist-genai-profile-2024]
 
-The New Hampshire calls used both a generated voice and misleading caller ID just before a primary.[@fcc-lingo-2024] Check the message through a source you can reach on your own.
+The New Hampshire calls used a generated voice and misleading caller ID just before a primary.[@fcc-lingo-2024] Check a message through a source you can reach on your own.
 
 <!-- step: Check the scope of consent -->
 
-Permission to play one recording for one meeting covers that message and audience. If the club wants to generate new words in the student's voice, ask what those words will be, who will hear them, how long the club can use them, and who can stop future use.
+Permission to play one recording at one meeting covers that message and that audience. Suppose the club wants new words in the student's voice. Ask what the words will be and who will hear them.
+
+Ask how long the club can use the clips and who can stop future use.
 
 Use Consent and Verification from the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your ruling.

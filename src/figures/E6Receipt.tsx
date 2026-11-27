@@ -51,7 +51,7 @@ function EnergyPart() {
   const [task, setTask] = useState<Filter>("all");
   return (
     <section className="receipt__part" aria-labelledby={`${name}-title`}>
-      <h3 className="receipt__title" id={`${name}-title`}>Part 1 · Electricity per use</h3>
+      <h3 className="receipt__title" id={`${name}-title`}>Electricity per use</h3>
       <fieldset className="receipt__filter">
         <legend>Highlight</legend>
         {[{ id: "all" as const, label: "All" }, ...TASKS].map((t) => (
@@ -61,7 +61,7 @@ function EnergyPart() {
           </label>
         ))}
       </fieldset>
-      <p className="receipt__cols mono" aria-hidden="true"><span>Item</span><span>Wh per use</span></p>
+      <p className="receipt__cols" aria-hidden="true"><span>Item</span><span>Wh per use</span></p>
       <ol className="receipt__lines">
         {ENERGY_LINES.map((line) => (
           <EnergyRow key={line.id} line={line} current={task === "all" || line.task === task || line.task === "scale"} />
@@ -115,7 +115,7 @@ function DataPart() {
   const cards = PRIVACY.filter((card) => card.account === account);
   return (
     <section className="receipt__part" aria-labelledby={`${name}-title`}>
-      <h3 className="receipt__title" id={`${name}-title`}>Part 2 · What happens to a chat</h3>
+      <h3 className="receipt__title" id={`${name}-title`}>What happens to a chat</h3>
       <fieldset className="receipt__filter">
         <legend>Signed in with</legend>
         {ACCOUNTS.map((a) => (
