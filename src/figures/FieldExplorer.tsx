@@ -25,8 +25,8 @@ const fields = [
     examples: [
       {
         title: "Edit a photo for a client",
-        task: "Designer Phil Pallen used Adobe Firefly to change a photo background for a client's site.",
-        check: "The designer compares the result with the brief and looks for awkward edges, lighting or colors.",
+        task: "Designer Phil Pallen used Generative Fill, in the Firefly beta, to change the background color of a banner on a client's homepage.",
+        check: "Before a client sees it, a designer compares the edit with what the client asked for and looks for awkward edges or colors.",
         source: { id: "adobe-design-firefly-2023", label: "Adobe's interview with Phil Pallen (2023)" },
       },
     ],
@@ -35,10 +35,10 @@ const fields = [
     label: "Law",
     examples: [
       {
-        title: "Sort documents for a case",
-        task: "Lawyers use software to sort large sets of documents by whether they respond to a request.",
-        check: "The lawyer checks whether the evidence answers the request and whether private material needs to be withheld.",
-        source: { id: "aba-opinion-512", label: "American Bar Association, Formal Opinion 512 (2024)" },
+        title: "Review documents for a case",
+        task: "The American Bar Association says AI tools may help lawyers with research, contract review and document review.",
+        check: "The lawyer checks the tool's work. A document review needs more checking than using the tool to brainstorm ideas.",
+        source: { id: "muchman-aba-512-2024", label: "The Bar Examiner on ABA Formal Opinion 512 (2024)" },
       },
     ],
   },
@@ -48,7 +48,7 @@ const fields = [
       {
         title: "Turn an interview into text",
         task: "The Associated Press allows AI to help transcribe interviews and translate text.",
-        check: "Before publishing a quote, a reporter listens to the original and checks the words and their meaning in context.",
+        check: "AP journalists review and edit the output before publishing. For a quote, that means checking the words against the recording.",
         source: { id: "ap-ai-newsroom-standards-2026", label: "Associated Press newsroom standards (2026)" },
       },
     ],

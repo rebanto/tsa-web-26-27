@@ -39,7 +39,7 @@ export function ModelExplorer() {
       <select id={id} className="input" value={priority} onChange={(event) => setPriority(event.target.value as Priority)}>
         {priorities.map(({ metric, label }) => <option key={metric} value={metric}>{label}</option>)}
       </select>
-      <p>Figures checked on <time dateTime={checkedOn}>{checkedOn}</time>. Prices in US dollars. Context limits rounded.</p>
+      <p>Figures checked on <time dateTime={checkedOn}>{checkedOn}</time>. Prices in US dollars. Context limits rounded. The GPT-5 models accept at most 272,000 input tokens of their 400,000.</p>
       <p className="visually-hidden" role="status">First in this ranking: {leaders.map(({ name }) => name).join(" and ")}.</p>
       <ul className="model-explorer__ranking" aria-label="Ranked models">
         {sorted.map((model) => {

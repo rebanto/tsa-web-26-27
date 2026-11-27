@@ -40,7 +40,7 @@ checks:
       answer: 0
     explanation: "The audio or official record can confirm the count. A second tool could repeat the same error, and clean formatting doesn't check the facts."
     sources: [ap-ai-newsroom-standards-2026]
-sources: [jumper-alphafold-2021, fda-idx-dr-2018, adobe-design-firefly-2023, aba-opinion-512, ap-ai-newsroom-standards-2026, github-copilot-inline, bls-software-testing, brynjolfsson-ai-at-work-2025]
+sources: [jumper-alphafold-2021, fda-idx-dr-2018, adobe-design-firefly-2023, muchman-aba-512-2024, ap-ai-newsroom-standards-2026, github-copilot-inline, bls-software-testing, brynjolfsson-ai-at-work-2025]
 ---
 
 <!-- step: Pick a job task -->

@@ -373,7 +373,7 @@
   checkedOn: "2026-11-27"
   usedIn: [e7-dilemmas-trade-offs]
   verified: true
-  note: "Describes automated removal at high confidence, queues for less certain cases, context-dependent bullying decisions and training on content reviewers' decisions."
+  note: "Describes automated removal at high confidence, queues for less certain cases, context-dependent bullying decisions and training on content reviewers' decisions. Independent re-check by Claude (reviewer agent, did not draft T6–T8 or E7), 2026-11-27: matched “In an instance where our systems are near-certain that content is breaking our rules, it may remove it”, “Where there is less certainty it will prioritize the content for teams to review”, bullying “can be extremely nuanced and contextual” and training data “from reviews done by our teams”."
 
 - id: doj-ai-hiring-2022
   kind: web
@@ -387,4 +387,4 @@
   checkedOn: "2026-11-27"
   usedIn: [e7-dilemmas-trade-offs]
   verified: true
-  note: "The screening and job-skills sections explain how face and voice analysis can exclude qualified applicants and describe accessible tests and reasonable accommodations."
+  note: "The screening and job-skills sections explain how face and voice analysis can exclude qualified applicants and describe accessible tests and reasonable accommodations. Independent re-check by Claude (reviewer agent, did not draft T6–T8 or E7), 2026-11-27: page dated 2022-05-12; matched facial and voice analysis screening out people “even if they are qualified for the job”, tests that “measure only the relevant skills and abilities”, and reasonable accommodations “including during the hiring process”."
