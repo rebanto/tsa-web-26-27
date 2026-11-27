@@ -1,0 +1,62 @@
+/*
+ * The Home warm-up (HomeWarmup.tsx): four "rules or learned?" cards that count
+ * toward real progress. It still uses the shared check classes (.choice-group,
+ * .check-bar, .check-reveal), so it is styled here rather than with utilities.
+ * It sits inside Home's [data-ui] area, so headings and paragraphs are set
+ * explicitly.
+ */
+.home-warmup .warmup.comp-box {
+  --control-h: var(--tap);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1.25rem;
+  border-radius: var(--radius-xl, 14px);
+}
+@media (min-width: 640px) {
+  .home-warmup .warmup.comp-box { padding: 1.5rem; }
+}
+.home-warmup .warmup__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.home-warmup .warmup__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.home-warmup .warmup__count,
+.home-warmup .warmup__ask,
+.home-warmup .warmup__next {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.home-warmup .warmup__item {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-2);
+  background: var(--card);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.home-warmup .warmup .check-bar__inner > .button,
+.home-warmup .warmup__next-row > .button {
+  flex: 1 1 auto;
+}
+.home-warmup .warmup .check-hint {
+  flex-basis: 100%;
+  text-align: center;
+}
+.home-warmup .warmup__next-row { display: flex; }
+.home-warmup .warmup__readout { margin: 0; font-size: 1.125rem; font-weight: 650; }
+.home-warmup .warmup p { margin: 0; }
+.home-warmup .warmup .check-reveal { display: grid; gap: 0.5rem; }
+.home-warmup .warmup .comp-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }

@@ -1,16 +1,20 @@
 ---
-/** Section-specific learning indexes: Fundamentals atlas, the Ethics casebook docket and the Tools lesson route. */
+/**
+ * The three section indexes, one template (SectionIndex.astro). Fundamentals
+ * adds its course map; Ethics adds the five questions every case uses.
+ */
 import type { GetStaticPaths } from "astro";
+import { ChevronDown } from "lucide-react";
 import Base from "../../layouts/Base.astro";
+import SectionIndex, { type IndexCard } from "../../components/sections/SectionIndex.astro";
+import { CourseMap } from "../../components/fundamentals/CourseMap";
 import { lessons } from "../../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
-
-import { CourseAtlas } from "../../components/fundamentals/CourseAtlas";
 import { coursePath } from "../../core/lesson-numbers";
 import { visiblePuzzles } from "../../core/puzzles/catalog";
-import LessonRoute from "../../components/sections/LessonRoute.astro";
-import ToolsIndex from "../../components/tools/ToolsIndex.astro";
-import EthicsIndex from "../../components/ethics/EthicsIndex.astro";
+import { FUNDAMENTALS_COURSES } from "../../core/course-atlas";
+import { ETHICS_LEARNING_OUTCOMES, ETHICS_REVIEW_QUESTIONS } from "../../core/ethics-learning";
+import { stations } from "../../components/tools/workshop";
 
 export const getStaticPaths = (() =>
   SECTIONS.map((section) => ({
@@ -24,15 +28,75 @@ interface Props {
 const { section } = Astro.props;
 const info = SECTION_INFO[section];
 const allLessons = lessons();
-const path = coursePath(allLessons.map(({data, url}) => ({id: data.id, title: data.title, section: data.section, order: data.order, url})));
+const path = coursePath(allLessons.map(({ data, url }) => ({ id: data.id, title: data.title, section: data.section, order: data.order, url })));
 const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
-// Practice stops on the Fundamentals route: only the fields the route needs, so the puzzle catalog stays on the server.
-const practice = section === "fundamentals" ? visiblePuzzles(path.map(({ url }) => url)).map(({ id, lesson, rating }) => ({ id, lesson, rating })) : [];
+
+const INTRO: Record<Section, string> = {
+  fundamentals: "Take small working models apart to see how they learn and predict.",
+  tools: "Try a real school task in each lesson, then check the answers you get.",
+  ethics: "Each case is a real event. Weigh the evidence, then make your call.",
+};
+
+// Practice puzzles per lesson (Fundamentals): link the easiest one.
+const puzzles = section === "fundamentals" ? visiblePuzzles(path.map(({ url }) => url)) : [];
+const firstSentence = (text: string) => text.match(/^[^.?!]+[.?!]/)?.[0] ?? text;
+const cards: IndexCard[] = list.map((lesson) => {
+  const id = lesson.data.id;
+  if (section === "fundamentals") {
+    const course = FUNDAMENTALS_COURSES.find((c) => c.lessonIds.includes(id));
+    const mine = puzzles.filter((p) => p.lesson === lesson.url).sort((a, b) => a.rating - b.rating);
+    return {
+      lesson,
+      line: course?.goal,
+      extra: mine[0] ? { href: `/puzzles/${mine[0].id}/`, label: `${mine.length} practice ${mine.length === 1 ? "puzzle" : "puzzles"}` } : undefined,
+    };
+  }
+  if (section === "tools") return { lesson, line: stations[id] ? firstSentence(stations[id].detail) : undefined };
+  return { lesson, line: ETHICS_LEARNING_OUTCOMES[id]?.question };
+});
+const atlasLessons = list.map(({ data, url }) => ({ id: data.id, title: data.title, url, status: data.status, order: data.order }));
 ---
 
 <Base title={info.name}>
-  {section === "fundamentals" ? <>
-    <CourseAtlas client:load coursePath={path} puzzles={practice} lessons={list.map((lesson) => ({ id: lesson.data.id, title: lesson.data.title, url: lesson.url, status: lesson.data.status, order: lesson.data.order }))} />
-    <noscript><style is:inline>.atlas__search { display: none; }</style><section aria-label="Fundamentals lessons"><h2>Open a lesson</h2><p>Opening branches and course details on the map needs JavaScript. These lessons are available without it.</p><ul>{list.map((lesson) => <li><a href={lesson.url}>{lesson.data.title}</a>{lesson.data.status === "draft" && " (Draft)"}</li>)}</ul></section></noscript>
-  </> : section === "tools" ? <ToolsIndex list={list} path={path} /> : section === "ethics" ? <EthicsIndex list={list} /> : <LessonRoute section={section} list={list} allLessons={allLessons} />}
+  <SectionIndex section={section} cards={cards} path={path} intro={INTRO[section]}>
+    {section === "fundamentals" && (
+      <>
+        <div data-course-map-interactive><CourseMap client:visible lessons={atlasLessons} /></div>
+        <noscript>
+          <style is:inline>[data-course-map-interactive] { display: none; }</style>
+          <CourseMap lessons={atlasLessons} staticMap />
+        </noscript>
+      </>
+    )}
+    {section === "ethics" && (
+      <section class="flex flex-col gap-4" aria-labelledby="ethics-questions">
+        <div class="flex flex-col gap-1">
+          <h2 id="ethics-questions" class="text-xl font-bold tracking-[-0.015em] text-foreground">Five questions for every case</h2>
+          <p class="text-sm text-muted-foreground">Open one to see what it asks and where it comes up.</p>
+        </div>
+        <div class="rounded-xl bg-card px-4 shadow-card sm:px-6">
+          {ETHICS_REVIEW_QUESTIONS.map((item, i) => {
+            const related = list.filter(({ data }) => item.lessonIds.includes(data.id));
+            return (
+              <details class:list={["group", i > 0 && "border-t border-border"]}>
+                <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div class="flex flex-col gap-2 pb-4 text-sm leading-relaxed">
+                  <p class="text-muted-foreground">{item.detail}</p>
+                  {related.length > 0 && (
+                    <p class="text-muted-foreground">
+                      Used in{" "}
+                      {related.map(({ url, data }, j) => <>{j > 0 && " · "}<a class="font-semibold text-primary no-underline underline-offset-4 hover:underline" href={url}>{data.title}</a></>)}
+                    </p>
+                  )}
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      </section>
+    )}
+  </SectionIndex>
 </Base>

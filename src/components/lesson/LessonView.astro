@@ -1,15 +1,14 @@
 ---
 /**
- * Renders one lesson from its content file as guided steps (visual.md, "Guided
- * lessons"): Predict → prose steps (one holds the figure) → Check yourself →
- * Recap. A Continue button opens each next step; the step list jumps anywhere
- * and "Show all steps" opens everything, so nothing is ever locked. Without
- * JavaScript every step shows. Source notes in the prose (`[@id]`) sit in the
- * margin on wider screens.
+ * The default lesson page, for lessons without their own experience
+ * (design-system.md, "Lesson page"): title and short intro → the figure →
+ * the rest of the prose → checks → takeaway → up next (LessonOutro).
+ * How this works, recordings, terms and sources live in the Details sheet
+ * (LessonDetails.astro), not in the column. Source notes in the prose
+ * (`[@id]`) open in place.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import { LessonChecks } from "../checks/LessonChecks";
 import { CompositionView } from "../compositions/CompositionView";
 import { F1ErasDemo, type F1SortItem } from "../../figures/F1ErasDemo";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
@@ -34,7 +33,7 @@ import RecordedPromptGolf from "../../figures/RecordedPromptGolf.astro";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
 import { figureLabel } from "../../core/lesson-numbers";
-import { citeSourcesInHtml, shortCitation } from "../../core/source-notes";
+import { citeSourcesInHtml } from "../../core/source-notes";
 import "../../styles/classifier.css";
 import "../../styles/figures-f1.css";
 import "../../styles/tokenizer.css";
@@ -42,12 +41,12 @@ import "../../styles/next-token.css";
 import "../../styles/search-maze.css";
 import ProvenanceCard from "./ProvenanceCard.astro";
 import HowThisWorks from "./HowThisWorks.astro";
-import MechanismLinks from "./MechanismLinks.astro";
-import TakeawayCard from "./TakeawayCard.astro";
+import LessonOutro from "./LessonOutro.astro";
+import DetailsLink from "./DetailsLink.astro";
 import { FigureZoom } from "./FigureZoom";
 import { PredictChoice } from "./PredictChoice";
 import { splitProse, stepTitle } from "../../core/lesson-steps";
-import "../../styles/guided-lesson.css";
+import "../../styles/fundamentals-lessons.css";
 import "../../styles/figure-zoom.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -81,75 +80,37 @@ const fan: Omit<NextTokenFanProps, "children" | "comparison"> | undefined = reco
     top: position.top.map(({ token, p }) => ({ token, p })),
   })),
 };
-// The answer reveal names each check's sources (registry entries, resolved here).
-const checkSources = Object.fromEntries(
-  lesson.checks.flatMap((check) => check.sources).flatMap((id) => {
-    const found = findSource(id);
-    return found ? [[id, { id, cite: shortCitation(found), title: found.title }]] : [];
-  }),
-);
 // `[@source-id]` in the prose becomes a numbered source note (margin note from 900px).
 const prose = citeSourcesInHtml(await Astro.slots.render("default"), findSource, `${lesson.section}/${lesson.id}.md`);
-const isClassifier = figure.composition === "custom" && figure.component === "F2ClassifierDemo";
-const isTokenizer = figure.composition === "custom" && figure.component === "F3TokensDemo";
 const isSupervised = figure.composition === "custom" && figure.component === "SupervisedDemo";
 const figLabel = figureLabel(figure);
-// Guided steps: Predict, the prose steps (one holds the figure), Check yourself, Recap.
 const proseSteps = splitProse(prose);
-const offset = lesson.predict ? 1 : 0;
-const steps = [
-  ...(lesson.predict ? [{ id: "step-predict", title: "Predict" }] : []),
-  ...proseSteps.map((step, i) => ({ id: `step-${i + 1}`, title: stepTitle(step, i) })),
-  { id: "step-check", title: "Check yourself" },
-  { id: "step-recap", title: "Recap" },
-];
 ---
 
-<article class="lesson" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
-  <header class="lesson__intro">
-    <h1>{lesson.title}</h1>
-    <nav class="gsteps" aria-label="Lesson steps">
-      <ol class="gsteps__list" style={`--lesson-steps: ${steps.length}`}>
-        {steps.map((step, i) => (
-          <li>
-            <a class="gsteps__link" href={`#${step.id}`} data-gstep-link={i} title={step.title}>
-              <span class="gsteps__n"><span class="visually-hidden">Step </span>{i + 1}<span class="visually-hidden">. </span></span>
-              <span class="gsteps__title">{step.title}</span>
-              <span class="visually-hidden" data-step-status></span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <button type="button" class="gsteps__all" data-gstep-all hidden>Show all steps</button>
-    </nav>
+<article class="lesson mx-auto flex max-w-[64rem] flex-col gap-8" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
+  <header class="mx-auto flex w-full max-w-[42rem] flex-col gap-4" data-ui>
+    <h1 class="text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-balance text-foreground sm:text-4xl">{lesson.title}</h1>
   </header>
 
   {lesson.predict && (
-    <section class="gstep" id="step-predict" data-gstep aria-labelledby="step-predict-title">
-      <div class="column">
-        <p class="gstep__kicker">Step 1 of {steps.length}</p>
-        <h2 class="gstep__title" id="step-predict-title" tabindex="-1">Predict</h2>
-        {lesson.predictChoices ? (
-          <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice={isSupervised} />
-        ) : (
-          <p class="callout"><strong class="callout__label">Predict first.</strong> {lesson.predict}</p>
-        )}
-        <button type="button" class="button gstep__continue" data-variant="primary" data-gstep-continue data-prediction-next hidden>{lesson.predictChoices?.length ? "Skip prediction" : "Continue"}</button>
-      </div>
+    <section class="fx-predict mx-auto w-full max-w-[42rem]" id="step-predict" aria-label="Predict" tabindex="-1">
+      {lesson.predictChoices ? (
+        <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice={isSupervised} />
+      ) : (
+        <p class="callout"><strong class="callout__label">Predict first.</strong> {lesson.predict}</p>
+      )}
     </section>
   )}
 
-  {proseSteps.map((step, i) => {
-    const meta = steps[i + offset]!;
-    return (
-      <section class="gstep" id={meta.id} data-gstep aria-labelledby={`${meta.id}-title`}>
-        <div class="column">
-          <p class="gstep__kicker">Step {i + offset + 1} of {steps.length}</p>
-          <h2 class="gstep__title" id={`${meta.id}-title`} tabindex="-1">{meta.title}</h2>
-          {step.before && <div class="lesson__prose" set:html={step.before} />}
-        </div>
-        {step.figure && (
-        <FigureZoom client:load number={figLabel} label={figure.title}>
+  {proseSteps.map((step, i) => (
+    <section class="flex flex-col gap-6" id={`step-${i + 1}`} aria-labelledby={`step-${i + 1}-title`}>
+      <div class="prose mx-auto w-full max-w-[42rem]">
+        <h2 id={`step-${i + 1}-title`}>{stepTitle(step, i)}</h2>
+        {step.before && <div set:html={step.before} />}
+      </div>
+      {step.figure && (
+        <div class="flex flex-col gap-2">
+          <FigureZoom client:load number={figLabel} label={figure.title}>
             <div class="stage">
               {
                 figure.composition === "custom" ? (
@@ -230,98 +191,16 @@ const steps = [
                   <CompositionView client:visible composition={figure.composition} config={figure.config} rulingTarget={lesson.checks.find((check) => check.type === "ruling")?.id} />
                 )
               }
-              {!isClassifier && !isTokenizer && figure.howItWorks && <HowThisWorks panel={figure.howItWorks} />}
+
             </div>
         </FigureZoom>
-        )}
-        {step.after && <div class="column lesson__prose" set:html={step.after} />}
-        <div class="column">
-          <button type="button" class="button gstep__continue" data-variant={step.figure ? undefined : "primary"} data-gstep-continue hidden>Continue</button>
+          {figure.howItWorks && <p class="mx-auto w-full max-w-[42rem]"><DetailsLink to="details-how">How this works</DetailsLink></p>}
         </div>
-      </section>
-    );
-  })}
+      )}
+      {step.after && <div class="prose mx-auto w-full max-w-[42rem]" set:html={step.after} />}
+    </section>
+  ))}
 
-  <section class="gstep" id="step-check" data-gstep aria-labelledby="step-check-title">
-    <div class="column lesson__closing">
-      <p class="gstep__kicker">Step {steps.length - 1} of {steps.length}</p>
-      <h2 class="gstep__title" id="step-check-title" tabindex="-1">Check yourself</h2>
-      <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSources} guided />
-    </div>
-  </section>
-
-  <section class="gstep" id="step-recap" data-gstep aria-labelledby="step-recap-title">
-    <div class="column lesson__closing">
-      <p class="gstep__kicker">Step {steps.length} of {steps.length}</p>
-      <h2 class="gstep__title" id="step-recap-title" tabindex="-1"><span data-recap-title>Recap</span></h2>
-      <dl class="lesson-summary" data-lesson-summary hidden>
-        <div data-summary-facts hidden>
-          <dt>Correct on the first try</dt>
-          <dd data-summary-right></dd>
-        </div>
-        <div data-summary-cases hidden>
-          <dt>Case rulings</dt>
-          <dd data-summary-rulings></dd>
-        </div>
-        <div>
-          <dt>XP earned</dt>
-          <dd data-summary-xp></dd>
-        </div>
-      </dl>
-      <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={lesson.checks.length > 0 || undefined} tabindex="-1">
-        <TakeawayCard takeaway={lesson.takeaway} />
-      </div>
-      {(next || previous) && (
-        <nav class="lesson-advance" aria-label="Lesson navigation">
-          {next ? (
-            <div class="lesson-advance__next">
-              <a class="button" data-variant="primary" href={next.url} rel="next" aria-describedby="next-lesson-title">Next lesson <span aria-hidden="true">→</span></a>
-              <span id="next-lesson-title">{next.title}</span>
-            </div>
-          ) : (
-            <div class="lesson-advance__next">
-              <a class="button" data-variant="primary" href="/practice/">Mixed practice <span aria-hidden="true">→</span></a>
-              <a href="/progress/">See your progress</a>
-            </div>
-          )}
-          {previous && <a class="lesson-advance__previous" href={previous.url} rel="prev" title={previous.title}>Previous lesson</a>}
-        </nav>
-      )}
-      {lesson.predictChoices && (
-        <p class="gstep__prediction" data-prediction-recap={lesson.id} data-choices={JSON.stringify(lesson.predictChoices.map((c) => c.label))} hidden />
-      )}
-      <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-      {lesson.sources.length > 0 && (
-        <aside class="lesson__sources" aria-label="Lesson sources">
-          <details class="disclosure">
-            <summary>Sources ({lesson.sources.length})</summary>
-            <ul>
-              {lesson.sources.map((id) => <li><a href={`/references/#${id}`}>{findSource(id)?.title ?? id}</a></li>)}
-            </ul>
-          </details>
-        </aside>
-      )}
-    </div>
-  </section>
+  <LessonOutro lesson={lesson} all={all} url={url} previous={previous} next={next} />
 </article>
 
-<style>
-  .lesson__intro,
-  .lesson__prose,
-  .lesson__closing {
-    margin-inline: auto;
-  }
-  .lesson__prose > :global(:last-child) {
-    margin-bottom: 0;
-  }
-  .lesson__sources {
-    margin: var(--space-4) auto 0;
-    max-width: var(--column);
-  }
-  .lesson__sources details { border-top: var(--hairline); }
-  .lesson__sources ul { margin-block-end: var(--space-3); }
-</style>
-
-<script>
-  import "../../scripts/guided-steps";
-</script>

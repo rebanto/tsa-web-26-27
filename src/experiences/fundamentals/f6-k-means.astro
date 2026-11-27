@@ -26,21 +26,34 @@ const steps = lessonSteps(await Astro.slots.render("default"), lesson);
   </header>
 
   <div class="fx-desk__desk">
-    <div class="fx-desk__side">
-      <div class="fx-predict" id="step-predict-title" tabindex="-1">
-        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
-      </div>
-      <section aria-labelledby="f6-steps">
-        <h2 id="f6-steps">Group the penguins</h2>
-        <div class="fx-prose" set:html={stepHtml(steps, "Group the penguins")} />
-      </section>
+    <div class="fx-predict" id="step-predict-title" tabindex="-1">
+      {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
     </div>
     <section class="fx-desk__stage" aria-label={`Fig. ${lesson.figure.number}: ${lesson.figure.title}`}>
       <p class="fx-desk__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
       <F6KMeans client:load lessonId={lesson.id} />
       <p><DetailsLink to="details-how">How this works</DetailsLink></p>
     </section>
+    <section class="fx-desk__side" aria-labelledby="f6-steps">
+      <div class="fx-prose">
+        <h2 id="f6-steps">Group the penguins</h2>
+        <Fragment set:html={stepHtml(steps, "Group the penguins")} />
+      </div>
+    </section>
   </div>
 
   <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Read the groups" />
 </article>
+
+<style>
+  @media (min-width: 1024px) {
+    .fx-desk__desk {
+      grid-template-areas: "predict stage" "instructions stage";
+      grid-template-rows: auto 1fr;
+      row-gap: var(--space-6);
+    }
+    .fx-predict { grid-area: predict; }
+    .fx-desk__stage { grid-area: stage; }
+    .fx-desk__side { grid-area: instructions; }
+  }
+</style>

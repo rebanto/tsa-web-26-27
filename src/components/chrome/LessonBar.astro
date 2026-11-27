@@ -1,0 +1,50 @@
+---
+/**
+ * The lesson bar (was the running head): where you are, and the one Details
+ * control. Only lesson pages get it; elsewhere the page title says enough.
+ * `full` / `short` keep their old format ("Fundamentals · Lesson 3 of 11"); the
+ * first part links back to the section.
+ *
+ * The Details button opens the lesson's Details sheet
+ * (src/components/lesson/LessonDetails.astro), whose script handles the click.
+ * It stays invisible until that script is ready.
+ */
+import { PanelRight } from "lucide-react";
+import { SECTIONS, SECTION_INFO } from "../../core/contracts/vocab";
+
+interface Props {
+  runningHead: { full: string; short: string; details?: boolean };
+  currentPath: string;
+}
+const { runningHead, currentPath } = Astro.props;
+const parent = SECTIONS.find((s) => currentPath.startsWith(`/${s}/`) && currentPath !== `/${s}/`);
+const [, ...fullRest] = runningHead.full.split(" · ");
+const [, ...shortRest] = runningHead.short.split(" · ");
+---
+
+{parent && (
+  <div class="running-head border-b border-border" data-ui>
+    <div class="page flex min-h-12 flex-wrap items-center justify-between gap-x-3">
+      <nav aria-label="Breadcrumb" class="min-w-0 py-2 text-sm">
+        <p class="flex min-w-0 items-center gap-2 text-muted-foreground">
+          <a class="font-semibold text-foreground no-underline hover:underline underline-offset-4" href={`/${parent}/`}>{SECTION_INFO[parent].name}</a>
+          <span aria-hidden="true">/</span>
+          <span class="hidden truncate sm:inline">{fullRest.join(" · ")}</span>
+          <span class="truncate sm:hidden">{shortRest.join(" · ")}</span>
+        </p>
+      </nav>
+      {runningHead.details && (
+        <button
+          type="button"
+          class="running-head__details -mr-2 inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground pointer-fine:h-9"
+          data-details-open=""
+          aria-haspopup="dialog"
+          aria-controls="lesson-details"
+        >
+          <PanelRight className="size-4" aria-hidden="true" />
+          Details
+        </button>
+      )}
+    </div>
+  </div>
+)}
