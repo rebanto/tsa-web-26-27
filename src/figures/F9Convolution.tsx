@@ -380,25 +380,28 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
           Step <strong className="mono">{step + 1}</strong> of {STEPS}. The window covers rows {row + 1}–{row + K}, columns {col + 1}–{col + K}.
         </p>
         <div className="conv-math__body">
-          <table className="conv-math__table">
-            <caption className="visually-hidden">Each pixel under the window times the filter weight on top of it</caption>
-            <tbody>
-              {[0, 1, 2].map((i) => (
-                <tr key={i}>
-                  {[0, 1, 2].map((j) => {
-                    const k = i * K + j;
-                    return (
-                      <td key={j} data-zero={Math.abs(win.products[k]!) < 1e-9 || undefined}>
-                        <span className="conv-swatch" style={{ background: gray(win.pixels[k]!) }} aria-hidden="true" />
-                        <span className="mono">{showNumber(win.pixels[k]!)} × {showNumber(win.weights[k]!)}</span>
-                        <span className="conv-math__product mono">= {showNumber(win.products[k]!)}</span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables. */}
+          <div className="conv-math__scroll" role="region" aria-label="Pixel and filter products" tabIndex={0}>
+            <table className="conv-math__table">
+              <caption className="visually-hidden">Each pixel under the window times the filter weight on top of it</caption>
+              <tbody>
+                {[0, 1, 2].map((i) => (
+                  <tr key={i}>
+                    {[0, 1, 2].map((j) => {
+                      const k = i * K + j;
+                      return (
+                        <td key={j} data-zero={Math.abs(win.products[k]!) < 1e-9 || undefined}>
+                          <span className="conv-swatch" style={{ background: gray(win.pixels[k]!) }} aria-hidden="true" />
+                          <span className="mono">{showNumber(win.pixels[k]!)} × {showNumber(win.weights[k]!)}</span>
+                          <span className="conv-math__product mono">= {showNumber(win.products[k]!)}</span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <KernelTable kernel={SLIDE.kernel} caption={`${SLIDE.name} filter weights`} />
         </div>
         <p className="conv-math__sum" aria-live={running ? "off" : "polite"}>

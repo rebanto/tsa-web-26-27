@@ -7,8 +7,8 @@
  * dashed after.
  */
 .route-map {
-  --route-slot: 3.5rem;
-  --route-lane: 3rem;
+  --route-slot: min(3.5rem, 18vw);
+  --route-lane: min(3rem, 15vw);
   --route-gap: var(--space-4);
   --route-col-gap: var(--space-5);
   --route-row-gap: var(--space-6);
@@ -111,14 +111,13 @@
 .route-map__title {
   font-weight: var(--weight-strong);
   line-height: var(--leading-tight);
-  overflow-wrap: break-word;
   text-wrap: pretty;
 }
 .route-map__stop[data-kind="practice"] .route-map__title { font-weight: 400; }
 .route-map__link:hover .route-map__title { color: var(--accent); text-decoration: underline; text-underline-offset: 0.15em; }
 .route-map__more { color: var(--ink-muted); font-size: var(--step--1); line-height: 1.4; }
 .route-map__go { margin-top: var(--space-2); color: var(--accent); font-size: var(--step--1); font-weight: var(--weight-strong); }
-.route-map__go.button { min-height: var(--tap); font-size: var(--step-0); }
+.route-map__go.button { min-height: var(--tap); max-width: 100%; font-size: var(--step-0); }
 .route-map__sketch { display: none; }
 
 /* The line from this stop's node to the next one. Its box spans the lane, from node center to node center. */

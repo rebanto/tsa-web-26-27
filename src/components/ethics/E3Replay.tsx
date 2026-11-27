@@ -66,25 +66,28 @@ export function E3Replay({ sourceHref }: { sourceHref: string }) {
 
       {seen.size === DESIGNS.length && (
         <div className="replay__compare">
-          <table>
-            <caption>What each design put in front of Moffatt</caption>
-            <thead>
-              <tr>
-                <th scope="col">Design</th>
-                <th scope="col">Wrong 90-day instruction on screen?</th>
-                <th scope="col">Who answers the fare question</th>
-              </tr>
-            </thead>
-            <tbody>
-              {DESIGNS.map((d) => (
-                <tr key={d.id}>
-                  <th scope="row">{d.name}{d.real && <span className="replay__real">What happened</span>}</th>
-                  <td>{d.wrongInstructionShown ? "Yes" : "No"}</td>
-                  <td>{d.answeredBy}</td>
+          {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables. */}
+          <div className="replay__table-scroll" role="region" aria-labelledby={`${id}-comparison`} tabIndex={0}>
+            <table>
+              <caption id={`${id}-comparison`}>What each design put in front of Moffatt</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Design</th>
+                  <th scope="col">Wrong 90-day instruction on screen?</th>
+                  <th scope="col">Who answers the fare question</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {DESIGNS.map((d) => (
+                  <tr key={d.id}>
+                    <th scope="row">{d.name}{d.real && <span className="replay__real">What happened</span>}</th>
+                    <td>{d.wrongInstructionShown ? "Yes" : "No"}</td>
+                    <td>{d.answeredBy}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="replay__so">The table shows what each design changes on the screen, not which one is right. Which safeguard you&apos;d require is your second ruling.</p>
         </div>
       )}

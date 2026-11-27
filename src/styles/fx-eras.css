@@ -32,6 +32,7 @@
 .eras__stops li { position: relative; display: flex; justify-content: center; }
 .eras__stop {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   gap: var(--space-1);
@@ -94,23 +95,19 @@
 .eras__placard-body { font-size: var(--step-0); }
 .eras__exhibit { display: grid; gap: var(--space-5); min-width: 0; }
 .eras__exhibit[hidden], .eras__placard-body[hidden] { display: none; }
-.eras__side { display: contents; }
 .eras__step { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
-.eras__step--side { display: none; }
 .eras__step .button { white-space: normal; text-align: start; }
 
 @media (min-width: 1024px) {
   .eras__panel {
     grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr);
-    grid-template-rows: auto 1fr;
     column-gap: var(--space-7);
   }
-  .eras__exhibit { grid-column: 1; grid-row: 1 / span 2; }
-  /* Placard and step buttons stick together, so the placard never covers the buttons. */
-  .eras__side { display: grid; gap: var(--space-5); grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); align-self: start; min-width: 0; }
-  .eras__placard { min-width: 0; }
-  .eras__step--side { display: flex; }
-  .eras__step--end { display: none; }
+  .eras__exhibit { grid-column: 1; grid-row: 1; }
+  /* The placard stays inside the exhibit row, above the era controls. */
+  .eras__side { grid-column: 2; grid-row: 1; min-width: 0; }
+  .eras__placard { position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); }
+  .eras__step { grid-column: 2; grid-row: 2; }
   .eras__stop { padding-top: 2rem; }
   .eras__name { font-size: var(--step-0); }
 }
@@ -130,9 +127,10 @@
 }
 
 /* ---- Stop 1: ELIZA terminal + rulebook ---- */
-.eliza { display: grid; gap: var(--space-5); min-width: 0; }
+.eliza { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
 .eliza__terminal {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-3);
@@ -155,7 +153,6 @@
   border-radius: var(--radius-1);
   font-size: var(--step--2);
   font-weight: 500;
-  white-space: nowrap;
 }
 .eliza__form { display: flex; gap: var(--tap-gap); }
 .eliza__form input {
@@ -226,10 +223,10 @@
 }
 
 /* ---- Stop 2: Markov counting ---- */
-.markov { display: grid; gap: var(--space-4); min-width: 0; }
+.markov { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 .markov__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .markov__controls label { font-weight: 650; font-size: var(--step--1); }
-.markov__controls select { min-height: var(--tap); }
+.markov__controls select { min-height: var(--tap); max-inline-size: 100%; }
 .markov__chain {
   display: flex;
   flex-wrap: wrap;
@@ -274,10 +271,10 @@
 .markov__bar { height: 0.625rem; border-radius: var(--radius-1); background: var(--paper-sunk); overflow: hidden; }
 .markov__bar span { display: block; height: 100%; background: var(--ink-muted); border-radius: var(--radius-1); }
 .markov__counts li[data-picked] .markov__bar span { background: var(--accent); }
-.markov__count { font-size: var(--step--1); color: var(--ink-muted); white-space: nowrap; }
+.markov__count { font-size: var(--step--1); color: var(--ink-muted); }
 .markov__pick { color: var(--accent); }
 .markov__actions { display: grid; gap: var(--space-2); justify-items: start; }
-.markov__actions .button { white-space: normal; }
+.markov__actions .button { max-inline-size: 100%; white-space: normal; }
 .markov__hint, .markov__label { margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
 .markov__corpus p { max-width: var(--measure); }
 

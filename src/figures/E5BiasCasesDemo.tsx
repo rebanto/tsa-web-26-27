@@ -207,30 +207,33 @@ function CountTable({ group, divides, side }: { group: Group; divides: "rows" | 
   const shadeRow = divides === "rows";
   const counted = <span className="visually-hidden"> (in {side}'s count)</span>;
   return (
-    <table className="bias__table">
-      <caption>{GROUP_NAME[group]}</caption>
-      <thead>
-        <tr>
-          <td />
-          <th scope="col">Labeled lower risk</th>
-          <th scope="col" data-shade={!shadeRow || undefined}>Labeled higher risk</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row" data-shade={shadeRow || undefined}>No new arrest</th>
-          <td className="mono" data-shade={shadeRow || undefined}>{c.survived.low.toLocaleString("en-US")}{shadeRow && counted}</td>
-          <td className="mono" data-shade="" data-both="">
-            {c.survived.high.toLocaleString("en-US")}<span className="visually-hidden"> (in both sides' counts)</span>
-          </td>
-        </tr>
-        <tr>
-          <th scope="row">Arrested again</th>
-          <td className="mono">{c.recidivated.low.toLocaleString("en-US")}</td>
-          <td className="mono" data-shade={!shadeRow || undefined}>{c.recidivated.high.toLocaleString("en-US")}{!shadeRow && counted}</td>
-        </tr>
-      </tbody>
-    </table>
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables.
+    <div className="bias__table-scroll" role="region" aria-label={`${GROUP_NAME[group]} risk counts`} tabIndex={0}>
+      <table className="bias__table">
+        <caption>{GROUP_NAME[group]}</caption>
+        <thead>
+          <tr>
+            <td />
+            <th scope="col">Labeled lower risk</th>
+            <th scope="col" data-shade={!shadeRow || undefined}>Labeled higher risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-shade={shadeRow || undefined}>No new arrest</th>
+            <td className="mono" data-shade={shadeRow || undefined}>{c.survived.low.toLocaleString("en-US")}{shadeRow && counted}</td>
+            <td className="mono" data-shade="" data-both="">
+              {c.survived.high.toLocaleString("en-US")}<span className="visually-hidden"> (in both sides' counts)</span>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Arrested again</th>
+            <td className="mono">{c.recidivated.low.toLocaleString("en-US")}</td>
+            <td className="mono" data-shade={!shadeRow || undefined}>{c.recidivated.high.toLocaleString("en-US")}{!shadeRow && counted}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   );
 }
 
