@@ -63,4 +63,11 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "pixel-values": "Pixel values",
   "image-distance": "Image classification by distance",
   "box-overlap": "Bounding box overlap",
+  heuristics: "Weighting heuristic estimates in search",
+  planning: "Planning with actions and goals",
+  "game-search": "Game trees and minimax",
+  validation: "Validation and test sets",
+  overfitting: "Overfitting and generalization",
+  "data-leakage": "Data leakage",
+  robustness: "Robustness to changed inputs",
 };

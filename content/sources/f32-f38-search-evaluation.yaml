@@ -1,0 +1,105 @@
+# cspell:ignore Amit’s Pathfinding
+# Sources for F32–F38. Codex (independent reviewer agent) reopened the references and checked the claims below on 2026-11-27.
+- id: hart-nilsson-raphael-1968
+  kind: paper
+  title: "A Formal Basis for the Heuristic Determination of Minimum Cost Paths"
+  authors: [Peter E. Hart, Nils J. Nilsson, Bertram Raphael]
+  year: 1968
+  container: "IEEE Transactions on Systems Science and Cybernetics, vol. SSC-4, no. 2, pp. 100–107"
+  url: https://ai.stanford.edu/users/nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf
+  accessed: "2026-11-27"
+  usedIn: [f32-heuristics]
+  verified: true
+  note: "Read pages 100–102 and 107 of the scanned paper on 2026-11-27. Section II defines A* with f(n) = g(n) + h(n) and proves it finds an optimal path when the estimate is a lower bound. Page 107 says an estimate of zero uses no problem knowledge, a larger lower-bound estimate still finds the shortest path while typically expanding fewer nodes, and an estimate above that is no longer admissible, so the path is not always optimal while fewer nodes are often, but not always, expanded."
+
+- id: patel-heuristics
+  kind: web
+  title: "Heuristics"
+  authors: [Amit Patel]
+  container: "Amit’s Thoughts on Pathfinding"
+  url: https://theory.stanford.edu/~amitp/GameProgramming/Heuristics.html
+  accessed: "2026-11-27"
+  usedIn: [f32-heuristics]
+  verified: true
+  note: "Fetched on 2026-11-27. Says that with h(n) = 0 A* turns into Dijkstra’s algorithm, that an h(n) never above the true cost guarantees a shortest path, that a larger h(n) is not guaranteed to find a shortest path but can run faster, and that Manhattan distance is the standard estimate on a four-direction square grid."
+
+- id: fikes-nilsson-1971
+  kind: paper
+  title: "STRIPS: A New Approach to the Application of Theorem Proving to Problem Solving"
+  authors: [Richard E. Fikes, Nils J. Nilsson]
+  year: 1971
+  container: "Artificial Intelligence, vol. 2, pp. 189–208"
+  url: https://ai.stanford.edu/users/nilsson/OnlinePubs-Nils/PublishedPapers/strips.pdf
+  accessed: "2026-11-27"
+  usedIn: [f33-planning]
+  verified: true
+  note: "Read pages 189–193 on 2026-11-27. STRIPS looks for a sequence of operators that turns an initial world model into one where the goal is true. Each operator has a precondition and its effects are a list of facts to add and a list to delete. Section 2.2 describes applying all applicable operators breadth-first, then explains how STRIPS instead uses actions that reduce differences between the current state and the goal."
+
+- id: berkeley-cs188-minimax
+  kind: web
+  title: "Minimax"
+  authors: [UC Berkeley CS 188]
+  organizationAuthors: [UC Berkeley CS 188]
+  container: Introduction to Artificial Intelligence
+  url: https://inst.eecs.berkeley.edu/~cs188/textbook/games/minimax.html
+  accessed: "2026-11-27"
+  usedIn: [f34-game-trees]
+  verified: true
+  note: "Fetched section 3.2 on 2026-11-27. Terminal states have known utilities; minimax maximizes over the maximizing player’s children and minimizes over the opponent’s; values are computed bottom-up in depth-first order; it assumes an opponent who plays optimally; full search takes time that grows as b to the power m (chess: b ≈ 35, m ≈ 100), which pruning can reduce."
+
+- id: google-mlcc-overfitting
+  kind: web
+  title: "Overfitting"
+  authors: [Google]
+  container: Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course/overfitting/overfitting
+  accessed: "2026-11-27"
+  usedIn: [f36-overfitting]
+  verified: true
+  note: "Fetched on 2026-11-27. Defines an overfit model as one that makes excellent predictions on the training set but poor predictions on new data, and shows that training and validation loss curves that diverge suggest overfitting."
+
+- id: google-mlcc-model-complexity
+  kind: web
+  title: "Overfitting: Model complexity"
+  authors: [Google]
+  container: Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course/overfitting/model-complexity
+  accessed: "2026-11-27"
+  usedIn: [f36-overfitting]
+  verified: true
+  note: "Fetched on 2026-11-27. Says the simple model generalizes better than the complex model on new data."
+
+- id: kaufman-rosset-perlich-2011
+  kind: paper
+  title: "Leakage in Data Mining: Formulation, Detection, and Avoidance"
+  authors: [Shachar Kaufman, Saharon Rosset, Claudia Perlich]
+  year: 2011
+  container: "KDD ’11 (ACM SIGKDD conference), San Diego"
+  url: https://doi.org/10.1145/2020408.2020496
+  accessed: "2026-11-27"
+  usedIn: [f37-data-leakage]
+  verified: true
+  note: "Read pages 556–557 of an open copy (cs.umb.edu course page) on 2026-11-27; the ACM page refuses automated fetches. Defines leakage as introducing information about the target that should not be legitimately available to mine from, says it at least leads to overestimating a model’s performance, and gives the example of an account-number feature for predicting whether a customer opens a bank account, which exists only after the account is opened."
+
+- id: google-mlcc-monitoring
+  kind: web
+  title: "Production ML systems: Monitoring pipelines"
+  authors: [Google]
+  container: Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring
+  accessed: "2026-11-27"
+  usedIn: [f37-data-leakage, f38-robustness]
+  verified: true
+  note: "Fetched on 2026-11-27. Describes label leakage with a cancer-prediction example (loosely based on Kaufman et al.) whose hospital-name feature was not available when the model was used. Defines training-serving skew as input data during training differing from input data in serving, and says model quality declines when serving data changes and the model is not retrained."
+
+- id: hendrycks-dietterich-2019
+  kind: paper
+  title: "Benchmarking Neural Network Robustness to Common Corruptions and Perturbations"
+  authors: [Dan Hendrycks, Thomas Dietterich]
+  year: 2019
+  container: "ICLR 2019"
+  url: https://arxiv.org/abs/1903.12261
+  accessed: "2026-11-27"
+  usedIn: [f38-robustness]
+  verified: true
+  note: "Read the abstract and pages 1–2 on 2026-11-27. Classifiers are usually judged on test examples drawn from the same distribution as training, yet in use they meet low-quality or changed inputs. ImageNet-C applies 15 common corruption types at five severities to ImageNet validation images to measure this, separate from worst-case adversarial changes."
