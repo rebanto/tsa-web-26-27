@@ -1,0 +1,12 @@
+# cspell:ignore scikit Gini
+- id: scikit-learn-tree-splits
+  kind: web
+  title: "Decision trees"
+  authors: [scikit-learn developers]
+  organizationAuthors: [scikit-learn developers]
+  container: scikit-learn user guide
+  url: https://scikit-learn.org/stable/modules/tree.html#mathematical-formulation
+  accessed: "2026-11-27"
+  usedIn: [f14-decision-trees]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-27. Checked the candidate midpoints, size-weighted Gini score, recursive splitting, depth limit and class proportions at the final groups."
