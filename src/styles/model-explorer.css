@@ -13,12 +13,17 @@
 }
 
 .model-explorer__ranking > li {
-  border-block-start: var(--hairline);
-  padding-block-start: var(--space-2);
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
 }
 
 .model-explorer__ranking h3 {
-  margin-block: 0 var(--space-2);
+  margin-block: 0 0.5rem;
+  font-family: var(--font-text);
+  font-size: var(--step-1);
+  font-weight: 600;
 }
 
 .model-explorer__ranking dl > div {

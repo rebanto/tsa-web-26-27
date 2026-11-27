@@ -297,10 +297,10 @@ function CaseFold({ config, rulingTarget }: { config: Record<string, unknown>; r
       <ol className="case-timeline">
         {steps.slice(0, visibleCount).map((s, idx) => (
           <li key={s.heading} className="case-timeline__item">
-            <p className="case-timeline__step mono"
+            <p className="case-timeline__step"
               ref={idx === visibleCount - 1 ? latestFact : undefined}
               tabIndex={hasDecision ? -1 : undefined}>
-              Fact {idx + 1} of {steps.length} · {s.heading}
+              {s.heading} <span className="case-timeline__count">({idx + 1} of {steps.length})</span>
             </p>
             <p>{s.fact} {s.source && <a href={`/references/#${s.source}`}>Source</a>}</p>
             {s.decision && <CaseDecision {...s.decision} />}

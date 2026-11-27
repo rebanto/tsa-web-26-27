@@ -46,7 +46,7 @@ export function ModelExplorer() {
           const rank = sorted.findIndex((other) => other[priority] === model[priority]) + 1;
           return (
             <li key={model.name}>
-              <h3><span className="mono">{rank}.</span> {model.name}</h3>
+              <h3>{rank}. {model.name}</h3>
               <dl>
                 {metrics.map(({ key, label, format }) => (
                   <div key={key} data-priority={key === priority || undefined}>
