@@ -54,4 +54,4 @@ AlphaFold estimates a protein's 3D shape from its sequence, the order of the pro
 
 In a customer service study, a tool suggested replies based on the chat. The agent could edit or ignore them and stayed responsible for the conversation.[@brynjolfsson-ai-at-work-2025] Here the model draws on learned patterns to produce new text.
 
-Try naming the evidence you would check in two fields. What would tell you whether the work is ready? Software testers, for instance, design tests and report problems they find.[@bls-software-testing] For a class project with code, practice writing a test from the assignment requirements before you review any suggested code.
+Try naming the evidence you would check in two fields. What would tell you whether the work is ready? Software testers, for instance, design tests and report problems they find.[@bls-software-testing] For a coding project, write a test from the assignment's requirements first. Then review any suggested code.
