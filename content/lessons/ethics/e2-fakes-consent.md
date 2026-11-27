@@ -39,7 +39,7 @@ figure:
       - heading: "Check the message"
         fact: "A classmate forwards a clip saying the meeting moved. A familiar voice is a clue, not proof. Check the club's official calendar, or ask the organizer through a channel you already use."
       - heading: "Real case: the New Hampshire primary"
-        fact: "On January 21, 2024, two days before the New Hampshire Democratic primary, voters got calls in a generated imitation of President Joe Biden's voice. The calls tried to discourage voting in that primary. They showed a number linked to someone else."
+        fact: "On January 21, 2024, New Hampshire voters got calls in a generated imitation of President Joe Biden's voice. The calls tried to discourage voting in the state's Democratic primary two days later. They showed a number linked to someone else."
         source: fcc-lingo-2024
       - heading: "What the FCC investigated"
         fact: "Lingo Telecom completed 3,978 calls and gave them its highest level of caller ID attestation. That attestation is about the calling number. It does not show who spoke or whether the message was true."
@@ -93,6 +93,8 @@ The New Hampshire calls used a generated voice and misleading caller ID just bef
 
 <!-- step: Check the scope of consent -->
 
-Permission to play one recording at one meeting covers that message and that audience. Suppose the club wants new words in the student's voice. Ask what the words will be, who will hear them, how long the club can use them, and who can stop it.
+Permission to play one recording at one meeting covers that message and that audience. Suppose the club wants new words in the student's voice. Ask what the words will be and who will hear them.
+
+Ask how long the club can use the clips and who can stop future use.
 
 Use Consent and Verification from the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your ruling.

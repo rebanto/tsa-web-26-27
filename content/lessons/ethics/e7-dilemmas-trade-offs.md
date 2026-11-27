@@ -69,7 +69,9 @@ sources: [awad-2018-moral-machine, meta-content-review-2020, doj-ai-hiring-2022]
 
 <!-- step: See where people disagree -->
 
-Picture a rule written before anyone knows whether they will be in the car or on the street. Who gets the benefit? Who takes the risk? Try one made-up case, then open the finding from the 2018 Moral Machine study. Its participants chose to visit the site, so their answers describe that group of volunteers.[@awad-2018-moral-machine]
+Picture a rule written before anyone knows whether they will be in the car or on the street. Who gets the benefit? Who takes the risk?
+
+Try one made-up case, then open the finding from the 2018 Moral Machine study. Its participants chose to visit the site, so their answers describe that group of volunteers.[@awad-2018-moral-machine]
 
 <!-- figure -->
 

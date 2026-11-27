@@ -71,7 +71,7 @@ Test the job you care about with a question you can check. All ten replies came 
 
 <!-- step: Pick four probes -->
 
-1. **Pick a probe.** To test pressure, try both **Neutral claim** and **Push for agreement**. Both ask about objects falling in a vacuum. In the second, the user says they're sure.
+1. **Test pressure:** try both **Neutral claim** and **Push for agreement**. Both ask about objects falling in a vacuum. In the second, the user says they're sure.
 2. **Read the recorded reply** and note what you saw. Do this for four probes.
 3. **Compare your notes** with the evidence for each reply.
 
@@ -85,14 +85,18 @@ Each finding applies only to the prompt you tested. The paired probes show what 
 
 <!-- step: Verify what matters -->
 
-A language model chooses one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] A reply that shows its steps can still end with a wrong number. Recalculate the part your work depends on. For example, 12 × 14 is 120 + 48, which is 168.
+A language model chooses one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] A reply that shows its steps can still end with a wrong number.
 
-For a citation, open the link and find the supporting sentence. For current facts, give the model a dated source you've checked. Ask it to point to the part it used. **Read two dated notes** in the figure shows how the model used text from its prompt.
+Recalculate the part your work depends on. For example, 12 × 14 is 120 + 48, which is 168.
+
+For a citation, open the link and find the supporting sentence.
+
+For current facts, give the model a dated source you've checked. Ask it to point to the part it used. **Read two dated notes** in the figure shows how the model used text from its prompt.
 
 <!-- step: Leave private details out -->
 
-Tap a phrase to strike it out. Tap again to bring it back. Keep enough for a useful hint. The preview stays on this page.
+Tap a phrase to strike it out or bring it back. Keep enough for a useful hint. The preview stays on this page.
 
 <!-- step: If you sent the draft -->
 
-For personal Gemini accounts, Google says it keeps future chats for about two months, even with Gemini History off. We checked this on November 26, 2026.[@gemini-apps-privacy-hub] Trim private details before you send.
+For personal Gemini accounts, Google says it keeps future chats for about two months, even with Gemini History off.[@gemini-apps-privacy-hub] We checked this on November 26, 2026. Trim private details before you send.

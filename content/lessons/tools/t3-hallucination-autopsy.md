@@ -60,12 +60,14 @@ terms: [Hallucination, Token]
 
 <!-- step: Inspect the answer -->
 
-You're making a slide about Neptune. A model gives you a discovery year, a moon count and four references. Can you find evidence to show your class? We recorded the answer from Qwen2.5-7B-Instruct on our own computer, with no web lookup.[@qwen25-7b-instruct]
+You're making a slide about Neptune. A model gives you a discovery year, a moon count and four references. Can you find evidence to show your class?
+
+We recorded the answer from Qwen2.5-7B-Instruct on our own computer, with no web lookup.[@qwen25-7b-instruct]
 
 <!-- step: Stamp each claim -->
 
 1. **Tap an underlined claim** and read its evidence.
-2. **Stamp it.** Pick **Verified** if the evidence backs it, **Made up** if the evidence contradicts it, or **Unsupported** if you still can't tell.
+2. Pick **Verified** if the evidence backs the claim or **Made up** if it contradicts the claim. Pick **Unsupported** if you still can't tell.
 3. **Reveal the verdict.** Then try the next claim.
 
 <!-- figure -->

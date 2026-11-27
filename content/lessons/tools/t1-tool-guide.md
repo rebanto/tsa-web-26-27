@@ -145,12 +145,12 @@ terms: ["Rule-based system"]
 
 <!-- step: Pick what to check -->
 
-You have ten minutes before class. Do you need practice questions, a page you can cite, or a way to check *x*? Decide what you'll check first. Then pick the tool.
+You have ten minutes before class. Do you need practice questions, a page you can cite, or a way to check *x*? Decide what you'll check before choosing a tool.
 
 <!-- step: Compare the tools -->
 
 1. **Pick a job.** Choose **Find a source**. Then switch between three rules a teacher might set for a sample library report.[@bloomfield-hills-ai-guidance]
-2. **Read How to verify.** Each card that fits tells you how to check that tool's answer.
+2. Compare which tools each rule allows and when. On a matching card, read **How to verify**.
 
 <!-- figure -->
 
@@ -158,9 +158,9 @@ You have ten minutes before class. Do you need practice questions, a page you ca
 
 Each kind of tool needs its own check.
 
-- **Practice questions.** A [chat model](/references/#tool-chatgpt-2026) can write questions on cell division by predicting text that fits your request. [Rules, learned & 3 eras](/fundamentals/f1-rules-learned-eras/) shows how learned patterns shape a reply. Check the questions against your class notes.
-- **A passage to cite.** [Gemini Notebook](/references/#tool-notebooklm-2026), once called [NotebookLM](/references/#gemini-notebook-rename), cites the notes you add. [Perplexity](/references/#tool-perplexity-2026) searches the web and cites pages. Open a citation and find the passage that backs the claim.
-- **An algebra answer.** [Wolfram|Alpha](/references/#wolfram-algebra-examples) uses math procedures to solve an equation like `3(x − 2) = 12`. That's the [rule-based](/cheat-sheet/#term-rule-based-system) side from the first Fundamentals lesson. Plug the answer back in. Both sides should equal 12.
+- **Practice questions:** A [chat model](/references/#tool-chatgpt-2026) can write questions on cell division by predicting text that fits your request. [Rules, learned & 3 eras](/fundamentals/f1-rules-learned-eras/) shows how learned patterns shape a reply. Check the questions against your class notes.
+- **A passage to cite:** [Gemini Notebook](/references/#tool-notebooklm-2026), once called [NotebookLM](/references/#gemini-notebook-rename), can cite the notes you add. [Perplexity](/references/#tool-perplexity-2026) searches the web and cites pages. Open a citation and find the passage that backs the claim.
+- **An algebra answer:** [Wolfram|Alpha](/references/#wolfram-algebra-examples) uses math procedures to solve an equation like `3(x − 2) = 12`. That's the [rule-based](/cheat-sheet/#term-rule-based-system) side from the first Fundamentals lesson. Plug the answer back in and check that both sides equal 12.
 
 <!-- step: Match the assignment -->
 

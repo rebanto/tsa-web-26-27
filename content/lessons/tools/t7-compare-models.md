@@ -49,14 +49,20 @@ sources: [aa-gpt5-mini-snapshot, aa-gpt5-nano-snapshot, aa-gpt41-snapshot, aa-gp
 
 <!-- step: Choose what matters -->
 
-You want a quick reply while you work. A classmate needs to fit a long transcript into one request. Open the comparison and switch from **Speed** to **Context**. Notice how the same rows move.
+You want a quick reply while you work. A classmate needs to fit a long transcript into one request.
 
-A [token](/cheat-sheet/#term-token) is a piece of text. The [context window](/fundamentals/f4-context-window/) limits how many tokens the model can use at once. Prices here are rates for text sent in and text written back. Speed here means the wait until the answer starts.[@aa-api-performance]
+Open the comparison and switch from **Speed** to **Context**. Notice how the same rows move.
+
+A [token](/cheat-sheet/#term-token) is a piece of text. The [context window](/fundamentals/f4-context-window/) limits how many tokens the model can use at once.
+
+Prices here are rates for text sent in and text written back. Speed here means the wait until the answer starts.[@aa-api-performance]
 
 <!-- figure -->
 
 <!-- step: Read the limits -->
 
-A benchmark is a test with set tasks. The **Quality** sort uses GPQA Diamond, a set of advanced science questions. OpenAI reported these scores in 2025 with tools turned off. That test tells you how the models did on those questions. For a coding or writing task, bring examples of the actual work and check those results yourself.[@openai-gpt5-developer-evaluations]
+A benchmark is a test with set tasks. The **Quality** sort uses GPQA Diamond, a set of advanced science questions. OpenAI reported these scores in 2025 with tools turned off.[@openai-gpt5-developer-evaluations]
+
+That test tells you how the models did on those questions. For a coding or writing task, bring examples of the actual work and check those results yourself.[@openai-gpt5-developer-evaluations]
 
 The figure is a dated snapshot of older models. Prices and measured speed can change. Read the checked date, then open a source to see what was measured.

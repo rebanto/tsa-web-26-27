@@ -87,13 +87,15 @@ Your teacher's screen says "likely AI." You wrote every sentence. What evidence 
 
 <!-- step: Compare the detector studies -->
 
-A GPT detector is a tool that tries to spot AI-written text. Liang and colleagues ran seven of them on two sets of human writing. One was 91 TOEFL essays, written for an English test by non-native speakers. The other was 88 U.S. eighth-grade essays.[@liang-2023]
+A GPT detector is a tool that tries to spot AI-written text.
+
+Liang and colleagues ran seven of them on two sets of human writing. One was 91 TOEFL essays, written for an English test by non-native speakers. The other was 88 U.S. eighth-grade essays.[@liang-2023]
 
 On the TOEFL essays, the detectors averaged about 61% [false positives](/cheat-sheet/#term-false-positive), meaning human writing labeled as AI. They seldom flagged the eighth-grade essays.[@liang-2023]
 
 Some detectors use [perplexity](/cheat-sheet/#term-perplexity-text-measure), a measure of how surprising text is to a language model. The TOEFL essays that all seven detectors flagged were more predictable by that measure.[@liang-2023]
 
-Other detectors learn different clues from labeled examples. A later Czech study tested some detectors that don't measure predictability, and found different results.[@al-ali-2026] A score alone can't tell you the writer's language background.
+Other detectors can learn different clues from labeled examples.[@al-ali-2026] A later Czech study tested some detectors that don't measure predictability and found different results.[@al-ali-2026] A score alone can't tell you the writer's language background.
 
 <!-- step: Choose evidence for a fair review -->
 
@@ -103,4 +105,10 @@ Sort the evidence below. Each card says what it can and can't show. No bin is ma
 
 <!-- step: Make your rulings -->
 
-Now you're the teacher. Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to rule. Who benefits, and who bears the cost? Who agreed? What should the student disclose? Did AI replace the skill being tested? What evidence could you check?
+You're the teacher. Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to rule.
+
+- Who benefits, and who bears the cost?
+- Who agreed?
+- What should the student disclose?
+- Did AI replace the skill being tested?
+- What evidence could you check?
