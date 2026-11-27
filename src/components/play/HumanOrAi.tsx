@@ -347,7 +347,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
             )}
           </article>
 
-          <div className="sticky bottom-[calc(var(--tab-bar-h,0px)+0.75rem)] z-10 rounded-xl shadow-float min-[900px]:static min-[900px]:shadow-none">
+          <div className="sticky bottom-[calc(var(--tab-bar-h,0px)+0.75rem)] z-10 rounded-xl shadow-float min-[900px]:shadow-none">
             {!revealed ? (
               <div className="grid grid-cols-2 gap-3" role="group" aria-label="Who wrote this text?">
                 {(["human", "ai"] as const).map((choice) => (
