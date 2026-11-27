@@ -1,3 +1,4 @@
+// cspell:ignore unembed unembedding
 /**
  * A tiny Transformer layer with numbers we picked by hand (F21 and F22). It is
  * not trained and knows nine words. It runs the real steps in order: token

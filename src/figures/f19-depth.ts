@@ -1,3 +1,4 @@
+// cspell:ignore relu
 /**
  * F19 Deep learning: each layer has the same two ReLU neurons, and together
  * they fold the line [0, 1] in half. Stacking layers folds the folds, so the

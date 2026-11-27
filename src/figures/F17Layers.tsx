@@ -1,3 +1,4 @@
+// cspell:ignore relu
 /**
  * F17 figure: the same 121 points before and after layer 1. Pick an
  * activation and watch the hidden panel bend; the output neuron always draws

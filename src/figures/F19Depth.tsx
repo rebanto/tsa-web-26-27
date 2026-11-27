@@ -5,7 +5,7 @@
  */
 import { useId, useState } from "react";
 import { MAX_LAYERS, NEURONS_PER_LAYER, countPieces, deep, oneLayerMax, oneLayerNeeds, trace } from "./f19-depth";
-import { Chart, fmt, scales } from "./ShortLessonParts";
+import { Chart, fmt, scales, ScrollRegion } from "./ShortLessonParts";
 
 const LAYERS = Array.from({ length: MAX_LAYERS }, (_, i) => i + 1);
 const PIECES = LAYERS.map((k) => countPieces((x) => deep(x, k)));
@@ -51,7 +51,7 @@ export function F19Depth() {
         <input id={`${id}-x`} type="range" min={0} max={1} step={0.01} value={x} onChange={(e) => setX(Number(e.target.value))} />
       </div>
       <p className="slf__readout mono" aria-live="polite">{values.map((v, i) => `${i === 0 ? "x" : `layer ${i}`} ${fmt(v)}`).join(" → ")}</p>
-      <div className="slf__scroll" role="region" aria-label="Pieces by depth" tabIndex={0}>
+      <ScrollRegion label="Pieces by depth">
         <table className="table">
           <caption>Straight pieces, counted by the code</caption>
           <thead><tr><th scope="col" className="num">Layers</th><th scope="col" className="num">Neurons</th><th scope="col" className="num">Pieces</th><th scope="col" className="num">One layer, same neurons: at most</th><th scope="col" className="num">One layer needs</th></tr></thead>
@@ -67,7 +67,7 @@ export function F19Depth() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </div>
   );
 }

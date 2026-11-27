@@ -1,5 +1,5 @@
 ---
-# cspell:ignore Linzen unembedding
+# cspell:ignore Linzen unembedding sanderson vaswani
 id: f21-transformers
 section: fundamentals
 order: 21

@@ -1,5 +1,5 @@
 ---
-# cspell:ignore mlcc
+# cspell:ignore mlcc Backprop backprop δout
 id: f20-backpropagation
 section: fundamentals
 order: 20

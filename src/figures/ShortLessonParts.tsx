@@ -1,3 +1,4 @@
+// cspell:ignore gridlines
 /**
  * Small pieces shared by the F17–F23 figures: a labeled chart frame, a radio
  * row, probability bars and number formatting. Styles: src/styles/short-lesson.css.
@@ -93,5 +94,13 @@ export function Bars({ rows, label }: { rows: readonly { label: string; p: numbe
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A wide table that scrolls sideways on phones. Focusable so keyboard users can scroll it. */
+export function ScrollRegion({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables.
+    <div className="slf__scroll" role="region" aria-label={label} tabIndex={0}>{children}</div>
   );
 }

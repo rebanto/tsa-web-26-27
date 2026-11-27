@@ -1,3 +1,4 @@
+// cspell:ignore relu
 /**
  * F20 Backpropagation: a network with two inputs, two ReLU hidden neurons
  * (A and B) and one output, trained on one example. The forward pass computes

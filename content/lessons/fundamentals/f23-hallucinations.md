@@ -1,4 +1,5 @@
 ---
+# cspell:ignore ville
 id: f23-hallucinations
 section: fundamentals
 order: 23

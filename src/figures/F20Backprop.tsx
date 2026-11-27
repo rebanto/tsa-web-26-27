@@ -1,3 +1,4 @@
+// cspell:ignore backprop Backprop
 /**
  * F20 figure: a 2-2-1 ReLU network on one example. Forward shows each value;
  * Backward shows each slope of the loss, from the output back. Edges with a
@@ -6,7 +7,7 @@
  */
 import { useId, useState } from "react";
 import { PARAMS, PARAM_LABELS, RATE, START, START_INPUT, TARGET, backward, forward, nudgeSlope, step, type Input, type Net, type Param } from "./f20-backprop";
-import { Segmented, fmt } from "./ShortLessonParts";
+import { Segmented, fmt, ScrollRegion } from "./ShortLessonParts";
 
 type Mode = "forward" | "backward";
 const MODES = [{ id: "forward", label: "Forward: values" }, { id: "backward", label: "Backward: slopes" }] as const;
@@ -109,12 +110,12 @@ export function F20Backprop() {
       </div>
       <details className="disclosure">
         <summary>All nine numbers and their slopes</summary>
-        <div className="slf__scroll" role="region" aria-label="Weights and slopes" tabIndex={0}>
+        <ScrollRegion label="Weights and slopes">
           <table className="table">
             <thead><tr><th scope="col">Number</th><th scope="col" className="num">Value</th><th scope="col" className="num">Slope of loss</th></tr></thead>
             <tbody>{PARAMS.map((p) => <tr key={p}><th scope="row">{PARAM_LABELS[p]}</th><td className="num mono">{fmt(net[p], 3)}</td><td className="num mono">{fmt(b.grad[p], 3)}</td></tr>)}</tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </details>
     </div>
   );

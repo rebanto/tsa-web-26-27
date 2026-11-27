@@ -1,4 +1,4 @@
-// cspell:ignore tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn
+// cspell:ignore tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn telgarsky vaswani
 /**
  * The puzzle catalog. Every puzzle is a skill a student can reason through
  * from what is on the screen, and every review says why the answer is right.

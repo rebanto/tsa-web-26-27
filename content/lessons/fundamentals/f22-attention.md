@@ -1,4 +1,5 @@
 ---
+# cspell:ignore Vaswani sanderson vaswani weightⱼ
 id: f22-attention
 section: fundamentals
 order: 22

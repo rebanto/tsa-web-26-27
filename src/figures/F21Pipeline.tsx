@@ -6,7 +6,7 @@
  */
 import { useId, useState } from "react";
 import { DIMS, NEXT_TOKENS, OBJECTS, SUBJECTS, run, sentence, type ObjectNoun, type Subject } from "./toy-transformer";
-import { Bars, Segmented, fmt, pct } from "./ShortLessonParts";
+import { Bars, Segmented, fmt, pct, ScrollRegion } from "./ShortLessonParts";
 
 const opts = <T extends string>(values: readonly T[]) => values.map((v) => ({ id: v, label: v }));
 
@@ -38,14 +38,14 @@ export function F21Pipeline({ links }: { links: { tokens?: string; embeddings?: 
         </li>
         <li>
           <h3>2 · Embeddings + position {links.embeddings && <a href={links.embeddings}>(Lesson 8)</a>}</h3>
-          <div className="slf__scroll" role="region" aria-label="Embeddings" tabIndex={0}>
+          <ScrollRegion label="Embeddings">
             <table className="table">
               <thead><tr><th scope="col">Token</th>{DIMS.slice(0, 4).map((d) => <th key={d} scope="col" className="num">{d}</th>)}</tr></thead>
               <tbody>{r.positions.map((p, i) => (
                 <tr key={i} data-current={i === tokens.length - 1 || undefined}><th scope="row" className="mono">{p.token}</th>{p.input.slice(0, 4).map((v, j) => <td key={j} className="num mono">{fmt(v, 1)}</td>)}</tr>
               ))}</tbody>
             </table>
-          </div>
+          </ScrollRegion>
           <p className="slf__note">Each word gets 6 numbers; the last two (says are, says is) start at 0. The position number shrinks along the sentence.</p>
         </li>
         <li data-off={!attention || undefined}>

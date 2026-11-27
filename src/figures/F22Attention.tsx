@@ -6,7 +6,7 @@
  */
 import { useId, useState } from "react";
 import { D_K, OBJECTS, SUBJECTS, key, query, run, sentence, value, type ObjectNoun, type Subject } from "./toy-transformer";
-import { Segmented, fmt } from "./ShortLessonParts";
+import { Segmented, fmt, ScrollRegion } from "./ShortLessonParts";
 
 const opts = <T extends string>(values: readonly T[]) => values.map((v) => ({ id: v, label: v }));
 const STRENGTHS = [0, 0.5, 1, 1.5, 2];
@@ -46,7 +46,7 @@ export function F22Attention() {
           aria-valuetext={`times ${strength}`} onChange={(e) => setStrength(STRENGTHS[Number(e.target.value)]!)} />
       </div>
       <p className="slf__readout mono">query q = {vec(q)} · each key k = [noun, position]</p>
-      <div className="slf__scroll" role="region" aria-label="Attention worked out" tabIndex={0}>
+      <ScrollRegion label="Attention worked out">
         <table className="table">
           <caption>Word {at + 1} “{pos.token}” looks at itself and every word before it</caption>
           <thead><tr><th scope="col">Word</th><th scope="col" className="num">key k</th><th scope="col" className="num">q·k / √{D_K}</th><th scope="col" className="num">weight</th><th scope="col" className="num">value (number)</th><th scope="col" className="num">weight × value</th></tr></thead>
@@ -67,10 +67,10 @@ export function F22Attention() {
           </tbody>
           <tfoot><tr><th scope="row" colSpan={5}>Sum: what attention adds to word {at + 1}’s number</th><td className="num mono"><strong>{fmt(row.output[1]!, 3)}</strong></td></tr></tfoot>
         </table>
-      </div>
+      </ScrollRegion>
       <figure className="slf__panel">
         <figcaption>Every word’s weights (rows ask, columns answer)</figcaption>
-        <div className="slf__scroll" role="region" aria-label="All attention weights" tabIndex={0}>
+        <ScrollRegion label="All attention weights">
           <table className="table">
             <thead><tr><th scope="col">Asks ↓</th>{tokens.map((t, j) => <th key={j} scope="col" className="num mono">{j + 1} {t}</th>)}</tr></thead>
             <tbody>{r.positions.map((p, i) => (
@@ -84,7 +84,7 @@ export function F22Attention() {
               </tr>
             ))}</tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <p className="slf__note">A dot means masked: a word can’t look at words after it.</p>
       </figure>
       <p className="slf__status" role="status">{even

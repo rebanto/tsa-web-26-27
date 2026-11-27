@@ -5,7 +5,7 @@
  */
 import { useId, useState } from "react";
 import { CURVES, LINE_POINTS, step, type Curve, type StepRecord } from "./f18-loss";
-import { Chart, Segmented, fmt, scales } from "./ShortLessonParts";
+import { Chart, Segmented, fmt, scales, ScrollRegion } from "./ShortLessonParts";
 
 const SAMPLES = 160;
 
@@ -101,7 +101,7 @@ export function F18Loss() {
       </div>
       <p className="slf__readout mono" aria-live="polite">w = {fmt(w, 3)} · loss = {fmt(loss, 3)} · slope = {fmt(slope, 3)} · next move = −{curve.rate} × {fmt(slope, 3)} = {fmt(-curve.rate * slope, 3)}</p>
       {rows.length > 0 && (
-        <div className="slf__scroll" role="region" aria-label="Recent steps" tabIndex={0}>
+        <ScrollRegion label="Recent steps">
           <table className="table">
             <caption>Last {rows.length} of {history.length} steps</caption>
             <thead><tr><th scope="col">Step</th><th scope="col" className="num">Slope before</th><th scope="col" className="num">Move</th><th scope="col" className="num">New w</th><th scope="col" className="num">Loss</th></tr></thead>
@@ -111,7 +111,7 @@ export function F18Loss() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </div>
   );

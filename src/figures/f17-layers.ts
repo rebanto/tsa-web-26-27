@@ -1,3 +1,4 @@
+// cspell:ignore relu
 /**
  * F17 Layers & activations: a two-layer network with numbers we picked by hand.
  * Layer 1 turns a point (x₁, x₂) into two hidden numbers, the activation bends
