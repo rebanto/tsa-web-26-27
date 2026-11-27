@@ -3,8 +3,7 @@ id: f28-training-inference
 section: fundamentals
 order: 28
 title: "Train a model, then use it"
-# Draft pending independent philosophy and prose review.
-status: draft
+status: shipped
 predict: "If you train on a 12-minute wait, does the last prediction change before you ask for a new one?"
 predictChoices:
   - label: "Yes"

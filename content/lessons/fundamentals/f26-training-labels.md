@@ -3,8 +3,7 @@ id: f26-training-labels
 section: fundamentals
 order: 26
 title: "Change a training label"
-# Draft pending independent philosophy and prose review.
-status: draft
+status: shipped
 predict: "A new blue ticket gets “Return.” What will happen if you flip just one blue Return label to Keep?"
 predictChoices:
   - label: "It still gets Return"

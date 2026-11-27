@@ -3,8 +3,7 @@ id: f25-early-ai
 section: fundamentals
 order: 25
 title: "Teach an early learning machine"
-# Draft pending independent philosophy and prose review.
-status: draft
+status: shipped
 predict: "Both test lights are off. If you teach the machine that “Left only” means yes, will its answer for “Both off” change too?"
 predictChoices:
   - label: "Yes"

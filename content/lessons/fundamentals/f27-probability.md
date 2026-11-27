@@ -4,8 +4,7 @@ id: f27-probability
 section: fundamentals
 order: 27
 title: "Update a chance with a clue"
-# Draft pending independent philosophy and prose review.
-status: draft
+status: shipped
 predict: "You draw one card and see a guitar. Does the chance it came from the Music deck rise or fall?"
 predictChoices:
   - label: "Rise"
