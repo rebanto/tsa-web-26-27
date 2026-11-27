@@ -119,6 +119,18 @@
 .case-ruling {
   scroll-margin-top: 5rem;
 }
+.case-ruling .case-ruling__title {
+  margin: 0 0 0.25rem;
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.case-ruling .case-ruling__before {
+  margin: 0 0 0.5rem;
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+}
 
 /* ---- What would you do (ChoiceReply, never graded) ---- */
 .choice-reply__set {
