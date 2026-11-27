@@ -7,7 +7,7 @@ import { F22Attention } from "../../figures/F22Attention";
 type Props = ComponentProps<typeof ShortLesson>;
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} requirePrediction>
   <slot />
   <F22Attention slot="figure" client:visible />
 </ShortLesson>

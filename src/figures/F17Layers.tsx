@@ -47,6 +47,8 @@ export function F17Layers() {
   const shape = borderShape(activation);
   // The output's line h₁ + h₂ = 1.2, drawn across the hidden panel.
   const c = -OUTPUT.b;
+  const borderStart = Math.max(hr[0], c - hr[1]);
+  const borderEnd = Math.min(hr[1], c - hr[0]);
 
   const slider = (i: 0 | 1, label: string) => (
     <div className="slider">
@@ -80,7 +82,7 @@ export function F17Layers() {
           <figcaption>After layer 1 and {NAMES[activation]}: (h₁, h₂)</figcaption>
           <Chart frame={hidFrame} xLabel="h₁" yLabel="h₂" xTicks={hTicks} yTicks={hTicks}
             title={`The same 121 points moved to (h₁, h₂). The output's dashed line h₁ + h₂ = ${fmt(c, 1)} is straight here.`}>
-            <line className="slc__guide" x1={sh.sx(hr[0])} y1={sh.sy(c - hr[0])} x2={sh.sx(hr[1])} y2={sh.sy(c - hr[1])} />
+            <line className="slc__guide" x1={sh.sx(borderStart)} y1={sh.sy(c - borderStart)} x2={sh.sx(borderEnd)} y2={sh.sy(c - borderEnd)} />
             {GRID.map((x, i) => {
               const p = forward(x, activation);
               return <circle key={i} className={p.yes ? "slc__yes" : "slc__no"} cx={sh.sx(p.h[0])} cy={sh.sy(p.h[1])} r={3} />;

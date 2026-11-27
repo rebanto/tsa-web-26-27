@@ -77,8 +77,8 @@ In the figure, layer 1 adds and subtracts the two coordinates of each point, the
 <!-- step: Try it -->
 
 1. With ReLU, look at the hidden-layer panel. A negative sum becomes 0, so the point moves onto an axis.
-2. The dashed line is straight in the right panel every time. See where it lands on the left.
-3. Move the circled point with the sliders or by dragging it. Follow its sums through to the output.
+2. The dashed line in the hidden-layer panel stays straight. Compare it with the edge of the shaded area in the input panel.
+3. Move the circled point with the sliders. Follow its sums through to the output.
 
 <!-- step: Why it matters -->
 

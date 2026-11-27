@@ -7,7 +7,7 @@ import { F18Loss } from "../../figures/F18Loss";
 type Props = ComponentProps<typeof ShortLesson>;
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} requirePrediction>
   <slot />
   <F18Loss slot="figure" client:visible />
 </ShortLesson>

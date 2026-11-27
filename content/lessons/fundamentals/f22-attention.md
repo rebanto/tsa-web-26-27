@@ -68,7 +68,9 @@ terms: [Attention]
 
 In [attention](/cheat-sheet/#term-attention), each word plays three roles. As a **query**, it asks a question. As a **key**, it answers other words’ questions. As a **value**, it holds what it passes on. [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
-To score a pair, multiply matching numbers in the query and key, add the products, then divide by √2 here. This match score is based on a dot product. Softmax turns scores into weights that add up to 1, as in [Lesson 5](/fundamentals/f5-temperature/). Multiply each value by its weight and add the results. In this kind of attention, a word can see itself and earlier words. [@vaswani-2017]
+To score a pair, multiply matching numbers in the query and key and add the products. That’s a dot product. Here we divide it by √2. Softmax raises e to each score and divides each result by their sum, giving weights that add up to 1. [@vaswani-2017] You’ve seen this in [Lesson 5](/fundamentals/f5-temperature/).
+
+Multiply each value by its weight and add the results. In this kind of attention, a word can see itself and earlier words. [@vaswani-2017]
 
 In this toy from [Transformers](/fundamentals/f21-transformers/), a noun’s query asks for nouns near the start. Each key says whether the word is a noun and how early it came. Each value says whether it is plural.
 
