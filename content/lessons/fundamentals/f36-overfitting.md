@@ -20,7 +20,7 @@ takeaway:
   sources: [google-mlcc-overfitting, google-mlcc-model-complexity]
 figure:
   number: "4.64"
-  title: "Fit a curve, then test it"
+  title: "Fit a curve, then check it on new points"
   interaction: experiment
   composition: custom
   component: F36Overfitting

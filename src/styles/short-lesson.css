@@ -29,7 +29,7 @@
 .sl-note { color: var(--ink-muted); font-size: var(--step--1); }
 .sl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--step--1); }
 .sl-table caption { text-align: start; font-weight: 650; padding-bottom: var(--space-1); }
-.sl-table th, .sl-table td { padding: var(--space-2); border-bottom: var(--hairline); text-align: start; }
+.sl-table th, .sl-table td { padding: var(--space-2); border-bottom: var(--hairline); text-align: start; overflow-wrap: normal; }
 .sl-table td.num, .sl-table th.num { text-align: end; }
 .sl-table tr[data-current] { background: var(--accent-wash); }
 .sl-chart { display: block; width: 100%; height: auto; max-width: 34rem; }

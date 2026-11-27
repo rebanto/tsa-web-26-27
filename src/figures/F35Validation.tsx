@@ -15,6 +15,8 @@ export function F35Validation() {
   const tried = CANDIDATE_STEPS[stepIndex]!;
   const experiment = useMemo(() => makeExperiment(size), [size]);
   const pick = selectBest(experiment, tried);
+  const scoreCounts = new Map<number, number>();
+  for (const score of pick.validationScores) scoreCounts.set(score, (scoreCounts.get(score) ?? 0) + 1);
 
   return (
     <div className="sl-demo">
@@ -53,6 +55,17 @@ export function F35Validation() {
           : <p className="sl-note">Now check the winner on the test set.</p>}
       </div>
       {!tested && <div className="sl-row"><button type="button" className="button" data-variant="primary" onClick={() => setTested(true)}>Run the test set</button></div>}
+      <details>
+        <summary>Validation scores as a table</summary>
+        <table className="sl-table">
+          <thead><tr><th scope="col">Score</th><th scope="col" className="num">Models with that score</th></tr></thead>
+          <tbody>
+            {[...scoreCounts].sort(([a], [b]) => b - a).map(([score, count]) => (
+              <tr key={score}><th scope="row">{score}%</th><td className="num">{count}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </div>
   );
 }
