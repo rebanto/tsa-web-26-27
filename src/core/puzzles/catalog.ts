@@ -1,4 +1,4 @@
-// cspell:ignore pishro torchvision tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn
+// cspell:ignore pishro torchvision tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn telgarsky vaswani scipy chandola barto
 /**
  * The puzzle catalog. Every puzzle is a skill a student can reason through
  * from what is on the screen, and every review says why the answer is right.
@@ -43,6 +43,13 @@ const F8 = "/fundamentals/f8-embeddings/";
 const F9 = "/fundamentals/f9-pixels-convolution/";
 const F10 = "/fundamentals/f10-search/";
 const F11 = "/fundamentals/f11-error-types/";
+const F17 = "/fundamentals/f17-layers-activations/";
+const F18 = "/fundamentals/f18-loss-gradient-descent/";
+const F19 = "/fundamentals/f19-deep-learning/";
+const F20 = "/fundamentals/f20-backpropagation/";
+const F21 = "/fundamentals/f21-transformers/";
+const F22 = "/fundamentals/f22-attention/";
+const F23 = "/fundamentals/f23-hallucinations/";
 const F25 = "/fundamentals/f25-early-ai/";
 const F26 = "/fundamentals/f26-training-labels/";
 const F27 = "/fundamentals/f27-probability/";
@@ -889,6 +896,69 @@ const entries: Puzzle[] = [
     lesson: "/fundamentals/f16-regularization/", sources: ["scikit-learn-ridge-penalty"],
   },
   {
+    id: "cut-a-four-stem-tree", type: "trace-steps", title: "Cut a four-stem tree", rating: 1060, par: 55,
+    prompt: "Build the single-linkage tree, then cut it at 4 cm. Which groups do you get?",
+    context: "Made-up stem lengths: 3, 4, 8 and 15 cm. Single linkage joins the two groups whose closest pair of stems has the smallest gap. A cut keeps every merge at or below its height.",
+    interaction: choose("3, 4, 8 / 15", "3, 4 / 8 / 15", "3, 4 / 8, 15", "3, 4, 8, 15"),
+    solution: pick(0),
+    notes: {
+      "option-2": "The 8 cm stem joins at a gap of 4 cm, which is exactly the cut. A merge at the cut counts.",
+      "option-3": "15 is 7 cm from 8, so it joins last, above the cut.",
+      "option-4": "The last merge happens at 7 cm, which is above a 4 cm cut.",
+    },
+    explanation: "The merges happen at 1 cm (3 and 4), at 4 cm (8 joins through its nearest stem, 4) and at 7 cm (15 joins through 8). A 4 cm cut keeps the first two merges.",
+    takeaway: "List each merge height, then keep only the merges at or below the cut.",
+    hint: "Single linkage measures from the nearest stem in a group, not from the group's middle.",
+    lesson: "/fundamentals/f39-hierarchical-clustering/", sources: ["sklearn-hierarchical-clustering", "scipy-cluster-cut"],
+  },
+  {
+    id: "score-four-sensors", type: "trace-steps", title: "Score four sensors", rating: 1040, par: 55,
+    prompt: "How many false alarms and missed faults does a 6°C cutoff give?",
+    context: "Made-up sensor test. The baseline average is 50°C, and a reading is flagged when its gap from 50 is 6 or more.\nReadings: 44 (working), 57 (fault), 53 (fault), 58 (working).",
+    interaction: choose("2 false alarms, 1 missed fault", "1 false alarm, 1 missed fault", "2 false alarms, 0 missed faults", "1 false alarm, 2 missed faults"),
+    solution: pick(0),
+    notes: {
+      "option-2": "44 is below the average, but its gap is still 6. It gets flagged too.",
+      "option-3": "53 has a gap of 3, so the detector lets that faulty sensor pass.",
+    },
+    explanation: "The gaps are 6, 7, 3 and 8. The detector flags 44, 57 and 58 and lets 53 pass. The flags on 44 and 58 are false alarms because those sensors work. Letting 53 pass misses a fault.",
+    takeaway: "Use the size of each gap, then compare every flag with the test notes.",
+    hint: "Ignore whether a reading is above or below the average. Only the size of the gap counts.",
+    lesson: "/fundamentals/f40-anomalies/", sources: ["chandola-anomaly-survey"],
+  },
+  {
+    id: "two-routes-one-discount", type: "trace-steps", title: "Two routes, one discount", rating: 1200, par: 75,
+    prompt: "With a discount of 0.9, which route is worth more?",
+    context: "Made-up grid. Each move into an ordinary square gives −1 point. Moving into an exit gives its posted reward and ends the run.\nNear route: one move into a +6 exit. Far route: two moves into ordinary squares, then one move into a +10 exit.",
+    interaction: choose("Far route, 6.2 points", "Near route, 6 points", "Far route, 8 points", "Near route, 5.4 points"),
+    solution: pick(0),
+    notes: {
+      "option-2": "The far route is worth slightly more once you discount each later reward.",
+      "option-3": "That adds the rewards without the discount. Later rewards count for less.",
+      "option-4": "The first reward is not discounted. Only rewards that come later are multiplied by 0.9.",
+    },
+    explanation: "The near route is worth 6. The far route is worth −1 + 0.9 × (−1) + 0.9 × 0.9 × 10 = −1 − 0.9 + 8.1 = 6.2. Each extra move multiplies the exit reward by another 0.9.",
+    takeaway: "Multiply each reward by 0.9 once for every move before it, then add.",
+    hint: "The +10 arrives on the third move, so it is multiplied by 0.9 twice.",
+    lesson: "/fundamentals/f41-rewards/", sources: ["sutton-barto-rl-introduction"],
+  },
+  {
+    id: "chance-of-the-leader", type: "trace-steps", title: "Chance of the leader", rating: 1250, par: 80,
+    prompt: "With epsilon-greedy at 20% and three machines, how often does the agent pick the current leader?",
+    context: "Machine A has the highest observed average. On each turn the agent makes a random pick from all three machines 20% of the time. Otherwise it picks the machine with the highest observed average.",
+    interaction: choose("About 87% of turns", "80% of turns", "20% of turns", "About 93% of turns"),
+    solution: pick(0),
+    notes: {
+      "option-2": "That counts only the greedy picks. A random pick can land on A too.",
+      "option-3": "20% is how often the agent explores, not how often it picks A.",
+      "option-4": "A random pick lands on A one time in three, not two times in three.",
+    },
+    explanation: "The agent exploits 80% of the time and picks A each time. It explores 20% of the time, and one random pick in three lands on A, which adds about 6.7%. Together that is about 86.7%.",
+    takeaway: "A random pick from all options still includes the leader.",
+    hint: "Add the greedy picks to the random picks that happen to land on A.",
+    lesson: "/fundamentals/f42-exploration/", sources: ["sutton-barto-rl-introduction"],
+  },
+  {
     id: "count-around-cranes", type: "trace-steps", title: "Count around cranes", rating: 1080, par: 60,
     prompt: "What are the counts for paper, fold, we and tables around the word cranes, in that order?",
     context: "Made-up text: Today we fold paper cranes slowly. Paper cranes decorate tables.\nCount words up to two positions away on either side of each occurrence of “cranes.” Stop at sentence ends and ignore capitalization and punctuation.",
@@ -915,6 +985,88 @@ const entries: Puzzle[] = [
     takeaway: "Account for vector length before ranking by a dot product.",
     hint: "The common target length cannot change the ranking.",
     lesson: F8, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "relu-layer", type: "trace-steps", title: "Through a ReLU layer", rating: 1050, par: 50,
+    prompt: "What are the hidden numbers h₁ and h₂ for this point?",
+    context: "Point (x₁, x₂) = (−1, 2). Hidden neuron 1 adds the inputs: z₁ = x₁ + x₂. Hidden neuron 2 subtracts them: z₂ = x₁ − x₂. ReLU keeps a positive number and turns a negative one into 0.",
+    interaction: mono("(1, 0)", "(1, −3)", "(0, 3)", "(3, 1)"),
+    solution: pick(0),
+    notes: { "option-2": "Those are the sums before ReLU. ReLU turns −3 into 0." },
+    explanation: "z₁ = −1 + 2 = 1 and z₂ = −1 − 2 = −3. ReLU keeps 1 and turns −3 into 0, so h = (1, 0).",
+    takeaway: "Work out each weighted sum first, then apply the activation.",
+    hint: "Find both sums before applying ReLU.",
+    lesson: F17, sources: ["google-mlcc-activation-functions"],
+  },
+  {
+    id: "two-steps-downhill", type: "trace-steps", title: "Two steps downhill", rating: 1150, par: 70,
+    prompt: "Take two gradient descent steps. Where is w after the second one?",
+    context: "Loss(w) = (w − 3)². Its slope is 2(w − 3). Start at w = 0 with learning rate 0.25. Each step: w ← w − rate × slope.",
+    interaction: mono("2.25", "3", "1.5", "0.75"),
+    solution: pick(0),
+    notes: { "option-3": "That is after one step. Take a second one from 1.5.", "option-2": "The steps shrink as the slope flattens, so two steps don't reach the bottom." },
+    explanation: "At w = 0 the slope is −6, so w moves by 0.25 × 6 = 1.5 to 1.5. There the slope is −3, so w moves by 0.75 to 2.25. The second step is half the first.",
+    takeaway: "At a fixed rate, steps shrink as the slope flattens near the bottom.",
+    hint: "Recompute the slope at the new w before the second step.",
+    lesson: F18, sources: ["google-mlcc-gradient-descent"],
+  },
+  {
+    id: "fold-twice", type: "trace-steps", title: "Fold twice", rating: 1080, par: 60,
+    prompt: "What does a two-layer folding network output for x = 0.3?",
+    context: "Each layer folds a number from 0 to 1: fold(x) = 2x when x ≤ 0.5, and 2 − 2x when x > 0.5. The second layer folds the first layer's output.",
+    interaction: mono("0.8", "0.6", "1.2", "0.4"),
+    solution: pick(0),
+    notes: { "option-2": "That is one fold. Fold 0.6 again.", "option-3": "0.6 is above 0.5, so use 2 − 2x." },
+    explanation: "Layer 1: 0.3 ≤ 0.5, so 2 × 0.3 = 0.6. Layer 2: 0.6 > 0.5, so 2 − 1.2 = 0.8.",
+    takeaway: "Each layer works on the output of the layer before it.",
+    hint: "Check which rule applies before each fold.",
+    lesson: F19, sources: ["telgarsky-2016"],
+  },
+  {
+    id: "pass-the-error-back", type: "trace-steps", title: "Pass the error back", rating: 1250, par: 80,
+    prompt: "What is the slope of the loss for the weight from x₁ to hidden neuron A?",
+    context: "The output's error signal is −0.5. A connects to the output with weight 2, and A is on (its sum is above 0, so ReLU's slope is 1). The input x₁ is 0.5.\nA's signal = error × weight × ReLU slope. The weight's slope = A's signal × x₁.",
+    interaction: mono("−0.5", "−1", "−0.25", "0"),
+    solution: pick(0),
+    notes: { "option-2": "That is A's signal. Multiply it by x₁.", "option-4": "A is on, so the signal passes through." },
+    explanation: "A's signal is −0.5 × 2 × 1 = −1. The weight's slope is −1 × 0.5 = −0.5.",
+    takeaway: "Multiply the slopes along the path from the loss back to the weight.",
+    hint: "Find A's signal first, then multiply by the input on that weight.",
+    lesson: F20, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "which-stage-mixes", type: "trace-steps", title: "Which stage mixes words?", rating: 1000, par: 40,
+    prompt: "A Transformer predicts the word after “the keys to the cabinet”. Which stage lets the last position use the word “keys”?",
+    interaction: choose("The tokenizer", "The embedding", "Attention", "The final softmax"),
+    solution: pick(2),
+    explanation: "Attention is the only stage that takes in information from other positions. The embedding and the MLP work on each position by itself, and the softmax only turns the last position's scores into chances.",
+    takeaway: "Look for attention when a prediction depends on an earlier word.",
+    hint: "Which stage looks at more than one position?",
+    lesson: F21, sources: ["jurafsky-martin-slp", "vaswani-2017"],
+  },
+  {
+    id: "split-the-attention", type: "trace-steps", title: "Split the attention", rating: 1200, par: 70,
+    prompt: "Three words get attention scores 3, 1 and 1. What weight does the softmax give the first word?",
+    context: "Softmax raises e to each score, then divides each result by the total. e³ ≈ 20.09 and e¹ ≈ 2.72.",
+    interaction: mono("About 0.79", "About 0.60", "About 0.33", "Exactly 1"),
+    solution: pick(0),
+    notes: { "option-2": "That divides the scores themselves: 3 ÷ 5. Softmax uses e to each score.", "option-4": "The other two words still get some weight." },
+    explanation: "The total is 20.09 + 2.72 + 2.72 = 25.53. The first word's weight is 20.09 ÷ 25.53 ≈ 0.79.",
+    takeaway: "Softmax favors the top score but always leaves some weight for the rest.",
+    hint: "Add up all three values of e^score first.",
+    lesson: F22, sources: ["vaswani-2017"],
+  },
+  {
+    id: "chance-of-a-reply", type: "trace-steps", title: "Chance of a reply", rating: 1060, par: 50,
+    prompt: "What do the three token chances multiply to?",
+    context: "Made-up reply with three tokens. Their chances, each given the tokens before it, are 0.9, 0.5 and 0.8. Multiply them (the chain rule of probability).",
+    interaction: mono("0.36", "0.73", "2.2", "0.5"),
+    solution: pick(0),
+    notes: { "option-2": "That is the average. A reply's chance is the product.", "option-3": "That is the sum. A chance can't be above 1." },
+    explanation: "0.9 × 0.5 × 0.8 = 0.36. One unsure token pulls down the whole reply, but a high total still doesn't show the reply is true.",
+    takeaway: "Multiply token chances to score a reply, then check its facts separately.",
+    hint: "Multiply, don't add.",
+    lesson: F23, sources: ["jurafsky-martin-slp"],
   },
   {
     id: "sharpen-one-pixel", type: "trace-steps", title: "Sharpen one pixel", rating: 1170, par: 70,
