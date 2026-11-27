@@ -169,6 +169,6 @@ describe("registration", () => {
     expect(MECHANISMS).toContain("convolution");
     expect(MECHANISM_LABELS.convolution).toBeTruthy();
     expect(FUNDAMENTALS_COURSES.find((c) => c.id === "convolution")?.lessonIds).toEqual(["f9-pixels-convolution"]);
-    expect(FUNDAMENTALS_COURSES.find((c) => c.id === "pixels")?.lessonIds).toEqual([]);
+    expect(FUNDAMENTALS_COURSES.find((c) => c.id === "pixels")?.lessonIds).toEqual(["f29-pixel-values"]);
   });
 });

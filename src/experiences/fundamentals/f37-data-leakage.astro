@@ -1,6 +1,6 @@
 ---
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import ShortExperiment from "../../components/fundamentals/ShortExperiment.astro";
 import { F37DataLeakage } from "../../figures/F37DataLeakage";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -13,7 +13,7 @@ interface Props {
 }
 ---
 
-<ShortLesson {...Astro.props} endHeading="Spot the next leak">
+<ShortExperiment {...Astro.props} endHeading="Spot the next leak">
   <slot />
   <F37DataLeakage slot="figure" client:visible />
-</ShortLesson>
+</ShortExperiment>

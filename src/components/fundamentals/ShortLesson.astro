@@ -1,15 +1,7 @@
 ---
-/**
- * A short Fundamentals lesson page (F32–F38): intro, prediction, how to use
- * the figure, the figure, what it showed, then the shared lesson end. Kept to
- * shared components and generic classes so a site-wide restyle reaches it.
- *
- * Prose steps: the first step sits above the prediction, "Try it" sits above
- * the figure, and every later step follows the figure under its own heading.
- */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import DetailsLink from "../lesson/DetailsLink.astro";
 import { PredictChoice } from "../lesson/PredictChoice";
+import DetailsLink from "../lesson/DetailsLink.astro";
 import LessonEnd from "./LessonEnd.astro";
 import { lessonSteps } from "./lesson-parts";
 import "../../styles/fundamentals-lessons.css";
@@ -22,65 +14,34 @@ interface Props {
   url: string;
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
-  /** Heading over the checks. */
-  endHeading?: string;
 }
-const { lesson, all, url, previous, next, endHeading = "Check what you saw" } = Astro.props;
-const predictionCount = lesson.figure.interaction === "experiment" ? (lesson.predictChoices?.length ?? 0) : 0;
+const { lesson, all, url, previous, next } = Astro.props;
 const steps = lessonSteps(await Astro.slots.render("default"), lesson);
-const html = (step: (typeof steps)[number]) => [step.before, step.after].filter(Boolean).join("\n");
-const [intro, ...rest] = steps;
-const tryIt = rest.find((step) => step.title === "Try it");
-const after = rest.filter((step) => step !== tryIt);
-const figureId = `${lesson.id}-figure`;
 ---
 
-<article class="lesson fx short-lesson" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <header class="short-lesson__head">
+<article class="lesson short-lesson" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
+  <div class="short-lesson__body">
     <h1>{lesson.title}</h1>
-  </header>
-  {intro && <div class="fx-prose short-lesson__intro" set:html={html(intro)} />}
-  {lesson.predict && lesson.predictChoices && (
-    <div class="fx-predict short-lesson__predict">
-      <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice />
-    </div>
-  )}
-  <noscript><p>Turn on JavaScript to run this experiment.</p></noscript>
-  <div class="short-lesson__body" data-short-experiment={lesson.id} data-choice-count={predictionCount} hidden={predictionCount > 0}>
-    {tryIt && (
-      <section class="short-lesson__try" aria-labelledby={`${lesson.id}-try`}>
-        <h2 id={`${lesson.id}-try`}>Try it</h2>
-        <div class="fx-prose" set:html={html(tryIt)} />
-      </section>
-    )}
-    <section class="short-lesson__stage" aria-labelledby={figureId}>
-      <p id={figureId} class="short-lesson__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
-      <slot name="figure" />
-      {lesson.figure.howItWorks && <p><DetailsLink to="details-how">How this works</DetailsLink></p>}
-    </section>
-    {after.map((step) => (
-      <section class="short-lesson__step">
+    {steps.map((step) => (
+      <>
         {step.title && <h2>{step.title}</h2>}
-        <div class="fx-prose" set:html={html(step)} />
-      </section>
+        {step.before && <div class="fx-prose" set:html={step.before} />}
+        {step.figure && (
+          <>
+            {lesson.predict && (lesson.predictChoices
+              ? <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+              : <p class="callout"><strong>Predict.</strong> {lesson.predict}</p>
+            )}
+            <figure class="short-lesson__figure">
+              <figcaption>Fig. {lesson.figure.number} · {lesson.figure.title}</figcaption>
+              <slot name="figure" />
+              <p><DetailsLink to="details-how">How this works</DetailsLink></p>
+            </figure>
+          </>
+        )}
+        {step.after && <div class="fx-prose" set:html={step.after} />}
+      </>
     ))}
-    <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading={endHeading} />
   </div>
+  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Check what you learned" />
 </article>
-
-<script>
-  import { readPrediction } from "../lesson/PredictChoice";
-
-  for (const body of document.querySelectorAll<HTMLElement>("[data-short-experiment][hidden]")) {
-    const lessonId = body.dataset.shortExperiment!;
-    const choiceCount = Number(body.dataset.choiceCount);
-    function reveal() {
-      const choice = readPrediction(lessonId);
-      if (choice === null || !Number.isInteger(choice) || choice < 0 || choice >= choiceCount) return;
-      body.hidden = false;
-      document.removeEventListener("syw:predicted", reveal);
-    }
-    document.addEventListener("syw:predicted", reveal);
-    reveal();
-  }
-</script>
