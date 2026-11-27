@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import type { Check } from "../../core/contracts/checks";
-import { SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import type { Section } from "../../core/contracts/vocab";
 import { getClientStore, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { completedLessons } from "../../core/selectors";
 import {
@@ -28,6 +28,13 @@ import {
 } from "../../core/practice";
 import { CheckBody, type CheckSource } from "../checks/LessonChecks";
 import { PracticeMode, type PracticeRecorder } from "../checks/practice-mode";
+import { ChevronDown } from "lucide-react";
+import { Button, buttonVariants } from "../ui/button";
+import { Badge } from "../ui/badge";
+import { cardClass } from "../ui/card";
+import { ResultMark } from "../bench/parts";
+import { textClass } from "../puzzles/fields";
+import { cn } from "@/lib/utils";
 
 export interface PracticeItem {
   checkId: string;
@@ -104,12 +111,12 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
     setRound((r) => r && (r.index + 1 < r.items.length ? { ...r, index: r.index + 1 } : { ...r, done: true }));
 
   if (!hydrated) {
-    return <p className="practice-loading muted">Loading your saved answers…</p>;
+    return <p data-ui className="text-muted-foreground">Loading your saved answers…</p>;
   }
 
-  if (activeProfile === "sample") return <div>
-    <p>You're viewing the sample student. Lesson review uses your own answered checks.</p>
-    <button type="button" className="button" onClick={() => store.setActive("mine")}>Switch to my progress</button>
+  if (activeProfile === "sample") return <div data-ui className="flex flex-col items-start gap-3 rounded-xl bg-muted p-5">
+    <p className="text-foreground">You're viewing the sample student. Review uses your own answers.</p>
+    <Button variant="outline" onClick={() => store.setActive("mine")}>Switch to my progress</Button>
   </div>;
   if (round && !round.done) {
     const item = round.items[round.index]!;
@@ -117,26 +124,28 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
     const last = round.index + 1 === round.items.length;
     return (
       <PracticeMode.Provider value={recorder}>
-        <div className="practice-run">
-          <ol className="practice-meter" aria-hidden="true">
-            {round.items.map((it, i) => (
-              <li
-                key={it.checkId}
-                data-state={i === round.index ? "current" : i < round.index ? "done" : undefined}
-                data-result={results.has(it.checkId) ? (results.get(it.checkId) ? "ok" : "bad") : undefined}
-              />
-            ))}
+        <div className="flex flex-col gap-4">
+          <ol data-ui className="flex gap-1.5" aria-hidden="true">
+            {round.items.map((it, i) => {
+              const result = results.get(it.checkId);
+              return (
+                <li key={it.checkId} className={cn(
+                  "h-2 flex-1 rounded-full transition-colors duration-200",
+                  result === true ? "bg-ok" : result === false ? "bg-bad" : i === round.index ? "bg-primary" : "bg-muted",
+                )} />
+              );
+            })}
           </ol>
           <div
             key={item.checkId}
             ref={cardRef}
-            className="check-card practice-card"
+            className="check-card"
             role="group"
             aria-labelledby={`practice-kicker-${item.checkId}`}
             tabIndex={-1}
           >
             <p className="check-card__kicker" id={`practice-kicker-${item.checkId}`}>
-              Item {round.index + 1} of {round.items.length} · {SECTION_INFO[item.section].name} · {item.lessonTitle}
+              {round.index + 1} of {round.items.length} · {item.lessonTitle}
             </p>
             <CheckBody
               check={item.check}
@@ -144,7 +153,7 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
               sources={item.sources}
               onDone={() => {}}
               onNext={next}
-              nextLabel={last ? "See your round" : "Next item"}
+              nextLabel={last ? "See your round" : "Next check"}
               cardRef={cardRef}
             />
           </div>
@@ -164,42 +173,33 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
   const startHere = path.find((l) => !done.has(l.id)) ?? path[0];
 
   return (
-    <div className="practice-start">
+    <div data-ui className="flex max-w-[42rem] flex-col gap-6">
       {pool.length === 0 ? (
-        <div className="pv-empty">
-          <p className="pv-empty__title">Nothing to practice yet.</p>
-          <p className="pv-empty__text">
-            Answer checks in a lesson to see them here. Practice mixes the checks you've answered.
-          </p>
+        <div className="flex flex-col items-start gap-3 rounded-xl bg-muted p-5">
+          <h2 className="text-lg font-semibold text-foreground">Nothing to review yet</h2>
+          <p className="text-muted-foreground">Answer checks in a lesson. They show up here to practice.</p>
           {startHere && (
-            <div className="pv-actions">
-              <a className="button" data-variant="primary" href={startHere.url}>
-                {done.size === 0 ? "Start" : "Continue"}: {startHere.title}
-              </a>
-            </div>
+            <a className={buttonVariants()} href={startHere.url}>
+              {done.size === 0 ? "Start" : "Continue"}: {startHere.title}
+            </a>
           )}
         </div>
       ) : (
-        <>
-          <p className="practice-start__count">
-            <strong>{plural(pool.length, "check")}</strong> ready
-            {missed > 0 && <>, {missed} you missed last time</>}.
+        <div className={cardClass.root}>
+          <p className="flex items-baseline gap-2">
+            <span className="text-4xl font-bold tracking-[-0.02em] tabular-nums text-foreground">{pool.length}</span>
+            <span className="text-lg font-semibold text-muted-foreground">{pool.length === 1 ? "check" : "checks"} ready</span>
           </p>
-          <p className="practice-start__text">
-            Each round mixes up to {ROUND_SIZE} checks from across the course, starting with the ones you missed.
+          <p className="text-muted-foreground">
+            A round mixes up to {ROUND_SIZE} checks from across the course{missed > 0 ? `, starting with the ${missed} you missed` : ""}.
           </p>
-          <div className="pv-actions">
-            <button type="button" className="button" data-variant="primary" onClick={start}>
-              Start a round of {Math.min(ROUND_SIZE, pool.length)}
-            </button>
-          </div>
+          <Button className="w-full sm:w-fit" onClick={start}>Start a round of {Math.min(ROUND_SIZE, pool.length)}</Button>
           {overall.answered > 0 && (
-            <p className="practice-start__record">
-              Your practice so far: {plural(overall.rounds, "round")}, {plural(overall.answered, "answer")},{" "}
-              {overall.correct} right.
+            <p className="border-t border-border pt-3 text-sm text-muted-foreground">
+              So far: {plural(overall.rounds, "round")}, {plural(overall.answered, "answer")}, {overall.correct} right.
             </p>
           )}
-        </>
+        </div>
       )}
       <HowPracticeCounts />
     </div>
@@ -208,16 +208,14 @@ export function PracticeRound({ items, path }: PracticeRoundProps) {
 
 function HowPracticeCounts() {
   return (
-    <details className="pv-details disclosure practice-rules">
-      <summary>How practice counts</summary>
-      <dl className="pv-rules">
-        <dt>XP</dt>
-        <dd>None. XP comes only from your first answer to each check in its lesson.</dd>
-        <dt>Which checks</dt>
-        <dd>
-          Only ones you've answered in their lesson, so practice never gives away an answer before your first try and
-          never finishes a lesson for you. Rounds use factual checks.
-        </dd>
+    <details className="group border-y border-border">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+        How review counts
+        <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <dl className="flex flex-col gap-3 pb-4 text-[0.9375rem]">
+        <div><dt className="font-semibold text-foreground">XP</dt><dd className="text-muted-foreground">None. XP comes only from your first answer to each check in its lesson.</dd></div>
+        <div><dt className="font-semibold text-foreground">Which checks</dt><dd className="text-muted-foreground">Only factual checks you've already answered. So review never gives away an answer or finishes a lesson for you.</dd></div>
       </dl>
     </details>
   );
@@ -241,63 +239,40 @@ function RoundSummary({
   const anyAgain = practicePool(items, events).length > 0;
 
   return (
-    <section className="practice-summary" aria-labelledby="practice-summary-title">
-      <h2 id="practice-summary-title" className="pv-h2" tabIndex={-1} ref={headingRef}>
-        Round done
-      </h2>
-      <div className="practice-stats">
-        <div className="pv-stat">
-          <p className="pv-stat__label">Right this round</p>
-          <p className="pv-stat__value">
-            {thisRound.correct}
-            <span className="pv-stat__unit"> of {thisRound.answered}</span>
-          </p>
+    <section data-ui className="flex max-w-[42rem] flex-col gap-6" aria-labelledby="practice-summary-title">
+      <div className={cn(cardClass.root, "items-center text-center")}>
+        <h2 id="practice-summary-title" className="text-sm font-semibold text-muted-foreground outline-none" tabIndex={-1} ref={headingRef}>
+          Round done
+        </h2>
+        <p className="flex items-baseline gap-1">
+          <strong className="animate-pop text-6xl font-bold tracking-[-0.03em] tabular-nums text-foreground">{thisRound.correct}</strong>
+          <span className="text-2xl font-semibold text-muted-foreground">/{thisRound.answered}</span>
+        </p>
+        <p className="text-muted-foreground">right this round</p>
+        {fixed > 0 && <Badge variant="reward" className="animate-pop text-sm">{fixed} missed in a lesson, right now</Badge>}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {anyAgain && <Button onClick={onAgain}>Another round</Button>}
+          <a className={buttonVariants({ variant: anyAgain ? "outline" : "default" })} href="/progress/">Back to Progress</a>
         </div>
-        {fixed > 0 && (
-          <div className="pv-stat">
-            <p className="pv-stat__label">Missed in the lesson, right now</p>
-            <p className="pv-stat__value">{fixed}</p>
-          </div>
-        )}
       </div>
 
-      <ol className="practice-items">
+      <ol className="flex flex-col border-t border-border">
         {round.items.map((item) => {
           const t = tries.get(item.checkId);
           return (
-            <li key={item.checkId}>
-              {t ? (
-                <span className="status" data-status={t.correct ? "ok" : "bad"}>
-                  {t.correct ? "✓" : "✗"}
-                  <span className="visually-hidden">{t.correct ? " Right" : " Not quite"}</span>
-                </span>
-              ) : (
-                <span className="status">–<span className="visually-hidden"> Not answered</span></span>
+            <li key={item.checkId} className="flex items-start gap-3 border-b border-border py-3">
+              {t ? <ResultMark ok={t.correct} /> : (
+                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground">–<span className="sr-only"> Not answered</span></span>
               )}
-              <span className="practice-items__body">
-                <span className="practice-items__prompt">{item.check.prompt}</span>
-                <span className="practice-items__meta">
-                  <a href={item.lessonUrl}>{item.lessonTitle}</a>
-                </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-foreground">{item.check.prompt}</span>
+                <a className={cn(textClass.link, "text-sm")} href={item.lessonUrl}>{item.lessonTitle}</a>
               </span>
             </li>
           );
         })}
       </ol>
-
-      <p className="practice-note">
-        XP comes from the first answer to each check in its lesson.
-      </p>
-      <div className="pv-actions">
-        {anyAgain && (
-          <button type="button" className="button" data-variant="primary" onClick={onAgain}>
-            Another round
-          </button>
-        )}
-        <a className="button" href="/progress/">
-          Back to Progress
-        </a>
-      </div>
+      <p className="text-sm text-muted-foreground">Review earns no XP. XP comes from your first answer in each lesson.</p>
     </section>
   );
 }

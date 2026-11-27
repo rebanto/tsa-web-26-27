@@ -10,9 +10,7 @@ import { lessons, source as findSource } from "../../core/content";
 import { getCheckType } from "../../core/contracts/checks";
 import { coursePath } from "../../core/lesson-numbers";
 import { shortCitation } from "../../core/source-notes";
-import "../../styles/progress.css";
-import "../../styles/practice.css";
-import "../../styles/puzzles.css";
+import BenchPage from "../../components/bench/BenchPage.astro";
 
 const path = coursePath(lessons().map((l) => ({ ...l.data, url: l.url })));
 // Factual checks only: Ethics rulings have no right answer to be sure of.
@@ -35,13 +33,9 @@ const items: PracticeItem[] = path.flatMap((lesson) =>
 ---
 
 <Base title="Review lesson checks · Puzzles">
-  <a class="pz-back" href="/puzzles/">← All puzzles</a>
-  <div class="practice">
-    <header class="pv-head">
-      <h1>Review lesson checks</h1>
-      <p class="lede">Revisit checks you've answered in lessons, starting with ones you missed.</p>
-    </header>
+  <BenchPage title="Review lesson checks" lead="Retry checks you've answered in lessons. The ones you missed come first."
+    back={{ href: "/puzzles/", label: "All puzzles" }}>
     <PracticeRound client:load items={items} path={path.map((l) => ({ id: l.id, title: l.title, url: l.url }))} />
-    <noscript><p>Enable JavaScript to start a review round.</p></noscript>
-  </div>
+    <noscript><p>Turn on JavaScript to start a review round.</p></noscript>
+  </BenchPage>
 </Base>

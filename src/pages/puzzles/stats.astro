@@ -1,13 +1,14 @@
 ---
 import Base from "../../layouts/Base.astro";
-import PuzzleNav from "../../components/puzzles/PuzzleNav.astro";
+import PuzzlesHead from "../../components/puzzles/PuzzlesHead.astro";
 import { PuzzleDashboard } from "../../components/puzzles/PuzzleDashboard";
 import { visiblePuzzles, puzzleSummaries } from "../../core/puzzles/catalog";
 import { lessons } from "../../core/content";
-import "../../styles/puzzles.css";
 const catalog = puzzleSummaries(visiblePuzzles(lessons().map(({ url }) => url)));
 ---
 <Base title="Puzzle stats">
-  <header class="pz-mast"><h1>Puzzle stats</h1><PuzzleNav /></header>
-  <PuzzleDashboard client:load catalog={catalog} />
+  <div class="flex flex-col gap-8 sm:gap-10">
+    <PuzzlesHead title="Puzzle stats" lead="Your rating, streaks and every answer, saved on this device." />
+    <PuzzleDashboard client:load catalog={catalog} />
+  </div>
 </Base>

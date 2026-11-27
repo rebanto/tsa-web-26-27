@@ -6,7 +6,7 @@ import { visiblePuzzles, puzzleSummaries } from "../../core/puzzles/catalog";
 import { lessons, source } from "../../core/content";
 import { recordedOutput } from "../../core/recorded";
 import { shortCitation } from "../../core/source-notes";
-import "../../styles/puzzles.css";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 
 export function getStaticPaths() {
   const available = lessons();
@@ -26,11 +26,23 @@ const sources = (puzzle.sources ?? []).flatMap((id) => {
 });
 ---
 <Base title={puzzle.title + " · Puzzles"} description={puzzle.prompt}>
-  <a class="pz-back" href="/puzzles/"><span aria-hidden="true">←</span> All puzzles</a>
+  <div class="flex flex-col gap-4">
+  <a href="/puzzles/" data-ui class="-ml-1 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-muted-foreground no-underline hover:text-foreground pointer-fine:min-h-8">
+    <ArrowLeft className="size-4" aria-hidden="true" />All puzzles
+  </a>
   <PuzzlePlayer client:load puzzle={puzzle} catalog={catalog} lessonTitle={lessonTitle} sources={sources}>
     {recording && display === "output" && <ProvenanceCard slot="evidence" output={recording} />}
     {recording && (display === "options" || display === "prompt") && <ProvenanceCard slot="attribution" output={recording} hideOutput />}
-    {recording && <details class="pz-record disclosure" slot="transcript"><summary>Read the recorded exchange</summary><ProvenanceCard output={recording} showPrompt /></details>}
+    {recording && (
+      <details class="group border-t border-border" slot="transcript">
+        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 font-semibold text-foreground no-underline [&::-webkit-details-marker]:hidden">
+          Read the recorded exchange
+          <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <ProvenanceCard output={recording} showPrompt />
+      </details>
+    )}
   </PuzzlePlayer>
-  <noscript><p>Enable JavaScript to submit an answer and see the review.</p></noscript>
+  <noscript><p>Turn on JavaScript to check an answer and see the review.</p></noscript>
+  </div>
 </Base>
