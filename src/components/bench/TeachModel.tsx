@@ -7,7 +7,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { correctCount, LABEL_NAME, quiz, ready, strongestShortcut, train, type Example, type Label } from "../../core/bench/teach";
 import { FIX_DECK, QUIZ_DECK, SHORTCUT_WORDS, TEACH_DECK } from "../../core/bench/teach-decks";
-import { BENCH_KEYS, ClueChart, JudgedReview, LabelTag, saveScore } from "./parts";
+import { ChevronDown, RotateCcw, Undo2 } from "lucide-react";
+import { BENCH_KEYS, ClueChart, JudgedReview, LABEL_MARK, LabelTag, saveScore } from "./parts";
+import { Button, buttonVariants } from "../ui/button";
+import { Badge } from "../ui/badge";
+import { cardClass } from "../ui/card";
+import { fieldClass, textClass } from "../puzzles/fields";
+import { cn } from "@/lib/utils";
 
 interface Taught extends Example {
   /** "deck" for our made-up cards, "own" for reviews the visitor wrote. */
@@ -25,13 +31,13 @@ function LabelButtons({ onLabel }: { onLabel: (label: Label) => void }) {
     onLabel(key === "p" ? "pos" : "neg");
   }
   return (
-    <div className="bn-labeler" role="group" aria-label="Label this review">
+    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Label this review">
       {(["pos", "neg"] as const).map((label) => (
-        <button key={label} type="button" className="bn-labeler__button" data-label={label} aria-keyshortcuts={label === "pos" ? "P" : "N"} onClick={() => onLabel(label)} onKeyDown={onKeyDown}>
-          <span aria-hidden="true" className="bn-labeler__mark">{label === "pos" ? "+" : "−"}</span>
+        <Button key={label} variant="outline" className="h-12 pointer-fine:h-11" aria-keyshortcuts={label === "pos" ? "P" : "N"} onClick={() => onLabel(label)} onKeyDown={onKeyDown}>
+          <span aria-hidden="true" className="text-lg leading-none">{LABEL_MARK[label]}</span>
           {LABEL_NAME[label]}
-          <kbd aria-hidden="true">{label === "pos" ? "P" : "N"}</kbd>
-        </button>
+          <kbd aria-hidden="true" className="hidden pointer-fine:inline-grid">{label === "pos" ? "P" : "N"}</kbd>
+        </Button>
       ))}
     </div>
   );
@@ -120,141 +126,163 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
   const flipped = taught.slice(0, testedAt ?? 0).filter((t) => t.from === "deck" && ourLabel.get(t.id) !== t.label).length;
   const shortcut = testedModel ? strongestShortcut(testedModel, SHORTCUT_WORDS) : undefined;
 
+  const steps = [
+    { id: "teach", name: "Teach", done: !nextTeach },
+    { id: "test", name: "Test", done: tests.length > 0 },
+    { id: "fix", name: "Fix", done: false },
+  ] as const;
+
   return (
-    <div className="bn-teach">
-      <ol className="bn-steps" aria-label="Steps">
-        {(["teach", "test", "fix"] as const).map((step, i) => (
-          <li key={step} aria-current={stage === step ? "step" : undefined} data-done={(step === "teach" && !nextTeach) || (step === "test" && tests.length > 0) || undefined}>
-            <span className="bn-steps__n">{i + 1}</span> {step === "teach" ? "Teach" : step === "test" ? "Test" : "Fix"}
+    <div data-ui className="flex flex-col gap-6">
+      <ol className="flex items-center gap-2 text-sm font-semibold" aria-label="Steps">
+        {steps.map((step, i) => (
+          <li key={step.id} aria-current={stage === step.id ? "step" : undefined}
+            className={cn("flex items-center gap-2", stage === step.id ? "text-foreground" : "text-muted-foreground")}>
+            {i > 0 && <span aria-hidden="true" className="h-px w-6 bg-border-strong" />}
+            <span aria-hidden="true" className={cn(
+              "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
+              step.done ? "bg-reward-wash text-reward-ink" : stage === step.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+            )}>{step.done ? "✓" : i + 1}</span>
+            {step.name}
+            {step.done && <span className="sr-only"> (done)</span>}
           </li>
         ))}
       </ol>
 
-      <div className="bn-teach__grid">
-        <section className="bn-panel bn-panel--examples" aria-labelledby="bn-examples-title">
-          <h2 id="bn-examples-title" className="bn-panel__title">Your examples</h2>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className={cardClass.root} aria-labelledby="bn-examples-title">
+          <h2 id="bn-examples-title" className={cardClass.title}>Your examples</h2>
           {current ? (
-            <div className="bn-card">
-              <p className="bn-card__meta">
-                <span>{nextTeach ? `Review ${deckDone + 1} of ${TEACH_DECK.length}` : `Counterexample ${fixDone + 1} of ${FIX_DECK.length}`}</span>
-                <span className="bn-tag">Made-up example</span>
-              </p>
-              <p className="bn-card__text" aria-live="polite">“{current.text}”</p>
-              <p className="bn-card__ask" id="bn-ask">Is this review Positive or Negative?</p>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 rounded-lg bg-muted p-4">
+                <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+                  <span className="tabular-nums">{nextTeach ? `Review ${deckDone + 1} of ${TEACH_DECK.length}` : `Counterexample ${fixDone + 1} of ${FIX_DECK.length}`}</span>
+                  <Badge variant="outline">Made up</Badge>
+                </p>
+                <p key={current.id} className="animate-fade-up text-lg font-semibold text-foreground" aria-live="polite">“{current.text}”</p>
+              </div>
+              <p className="text-sm text-muted-foreground" id="bn-ask">Positive or Negative?</p>
               <LabelButtons onLabel={(chosen) => {
                 focusTest.current = current === TEACH_DECK.at(-1) || current === FIX_DECK.at(-1);
                 label(current, chosen);
               }} />
             </div>
           ) : stage === "test" ? (
-            <div className="bn-card bn-card--done">
-              <p className="bn-card__text">Look at the words in the chart. If <span className="mono">salad</span> pushes the model toward Negative, what might it do with a salad review that also says <span className="mono">fresh</span>?</p>
-            </div>
+            <p className="rounded-lg bg-muted p-4 text-foreground">
+              Look at the chart. If <span className="font-mono">salad</span> leans Negative, what will the model do with “The salad was fresh”?
+            </p>
           ) : null}
 
           {stage === "fix" && (
-            <form className="bn-own" onSubmit={(event) => event.preventDefault()}>
-              <label htmlFor="bn-own-input" className="bn-own__label">Or write a review of your own</label>
-              <input id="bn-own-input" className="input" type="text" maxLength={MAX_OWN} value={own}
+            <form className="flex flex-col gap-2" onSubmit={(event) => event.preventDefault()}>
+              <label htmlFor="bn-own-input" className={fieldClass.label}>Or write your own review</label>
+              <input id="bn-own-input" className={fieldClass.input} type="text" maxLength={MAX_OWN} value={own}
                 placeholder="The salad was fresh" onChange={(e) => setOwn(e.target.value)} autoComplete="off" />
-              <div className="bn-labeler" role="group" aria-label="Add your review as">
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Add your review as">
                 {(["pos", "neg"] as const).map((chosen) => (
-                  <button key={chosen} type="button" className="bn-labeler__button" data-label={chosen} disabled={!own.trim()} onClick={() => addOwn(chosen)()}>
-                    <span aria-hidden="true" className="bn-labeler__mark">{chosen === "pos" ? "+" : "−"}</span>
+                  <Button key={chosen} variant="outline" disabled={!own.trim()} onClick={() => addOwn(chosen)()}>
+                    <span aria-hidden="true" className="text-lg leading-none">{LABEL_MARK[chosen]}</span>
                     Add as {LABEL_NAME[chosen]}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </form>
           )}
 
           {taught.length > 0 && (
-            <details className="bn-taught">
-              <summary>Taught so far: {taught.length} {taught.length === 1 ? "review" : "reviews"}</summary>
-              <ol className="bn-taught__list">
+            <details className="group border-t border-border pt-3">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                <span className="tabular-nums">Taught so far: {taught.length} {taught.length === 1 ? "review" : "reviews"}</span>
+                <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <ol className="flex flex-col gap-2 pt-2">
                 {taught.map((t) => (
-                  <li key={t.id}>
+                  <li key={t.id} className="flex items-start gap-2 text-sm">
                     <LabelTag label={t.label} />
-                    <span className="bn-taught__text">{t.text}</span>
-                    {t.from === "own" && <span className="bn-tag">Yours</span>}
+                    <span className="min-w-0 flex-1 text-foreground">{t.text}</span>
+                    {t.from === "own" && <Badge variant="outline">Yours</Badge>}
                   </li>
                 ))}
               </ol>
             </details>
           )}
           {taught.length > 0 && (
-            <div className="bn-tools">
-              <button type="button" className="button" data-variant="quiet" ref={undoRef} onClick={undo}>Undo last</button>
-              <button type="button" className="button" data-variant="quiet" onClick={reset}>Start over</button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={buttonVariants({ variant: "ghost" })} ref={undoRef} onClick={undo}><Undo2 aria-hidden="true" />Undo last</button>
+              <Button variant="ghost" onClick={reset}><RotateCcw aria-hidden="true" />Start over</Button>
             </div>
           )}
         </section>
 
-        <section className="bn-panel bn-panel--model" aria-labelledby="bn-model-title">
-          <h2 id="bn-model-title" className="bn-panel__title">What it learned</h2>
+        <section className={cardClass.root} aria-labelledby="bn-model-title">
+          <h2 id="bn-model-title" className={cardClass.title}>What it learned</h2>
           {canTest ? (
-            <ClueChart model={model} caption={`Strongest clues from your ${taught.length} examples. The numbers show how strongly each word pushes toward Positive or Negative.`}
+            <ClueChart model={model} caption={`Strongest clues from your ${taught.length} examples.`}
               highlight={results && score !== null && score < QUIZ_DECK.length ? [...SHORTCUT_WORDS] : []} />
           ) : (
-            <p className="bn-empty">
+            <p className="rounded-lg bg-muted p-4 text-sm text-muted-foreground">
               {taught.length === 0
-                ? "The model starts with no word clues. Label a review to teach it."
-                : `Label at least one ${model.docs.pos === 0 ? "Positive" : "Negative"} review too. It needs an example of each.`}
+                ? "No clues yet. Label a review to teach it."
+                : `Label a ${model.docs.pos === 0 ? "Positive" : "Negative"} review too. It needs one of each.`}
             </p>
           )}
 
-          <div className="bn-test">
-            <button type="button" className="button bn-test__go" data-variant={stage === "teach" ? undefined : "primary"} ref={testRef} disabled={Boolean(nextTeach) || !canTest || (testedAt !== null && !changedSinceTest)} onClick={runTest}>
-              {tests.length === 0 ? `Test it on ${QUIZ_DECK.length} new reviews` : "Test again"}
+          <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
+            <button type="button" className={buttonVariants({ variant: stage === "teach" ? "outline" : "default" })} ref={testRef} disabled={Boolean(nextTeach) || !canTest || (testedAt !== null && !changedSinceTest)} onClick={runTest}>
+              {tests.length === 0 ? `Test on ${QUIZ_DECK.length} new reviews` : "Test again"}
             </button>
-            {nextTeach && <p className="bn-test__note">Label all {TEACH_DECK.length} reviews to unlock the test.</p>}
-            {!nextTeach && !canTest && <p className="bn-test__note">The model needs an example of each label. Undo your last label to change it.</p>}
-            {testedAt !== null && !changedSinceTest && stage === "fix" && <p className="bn-test__note">Add an example, then test again.</p>}
+            {nextTeach && <p className="text-sm text-muted-foreground">Label all {TEACH_DECK.length} reviews to unlock the test.</p>}
+            {!nextTeach && !canTest && <p className="text-sm text-muted-foreground">It needs one review of each label. Undo your last label to change it.</p>}
+            {testedAt !== null && !changedSinceTest && stage === "fix" && <p className="text-sm text-muted-foreground">Add an example, then test again.</p>}
           </div>
         </section>
       </div>
 
       {results && score !== null && testedModel && (
-        <section className="bn-results" aria-labelledby="bn-score">
-          <h2 id="bn-score" className="bn-results__score" tabIndex={-1} ref={scoreRef}>
-            <strong>{score}</strong><span> of {QUIZ_DECK.length}</span>
-            <span className="bn-results__label"> new reviews right</span>
-          </h2>
-          {tests.length > 1 && (
-            <p className="bn-results__history">Your tests: {tests.map((t, i) => <span key={i}>{i > 0 && <span aria-hidden="true"> → </span>}{i > 0 && <span className="visually-hidden">, then </span>}{t}</span>)}</p>
-          )}
-          {changedSinceTest && <p className="bn-results__stale">These results are from before your last {taught.length - testedAt!} {taught.length - testedAt! === 1 ? "change" : "changes"}. Test again to update.</p>}
+        <section className={cardClass.root} aria-labelledby="bn-score">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="bn-score" className="flex items-baseline gap-2 outline-none" tabIndex={-1} ref={scoreRef}>
+              <span key={tests.length} className={cn("animate-pop text-5xl font-bold tracking-[-0.03em] tabular-nums", score === QUIZ_DECK.length ? "text-reward-ink" : "text-foreground")}>{score}</span>
+              <span className="text-lg font-semibold text-muted-foreground">of {QUIZ_DECK.length} right</span>
+            </h2>
+            {tests.length > 1 && (
+              <p className="text-sm tabular-nums text-muted-foreground">Your tests: {tests.map((t, i) => <span key={i}>{i > 0 && <span aria-hidden="true"> → </span>}{i > 0 && <span className="sr-only">, then </span>}{t}</span>)}</p>
+            )}
+          </div>
+          {changedSinceTest && <p className="text-sm text-muted-foreground">These results are from before your last {taught.length - testedAt!} {taught.length - testedAt! === 1 ? "change" : "changes"}. Test again to update.</p>}
 
           {shortcut && score < QUIZ_DECK.length && (
-            <div className="bn-why">
-              <h3>A shortcut it learned</h3>
-              <p>
-                One of its strongest clues is <strong className="mono">{shortcut.word}</strong>, a food, not an opinion. In your examples
-                it appeared in {shortcut.pos} Positive and {shortcut.neg} Negative {shortcut.pos + shortcut.neg === 1 ? "review" : "reviews"}, so the model
-                treats it as {LABEL_NAME[shortcut.weight > 0 ? "pos" : "neg"]} evidence.{" "}
+            <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
+              <h3 className="font-semibold text-foreground">It learned a shortcut</h3>
+              <p className="text-foreground">
+                A strong clue is <strong className="font-mono">{shortcut.word}</strong>. That's a food, not an opinion.
+                It was in {shortcut.pos} Positive and {shortcut.neg} Negative {shortcut.pos + shortcut.neg === 1 ? "review" : "reviews"}.{" "}
                 {flipped === 0
-                  ? "Your labels were fine. The pattern was in which reviews you were given."
-                  : `You labeled ${flipped} ${flipped === 1 ? "review" : "reviews"} differently from us, and it learned from those too, but the food pattern was already in the reviews you were given.`}
+                  ? "Your labels were fine. The pattern was in the reviews you were given."
+                  : `You labeled ${flipped} differently from us, but the food pattern was already there.`}
               </p>
-              <p>
-                Researchers call this kind of pattern a <a href={`${referencesHref}#geirhos-2020-shortcut`}>shortcut</a> when it works on familiar examples and breaks on different ones.
-                {stage === "fix" && nextFix ? " Label the counterexamples in Your examples, or write your own, then test again." : ""}
+              <p className="text-sm text-muted-foreground">
+                Researchers call this a <a className={textClass.link} href={`${referencesHref}#geirhos-2020-shortcut`}>shortcut</a>. It works on familiar examples and breaks on new ones.
+                {stage === "fix" && nextFix ? " Label the counterexamples, then test again." : ""}
               </p>
             </div>
           )}
           {score === QUIZ_DECK.length && tests.length > 1 && (
-            <div className="bn-why">
-              <h3>All six correct</h3>
-              <p>You changed the teaching examples. Compare the strongest clues below to see how that changed the answers on this test.</p>
+            <div className="flex flex-col gap-1 rounded-lg bg-reward-wash p-4">
+              <h3 className="font-semibold text-reward-ink">All {QUIZ_DECK.length} right</h3>
+              <p className="text-foreground">Your new examples fixed it. Compare the clues to see what changed.</p>
             </div>
           )}
-          <p className="bn-tag-line"><span className="bn-tag">Made-up test reviews</span></p>
-          <ol className="bn-judged-list">
+          <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
+            <h3 className="text-sm font-semibold text-foreground">The test</h3>
+            <Badge variant="outline">Made up</Badge>
+          </div>
+          <ol className="-mt-2 flex flex-col">
             {results.map((r) => <JudgedReview key={r.example.id} result={r} />)}
           </ol>
         </section>
       )}
-      <p className="visually-hidden" aria-live="polite">{announce}</p>
+      <p className="sr-only" aria-live="polite">{announce}</p>
     </div>
   );
 }

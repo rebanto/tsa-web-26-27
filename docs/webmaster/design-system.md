@@ -185,7 +185,7 @@ Reads top to bottom: **short intro → the interactive figure → 1–3 short ch
 
 ## Pages still on the older look
 
-Migrate these with this doc. They build and use the new tokens, buttons and sheets, but their layouts and copy are older: Bench (`/bench/*`), Play (`/play/`), Puzzles (`/puzzles/*`), Practice, Progress, Cheat sheet, References, About, Get started (`/start/`), 404, the dev component page, and every lesson experience body in `src/experiences/**` (their shared ending already uses `LessonOutro`).
+Migrate these with this doc. They build and use the new tokens, buttons and sheets, but their layouts and copy are older: Progress, Cheat sheet, References, About, Get started (`/start/`), 404, the dev component page, and every lesson experience body in `src/experiences/**` (their shared ending already uses `LessonOutro`).
 
 ## Sources
 

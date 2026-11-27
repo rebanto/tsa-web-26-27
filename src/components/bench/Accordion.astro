@@ -1,0 +1,22 @@
+---
+/**
+ * One accordion row (native <details>, design-system.md "Accordion"). The body
+ * is `.prose`, so links, lists and older pieces inside keep their defaults.
+ */
+import { ChevronDown } from "lucide-react";
+
+interface Props {
+  title: string;
+  open?: boolean;
+}
+const { title, open = false } = Astro.props;
+---
+<details class="group border-b border-border" open={open}>
+  <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+    {title}
+    <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+  </summary>
+  <div class="prose max-w-[42rem] pb-5 text-[0.9375rem]">
+    <slot />
+  </div>
+</details>
