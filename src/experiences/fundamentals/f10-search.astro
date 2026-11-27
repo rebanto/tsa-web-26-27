@@ -1,55 +1,13 @@
 ---
-import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { F10Search } from "../../figures/F10Search";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
-import { PredictChoice } from "../../components/lesson/PredictChoice";
-import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
-import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
-import "../../styles/fundamentals-lessons.css";
-import "../../styles/fx-desk.css";
 import "../../styles/search-maze.css";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
-interface Props {
-  lesson: LessonFrontmatter;
-  all: Ref[];
-  url: string;
-  previous?: { url: string; title: string };
-  next?: { url: string; title: string };
-}
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+type Props = ComponentProps<typeof ShortLesson>;
 ---
 
-<article class="lesson fx fx-desk" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <header class="fx-desk__head">
-    <h1>{lesson.title}</h1>
-  </header>
-  <div class="fx-desk__desk">
-    <div class="fx-desk__side">
-      <div class="fx-prose" set:html={stepHtml(steps, "Start here")} />
-      <div class="fx-predict">
-        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
-      </div>
-      <section aria-labelledby="search-try">
-        <h2 id="search-try">Try the maze</h2>
-        <div class="fx-prose" set:html={stepHtml(steps, "Try the maze")} />
-      </section>
-    </div>
-    <section class="fx-desk__stage" aria-labelledby="search-figure">
-      <p id="search-figure" class="fx-desk__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
-      <F10Search client:visible lessonId={lesson.id} />
-      <noscript><p>Turn on JavaScript to step through the search and edit the maze.</p></noscript>
-      <p><DetailsLink to="details-how">How this works</DetailsLink></p>
-    </section>
-  </div>
-  <div class="fx-desk__pair">
-    {["Why the rings matter", "What the estimate changes"].map((title) => (
-      <section>
-        <h2>{title}</h2>
-        <div class="fx-prose" set:html={stepHtml(steps, title)} />
-      </section>
-    ))}
-  </div>
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Try a new maze in your head" />
-</article>
+<ShortLesson {...Astro.props}>
+  <Fragment set:html={await Astro.slots.render("default")} />
+  <F10Search slot="figure" client:visible lessonId={Astro.props.lesson.id} />
+</ShortLesson>

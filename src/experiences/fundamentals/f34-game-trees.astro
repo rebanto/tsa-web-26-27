@@ -1,6 +1,6 @@
 ---
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import ShortExperiment from "../../components/fundamentals/ShortExperiment.astro";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { F34GameTrees } from "../../figures/F34GameTrees";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -13,7 +13,7 @@ interface Props {
 }
 ---
 
-<ShortExperiment {...Astro.props} endHeading="Think a move ahead">
+<ShortLesson {...Astro.props}>
   <slot />
   <F34GameTrees slot="figure" client:visible />
-</ShortExperiment>
+</ShortLesson>

@@ -66,24 +66,14 @@ sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016, google-mlcc-bac
 terms: [Backpropagation]
 ---
 
-<!-- step: Which weight is to blame? -->
-
-Gradient descent needs the slope of the loss for every weight. ([Loss & gradient descent](/fundamentals/f18-loss-gradient-descent/) followed just one.) In a network, a weight near the input only changes the loss through the neurons after it.
-
-[Backpropagation](/cheat-sheet/#term-backpropagation) finds every slope by starting at the output and moving back one layer at a time. It uses the chain rule from calculus: multiply the slopes along the path. [@jurafsky-martin-slp] [@goodfellow-bengio-courville-2016]
-
-This network has two inputs, two ReLU neurons (A and B) and one output. Its one example should give 2, and the loss is ½(output − 2)².
+Gradient descent needs the slope of the loss for every weight. [Backpropagation](/cheat-sheet/#term-backpropagation) starts at the output and works backward to find those slopes. The chain rule says to multiply slopes along the path. [@jurafsky-martin-slp] [@goodfellow-bengio-courville-2016]
 
 <!-- figure -->
 
-<!-- step: Try it -->
+Our network has 2 inputs, 2 ReLU neurons, and one output. The answer is 2. The loss is half the squared difference between the output and 2.
 
-1. Switch to **Backward**. Read the output’s error signal, then what A and B pass back.
-2. Move x₁ or x₂ until B turns on. Watch its weights get slopes.
-3. Run the **nudge test** on a weight. Then **Take one step** and watch the loss fall.
+Turn on **Backward** and follow the signal that tells each neuron how the error changes. Move an input until B turns on. Try the **nudge test**, then take one step and watch the loss fall.
 
-<!-- step: Why it works -->
+For a weight, multiply the signal coming back into the neuron by the input that weight scales. For the weight from A to the output, use A’s output and the final neuron’s signal. A ReLU that is off passes back 0. [@jurafsky-martin-slp]
 
-Each weight’s slope is the signal coming back into its neuron times the input going in. For the weight from A to the output, multiply A’s output by the output’s error signal. When a ReLU neuron is off, its slope is 0, so nothing passes back through it. [@jurafsky-martin-slp]
-
-Gradient descent uses the slopes from backprop to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation] The nudge test estimates one slope from two runs of the network. Backprop gets every slope in one backward pass by reusing each layer’s signal. [@goodfellow-bengio-courville-2016]
+The nudge test estimates one slope from 2 runs. Backpropagation finds them all in one backward pass by reusing signals. Gradient descent uses them to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation]

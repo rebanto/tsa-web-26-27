@@ -62,16 +62,12 @@ sources: [jurafsky-martin-slp, mcgillivray-2022-embeddings, qwen25-1-5b-embeddin
 terms: [Embedding, Cosine similarity]
 ---
 
-<!-- step: From words to numbers -->
+J. R. Firth summed up a way to study meaning: “You shall know a word by the company it keeps.” The **distributional hypothesis** says words used in similar places tend to have related meanings. [@mcgillivray-2022-embeddings] [@jurafsky-martin-slp]
 
-“You shall know a word by the company it keeps,” wrote linguist J. R. Firth. Words used in similar contexts tend to have related meanings. That idea is called the **distributional hypothesis**. [@mcgillivray-2022-embeddings] [@jurafsky-martin-slp]
-
-Our demo turns the idea into numbers. For each word, it counts the words that appear near it. That row of counts is a vector, a list of numbers. [Cosine similarity](/cheat-sheet/#term-cosine-similarity) scores how closely two vectors point the same way, and 1 means exactly the same direction. [@jurafsky-martin-slp]
+The demo counts words that appear near each word. A vector is a list of those counts. Cosine similarity compares the directions of 2 vectors. A score of 1 means they point the same way. [@jurafsky-martin-slp]
 
 <!-- figure -->
 
-<!-- step: What the text passes on -->
+Our vectors have one count per word in the text. In large texts, most counts would be zero. Language models learn [embeddings](/cheat-sheet/#term-embedding), or lists of numbers that represent tokens. Each list often has hundreds or thousands of numbers. Qwen2.5-1.5B-Instruct uses 1,536 per token. [@jurafsky-martin-slp] [@mcgillivray-2022-embeddings] [@qwen25-1-5b-embedding-config]
 
-The vectors in this lesson are not the kind a language model uses. Ours are counts, with one entry for every word in the text. In a large text, most of those entries would be zero. A language model learns its [embeddings](/cheat-sheet/#term-embedding) during training instead. Each [token](/fundamentals/f3-tokens-next-word/) gets a vector of learned numbers, often hundreds or thousands of them. For example, Qwen2.5-1.5B-Instruct uses 1,536 numbers per token. [@jurafsky-martin-slp] [@mcgillivray-2022-embeddings] [@qwen25-1-5b-embedding-config]
-
-The words in a text can carry stereotypes, too. Bolukbasi and colleagues found gender stereotypes in vectors trained on Google News text. See [Bias in the data](/ethics/e5-bias-data/) for more ways training data can shape what a system does. [@bolukbasi-2016]
+Vectors can carry stereotypes from their training text. Bolukbasi and colleagues found gender stereotypes in vectors trained on Google News. [@bolukbasi-2016] See [Bias in the data](/ethics/e5-bias-data/) for more examples.

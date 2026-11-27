@@ -7,7 +7,7 @@ import { F17Layers } from "../../figures/F17Layers";
 type Props = ComponentProps<typeof ShortLesson>;
 ---
 
-<ShortLesson {...Astro.props} requirePrediction>
+<ShortLesson {...Astro.props}>
   <slot />
   <F17Layers slot="figure" client:visible />
 </ShortLesson>

@@ -7,7 +7,7 @@
  * The lesson prose for each part arrives as the named slots `tune` and `steps`.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { PredictChoice, useValidPrediction } from "../components/lesson/PredictChoice";
+import { useValidPrediction } from "../components/lesson/PredictChoice";
 import {
   BIAS_MAX, DEFAULT_RATE, RATES, START, TOY_POINTS, WEIGHT_MAX,
   correctCount, inRange, loss, output, predicted, step, weightedSum,
@@ -17,7 +17,6 @@ import { ChartKey, Landscape, LossCurve, NeuronDiagram, PointsChart, fmt, labelN
 
 export interface F7NeuronDemoProps {
   lessonId: string;
-  question: string;
   choices: { label: string; reply: string }[];
   tune?: ReactNode;
   steps?: ReactNode;
@@ -42,7 +41,7 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 const paren = (v: number) => (Number(v.toFixed(1)) < 0 ? `(${fmt(v)})` : fmt(v));
 const rateText = (r: number) => (r < 1 ? String(r) : r.toFixed(0));
 
-export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7NeuronDemoProps) {
+export function F7NeuronDemo({ lessonId, choices, tune, steps }: F7NeuronDemoProps) {
   const id = useId();
   const prediction = useValidPrediction(lessonId, choices.length);
   // `shown` is what's drawn (it glides during a step); `history` holds the real positions.
@@ -178,8 +177,13 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
 
       <div className="nw__panels">
         <section className="nw__panel" aria-labelledby={`${id}-tune`}>
-          <h3 id={`${id}-tune`} className="nw__panel-title"><span className="mono">1</span> Tune it by hand</h3>
+          <h2 id={`${id}-tune`} className="nw__panel-title">Tune it by hand</h2>
           {tune && <div className="fx-prose nw__notes">{tune}</div>}
+          <details>
+            <summary>Try the weights</summary>
+            <p>On these 16 made-up points, the lowest log loss is about 0.29 and gets 13 right. The best straight line gets 14 right.</p>
+            <p>Reset and raise w₂ from 1 to 3 for point 8, then point 7. Their x₂ values have opposite signs. Set w₂ to 0 to ignore x₂ and turn the line upright.</p>
+          </details>
           <div className="nw__sliders">
             {slider("w1", "Weight w₁", WEIGHT_MAX)}
             {slider("w2", "Weight w₂", WEIGHT_MAX)}
@@ -229,8 +233,9 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
         </section>
 
         <section className="nw__panel" aria-labelledby={`${id}-steps`}>
-          <h3 id={`${id}-steps`} className="nw__panel-title"><span className="mono">2</span> Let gradient descent take steps</h3>
+          <h2 id={`${id}-steps`} className="nw__panel-title">Try gradient descent</h2>
           {steps && <div className="fx-prose nw__notes">{steps}</div>}
+          <p>Step at rate 1. Reset and compare 20 steps at rates 20 and 0.1.</p>
 
           <PointsChart className="nw__mini" points={POINTS} params={shown} summary={chartSummary} />
 
@@ -246,10 +251,6 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
               ? `Learning rate ${rateText(rate)}. No steps yet from here.`
               : `Step ${last.step} at learning rate ${rateText(last.rate)}: loss ${fmt(losses.at(-2)!, 2)} → ${fmt(currentLoss, 2)}.`)}
           </p>
-
-          <div className="fx-predict nw__predict" id="f7-predict" tabIndex={-1}>
-            <PredictChoice lessonId={lessonId} question={question} choices={choices} confirmChoice />
-          </div>
 
           <div className="nw-slider nw-slider--rate" data-locked={locked || undefined}>
             <label htmlFor={`${id}-rate`}>
@@ -269,7 +270,7 @@ export function F7NeuronDemo({ lessonId, question, choices, tune, steps }: F7Neu
             <ol className="nw-slider__ticks mono" aria-hidden="true">
               {RATES.map((r, i) => <li key={r} data-current={i === rateIndex || undefined}>{rateText(r)}</li>)}
             </ol>
-            {locked && <a className="nw__unlock" href="#f7-predict">Make the prediction above to unlock the learning rate</a>}
+            {locked && <a className="nw__unlock" href="#step-predict-title">Make a prediction to set the learning rate</a>}
           </div>
 
           <LossCurve

@@ -75,24 +75,26 @@ sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp, q
 terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 ---
 
-<!-- step: Written rules -->
-
-Joseph Weizenbaum's original ELIZA used written rules to break sentences apart and put replies together. When our small [rule-based demo](/cheat-sheet/#term-rule-based-system) sees "I feel," it turns your words into a question. [@weizenbaum-1966]
-
-Weizenbaum later recalled that his secretary asked him to leave after a few exchanges with ELIZA. A well-timed question can make a template feel personal. That's the [ELIZA effect](/cheat-sheet/#term-eliza-effect), the tendency to read human understanding into a computer's words. [@weizenbaum-1976]
+Compare 3 ways a computer can write a reply. Try written rules, counted word pairs, and a model trained on text.
 
 <!-- figure -->
 
+<!-- step: Written rules -->
+
+Joseph Weizenbaum’s ELIZA broke sentences apart and used written rules to put replies together. Our demo turns “I feel” statements into questions. [@weizenbaum-1966]
+
+Weizenbaum recalled that his secretary asked him to leave after a few exchanges with ELIZA. The [ELIZA effect](/cheat-sheet/#term-eliza-effect) is our tendency to read understanding into a computer’s words. [@weizenbaum-1976]
+
 <!-- step: Counted word pairs -->
 
-In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), "sister" follows "her" twice. Our [Markov chain](/cheat-sheet/#term-markov-chain) uses the current word to look up what could come next. Change the paragraph and the same counting rule gives you a different table. [@jurafsky-martin-slp]
+In the opening paragraph of [*Alice’s Adventures in Wonderland*](/references/#carroll-1865), “sister” follows “her” twice. A [Markov chain](/cheat-sheet/#term-markov-chain) looks up what could follow the current word. Swap the paragraph to change the counts. [@jurafsky-martin-slp]
 
 <!-- step: Learned patterns -->
 
-The third machine is a Transformer, the kind of neural network behind today's chatbots. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In [machine learning](/cheat-sheet/#term-machine-learning), training text shapes the model's numbers. Those numbers help it use more of the text so far to predict the next token, a piece of text like a word, part of a word, or punctuation. [@jurafsky-martin-slp]
+Today’s chatbots use a neural network called a Transformer. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In machine learning, training text shapes the model’s numbers. It uses more of the text so far to predict a token, a word, word part, or punctuation mark. [@jurafsky-martin-slp]
 
-Guess the next piece of the recorded reply. Reveal the probabilities, then step through the reply.
+Guess the next token, then reveal the chances and step through the reply.
 
 <!-- step: Swap the examples -->
 
-Edit one of ELIZA's reply rules, then give the Markov chain the next paragraph of *Alice*. Compare which replies and counts change. The chain counts word pairs in its examples to figure out what can come next. [@jurafsky-martin-slp]
+Edit ELIZA’s reply rule. Give the chain the next paragraph of *Alice*. Compare which replies and counts change. [@jurafsky-martin-slp]

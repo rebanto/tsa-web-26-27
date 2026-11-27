@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Button } from "../ui/button";
 
 /**
  * The opening prediction as a choice. Each answer branches to its own short
@@ -11,6 +12,7 @@ export interface PredictChoiceProps {
   question: string;
   choices: { label: string; reply: string }[];
   confirmChoice?: boolean;
+  appearance?: "lesson";
 }
 
 const key = (lessonId: string) => `syw:predict:${lessonId}`;
@@ -42,7 +44,7 @@ export function useValidPrediction(lessonId: string, choiceCount: number) {
   return saved !== null && Number.isInteger(saved) && saved >= 0 && saved < choiceCount ? saved : null;
 }
 
-export function PredictChoice({ lessonId, question, choices, confirmChoice = false }: PredictChoiceProps) {
+export function PredictChoice({ lessonId, question, choices, confirmChoice = false, appearance }: PredictChoiceProps) {
   const picked = useValidPrediction(lessonId, choices.length);
   const [pending, setPending] = useState<number | null>(null);
   const replyRef = useRef<HTMLParagraphElement>(null);
@@ -65,29 +67,36 @@ export function PredictChoice({ lessonId, question, choices, confirmChoice = fal
     document.dispatchEvent(new CustomEvent("syw:predicted", { detail: { lessonId, choice: i } }));
   }
 
+  const restyled = appearance === "lesson";
+  const save = () => { if (picked === null && pending !== null) choose(pending); };
+
   return (
-    <div className="predict">
-      <fieldset className="predict__choices" disabled={picked !== null}>
-        <legend className="predict__question">{question}</legend>
+    <div className={restyled ? "predict grid gap-3" : "predict"}>
+      <fieldset className={restyled ? "predict__choices m-0 grid min-w-0 gap-2 border-0 p-0" : "predict__choices"} disabled={picked !== null}>
+        <legend className={restyled ? "predict__question mb-3 p-0 font-semibold" : "predict__question"}>{question}</legend>
         {choices.map((c, i) => (
-          <label key={i} className="predict__choice">
-            <input type="radio" name={`predict-${lessonId}`} checked={(picked ?? pending) === i} onChange={() => confirmChoice ? setPending(i) : choose(i)} />
+          <label key={i} className={restyled
+            ? "predict__choice flex min-h-11 items-center gap-3 rounded-md border border-input px-3 py-2 leading-snug not-has-[:disabled]:cursor-pointer not-has-[:disabled]:hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary-wash has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+            : "predict__choice"}>
+            <input className={restyled ? "m-0 shrink-0 accent-primary" : undefined} type="radio" name={`predict-${lessonId}`} checked={(picked ?? pending) === i} onChange={() => confirmChoice ? setPending(i) : choose(i)} />
             <span>{c.label}</span>
           </label>
         ))}
       </fieldset>
-      {confirmChoice && (
+      {confirmChoice && (restyled ? (
+        picked === null && <Button className="predict__confirm justify-self-start" disabled={pending === null} onClick={save}>Save prediction</Button>
+      ) : (
         <button
           type="button"
           className="button predict__confirm"
           disabled={picked === null && pending === null}
           aria-disabled={picked !== null}
-          onClick={() => { if (picked === null && pending !== null) choose(pending); }}
+          onClick={save}
         >
           {picked === null ? "Lock in my prediction" : "Prediction saved"}
         </button>
-      )}
-      <p className="predict__reply" ref={replyRef} tabIndex={confirmChoice ? -1 : undefined} role="status" data-shown={picked !== null || undefined}>
+      ))}
+      <p className={restyled ? "predict__reply text-sm text-muted-foreground empty:hidden" : "predict__reply"} ref={replyRef} tabIndex={confirmChoice ? -1 : undefined} role="status" data-shown={picked !== null || undefined}>
         {picked !== null && (
           <>
             <strong>Your prediction: {choices[picked]!.label}</strong> {choices[picked]!.reply}

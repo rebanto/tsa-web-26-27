@@ -35,7 +35,7 @@ const cards = replies.map(({ id, verdict }) => {
 });
 ---
 
-<ShortLesson {...Astro.props} requirePrediction>
+<ShortLesson {...Astro.props}>
   <slot />
   <div slot="figure" class="slf__panels">
     {cards.map(({ output, tokens, verdict }) => (
