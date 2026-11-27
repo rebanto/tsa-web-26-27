@@ -1,7 +1,13 @@
 ---
+/**
+ * One layout for short Fundamentals lessons: the prose steps in
+ * order, the prediction and the figure where the Markdown says `<!-- figure -->`,
+ * then the shared checks, takeaway and links (LessonEnd). Each lesson's
+ * experience file only passes its figure in the `figure` slot.
+ */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import { PredictChoice } from "../lesson/PredictChoice";
 import DetailsLink from "../lesson/DetailsLink.astro";
+import { PredictChoice } from "../lesson/PredictChoice";
 import LessonEnd from "./LessonEnd.astro";
 import { lessonSteps } from "./lesson-parts";
 import "../../styles/fundamentals-lessons.css";
@@ -14,34 +20,61 @@ interface Props {
   url: string;
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
+  requirePrediction?: boolean;
 }
-const { lesson, all, url, previous, next } = Astro.props;
+const { lesson, all, url, previous, next, requirePrediction = false } = Astro.props;
 const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+const slug = (title: string) => `${lesson.id}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 ---
 
-<article class="lesson short-lesson" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
-  <div class="short-lesson__body">
-    <h1>{lesson.title}</h1>
-    {steps.map((step) => (
-      <>
-        {step.title && <h2>{step.title}</h2>}
+<article class:list={["lesson", requirePrediction ? "fx sl" : "short-lesson"]} data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
+  <div class:list={[!requirePrediction && "short-lesson__body"]}>
+    <header class="sl__head">
+      <h1>{lesson.title}</h1>
+    </header>
+    {steps.map((step, i) => (
+      <section class="sl__step" aria-labelledby={step.title ? slug(step.title) : undefined}>
+        {step.title && <h2 id={slug(step.title)} class:list={[requirePrediction && i === 0 && "visually-hidden"]}>{step.title}</h2>}
         {step.before && <div class="fx-prose" set:html={step.before} />}
         {step.figure && (
           <>
-            {lesson.predict && (lesson.predictChoices
-              ? <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-              : <p class="callout"><strong>Predict.</strong> {lesson.predict}</p>
-            )}
-            <figure class="short-lesson__figure">
-              <figcaption>Fig. {lesson.figure.number} · {lesson.figure.title}</figcaption>
-              <slot name="figure" />
-              <p><DetailsLink to="details-how">How this works</DetailsLink></p>
+            {lesson.predict && (lesson.predictChoices ? (
+              <div class:list={[requirePrediction && "fx-predict sl__predict"]}>
+                <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+              </div>
+            ) : <p class="callout"><strong>Predict.</strong> {lesson.predict}</p>)}
+            <figure class={requirePrediction ? "sl__figure" : "short-lesson__figure"} aria-labelledby={`${lesson.id}-fig`}>
+              <figcaption id={`${lesson.id}-fig`} class:list={[requirePrediction && "sl__fig"]}><span class:list={[requirePrediction && "mono"]}>Fig. {lesson.figure.number}</span>{requirePrediction ? " " : " · "}{lesson.figure.title}</figcaption>
+              {requirePrediction && lesson.predict && lesson.predictChoices ? (
+                <fieldset class="sl__experiment" aria-label="Experiment controls" data-short-experiment={lesson.id} data-choice-count={lesson.predictChoices.length} disabled>
+                  <slot name="figure" />
+                </fieldset>
+              ) : <slot name="figure" />}
+              {requirePrediction && <noscript><p>Turn on JavaScript to change the inputs. The figure above shows its starting state.</p></noscript>}
+              {lesson.figure.howItWorks && <p class:list={[requirePrediction && "sl__how"]}><DetailsLink to="details-how">How this works</DetailsLink></p>}
             </figure>
           </>
         )}
         {step.after && <div class="fx-prose" set:html={step.after} />}
-      </>
+      </section>
     ))}
   </div>
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Check what you learned" />
+  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant={requirePrediction ? "short" : "desk"} heading={requirePrediction ? "Check yourself" : "Check what you learned"} />
 </article>
+
+<script>
+  import { readPrediction } from "../lesson/PredictChoice";
+
+  function unlockExperiments() {
+    for (const experiment of document.querySelectorAll<HTMLFieldSetElement>("[data-short-experiment]")) {
+      const choice = readPrediction(experiment.dataset.shortExperiment!);
+      if (choice !== null && Number.isInteger(choice) && choice >= 0 && choice < Number(experiment.dataset.choiceCount)) {
+        experiment.disabled = false;
+      }
+    }
+  }
+
+  unlockExperiments();
+  document.addEventListener("astro:page-load", unlockExperiments);
+  document.addEventListener("syw:predicted", unlockExperiments);
+</script>
