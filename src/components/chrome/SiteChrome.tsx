@@ -112,8 +112,17 @@ export function AccountMenu() {
     const closeOutside = (event: PointerEvent) => {
       if (menu.current?.open && event.target instanceof Node && !menu.current.contains(event.target)) menu.current.open = false;
     };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !menu.current?.open) return;
+      menu.current.open = false;
+      trigger.current?.focus();
+    };
     document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", escape);
+    };
   }, []);
 
   const close = () => {
@@ -136,12 +145,6 @@ export function AccountMenu() {
         ref={menu}
         data-account-menu
         onToggle={(event) => { if (!event.currentTarget.open) setConfirm(null); }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && menu.current?.open) {
-            event.stopPropagation();
-            close();
-          }
-        }}
       >
         <summary
           ref={trigger}
@@ -158,7 +161,7 @@ export function AccountMenu() {
           <div className="mx-1 h-px bg-border" />
           {confirm ? <div className="flex flex-col gap-2 p-2">
             <p className="text-muted-foreground">{confirm === "demo" ? "This replaces your progress with the demo’s." : "This clears all progress in this browser."}</p>
-            <Button variant="outline" ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</Button>
+            <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
             <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
           </div> : <>
             <a className={item} href="/progress/">View progress</a>

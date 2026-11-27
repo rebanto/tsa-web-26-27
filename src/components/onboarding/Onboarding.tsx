@@ -71,7 +71,7 @@ export function Onboarding({ path }: Props) {
         {step === 0 && (
           <fieldset className="flex flex-col gap-3" aria-labelledby="setup-question">
             {(Object.entries(PACES) as [Pace, (typeof PACES)[Pace]][]).map(([value, item]) => (
-              <label key={value} className={option} htmlFor={`${value}-pace`}>
+              <label key={value} className={option} htmlFor={`${value}-pace`} aria-label={item.label}>
                 <input className={radio} id={`${value}-pace`} aria-describedby={`${value}-detail`} type="radio" name="pace" value={value} checked={pace === value}
                   onChange={() => setChoices({ pace: value, start })} />
                 <span className="flex flex-col gap-0.5">

@@ -68,6 +68,7 @@ function currentPanel(): Panel {
   return location.hash === "#badges" || location.hash === "#puzzles" ? (location.hash.slice(1) as Panel) : "overview";
 }
 
+const noSubscribe = () => () => {};
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const link = "font-semibold text-primary underline-offset-4 hover:underline";
 const field = "w-full min-w-0 rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -76,22 +77,33 @@ const meta = "text-sm text-muted-foreground";
 
 /** Badges this browser has already celebrated, so a new one pops once. */
 const SEEN_KEY = "progress:v1:seen-badges";
+let seenAtLoad: string | undefined;
+/** Read once per page load: badges seen before this visit. */
+function readSeen(): string {
+  if (seenAtLoad === undefined) {
+    try {
+      seenAtLoad = localStorage.getItem(SEEN_KEY) ?? "";
+    } catch {
+      seenAtLoad = "*"; // Storage blocked: never celebrate, keep the badges.
+    }
+  }
+  return seenAtLoad;
+}
 function useNewBadges(earned: string[], enabled: boolean): Set<string> {
-  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const seenText = useSyncExternalStore(noSubscribe, readSeen, () => "*");
   const key = earned.join(" ");
   useEffect(() => {
-    if (!enabled || !key) return;
+    if (!enabled || !key || seenText === "*") return;
     try {
-      const seen = new Set((localStorage.getItem(SEEN_KEY) ?? "").split(" ").filter(Boolean));
-      const now = key.split(" ").filter((id) => !seen.has(id));
-      if (now.length === 0) return;
-      setFresh(new Set(now));
-      localStorage.setItem(SEEN_KEY, [...seen, ...now].join(" "));
+      const seen = new Set(seenText.split(" ").filter(Boolean));
+      localStorage.setItem(SEEN_KEY, [...new Set([...seen, ...key.split(" ")])].join(" "));
     } catch {
-      // Storage blocked: skip the celebration, keep the badges.
+      // Storage blocked: nothing to remember.
     }
-  }, [key, enabled]);
-  return fresh;
+  }, [key, enabled, seenText]);
+  if (!enabled || seenText === "*") return new Set();
+  const seen = new Set(seenText.split(" "));
+  return new Set(earned.filter((id) => !seen.has(id)));
 }
 
 function Disclosure({ id, title, open, children }: { id?: string; title: string; open?: boolean; children: ReactNode }) {
@@ -351,7 +363,6 @@ function NextBadge({ badges }: { badges: BadgeStatus[] }) {
   );
 }
 
-const noSubscribe = () => () => {};
 /** A Bench result saved on this device. The snapshot is a string so React sees a stable value. */
 function useBenchRecord(key: string): BenchRecord | null {
   const raw = useSyncExternalStore(noSubscribe, () => {
