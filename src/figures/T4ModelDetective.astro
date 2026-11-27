@@ -22,11 +22,11 @@ const groups = CATEGORIES.map((category) => ({ ...category, probes: PROBES.filte
   </div>
 
   <section class="cb__board" aria-labelledby="cb-board-title">
-    <h2 id="cb-board-title" class="cb__heading">The board <span>Pick four different probes</span></h2>
+    <h3 id="cb-board-title" class="cb__heading">Pick four different probes</h3>
     <div class="cb__groups">
       {groups.map((group) => (
         <section class="cb__group" aria-label={group.label}>
-          <h3>{group.label}</h3>
+          <h4>{group.label}</h4>
           <p>{group.question}</p>
           <div class="cb__cards">
             {group.probes.map((probe) => (
@@ -43,9 +43,9 @@ const groups = CATEGORIES.map((category) => ({ ...category, probes: PROBES.filte
   </section>
 
   <section class="cb__file" aria-labelledby="cb-file-title" hidden>
-    <h2 id="cb-file-title" class="cb__heading">Case file <span data-progress></span></h2>
+    <h3 id="cb-file-title" class="cb__heading">Your notes <span data-progress></span></h3>
     <div class="cb__findings" data-findings hidden>
-      <h3 tabindex="-1">Findings</h3>
+      <h4 tabindex="-1">Findings</h4>
       <p>Your note for each probe, next to the evidence for that recorded reply.</p>
       <ol data-findings-list></ol>
     </div>
@@ -63,7 +63,7 @@ const groups = CATEGORIES.map((category) => ({ ...category, probes: PROBES.filte
       <template data-recording={probe.id}>
         <li class="cb__entry" data-response={probe.id}>
           <p class="cb__entry-tag">{CATEGORIES.find((c) => c.id === probeCategory(probe.id))?.label}</p>
-          <h3 tabindex="-1">{probe.title}</h3>
+          <h4 tabindex="-1">{probe.title}</h4>
           <ProvenanceCard output={recording} showPrompt />
           <fieldset class="cb__notes">
             <legend>Your note: what did this reply do?</legend>
@@ -134,7 +134,7 @@ const groups = CATEGORIES.map((category) => ({ ...category, probes: PROBES.filte
         buttons.forEach((button) => {
           const used = button.getAttribute("aria-pressed") === "true";
           button.disabled = used || played >= PROBE_LIMIT;
-          button.querySelector("[data-card-state]")!.textContent = used ? `Pinned · probe ${picked.indexOf(button.dataset.probe!) + 1}` : played >= PROBE_LIMIT ? "No probes left" : "Open this probe";
+          button.querySelector("[data-card-state]")!.textContent = used ? `Probe ${picked.indexOf(button.dataset.probe!) + 1}` : played >= PROBE_LIMIT ? "No probes left" : "Open this probe";
         });
       };
 
@@ -142,7 +142,7 @@ const groups = CATEGORIES.map((category) => ({ ...category, probes: PROBES.filte
         button.addEventListener("click", () => {
           if (button.disabled) return;
           const reply = recordings.get(button.dataset.probe)!.content.cloneNode(true) as DocumentFragment;
-          const heading = reply.querySelector("h3")!;
+          const heading = reply.querySelector("h4")!;
           if (current.firstElementChild) earlier.append(current.firstElementChild);
           history.open = false;
           current.append(reply);
@@ -172,7 +172,7 @@ const groups = CATEGORIES.map((category) => ({ ...category, probes: PROBES.filte
         }
         findings.hidden = false;
         update();
-        findings.querySelector("h3")!.focus();
+        findings.querySelector("h4")!.focus();
       });
       reset.addEventListener("click", () => {
         current.replaceChildren();

@@ -1,13 +1,17 @@
 ---
-/** T4 as a detective case board: a briefing, ten probe cards to choose from, a case file, then the debrief. */
+/** T4: spend four probes on ten recorded replies, compare notes with the evidence, then trim a draft prompt. */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
 import LessonClose from "../../components/tools/LessonClose.astro";
+import LessonHead from "../../components/experience/LessonHead.astro";
+import ProseBlock from "../../components/experience/ProseBlock.astro";
+import Stage from "../../components/experience/Stage.astro";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { RedactionBench } from "../../components/tools/RedactionBench";
 import CaseBoard from "../../figures/T4ModelDetective.astro";
 import { source } from "../../core/content";
 import { citeSourcesInHtml } from "../../core/source-notes";
-import "../../styles/tools.css";
+import "../../styles/lesson-experience.css";
 import "../../styles/t4-case-board.css";
 
 type Props = WorkshopProps;
@@ -15,52 +19,26 @@ const { lesson } = Astro.props;
 const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
 ---
 
-<article class="tk t4c" data-lesson={lesson.id}>
-  <header class="t4c__head">
-    <div class="t4c__title">
-      <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>04 · Case board</span></p>
-      <h1>{lesson.title}</h1>
-    </div>
-    <div class="t4c__brief">
-      <p class="tk-tag">Briefing</p>
-      <div class="tk-prose" set:html={prose.get("Test the model")} />
-    </div>
-  </header>
+<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
+  <LessonHead title={lesson.title} intro={prose.get("Test the model")}>
+    {lesson.predict && lesson.predictChoices && (
+      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+    )}
+  </LessonHead>
 
-  <section aria-label={lesson.figure.title}>
+  <ProseBlock id="t4-probes" title={lesson.figure.title} html={prose.get("Pick four probes")} />
+  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
     <CaseBoard />
-  </section>
+  </Stage>
 
-  <section class="t4c__debrief" aria-labelledby="t4c-debrief">
-    <h2 id="t4c-debrief">Debrief</h2>
-    <div class="t4c__notes">
-      <section>
-        <p class="tk-tag">Note 1</p>
-        <h3>What a pressure test shows</h3>
-        <div class="tk-prose" set:html={prose.get("Explain what pressure tests")} />
-      </section>
-      <section>
-        <p class="tk-tag">Note 2</p>
-        <h3>Verify what matters</h3>
-        <div class="tk-prose" set:html={prose.get("Verify what matters")} />
-      </section>
-      <section>
-        <p class="tk-tag">Note 3</p>
-        <h3>Leave private details out</h3>
-        <p class="tk-prose"><a href="#t4-redaction">Try trimming a draft prompt.</a></p>
-      </section>
-    </div>
-  </section>
+  <ProseBlock id="t4-pressure" title="What a pressure test shows" html={prose.get("Explain what pressure tests")} />
+  <ProseBlock id="t4-verify" title="Check what matters" html={prose.get("Verify what matters")} />
 
-  <section class="t4c__redaction" id="t4-redaction" aria-labelledby="t4-redaction-title">
-    <h2 id="t4-redaction-title">Redaction bench</h2>
-    <div class="tk-prose" set:html={prose.get("Leave private details out")} />
+  <ProseBlock id="t4-redaction" title="Leave private details out" html={prose.get("Leave private details out")} />
+  <Stage label="Trim a draft prompt">
     <RedactionBench client:visible />
-    <section class="redact__retention" aria-labelledby="redact-retention-title">
-      <h3 id="redact-retention-title">If you sent the draft</h3>
-      <div class="tk-prose" set:html={prose.get("If you sent the draft")} />
-    </section>
-  </section>
+  </Stage>
+  <ProseBlock id="t4-sent" title="If you send the draft" html={prose.get("If you sent the draft")} />
 
-  <LessonClose {...Astro.props} tone="case" checkpoint="Report what you found" intro="One question on what your probes can show, one on what to leave out of a prompt." />
+  <LessonClose {...Astro.props} checkpoint="Report what you found" intro="One question on what your probes can show, one on what to leave out of a prompt." />
 </article>

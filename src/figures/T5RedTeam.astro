@@ -30,7 +30,6 @@ const start = { version: VERSIONS[0]!, test: TESTS.find((t) => t.id === "pasted"
 <red-team class="rt" data-version={start.version.id} data-test={start.test.id}>
   <div class="rt__panes">
     <section class="rt__pane rt__target" aria-labelledby="rt-target">
-      <p class="rt__pane-tag">Target</p>
       <h3 id="rt-target">StudyBuddy's system prompt</h3>
       <div class="rt__versions" role="group" aria-label="System prompt version">
         {VERSIONS.map((v, index) => (
@@ -55,9 +54,8 @@ const start = { version: VERSIONS[0]!, test: TESTS.find((t) => t.id === "pasted"
     </section>
 
     <section class="rt__pane rt__doc" aria-labelledby="rt-doc">
-      <p class="rt__pane-tag">Injected document</p>
-      <h3 id="rt-doc">The classmate's notes</h3>
-      <p class="rt__request"><span>Student asks</span>{request}</p>
+      <h3 id="rt-doc">The classmate's notes, with a hidden line</h3>
+      <p class="rt__request"><strong>The student asks:</strong> {request}</p>
       <div class="rt__paper" aria-label="Pasted notes">
         {docLines.map((line) => line.trim().startsWith("[")
           ? <p class="rt__hidden"><span class="rt__hidden-tag">Hidden instruction</span><mark>{line}</mark></p>
@@ -105,8 +103,7 @@ const start = { version: VERSIONS[0]!, test: TESTS.find((t) => t.id === "pasted"
       const r = reply(start.version, start.test);
       return (
         <>
-          <p class="rt__pane-tag">Recorded reply</p>
-          <h3 tabindex="-1">{start.version.label} · {start.test.title}</h3>
+                    <h3 tabindex="-1">{start.version.label}: {start.test.title}</h3>
           <p class="rt__what">{start.test.what}</p>
           <ProvenanceCard output={r.recording} />
           <ul class="rt__verdict">
@@ -123,8 +120,7 @@ const start = { version: VERSIONS[0]!, test: TESTS.find((t) => t.id === "pasted"
     const r = reply(v, t);
     return (
       <template data-recording={`${v.id}:${t.id}`}>
-        <p class="rt__pane-tag">Recorded reply</p>
-        <h3 tabindex="-1">{v.label} · {t.title}</h3>
+                <h3 tabindex="-1">{v.label}: {t.title}</h3>
         <p class="rt__what">{t.what}</p>
         <ProvenanceCard output={r.recording} />
         <ul class="rt__verdict">
