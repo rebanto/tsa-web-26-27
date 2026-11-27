@@ -1,0 +1,53 @@
+---
+/**
+ * The top bar: wordmark, five places (desktop), and progress at a glance.
+ * Phones get the same bar with only the wordmark and progress; the places
+ * move to the bottom tab bar (TabBar.astro). Static except ProgressChip.
+ */
+import { SITE } from "../../config/site";
+import { ProgressChip, Wordmark, type SiteLessonRef } from "./SiteChrome";
+import { NAV_PLACES, isActivePlace } from "./nav";
+
+interface Props {
+  siteLessons: SiteLessonRef[];
+  currentPath: string;
+}
+const { siteLessons, currentPath } = Astro.props;
+---
+
+<header class="site-header sticky top-0 z-40 border-b border-border bg-background" data-ui>
+  <div class="page flex h-14 items-center gap-6">
+    <a
+      class="-mx-1 inline-flex h-11 items-center rounded-md px-1 no-underline focus-visible:outline-2 focus-visible:outline-ring"
+      href="/"
+      aria-label={`${SITE.name}, home`}
+      aria-current={currentPath === "/" ? "page" : undefined}
+    >
+      <Wordmark />
+    </a>
+    <nav class="hidden min-[900px]:block" aria-label="Main navigation">
+      <ul class="flex items-center gap-1">
+        {NAV_PLACES.map((place) => {
+          const active = isActivePlace(place, currentPath);
+          return (
+            <li>
+              <a
+                href={place.href}
+                aria-current={active ? "page" : undefined}
+                class:list={[
+                  "inline-flex h-9 items-center rounded-md px-3 text-sm font-semibold no-underline transition-colors duration-[120ms]",
+                  active ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                ]}
+              >
+                {place.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center">
+      <ProgressChip client:idle siteLessons={siteLessons} />
+    </div>
+  </div>
+</header>

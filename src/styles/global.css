@@ -1,0 +1,321 @@
+/*
+ * The site stylesheet: Tailwind CSS v4 + the design tokens + element defaults.
+ * Rules: docs/webmaster/design-system.md. Imported once, by src/layouts/Base.astro.
+ *
+ * Cascade: Tailwind's layers (theme, base, components, utilities) come first.
+ * Older component CSS (src/styles/*.css other than this file) is unlayered, so
+ * it still wins where it applies; new code uses utilities and never mixes them
+ * with old class names on the same element.
+ */
+@import "tailwindcss";
+@import "./tokens.css";
+
+/* Dark mode follows the system setting. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-wash: var(--primary-wash);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--subtle);
+  --color-accent-foreground: var(--subtle-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-reward: var(--reward);
+  --color-reward-ink: var(--reward-ink);
+  --color-reward-wash: var(--reward-wash);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-bad: var(--bad);
+  --color-bad-wash: var(--bad-wash);
+  --color-unsure: var(--unsure);
+  --color-unsure-wash: var(--unsure-wash);
+
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+  --ease-drawer: var(--ease-drawer);
+
+  --animate-pop: pop 400ms var(--ease-out) both;
+  --animate-fade-up: fade-up 300ms var(--ease-out) both;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.9); opacity: 0; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+@keyframes fade-up {
+  from { transform: translateY(6px); opacity: 0; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: var(--background);
+    scroll-padding-top: calc(var(--header-h) + 0.75rem);
+  }
+
+  @media (width < 900px) {
+    html { scroll-padding-bottom: calc(var(--tab-bar-h) + 0.75rem); }
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-text);
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Preflight makes these block. Older pages place icons inline in text. */
+  img, svg, video, canvas {
+    display: revert;
+    vertical-align: revert;
+  }
+  img, svg, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  ::selection {
+    background: var(--primary-wash);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* Components set display (e.g. inline-flex); `hidden` must still win. */
+  [hidden] {
+    display: none !important;
+  }
+
+  input, select, textarea, button {
+    font: inherit;
+    /* 16px+ stops iOS zooming on focus. */
+    font-size: max(1rem, 1em);
+    color: inherit;
+  }
+  button, [role="button"] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:disabled { cursor: default; }
+  fieldset { min-width: 0; }
+  strong, b { font-weight: var(--weight-strong); }
+
+  code, kbd, samp, pre {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * Element defaults for content: lesson prose and pages not yet migrated.
+   * Anything inside [data-ui] (the new shell, Home, section indexes, the
+   * lesson frame) starts from Tailwind's reset and is styled by utilities,
+   * except inside .prose, which brings these defaults back.
+   */
+  :is(h1, h2, h3, h4):not(:where([data-ui], [data-ui] *)), .prose :where(h1, h2, h3, h4) {
+    font-weight: var(--weight-heading);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+    margin: 0 0 0.75rem;
+    text-wrap: balance;
+    color: var(--foreground);
+  }
+  :is(h1):not(:where([data-ui], [data-ui] *)), .prose :where(h1) {
+    font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  :is(h2):not(:where([data-ui], [data-ui] *)), .prose :where(h2) { font-size: var(--step-3); }
+  :is(h3):not(:where([data-ui], [data-ui] *)), .prose :where(h3) { font-size: var(--step-2); line-height: var(--leading-tight); }
+  :is(h4):not(:where([data-ui], [data-ui] *)), .prose :where(h4) { font-size: var(--step-1); line-height: var(--leading-tight); letter-spacing: 0; }
+
+  :is(p, ul, ol, dl):not(:where([data-ui], [data-ui] *)), .prose :where(p, ul, ol, dl) {
+    margin: 0 0 1rem;
+  }
+  :is(p, ul, ol):not(:where([data-ui], [data-ui] *)), .prose :where(p, ul, ol) {
+    max-width: var(--measure);
+  }
+  :is(p):not(:where([data-ui], [data-ui] *)), .prose :where(p) { text-wrap: pretty; }
+  :is(ul, ol):not(:where([data-ui], [data-ui] *)), .prose :where(ul, ol) { padding-left: 1.25em; }
+  :is(ul):not(:where([data-ui], [data-ui] *)), .prose :where(ul) { list-style: disc; }
+  :is(ol):not(:where([data-ui], [data-ui] *)), .prose :where(ol) { list-style: decimal; }
+  .prose :where(li + li) { margin-top: 0.25rem; }
+  .prose > :last-child { margin-bottom: 0; }
+
+  :is(a):not(:where([data-ui], [data-ui] *)), .prose :where(a), a.link {
+    color: var(--primary);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--duration-1) ease;
+  }
+  :is(a):not(:where([data-ui], [data-ui] *)):hover, .prose :where(a):hover, a.link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  code:not(:where(pre *)) {
+    padding: 0.05em 0.3em;
+    border-radius: var(--radius-1);
+    background: var(--muted);
+  }
+  pre {
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    background: var(--muted);
+    border-radius: var(--radius-2);
+    line-height: 1.5;
+  }
+  kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5em;
+    height: 1.5em;
+    padding: 0 0.3em;
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-1);
+    background: var(--card);
+    color: var(--muted-foreground);
+    font-size: 0.75em;
+    line-height: 1;
+  }
+  :is(hr):not(:where([data-ui], [data-ui] *)) {
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+  }
+  table { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  /* ---------- Legacy layout primitives (still used by older pages) ---------- */
+  .page {
+    width: 100%;
+    max-width: calc(var(--page) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  }
+  .column { max-width: var(--column); }
+  .wide { max-width: var(--wide); }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .mono { font-family: var(--font-mono); font-size: 0.9em; font-variant-numeric: tabular-nums; }
+  .eyebrow {
+    display: block;
+    margin: 0 0 0.5rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--muted-foreground);
+    line-height: 1.4;
+  }
+  .lede { font-size: var(--step-1); line-height: 1.5; color: var(--muted-foreground); max-width: 36rem; }
+  .muted { color: var(--muted-foreground); }
+  .small { font-size: var(--step--1); }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .rule { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+  .callout {
+    margin: 1.5rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-2);
+    background: var(--muted);
+    max-width: var(--measure);
+  }
+  .callout > :last-child { margin-bottom: 0; }
+  .callout__label { color: var(--foreground); font-weight: 700; }
+  .callout--quiet { background: transparent; border: 1px solid var(--border); }
+  .panel {
+    padding: 1.5rem;
+    border-radius: var(--radius-3);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+  .figure { margin: 2rem 0; }
+  .stage {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--stage-pad);
+    background: var(--muted);
+    --bar-pad: var(--stage-pad);
+    --bar-bg: var(--muted);
+  }
+  @media (min-width: 600px) {
+    .stage { margin-inline: 0; border-radius: var(--radius-3); }
+  }
+  .caption { margin-top: 0.75rem; font-size: var(--step--1); line-height: 1.45; color: var(--muted-foreground); max-width: var(--measure); }
+  .caption__num { font-family: var(--font-mono); font-size: 0.92em; color: var(--foreground); margin-right: 0.4em; }
+  .table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+  .table th, .table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .table th:first-child, .table td:first-child { padding-left: 0; }
+  .table thead th { font-weight: 600; color: var(--muted-foreground); border-bottom-color: var(--border-strong); }
+  .table .num { text-align: right; }
+
+  /* ---------- Prose: lesson text and long-form pages ---------- */
+  .prose {
+    max-width: var(--measure);
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+    color: var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

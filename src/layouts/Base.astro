@@ -1,22 +1,25 @@
 ---
 /**
- * WP2.1 Page Shell: quiet draft strip (preview builds), phone + desktop header
- * with live section progress, running head (breadcrumb line), Sample Profile
- * ribbon, footer with the "Outline AI-written examples" switch, and the phone tab bar.
+ * The page shell (docs/webmaster/design-system.md, "Shell"): a draft strip on
+ * preview builds, the top bar, the lesson bar on lessons, the sample-student
+ * ribbon, <main>, the footer and the phone tab bar.
  */
-import "../styles/base.css";
+import "../styles/fonts.css";
+import "../styles/global.css";
 import textFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
 import monoFont from "@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2?url";
 import "../styles/controls.css";
 import "../styles/checks.css";
-import "../styles/chrome.css";
 import "../styles/components.css";
 import "../styles/tool-browser.css";
 import { SITE } from "../config/site";
 import { lessons } from "../core/content";
 import { IS_PREVIEW_BUILD } from "../config/build";
-import { MobileTabBar, SiteFooterControls, SiteHeader, Wordmark } from "../components/chrome/SiteChrome";
-import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
+import { SampleRibbon } from "../components/chrome/SiteChrome";
+import SiteHeader from "../components/chrome/SiteHeader.astro";
+import SiteFooter from "../components/chrome/SiteFooter.astro";
+import TabBar from "../components/chrome/TabBar.astro";
+import LessonBar from "../components/chrome/LessonBar.astro";
 
 interface Props {
   title?: string;
@@ -53,7 +56,8 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#faf9f6" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
@@ -69,78 +73,34 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
     <title>{fullTitle}</title>
   </head>
   <body data-section={pageSection}>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a
+      class="fixed left-2 top-[-4rem] z-50 rounded-md bg-foreground px-3 py-2 text-sm font-semibold text-background no-underline focus:top-2"
+      href="#main">Skip to content</a>
     {IS_PREVIEW_BUILD && (
-      <div class="draft-ribbon" role="note">
-        <div class="page">
-          <strong>Draft preview.</strong> Lessons marked draft haven't passed review yet and won't appear on the
-          live site.
-        </div>
+      <div class="draft-ribbon border-b border-border bg-unsure-wash text-sm" role="note" data-ui>
+        <p class="page py-1.5 text-unsure"><strong>Draft preview.</strong> Draft lessons haven't passed review and won't appear on the live site.</p>
       </div>
     )}
-    <SiteHeader client:idle siteLessons={siteLessons} currentPath={currentPath} runningHead={runningHead} />
-    <MobileTabBar client:load currentPath={currentPath} />
+    <SiteHeader siteLessons={siteLessons} currentPath={currentPath} />
+    <SampleRibbon client:idle />
+    {runningHead && <LessonBar runningHead={runningHead} currentPath={currentPath} />}
     <slot name="masthead" />
     <main id="main" class="page" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="page site-footer__inner">
-        <div class="site-footer__about">
-          <Wordmark />
-          <p>
-            Students wrote the lessons. An AI tool edited the wording. This site shows labeled recordings of model outputs
-            and never calls a live AI model.
-          </p>
-        </div>
-        <nav class="site-footer__nav" aria-label="Footer">
-          <div>
-            <p class="site-footer__heading">Learn</p>
-            <ul class="site-footer__links">
-              {SECTIONS.map((section) => <li><a href={`/${section}/`}>{SECTION_INFO[section].name}</a></li>)}
-            </ul>
-          </div>
-          <div>
-            <p class="site-footer__heading">Site</p>
-            <ul class="site-footer__links">
-              <li><a href="/puzzles/">Puzzles</a></li>
-              <li><a href="/play/">Human or AI?</a></li>
-              <li><a href="/progress/">Progress</a></li>
-              <li><a href="/cheat-sheet/">Cheat sheet</a></li>
-              <li><a href="/references/">References</a></li>
-              <li><a href="/about/">About</a></li>
-            </ul>
-          </div>
-        </nav>
-        <SiteFooterControls client:idle />
-      </div>
-      <div class="page">
-        <slot name="footer" />
-      </div>
-    </footer>
+    <SiteFooter><slot name="footer" /></SiteFooter>
+    <TabBar currentPath={currentPath} />
   </body>
 </html>
 
 <style>
-  .skip-link {
-    position: absolute;
-    left: var(--space-2);
-    top: -3rem;
-    padding: var(--space-2) var(--space-3);
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: var(--radius-2);
-    z-index: 30;
-  }
-  .skip-link:focus {
-    top: var(--space-2);
-  }
   main {
-    padding-block: var(--space-5) var(--tab-bar-h);
+    padding-block: 1.5rem 0;
+    outline: none;
   }
   @media (min-width: 900px) {
     main {
-      padding-block: var(--space-6) var(--space-9);
+      padding-block: 2.5rem 0;
     }
   }
 </style>

@@ -20,7 +20,11 @@
  *   Inputs ......... .input                   text input / textarea / select (bare inputs get it too)
  *   Slider ......... .slider                  label > input[type=range]
  *   Status ......... .status[data-status=ok|bad|unsure]   always with ✓ ✗ ~ in the text
- *   Key hint ....... kbd (base.css)
+ *   Key hint ....... kbd (global.css)
+ *
+ * New code uses the shadcn/ui components instead (src/components/ui/*,
+ * docs/webmaster/design-system.md). These classes are restyled to match them
+ * so pages not yet migrated look the same.
  */
 
 /* ---------- Buttons ---------- */
@@ -32,12 +36,12 @@
   min-height: var(--control-h);
   min-width: var(--tap);
   padding: 0 var(--space-4);
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-2);
-  background: var(--paper-raised);
-  color: var(--ink);
-  font-size: var(--step--1);
-  font-weight: 650;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
@@ -48,7 +52,7 @@
     background-color var(--duration-1) var(--ease),
     border-color var(--duration-1) var(--ease),
     color var(--duration-1) var(--ease),
-    transform var(--duration-1) var(--ease);
+    scale var(--duration-1) var(--ease);
 }
 @media (pointer: coarse) {
   .button {
@@ -56,12 +60,11 @@
   }
 }
 .button:hover {
-  border-color: var(--control);
-  color: var(--ink);
+  background: var(--subtle);
+  color: var(--foreground);
 }
 .button:active {
-  transform: translateY(1px);
-  background: var(--paper-sunk);
+  scale: 0.97;
 }
 .button:focus-visible {
   outline: var(--focus-ring);

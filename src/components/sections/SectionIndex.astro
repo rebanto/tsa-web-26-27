@@ -1,0 +1,124 @@
+---
+/**
+ * One index for all three parts (design-system.md, "Section index"): the
+ * title and its question, progress with the one primary action, then every
+ * lesson as a card. Section-specific extras (the Fundamentals course map, the
+ * Ethics questions) go in the default slot, below the lessons.
+ *
+ * Static HTML that works without JavaScript; src/scripts/section-index.ts fills
+ * in saved progress (done / in progress / up next, the count, the next lesson).
+ */
+import { ArrowRight, Check } from "lucide-react";
+import type { Lesson } from "../../core/content";
+import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { buttonVariants } from "../ui/button";
+import { badgeVariants } from "../ui/badge";
+import { cardClass } from "../ui/card";
+import { progressClass } from "../ui/progress";
+import { cn } from "@/lib/utils";
+
+export interface IndexCard {
+  lesson: Lesson;
+  /** One short line under the title. */
+  line?: string;
+  /** Optional second link on the card (e.g. a practice puzzle). */
+  extra?: { href: string; label: string };
+}
+
+interface Props {
+  section: Section;
+  cards: IndexCard[];
+  /** The whole course in order, for "what's next" across parts. */
+  path: { id: string; section: Section }[];
+  /** One plain sentence after the question. */
+  intro: string;
+}
+const { section, cards, path, intro } = Astro.props;
+const info = SECTION_INFO[section];
+const part = SECTIONS.indexOf(section) + 1;
+const noun = section === "ethics" ? "case" : "lesson";
+const Noun = section === "ethics" ? "Case" : "Lesson";
+const first = cards[0]?.lesson;
+const tiles = cards.map(({ lesson }) => ({ id: lesson.data.id, order: lesson.data.order, status: lesson.data.status }));
+---
+
+<div
+  data-ui
+  class="flex flex-col gap-12 sm:gap-16"
+  data-section-index={section}
+  data-lessons={JSON.stringify(tiles)}
+  data-course-path={JSON.stringify(path.map(({ id, section }) => ({ id, section })))}
+  data-noun={noun}
+>
+  <header class="grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:items-start md:gap-12">
+    <div class="flex flex-col gap-3">
+      <p class="text-sm font-semibold text-muted-foreground">Part {part} of {SECTIONS.length}</p>
+      <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance text-foreground sm:text-5xl">{info.name}</h1>
+      <p class="max-w-[36rem] text-lg leading-relaxed text-muted-foreground">
+        <span class="font-semibold text-foreground">{info.question}</span> {intro}
+      </p>
+    </div>
+    <div class={cn(cardClass.root, "gap-4")} aria-label={`Your progress in ${info.name}`} role="group">
+      <div class="flex items-baseline justify-between gap-3">
+        <p class="text-sm font-semibold text-foreground">
+          <span data-index-done>0</span> of {cards.length} {noun}s done
+        </p>
+        <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/progress/">Progress</a>
+      </div>
+      <div class={progressClass.track} role="progressbar" aria-label={`${info.name} ${noun}s done`} aria-valuemin="0" aria-valuemax={cards.length} aria-valuenow="0" data-index-meter>
+        <span class={cn(progressClass.fill, "bg-reward")} style="width: 0%" data-index-fill></span>
+      </div>
+      <p class="text-xs text-muted-foreground" data-index-extra hidden></p>
+      {first && (
+        <a class={cn(buttonVariants(), "w-full justify-between")} href={first.url} data-index-start>
+          <span class="truncate" data-index-start-label>Start {noun} 1</span>
+          <ArrowRight aria-hidden="true" />
+        </a>
+      )}
+      <p class="-mt-2 text-sm text-muted-foreground" data-index-start-title>{first?.data.title}</p>
+      <p class="text-xs font-semibold text-primary" data-index-sample hidden>Showing the sample student</p>
+    </div>
+  </header>
+
+  <section class="flex flex-col gap-4" aria-labelledby={`${section}-lessons`}>
+    <h2 id={`${section}-lessons`} class="text-xl font-bold tracking-[-0.015em] text-foreground">{Noun}s</h2>
+    {cards.length > 0 ? (
+      <ol class="grid gap-3 md:grid-cols-2">
+        {cards.map(({ lesson, line, extra }, i) => (
+          <li class={cn(cardClass.link, "flex-row items-start gap-4 p-4 sm:p-5")} data-index-card={lesson.data.id} data-state="todo" data-next={i === 0 || undefined}>
+            <span
+              class="relative mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold tabular-nums text-foreground group-data-[state=done]:bg-reward group-data-[state=done]:text-white group-data-[next]:bg-primary group-data-[next]:text-primary-foreground dark:group-data-[state=done]:text-black"
+              aria-hidden="true"
+            >
+              <span class="group-data-[state=done]:hidden">{i + 1}</span>
+              <Check className="hidden size-4 group-data-[state=done]:block" strokeWidth={3} />
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <h3 class="text-base font-semibold leading-snug text-foreground">
+                <a class={cardClass.stretched} href={lesson.url} aria-current={i === 0 ? "step" : undefined}>
+                  <span class="sr-only">{Noun} {i + 1}: </span>{lesson.data.title}
+                </a>
+              </h3>
+              {line && <p class="text-sm leading-relaxed text-muted-foreground">{line}</p>}
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class={cn(badgeVariants({ variant: "secondary" }), "group-data-[state=done]:bg-reward-wash group-data-[state=done]:text-reward-ink group-data-[next]:bg-primary-wash group-data-[next]:text-primary")} data-index-status>{i === 0 ? "Up next" : "Not started"}</span>
+                {lesson.data.status === "draft" && <span class={badgeVariants({ variant: "outline" })}>Draft</span>}
+                {extra && (
+                  <a class="relative z-10 text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href={extra.href}>{extra.label}</a>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="text-muted-foreground">These {noun}s are being reviewed. <a class="link" href="/">Return home</a>.</p>
+    )}
+  </section>
+
+  <slot />
+</div>
+
+<script>
+  import "../../scripts/section-index";
+</script>

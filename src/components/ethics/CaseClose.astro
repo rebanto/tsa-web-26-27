@@ -1,12 +1,10 @@
 ---
 /**
- * The end of an Ethics case: what the case teaches, why it happens, every
- * source, and the way on. Each case page styles it through its own class.
+ * The end of an Ethics case: the takeaway and the way on. A thin wrapper around
+ * the shared LessonOutro; the case renders its own rulings above it.
  */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import MechanismLinks from "../lesson/MechanismLinks.astro";
-import DetailsLink from "../lesson/DetailsLink.astro";
-import BenchLink from "../bench/BenchLink.astro";
+import LessonOutro from "../lesson/LessonOutro.astro";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -22,37 +20,4 @@ interface Props {
 const { lesson, all, url, previous, next, heading = "What this case teaches" } = Astro.props;
 ---
 
-<footer class="case-close" id={`takeaway-${lesson.id}`} tabindex="-1">
-  <section class="case-close__takeaway" aria-labelledby={`close-${lesson.id}`}>
-    <h2 id={`close-${lesson.id}`}>{heading}</h2>
-    <dl>
-      <div><dt>How it works</dt><dd>{lesson.takeaway.howItWorks}</dd></div>
-      <div><dt>So</dt><dd>{lesson.takeaway.so}</dd></div>
-    </dl>
-  </section>
-  <div class="case-close__more">
-    <BenchLink lessonId={lesson.id} />
-    <MechanismLinks lesson={{ ...lesson, url }} all={all} />
-    {lesson.sources.length > 0 && <DetailsLink to="details-sources" class="case-close__sources">Sources ({lesson.sources.length})</DetailsLink>}
-  </div>
-  <nav class="case-close__nav" aria-label="Lesson navigation">
-    {next ? (
-      <a class="case-close__next" href={next.url} rel="next">
-        <span class="case-close__dir">Next lesson <span aria-hidden="true">→</span></span>
-        <span class="case-close__title">{next.title}</span>
-      </a>
-    ) : (
-      <a class="case-close__next" href="/practice/">
-        <span class="case-close__dir">Mixed practice <span aria-hidden="true">→</span></span>
-        <span class="case-close__title">Review across every section</span>
-      </a>
-    )}
-    {previous && (
-      <a class="case-close__prev" href={previous.url} rel="prev">
-        <span class="case-close__dir"><span aria-hidden="true">←</span> Previous lesson</span>
-        <span class="case-close__title">{previous.title}</span>
-      </a>
-    )}
-    <a class="case-close__docket" href="/ethics/">All Ethics cases</a>
-  </nav>
-</footer>
+<LessonOutro lesson={lesson} all={all} url={url} previous={previous} next={next} checks={false} takeawayHeading={heading} />
