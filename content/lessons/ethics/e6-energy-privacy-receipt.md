@@ -76,7 +76,7 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Two costs you can't see -->
 
-Computers in a data center generate each AI answer. Whoever runs your account sets the rules for storing your chats. The receipt lists energy and privacy details, with a source and a date on each line.
+Online AI services can run in data centers.[@luccioni-2024-power-hungry] Whoever runs your account sets the rules for storing your chats. The receipt lists energy and privacy details, with a source and a date on each line.
 
 <!-- step: Read the receipt -->
 
@@ -88,9 +88,13 @@ Computers in a data center generate each AI answer. Whoever runs your account se
 
 <!-- step: Why a video costs more than a sentence -->
 
-A language model writes one token at a time. Each new token is another pass through the model, with everything so far fed back in. So a longer answer takes more passes.[@luccioni-2024-power-hungry] That's the next-word step from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/), repeated.
+A language model writes one token at a time. Each new token is another pass through the model, with everything so far fed back in. So a longer answer takes more passes.[@luccioni-2024-power-hungry]
 
-Video generators usually refine the whole clip over dozens of denoising steps. Each step cleans up the clip a little more.[@delavande-2025-video-energy] In one study, doubling a clip's frames roughly quadrupled the computing. Each extra denoising step added the same fixed amount.[@delavande-2025-video-energy]
+That's the next-word step from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/), repeated.
+
+Video generators usually refine the whole clip over dozens of denoising steps. Each step cleans up the clip a little more.[@delavande-2025-video-energy]
+
+In one study, doubling a clip's frames roughly quadrupled the computing. Each extra denoising step added the same fixed amount.[@delavande-2025-video-energy]
 
 Google reports 0.24 watt-hours (Wh) for its median text prompt. It says no independent third party has verified that number.[@google-gemini-energy-blog-2025]
 
@@ -98,4 +102,4 @@ Google reports 0.24 watt-hours (Wh) for its median text prompt. It says no indep
 
 When a company trains on your chats, they become examples a model learns from. That's like the labeled headlines in [Train & break a classifier](/fundamentals/f2-train-and-break/). Whether it happens depends on the account and its settings.[@openai-data-controls]
 
-Even with History off, a personal Gemini account keeps chats for about two months.[@gemini-apps-privacy-hub] These pages change, so the receipt dates every line. Weigh what to paste with the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses).
+Google says it keeps new chats for about two months on personal Gemini accounts, even with History off.[@gemini-apps-privacy-hub] These pages change, so the receipt dates every line. Weigh what to paste with the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses).

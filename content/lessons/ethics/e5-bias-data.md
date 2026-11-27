@@ -73,7 +73,9 @@ terms: ["Five Ethical Lenses", False positive]
 
 <!-- step: Same data, two answers -->
 
-COMPAS is a risk score meant to predict whether a defendant will commit another crime. In 2016, ProPublica compared COMPAS scores in Broward County, Florida, with new arrests within two years. It reported bias against Black defendants.[@propublica-machine-bias-2016] Northpointe, the company behind COMPAS, disputed that finding.[@northpointe-response-2016]
+COMPAS is a risk score meant to predict whether a defendant will commit another crime.
+
+In 2016, ProPublica compared COMPAS scores in Broward County, Florida, with new arrests within two years. It reported bias against Black defendants.[@propublica-machine-bias-2016] Northpointe, the company behind COMPAS, disputed that finding.[@northpointe-response-2016]
 
 Then compare essay scores and the token counts from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/).
 
@@ -87,7 +89,9 @@ Then compare essay scores and the token counts from [Tokens, next word & halluci
 
 <!-- step: Why both can be true -->
 
-In this sample, 51% of Black defendants and 39% of white defendants were arrested again.[@chouldechova-2017] Suppose a "higher risk" label is equally reliable in both groups, and sometimes wrong. Then different re-arrest rates mean at least one of the two error rates must differ.
+In this sample, 51% of Black defendants and 39% of white defendants were arrested again.[@chouldechova-2017] Suppose a "higher risk" label is equally reliable in both groups. It is sometimes right and sometimes wrong.
+
+If the groups have different re-arrest rates, at least one of the two error rates must differ.[@chouldechova-2017]
 
 Kleinberg and colleagues proved a related trade-off for scores that give a probability.[@kleinberg-2016] So decide which mistake matters more, and who it affects. Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses).
 

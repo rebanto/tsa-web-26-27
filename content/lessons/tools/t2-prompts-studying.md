@@ -58,7 +58,7 @@ sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-
 
 <!-- step: Compare the prompts -->
 
-A chatbot can solve an equation for you. Can it also help you learn to solve it? Every prompt here asks the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20**. Only the request changes.
+Can a chatbot help you learn to solve an equation? Every prompt here asks the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20**. Only the request changes.
 
 <!-- step: Read both replies -->
 
@@ -70,7 +70,7 @@ A chatbot can solve an equation for you. Can it also help you learn to solve it?
 
 <!-- step: Play prompt golf -->
 
-In golf, fewer strokes win. Here, each word in the prompt is a stroke. Pick a prompt, then tap a clause or a hole to light up the part of the reply it bought. Which words would you keep?
+Here, each word in the prompt counts as a stroke. Pick a prompt, then tap a clause or a hole to light up the part of the reply it bought. Which words would you keep?
 
 <!-- step: Check the math -->
 
@@ -84,6 +84,6 @@ The [context window](/cheat-sheet/#term-context-window) limits how many tokens t
 
 <!-- step: Try a step yourself -->
 
-A worked answer helps you review a step after you try it. To practice choosing the next step, ask for one question at a time. Then write the next line yourself.
+A worked answer can help you review a step after you try it. To practice choosing the next step, ask for one question at a time. Then write the next line yourself.
 
-Deciding whether a hint helps is part of what UNESCO asks students to practice with AI.[@unesco-student-ai-framework-2024] Try one step on a new equation in the check. Later, try a whole problem with your notes closed.
+Deciding whether a hint helps is part of what UNESCO asks students to practice with AI.[@unesco-student-ai-framework-2024] Try one step on a new equation from memory. Later, try a whole problem with your notes closed.
