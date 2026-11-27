@@ -30,13 +30,13 @@ const targets: { title: string; need: Hole[] }[] = [
             <p class="mono">{capture.prompt}</p>
             <button type="button" class="button" aria-pressed="false" data-golf-pick data-score={characters}
               data-hit={String(hit)} data-name={name} hidden>Pick {name} · {characters} characters</button>
+            <p role="status" data-golf-status></p>
             <details class="disclosure" data-golf-reply>
-              <summary>{name} · {characters} characters · {hit ? "Meets goal" : "Misses goal"}</summary>
+              <summary>{name} reply · {hit ? "Meets goal" : "Misses goal"}<noscript> · {characters} characters</noscript></summary>
               <ProvenanceCard output={capture} />
             </details>
           </div>
         ))}
-        <p role="status" data-golf-status></p>
       </section>
     );
   })}
@@ -46,7 +46,7 @@ const targets: { title: string; need: Hole[] }[] = [
   for (const round of document.querySelectorAll<HTMLElement>("[data-golf-round]")) {
     const buttons = [...round.querySelectorAll<HTMLButtonElement>("[data-golf-pick]")];
     const replies = [...round.querySelectorAll<HTMLDetailsElement>("[data-golf-reply]")];
-    const status = round.querySelector<HTMLElement>("[data-golf-status]");
+    const statuses = [...round.querySelectorAll<HTMLElement>("[data-golf-status]")];
     for (const reply of replies) reply.hidden = true;
     for (const [index, button] of buttons.entries()) {
       button.hidden = false;
@@ -54,11 +54,13 @@ const targets: { title: string; need: Hole[] }[] = [
         const { name, hit, score } = button.dataset;
         const best = Number(round.dataset.best);
         buttons.forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
-        replies.forEach((reply, i) => {
+        replies.forEach((reply) => {
           reply.hidden = false;
-          reply.open = i === index;
+          reply.open = false;
         });
+        const status = statuses[index];
         if (!status) return;
+        statuses.forEach((item) => { if (item !== status) item.textContent = ""; });
         if (hit === "false") {
           status.textContent = `${name}: ${score} characters. The reply misses the goal. The shortest match takes ${best} characters.`;
         } else if (Number(score) === best) {
@@ -84,5 +86,9 @@ const targets: { title: string; need: Hole[] }[] = [
 
   .recorded-golf__option > p {
     margin-block-end: var(--space-2);
+  }
+
+  [data-golf-status]:empty {
+    margin: 0;
   }
 </style>

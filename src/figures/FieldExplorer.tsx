@@ -14,7 +14,7 @@ const fields = [
       },
       {
         title: "Screen images of the eye",
-        task: "IDx-DR analyzes retinal photos for signs of a diabetes-related eye disease.",
+        task: "IDx-DR checks photos of the back of the eye for signs of a diabetes-related disease.",
         check: "The care team checks whether the patient fits the screen and arranges follow-up when the screen detects disease.",
         source: { id: "fda-idx-dr-2018", label: "FDA device review (2018)" },
       },
