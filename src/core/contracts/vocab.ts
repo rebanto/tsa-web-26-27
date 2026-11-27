@@ -64,6 +64,13 @@ export const MECHANISMS = [
   "pixel-values",
   "image-distance",
   "box-overlap",
+  "heuristics",
+  "planning",
+  "game-search",
+  "validation",
+  "overfitting",
+  "data-leakage",
+  "robustness",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;
