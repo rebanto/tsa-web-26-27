@@ -76,9 +76,27 @@ const caption = `${lesson.id}-figure`;
   </div>
 </article>
 
-<style>
+<style is:global>
   @media (scripting: enabled) {
     [data-fundamentals-figure]:not([data-predicted]) { display: none; }
+  }
+
+  /* A source note opens beside its claim, including inside a wide figure. */
+  @media (min-width: 1100px) {
+    [data-fundamentals-lesson] .source-note__toggle { display: block; }
+    [data-fundamentals-lesson] .source-note__marker { cursor: pointer; pointer-events: auto; }
+    [data-fundamentals-lesson] .source-note__marker::after { content: ""; }
+    [data-fundamentals-lesson] .source-note__body,
+    [data-fundamentals-lesson] .source-note__toggle:checked ~ .source-note__body {
+      float: none;
+      width: auto;
+      margin: var(--space-2) 0;
+      padding: var(--space-2) var(--space-3);
+      border-left: 1px solid var(--rule-strong);
+      background: var(--paper-raised);
+    }
+    [data-fundamentals-lesson] .source-note__body { display: none; }
+    [data-fundamentals-lesson] .source-note__toggle:checked ~ .source-note__body { display: block; }
   }
 </style>
 

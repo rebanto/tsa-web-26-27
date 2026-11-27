@@ -26,7 +26,8 @@ const startsWithSpace = (tok: string) => tok.length > 1 && tok.startsWith(" ");
 
 export function ForgettingChat({ turns, restated }: ForgettingChatProps) {
   const id = useId();
-  const [shown, setShown] = useState(0);
+  const startingMessages = Math.min(1, turns.length);
+  const [shown, setShown] = useState(startingMessages);
   const [size, setSize] = useState<number>(F4_WINDOWS[0]);
   const [restate, setRestate] = useState(false);
 
@@ -138,8 +139,8 @@ export function ForgettingChat({ turns, restated }: ForgettingChatProps) {
         </p>
         <div className="forget__send">
           {!atEnd && <Button onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>Send message {shown + 1}</Button>}
-          {shown > 0 && (
-            <Button variant="outline" onClick={() => { setShown(0); setRestate(false); }}>Start over</Button>
+          {shown > startingMessages && (
+            <Button variant="outline" onClick={() => { setShown(startingMessages); setRestate(false); }}>Start over</Button>
           )}
         </div>
         {atEnd && (

@@ -67,7 +67,7 @@ terms: [Context window, Token]
 
 A [context window](/cheat-sheet/#term-context-window) is the most tokens a model can use at once. Tokens are small pieces of text. In a chat, the window holds pieces of both your messages and its replies. [@jurafsky-martin-slp]
 
-Qwen has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample starts with 45 tokens. Send one message at a time and watch message 1. The whole sample fits at 90 tokens, though a longer chat can fill that window too.
+Qwen has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample window holds 45 tokens. Send the remaining messages one at a time and watch message 1. The whole sample fits at 90 tokens, though a longer chat can fill that window too.
 
 <!-- figure -->
 
