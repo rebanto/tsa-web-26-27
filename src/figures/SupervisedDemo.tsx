@@ -13,6 +13,7 @@ const crowd = ["Quiet", "Busy"];
 function LogisticDemo({ locked }: DemoProps) {
   const [minutes, setMinutes] = useState(2);
   const { score, probability, label } = logisticPrediction(minutes);
+  const rise = minutes > 0 ? 100 * (probability - logisticPrediction(minutes - 1).probability) : null;
   return (
     <>
       <p>Made-up model of whether a visitor stays for a booth demo.</p>
@@ -23,6 +24,7 @@ function LogisticDemo({ locked }: DemoProps) {
       </label>
       <p role="status">
         {minutes} min → score {score} → <strong>{format(100 * probability)}% chance of staying</strong>
+        {rise !== null && <>{" · "}Up {format(rise)} points from minute {minutes - 1}</>}
         {" · "}Predicts {label.toLowerCase()} at a 50% cutoff.
       </p>
     </>
