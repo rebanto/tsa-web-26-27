@@ -300,7 +300,7 @@ export function Context({ label, text }: { label: string; text: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg bg-muted p-4">
       <span className="text-sm font-semibold text-muted-foreground">{label}</span>
-      <p className="text-foreground">{text}</p>
+      <p className="whitespace-pre-line text-foreground">{text}</p>
     </div>
   );
 }
