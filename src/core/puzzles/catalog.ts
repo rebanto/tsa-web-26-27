@@ -42,6 +42,13 @@ const F8 = "/fundamentals/f8-embeddings/";
 const F9 = "/fundamentals/f9-pixels-convolution/";
 const F10 = "/fundamentals/f10-search/";
 const F11 = "/fundamentals/f11-error-types/";
+const F17 = "/fundamentals/f17-layers-activations/";
+const F18 = "/fundamentals/f18-loss-gradient-descent/";
+const F19 = "/fundamentals/f19-deep-learning/";
+const F20 = "/fundamentals/f20-backpropagation/";
+const F21 = "/fundamentals/f21-transformers/";
+const F22 = "/fundamentals/f22-attention/";
+const F23 = "/fundamentals/f23-hallucinations/";
 const T1 = "/tools/t1-tool-guide/";
 const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
@@ -848,6 +855,88 @@ const entries: Puzzle[] = [
     takeaway: "Account for vector length before ranking by a dot product.",
     hint: "The common target length cannot change the ranking.",
     lesson: F8, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "relu-layer", type: "trace-steps", title: "Through a ReLU layer", rating: 1050, par: 50,
+    prompt: "What are the hidden numbers h₁ and h₂ for this point?",
+    context: "Point (x₁, x₂) = (−1, 2). Hidden neuron 1 adds the inputs: z₁ = x₁ + x₂. Hidden neuron 2 subtracts them: z₂ = x₁ − x₂. ReLU keeps a positive number and turns a negative one into 0.",
+    interaction: mono("(1, 0)", "(1, −3)", "(0, 3)", "(3, 1)"),
+    solution: pick(0),
+    notes: { "option-2": "Those are the sums before ReLU. ReLU turns −3 into 0." },
+    explanation: "z₁ = −1 + 2 = 1 and z₂ = −1 − 2 = −3. ReLU keeps 1 and turns −3 into 0, so h = (1, 0).",
+    takeaway: "Work out each weighted sum first, then apply the activation.",
+    hint: "Find both sums before applying ReLU.",
+    lesson: F17, sources: ["google-mlcc-activation-functions"],
+  },
+  {
+    id: "two-steps-downhill", type: "trace-steps", title: "Two steps downhill", rating: 1150, par: 70,
+    prompt: "Take two gradient descent steps. Where is w after the second one?",
+    context: "Loss(w) = (w − 3)². Its slope is 2(w − 3). Start at w = 0 with learning rate 0.25. Each step: w ← w − rate × slope.",
+    interaction: mono("2.25", "3", "1.5", "0.75"),
+    solution: pick(0),
+    notes: { "option-3": "That is after one step. Take a second one from 1.5.", "option-2": "The steps shrink as the slope flattens, so two steps don't reach the bottom." },
+    explanation: "At w = 0 the slope is −6, so w moves by 0.25 × 6 = 1.5 to 1.5. There the slope is −3, so w moves by 0.75 to 2.25. The second step is half the first.",
+    takeaway: "At a fixed rate, steps shrink as the slope flattens near the bottom.",
+    hint: "Recompute the slope at the new w before the second step.",
+    lesson: F18, sources: ["google-mlcc-gradient-descent"],
+  },
+  {
+    id: "fold-twice", type: "trace-steps", title: "Fold twice", rating: 1080, par: 60,
+    prompt: "What does a two-layer folding network output for x = 0.3?",
+    context: "Each layer folds a number from 0 to 1: fold(x) = 2x when x ≤ 0.5, and 2 − 2x when x > 0.5. The second layer folds the first layer's output.",
+    interaction: mono("0.8", "0.6", "1.2", "0.4"),
+    solution: pick(0),
+    notes: { "option-2": "That is one fold. Fold 0.6 again.", "option-3": "0.6 is above 0.5, so use 2 − 2x." },
+    explanation: "Layer 1: 0.3 ≤ 0.5, so 2 × 0.3 = 0.6. Layer 2: 0.6 > 0.5, so 2 − 1.2 = 0.8.",
+    takeaway: "Each layer works on the output of the layer before it.",
+    hint: "Check which rule applies before each fold.",
+    lesson: F19, sources: ["telgarsky-2016"],
+  },
+  {
+    id: "pass-the-error-back", type: "trace-steps", title: "Pass the error back", rating: 1250, par: 80,
+    prompt: "What is the slope of the loss for the weight from x₁ to hidden neuron A?",
+    context: "The output's error signal is −0.5. A connects to the output with weight 2, and A is on (its sum is above 0, so ReLU's slope is 1). The input x₁ is 0.5.\nA's signal = error × weight × ReLU slope. The weight's slope = A's signal × x₁.",
+    interaction: mono("−0.5", "−1", "−0.25", "0"),
+    solution: pick(0),
+    notes: { "option-2": "That is A's signal. Multiply it by x₁.", "option-4": "A is on, so the signal passes through." },
+    explanation: "A's signal is −0.5 × 2 × 1 = −1. The weight's slope is −1 × 0.5 = −0.5.",
+    takeaway: "Multiply the slopes along the path from the loss back to the weight.",
+    hint: "Find A's signal first, then multiply by the input on that weight.",
+    lesson: F20, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "which-stage-mixes", type: "trace-steps", title: "Which stage mixes words?", rating: 1000, par: 40,
+    prompt: "A Transformer predicts the word after “the keys to the cabinet”. Which stage lets the last position use the word “keys”?",
+    interaction: choose("The tokenizer", "The embedding", "Attention", "The final softmax"),
+    solution: pick(2),
+    explanation: "Attention is the only stage that takes in information from other positions. The embedding and the MLP work on each position by itself, and the softmax only turns the last position's scores into chances.",
+    takeaway: "Look for attention when a prediction depends on an earlier word.",
+    hint: "Which stage looks at more than one position?",
+    lesson: F21, sources: ["jurafsky-martin-slp", "vaswani-2017"],
+  },
+  {
+    id: "split-the-attention", type: "trace-steps", title: "Split the attention", rating: 1200, par: 70,
+    prompt: "Three words get attention scores 3, 1 and 1. What weight does the softmax give the first word?",
+    context: "Softmax raises e to each score, then divides each result by the total. e³ ≈ 20.09 and e¹ ≈ 2.72.",
+    interaction: mono("About 0.79", "About 0.60", "About 0.33", "Exactly 1"),
+    solution: pick(0),
+    notes: { "option-2": "That divides the scores themselves: 3 ÷ 5. Softmax uses e to each score.", "option-4": "The other two words still get some weight." },
+    explanation: "The total is 20.09 + 2.72 + 2.72 = 25.53. The first word's weight is 20.09 ÷ 25.53 ≈ 0.79.",
+    takeaway: "Softmax favors the top score but always leaves some weight for the rest.",
+    hint: "Add up all three values of e^score first.",
+    lesson: F22, sources: ["vaswani-2017"],
+  },
+  {
+    id: "chance-of-a-reply", type: "trace-steps", title: "Chance of a reply", rating: 1060, par: 50,
+    prompt: "What chance does the model give this whole reply?",
+    context: "Made-up reply with three tokens. Their chances, each given the tokens before it, are 0.9, 0.5 and 0.8. Multiply them (the chain rule of probability).",
+    interaction: mono("0.36", "0.73", "2.2", "0.5"),
+    solution: pick(0),
+    notes: { "option-2": "That is the average. A reply's chance is the product.", "option-3": "That is the sum. A chance can't be above 1." },
+    explanation: "0.9 × 0.5 × 0.8 = 0.36. One unsure token pulls down the whole reply, but a high total still doesn't show the reply is true.",
+    takeaway: "Multiply token chances to score a reply, then check its facts separately.",
+    hint: "Multiply, don't add.",
+    lesson: F23, sources: ["jurafsky-martin-slp"],
   },
   {
     id: "sharpen-one-pixel", type: "trace-steps", title: "Sharpen one pixel", rating: 1170, par: 70,

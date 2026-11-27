@@ -6,6 +6,7 @@ import { countPieces, deep, fold, oneLayerMax, shallow, shallowBends, trace } fr
 import { PARAMS, START, START_INPUT, backward, forward as netForward, nudgeSlope, step as netStep } from "../src/figures/f20-backprop";
 import { NEXT_TOKENS, attend, run, sentence, softmax } from "../src/figures/toy-transformer";
 import { replyProbability, runningProduct, weakestToken } from "../src/figures/f23-reply-score";
+import { puzzleCatalog } from "../src/core/puzzles/catalog";
 
 /** A small seeded generator so the random checks repeat exactly. */
 function mulberry32(seed: number) {
@@ -209,5 +210,23 @@ describe("F23 reply probability", () => {
     expect(replyProbability(paris)).toBeCloseTo(0.649, 3);
     expect(paris[weakestToken(paris)]!.token).toBe(".");
     expect(mars[weakestToken(mars)]!.token).toBe("Y");
+  });
+});
+
+describe("F17–F23 practice puzzles", () => {
+  const answer = (id: string) => {
+    const p = puzzleCatalog.find((item) => item.id === id)!;
+    const option = p.interaction.kind === "choose" ? p.interaction.options.find((o) => o.id === p.solution[0]) : undefined;
+    return option!.text.replace(/−/g, "-");
+  };
+
+  it("matches the lesson math", () => {
+    expect(answer("relu-layer")).toBe(`(${layerForward([-1, 2], "relu").h.join(", ")})`);
+    const curve = { id: "line" as const, label: "", about: "", loss: (w: number) => (w - 3) ** 2, slope: (w: number) => 2 * (w - 3), rate: 0.25, start: 0, range: [0, 3] as const };
+    expect(Number(answer("two-steps-downhill"))).toBe(descend(curve, 0, 2).at(-1)!.w);
+    expect(Number(answer("fold-twice"))).toBeCloseTo(deep(0.3, 2), 10);
+    expect(Number(answer("pass-the-error-back"))).toBe(-0.5 * 2 * 1 * 0.5);
+    expect(answer("split-the-attention")).toBe(`About ${softmax([3, 1, 1])[0]!.toFixed(2)}`);
+    expect(Number(answer("chance-of-a-reply"))).toBeCloseTo(replyProbability([{ token: "a", p: 0.9 }, { token: "b", p: 0.5 }, { token: "c", p: 0.8 }]), 10);
   });
 });
