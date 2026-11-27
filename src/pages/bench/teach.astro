@@ -1,66 +1,53 @@
 ---
 // cspell:words geirhos
 import Base from "../../layouts/Base.astro";
+import BenchPage from "../../components/bench/BenchPage.astro";
+import Accordion from "../../components/bench/Accordion.astro";
 import HowThisWorks from "../../components/lesson/HowThisWorks.astro";
 import { TeachModel } from "../../components/bench/TeachModel";
 import { SKIPPED_WORDS } from "../../core/bench/teach";
 import { QUIZ_DECK, TEACH_DECK } from "../../core/bench/teach-decks";
 import { source } from "../../core/content";
 import type { HowItWorks } from "../../core/contracts/lesson";
-import "../../styles/bench.css";
 
 const how: HowItWorks = {
-  summary: "A word-counting classifier (binary Naive Bayes) we wrote ourselves, in src/core/bench/teach.ts. It starts empty and learns only from the reviews you label.",
+  summary: "A word-counting classifier (binary Naive Bayes) we wrote in src/core/bench/teach.ts. It starts empty and learns only from your labels.",
   blocks: [
-    { text: `Each review becomes a set of lowercase words, each counted once, as in Appendix B.4. We chose to skip ${SKIPPED_WORDS.length} common words so you can focus on the others: ${SKIPPED_WORDS.join(", ")}. Jurafsky and Martin note that skipping common words usually doesn't improve text classification.` },
+    { text: `Each review becomes a set of lowercase words, each counted once (Jurafsky & Martin, Appendix B.4). We skip ${SKIPPED_WORDS.length} common words so the rest stand out: ${SKIPPED_WORDS.join(", ")}. The textbook notes this usually doesn't improve accuracy.` },
     {
       code: "P(word | label) = (reviews of that label containing the word + 1)\n                 / (all word counts for that label + words in the vocabulary)\n\nclue(word) = log P(word | Positive) − log P(word | Negative)\nscore = log(Positive reviews taught / Negative reviews taught) + sum of clue(word)\nPositive when score > 0, Negative when score < 0",
       lang: "text",
-      caption: "Add-one smoothing, as in Jurafsky & Martin, Appendix B.2. The chart's numbers compare the word's likelihood under the two labels. For example, 5.3× Positive means the model assigns the word a likelihood 5.3 times as high under Positive as under Negative.",
+      caption: "Add-one smoothing (Jurafsky & Martin, Appendix B.2). “5.3× Positive” means the word is 5.3 times as likely under Positive as under Negative.",
     },
-    { text: "Words the model never saw while learning are skipped, as in the textbook. With no known words, the model uses the more common training label. If the scores match, it reports a tie. The same labels always give the same model." },
-    { text: `We made up the ${TEACH_DECK.length} starter reviews, the counterexamples and the ${QUIZ_DECK.length} test reviews. In the starter set, every pizza review praises the food and every salad review complains about it. The test includes positive salad reviews and negative pizza reviews to see how the model handles that reversal.` },
+    { text: "Words the model never saw are skipped. With no known words, it picks the more common training label. Equal scores are a tie. The same labels always give the same model." },
+    { text: `We made up all ${TEACH_DECK.length} starter reviews, the counterexamples and the ${QUIZ_DECK.length} test reviews. In the starter set, every pizza review is praise and every salad review is a complaint. The test flips that.` },
   ],
 };
 const refs = ["jurafsky-martin-slp", "geirhos-2020-shortcut"].map((id) => source(id)!);
+const cite = (s: (typeof refs)[number]) =>
+  `${s.authors[0]?.split(" ").at(-1)}${s.authors.length > 2 ? " et al." : s.authors.length === 2 ? ` & ${s.authors[1]?.split(" ").at(-1)}` : ""}`;
 ---
-<Base title="Teach the Model" description="Label reviews, and a real model learns from your labels in your browser. Test it, find the shortcut it learned, then fix it."
+<Base title="Teach the Model" description="Label reviews and a real model learns from your labels in your browser. Test it, find the shortcut it learned, then fix it."
   runningHead={{ full: "Bench · Teach the Model", short: "Teach the Model" }}>
-  <div class="bn">
-    <header class="bn-mast">
-      <p class="bn-mast__kicker"><a href="/bench/">Bench</a></p>
-      <h1>Teach the Model</h1>
-      <p class="bn-mast__lede">
-        Label eight cafeteria reviews and watch which words the model links to praise or complaints. A food can become a shortcut if it keeps showing up with the same label. Test the model on new reviews to see what it picked up.
-      </p>
-    </header>
-
+  <BenchPage title="Teach the Model" lead="Label 8 made-up cafeteria reviews. Then test the model and see what it really learned."
+    back={{ href: "/bench/", label: "Bench" }}>
     <TeachModel client:load />
     <noscript><p>Turn on JavaScript to teach the model. How it works is described below.</p></noscript>
 
-    <section class="bn-about" aria-labelledby="bn-about-title">
-      <h2 id="bn-about-title">How it works</h2>
-      <HowThisWorks panel={how} bodyOnly />
-      <div class="bn-about__cols">
-        <div>
-          <h3>What it shows</h3>
-          <p>Correct labels can still teach the wrong clue. In our starter set, the model can use a food name as a <a href="/references/#geirhos-2020-shortcut">shortcut</a> for the reviewer's opinion.</p>
-        </div>
-        <div>
-          <h3>Where it comes from</h3>
-          <p><a href="/fundamentals/f2-train-and-break/">Train &amp; break a classifier</a> trains a model on two measurements we chose. Here the model sees the words themselves. <a href="/ethics/e5-bias-data/">Bias in the data</a> shows the same problem in real systems.</p>
-        </div>
-        <div>
-          <h3>Sources</h3>
-          <ul class="bn-about__refs">
-            {refs.map((s) => <li><a href={`/references/#${s.id}`}>{s.authors[0]?.split(" ").at(-1)}{s.authors.length > 2 ? " et al." : s.authors.length === 2 ? ` & ${s.authors[1]?.split(" ").at(-1)}` : ""}, <cite>{s.title}</cite></a></li>)}
-          </ul>
-        </div>
-      </div>
-      <ul class="bn-about__links">
-        <li><a href="/bench/teach-off/">Play Teach-off against someone <span aria-hidden="true">→</span></a></li>
-        <li><a href="/bench/">Back to the Bench</a></li>
-      </ul>
-    </section>
-  </div>
+    <Fragment slot="details">
+      <Accordion title="The model and its math">
+        <HowThisWorks panel={how} bodyOnly />
+      </Accordion>
+      <Accordion title="Why it matters">
+        <p>Correct labels can still teach the wrong clue. Here a food name can become a <a href="/references/#geirhos-2020-shortcut">shortcut</a> for the reviewer's opinion.</p>
+        <p><a href="/fundamentals/f2-train-and-break/">Train &amp; break a classifier</a> shows the idea with two measurements. <a href="/ethics/e5-bias-data/">Bias in the data</a> shows it in real systems.</p>
+        <p><a href="/bench/teach-off/">Play Teach-off</a> to race someone with the same model.</p>
+      </Accordion>
+      <Accordion title="Sources">
+        <ul>
+          {refs.map((s) => <li><a href={`/references/#${s.id}`}>{cite(s)}, <cite>{s.title}</cite></a></li>)}
+        </ul>
+      </Accordion>
+    </Fragment>
+  </BenchPage>
 </Base>
