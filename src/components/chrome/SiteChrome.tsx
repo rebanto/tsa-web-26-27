@@ -26,7 +26,7 @@ export interface SiteLessonRef {
  */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("wordmark inline-flex items-center gap-2 font-bold tracking-[-0.02em] text-foreground", className)} aria-hidden="true">
+    <span className={cn("wordmark inline-flex items-center gap-2 whitespace-nowrap font-bold tracking-[-0.02em] text-foreground", className)} aria-hidden="true">
       <svg className="size-4 shrink-0 fill-primary" viewBox="0 0 16 16" width="16" height="16" focusable="false">
         <circle cx="8" cy="3.5" r="2" />
         <circle cx="3" cy="12" r="2" />
@@ -76,8 +76,8 @@ export function ProgressChip({ siteLessons, initialEvents }: { siteLessons: Site
       className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-2 text-sm font-semibold whitespace-nowrap text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-10 sm:px-3"
     >
       <Ring value={done} max={total} />
-      <span className="tabular-nums" aria-hidden="true">{done}/{total}</span>
-      <span className="h-4 w-px bg-border" aria-hidden="true" />
+      <span className="hidden tabular-nums sm:inline" aria-hidden="true">{done}/{total}</span>
+      <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
       <span key={bumped} aria-hidden="true" className={cn("tabular-nums", xp > 0 && "text-reward-ink", bumped > 0 && "animate-pop")}>
         {xp.toLocaleString("en-US")} XP
       </span>
@@ -148,10 +148,10 @@ export function AccountMenu() {
       >
         <summary
           ref={trigger}
-          aria-label={`Account: ${name}`}
           className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:size-10 [&::-webkit-details-marker]:hidden"
         >
           <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-primary-wash text-xs font-bold text-primary">{demo ? "DS" : "G"}</span>
+          <span className="sr-only">Account: {name}</span>
         </summary>
         <div className="absolute end-0 top-full z-50 mt-2 flex w-64 animate-fade-up flex-col gap-1 rounded-xl bg-card p-2 text-sm shadow-float">
           <div className="flex flex-col px-3 py-2">
