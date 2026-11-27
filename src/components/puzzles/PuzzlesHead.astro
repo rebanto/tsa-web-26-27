@@ -28,7 +28,7 @@ const active = links.slice(1).find(({ href }) => Astro.url.pathname.startsWith(h
       {links.map(({ href, name }) => (
         <li>
           <a href={href} aria-current={active === href ? "page" : undefined}
-            class="-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:text-foreground">
+            class="-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-2 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary sm:px-3">
             {name}
           </a>
         </li>
