@@ -1,0 +1,171 @@
+---
+/**
+ * Careers: jobs AI is changing, with BLS pay and outlook, how AI changes the
+ * work (cited), skills and next steps. The interest filter and sort are a
+ * small inline script; without JavaScript every career shows.
+ */
+import { ArrowRight } from "lucide-react";
+import Base from "../../layouts/Base.astro";
+import { CAREERS, CHECKED_ON, INTERESTS, blsSource, fieldHref } from "../../labs/careers/careers";
+import { pageRefs } from "../../labs/refs";
+import Cite from "../../components/labs/Cite.astro";
+import LabSources from "../../components/labs/LabSources.astro";
+import Related from "../../components/labs/Related.astro";
+import { textClass } from "../../components/puzzles/fields";
+import "../../labs/labs.css";
+
+const refs = pageRefs([
+  ...CAREERS.flatMap((c) => [blsSource(c), ...c.ai.sources]),
+  "bls-mlr-ai-projections-2025",
+  "tsa-hs-competitions",
+]);
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const pct = (n: number) => (n > 0 ? `+${n}%` : n < 0 ? `−${Math.abs(n)}%` : "0%");
+const byGrowth = CAREERS.toSorted((a, b) => b.growth - a.growth);
+const maxAbs = Math.max(...CAREERS.map((c) => Math.abs(c.growth)));
+const minGrowth = Math.min(...CAREERS.map((c) => c.growth));
+const zero = (Math.abs(minGrowth) / (maxAbs + Math.abs(minGrowth))) * 100;
+const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
+---
+<Base title="Careers" description="Careers AI is changing: BLS pay and job outlook, how AI changes the work, skills to learn and next steps for students."
+  runningHead={{ full: "Labs · Careers", short: "Careers" }}>
+  <div data-ui class="flex flex-col gap-12 sm:gap-16">
+    <header class="flex flex-col gap-4">
+      <a href="/labs/" class="text-sm font-semibold text-muted-foreground no-underline hover:text-foreground">Labs</a>
+      <h1 class={textClass.pageTitle}>Careers</h1>
+      <p class={textClass.lead}>{CAREERS.length} jobs that AI is already changing. See the pay, the outlook, what AI does in the work and how to start now.</p>
+      <p class={textClass.meta}>Pay is the May 2025 median. Outlook is the 2025–35 projection. From the U.S. Bureau of Labor Statistics, checked <time datetime={CHECKED_ON}>Nov 27, 2026</time>.</p>
+    </header>
+
+    <section class="flex flex-col gap-4" aria-labelledby="cr-growth-title">
+      <div class="flex flex-col gap-1">
+        <h2 id="cr-growth-title" class={textClass.block}>Which jobs are growing?</h2>
+        <p class={textClass.meta}>Projected change in jobs, 2025–35. A fast-growing job can still be small.</p>
+      </div>
+      <figure class="labs-viz flex flex-col gap-2">
+        <figcaption class="sr-only">Projected employment change 2025–35 for {CAREERS.length} careers, from {pct(byGrowth[0]!.growth)} for {byGrowth[0]!.name} to {pct(byGrowth.at(-1)!.growth)} for {byGrowth.at(-1)!.name}.</figcaption>
+        <ul class="flex flex-col gap-1.5">
+          {byGrowth.map((c) => {
+            const w = (Math.abs(c.growth) / (maxAbs + Math.abs(minGrowth))) * 100;
+            return (
+              <li class="grid grid-cols-[minmax(0,9rem)_1fr_3rem] items-center gap-2 text-xs sm:grid-cols-[14rem_1fr_3.5rem] sm:text-sm">
+                <a href={`#cr-${c.id}`} class="truncate font-semibold text-foreground no-underline hover:underline">{c.name}</a>
+                <span class="relative h-3" aria-hidden="true">
+                  <span class="absolute inset-y-[-4px] w-px bg-border" style={`left:${zero}%`}></span>
+                  {c.growth !== 0 && (
+                    <svg class={`absolute h-3 ${c.growth > 0 ? "labs-viz__a" : "labs-viz__b"}`} style={c.growth > 0 ? `left:${zero}%;width:${w}%` : `left:${zero - w}%;width:${w}%`} viewBox="0 0 10 10" preserveAspectRatio="none">
+                      <rect width="10" height="10" class="labs-viz__bar" />
+                    </svg>
+                  )}
+                </span>
+                <span class="text-right font-semibold tabular-nums text-foreground">{pct(c.growth)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </figure>
+      <p class={textClass.meta}>For scale: BLS expected all jobs to grow 4.0% over 2023–33.<Cite refs={refs} id="bls-mlr-ai-projections-2025" /> Each job’s number links to its own BLS page below.</p>
+    </section>
+
+    <section class="flex flex-col gap-5" aria-labelledby="cr-list-title">
+      <div class="flex flex-col gap-1">
+        <h2 id="cr-list-title" class={textClass.block}>Find one that fits you</h2>
+        <p class={textClass.meta} data-cr-count aria-live="polite">Showing all {CAREERS.length}.</p>
+      </div>
+      <div class="flex flex-col gap-3" data-cr-controls hidden>
+        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by interest">
+          <button type="button" class={textClass.chip} aria-pressed="true" data-interest="all">All</button>
+          {INTERESTS.map((i) => <button type="button" class={textClass.chip} aria-pressed="false" data-interest={i.id}>{i.label}</button>)}
+        </div>
+        <label class="flex items-center gap-3">
+          <span class="text-sm font-semibold text-foreground">Sort by</span>
+          <select class="h-11 rounded-md border border-input bg-card pl-3 pr-8 text-sm font-semibold text-foreground pointer-fine:h-10" data-cr-sort>
+            <option value="growth">Fastest growing</option>
+            <option value="pay">Highest pay</option>
+            <option value="name">A to Z</option>
+          </select>
+        </label>
+      </div>
+
+      <ul class="grid gap-4 lg:grid-cols-2" data-cr-list>
+        {CAREERS.map((c) => (
+          <li id={`cr-${c.id}`} data-interests={c.interests.join(" ")} data-pay={c.pay} data-growth={c.growth} data-name={c.name}
+            class="flex scroll-mt-24 flex-col gap-3 rounded-xl bg-card p-5 shadow-card">
+            <div class="flex flex-col gap-1">
+              <h3 class="text-lg font-semibold text-foreground">{c.name}</h3>
+              <p class="text-xs text-muted-foreground">{c.interests.map((i) => label[i]).join(" · ")}</p>
+            </div>
+            <dl class="grid grid-cols-3 gap-2">
+              <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Median pay</dt><dd class="text-base font-bold tabular-nums text-foreground sm:text-lg">{usd(c.pay)}</dd></div>
+              <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Jobs, 2025–35</dt><dd class="text-base font-bold tabular-nums text-foreground sm:text-lg">{pct(c.growth)}</dd></div>
+              <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Start with</dt><dd class="text-sm font-semibold text-foreground">{c.education.replace(" or equivalent", "").replace("Doctoral or professional degree", "Doctoral degree")}</dd></div>
+            </dl>
+            <p class="text-xs text-muted-foreground">{c.outlook} · {c.jobs.toLocaleString("en-US")} jobs in 2025 · BLS<Cite refs={refs} id={blsSource(c)} /></p>
+            <div class="flex flex-col gap-1">
+              <h4 class="text-sm font-semibold text-foreground">How AI changes it</h4>
+              <p class="text-sm text-foreground">{c.ai.text}{c.ai.sources.map((s) => <Cite refs={refs} id={s} />)}</p>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h4 class="text-sm font-semibold text-foreground">Start now</h4>
+              <p class="text-sm text-foreground">{[...c.courses, ...c.skills.slice(0, 1)].join(" · ")}</p>
+              {c.tsa.length > 0 && <p class="text-sm text-muted-foreground">TSA: {c.tsa.join(", ")}<Cite refs={refs} id="tsa-hs-competitions" /></p>}
+            </div>
+            {c.field && (
+              <a href={fieldHref(c.field)} class="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary no-underline hover:underline">
+                See AI in this field <ArrowRight className="size-4" aria-hidden="true" />
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="flex max-w-[42rem] flex-col gap-3" aria-labelledby="cr-read-title">
+      <h2 id="cr-read-title" class={textClass.block}>How to read a projection</h2>
+      <ul class="flex list-disc flex-col gap-2 pl-5 text-base text-foreground">
+        <li>A projection is a careful estimate, not a promise. BLS updates it every year.<Cite refs={refs} id="bls-mlr-ai-projections-2025" /></li>
+        <li>BLS says AI’s effects are hard to predict. It expects the biggest effects in jobs whose core tasks AI can already do, like customer service.<Cite refs={refs} id="bls-mlr-ai-projections-2025" /></li>
+      </ul>
+    </section>
+
+    <Related ids={["t6-ai-in-your-field", "t1-tool-guide", "e4-class-ai-policy"]} />
+    <LabSources refs={refs} />
+  </div>
+</Base>
+
+<script>
+  const controls = document.querySelector<HTMLElement>("[data-cr-controls]");
+  const list = document.querySelector<HTMLElement>("[data-cr-list]");
+  const count = document.querySelector<HTMLElement>("[data-cr-count]");
+  if (controls && list && count) {
+    controls.hidden = false;
+    const items = [...list.querySelectorAll<HTMLElement>(":scope > li")];
+    const chips = [...controls.querySelectorAll<HTMLButtonElement>("[data-interest]")];
+    const sort = controls.querySelector<HTMLSelectElement>("[data-cr-sort]")!;
+    let interest = "all";
+    const render = () => {
+      const key = sort.value;
+      const sorted = items.toSorted((a, b) =>
+        key === "name" ? a.dataset.name!.localeCompare(b.dataset.name!)
+          : Number(b.dataset[key]) - Number(a.dataset[key]));
+      let shown = 0;
+      for (const el of sorted) {
+        const on = interest === "all" || el.dataset.interests!.split(" ").includes(interest);
+        el.hidden = !on;
+        if (on) shown++;
+        list.append(el);
+      }
+      const name = chips.find((c) => c.dataset.interest === interest)?.textContent ?? "";
+      count.textContent = interest === "all" ? `Showing all ${items.length}.` : `Showing ${shown} for ${name}.`;
+    };
+    for (const chip of chips) {
+      chip.addEventListener("click", () => {
+        interest = chip.dataset.interest!;
+        for (const c of chips) c.setAttribute("aria-pressed", String(c === chip));
+        render();
+      });
+    }
+    sort.addEventListener("change", render);
+    render();
+  }
+</script>
