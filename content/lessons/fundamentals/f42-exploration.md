@@ -4,7 +4,7 @@ id: f42-exploration
 section: fundamentals
 order: 42
 title: "Should you try a machine that just lost?"
-status: draft
+status: shipped
 predict: "Machine A paid out once. B and C paid nothing. Can the agent learn more about B if it explores 0% of the time?"
 predictChoices:
   - label: "Yes, it will try B again."

@@ -4,7 +4,7 @@ id: f39-hierarchical-clustering
 section: fundamentals
 order: 39
 title: "Where would you cut a cluster tree?"
-status: draft
+status: shipped
 predict: "If you raise the cut from 2 to 4 cm, will you get fewer groups or more groups?"
 predictChoices:
   - label: "Fewer groups"

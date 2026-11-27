@@ -4,7 +4,7 @@ id: f40-anomalies
 section: fundamentals
 order: 40
 title: "When should a sensor reading raise a flag?"
-status: draft
+status: shipped
 predict: "What happens to false alarms if the cutoff falls from 4°C to 2°C?"
 predictChoices:
   - label: "Some working sensors will be flagged."

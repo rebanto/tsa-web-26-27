@@ -1,26 +1,8 @@
 import { describe, expect, it } from "vitest";
-import "../src/checks";
-import { LessonFrontmatter } from "../src/core/contracts/lesson";
-import { DRAFT_MECHANISMS } from "../src/core/contracts/vocab";
-import { buildLessonGraph, mechanismConnections } from "../src/core/lesson-graph";
-import { sampleFundamentals } from "../src/fixtures/sample-lessons";
 import { cutTree, MEASUREMENTS, singleLinkage } from "../src/figures/f39-hierarchical-clustering";
 import { BASELINE, inspectReadings, READINGS } from "../src/figures/f40-anomalies";
 import { FAR_EXIT, NEAR_EXIT, planRoute, START } from "../src/figures/f41-rewards";
 import { playBandit, PULLS } from "../src/figures/f42-exploration";
-
-it("shows draft mechanisms only when their draft teacher is visible", () => {
-  for (const mechanism of DRAFT_MECHANISMS) {
-    const input = { ...sampleFundamentals, mechanisms: [mechanism], status: "draft" };
-    const draft = LessonFrontmatter.parse(input);
-    expect(LessonFrontmatter.safeParse({ ...input, status: "shipped" }).error?.issues).toContainEqual(
-      expect.objectContaining({ path: ["mechanisms"], message: expect.stringMatching(/Move draft mechanisms/) }),
-    );
-    const connections = (teachers: Parameters<typeof buildLessonGraph>[0]) => mechanismConnections(buildLessonGraph(teachers));
-    expect(connections([{ ...draft, url: "/" }]).some((row) => row.mechanism === mechanism)).toBe(true);
-    expect(connections([]).some((row) => row.mechanism === mechanism)).toBe(false);
-  }
-});
 
 describe("Single linkage", () => {
   it("builds nested groups using the minimum gap, with merges at the cut included", () => {

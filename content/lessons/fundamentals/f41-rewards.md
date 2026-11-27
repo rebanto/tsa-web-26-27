@@ -4,7 +4,7 @@ id: f41-rewards
 section: fundamentals
 order: 41
 title: "When is the longer route worth it?"
-status: draft
+status: shipped
 predict: "The robot starts by taking the near exit. If the far exit rises to +12, which exit will it take?"
 predictChoices:
   - label: "It will keep taking the near exit."
