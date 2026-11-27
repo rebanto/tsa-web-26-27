@@ -7,9 +7,9 @@
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/classification/thresholding
   accessed: "2026-11-26"
-  usedIn: [f11-error-types]
+  usedIn: [f11-error-types, f13-logistic-regression]
   verified: true
-  note: "Rechecked by Codex (reviewer agent) on 2026-11-25. The page was last updated 2026-01-12 UTC. It defines the four outcomes using a spam filter, shows how raising the cutoff reduces flags, and explains why the costs of the two mistakes matter when choosing a cutoff. Supports the four boxes and score slider in F11."
+  note: "Rechecked by Codex (reviewer agent) on 2026-11-25. The page was last updated 2026-01-12 UTC. It defines the four outcomes using a spam filter, shows how raising the cutoff reduces flags, and explains why the costs of the two mistakes matter when choosing a cutoff. Supports the four boxes and score slider in F11. Codex (agent) reopened the guide on 2026-11-27 and checked how the cutoff turns a probability into a label for F13."
 
 - id: google-mlcc-accuracy
   kind: web
