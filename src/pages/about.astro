@@ -16,8 +16,6 @@ import { cn } from "@/lib/utils";
 // The classifier lesson's Details sheet is the clearest look at the real code
 // behind a demo. Only linked when that lesson is on this build.
 const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
-const REPO = "https://github.com/rebanto/tsa-web-26-27";
-const pr = (n: number) => `${REPO}/pull/${n}`;
 const challenge = source("tsa-webmaster-challenge");
 
 const initials = (name: string) => name.split(" ").map((part) => part[0]).join("");
@@ -33,13 +31,13 @@ const built = [
 /** Design process, in order, from decisions.md and the merged PRs. */
 const steps = [
   { when: "Nov 17–21", title: "One idea before any pages", text: "Show the science behind each lesson, then connect it to how people use AI." },
-  { when: "Nov 22–23", title: "Show your work", text: "Aarav’s graph-paper look, then Aman’s redesign as the visual base.", prs: [4, 26] },
-  { when: "Nov 24", title: "Every lesson its own page", text: "Lessons got their own layouts, plus skill puzzles and Human or AI?", prs: [53] },
-  { when: "Nov 25", title: "Calibration retired", text: "We dropped the confidence dial. A right first answer earns XP.", prs: [57] },
-  { when: "Nov 25", title: "The Details sheet", text: "How it works, recordings, terms and sources moved behind one button.", prs: [56] },
-  { when: "Nov 25–26", title: "Teach before test", text: "Every check now matches something its lesson teaches first.", prs: [56, 66, 67] },
-  { when: "Nov 26", title: "A map and a route", text: "The course atlas and a learning route with practice stops.", prs: [34, 60, 70] },
-  { when: "Nov 26", title: "The Bench", text: "A small experiment on Home, and all the activities in one place.", prs: [73] },
+  { when: "Nov 22–23", title: "Show your work", text: "Aarav’s graph-paper look, then Aman’s redesign as the visual base." },
+  { when: "Nov 24", title: "Every lesson its own page", text: "Lessons got their own layouts, plus skill puzzles and Human or AI?" },
+  { when: "Nov 25", title: "Calibration retired", text: "We dropped the confidence dial. A right first answer earns XP." },
+  { when: "Nov 25", title: "The Details sheet", text: "How it works, recordings, terms and sources moved behind one button." },
+  { when: "Nov 25–26", title: "Teach before test", text: "Every check now matches something its lesson teaches first." },
+  { when: "Nov 26", title: "A map and a route", text: "The course atlas and a learning route with practice stops." },
+  { when: "Nov 26", title: "The Bench", text: "A small experiment on Home, and all the activities in one place." },
   { when: "Nov 27", title: "One calm design", text: "One component library, less text on every page, and a demo account." },
 ];
 
@@ -119,7 +117,7 @@ const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scrol
       <div class="flex max-w-[42rem] flex-col gap-2">
         <h2 id="process" class={h2}>Our design process</h2>
         <p class="text-muted-foreground">
-          Each step is in the <a class="link" href={REPO}>project history</a>. We haven’t tested it with students yet, so we make no claims about learning results.
+          See our <a class="link" href="/tsa/#log">work log</a> for the project history. We haven’t tested the site with students yet.
         </p>
       </div>
       <ol class="flex flex-col border-l border-border">
@@ -131,7 +129,6 @@ const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scrol
               <h3 class="font-semibold">{step.title}</h3>
               <p class="text-sm text-muted-foreground">
                 {step.text}
-                {step.prs && <> {step.prs.map((n, i) => <>{i > 0 && ", "}<a class="link whitespace-nowrap" href={pr(n)}>PR #{n}</a></>)}</>}
               </p>
             </div>
           </li>
@@ -154,7 +151,7 @@ const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scrol
       </ul>
       <p class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
         {classifier && <a class="link inline-flex min-h-11 items-center gap-1" href={classifier.url}><CheckCheck className="size-4" aria-hidden="true" /> See the classifier’s code in Details</a>}
-        <a class="link inline-flex min-h-11 items-center" href={`${REPO}/blob/main/docs/webmaster/recording-pipeline.md`}>How we recorded the examples</a>
+        <a class="link inline-flex min-h-11 items-center" href="/tsa/#reflection">How we used AI</a>
       </p>
     </section>
   </div>

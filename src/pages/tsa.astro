@@ -10,17 +10,13 @@
 import { ArrowRight, Check, CircleDashed, Download, FileClock, PencilLine } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import log from "../../docs/webmaster/plan-of-work-log.md?raw";
-import { lessons, source, sources } from "../core/content";
+import { lessons, source } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { SCHOOL, TEAM } from "../config/team";
 import { badgeVariants } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 
-const REPO = "https://github.com/rebanto/tsa-web-26-27";
 const challenge = source("tsa-webmaster-challenge");
-
-/** The same count References shows: every source except site design and build credits. */
-const sourceCount = sources().filter((s) => !(s.usedIn.includes("site") && s.usedIn.every((id) => id === "site"))).length;
 
 /** Entries and the latest date, read from the log itself. */
 const dates = [...log.matchAll(/^\| (\d{4}-\d{2}-\d{2}) \|/gm)].map((m) => m[1]!).sort();
@@ -38,16 +34,16 @@ const STATUS: Record<Status, { label: string; variant: "default" | "secondary" |
   waiting: { label: "Waiting", variant: "outline", icon: CircleDashed },
 };
 
-/** What the guide asks for, in the order a judge looks. */
+/** Reference page requirements and supporting project records. */
 const items: { id: string; title: string; status: Status; text: string; href: string; cta: string }[] = [
   { id: "event", title: "Event and theme summary", status: "live", text: "The theme, and how each part of the site answers it.", href: "#event", cta: "Read it" },
   { id: "team", title: "Team", status: "live", text: `${TEAM.length} students from ${SCHOOL}.`, href: "#team", cta: "Meet the team" },
-  { id: "sources", title: "Reference page", status: "live", text: `${sourceCount} sources, each linked from where it’s used.`, href: "/references/", cta: "Open References" },
-  { id: "software", title: "Frameworks and software", status: "live", text: "Astro, React, fonts and tools, with their licenses.", href: "/references/#rf-tooling", cta: "See the list" },
-  { id: "checklist", title: "Student Copyright Checklist", status: "waiting", text: "A one-page PDF. It needs our advisor’s signature, so it isn’t here yet.", href: "#open", cta: "What’s open" },
-  { id: "permissions", title: "Written permissions", status: "waiting", text: "None on the site yet. We’ll add any that rights review says we need.", href: "#open", cta: "What’s open" },
-  { id: "reflection-item", title: "Resources and AI Reflection", status: "draft", text: "A four-page PDF. Our draft is below. The team still has to rewrite it and sign off.", href: "#reflection", cta: "Read the draft" },
-  { id: "log-item", title: "Plan of Work Log", status: "progress", text: lastEntry ? `${dates.length} entries, the latest on ${formatDate(lastEntry)}.` : "Kept up to date.", href: "#log", cta: "Open the log" },
+  { id: "sources", title: "Reference page", status: "live", text: "Lesson sources and site credits.", href: "/references/", cta: "Open References" },
+  { id: "software", title: "Frameworks and software", status: "live", text: "Astro, React, fonts and tools, with license details.", href: "/references/#rf-tooling", cta: "See the list" },
+  { id: "checklist", title: "Student Copyright Checklist", status: "waiting", text: "The completed PDF goes on References. One page maximum.", href: "#open", cta: "What’s open" },
+  { id: "permissions", title: "Written permissions", status: "waiting", text: "Any required permissions go on References after the rights review.", href: "#open", cta: "What’s open" },
+  { id: "reflection-item", title: "Resources and AI Reflection", status: "draft", text: "The final PDF goes on References. Four pages maximum.", href: "#reflection", cta: "Read the draft summary" },
+  { id: "log-item", title: "Plan of Work Log", status: "progress", text: "Our development record.", href: "#log", cta: "Open the log" },
 ];
 
 /** The official rating form's lines, and where each shows on the site. Points are the form's maximums. */
@@ -56,20 +52,20 @@ const rating: { line: string; max: string; where: { label: string; href: string 
   { line: "Theme", max: "20", where: [{ label: "Home", href: "/" }, ...parts.map((p) => ({ label: p.name, href: p.href }))] },
   { line: "Theme Challenges", max: "30", where: [...parts.map((p) => ({ label: p.name, href: p.href })), { label: "Progress", href: "/progress/" }], note: "Three parts, plus XP, badges and progress." },
   { line: "Content", max: "20", where: [{ label: "F3 Tokens", href: "/fundamentals/f3-tokens-next-word/" }, { label: "T3 Autopsy", href: "/tools/t3-hallucination-autopsy/" }, { label: "E3 Air Canada", href: "/ethics/e3-air-canada/" }], note: "One idea followed across all three parts." },
-  { line: "Layout and Navigation", max: "20", where: [{ label: "Home", href: "/" }, { label: "Fundamentals", href: "/fundamentals/" }], note: "Skip link, phone tab bar, and an Up next at the end of each lesson." },
-  { line: "Graphics and Color Scheme", max: "20", where: [{ label: "F2 Classifier", href: "/fundamentals/f2-train-and-break/" }, { label: "F3 Tokens", href: "/fundamentals/f3-tokens-next-word/" }], note: "Working figures. Light and dark follow your device." },
+  { line: "Layout and Navigation", max: "20", where: [{ label: "Home", href: "/" }, { label: "Fundamentals", href: "/fundamentals/" }], note: "Skip link, phone navigation and a next step at the end of each lesson." },
+  { line: "Graphics and Color Scheme", max: "20", where: [{ label: "F2 Classifier", href: "/fundamentals/f2-train-and-break/" }, { label: "F3 Tokens", href: "/fundamentals/f3-tokens-next-word/" }], note: "Interactive figures in light and dark themes." },
   { line: "Function and Compatibility", max: "10", where: [{ label: "Still to confirm", href: "#open" }], note: "Checked in headless Chrome at phone and laptop sizes. Real-device checks are pending." },
-  { line: "Spelling and Grammar", max: "10", where: [{ label: "Home", href: "/" }], note: "A spell check runs on every change to the lessons and pages." },
+  { line: "Spelling and Grammar", max: "10", where: [{ label: "Home", href: "/" }], note: "Our build checks include a spell check for lessons and pages." },
   { line: "Reference Page", max: "10", where: [{ label: "References", href: "/references/" }, { label: "This page", href: "#top" }] },
   { line: "Resources and AI Reflection", max: "10", where: [{ label: "AI reflection draft", href: "#reflection" }] },
 ];
 
 /** From rules-review.md, "Remaining WP1 verification". */
 const open = [
-  "Our advisor signs the Student Copyright Checklist and we publish the PDF.",
-  "Rights review: we file written permission for any copyrighted material we use.",
-  "The team rewrites the AI reflection in its own words and fills in the official form.",
-  "The advisor confirms the event guide edition, the General Rules (including the GenAI and Honor Statement rules) and the Georgia upload format and deadline.",
+  "Complete the Student Copyright Checklist with our advisor and post the signed PDF on References.",
+  "Review rights and post any required written permissions on References.",
+  "Rewrite the AI reflection in the team’s own words, review it with our advisor and post the completed form on References.",
+  "Confirm the guide edition, official forms, General Rules and Georgia submission requirements with our advisor.",
   "Real phone, Chromebook and assistive-technology checks.",
 ];
 
@@ -77,12 +73,12 @@ const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scrol
 const note = "text-sm text-muted-foreground";
 ---
 
-<Base title="TSA paperwork" description="Where to find each document the Webmaster event asks for, and which ones are final." runningHead={{ full: "TSA paperwork · Show Your Work", short: "TSA paperwork" }}>
+<Base title="TSA paperwork" description="Our High School Webmaster references, paperwork status and work log." runningHead={{ full: "TSA paperwork · Show Your Work", short: "TSA paperwork" }}>
   <div data-ui class="flex flex-col gap-16 sm:gap-20" id="top">
     <header class="flex max-w-[44rem] flex-col gap-4">
       <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">TSA paperwork</h1>
       <p class="text-lg text-muted-foreground">
-        Everything the High School Webmaster event asks for, in one place. Each item says whether it’s live or still waiting on someone.
+        Our High School Webmaster references, forms and work log.
       </p>
     </header>
 
@@ -120,12 +116,14 @@ const note = "text-sm text-muted-foreground";
           “Artificial Intelligence (AI) learning portal” for grades 9–12: demystify AI, show practical tools and teach ethical use.
           {challenge?.url ? <> Source: <a class="link" href={challenge.url}>TSA Themes and Problems</a>.</> : null}
         </dd>
-        <dt class="font-semibold">Entry address</dt>
-        <dd>{Astro.site ? <a class="link break-all" href={Astro.site.href}>{Astro.site.host}</a> : null}. No login needed.</dd>
+        {Astro.site && <>
+          <dt class="font-semibold">Public website</dt>
+          <dd><a class="link break-all" href={Astro.site.href}>{Astro.site.host}</a>. No login needed.</dd>
+        </>}
         <dt class="font-semibold">What it must have</dt>
         <dd class="flex flex-col gap-2">
           <span>At least three learning sections: fundamentals, practical tools, and ethics.</span>
-          <span>XP, badges or a dashboard that track completion.</span>
+          <span>Interactive features that reward progress and show which lessons you finished.</span>
         </dd>
         <dt class="font-semibold">Our answer</dt>
         <dd class="flex flex-col gap-3">
@@ -143,8 +141,7 @@ const note = "text-sm text-muted-foreground";
       <div class="flex max-w-[42rem] flex-col gap-2">
         <h2 id="team" class={h2}>Team</h2>
         <p class="text-muted-foreground">
-          {TEAM.length} students from {SCHOOL}. The event allows up to six. What each person did comes from the project’s commit history.
-          Full detail is on <a class="link" href="/about/#team">About</a>.
+          {TEAM.length} students from {SCHOOL}. The 2027–2028 guide allows up to six per chapter. <a class="link" href="/about/#team">See who did what</a>.
         </p>
       </div>
       <ul class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -163,19 +160,15 @@ const note = "text-sm text-muted-foreground";
         <span class={badgeVariants({ variant: "secondary" })}><PencilLine aria-hidden="true" />Draft</span>
       </div>
       <p class="rounded-xl bg-muted p-4 text-sm leading-relaxed sm:p-5">
-        <span class="font-semibold">This is a working draft, not the official form.</span>
-        Before it’s final, the team rewrites it in its own words, fills in the official TSA form, and reviews it with our advisor. The form is a PDF of four pages at most.
+        The team still needs to rewrite this summary in its own words and review the completed TSA form with our advisor.
       </p>
       <h3 class="text-lg font-semibold">What the draft says</h3>
       <ul class="flex flex-col gap-3">
-        <li><span class="font-semibold">AI agents.</span> OpenAI Codex and Anthropic Claude drafted lesson and check text, built the activities, checked sources and reviewed each other’s work. Students wrote the lessons, and an AI tool edited the wording.</li>
+        <li><span class="font-semibold">AI agents.</span> Students set the direction. OpenAI Codex and Anthropic Claude drafted and edited lesson text and questions, built activities, checked sources and reviewed each other’s work.</li>
         <li><span class="font-semibold">Recorded models.</span> Open-weights Qwen2.5 models, run on our own computer, produced the saved replies. Each recording shows its model, date and prompt.</li>
         <li><span class="font-semibold">Other tools.</span> Astro builds the site. Playwright, axe and Lighthouse check saved progress, accessibility and speed.</li>
-        <li><span class="font-semibold">Not yet verified.</span> What students learn, and how the site works on real phones and with assistive technology.</li>
+        <li><span class="font-semibold">Testing still ahead.</span> Student learning, real phones and assistive technology.</li>
       </ul>
-      <p>
-        <a class={buttonVariants({ variant: "outline" })} href={`${REPO}/blob/main/docs/webmaster/ai-reflection-draft.md`}>Read the full draft <ArrowRight aria-hidden="true" /></a>
-      </p>
     </section>
 
     <section aria-labelledby="log" class="flex max-w-[48rem] flex-col gap-4">
@@ -187,7 +180,7 @@ const note = "text-sm text-muted-foreground";
         One line per working session: the date, the task and who did it. Agent work is labeled as agent work.
         {lastEntry ? ` ${dates.length} entries so far, the latest on ${formatDate(lastEntry)}.` : ""}
       </p>
-      <p class={note}>The 2027–2028 event page doesn’t list the log as a required item. We keep it as our development record and publish it anyway.</p>
+      <p class={note}>The log documents our work. Its submission role still needs advisor confirmation.</p>
       <p>
         <a class={buttonVariants({ variant: "outline" })} href="/plan-of-work-log.md" download><Download aria-hidden="true" /> Download the log</a>
       </p>
@@ -197,7 +190,7 @@ const note = "text-sm text-muted-foreground";
       <div class="flex max-w-[42rem] flex-col gap-2">
         <h2 id="rating" class={h2}>Where each rating line shows</h2>
         <p class="text-muted-foreground">
-          The official rating form has nine scored lines, worth 150 points, and a working-URL gate. Here is where to look for each. The form is in the <a class="link" href="/references/#tsa-webmaster-guide">event guide</a>, pages 399–401.
+          The 2027–2028 preliminary rating form checks for a working URL and scores nine items for 150 points. See pages 399–400 of the <a class="link" href="/references/#tsa-webmaster-guide">guide listed in References</a>.
         </p>
       </div>
       <ul class="flex flex-col">
@@ -218,7 +211,6 @@ const note = "text-sm text-muted-foreground";
 
     <section aria-labelledby="open" class="flex max-w-[48rem] flex-col gap-4">
       <h2 id="open" class={h2}>Still open</h2>
-      <p class="text-muted-foreground">These are still open. Nothing above claims them as done.</p>
       <ul class="flex flex-col gap-3">
         {open.map((text) => (
           <li class="flex gap-3"><CircleDashed className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span>{text}</span></li>
