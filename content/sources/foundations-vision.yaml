@@ -1,0 +1,84 @@
+# cspell:ignore Pishro Hossein Rochester Minsky sklearn grayscale torchvision Liu Anguelov Erhan Szegedy Cheng Yang scikit Jaccard
+- id: dartmouth-1955
+  kind: paper
+  title: A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence
+  authors: [John McCarthy, Marvin L. Minsky, Nathaniel Rochester, Claude E. Shannon]
+  year: 1955
+  container: Stanford University archives
+  url: https://www-formal.stanford.edu/jmc/history/dartmouth/dartmouth.html
+  accessed: "2026-11-27"
+  usedIn: [f25-early-ai]
+  verified: true
+  note: "Codex opened the dated proposal on 2026-11-27. Its first paragraphs propose a study in summer 1956 and name language and learning as research topics."
+
+- id: google-supervised-learning
+  kind: web
+  title: Supervised Learning
+  authors: [Google]
+  organizationAuthors: [Google]
+  container: "Introduction to Machine Learning, Google for Developers"
+  url: https://developers.google.com/machine-learning/intro-to-ml/supervised
+  accessed: "2026-11-27"
+  usedIn: [f26-training-labels, f28-training-inference]
+  verified: true
+  note: "Codex opened the Data, Training and Inference sections on 2026-11-27. They define features and labels and distinguish learning from labeled examples from using a trained model to predict."
+
+- id: pishro-nik-bayes
+  kind: web
+  title: Bayes' Rule
+  authors: [Hossein Pishro-Nik]
+  container: Introduction to Probability, Statistics, and Random Processes
+  url: https://www.probabilitycourse.com/chapter1/1_4_3_bayes_rule.php
+  accessed: "2026-11-27"
+  usedIn: [f27-probability]
+  verified: true
+  note: "Codex opened section 1.4.3 and checked authorship on the book's homepage on 2026-11-27. Its bag-and-marble example updates the likelihood of a source given a clue about the draw."
+
+- id: w3c-png-grayscale
+  kind: web
+  title: Portable Network Graphics (PNG) Specification (Third Edition)
+  authors: [World Wide Web Consortium]
+  organizationAuthors: [World Wide Web Consortium]
+  year: 2025
+  container: W3C Recommendation
+  url: https://www.w3.org/TR/2025/REC-png-3-20250624/
+  accessed: "2026-11-27"
+  usedIn: [f29-pixel-values]
+  verified: true
+  note: "Codex opened the recommendation on 2026-11-27. Sections 4.4.3 and 4.5 describe equal color intensities and a single grayscale sample. Section 11.2.1 lists 8 bits as a permitted depth for grayscale PNG."
+
+- id: sklearn-nearest-centroid
+  kind: web
+  title: NearestCentroid
+  authors: [scikit-learn developers]
+  organizationAuthors: [scikit-learn developers]
+  container: scikit-learn documentation
+  url: https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.NearestCentroid.html
+  accessed: "2026-11-27"
+  usedIn: [f30-image-classification]
+  verified: true
+  note: "Codex opened the class documentation on 2026-11-27. It describes assigning the class with the closest centroid and identifies the arithmetic mean as the centroid for Euclidean distance."
+
+- id: liu-ssd
+  kind: paper
+  title: "SSD: Single Shot MultiBox Detector"
+  authors: [Wei Liu, Dragomir Anguelov, Dumitru Erhan, Christian Szegedy, Scott Reed, Cheng-Yang Fu, Alexander C. Berg]
+  year: 2016
+  container: European Conference on Computer Vision
+  url: https://arxiv.org/html/1512.02325
+  accessed: "2026-11-27"
+  usedIn: [f31-object-detection]
+  verified: true
+  note: "Codex opened the paper on 2026-11-27. The abstract describes predicting category scores and locating objects with boxes; section 3.2 discusses localization errors and overlap."
+
+- id: torchvision-box-iou
+  kind: web
+  title: box_iou
+  authors: [PyTorch]
+  organizationAuthors: [PyTorch]
+  container: Torchvision documentation
+  url: https://docs.pytorch.org/vision/stable/generated/torchvision.ops.box_iou.html
+  accessed: "2026-11-27"
+  usedIn: [f31-object-detection]
+  verified: true
+  note: "Codex opened the operation reference on 2026-11-27. It names the measure intersection over union or Jaccard index and documents box formats."
