@@ -29,7 +29,7 @@
   container: Machine Learning Crash Course
   url: https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets
   accessed: "2026-11-26"
-  usedIn: [f11-error-types]
+  usedIn: [f11-error-types, f35-validation]
   verified: true
   note: "Rechecked by Codex (reviewer agent) on 2026-11-25. Recommends removing training duplicates from the test set and using different data to choose settings and to report final results. Supports the cutoff note, mixing in training headlines and the photo-filter check."
 
@@ -52,7 +52,7 @@
   container: scikit-learn 1.9.1 documentation
   url: https://scikit-learn.org/stable/common_pitfalls.html
   accessed: "2026-11-26"
-  usedIn: [f11-error-types]
+  usedIn: [f11-error-types, f37-data-leakage]
   license: BSD-3-Clause
   verified: true
   note: "Rechecked by Codex (reviewer agent) on 2026-11-25 against the scikit-learn 1.9.1 docs. The data leakage section explains why using training information in evaluation or using information that is unavailable at prediction time can inflate performance estimates. Supports both switches in Spot the leak and the glossary entry."

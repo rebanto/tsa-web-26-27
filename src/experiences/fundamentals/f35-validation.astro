@@ -1,0 +1,19 @@
+---
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { F35Validation } from "../../figures/F35Validation";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+---
+
+<ShortLesson {...Astro.props} endHeading="Check what you saw">
+  <slot />
+  <F35Validation slot="figure" client:visible />
+</ShortLesson>

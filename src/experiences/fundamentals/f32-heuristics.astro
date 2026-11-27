@@ -1,0 +1,19 @@
+---
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { F32Heuristics } from "../../figures/F32Heuristics";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+---
+
+<ShortLesson {...Astro.props} endHeading="Try a new grid in your head">
+  <slot />
+  <F32Heuristics slot="figure" client:visible />
+</ShortLesson>

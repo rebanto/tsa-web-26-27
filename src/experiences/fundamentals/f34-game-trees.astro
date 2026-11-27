@@ -1,0 +1,19 @@
+---
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { F34GameTrees } from "../../figures/F34GameTrees";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+---
+
+<ShortLesson {...Astro.props} endHeading="Think a move ahead">
+  <slot />
+  <F34GameTrees slot="figure" client:visible />
+</ShortLesson>
