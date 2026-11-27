@@ -9,7 +9,7 @@ import {
   type AtlasLesson,
 } from "../src/core/course-atlas";
 import type { ProgressEvent } from "../src/core/contracts/events";
-import { CourseAtlas } from "../src/components/fundamentals/CourseAtlas";
+import { CourseMap } from "../src/components/fundamentals/CourseMap";
 import { learningRoute } from "../src/core/learning-route";
 
 const lesson: AtlasLesson = { id: "f2-train-and-break", title: "Train & break a classifier", url: "/fundamentals/f2-train-and-break/", status: "shipped", order: 2 };
@@ -109,34 +109,25 @@ describe("branch layout and progressive disclosure", () => {
     expect(preview.practice.total).toBe(1);
   });
 
-  it("renders one primary action and the course map open on the branch with the most labs", () => {
+  it("renders the course map as tabs, open on the branch with the most labs, with honest states", () => {
     const tokens: AtlasLesson = { ...lesson, id: "f3-tokens-next-word", url: "/fundamentals/f3-tokens-next-word/", order: 3 };
     const context: AtlasLesson = { ...lesson, id: "f4-context-window", url: "/fundamentals/f4-context-window/", order: 4 };
     const all = [first, lesson, tokens, context];
-    const puzzles = [{ id: "tokens-a", lesson: tokens.url, rating: 1100 }, { id: "tokens-b", lesson: tokens.url, rating: 900 }];
-    const html = renderToStaticMarkup(createElement(CourseAtlas, { lessons: all, puzzles, coursePath: all.map((item) => ({ ...item, section: "fundamentals" as const })) }));
-    // The next stop is one link to the first lab, and it carries the page's one filled action.
-    expect(html).toMatch(new RegExp(`<li id="stop-${first.id}"[^>]*data-state="next" aria-current="step"[^>]*><a class="route-map__link" href="${first.url}">(?:(?!</a>).)*data-variant="primary">Start lesson`));
-    // A practice stop follows the lab that has puzzles, and links to its easiest puzzle.
-    expect(html).toMatch(new RegExp(`<li id="stop-${tokens.id}".*?</li><li id="practice-${tokens.id}"[^>]*data-kind="practice"[^>]*><a class="route-map__link" href="/puzzles/tokens-b/">`));
-    expect(html).toContain("Lab 3 practice<span class=\"route-map__sep\"> · </span>Not started");
-    expect(html).toContain("0 of 2 puzzles solved");
-    expect(html.match(/data-kind="practice"/g)).toHaveLength(1);
-    expect(html.match(/data-variant="primary"/g)).toHaveLength(1);
-    expect(html).not.toContain('href="/fundamentals/decision-trees/"');
+    const html = renderToStaticMarkup(createElement(CourseMap, { lessons: all }));
     expect(html).toContain('id="course-map"');
-    // The map is on the page, not behind a disclosure, and it comes before the learning path.
-    expect(html).not.toContain("Explore the full map");
-    expect(html.indexOf("Course map")).toBeLessThan(html.indexOf("Learning path"));
-    expect(html.match(/class="atlas__node-label atlas-tree__branch"/g)).toHaveLength(7);
-    expect(html).toMatch(/id="map-language-ai" data-open="true"/);
-    expect(html.match(/data-open="true"/g)?.length).toBeGreaterThanOrEqual(1);
-    // Every course in Language AI is drawn (phone copy and wide copy), with honest states.
+    // One tab per curriculum branch; Language AI has the most labs, so it opens first.
+    expect(html.match(/role="tab"/g)).toHaveLength(7);
+    expect(html).toMatch(/aria-selected="true"[^>]*>Language AI/);
+    // Every course in Language AI is listed.
     for (const title of ["Embeddings", "Transformers", "Attention", "Sampling &amp; temperature", "Hallucinations"]) {
-      expect(html).toContain(`<strong>${title}</strong>`);
+      expect(html).toContain(title);
     }
-    expect(html).toContain("Lab 3");
-    expect(html).toContain('<span class="visually-hidden">Planned</span>');
+    // A course with a lesson links to it and gives its number; a planned course links nowhere.
+    expect(html).toContain(`href="${tokens.url}"`);
+    expect(html).toContain("Lesson 3");
+    expect(html).toMatch(/data-course="transformers" data-state="planned"/);
+    expect(html).toContain(">Planned<");
+    expect(html).not.toContain('href="/fundamentals/decision-trees/"');
   });
 });
 

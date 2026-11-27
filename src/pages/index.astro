@@ -1,111 +1,135 @@
 ---
+/**
+ * Home (design-system.md, "Home"): one headline, one primary action and a live
+ * model above the fold; then the three parts, progress and rewards, more ways
+ * to practice, and why the site can be trusted.
+ */
 import Base from "../layouts/Base.astro";
-import { DailyCard, PuzzleBand } from "../components/home/DailyCard";
-import { CourseResume } from "../components/lesson/CourseResume";
+import { NextWordHero } from "../components/home/NextWordHero";
+import { CourseCards, RewardsPreview, StartButton, type CourseCardEntry } from "../components/home/HomeIslands";
+import { HomeWarmup } from "../components/home/HomeWarmup";
+import { DailyCard } from "../components/home/DailyCard";
 import { dailyCandidates } from "../core/puzzles/daily";
-import { visiblePuzzles } from "../core/puzzles/catalog";
-import { HomeSections, type HomeSectionEntry } from "../components/home/HomeSections";
-import { HomeWarmup, SampleProfileLink } from "../components/home/HomeWarmup";
-import { HomePlan } from "../components/home/HomePlan";
-import AtlasPreview from "../components/fundamentals/AtlasPreview.astro";
-import { BenchHero } from "../components/bench/BenchHero";
-import { RoutePreview } from "../components/path/RoutePreview";
-import { SHELF } from "../core/bench/shelf";
-import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
-import { lessons } from "../core/content";
+import { cardClass } from "../components/ui/card";
+import { cn } from "@/lib/utils";
+import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
+import { lessons, sources } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
-import "../styles/home.css";
-import "../components/home/home-course.css";
-import "../styles/bench.css";
+import { visiblePuzzles } from "../core/puzzles/catalog";
+import { ArrowRight, BookMarked, FlaskConical, MessageSquareQuote, Puzzle, ShieldCheck, Users } from "lucide-react";
+import "../components/home/home-warmup.css";
 
-const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
-const atlasLessons = lessons()
-  .filter(({ data }) => data.section === "fundamentals")
-  .map(({ data, url }) => ({ id: data.id, title: data.title, url, status: data.status, order: data.order }));
-const puzzles = visiblePuzzles(path.map(({ url }) => url));
-const candidates = dailyCandidates(puzzles);
-const buildDay = Date.now();
-const shelf = SHELF.filter((item) => item.href !== "/puzzles/");
-const routeLessons = path.map(({ id, title, url, section }) => ({ id, title, url, section }));
-const routePuzzles = puzzles.map(({ id, lesson, rating }) => ({ id, lesson, rating }));
-const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
+const all = lessons();
+const path = coursePath(all.map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
+const siteLessons = all.map(({ data }) => ({ id: data.id, section: data.section }));
+const DOES: Record<Section, string> = {
+  fundamentals: "Take small models apart and watch them learn.",
+  tools: "Try real tasks, then check the answers you get.",
+  ethics: "Weigh real cases, then make a call.",
+};
+const entries: CourseCardEntry[] = SECTIONS.map((section) => ({
   section,
   name: SECTION_INFO[section].name,
   question: SECTION_INFO[section].question,
-  lessons: path.filter((lesson) => lesson.section === section).map(({ id }) => id),
+  does: DOES[section],
+  lessons: siteLessons.filter((l) => l.section === section),
 }));
+const firstLessonUrl = all.find(({ data }) => data.id === "f1-rules-learned-eras")?.url;
+const puzzles = visiblePuzzles(path.map(({ url }) => url));
+const puzzleCount = puzzles.length;
+const candidates = dailyCandidates(puzzles);
+const buildDay = Date.now();
+const checkedSources = sources().filter((s) => s.verified).length;
+
+const practice = [
+  { href: "/bench/", title: "Bench", does: "Experiments to play with a friend.", Icon: FlaskConical },
+  { href: "/puzzles/", title: "Puzzles", does: `${puzzleCount} short skill puzzles.`, Icon: Puzzle },
+  { href: "/play/", title: "Human or AI?", does: "Guess who wrote it. Then see why.", Icon: MessageSquareQuote },
+];
+const proof = [
+  { title: "Every claim has a source", body: `${checkedSources} sources, each opened and checked.`, href: "/references/", link: "References", Icon: BookMarked },
+  { title: "No live AI", body: "Model replies are recordings, labeled with the model and date.", href: "/about/", link: "How we built it", Icon: ShieldCheck },
+  { title: "Made by students", body: "Students wrote the lessons. An AI tool helped edit the wording.", href: "/about/", link: "About us", Icon: Users },
+];
+const h2 = "text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl";
+const sub = "text-base text-muted-foreground";
 ---
 
 <Base>
-  <section class="home-hero bn-home-hero" aria-labelledby="home-title">
-    <div class="home-hero__copy">
-      <h1 id="home-title">Train a model. Then catch it.</h1>
-      <p>Learn how AI works by testing models and checking their replies. Start with four cafeteria reviews and see which words the model picks up.</p>
-      <div class="home-hero__actions">
-        <CourseResume client:load path={path} home />
-        <SampleProfileLink client:load />
+  <div data-ui class="flex flex-col gap-20 sm:gap-28">
+    <section class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]" aria-labelledby="home-title">
+      <div class="flex flex-col gap-6 lg:py-8">
+        <h1
+          id="home-title"
+          class="max-w-[12ch] text-[2.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-balance text-foreground sm:text-6xl lg:text-[4.25rem]"
+        >
+          See how AI really works.
+        </h1>
+        <p class="max-w-[34rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
+          Run real models in your browser. Catch their mistakes. Decide how AI should be used.
+        </p>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <StartButton client:load path={path} />
+          <a class="inline-flex h-12 items-center text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline" href="/progress/?profile=sample">
+            Or see a sample student
+          </a>
+        </div>
       </div>
-      <HomePlan client:load path={path} />
-    </div>
-    <BenchHero client:load />
-  </section>
+      <NextWordHero client:load lessonUrl={firstLessonUrl} />
+    </section>
 
-  <RoutePreview client:load path={routeLessons} puzzles={routePuzzles} />
+    <section id="courses" class="flex scroll-mt-20 flex-col gap-6" aria-labelledby="courses-title">
+      <div class="flex flex-col gap-2">
+        <h2 id="courses-title" class={h2}>Three parts, in order</h2>
+        <p class={sub}>How it works, then how to use it, then what it changes.</p>
+      </div>
+      <CourseCards client:idle entries={entries} />
+    </section>
 
-  <section class="bn-home-bench" aria-labelledby="home-bench-title">
-    <header class="home-section-head">
-      <h2 id="home-bench-title">On the Bench</h2>
-      <p>Experiments and games that stand on their own. Play one with a friend.</p>
-    </header>
-    <div class="bn-home-bench__grid">
-      <ul class="bn-shelf">
-        {shelf.map((item) => (
-          <li class="bn-shelf__item" data-new={item.fresh || undefined}>
-            <h3><a href={item.href}>{item.title}</a></h3>
-            <p>{item.does}</p>
-            <p class="bn-shelf__meta">{item.meta.map((m) => <span>{m}</span>)}</p>
+    <section class="flex flex-col gap-6" aria-labelledby="rewards-title">
+      <div class="flex flex-col gap-2">
+        <h2 id="rewards-title" class={h2}>Earn it as you go</h2>
+        <p class={sub}>First-try answers earn XP. Badges show what you understood.</p>
+      </div>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <RewardsPreview client:idle lessons={siteLessons} />
+        <div class="home-warmup"><HomeWarmup client:visible /></div>
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="practice-title">
+      <h2 id="practice-title" class={h2}>More ways to practice</h2>
+      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <DailyCard client:visible candidates={candidates} buildDay={buildDay} />
+      <ul class="grid gap-4">
+        {practice.map(({ href, title, does, Icon }) => (
+          <li class={cn(cardClass.link, "flex-row items-center gap-4 p-4 sm:p-5")}>
+            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-wash text-primary" aria-hidden="true">
+              <Icon className="size-5" strokeWidth={1.75} />
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <h3 class="text-base font-semibold text-foreground"><a class={cardClass.stretched} href={href}>{title}</a></h3>
+              <p class={cardClass.description}>{does}</p>
+            </div>
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
           </li>
         ))}
-        <li class="bn-shelf__item">
-          <h3><a href="/bench/">Everything on the Bench</a></h3>
-          <p>Plus the experiment inside every lesson, in one list.</p>
-        </li>
       </ul>
-      <DailyCard client:load candidates={candidates} buildDay={buildDay} />
-    </div>
-  </section>
+      </div>
+    </section>
 
-  <section class="home-sections" id="sections" aria-labelledby="sections-title">
-    <header class="home-section-head">
-      <h2 id="sections-title">Choose a section</h2>
-    </header>
-    <HomeSections client:idle entries={entries} />
-    <AtlasPreview lessons={atlasLessons} />
-  </section>
-
-  <section class="home-arena" aria-labelledby="home-puzzles-title">
-    <div class="home-arena__intro">
-      <h2 id="home-puzzles-title">AI puzzles</h2>
-      <p>Trace a search, check a claim or fix a prompt in {puzzles.length} skill puzzles.</p>
-      <a class="home-arena__link" href="/puzzles/">Explore puzzles <span aria-hidden="true">→</span></a>
-      <svg class="home-arena__art" aria-hidden="true" viewBox="0 0 420 250" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-        <path d="m5 191 158-91 252 145m-339-95 158 91m-79-137 158 91m-171 24 158-91m-94 126 158-91" opacity=".45" />
-        <path d="m69 129 94-54 94 54-94 54z" fill="var(--arena-art-base)" />
-        <path d="M69 129v19l94 54 94-54v-19m-94 54v19m0-127v108m-47-81 94 54m0-54-94 54" />
-        <path d="m207 80 72-42 72 42-72 42z" fill="var(--arena-art-base)" />
-        <path d="M207 80v20l72 42 72-42V80m-72 42v20m-36-83 72 42m0-42-72 42" />
-        <path d="m243 59 36-21 36 21-36 21z" fill="currentColor" />
-        <path d="M163 75V27l58 34v48l-58-34z" fill="var(--arena-art-base)" />
-        <path d="m183 47 18 11v14l-9 4v7m0 8v2" stroke-width="3" stroke-linecap="round" />
-      </svg>
-    </div>
-    <PuzzleBand client:load />
-  </section>
-
-  <div class="home-starter">
-    <header class="home-section-head">
-      <h2>Does it use rules or learn from examples?</h2>
-    </header>
-    <HomeWarmup client:idle />
+    <section class="flex flex-col gap-6 border-t border-border pt-12" aria-labelledby="proof-title">
+      <h2 id="proof-title" class={h2}>Made to be checked</h2>
+      <ul class="grid gap-8 sm:grid-cols-3">
+        {proof.map(({ title, body, href, link, Icon }) => (
+          <li class="flex flex-col gap-2">
+            <Icon className="size-5 text-foreground" aria-hidden="true" strokeWidth={1.75} />
+            <h3 class="text-base font-semibold text-foreground">{title}</h3>
+            <p class="text-sm leading-relaxed text-muted-foreground">{body}</p>
+            <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href={href}>{link}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </div>
 </Base>

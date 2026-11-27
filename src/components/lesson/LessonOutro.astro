@@ -1,0 +1,108 @@
+---
+/**
+ * The end of every lesson, one shape for all three parts (design-system.md,
+ * "Lesson page"): checks → takeaway → up next. Secondary links (why it
+ * happens, the Bench, Details) sit quietly below.
+ *
+ * - The checks use the shared engine, so XP, completion and Progress work as
+ *   everywhere else. Ethics cases render their rulings themselves and pass
+ *   `checks={false}`.
+ * - The takeaway wrapper keeps `id="takeaway-<lesson>"`: the check engine
+ *   un-mutes and focuses it once every check is answered.
+ * - Up next is the page's one filled action.
+ *
+ * LessonEnd (Fundamentals), LessonClose (Tools) and CaseClose (Ethics) are thin
+ * wrappers around this, so per-lesson experiences didn't have to change.
+ */
+import "../../checks";
+import { ArrowLeft, ArrowRight, PanelRight } from "lucide-react";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { SECTION_INFO } from "../../core/contracts/vocab";
+import { LessonChecks } from "../checks/LessonChecks";
+import TakeawayCard from "./TakeawayCard.astro";
+import MechanismLinks from "./MechanismLinks.astro";
+import BenchLink from "../bench/BenchLink.astro";
+import { checkSourcesFor } from "../fundamentals/lesson-parts";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+  /** Heading over the checks. */
+  heading?: string;
+  /** One line under the heading. */
+  intro?: string;
+  /** Render the lesson's checks here (Ethics cases render rulings themselves). */
+  checks?: boolean;
+  /** Heading for the takeaway card. */
+  takeawayHeading?: string;
+}
+const { lesson, all, url, previous, next, heading = "Check yourself", intro, checks = true, takeawayHeading } = Astro.props;
+const showChecks = checks && lesson.checks.length > 0;
+const n = lesson.checks.length;
+const headingId = `${lesson.id}-end-title`;
+const sectionName = SECTION_INFO[lesson.section].name;
+const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName} lessons`;
+---
+
+<section class="lesson-outro mx-auto mt-16 flex w-full max-w-[42rem] flex-col gap-10 sm:mt-20" aria-label="End of lesson" id="lesson-checks">
+  {showChecks && (
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1" data-ui>
+        <h2 id={headingId} class="text-2xl font-bold tracking-[-0.02em] text-foreground">{heading}</h2>
+        <p class="text-sm text-muted-foreground">
+          {intro ?? `${n} quick ${n === 1 ? "question" : "questions"}. Right on the first try earns XP.`}
+        </p>
+      </div>
+      {Astro.slots.has("default") && <div class="prose"><slot /></div>}
+      <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSourcesFor(lesson)} />
+    </div>
+  )}
+
+  <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={showChecks || undefined} tabindex="-1">
+    <TakeawayCard takeaway={lesson.takeaway} heading={takeawayHeading} />
+  </div>
+
+  <nav class="flex flex-col gap-3" aria-label="Lesson navigation" data-ui>
+    <a
+      href={next ? next.url : "/practice/"}
+      rel={next ? "next" : undefined}
+      class="group flex items-center gap-4 rounded-2xl bg-primary p-5 text-primary-foreground no-underline transition-[background-color,scale] duration-[120ms] hover:bg-primary-strong active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="text-sm font-semibold opacity-85">{next ? "Up next" : "You finished the course"}</span>
+        <span class="text-lg font-semibold leading-snug">{next ? next.title : "Review with mixed practice"}</span>
+      </span>
+      <ArrowRight className="size-5 shrink-0 transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+    </a>
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+      {previous ? (
+        <a href={previous.url} rel="prev" class="inline-flex min-h-11 min-w-0 items-center gap-1.5 font-semibold text-muted-foreground no-underline hover:text-foreground">
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          <span class="truncate">Previous: {previous.title}</span>
+        </a>
+      ) : <span />}
+      <a href={`/${lesson.section}/`} class="inline-flex min-h-11 items-center font-semibold text-muted-foreground no-underline hover:text-foreground">{allLabel}</a>
+    </div>
+  </nav>
+
+  <div class="flex flex-col gap-6">
+    <MechanismLinks lesson={{ ...lesson, url }} all={all} />
+    <BenchLink lessonId={lesson.id} />
+    <p data-ui>
+      <a
+        href="#lesson-details"
+        data-details-open=""
+        aria-haspopup="dialog"
+        class="details-link inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground no-underline hover:text-foreground"
+      >
+        <PanelRight className="size-4" aria-hidden="true" />
+        {lesson.sources.length > 0 ? `Details and ${lesson.sources.length} ${lesson.sources.length === 1 ? "source" : "sources"}` : "Details"}
+      </a>
+    </p>
+  </div>
+</section>

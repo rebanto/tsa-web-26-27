@@ -71,28 +71,30 @@
   font-size: var(--step-2);
   margin-bottom: var(--space-4);
 }
+/* Each check is one card (design-system.md, "Checks"). */
 .check-card {
   max-width: var(--column);
   margin-block: 0;
-  padding-block: var(--space-5) var(--space-6);
-  border-top: var(--hairline);
+  padding: 1.25rem;
+  border-radius: var(--radius-3);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--duration-2) var(--ease);
+}
+@media (min-width: 640px) {
+  .check-card { padding: 1.5rem; }
 }
 .check-card + .check-card {
-  margin-top: 0;
+  margin-top: 0.75rem;
 }
-.lesson-checks .check-card:last-child {
-  padding-bottom: 0;
-}
-/* "Check 1 of 2": a micro-label, not mono. */
+/* "Check 1 of 2": a small label in sentence case. */
 .check-card__kicker {
   display: block;
-  margin: 0 0 var(--space-2);
+  margin: 0 0 0.5rem;
   font-family: var(--font-text);
-  font-size: var(--step--2);
-  font-weight: 650;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
 }
 .check-card__prompt {
   font-size: var(--step-1);
@@ -693,27 +695,16 @@
 .lesson-step {
   position: relative;
 }
-/* The current check: a 3px accent rule in the gutter, left of the column's
- * edge, so it never runs through the text it marks or gets broken up by the
- * option rows' backgrounds. The hairline above stays a hairline. */
-.check-card.lesson-step[data-step="current"]::before {
-  content: "";
-  position: absolute;
-  inset-block: var(--space-5) var(--space-6);
-  inset-inline-start: calc(-1 * var(--space-3));
-  width: 3px;
-  border-radius: 2px;
-  background: var(--accent);
+/* The current check: a 2px ring in the brand color. */
+.check-card.lesson-step[data-step="current"] {
+  box-shadow: 0 0 0 2px var(--primary);
 }
-.lesson-checks .check-card.lesson-step[data-step="current"]:last-child::before {
-  inset-block-end: 0;
-}
-
 .lesson-step[data-step="upcoming"],
 .lesson-step[data-upcoming] {
-  background: var(--paper);
-  border-color: var(--rule);
-  color: var(--ink-muted);
+  color: var(--muted-foreground);
+}
+.lesson-step[data-upcoming] .takeaway {
+  opacity: 0.6;
 }
 
 .lesson-step[data-step="upcoming"] .check-card__prompt {
@@ -815,53 +806,61 @@
 }
 
 /* Bottom sheet on phones, side panel from 900px (src/components/ui/Sheet.tsx). */
+/* The native <dialog> sheet: same look as the shadcn Sheet (src/components/ui/sheet.tsx).
+ * A bottom sheet on phones, a side panel from 900px. */
 .sheet {
   width: 100%;
   max-width: 100%;
   max-height: 85dvh;
   margin: auto 0 0;
   padding: 0;
-  border: 1px solid var(--control);
-  border-radius: var(--radius-3) var(--radius-3) 0 0;
-  background: var(--paper-raised);
-  color: var(--ink);
-  box-shadow: var(--shadow-raised);
+  border: 0;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-float);
 }
-
+.sheet[open] {
+  animation: sheet-up var(--duration-3) var(--ease-drawer);
+}
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+}
 .sheet::backdrop {
-  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  background: rgb(0 0 0 / 0.4);
 }
-
 html:has(.sheet[open]) {
   overflow: hidden;
 }
-
 .sheet__panel {
-  padding: var(--space-4) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom));
+  padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
 }
-
 .sheet__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
 }
-
 .sheet__title {
-  font-size: var(--step-2);
+  font-size: 1.125rem;
+  font-weight: 650;
   margin: 0;
 }
-
 @media (min-width: 900px) {
   .sheet {
     width: min(26rem, 100%);
     height: 100dvh;
     max-height: 100dvh;
     margin: 0 0 0 auto;
-    border-radius: 0;
-    border-width: 0 0 0 1px;
+    border-radius: 1rem 0 0 1rem;
   }
+  @keyframes sheet-up {
+    from { transform: translateX(24px); opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] { animation: none; }
 }
 
 /* Source notes (src/core/source-notes.ts). Phones: a numbered marker that

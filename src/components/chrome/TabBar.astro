@@ -1,0 +1,85 @@
+---
+/**
+ * Phone navigation (below 900px): four places and More, fixed to the bottom,
+ * safe-area aware. More opens a native <dialog> sheet (no React).
+ */
+import { BookOpen, ChartNoAxesColumn, Ellipsis, FlaskConical, Puzzle } from "lucide-react";
+import { MORE_PLACES, isActivePlace, isLearnPath } from "./nav";
+
+interface Props {
+  currentPath: string;
+}
+const { currentPath } = Astro.props;
+const tabs = [
+  { href: "/#courses", label: "Learn", active: isLearnPath(currentPath), Icon: BookOpen },
+  { href: "/bench/", label: "Bench", active: isActivePlace({ href: "/bench/", label: "", also: ["/play/"] }, currentPath), Icon: FlaskConical },
+  { href: "/puzzles/", label: "Puzzles", active: isActivePlace({ href: "/puzzles/", label: "", also: ["/practice/"] }, currentPath), Icon: Puzzle },
+  { href: "/progress/", label: "Progress", active: currentPath.startsWith("/progress/"), Icon: ChartNoAxesColumn },
+];
+const more = MORE_PLACES.filter((place) => place.href !== "/progress/");
+const inMore = more.some((place) => currentPath.startsWith(place.href));
+const item =
+  "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[0.75rem] font-semibold leading-4 no-underline transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-[22px]";
+---
+
+<nav
+  class="tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
+  aria-label="Phone navigation"
+  data-ui
+>
+  <div class="flex h-[3.75rem] items-stretch gap-1 px-2 py-1.5">
+    {tabs.map(({ href, label, active, Icon }) => (
+      <a href={href} aria-current={active ? "page" : undefined} class:list={[item, active ? "text-primary" : "text-muted-foreground"]}>
+        <Icon aria-hidden="true" strokeWidth={active ? 2.25 : 1.75} />
+        {label}
+      </a>
+    ))}
+    <button
+      type="button"
+      class:list={[item, inMore ? "text-primary" : "text-muted-foreground"]}
+      aria-haspopup="dialog"
+      aria-controls="more-sheet"
+      aria-current={inMore ? "location" : undefined}
+      data-more-open
+    >
+      <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+      More
+    </button>
+  </div>
+</nav>
+
+<dialog class="sheet" id="more-sheet" aria-labelledby="more-sheet-title" data-ui>
+  <div class="sheet__panel">
+    <div class="sheet__head">
+      <h2 id="more-sheet-title" class="sheet__title">More</h2>
+      <button type="button" class="button" data-sheet-close>Close</button>
+    </div>
+    <ul class="grid gap-1">
+      {more.map(({ href, label }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={currentPath.startsWith(href) ? "page" : undefined}
+            class="flex min-h-12 items-center rounded-lg px-3 text-base font-semibold text-foreground no-underline hover:bg-accent aria-[current=page]:bg-accent"
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</dialog>
+
+<script>
+  import { wireSheet } from "../../scripts/sheet";
+  const dialog = document.getElementById("more-sheet");
+  const opener = document.querySelector<HTMLElement>("[data-more-open]");
+  if (dialog instanceof HTMLDialogElement && opener) {
+    wireSheet(dialog);
+    opener.addEventListener("click", () => {
+      opener.setAttribute("aria-expanded", "true");
+      dialog.showModal();
+    });
+    dialog.addEventListener("close", () => opener.setAttribute("aria-expanded", "false"));
+  }
+</script>

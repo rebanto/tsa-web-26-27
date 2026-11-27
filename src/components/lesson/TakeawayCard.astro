@@ -1,42 +1,30 @@
 ---
 /** The two-line takeaway every lesson ends with (philosophy.md). One look, everywhere. */
+import { Lightbulb } from "lucide-react";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 
 interface Props {
   takeaway: LessonFrontmatter["takeaway"];
+  /** Heading text; Ethics cases use their own words. */
+  heading?: string;
+  headingId?: string;
 }
-const { takeaway } = Astro.props;
+const { takeaway, heading = "Takeaway", headingId } = Astro.props;
 ---
 
-<aside class="panel takeaway" aria-label="Takeaway">
-  <h2>Takeaway</h2>
-  <p class="takeaway__row"><span class="takeaway__label">How it works</span>{takeaway.howItWorks}</p>
-  <p class="takeaway__row"><span class="takeaway__label">So</span>{takeaway.so}</p>
+<aside class="takeaway flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card transition-opacity duration-200 sm:p-6" aria-label={heading} data-ui>
+  <h2 id={headingId} class="flex items-center gap-2 text-sm font-semibold text-reward-ink">
+    <Lightbulb className="size-4" aria-hidden="true" />
+    {heading}
+  </h2>
+  <dl class="flex flex-col gap-3">
+    <div class="flex flex-col gap-1">
+      <dt class="text-sm font-semibold text-muted-foreground">How it works</dt>
+      <dd class="text-base leading-relaxed text-foreground">{takeaway.howItWorks}</dd>
+    </div>
+    <div class="flex flex-col gap-1">
+      <dt class="text-sm font-semibold text-muted-foreground">So</dt>
+      <dd class="text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">{takeaway.so}</dd>
+    </div>
+  </dl>
 </aside>
-
-<style>
-  .takeaway {
-    display: grid;
-    gap: var(--space-4);
-    margin-block: var(--space-6);
-  }
-  .takeaway h2 {
-    font-size: var(--step-1);
-    margin: 0;
-  }
-  .takeaway__row {
-    margin: 0;
-    display: grid;
-    gap: var(--space-1);
-  }
-  .takeaway__label {
-    font-weight: 650;
-    color: var(--ink-muted);
-  }
-  @media (min-width: 600px) {
-    .takeaway__row {
-      grid-template-columns: 7.5rem 1fr;
-      align-items: baseline;
-    }
-  }
-</style>
