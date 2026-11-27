@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { HELD_BACK, LATE_SHARE, leakReport, onCheckoutDay } from "./f37-data-leakage";
 
-const SAMPLE = HELD_BACK.slice(0, 5);
+/** The first three late and first two on-time held-back loans, in file order. */
+const SAMPLE = HELD_BACK.filter((loan, i) =>
+  HELD_BACK.slice(0, i).filter((l) => l.late === loan.late).length < (loan.late ? 3 : 2));
 
 export function F37DataLeakage() {
   const [useFee, setUseFee] = useState(false);
@@ -17,10 +19,10 @@ export function F37DataLeakage() {
         <caption>Five held-back records {checkoutDay ? "as they look on checkout day" : "as stored in the file"}</caption>
         <thead>
           <tr>
-            <th scope="col" className="num">Past late returns</th>
+            <th scope="col" className="num">Past late</th>
             <th scope="col" className="num">Books</th>
-            <th scope="col" className="num">Late fee charged</th>
-            <th scope="col">Came back</th>
+            <th scope="col" className="num">Late fee</th>
+            <th scope="col">Returned</th>
           </tr>
         </thead>
         <tbody>

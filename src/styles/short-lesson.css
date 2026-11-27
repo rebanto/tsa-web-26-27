@@ -29,6 +29,7 @@
 .sl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--step--1); }
 .sl-table caption { text-align: start; font-weight: 650; padding-bottom: var(--space-1); }
 .sl-table th, .sl-table td { padding: var(--space-2); border-bottom: var(--hairline); text-align: start; }
+.sl-table thead th { white-space: nowrap; }
 .sl-table td.num, .sl-table th.num { text-align: end; }
 .sl-table tr[data-current] { background: var(--accent-wash); }
 .sl-chart { display: block; width: 100%; height: auto; max-width: 34rem; }
@@ -44,7 +45,7 @@
   font: 650 0.8rem var(--font-mono); color: var(--ink);
 }
 .sl-grid > [data-state="wall"] { background: var(--ink); border-color: var(--ink); }
-.sl-grid > [data-state="explored"] { background: var(--accent-wash); }
+.sl-grid > [data-state="explored"] { background: color-mix(in srgb, var(--accent) 35%, var(--paper)); border-color: var(--accent); }
 .sl-grid > [data-state="path"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .sl-grid > [data-state="end"] { background: var(--accent); color: var(--accent-ink); border-color: var(--ink); border-width: 2px; }
 
@@ -70,14 +71,15 @@
 .sl-board button {
   display: grid; place-items: center; gap: 2px; aspect-ratio: 1; min-height: var(--tap); padding: 2px;
   border: 1px solid var(--rule-strong); border-radius: var(--radius-1); background: var(--paper);
-  color: var(--ink); font: 700 1.6rem var(--font-mono); cursor: pointer;
+  color: var(--ink); font: 700 1.6rem var(--font-text); cursor: pointer;
 }
 .sl-board button[aria-disabled="true"] { cursor: default; }
 .sl-board button:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-.sl-board small { font: 600 0.7rem var(--font-sans, inherit); line-height: 1.1; }
+.sl-board small { font-family: var(--font-text); font-size: 0.75rem; font-weight: 650; line-height: 1.1; }
 .sl-board [data-value="1"] { background: var(--ok-wash); }
 .sl-board [data-value="-1"] { background: var(--bad-wash); }
 
+.sl-split { display: grid; gap: var(--space-4); min-width: 0; }
 @media (min-width: 740px) {
   .sl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 }

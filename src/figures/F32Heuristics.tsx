@@ -46,7 +46,7 @@ export function F32Heuristics() {
         {cells.map(({ cell, state, mark }) => <span key={cell} data-state={state} aria-hidden="true">{mark}</span>)}
       </div>
       <ul className="sl-legend" aria-label="Key">
-        <li><span className="sl-swatch" style={{ background: "var(--accent-wash)" }} />Explored</li>
+        <li><span className="sl-swatch" style={{ background: "color-mix(in srgb, var(--accent) 35%, var(--paper))" }} />Explored</li>
         <li><span className="sl-swatch" style={{ background: "var(--accent)" }} />Route</li>
         <li><span className="sl-swatch" style={{ background: "var(--ink)" }} />Wall</li>
       </ul>
@@ -57,7 +57,7 @@ export function F32Heuristics() {
       {compared ? (
         <table className="sl-table">
           <caption>Every weight on this grid</caption>
-          <thead><tr><th scope="col">Weight</th><th scope="col" className="num">Explored</th><th scope="col" className="num">Route moves</th></tr></thead>
+          <thead><tr><th scope="col">Weight</th><th scope="col" className="num">Explored</th><th scope="col" className="num">Route</th></tr></thead>
           <tbody>
             {RESULTS.map((r, i) => (
               <tr key={r.weight} data-current={i === index || undefined}>

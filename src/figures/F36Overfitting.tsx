@@ -21,8 +21,8 @@ function curvePath(weights: readonly number[]) {
 const errorMax = Math.max(...RESULTS.map((r) => Math.max(r.train, r.test)));
 const EW = 320;
 const EH = 120;
-const ex = (d: number) => 30 + (d / MAX_DEGREE) * (EW - 44);
-const ey = (e: number) => 10 + (1 - e / errorMax) * (EH - 34);
+const ex = (d: number) => 54 + (d / MAX_DEGREE) * (EW - 68);
+const ey = (e: number) => 14 + (1 - e / errorMax) * (EH - 38);
 const linePath = (key: "train" | "test") => RESULTS.map((r, i) => `${i === 0 ? "M" : "L"}${ex(r.degree)},${ey(r[key])}`).join(" ");
 
 export function F36Overfitting() {
@@ -43,8 +43,10 @@ export function F36Overfitting() {
           {TRAIN.map((p, i) => <circle key={`r${i}`} cx={sx(p.x)} cy={sy(p.y)} r={4.5} fill="var(--ink)" />)}
         </svg>
         <svg className="sl-chart" viewBox={`0 0 ${EW} ${EH}`} role="img" aria-label="Training and test error for every degree from 0 to 9.">
-          <line x1={30} x2={EW - 14} y1={EH - 24} y2={EH - 24} stroke="var(--rule-strong)" />
+          <line x1={46} x2={EW - 8} y1={EH - 24} y2={EH - 24} stroke="var(--rule-strong)" />
           {RESULTS.map((r) => <text key={r.degree} x={ex(r.degree)} y={EH - 8} textAnchor="middle">{r.degree}</text>)}
+          <text x={2} y={18}>error</text>
+          <text x={2} y={EH - 8}>degree</text>
           <line x1={ex(degree)} x2={ex(degree)} y1={8} y2={EH - 24} stroke="var(--accent)" strokeWidth={2} />
           <path d={linePath("train")} fill="none" stroke="var(--ink)" strokeWidth={2} />
           <path d={linePath("test")} fill="none" stroke="var(--ink-muted)" strokeWidth={2} strokeDasharray="5 4" />
