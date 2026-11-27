@@ -1,18 +1,18 @@
 ---
 /**
  * The three section indexes, one template (SectionIndex.astro). Fundamentals
- * adds its course map; Ethics adds the five questions every case uses.
+ * groups its lessons by the course map's seven branches; Ethics adds the five
+ * questions every case uses.
  */
 import type { GetStaticPaths } from "astro";
 import { ChevronDown } from "lucide-react";
 import Base from "../../layouts/Base.astro";
-import SectionIndex, { type IndexCard } from "../../components/sections/SectionIndex.astro";
-import { CourseMap } from "../../components/fundamentals/CourseMap";
+import SectionIndex, { type IndexCard, type IndexGroup } from "../../components/sections/SectionIndex.astro";
 import { lessons } from "../../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { coursePath } from "../../core/lesson-numbers";
 import { visiblePuzzles } from "../../core/puzzles/catalog";
-import { FUNDAMENTALS_COURSES } from "../../core/course-atlas";
+import { ATLAS_ROOT, FUNDAMENTALS_COURSES, courseChildren, courseDescendants } from "../../core/course-atlas";
 import { ETHICS_LEARNING_OUTCOMES, ETHICS_REVIEW_QUESTIONS } from "../../core/ethics-learning";
 import { stations } from "../../components/tools/workshop";
 
@@ -48,26 +48,30 @@ const cards: IndexCard[] = list.map((lesson) => {
     return {
       lesson,
       line: course?.goal,
-      extra: mine[0] ? { href: `/puzzles/${mine[0].id}/`, label: `${mine.length} practice ${mine.length === 1 ? "puzzle" : "puzzles"}` } : undefined,
+      extra: mine[0] ? { href: `/puzzles/${mine[0].id}/`, label: `${mine.length} practice ${mine.length === 1 ? "puzzle" : "puzzles"}`, count: mine.length } : undefined,
     };
   }
-  if (section === "tools") return { lesson, line: stations[id] ? firstSentence(stations[id].detail) : undefined };
+  // Tools: the figure title says what you work with in that lesson.
+  if (section === "tools") return { lesson, line: lesson.data.figure?.title ?? (stations[id] ? firstSentence(stations[id].detail) : undefined) };
   return { lesson, line: ETHICS_LEARNING_OUTCOMES[id]?.question };
 });
-const atlasLessons = list.map(({ data, url }) => ({ id: data.id, title: data.title, url, status: data.status, order: data.order }));
+// Fundamentals: one group per course-map branch, lessons in course order inside each.
+let groups: IndexGroup[] | undefined;
+if (section === "fundamentals") {
+  groups = courseChildren(ATLAS_ROOT)
+    .map((branch) => {
+      const ids = new Set([branch, ...courseDescendants(branch.id)].flatMap((course) => course.lessonIds));
+      return { id: branch.id, title: branch.title, goal: branch.goal, cards: cards.filter(({ lesson }) => ids.has(lesson.data.id)) };
+    })
+    .filter((group) => group.cards.length > 0);
+  const placed = new Set(groups.flatMap((group) => group.cards.map(({ lesson }) => lesson.data.id)));
+  const rest = cards.filter(({ lesson }) => !placed.has(lesson.data.id));
+  if (rest.length) groups.push({ id: "more", title: "More lessons", cards: rest });
+}
 ---
 
 <Base title={info.name}>
-  <SectionIndex section={section} cards={cards} path={path} intro={INTRO[section]}>
-    {section === "fundamentals" && (
-      <>
-        <div data-course-map-interactive><CourseMap client:visible lessons={atlasLessons} /></div>
-        <noscript>
-          <style is:inline>[data-course-map-interactive] { display: none; }</style>
-          <CourseMap lessons={atlasLessons} staticMap />
-        </noscript>
-      </>
-    )}
+  <SectionIndex section={section} cards={cards} groups={groups} path={path} intro={INTRO[section]}>
     {section === "ethics" && (
       <section class="flex flex-col gap-4" aria-labelledby="ethics-questions">
         <div class="flex flex-col gap-1">
