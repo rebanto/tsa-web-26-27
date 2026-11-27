@@ -51,7 +51,7 @@ sources: [google-supervised-learning]
 terms: ["Machine learning"]
 ---
 
-Imagine a school club sorting borrowed supplies into Keep or Return. In this made-up example, a person records the color of each item and labels it Keep or Return. The color is a feature, which means an input the model can use. The label is the answer the model is supposed to learn. Using examples with answers is one form of [machine learning](/cheat-sheet/#term-machine-learning). [@google-supervised-learning]
+Imagine a school club sorting borrowed supplies into Keep or Return. In this made-up example, a person fills in a ticket for each item with its color and a label, Keep or Return. The color is a feature, which means an input the model can use. The label is the answer the model is supposed to learn. Using examples with answers is one form of [machine learning](/cheat-sheet/#term-machine-learning). [@google-supervised-learning]
 
 Our small model remembers the most common label for each color. When two labels tie, it uses Keep. The ticket number helps you pick a row to edit.
 
