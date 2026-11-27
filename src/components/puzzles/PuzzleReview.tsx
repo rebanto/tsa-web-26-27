@@ -35,10 +35,10 @@ export function PuzzleReview({ puzzle, attempt, averageMs, sources, evidence, at
 
   return (
     <section aria-labelledby="pz-review-title" className="flex flex-col gap-6">
-      <div className={cn("flex flex-wrap items-center justify-between gap-4 rounded-xl p-5", attempt.correct ? "bg-ok-wash" : "bg-bad-wash")}>
-        <div className="flex items-center gap-4">
+      <div className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl p-5 sm:gap-4", attempt.correct ? "bg-ok-wash" : "bg-bad-wash")}>
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <span aria-hidden="true" className={cn(
-            "inline-flex size-12 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white dark:text-black",
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-full text-xl font-bold text-white sm:size-12 sm:text-2xl dark:text-black",
             attempt.correct ? "bg-ok" : "bg-bad", fresh && "animate-pop",
           )}>{attempt.correct ? "✓" : "✗"}</span>
           <div className="flex flex-col gap-0.5">

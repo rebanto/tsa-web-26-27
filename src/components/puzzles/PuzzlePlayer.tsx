@@ -195,4 +195,3 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
     </div>
   );
 }
-

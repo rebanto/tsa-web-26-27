@@ -141,7 +141,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
             {i > 0 && <span aria-hidden="true" className="h-px w-6 bg-border-strong" />}
             <span aria-hidden="true" className={cn(
               "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
-              step.done ? "bg-reward text-white dark:text-black" : stage === step.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+              step.done ? "bg-reward-wash text-reward-ink" : stage === step.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
             )}>{step.done ? "✓" : i + 1}</span>
             {step.name}
             {step.done && <span className="sr-only"> (done)</span>}
@@ -208,8 +208,8 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
           )}
           {taught.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={buttonVariants({ variant: "ghost", size: "sm" })} ref={undoRef} onClick={undo}><Undo2 aria-hidden="true" />Undo last</button>
-              <Button variant="ghost" size="sm" onClick={reset}><RotateCcw aria-hidden="true" />Start over</Button>
+              <button type="button" className={buttonVariants({ variant: "ghost" })} ref={undoRef} onClick={undo}><Undo2 aria-hidden="true" />Undo last</button>
+              <Button variant="ghost" onClick={reset}><RotateCcw aria-hidden="true" />Start over</Button>
             </div>
           )}
         </section>

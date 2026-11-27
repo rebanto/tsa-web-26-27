@@ -116,7 +116,7 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
       {ONLINE_BOARDS ? <div role="tablist" aria-label="Leaderboard audience" className="flex gap-2">
         {tabs.map((name, i) => <button type="button" role="tab" key={name} id={id + name} aria-selected={tab === name}
           aria-controls={id + "-panel"} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)}
-          className={cn(textClass.chip, "aria-selected:border-foreground aria-selected:bg-foreground aria-selected:text-background")}
+          className={cn(textClass.chip, "aria-selected:border-primary aria-selected:bg-primary-wash aria-selected:text-primary")}
           onKeyDown={(e) => {
             const next = { ArrowRight: (i + 1) % 3, ArrowLeft: (i + 2) % 3, Home: 0, End: 2 }[e.key];
             if (next === undefined) return;

@@ -19,7 +19,7 @@ export const textClass = {
   link: "font-semibold text-primary no-underline underline-offset-4 hover:underline",
   /** A pill that toggles (aria-pressed) — filters and choices. */
   chip:
-    "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-muted-foreground transition-colors duration-[120ms] hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary-wash aria-pressed:text-primary",
+    "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-muted-foreground transition-colors duration-[120ms] hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary-wash aria-pressed:text-primary pointer-fine:h-10",
   /** A big stat number (XP, score, rating). */
   stat: "text-3xl font-bold tracking-[-0.02em] tabular-nums text-foreground",
   statLabel: "text-sm text-muted-foreground",
