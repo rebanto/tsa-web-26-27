@@ -97,6 +97,16 @@ try {
     }
   }
 
+  await page.evaluate(() => globalThis.localStorage.setItem("progress:v1", JSON.stringify({
+    version: 1,
+    active: "mine",
+    events: [{ type: "lesson.completed", at: Date.now(), lessonId: "f1-rules-learned-eras", section: "fundamentals" }],
+  })));
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.waitForSelector('[data-index-card="f1-rules-learned-eras"][data-state="done"]');
+  assert.equal(await page.$eval("[data-index-done]", (count) => count.textContent.trim()), "1");
+  assert.equal(await page.$eval("[data-index-start]", (link) => link.pathname), "/fundamentals/f2-train-and-break/");
+
   await page.setJavaScriptEnabled(false);
   await page.goto(url, { waitUntil: "networkidle0" });
   await verifyIndex(page, 360);
@@ -104,6 +114,8 @@ try {
   assert.equal((await page.$$("#course-map-static details")).length, 7);
   const branch = await page.$("#course-map-static summary::-p-text(Machine Learning)");
   assert.ok(branch);
+  await branch.evaluate((summary) => summary.scrollIntoView({ block: "center" }));
+  if (await branch.evaluate((summary) => summary.parentElement.open)) await branch.tap();
   await branch.tap();
   assert.equal(await branch.evaluate((summary) => summary.parentElement.open), true);
   assert.equal(await page.$eval('#course-map-static [data-course="classification"] a', (link) => link.getAttribute("href")),

@@ -97,24 +97,26 @@ export function CourseMap({ lessons, staticMap = false }: { lessons: AtlasLesson
             </li>
           ))}
         </ul>
-      ) : <Tabs defaultValue={featured}>
-        <TabsList aria-label="Curriculum branches">
-          {BRANCHES.map((branch) => {
-            const summary = atlasBranchSummary(branch.id, lessons, events, true);
-            return (
-              <TabsTrigger key={branch.id} value={branch.id}>
-                {branch.title}
-                <span className="tabular-nums opacity-70">{summary.lessons}</span>
-              </TabsTrigger>
-            );
-          })}
-        </TabsList>
-        {BRANCHES.map((branch) => (
-          <TabsContent key={branch.id} value={branch.id} className="rounded-xl bg-card px-4 pb-2 pt-4 shadow-card sm:px-6">
-            {branchTopics(branch)}
-          </TabsContent>
-        ))}
-      </Tabs>}
+      ) : (
+        <Tabs defaultValue={featured}>
+          <TabsList aria-label="Curriculum branches">
+            {BRANCHES.map((branch) => {
+              const summary = atlasBranchSummary(branch.id, lessons, events, true);
+              return (
+                <TabsTrigger key={branch.id} value={branch.id}>
+                  {branch.title}
+                  <span className="tabular-nums opacity-70">{summary.lessons}</span>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+          {BRANCHES.map((branch) => (
+            <TabsContent key={branch.id} value={branch.id} className="rounded-xl bg-card px-4 pb-2 pt-4 shadow-card sm:px-6">
+              {branchTopics(branch)}
+            </TabsContent>
+          ))}
+        </Tabs>
+      )}
     </section>
   );
 }
