@@ -1,19 +1,22 @@
 ---
 /**
- * Ethics case 6: an itemized receipt. The page is the receipt: a paper slip
- * with every energy estimate and every account rule as a sourced, dated line,
- * then the fine print (why the costs differ) and two decisions to sign off on.
+ * Ethics case 6: the energy and privacy receipt. Every energy estimate and
+ * every account rule is a sourced, dated line. Then why the costs differ, and
+ * two choices to rule on.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { E6Receipt } from "../../figures/E6Receipt";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import CaseClose from "../../components/ethics/CaseClose.astro";
+import LessonHead from "../../components/experience/LessonHead.astro";
+import CaseFile from "../../components/experience/CaseFile.astro";
+import ProseBlock from "../../components/experience/ProseBlock.astro";
+import Stage from "../../components/experience/Stage.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
-import "../../styles/ethics-case.css";
-import "../../styles/e6-receipt-case.css";
+import "../../styles/lesson-experience.css";
+import "../../styles/receipt.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 interface Props {
@@ -26,60 +29,34 @@ interface Props {
 const { lesson, all, url, previous, next } = Astro.props;
 const steps = caseSteps(await Astro.slots.render("default"), lesson);
 const [costs, read, video, chats] = steps;
-const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
-const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 ---
 
-<article class="case-page e6" data-case={lesson.id}>
-  <div class="e6-layout">
-    <div class="e6-side">
-      <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
-      <h1>{lesson.title}</h1>
-      {costs && <div class="case-page-prose e6-side__lede" set:html={costs.html} />}
-      {lesson.predict && lesson.predictChoices && (
-        <div class="e6-predict"><PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} /></div>
-      )}
-      {read?.before && (
-        <div class="e6-how">
-          <h2>{read.title}</h2>
-          <div class="case-page-prose" set:html={read.before} />
-        </div>
-      )}
-    </div>
+<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
+  <LessonHead title={lesson.title} intro={costs?.html}>
+    <CaseFile slot="case" rows={[
+      { label: "Cost 1", value: "Electricity for each answer" },
+      { label: "Cost 2", value: "What happens to your chats" },
+      { label: "Your job", value: "Decide before you generate, and before you paste" },
+    ]} />
+    {lesson.predict && lesson.predictChoices && (
+      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+    )}
+  </LessonHead>
 
-    <div class="e6-paper" role="region" aria-label="The receipt">
-      <header class="e6-paper__head">
-        <p class="e6-paper__store">Show Your Work</p>
-        <p class="e6-paper__title">Energy &amp; privacy receipt</p>
-        <p class="e6-paper__meta">Every line has a source and a date</p>
-      </header>
-      <E6Receipt client:visible />
-      {lesson.figure.howItWorks && <p class="details-row"><DetailsLink to="details-how">How this works</DetailsLink></p>}
-      <p class="e6-paper__foot">Keep this receipt. Policies change.</p>
-    </div>
-  </div>
+  <ProseBlock id="e6-read" title={read?.title} html={read?.before} />
+  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+    <E6Receipt client:visible />
+  </Stage>
+  {read?.after && <ProseBlock html={read.after} />}
 
-  {read?.after && <div class="case-page-prose" set:html={read.after} />}
+  <ProseBlock id="e6-video" title={video?.title} html={video?.html} />
+  <ProseBlock id="e6-chats" title={chats?.title} html={chats?.html} />
 
-  <section class="e6-fine" aria-label="The fine print">
-    <h2 class="e6-fine__title">The fine print</h2>
-    <div class="e6-fine__cols">
-      {[video, chats].map((step) => step && (
-        <div class="e6-fine__item">
-          <h3>{step.title}</h3>
-          <div class="case-page-prose" set:html={step.html} />
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="e6-sign" aria-labelledby="e6-sign-title">
-    <p class="case-page-kicker">Sign off</p>
-    <h2 id="e6-sign-title">Two choices before you generate or paste</h2>
+  <ProseBlock id="e6-sign" title="Two choices before you generate or paste">
     <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
       allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["Choice 1 · Slide pictures", "Choice 2 · Your personal essay"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </section>
+      labels={["Slide pictures", "Your personal essay"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+  </ProseBlock>
 
   <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before you generate, and before you paste" />
 </article>

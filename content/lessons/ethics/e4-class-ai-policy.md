@@ -61,7 +61,7 @@ terms: ["Five Ethical Lenses", "AI disclosure (MLA and APA)"]
 
 <!-- step: Pick the skill to protect -->
 
-Imagine your class allows AI for brainstorming. A student turns in a lab report with an AI disclosure, citations and measurements. What evidence would show that the student practiced the skill the lab was meant to teach?
+Imagine your class allows AI for brainstorming. A student turns in a lab report with an AI disclosure, citations and measurements. What evidence would show they practiced the skill the lab was meant to teach?
 
 <!-- step: Test your rules -->
 
@@ -73,10 +73,10 @@ Imagine your class allows AI for brainstorming. A student turns in a lab report 
 
 <!-- step: Check what the rules miss -->
 
-A language model can generate a confident claim with a plausible citation. Trace the claim to a source and check what it says. When a tool receives information about classmates, the way it handles that data depends on the service.[@nist-genai-profile-2024]
+A language model can generate a confident claim with a plausible citation. Trace the claim to a source and check what it says. When a tool receives information about classmates, how it handles that data depends on the service.[@nist-genai-profile-2024]
 
-Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to weigh who benefits, who bears the costs, and whose information is involved. UNESCO's student framework puts this kind of critical judgment at the center of AI literacy.[@unesco-student-ai-framework-2024]
+Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to weigh who benefits, who bears the costs, and whose information is involved. UNESCO's student framework puts this kind of judgment at the center of AI literacy.[@unesco-student-ai-framework-2024]
 
 <!-- step: Bring a draft to class -->
 
-A disclosure can say what help you used and what you checked. Use the style examples to start your own note.[@mla-ai-disclosure][@apa-ai-disclosure] Take your draft to class and ask what evidence students could reasonably provide under the rules.
+A disclosure can say what help you used and what you checked. Use the style examples to start your own note.[@mla-ai-disclosure][@apa-ai-disclosure] Take your draft to class. Ask what evidence students could reasonably provide under the rules.

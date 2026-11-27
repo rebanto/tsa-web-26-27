@@ -1,4 +1,4 @@
-/* E6 figure 4.16: the energy and privacy receipt, printed as one long paper receipt. Built at 360px first. */
+/* E6 figure: the energy and privacy receipt, as itemized rows with a source on each line. Built at 360px first. */
 .receipt {
   display: grid;
   gap: var(--space-4);
@@ -7,14 +7,8 @@
 .receipt__part { display: grid; gap: var(--space-3); min-width: 0; }
 .receipt__title {
   margin: 0;
-  padding-block: var(--space-2);
-  border-block: 1px dashed var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label);
-  text-align: center;
-  text-transform: uppercase;
+  font-size: var(--step-1);
+  font-weight: 600;
 }
 .receipt__lead,
 .receipt__measured { margin: 0; }
@@ -35,10 +29,8 @@
 .receipt__filter legend {
   float: left;
   margin-inline-end: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font-size: var(--step--1);
+  font-weight: 600;
   color: var(--ink-muted);
 }
 .receipt__filter label {
@@ -48,14 +40,17 @@
   min-height: var(--tap);
   min-width: var(--tap);
   padding: 0 var(--space-3);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius-1);
-  font-family: var(--font-mono);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--paper-raised);
   font-size: var(--step--1);
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--duration-1) var(--ease-out), border-color var(--duration-1) var(--ease-out);
 }
+.receipt__filter label:hover { border-color: var(--control); }
 .receipt__filter input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.receipt__filter label:has(input:checked) { background: var(--ink); color: var(--paper); }
+.receipt__filter label:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); color: var(--accent); }
 .receipt__filter label:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
 .receipt__cols {
@@ -63,10 +58,9 @@
   justify-content: space-between;
   margin: var(--space-2) 0 0;
   padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--ink);
-  font-size: var(--step--2);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  border-bottom: 1px solid var(--rule-strong);
+  color: var(--ink-muted);
+  font-size: var(--step--1);
 }
 
 /* Energy: one line per published estimate, all on the same log scale. */
@@ -75,7 +69,7 @@
   display: grid;
   gap: var(--space-1);
   padding-block: var(--space-2) var(--space-3);
-  border-bottom: 1px dashed var(--rule-strong);
+  border-bottom: 1px solid var(--rule);
 }
 .receipt__track { transition: opacity var(--duration-2) var(--ease); }
 /* Other tasks' lines step back, but their text keeps AA contrast: only the bar fades. */
@@ -97,16 +91,13 @@
 .receipt__name::after {
   content: "Read what it measured +";
   font-weight: 400;
-  font-size: var(--step--2);
+  font-size: var(--step--1);
   color: var(--accent);
 }
 .receipt__item[open] .receipt__name::after { content: "Hide details −"; }
 .receipt__by {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
+  font-size: var(--step--1);
   font-weight: 400;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
   color: var(--ink-muted);
 }
 .receipt__leader { display: none; }
@@ -157,16 +148,16 @@
 .receipt__tear {
   height: 0;
   margin: var(--space-3) 0;
-  border-top: 2px dashed var(--ink);
+  border-top: 1px solid var(--rule);
 }
 
 /* Data: one card per account type. */
-.receipt__card { display: grid; gap: var(--space-2); padding-block: var(--space-3); border-top: 1px dashed var(--rule-strong); }
-.receipt__plan { margin: 0; font-size: var(--step-0); }
+.receipt__card { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: 0.875rem; background: var(--paper-raised); box-shadow: var(--shadow-card); }
+.receipt__plan { margin: 0; font-size: var(--step-0); font-weight: 600; }
 .receipt__plan-name { display: block; font-weight: 400; color: var(--ink-muted); font-size: var(--step--1); }
 .receipt__facts { margin: 0; display: grid; gap: var(--space-2); }
 .receipt__fact { display: grid; gap: var(--space-1); }
-.receipt__fact dt { font-family: var(--font-mono); font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--ink-muted); }
+.receipt__fact dt { font-size: var(--step--1); color: var(--ink-muted); }
 .receipt__fact dd { margin: 0; }
 .receipt__fact[data-unknown] dd { font-style: italic; color: var(--ink-muted); }
 .receipt__pages { margin: 0; padding: 0; list-style: none; }
