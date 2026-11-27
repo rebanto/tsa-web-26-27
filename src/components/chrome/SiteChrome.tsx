@@ -89,6 +89,12 @@ export function ProgressChip({ siteLessons, initialEvents }: { siteLessons: Site
   );
 }
 
+/**
+ * The account in the header. There is no server account: a first visit opens
+ * as the browser-local "Demo Student" (src/core/demo-progress.ts). Reset demo
+ * restores that history; Start fresh empties it and continues as a guest.
+ * Both ask once before replacing what this browser has saved.
+ */
 export function AccountMenu() {
   const demo = useDemoAccount();
   const name = demo ? "Demo Student" : "Guest";
@@ -118,45 +124,51 @@ export function AccountMenu() {
   const reset = () => {
     const seed = confirm === "demo";
     getClientStore().resetAccount(seed);
-    setMessage(seed ? "Demo progress restored." : "Guest progress is ready.");
+    setMessage(seed ? "Demo progress restored." : "Started fresh as a guest.");
     close();
   };
 
-  const item = "w-full justify-start";
+  const item = cn(buttonVariants({ variant: "ghost" }), "w-full justify-start px-3 font-normal");
   return (
-    <details
-      className="relative"
-      ref={menu}
-      onToggle={(event) => { if (!event.currentTarget.open) setConfirm(null); }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && menu.current?.open) {
-          event.stopPropagation();
-          close();
-        }
-      }}
-    >
-      <summary
-        ref={trigger}
-        aria-label={`Account: ${name}`}
-        className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full bg-muted text-sm font-bold hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:size-10 [&::-webkit-details-marker]:hidden"
+    <>
+      <details
+        className="relative"
+        ref={menu}
+        data-account-menu
+        onToggle={(event) => { if (!event.currentTarget.open) setConfirm(null); }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && menu.current?.open) {
+            event.stopPropagation();
+            close();
+          }
+        }}
       >
-        <span aria-hidden="true">{demo ? "DS" : "G"}</span>
-      </summary>
-      <div className="absolute end-0 top-full z-50 mt-2 grid w-60 gap-2 rounded-xl bg-card p-3 shadow-float">
-        <p className="px-4 font-bold">{name}</p>
-        <hr className="border-border" />
-        {confirm ? <>
-          <p className="px-4 text-sm text-muted-foreground">This replaces progress saved in this browser.</p>
-          <Button variant="outline" ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</Button>
-          <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
-        </> : <>
-          <a className={cn(buttonVariants({ variant: "ghost" }), item)} href="/progress/">View progress</a>
-          <Button className={item} variant="ghost" onClick={() => setConfirm("demo")}>Reset demo</Button>
-          <Button className={item} variant="ghost" onClick={() => setConfirm("guest")}>Start fresh</Button>
-        </>}
-      </div>
+        <summary
+          ref={trigger}
+          aria-label={`Account: ${name}`}
+          className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:size-10 [&::-webkit-details-marker]:hidden"
+        >
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-primary-wash text-xs font-bold text-primary">{demo ? "DS" : "G"}</span>
+        </summary>
+        <div className="absolute end-0 top-full z-50 mt-2 flex w-64 animate-fade-up flex-col gap-1 rounded-xl bg-card p-2 text-sm shadow-float">
+          <div className="flex flex-col px-3 py-2">
+            <span className="font-semibold text-foreground">{name}</span>
+            <span className="text-muted-foreground">{demo ? "Demo account in this browser" : "Not signed in. Saved in this browser"}</span>
+          </div>
+          <div className="mx-1 h-px bg-border" />
+          {confirm ? <div className="flex flex-col gap-2 p-2">
+            <p className="text-muted-foreground">{confirm === "demo" ? "This replaces your progress with the demo’s." : "This clears all progress in this browser."}</p>
+            <Button variant="outline" ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</Button>
+            <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
+          </div> : <>
+            <a className={item} href="/progress/">View progress</a>
+            <button type="button" className={item} onClick={() => setConfirm("demo")}>Reset demo</button>
+            <button type="button" className={item} onClick={() => setConfirm("guest")}>Start fresh</button>
+          </>}
+        </div>
+      </details>
       <span role="status" className="sr-only">{message}</span>
-    </details>
+    </>
   );
 }
 
