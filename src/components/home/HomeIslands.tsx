@@ -96,18 +96,18 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
             >
               {entry.groups.map((group, g) => (
-                <li key={group.title ?? g} className={cn("flex min-w-0 gap-x-3 gap-y-1.5", grouped ? "flex-col sm:flex-row sm:items-center" : "items-center")}>
+                <li key={group.title ?? g} className="flex min-w-0 items-center gap-3">
                   {group.title && (
-                    <span className="w-36 shrink-0 truncate text-sm text-muted-foreground">
+                    <span className="w-[7.5rem] shrink-0 truncate text-[0.8125rem] text-muted-foreground sm:w-36 sm:text-sm">
                       {group.title}
                       <span className="sr-only">: {group.lessons.length} lessons</span>
                     </span>
                   )}
-                  <span className="flex flex-wrap gap-1.5" aria-hidden="true">
+                  <span className="flex flex-wrap gap-1 sm:gap-1.5" aria-hidden="true">
                     {group.lessons.map((lesson) => (
                       <span
                         key={lesson.id}
-                        className={cn("home-dot size-3 rounded-full", done.has(lesson.id) ? "bg-reward" : "bg-foreground/15")}
+                        className={cn("home-dot size-2.5 rounded-full sm:size-3", done.has(lesson.id) ? "bg-reward" : "bg-foreground/15")}
                         style={{ "--d": dot++ } as CSSProperties}
                       />
                     ))}

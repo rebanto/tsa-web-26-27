@@ -46,7 +46,7 @@ if (root) {
       else lessonLink?.removeAttribute("aria-current");
       if (isNext) {
         nextLink = lessonLink;
-        nextIndex = i + 1;
+        nextIndex = Number(card.dataset.number ?? i + 1);
       }
     });
 
