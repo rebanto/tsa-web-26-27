@@ -33,7 +33,7 @@ function LogisticDemo({ locked }: DemoProps) {
 
 function TreeBranch({ tree }: { tree: Tree }) {
   if (tree.kind === "leaf") {
-    return <>{crowd[tree.label]} ({tree.size - tree.positive} quiet, {tree.positive} busy)</>;
+    return <>→ {crowd[tree.label]} ({tree.size - tree.positive} quiet, {tree.positive} busy)</>;
   }
   return (
     <ul>
@@ -78,9 +78,9 @@ function NeighborsDemo({ locked }: DemoProps) {
         </select>
       </label>
       <p role="status"><strong>{genre[label]}</strong> wins with {negative} mystery and {positive} adventure votes.</p>
-      <table className="table">
+      <table className="table" style={{ overflowWrap: "normal" }}>
         <caption className="visually-hidden">Example books ranked by distance from 100 pages</caption>
-        <thead><tr><th scope="col" className="num">Pages</th><th scope="col">Genre</th><th scope="col" className="num">Page gap</th><th scope="col">Votes?</th></tr></thead>
+        <thead><tr><th scope="col" className="num">Pages</th><th scope="col">Genre</th><th scope="col" className="num">Gap</th><th scope="col">Votes</th></tr></thead>
         <tbody>
           {ranked.map(({ x, label, distance }, i) => (
             <tr key={x}><td className="num">{x}</td><td>{genre[label]}</td><td className="num">{distance}</td><td>{i < k ? "Yes" : "No"}</td></tr>
