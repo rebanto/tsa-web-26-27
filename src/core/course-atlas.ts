@@ -74,15 +74,15 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("object-detection", "Object Detection", "computer-vision", "Distinguish assigning an image label from locating objects.", "f31-object-detection"),
 
   course("search", "Search algorithms", "search-planning", "Compare strategies for exploring possible solutions.", "f10-search"),
-  course("heuristics", "Heuristics", "search", "Test how an estimate changes a search's choices."),
-  course("planning", "Planning", "search-planning", "Construct a sequence of actions toward a goal."),
-  course("game-search", "Game trees", "search-planning", "Explore choices and responses in a small game."),
+  course("heuristics", "Heuristics", "search", "Test how an estimate changes a search's choices.", "f32-heuristics"),
+  course("planning", "Planning", "search-planning", "Construct a sequence of actions toward a goal.", "f33-planning"),
+  course("game-search", "Game trees", "search-planning", "Explore choices and responses in a small game.", "f34-game-trees"),
 
-  course("validation", "Validation & test sets", "evaluation", "Separate model development from evidence about new examples."),
-  course("overfitting", "Overfitting & generalization", "evaluation", "Compare training performance with performance on unseen examples."),
+  course("validation", "Validation & test sets", "evaluation", "Separate model development from evidence about new examples.", "f35-validation"),
+  course("overfitting", "Overfitting & generalization", "evaluation", "Compare training performance with performance on unseen examples.", "f36-overfitting"),
   course("metrics", "Accuracy & error types", "evaluation", "Compare mistakes that an overall accuracy can hide.", "f11-error-types"),
-  course("data-leakage", "Data leakage", "validation", "Find information that would not be available at prediction time."),
-  course("robustness", "Robustness", "evaluation", "Test how a model behaves when the inputs change."),
+  course("data-leakage", "Data leakage", "validation", "Find information that would not be available at prediction time.", "f37-data-leakage"),
+  course("robustness", "Robustness", "evaluation", "Test how a model behaves when the inputs change.", "f38-robustness"),
 ];
 
 export function courseChildren(id: string, courses = FUNDAMENTALS_COURSES): AtlasCourse[] {

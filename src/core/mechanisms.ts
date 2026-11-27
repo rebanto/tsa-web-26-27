@@ -67,4 +67,11 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "anomaly-detection": "Anomaly scores and cutoffs",
   "reward-policy": "Rewards and policies",
   "exploration-exploitation": "Exploration and exploitation",
+  heuristics: "Weighting heuristic estimates in search",
+  planning: "Planning with actions and goals",
+  "game-search": "Game trees and minimax",
+  validation: "Validation and test sets",
+  overfitting: "Overfitting and generalization",
+  "data-leakage": "Data leakage",
+  robustness: "Robustness to changed inputs",
 };

@@ -68,6 +68,13 @@ export const MECHANISMS = [
   "anomaly-detection",
   "reward-policy",
   "exploration-exploitation",
+  "heuristics",
+  "planning",
+  "game-search",
+  "validation",
+  "overfitting",
+  "data-leakage",
+  "robustness",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;

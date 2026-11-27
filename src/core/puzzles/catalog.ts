@@ -30,6 +30,7 @@ import { TOKEN_TAX_PASSAGE, mostTokens, tokenTaxRow } from "../../figures/tokeni
 import tokenTax from "../../fixtures/token-tax.json";
 import { recordedOutput } from "../recorded";
 import { PuzzleCatalog, sortAnswer, type Puzzle, type PuzzleSummary } from "./schema";
+import { SEARCH_EVAL_PUZZLES } from "./search-eval-puzzles";
 
 const F1 = "/fundamentals/f1-rules-learned-eras/";
 const F2 = "/fundamentals/f2-train-and-break/";
@@ -1384,6 +1385,7 @@ const entries: Puzzle[] = [
     hint: "What evidence shows what was observed, and what evidence supports why it happened?",
     lesson: E4, sources: ["nist-genai-profile-2024", "mla-ai-disclosure"],
   },
+  ...SEARCH_EVAL_PUZZLES,
 ];
 
 export const puzzleCatalog = PuzzleCatalog.parse(entries);
