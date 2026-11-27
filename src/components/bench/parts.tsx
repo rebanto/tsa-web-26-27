@@ -3,16 +3,22 @@
  * and the local notebook record. All numbers come from src/core/bench/teach.ts.
  */
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { clues, LABEL_NAME, odds, type Clue, type Label, type Model, type QuizResult } from "../../core/bench/teach";
 
 export const LABEL_MARK: Record<Label, string> = { pos: "+", neg: "−" };
 
-/** A label as text with its shape mark, so it never relies on color. */
-export function LabelTag({ label, children }: { label: Label; children?: ReactNode }) {
+/** A label as text with its shape mark, so it never relies on color. Gray only: labels are data, not status. */
+export function LabelTag({ label, children }: { label: Label | null; children?: ReactNode }) {
   return (
-    <span className="bn-label" data-label={label}>
-      <span aria-hidden="true" className="bn-label__mark">{LABEL_MARK[label]}</span>
-      {children ?? LABEL_NAME[label]}
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold leading-5",
+        label === "pos" ? "bg-foreground text-background" : "border border-border-strong text-foreground",
+      )}
+    >
+      {label && <span aria-hidden="true" className="font-bold">{LABEL_MARK[label]}</span>}
+      {children ?? (label ? LABEL_NAME[label] : "Can't decide")}
     </span>
   );
 }
@@ -24,7 +30,7 @@ function clueText(clue: Clue) {
 
 /**
  * The model's strongest clues as a diverging bar chart, with every value also
- * written out as text. Bars use the accent for Positive and ink for Negative,
+ * written out as text. Positive bars are solid ink, Negative bars are gray,
  * plus the + and − marks, so color is never the only signal.
  */
 export function ClueChart({ model, limit = 6, caption, highlight = [] }: {
@@ -36,23 +42,30 @@ export function ClueChart({ model, limit = 6, caption, highlight = [] }: {
   const list = clues(model).slice(0, limit);
   const max = Math.max(1, ...list.map((c) => Math.abs(c.weight)));
   return (
-    <figure className="bn-clues">
-      {caption && <figcaption className="bn-clues__caption">{caption}</figcaption>}
-      <ol className="bn-clues__list">
+    <figure className="flex min-w-0 flex-col gap-3">
+      {caption && <figcaption className="text-sm text-muted-foreground">{caption}</figcaption>}
+      <div className="flex justify-between text-xs font-semibold text-muted-foreground" aria-hidden="true">
+        <span>− Negative</span><span>Positive +</span>
+      </div>
+      <ol className="flex flex-col gap-3">
         {list.map((clue) => {
           const side = clue.weight > 0 ? "pos" : clue.weight < 0 ? "neg" : "none";
           const width = `${(Math.abs(clue.weight) / max) * 100}%`;
+          const flagged = highlight.includes(clue.word);
           return (
-            <li key={clue.word} className="bn-clue" data-side={side} data-flag={highlight.includes(clue.word) || undefined}>
-              <span className="bn-clue__word mono">{clue.word}</span>
-              <span className="bn-clue__track" aria-hidden="true">
-                <span className="bn-clue__half bn-clue__half--neg">{side === "neg" && <span className="bn-clue__bar" style={{ width }} />}</span>
-                <span className="bn-clue__half bn-clue__half--pos">{side === "pos" && <span className="bn-clue__bar" style={{ width }} />}</span>
+            <li key={clue.word} className="grid grid-cols-[minmax(4.5rem,auto)_1fr] items-center gap-x-3 gap-y-1">
+              <span className={cn("font-mono text-sm font-semibold text-foreground", flagged && "underline decoration-unsure decoration-wavy decoration-[1.5px] underline-offset-4")}>
+                {clue.word}
               </span>
-              <span className="bn-clue__value">
+              <span className="relative grid h-3 grid-cols-2" aria-hidden="true">
+                <span className="flex justify-end">{side === "neg" && <span className="block h-full rounded-l-sm bg-muted-foreground transition-[width] duration-200 ease-out" style={{ width }} />}</span>
+                <span className="flex">{side === "pos" && <span className="block h-full rounded-r-sm bg-foreground transition-[width] duration-200 ease-out" style={{ width }} />}</span>
+                <span className="absolute inset-y-[-3px] left-1/2 w-px bg-border-strong" />
+              </span>
+              <span className="col-start-2 text-xs tabular-nums text-muted-foreground">
                 {side !== "none" && <span aria-hidden="true">{side === "pos" ? "+ " : "− "}</span>}
-                {clueText(clue)}
-                <span className="bn-clue__counts"> · in {clue.pos} Positive, {clue.neg} Negative</span>
+                {clueText(clue)} · in {clue.pos} Positive, {clue.neg} Negative
+                {flagged && <span className="sr-only"> (a food word)</span>}
               </span>
             </li>
           );
@@ -70,25 +83,34 @@ export function JudgedReview({ result }: { result: QuizResult }) {
     .slice(0, 2);
   const unseen = [...new Set(verdict.evidence.filter((e) => e.reason === "unseen").map((e) => e.word))];
   return (
-    <li className="bn-judged" data-correct={correct}>
-      <span className="bn-judged__mark" aria-hidden="true">{correct ? "✓" : "✗"}</span>
-      <div className="bn-judged__body">
-        <p className="bn-judged__text">“{example.text}”</p>
-        <p className="bn-judged__call">
-          <span className="visually-hidden">{correct ? "Right. " : "Wrong. "}</span>
-          Model: {verdict.label ? <LabelTag label={verdict.label} /> : <span className="bn-label">Can't decide</span>}
-          <span className="bn-judged__truth"> · our label: {LABEL_NAME[example.label]}</span>
+    <li className="flex gap-3 border-b border-border py-3 last:border-b-0">
+      <ResultMark ok={correct} />
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-foreground">“{example.text}”</p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <span>Model:</span> <LabelTag label={verdict.label ?? null} />
+          <span>· ours: {LABEL_NAME[example.label]}</span>
         </p>
-        <p className="bn-judged__why">
+        <p className="text-sm text-muted-foreground">
           {deciding.length > 0
             ? <>Strongest clues: {deciding.map((e, i) => (
-              <span key={e.word}>{i > 0 && ", "}<span className="mono">{e.word}</span> ({odds(e.weight)} {e.weight > 0 ? "Positive" : "Negative"})</span>
+              <span key={e.word}>{i > 0 && ", "}<span className="font-mono">{e.word}</span> ({odds(e.weight)} {e.weight > 0 ? "Positive" : "Negative"})</span>
             ))}</>
             : verdict.label ? "No word pushed either way. The more common training label won." : "No word pushed either way, and both labels were taught equally often."}
-          {unseen.length > 0 && <> · never seen: {unseen.map((w, i) => <span key={w}>{i > 0 && ", "}<span className="mono">{w}</span></span>)}</>}
+          {unseen.length > 0 && <> · never seen: {unseen.map((w, i) => <span key={w}>{i > 0 && ", "}<span className="font-mono">{w}</span></span>)}</>}
         </p>
       </div>
     </li>
+  );
+}
+
+/** ✓ or ✗ in a status circle, with words for screen readers. Answers only. */
+export function ResultMark({ ok, className }: { ok: boolean; className?: string }) {
+  return (
+    <span className={cn("inline-flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-bold", ok ? "bg-ok-wash text-ok" : "bg-bad-wash text-bad", className)}>
+      <span aria-hidden="true">{ok ? "✓" : "✗"}</span>
+      <span className="sr-only">{ok ? "Right" : "Wrong"}</span>
+    </span>
   );
 }
 

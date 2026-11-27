@@ -1,4 +1,5 @@
 import type { PuzzleType } from "../../core/contracts/vocab";
+import { cn } from "@/lib/utils";
 
 /** One small line drawing per puzzle family. Decorative: the family name is always next to it. */
 const PATHS: Partial<Record<PuzzleType, string>> = {
@@ -14,8 +15,11 @@ const PATHS: Partial<Record<PuzzleType, string>> = {
   "trace-steps": "M4 19h5v-5h5V9h6M16 5l4 4-4 4",
 };
 
-export function PuzzleIcon({ type }: { type: PuzzleType }) {
+export function PuzzleIcon({ type, className }: { type: PuzzleType; className?: string }) {
   const path = PATHS[type];
   if (!path) return null;
-  return <svg className="pz-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>;
+  return (
+    <svg className={cn("size-5 shrink-0", className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75}
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>
+  );
 }
