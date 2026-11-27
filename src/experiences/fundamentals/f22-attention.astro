@@ -1,0 +1,13 @@
+---
+/** f22-attention: the shared short-lesson layout with its one figure (src/figures/F22Attention.tsx). */
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { F22Attention } from "../../figures/F22Attention";
+
+type Props = ComponentProps<typeof ShortLesson>;
+---
+
+<ShortLesson {...Astro.props}>
+  <slot />
+  <F22Attention slot="figure" client:visible />
+</ShortLesson>

@@ -1,0 +1,13 @@
+---
+/** f17-layers-activations: the shared short-lesson layout with its one figure (src/figures/F17Layers.tsx). */
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { F17Layers } from "../../figures/F17Layers";
+
+type Props = ComponentProps<typeof ShortLesson>;
+---
+
+<ShortLesson {...Astro.props}>
+  <slot />
+  <F17Layers slot="figure" client:visible />
+</ShortLesson>

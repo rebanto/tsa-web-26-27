@@ -51,4 +51,11 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "k-means": "K-means clustering",
   "error-types": "Error types and fair tests",
   embeddings: "Word vectors and embeddings",
+  activations: "Layers and activation functions",
+  "loss-landscape": "Loss curves and local minima",
+  depth: "Depth: layers that fold",
+  backpropagation: "Backpropagation and the chain rule",
+  transformer: "The Transformer pipeline",
+  attention: "Attention: queries, keys and values",
+  "reply-probability": "Likely text vs. checked facts",
 };

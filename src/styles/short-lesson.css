@@ -1,0 +1,79 @@
+/*
+ * Short Fundamentals lessons (F17–F23) and their figures. Generic on purpose:
+ * one column, one figure, shared tokens only, so the site-wide restyle can
+ * replace it in one place.
+ */
+.sl { max-width: var(--column); margin-inline: auto; }
+.sl__head { margin-bottom: var(--space-5); }
+.sl__step + .sl__step { margin-top: var(--space-6); }
+.sl__step h2 { margin: 0 0 var(--space-3); font-size: var(--step-2); line-height: var(--leading-heading); }
+.sl__predict { margin-block: var(--space-5); }
+.sl__figure { margin: var(--space-5) 0; padding: 0; }
+.sl__fig { margin: 0 0 var(--space-3); font-size: var(--step--1); color: var(--ink-muted); }
+.sl__how { margin: var(--space-3) 0 0; font-size: var(--step--1); }
+
+/* Figure parts */
+.slf { display: grid; gap: var(--space-4); min-width: 0; }
+.slf__controls { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: end; }
+.slf__controls > * { min-width: 0; }
+.slf__controls .segmented { min-width: min(100%, 16rem); }
+.slf__buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.slf__panels { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.slf__panel { margin: 0; min-width: 0; }
+.slf__panel figcaption, .slf__label { font-size: var(--step--1); font-weight: 650; margin: 0 0 var(--space-2); }
+.slf__note { margin: 0; font-size: var(--step--1); color: var(--ink-muted); }
+.slf__status { margin: 0; font-size: var(--step--1); }
+.slf__readout { margin: 0; font-size: var(--step--1); overflow-wrap: anywhere; }
+.slf__readout strong { font-weight: 650; }
+.slf__scroll { overflow-x: auto; max-width: 100%; }
+.slf__scroll:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.slf .table { font-size: var(--step--1); }
+.slf .table caption { text-align: left; font-size: var(--step--1); color: var(--ink-muted); padding-bottom: var(--space-2); }
+.slf .table tr[data-current] > * { background: var(--accent-wash); }
+.slf .slider { max-width: 22rem; }
+
+/* Charts: inline SVG, colors from tokens */
+.slc { display: block; width: 100%; height: auto; max-width: 26rem; overflow: visible; }
+.slc text { font-size: 11px; fill: var(--ink-muted); font-family: inherit; }
+.slc__frame { fill: none; stroke: var(--rule-strong); }
+.slc__grid { stroke: var(--rule); stroke-width: 1; }
+.slc__curve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.slc__guide { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.slc__accent { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.slc__yes { fill: var(--accent); }
+.slc__no { fill: var(--paper-raised); stroke: var(--ink-muted); stroke-width: 1.25; }
+.slc__cell { fill: var(--accent-wash); }
+.slc__probe { fill: none; stroke: var(--ink); stroke-width: 2; }
+.slc__dot { fill: var(--ink); }
+.slc__past { fill: var(--ink-muted); }
+.slc__edge { stroke: var(--rule-strong); stroke-width: 1.5; }
+.slc__node { fill: var(--paper-raised); stroke: var(--ink-muted); stroke-width: 1.5; }
+.slc__node--off { stroke-dasharray: 4 3; }
+
+/* Bars (probabilities, weights) start at zero */
+.slb { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.slb li { display: grid; grid-template-columns: minmax(4.5rem, auto) 1fr 3.75rem; gap: var(--space-2); align-items: center; font-size: var(--step--1); }
+.slb__track { height: 0.75rem; background: var(--paper-sunk); border-radius: 2px; overflow: hidden; }
+.slb__fill { display: block; height: 100%; background: var(--control); transition: width var(--duration-2, 200ms) var(--ease, ease); }
+.slb li[data-top] .slb__fill { background: var(--accent); }
+.slb__num { text-align: right; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .slb__fill { transition: none; } }
+
+/* Token chips */
+.slt { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.slt li, .slt button { font-family: var(--font-mono, monospace); font-size: var(--step--1); }
+.slt li > span, .slt button { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 var(--space-2); border: 1px solid var(--rule-strong); border-radius: 4px; background: var(--paper-raised); color: var(--ink); }
+.slt button { min-height: var(--tap); cursor: pointer; }
+.slt button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.slt button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+/* Pipeline stages (F21) */
+.slp { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: stage; }
+.slp > li { border-left: 2px solid var(--rule-strong); padding-left: var(--space-3); min-width: 0; }
+.slp > li[data-off] { opacity: 0.55; }
+.slp h3 { margin: 0 0 var(--space-2); font-size: var(--step-0); }
+
+/* Verdict (F23) */
+.slv { margin: 0; font-size: var(--step--1); }
+.slv[data-ok="true"] { color: var(--ok); }
+.slv[data-ok="false"] { color: var(--bad); }

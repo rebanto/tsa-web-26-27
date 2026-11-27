@@ -1,0 +1,13 @@
+---
+/** f19-deep-learning: the shared short-lesson layout with its one figure (src/figures/F19Depth.tsx). */
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { F19Depth } from "../../figures/F19Depth";
+
+type Props = ComponentProps<typeof ShortLesson>;
+---
+
+<ShortLesson {...Astro.props}>
+  <slot />
+  <F19Depth slot="figure" client:visible />
+</ShortLesson>

@@ -1,0 +1,81 @@
+---
+# cspell:ignore Telgarsky Montúfar
+id: f19-deep-learning
+section: fundamentals
+order: 19
+title: "Deep learning: what extra layers add"
+status: shipped
+predict: "Every layer has the same 2 ReLU neurons. One layer makes 2 straight pieces. How many straight pieces will 4 layers make?"
+predictChoices:
+  - label: "5"
+    reply: "Pick 4 layers and count the straight pieces, or read the table."
+  - label: "8"
+    reply: "Pick 2, 3 and then 4 layers. Watch how the count grows."
+  - label: "16"
+    reply: "Pick 4 layers and check the count under the chart."
+mechanisms: [depth]
+takeaway:
+  howItWorks: "Each layer works on the last layer’s output, so its folds multiply: two ReLU neurons per layer give 2, 4, 8, 16 pieces, while one wide layer adds only one bend per neuron."
+  so: "Depth lets a network build complex patterns from few parts, but it still has to learn them from data, so bigger isn’t automatically better."
+  sources: [goodfellow-bengio-courville-2016, montufar-2014]
+figure:
+  number: "4.42"
+  title: "Stacked folds"
+  interaction: experiment
+  composition: custom
+  component: F19Depth
+  demo: true
+  howItWorks:
+    summary: "The network, the chart and the piece counts all run in your browser (src/figures/f19-depth.ts). We picked the numbers by hand. Nothing is trained."
+    blocks:
+      - code: "fold(x) = 2 × ReLU(x) − 4 × ReLU(x − 0.5)\noutput = fold(fold(…fold(x)…))   one fold per layer"
+        lang: text
+        caption: "One layer is two ReLU neurons, ReLU(x) and ReLU(x − 0.5). The next layer takes 2 × the first minus 4 × the second. It follows the triangle-wave idea in Telgarsky (2016)."
+      - text: "The code counts pieces. It computes the output at 4,097 evenly spaced inputs from 0 to 1 and adds one each time the slope between neighbors changes. With k layers every bend falls on a multiple of 1/2ᵏ, which is one of those inputs, so the count is exact."
+      - text: "One layer of n ReLU neurons on one input adds up n parts that each bend once, where that neuron’s sum crosses 0. So it bends at most n times and has at most n + 1 straight pieces. This is our own working. The tests check it on 200 random one-layer networks."
+  config: {}
+checks:
+  - id: f19-check-wide
+    type: multiple-choice
+    prompt: "One layer of ReLU neurons gets a single input. It has 6 neurons. What’s the most straight pieces its output can have?"
+    payload:
+      options:
+        - "7"
+        - "12"
+        - "64"
+      answer: 0
+    explanation: "Each neuron bends the output at most once, where its sum crosses 0. Six bends split the line into at most 7 pieces. Stacking those 6 neurons as 3 layers of 2 gives 8."
+    sources: [goodfellow-bengio-courville-2016]
+  - id: f19-check-why
+    type: multiple-choice
+    prompt: "Why do the deep network’s pieces double with each layer?"
+    payload:
+      options:
+        - "Each layer folds the last layer’s output, so every piece gets folded again"
+        - "Each layer adds two neurons, and each neuron adds one piece"
+        - "Later layers use a stronger activation than earlier ones"
+      answer: 0
+    explanation: "Every layer is the same fold. It works on the zigzag the last layer made, so each piece becomes two. Adding one piece per neuron is what a single wide layer does."
+    sources: [goodfellow-bengio-courville-2016, montufar-2014]
+sources: [goodfellow-bengio-courville-2016, montufar-2014, telgarsky-2016]
+terms: [Deep learning]
+---
+
+<!-- step: Deep means many layers -->
+
+[Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] Why not one very wide layer instead?
+
+Here every layer is the same two ReLU neurons from [Layers & activations](/fundamentals/f17-layers-activations/). Together they fold the numbers from 0 to 1 in half: 0 stays 0, 0.5 goes to 1, and 1 goes back to 0. The next layer folds that result again.
+
+<!-- figure -->
+
+<!-- step: Try it -->
+
+1. Pick 1, 2, 3, 4 and 5 layers. Count the peaks each time.
+2. Follow one input with the slider. Each layer’s output is the next layer’s input.
+
+<!-- step: Why depth helps -->
+
+Each fold doubles the straight pieces: 2, 4, 8, 16, 32. One layer of ReLU neurons on a single input can only bend once per neuron. To make 32 pieces in one layer, you’d need 31 neurons instead of 10. Researchers have proved that some patterns a deep network makes would need far more neurons in a single layer. [@montufar-2014] [@telgarsky-2016] [@goodfellow-bengio-courville-2016]
+
+We set these weights by hand. A real network has to find its weights by training, and a network that could draw a pattern may still fail to learn it from data. [@goodfellow-bengio-courville-2016]

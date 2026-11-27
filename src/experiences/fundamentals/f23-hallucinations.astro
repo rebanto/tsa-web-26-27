@@ -1,0 +1,48 @@
+---
+/**
+ * f23-hallucinations: the shared short-lesson layout with two recorded replies
+ * from Lesson 3. Each sits in its own ProvenanceCard (model, date, prompt), and
+ * its island multiplies the recorded token probabilities (src/figures/F23ReplyScore.tsx).
+ */
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import { recordedOutput } from "../../core/recorded";
+import { F23ReplyScore, type ReplyScoreProps } from "../../figures/F23ReplyScore";
+
+type Props = ComponentProps<typeof ShortLesson>;
+
+const replies: { id: string; verdict: ReplyScoreProps["verdict"] }[] = [
+  {
+    id: "f3-next-token-paris",
+    verdict: { ok: true, text: "True: Paris is the capital of France.", source: { href: "/references/#ville-de-paris-capital", label: "Ville de Paris" } },
+  },
+  {
+    id: "f3-next-token-mars",
+    verdict: { ok: false, text: "False: no one has walked on Mars. NASA calls it the only planet we know of inhabited entirely by robots.", source: { href: "/references/#nasa-mars-exploration", label: "NASA, Mars" } },
+  },
+];
+const cards = replies.map(({ id, verdict }) => {
+  const output = recordedOutput(id);
+  if (!output.logprobs) throw new Error(`${id}: F23 needs a recording with token probabilities.`);
+  const tokens = output.logprobs.map((position) => {
+    const p = position.logprob !== undefined ? Math.exp(position.logprob) : position.top.find((c) => c.token === position.token)?.p;
+    if (p === undefined) throw new Error(`${id}: no probability recorded for token "${position.token}".`);
+    return { token: position.token, p };
+  });
+  return { output, tokens, verdict };
+});
+---
+
+<ShortLesson {...Astro.props}>
+  <slot />
+  <div slot="figure" class="slf__panels">
+    {cards.map(({ output, tokens, verdict }) => (
+      <section class="slf__panel" aria-label={`Recorded reply to: ${output.prompt}`}>
+        <ProvenanceCard output={output} showPrompt hideOutput>
+          <F23ReplyScore client:visible tokens={tokens} verdict={verdict} />
+        </ProvenanceCard>
+      </section>
+    ))}
+  </div>
+</ShortLesson>
