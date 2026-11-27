@@ -51,7 +51,9 @@ sources: [qwen25-7b-instruct, transformers-text-generation-4573, openstax-elemen
 
 <!-- step: Play two rounds -->
 
-In golf, a low score wins. Here every character in a prompt is a stroke, including spaces. Choose the shortest prompt whose saved reply does the job. The goal changes between rounds, even though the equation stays the same.
+In golf, a low score wins. Here every character in a prompt is a stroke, including spaces.
+
+Choose the shortest prompt whose saved reply does the job. The goal changes between rounds, even though the equation stays the same.
 
 Start by looking for the steps to find the answer. Then look for a reply that also checks the answer by substitution. That means putting the value of x back into the original equation to see whether both sides are equal.[@openstax-elementary-algebra-2e]
 

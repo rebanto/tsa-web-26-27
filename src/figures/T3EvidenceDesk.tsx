@@ -48,7 +48,6 @@ function Evidence({ card }: { card: Card }) {
   const evidence = CARDS[card];
   return (
     <div className="ax-evidence">
-      <p className="ax-evidence__tag">Evidence</p>
       <h4>{evidence.title}</h4>
       {"body" in evidence ? (
         <>
@@ -130,7 +129,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
     <div className="ax">
       <div className="ax__specimen" ref={specimen}>
         <div className="ax__tray-head">
-          <p className="ax__tray-tag">Specimen · recorded answer</p>
+          <p className="ax__tray-tag">The recorded answer</p>
           <p className="ax__tally" role="status">
             <strong>{done.length}</strong> of {claims.length} claims examined
           </p>
@@ -149,10 +148,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
               <li key={claim.id} className="ax-claim" data-claim={claim.id} data-active={active === claim.id || undefined} data-status={decision?.submitted ? verdict.status : undefined}>
                 <div className="ax-claim__head">
                   <span className="ax-claim__n" aria-hidden="true">{index + 1}</span>
-                  <div>
-                    <p className="ax-claim__label">Claim {index + 1}</p>
-                    <h3 tabIndex={-1}>"{claim.text}"</h3>
-                  </div>
+                  <h3 tabIndex={-1}><span className="visually-hidden">Claim {index + 1}: </span>"{claim.text}"</h3>
                 </div>
                 <Evidence card={claim.card} />
                 {decision?.submitted && stamp ? (
@@ -189,7 +185,7 @@ export function T3EvidenceDesk({ claims, children }: { claims: [Claim, ...Claim[
         </ol>
         {done.length === claims.length && (
           <section className="ax__report" aria-label="Autopsy report">
-            <p className="ax__tray-tag">Autopsy report</p>
+            <h3 className="ax__tray-tag">Your results</h3>
             <p><strong>One answer, three kinds of claim.</strong> {claims.map((claim, index) => `Claim ${index + 1}: ${STAMPS[claim.verdict].label.toLowerCase()}.`).join(" ")} Your stamps matched {matched} of {claims.length}.</p>
           </section>
         )}

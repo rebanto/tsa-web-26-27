@@ -26,10 +26,10 @@ figure:
   config:
     steps:
       - heading: "Passenger asks about bereavement fares"
-        fact: "In November 2022, after their grandmother died, Jake Moffatt asked Air Canada's website chatbot about reduced fares for bereavement travel."
+        fact: "In November 2022, after their grandmother died, Jake Moffatt asked Air Canada's website chatbot about reduced bereavement fares."
         source: moffatt-v-air-canada-2024
       - heading: "The chatbot gives wrong instructions"
-        fact: "The chatbot said a traveler could request the reduced fare within 90 days of the ticket's issue date, even after flying. The page it linked to said the policy excluded requests made after travel."
+        fact: "The chatbot said travelers could request the reduced fare within 90 days of ticket issue, even after flying. The page it linked to said the policy excluded requests made after travel."
         source: moffatt-v-air-canada-2024
         decision:
           prompt: "Imagine you see both answers before paying. What do you do?"
@@ -79,24 +79,35 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Compare the airline's answers -->
 
-You're buying a ticket to get to a funeral. The chatbot says you can ask for a lower fare after you fly. Its link says the opposite. That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
+You're buying a ticket to get to a funeral. The chatbot says you can ask for a lower fare after you fly. The page it links to says otherwise.
+
+That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
+
+<!-- step: Enter the record -->
 
 1. Enter each exhibit into the record and compare the two instructions.
-2. Choose what you'd do before paying and read the trade-off.
+2. Choose what you'd do before paying, and read the trade-off.
 3. Enter the last exhibit to see what Moffatt did.
 
 <!-- figure -->
 
 <!-- step: Separate the answer from its cause -->
 
-The [decision](/references/#moffatt-v-air-canada-2024) records what the chatbot said and what happened to Moffatt. It leaves open how the chatbot produced the words.
+The [decision](/references/#moffatt-v-air-canada-2024) records what the chatbot said and what happened to Moffatt. It doesn't say how the chatbot produced the words.
 
-A support bot that predicts the next piece of text can put together a convincing policy answer without checking the policy. The passenger risks losing money by relying on the wrong instructions, whatever produced them.
+A support bot that predicts the next piece of text can write a convincing policy answer without checking the policy. Whatever produced the wrong instructions, the passenger risks losing money by relying on them.
 
 <!-- step: Replay the question -->
 
-Run Moffatt's question through four ways a support desk could work. One is what happened. Each of the others changes one thing. Watch what Moffatt would have on the screen when booking. Every step says whether it comes from the decision or is imagined.[@moffatt-v-air-canada-2024]
+Run Moffatt's question through four ways a support desk could work. One is what happened.[@moffatt-v-air-canada-2024] Each of the others changes one thing.
+
+Watch what Moffatt would see on screen while booking. Every step says whether it comes from the decision or is imagined.[@moffatt-v-air-canada-2024]
 
 <!-- step: Decide who should answer for it -->
 
-Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your call. Who saves time when a bot handles questions? Who loses money if the answer is wrong? What would help a passenger check the answer, and who can fix it when the policy changes?
+Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to make your call.
+
+- Who saves time when a bot handles questions?
+- Who loses money if the answer is wrong?
+- What would help a passenger check the answer?
+- Who can fix it when the policy changes?

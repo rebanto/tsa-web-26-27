@@ -136,7 +136,7 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
         </fieldset>
 
         <div className="policy-doc policy-print" aria-live="polite">
-          <p className="policy-doc__kicker">Draft · not yet adopted</p>
+          <p className="policy-doc__kicker">Draft, not adopted yet</p>
           <h3>Class AI policy</h3>
           <ol>
             {rules.map((rule, i) => (
@@ -162,7 +162,7 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
           ))}
         </ol>
         <article className="policy-test" aria-live="polite">
-          <p className="policy-test__kicker">Test {index + 1} of {scenarios.length} · touches §{clause + 1} {rules[clause]!.label}</p>
+          <p className="policy-test__kicker">Test {index + 1} of {scenarios.length}. Tests §{clause + 1}, {rules[clause]!.label}</p>
           <h4>{scenario.title}</h4>
           <p>{scenario.situation}</p>
           <p className="policy-test__stamp" data-allowed={enabled[scenario.rule] || undefined}>
@@ -175,7 +175,7 @@ export function ClassPolicy({ links }: { links: LessonLink[] }) {
               Flip §{clause + 1} to "{enabled[scenario.rule] ? rules[clause]!.no : rules[clause]!.yes}"
             </button>
             {index + 1 < scenarios.length && (
-              <button type="button" className="button" data-variant="primary" onClick={() => open(index + 1)}>Next test <span aria-hidden="true">→</span></button>
+              <button type="button" className="button" data-variant="primary" onClick={() => open(index + 1)}>Next test</button>
             )}
           </div>
           <ul className="policy-test__links">

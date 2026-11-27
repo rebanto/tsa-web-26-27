@@ -4,16 +4,17 @@
  * hole, and the parts of the recorded reply it bought light up. Then write your own
  * shortest prompt; a deterministic caddie checks whether it asks for each hole.
  */
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { caddie, HOLES, words, type GolfRound, type Hole } from "./t2-golf";
 
 interface Props {
-  rounds: GolfRound[];
+  rounds: (Omit<GolfRound, "reply"> & { spanHoles: Hole[] })[];
+  children: ReactNode;
 }
 
 type Focus = { kind: "hole"; hole: Hole } | { kind: "clause"; index: number } | null;
 
-export function PromptGolf({ rounds }: Props) {
+export function PromptGolf({ rounds, children }: Props) {
   const id = useId();
   const [pick, setPick] = useState(0);
   const [focus, setFocus] = useState<Focus>(null);
@@ -34,7 +35,7 @@ export function PromptGolf({ rounds }: Props) {
     }
     if (clause?.asks === "length") return `A word limit. This reply is ${round.replyWords} words.`;
     if (clause?.asks) {
-      const n = round.reply.filter((p) => p.hole === clause.asks).length;
+      const n = round.spanHoles.filter((hole) => hole === clause.asks).length;
       const goal = HOLES.find((h) => h.id === clause.asks)!.goal.toLowerCase();
       return `This clause asks for a reply that ${goal}. ${n} ${n === 1 ? "part" : "parts"} of the reply answer it.`;
     }
@@ -72,7 +73,7 @@ export function PromptGolf({ rounds }: Props) {
         })}
       </div>
 
-      <div className="golf__pair">
+      <div className="golf__pair" data-round={pick} data-lit={lit}>
         <div className="golf__prompt">
           <p className="golf__label">Prompt · {round.strokes} strokes</p>
           <p className="golf__clauses">
@@ -85,14 +86,7 @@ export function PromptGolf({ rounds }: Props) {
             })}
           </p>
         </div>
-        <div className="golf__reply" data-ai-example>
-          <p className="golf__label">Recorded reply · {round.replyWords} words</p>
-          <p className="golf__text mono">
-            {round.reply.map((piece, i) =>
-              piece.hole ? <mark key={i} className="golf__span" data-hole={piece.hole} data-lit={piece.hole === lit || undefined}>{piece.text}</mark> : <span key={i}>{piece.text}</span>,
-            )}
-          </p>
-        </div>
+        <div className="golf__reply">{children}</div>
       </div>
       <p className="golf__explain" role="status">{explain()}</p>
 

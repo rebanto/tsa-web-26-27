@@ -58,26 +58,32 @@ sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-
 
 <!-- step: Compare the prompts -->
 
-Both prompts ask the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20**.
+Can a chatbot help you learn to solve an equation? Every prompt here asks the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20**. Only the request changes.
 
-1. **Read the Weak and Strong prompts.** Look for the extra request.
-2. **Open each recorded reply.** Find what it says about the first step and how it checks the answer.
-3. **In Round 2, compare Coach and Shortcut.** See which reply leaves you a step to do.
+<!-- step: Read both replies -->
+
+1. **Read the Weak and Strong prompts.** Find the extra request.
+2. **Open each recorded reply.** Look at the first step and how it checks the answer.
+3. **In Round 2, compare Coach and Shortcut.** Which one leaves you a step to do?
 
 <!-- figure -->
 
+<!-- step: Play prompt golf -->
+
+Here, each word in the prompt counts as a stroke. Pick a prompt, then tap a clause or a hole to light up the part of the reply it bought. Which words would you keep?
+
 <!-- step: Check the math -->
 
-Try taking 5 off one pan, then try both pans. Can you leave just 3x on the left and keep the scale level? Finish by checking your value in the original equation.[@openstax-elementary-algebra-2e]
+Take 5 off one pan, then off both pans. Can you leave just 3x on the left and keep the scale level? Then check your value in the original equation.[@openstax-elementary-algebra-2e]
 
 <!-- step: Explain what changed -->
 
 The model uses your prompt to predict the next [token](/cheat-sheet/#term-token). It also uses the part of the reply it has already written.[@transformers-text-generation-4573]
 
-The [context window](/cheat-sheet/#term-context-window) limits how many tokens the model can use at once. In a long chat, repeat an important instruction if it has fallen out of the input.
+The [context window](/cheat-sheet/#term-context-window) limits how many tokens the model can use at once. In a long chat, repeat an important instruction if it has fallen out of the window.
 
 <!-- step: Try a step yourself -->
 
-A worked answer can help you review a step after you try it. To practice picking the next step, ask for one question at a time and write the next line yourself. Deciding whether a hint helps is part of what UNESCO asks students to practice with AI.[@unesco-student-ai-framework-2024]
+A worked answer can help you review a step after you try it. To practice choosing the next step, ask for one question at a time. Then write the next line yourself.
 
-Try one step on a fresh equation from memory in the check. Later, try a whole problem with your notes closed to see what stuck.
+Deciding whether a hint helps is part of what UNESCO asks students to practice with AI.[@unesco-student-ai-framework-2024] Try one step on a new equation from memory. Later, try a whole problem with your notes closed.

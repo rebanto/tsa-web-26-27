@@ -69,12 +69,14 @@ sources: [awad-2018-moral-machine, meta-content-review-2020, doj-ai-hiring-2022]
 
 <!-- step: See where people disagree -->
 
-Picture a rule written before anyone knows whether they will be in the car or on the street. Who gets the benefit? Who takes the risk? Try one made-up case, then open the finding from the 2018 Moral Machine study. Its participants chose to visit the site, so their answers describe that group of volunteers.[@awad-2018-moral-machine]
+Picture a rule written before anyone knows whether they will be in the car or on the street. Who gets the benefit? Who takes the risk?
+
+Try one made-up case, then open the finding from the 2018 Moral Machine study. Its participants chose to visit the site, so their answers describe that group of volunteers.[@awad-2018-moral-machine]
 
 <!-- figure -->
 
 <!-- step: Weigh the costs -->
 
-In a post filter, a model learns from examples people have reviewed, and the service decides when a score is enough to hide a post or send it to a reviewer.[@meta-content-review-2020] In a hiring screen, a score may reflect a trait that has little to do with the work.[@doj-ai-hiring-2022]
+In a post filter, a model learns from examples people have reviewed. The service decides when a score is high enough to hide a post or send it to a reviewer.[@meta-content-review-2020] In a hiring screen, a score may reflect a trait that has little to do with the work.[@doj-ai-hiring-2022]
 
-Think about both errors before you make your calls. A forum filter that hides an ordinary study post makes a different mistake from one that lets a real attack pass. Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to name who bears each cost and what new evidence could change your choice.
+Think about both errors before you make your calls. A filter that hides an ordinary study post makes a different mistake from one that lets a real attack pass. Use the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses) to name who bears each cost and what new evidence could change your choice.

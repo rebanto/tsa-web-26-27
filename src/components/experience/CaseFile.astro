@@ -1,0 +1,23 @@
+---
+/**
+ * The case file at the top of an Ethics case: a few plain facts in hairline
+ * rows on one quiet card. It gives Ethics its casebook feel through layout,
+ * not decoration. Values are short and come from the lesson's own sources.
+ */
+interface Props {
+  rows: { label: string; value: string; href?: string }[];
+  label?: string;
+}
+const { rows, label = "The case" } = Astro.props;
+---
+
+<dl class="m-0 divide-y divide-border overflow-hidden rounded-xl bg-card shadow-card" aria-label={label} data-ui>
+  {rows.map((row) => (
+    <div class="grid gap-0.5 px-4 py-3 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-4 sm:px-5">
+      <dt class="text-sm text-muted-foreground">{row.label}</dt>
+      <dd class="m-0 text-sm font-semibold text-foreground">
+        {row.href ? <a class="text-primary underline-offset-2 hover:underline" href={row.href}>{row.value}</a> : row.value}
+      </dd>
+    </div>
+  ))}
+</dl>
