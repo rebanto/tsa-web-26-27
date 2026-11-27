@@ -14,7 +14,7 @@
  */
 import { z } from "zod";
 import { Check } from "./checks";
-import { DRAFT_MECHANISMS, Id, MechanismId, Section } from "./vocab";
+import { Id, MechanismId, Section } from "./vocab";
 
 export const COMPOSITIONS = [
   "reveal-a-split",
@@ -150,9 +150,6 @@ export const LessonFrontmatter = z
 
     if (lesson.status === "shipped" && lesson.checks.length < 2) {
       ctx.addIssue({ code: "custom", path: ["checks"], message: "A shipped lesson needs 2 checks." });
-    }
-    if (lesson.status === "shipped" && lesson.mechanisms?.some((id) => DRAFT_MECHANISMS.some((draft) => draft === id))) {
-      ctx.addIssue({ code: "custom", path: ["mechanisms"], message: "Move draft mechanisms to MECHANISMS before shipping their first teacher." });
     }
 
     const ids = new Set<string>();

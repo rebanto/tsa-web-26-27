@@ -58,15 +58,7 @@ export const MECHANISMS = [
   "nearest-neighbors",
   "regularization",
 ] as const;
-
-/** Move an ID to MECHANISMS when its first teacher ships. */
-export const DRAFT_MECHANISMS = [
-  "hierarchical-clustering",
-  "anomaly-detection",
-  "reward-policy",
-  "exploration-exploitation",
-] as const;
-export const MechanismId = z.enum([...MECHANISMS, ...DRAFT_MECHANISMS]);
+export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;
 
 /** The Five Ethical Lenses, in their teaching order. */
