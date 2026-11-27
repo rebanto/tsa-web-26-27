@@ -1,0 +1,40 @@
+.model-explorer > select {
+  display: block;
+  margin-block: var(--space-2) var(--space-3);
+  max-inline-size: 100%;
+}
+
+.model-explorer__ranking {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+
+.model-explorer__ranking > li {
+  border-block-start: var(--hairline);
+  padding-block-start: var(--space-2);
+}
+
+.model-explorer__ranking h3 {
+  margin-block: 0 var(--space-2);
+}
+
+.model-explorer__ranking dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-2);
+}
+
+.model-explorer__ranking dd {
+  margin-inline-start: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-explorer__ranking [data-priority] {
+  font-weight: 700;
+}
