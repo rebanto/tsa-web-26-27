@@ -42,9 +42,9 @@ checks:
     sources: [sklearn-hierarchical-clustering]
   - id: f39-check-cut-height
     type: multiple-choice
-    prompt: "Two branches join at 5 cm. You move the cut from 4 to exactly 5 cm. What happens to that merge?"
-    payload: { options: ["It still lies above the cut.", "It now counts for the cut.", "It moves down to 4 cm."], answer: 1 }
-    explanation: "The cut includes merges at or below its height, so these two branches now count as one group."
+    prompt: "Two branches join at 5 cm. You move the cut from 4 to exactly 5 cm. What happens to those two branches?"
+    payload: { options: ["The branches stay separate.", "The branches now form one group.", "The merge moves down to 4 cm."], answer: 1 }
+    explanation: "The cut keeps merges at or below its height, so a merge at exactly 5 cm now joins the two branches into one group. A merge never changes height when you move the cut."
     sources: [scipy-cluster-cut]
 sources: [sklearn-hierarchical-clustering, scipy-cluster-cut]
 terms: [Cluster, Unsupervised learning]
