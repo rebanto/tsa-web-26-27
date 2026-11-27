@@ -1,0 +1,12 @@
+# cspell:ignore scikit mlcc
+- id: scikit-learn-neighbors-vote
+  kind: web
+  title: "Nearest neighbors classification"
+  authors: [scikit-learn developers]
+  organizationAuthors: [scikit-learn developers]
+  container: scikit-learn user guide
+  url: https://scikit-learn.org/stable/modules/neighbors.html#nearest-neighbors-classification
+  accessed: "2026-11-27"
+  usedIn: [f15-nearest-neighbors]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-27. Checked how the algorithm chooses the k closest training points and takes a uniform majority vote."

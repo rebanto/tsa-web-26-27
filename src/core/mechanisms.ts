@@ -50,5 +50,10 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "neurons-weights": "Neurons, weights and gradient descent",
   "k-means": "K-means clustering",
   "error-types": "Error types and fair tests",
+  "linear-regression": "Linear regression",
+  "logistic-regression": "Logistic regression",
+  "decision-trees": "Decision trees",
+  "nearest-neighbors": "Nearest neighbors",
+  "regularization": "Regularization",
   embeddings: "Word vectors and embeddings",
 };
