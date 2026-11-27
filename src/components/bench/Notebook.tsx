@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { BENCH_KEYS, readRecord, type BenchRecord } from "./parts";
+import { textClass } from "../puzzles/fields";
 
 export interface NotebookEntry {
   id: string;
@@ -31,30 +32,32 @@ export function Notebook({ entries, showBench }: { entries: NotebookEntry[]; sho
   ].filter((x): x is { href: string; title: string; line: string } => Boolean(x)) : [];
 
   return (
-    <section className="pv-section nb" aria-labelledby="pv-notebook-title">
+    <section className="pv-section" aria-labelledby="pv-notebook-title">
       <h2 id="pv-notebook-title" className="pv-h2">Notebook</h2>
-      {entries.length === 0 ? (
-        <p className="nb__empty">Each lesson ends with a finding. Finish one and it's written here.</p>
-      ) : (
-        <ol className="nb__list">
-          {entries.map((e) => (
-            <li key={e.id}>
-              <a href={e.url}>{e.title}</a>
-              <p>{e.finding}</p>
-            </li>
-          ))}
-        </ol>
-      )}
-      {showBench && (
-        <div className="nb__bench">
-          <h3>On the Bench <span>· saved on this device</span></h3>
-          {bench.length > 0 ? (
-            <ul>{bench.map((b) => <li key={b.href}><a href={b.href}>{b.title}</a> {b.line}</li>)}</ul>
-          ) : (
-            <p className="nb__empty">Try <a href="/bench/teach/">Teach the Model</a> to save your first result here.</p>
-          )}
-        </div>
-      )}
+      <div data-ui className="flex flex-col gap-6">
+        {entries.length === 0 ? (
+          <p className="text-muted-foreground">Each lesson ends with a finding. Finish one and it's written here.</p>
+        ) : (
+          <ol className="flex flex-col border-t border-border">
+            {entries.map((e) => (
+              <li key={e.id} className="flex flex-col gap-1 border-b border-border py-3">
+                <a className="font-semibold text-foreground underline-offset-4 hover:underline" href={e.url}>{e.title}</a>
+                <p className="max-w-[42rem] text-muted-foreground">{e.finding}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+        {showBench && (
+          <div className="flex flex-col gap-2">
+            <h3 className="font-semibold text-foreground">On the Bench <span className="text-sm font-normal text-muted-foreground">· saved on this device</span></h3>
+            {bench.length > 0 ? (
+              <ul className="flex flex-col gap-1">{bench.map((b) => <li key={b.href} className="text-muted-foreground"><a className={textClass.link} href={b.href}>{b.title}</a> {b.line}</li>)}</ul>
+            ) : (
+              <p className="text-muted-foreground">Try <a className={textClass.link} href="/bench/teach/">Teach the Model</a> to save your first result here.</p>
+            )}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
