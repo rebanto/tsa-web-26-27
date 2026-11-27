@@ -19,7 +19,7 @@ export interface CaseRulingProps {
   /** Every check id in the lesson, for completion. */
   allCheckIds: string[];
   sources?: Record<string, CheckSource>;
-  /** A label per ruling shown here, e.g. "Ruling 1 · The flag". */
+  /** A short title per ruling shown here, e.g. "The flag". */
   labels?: string[];
   /** Element id to move to after the last ruling here. */
   nextTarget?: string;
@@ -97,10 +97,8 @@ function RulingCard({
   const cardRef = useRef<HTMLDivElement>(null);
   return (
     <div ref={cardRef} id={check.id} className="check-card case-ruling" data-upcoming={upcoming || undefined} tabIndex={-1}>
-      <p className="case-ruling__label">
-        {label}
-        {before && <span className="case-ruling__before"> · You ruled on this before. Only your first ruling counts.</span>}
-      </p>
+      <h3 className="case-ruling__title">{label}</h3>
+      {before && <p className="case-ruling__before">You ruled on this before. Only your first ruling counts.</p>}
       <CheckBody check={check} lessonId={lessonId} sources={sources} onDone={onDone} onNext={onNext} nextLabel={nextLabel} cardRef={cardRef} />
     </div>
   );

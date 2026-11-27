@@ -1,0 +1,22 @@
+---
+/**
+ * The top of a Tools or Ethics lesson (design-system.md, "Lesson page"):
+ * the lesson title and a short intro, in the prose column. The breadcrumb and
+ * the lesson count live in the lesson bar, so they are not repeated here.
+ * Ethics cases pass a CaseFile in the `case` slot. Default slot content (the
+ * prediction) sits last, on a sunk panel.
+ */
+interface Props {
+  title: string;
+  /** The intro paragraph(s), already rendered from the lesson prose. */
+  intro?: string;
+}
+const { title, intro } = Astro.props;
+---
+
+<header class="mx-auto flex w-full max-w-[42rem] flex-col gap-4">
+  <h1 data-ui class="text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-balance text-foreground sm:text-4xl">{title}</h1>
+  {intro && <div class="prose text-lg" set:html={intro} />}
+  <slot name="case" />
+  {Astro.slots.has("default") && <div class="xp-predict" id="step-predict"><slot /></div>}
+</header>

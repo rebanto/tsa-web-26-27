@@ -1,201 +1,113 @@
-/* T2 Prompt workbench: one fixed input, A/B lanes per round. */
-.t2w {
-  gap: var(--space-7);
-}
-.t2w__head {
-  display: grid;
-  gap: var(--space-5);
-}
-.t2w__head h1 {
-  margin: 0 0 var(--space-4);
-  font-size: clamp(2rem, 6vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
+/* T2 prompt rounds and balance scale (src/experiences/tools/t2-prompts-studying.astro). */
+
+/* The fixed input every prompt shares. */
 .t2w__fixed {
-  align-self: start;
-  margin: 0;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius-3);
-  background: var(--paper-raised);
-}
-.t2w__fixed figcaption {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
 }
 .t2w__eq {
-  margin: var(--space-2) 0;
+  margin: 0;
   font-family: var(--font-mono);
-  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-size: var(--step-3);
   font-weight: 600;
-  line-height: 1.1;
 }
 .t2w__model {
   margin: 0;
-  padding-top: var(--space-2);
-  border-top: 1px dashed var(--rule-strong);
-  color: var(--ink-muted);
+  color: var(--muted-foreground);
   font-size: var(--step--1);
   overflow-wrap: anywhere;
 }
-@media (min-width: 900px) {
-  .t2w__head {
-    grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
-    gap: var(--space-7);
-    align-items: end;
-  }
-}
 
-/* Round index */
-.t2w__rounds {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-.t2w__rounds a {
-  display: grid;
-  gap: 2px;
-  min-height: var(--tap);
-  padding: var(--space-3);
-  border-bottom: 3px solid var(--rule-strong);
-  color: var(--ink);
-  text-decoration: none;
-}
-.t2w__rounds a:hover {
-  border-color: var(--ink);
-}
-.t2w__rounds small {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-.t2w__rounds span {
-  font-weight: var(--weight-strong);
-}
-
-/* A round on the bench */
+/* One round: a heading, the question, two prompt cards. */
 .t2w__round {
   display: grid;
-  gap: var(--space-4);
+  gap: 0.75rem;
   scroll-margin-top: 5rem;
 }
-.t2w__round-head h2 {
+.t2w__round-head h3 {
   margin: 0;
-  font-size: var(--step-3);
-  letter-spacing: var(--tracking-heading);
+  font-size: var(--step-1);
+  font-weight: 600;
 }
-.t2w__round-head p:not(.tk-tag) {
-  margin: var(--space-2) 0 0;
-  max-width: var(--measure);
-  color: var(--ink-muted);
+.t2w__round-head p {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
 }
 .t2w__lanes {
   display: grid;
-  gap: var(--space-4);
+  gap: 0.75rem;
 }
 .t2w__lane {
   display: grid;
   align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-3);
-  background: var(--paper-raised);
+  gap: 0.75rem;
 }
-.t2w__lane h3 {
+.t2w__lane h4 {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.5rem;
   margin: 0;
-  font-size: var(--step-1);
+  font-size: var(--step-0);
+  font-weight: 600;
 }
 .t2w__mark {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius-1);
-  font-family: var(--font-mono);
-  font-size: var(--step-0);
-  font-weight: 700;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
 }
 .t2w__prompt {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-2);
-  background: var(--paper-sunk);
-}
-.t2w__who {
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  font-weight: 600;
-}
-.t2w__prompt p {
   margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 .t2w__reply > summary {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-2);
-  font-weight: var(--weight-strong);
+  padding: 0 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  font-weight: 600;
   cursor: pointer;
   list-style: none;
+  transition: background-color var(--duration-1) var(--ease-out);
 }
 .t2w__reply > summary::-webkit-details-marker {
   display: none;
 }
 .t2w__reply > summary:hover {
-  border-color: var(--ink);
+  background: var(--subtle);
 }
 .t2w__reply > summary:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .t2w__reply[open] .t2w__show,
 .t2w__reply:not([open]) .t2w__hide {
   display: none;
 }
 .t2w__reply .prov {
-  margin: var(--space-3) 0;
+  margin: 0.75rem 0;
   overflow-wrap: anywhere;
 }
 .t2w__note {
   margin: 0;
-  padding: var(--space-3);
-  border-left: 3px solid var(--ink);
-  background: var(--paper-sunk);
-}
-.t2w__note span {
-  display: block;
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 .t2w__footnote {
   margin: 0;
   max-width: var(--measure);
-  color: var(--ink-muted);
+  color: var(--muted-foreground);
   font-size: var(--step--1);
 }
 @media (min-width: 768px) {
@@ -204,29 +116,23 @@
   }
 }
 
-/* Why it changed */
-.t2w__why {
-  display: grid;
-  gap: var(--space-6);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--rule);
-}
+/* Balance scale (BalancePractice.tsx). */
 .balance {
   display: grid;
-  gap: var(--space-3);
+  gap: 1rem;
   min-width: 0;
 }
 .balance__scale {
   width: min(100%, 19rem);
-  padding: var(--space-5) var(--space-3) 0;
-  background: var(--paper-sunk);
+  padding: 1.25rem 0.75rem 0;
 }
 .balance__beam {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-  border-bottom: 3px solid var(--ink);
+  gap: 1.25rem;
+  border-bottom: 3px solid var(--foreground);
   transform-origin: center bottom;
+  transition: transform var(--duration-2) var(--ease-out);
 }
 .balance__scale[data-heavier="left"] .balance__beam {
   transform: rotate(-6deg);
@@ -238,55 +144,49 @@
   display: grid;
   place-items: center;
   min-height: var(--tap);
-  padding: var(--space-1);
-  border: 1px solid var(--rule-strong);
-  border-bottom: 0;
-  background: var(--paper-raised);
+  padding: 0.25rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
   font-family: var(--font-mono);
 }
 .balance__stand {
   width: 32px;
   height: 30px;
   margin-inline: auto;
-  background: var(--ink);
+  background: var(--muted-foreground);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 .balance__controls {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: 0.5rem;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
-  min-width: 0;
 }
 .balance__controls legend {
-  margin-bottom: var(--space-2);
-  font-weight: var(--weight-strong);
+  margin-bottom: 0.5rem;
+  font-weight: 600;
 }
 .balance__controls .button {
-  padding-inline: var(--space-1);
+  padding-inline: 0.25rem;
 }
 .balance .button {
   min-height: 44px;
 }
 .balance .button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-wash);
-  color: var(--accent);
+  border-color: var(--primary);
+  background: var(--primary-wash);
+  color: var(--primary);
 }
 .balance__result p {
   margin: 0;
 }
 .balance__result p + p {
-  margin-top: var(--space-1);
+  margin-top: 0.25rem;
 }
 .balance__divide {
   justify-self: start;
-}
-@media (min-width: 900px) {
-  .t2w__why {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-7);
-  }
 }

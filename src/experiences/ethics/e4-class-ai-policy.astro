@@ -1,19 +1,21 @@
 ---
 /**
- * Ethics case 4: a policy builder. A short brief, then a workbench where the
- * draft policy rewrites itself as you set clauses and five stress tests push
- * on it, then the rules' blind spots and two hard cases to rule on.
+ * Ethics case 4: draft a class AI policy clause by clause, push it with five
+ * stress tests, read what the rules miss, then rule on two hard cases.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { ClassPolicy } from "../../figures/ClassPolicy";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import CaseClose from "../../components/ethics/CaseClose.astro";
+import LessonHead from "../../components/experience/LessonHead.astro";
+import CaseFile from "../../components/experience/CaseFile.astro";
+import ProseBlock from "../../components/experience/ProseBlock.astro";
+import Stage from "../../components/experience/Stage.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
-import "../../styles/ethics-case.css";
-import "../../styles/e4-policy.css";
+import "../../styles/lesson-experience.css";
+import "../../styles/ethics.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 interface Props {
@@ -26,55 +28,35 @@ interface Props {
 const { lesson, all, url, previous, next } = Astro.props;
 const steps = caseSteps(await Astro.slots.render("default"), lesson);
 const [skill, test, miss, bring] = steps;
-const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
-const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 ---
 
-<article class="case-page e4" data-case={lesson.id}>
-  <header class="e4-head">
-    <div>
-      <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
-      <h1>{lesson.title}</h1>
-    </div>
-    <section class="e4-brief" aria-labelledby="e4-brief-title">
-      <h2 id="e4-brief-title" class="e4-brief__title">The brief · {skill?.title}</h2>
-      {skill && <div class="case-page-prose" set:html={skill.html} />}
-    </section>
-  </header>
+<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
+  <LessonHead title={lesson.title} intro={skill?.html}>
+    <CaseFile slot="case" rows={[
+      { label: "Setting", value: "Your class, made up for this case" },
+      { label: "The rule now", value: "AI allowed for brainstorming" },
+      { label: "Your job", value: "Draft five rules, then test them" },
+    ]} />
+    {lesson.predict && lesson.predictChoices && (
+      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+    )}
+  </LessonHead>
 
-  {lesson.predict && lesson.predictChoices && (
-    <div class="e4-predict"><PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} /></div>
-  )}
-
-  <section class="e4-bench" aria-labelledby="e4-bench-title">
-    <div class="e4-bench__intro">
-      <p class="case-page-kicker">Workbench</p>
-      <h2 id="e4-bench-title">{test?.title ?? "Test your rules"}</h2>
-      {test?.before && <div class="case-page-prose" set:html={test.before} />}
-    </div>
+  <ProseBlock id="e4-bench" title={test?.title} html={test?.before} />
+  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
     <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
-    {lesson.figure.howItWorks && <p class="details-row"><DetailsLink to="details-how">How this works</DetailsLink></p>}
-    {test?.after && <div class="case-page-prose" set:html={test.after} />}
-  </section>
+  </Stage>
+  {test?.after && <ProseBlock html={test.after} />}
 
-  <section class="e4-notes" aria-label="Before you adopt it">
-    {[miss, bring].map((step, i) => step && (
-      <div class="e4-note">
-        <p class="e4-note__n">Note {i + 1}</p>
-        <h2>{step.title}</h2>
-        <div class="case-page-prose" set:html={step.html} />
-      </div>
-    ))}
-  </section>
+  <ProseBlock id="e4-miss" title={miss?.title} html={miss?.html} />
+  <ProseBlock id="e4-bring" title={bring?.title} html={bring?.html} />
 
-  <section class="e4-hard" aria-labelledby="e4-hard-title">
-    <p class="case-page-kicker">Hard cases</p>
-    <h2 id="e4-hard-title">Would your policy hold up?</h2>
-    <p class="e4-hard__lead">Decide how your class should handle these two cases. The rules you drafted leave room for a decision.</p>
+  <ProseBlock id="e4-hard" title="Would your policy hold up?">
+    <p class="text-muted-foreground" data-ui>Decide how your class should handle these two cases. Your rules leave room for a decision.</p>
     <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
       allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["Hard case 1 · Grammar help", "Hard case 2 · The lab report"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </section>
+      labels={["Grammar help", "The lab report"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+  </ProseBlock>
 
   <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before your class adopts a policy" />
 </article>

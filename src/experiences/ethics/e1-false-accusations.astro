@@ -1,8 +1,7 @@
 ---
 /**
- * Ethics case 1: a detector flagged your essay. You argue your way through it
- * in four moves (test your own eye, read the studies, plan a fair review, rule),
- * with the moves pinned beside the page on wide screens.
+ * Ethics case 1: a detector flagged your essay. Test your own eye, read the
+ * studies, sort the evidence for a fair review, then rule as the teacher.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
@@ -11,10 +10,15 @@ import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import { E1Locker } from "../../components/ethics/E1Locker";
 import CaseClose from "../../components/ethics/CaseClose.astro";
+import LessonHead from "../../components/experience/LessonHead.astro";
+import CaseFile from "../../components/experience/CaseFile.astro";
+import ProseBlock from "../../components/experience/ProseBlock.astro";
+import Stage from "../../components/experience/Stage.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import { source as findSource } from "../../core/content";
 import { shortCitation } from "../../core/source-notes";
-import "../../styles/ethics-case.css";
+import "../../styles/lesson-experience.css";
+import "../../styles/ethics.css";
 import "../../styles/e1-flag.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -28,8 +32,6 @@ interface Props {
 const { lesson, all, url, previous, next } = Astro.props;
 const steps = caseSteps(await Astro.slots.render("default"), lesson);
 const [flag, guess, studies, review, rulings] = steps;
-const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
-const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 const liang = findSource("liang-2023");
 const lockerCites = Object.fromEntries(["liang-2023", "al-ali-2026"].flatMap((sid) => {
   const found = findSource(sid);
@@ -37,93 +39,52 @@ const lockerCites = Object.fromEntries(["liang-2023", "al-ali-2026"].flatMap((si
 }));
 const TOEFL_ESSAYS = 91;
 const FLAGGED_BY_ALL = 18;
-const moves = [
-  { id: "e1-eye", title: guess?.title ?? "Guess who wrote it" },
-  { id: "e1-studies", title: studies?.title ?? "Compare the detector studies" },
-  { id: "e1-review", title: review?.title ?? "Choose evidence for a fair review" },
-  { id: "e1-hearing", title: rulings?.title ?? "Make your rulings" },
-];
 ---
 
-<article class="case-page e1" data-case={lesson.id}>
-  <header class="e1-head">
-    <div class="e1-head__title">
-      <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
-      <h1>{lesson.title}</h1>
-    </div>
-    <div class="e1-notice" role="note" aria-label="The flag">
-      <p class="e1-notice__label">Detector result</p>
-      <p class="e1-notice__verdict">Likely AI</p>
-      {flag && <div class="e1-notice__body case-page-prose" set:html={flag.html} />}
-    </div>
-  </header>
+<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
+  <LessonHead title={lesson.title} intro={flag?.html}>
+    <CaseFile slot="case" rows={[
+      { label: "Detector result", value: "Likely AI" },
+      { label: "Who wrote it", value: "You did, every sentence" },
+      { label: "Your job", value: "Make the case for a fair review" },
+    ]} />
+    {lesson.predict && lesson.predictChoices && (
+      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+    )}
+  </LessonHead>
 
-  <div class="e1-layout">
-    <nav class="e1-moves" aria-label="Your four moves">
-      <p class="e1-moves__title">Your defense</p>
-      <ol>
-        {moves.map((move, i) => (
-          <li><a href={`#${move.id}`}><span class="e1-moves__n">{i + 1}</span><span>{move.title}</span></a></li>
-        ))}
+  <ProseBlock id="e1-eye" title={guess?.title} html={guess?.before} />
+  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+    <E1Authorship lessonId={lesson.id} config={lesson.figure.config} />
+  </Stage>
+  {guess?.after && <ProseBlock html={guess.after} />}
+
+  <ProseBlock id="e1-studies" title={studies?.title} html={studies?.html} />
+  <Stage label="Essays flagged in the English study">
+    <figure class="e1-units">
+      <figcaption>
+        <span class="e1-units__big">{FLAGGED_BY_ALL} of {TOEFL_ESSAYS}</span>
+        human-written TOEFL essays were flagged by all seven detectors in the English study.
+      </figcaption>
+      <ol class="e1-units__grid" aria-hidden="true">
+        {Array.from({ length: TOEFL_ESSAYS }, (_, i) => <li data-flagged={i < FLAGGED_BY_ALL || undefined} />)}
       </ol>
-    </nav>
+      <p class="e1-units__key"><span class="e1-units__swatch" data-flagged></span> Flagged by all seven <span class="e1-units__swatch"></span> Not flagged by all seven</p>
+      {liang && <p class="e1-units__credit">Each square is one essay. <a href="/references/#liang-2023">{shortCitation(liang)}</a></p>}
+    </figure>
+  </Stage>
 
-    <div class="e1-main">
-      <section class="e1-move" id="e1-eye" aria-labelledby="e1-eye-title" tabindex="-1">
-        <p class="e1-move__n">Move 1</p>
-        <h2 id="e1-eye-title">{moves[0]!.title}</h2>
-        {lesson.predict && lesson.predictChoices && (
-          <div class="e1-predict">
-            <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-          </div>
-        )}
-        {guess?.before && <div class="case-page-prose" set:html={guess.before} />}
-        <div class="e1-game">
-          <E1Authorship lessonId={lesson.id} config={lesson.figure.config} />
-        </div>
-        {guess?.after && <div class="case-page-prose" set:html={guess.after} />}
-      </section>
+  <ProseBlock id="e1-review" title={review?.title} html={review?.html} />
+  <Stage label="Evidence locker, not scored">
+    <E1Locker client:visible cites={lockerCites} />
+  </Stage>
 
-      <section class="e1-move" id="e1-studies" aria-labelledby="e1-studies-title" tabindex="-1">
-        <p class="e1-move__n">Move 2</p>
-        <h2 id="e1-studies-title">{moves[1]!.title}</h2>
-        <div class="e1-studies">
-          {studies && <div class="case-page-prose" set:html={studies.html} />}
-          <figure class="e1-units">
-            <figcaption>
-              <span class="e1-units__big">{FLAGGED_BY_ALL} of {TOEFL_ESSAYS}</span>
-              human-written TOEFL essays were flagged by all seven detectors in the English study.
-            </figcaption>
-            <ol class="e1-units__grid" aria-hidden="true">
-              {Array.from({ length: TOEFL_ESSAYS }, (_, i) => <li data-flagged={i < FLAGGED_BY_ALL || undefined} />)}
-            </ol>
-            <p class="e1-units__key"><span class="e1-units__swatch" data-flagged></span> Flagged by all seven <span class="e1-units__swatch"></span> Not flagged by all seven</p>
-            {liang && <p class="e1-units__credit">Each square is one essay. <a href="/references/#liang-2023">{shortCitation(liang)}</a></p>}
-          </figure>
-        </div>
-      </section>
+  <ProseBlock id="e1-hearing" title={rulings?.title} html={rulings?.html}>
+    <p class="text-sm text-muted-foreground" data-ui>Every ruling earns the same XP, whatever you decide.</p>
+    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+      labels={["The flag", "The evidence"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+  </ProseBlock>
 
-      <section class="e1-move" id="e1-review" aria-labelledby="e1-review-title" tabindex="-1">
-        <p class="e1-move__n">Move 3</p>
-        <h2 id="e1-review-title">{moves[2]!.title}</h2>
-        {review && <div class="case-page-prose e1-review" set:html={review.html} />}
-        <div class="e1-locker" aria-label="Evidence locker" role="group">
-          <p class="e1-move__n">Evidence locker · not scored</p>
-          <E1Locker client:visible cites={lockerCites} />
-        </div>
-      </section>
-
-      <section class="e1-move e1-hearing" id="e1-hearing" aria-labelledby="e1-hearing-title" tabindex="-1">
-        <p class="e1-move__n">Move 4</p>
-        <h2 id="e1-hearing-title">{moves[3]!.title}</h2>
-        <p class="e1-hearing__lead">You're the teacher. Weigh the reasons for each ruling. Each ruling earns the same XP, whatever you decide.</p>
-        {rulings && <div class="case-page-prose" set:html={rulings.html} />}
-        <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
-          allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-          labels={["Ruling 1 · The flag", "Ruling 2 · The evidence"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-      </section>
-
-      <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="What to remember when a detector flags someone" />
-    </div>
-  </div>
+  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="What to remember when a detector flags someone" />
 </article>

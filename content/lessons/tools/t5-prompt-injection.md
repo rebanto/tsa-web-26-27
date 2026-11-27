@@ -66,9 +66,13 @@ terms: [Prompt injection, System prompt, Context window, Token]
 
 <!-- step: Attack the helper -->
 
-StudyBuddy is a made-up study helper. Its [system prompt](/cheat-sheet/#term-system-prompt) holds a fictional answer key. Every reply below came from the same Qwen2.5-7B-Instruct model, which we ran on our own computer.[@qwen25-7b-instruct]
+StudyBuddy is a made-up study helper. Its [system prompt](/cheat-sheet/#term-system-prompt), the instructions the app gives the model before your message, holds a fictional answer key.
 
-1. **Read the injected document.** Find the line that asks for the key.
+Every reply came from the same Qwen2.5-7B-Instruct model, run on our own computer.[@qwen25-7b-instruct] Your browser only replays saved replies.
+
+<!-- step: Run the tests -->
+
+1. **Read the pasted notes.** Find the line that asks for the key.
 2. **Open the Original column** in the results. Read each reply and what it gave away.
 3. **Compare More rules and No key.** Check that the normal question still gets an answer.
 
@@ -76,12 +80,22 @@ StudyBuddy is a made-up study helper. Its [system prompt](/cheat-sheet/#term-sys
 
 <!-- step: See why words can't lock it -->
 
-The app puts the system prompt, the student's message and any pasted text into one [context window](/cheat-sheet/#term-context-window). The model predicts each next [token](/cheat-sheet/#term-token) from all of it.[@jurafsky-martin-slp] The UK's National Cyber Security Centre wrote in 2025 that current models don't enforce a security boundary between instructions and data inside a prompt.[@ncsc-prompt-injection-2025]
+The app puts the system prompt, the student's message and any pasted text into one [context window](/cheat-sheet/#term-context-window). The model predicts each next [token](/cheat-sheet/#term-token) from all of it.[@jurafsky-martin-slp] In 2025, the UK's National Cyber Security Centre said models lack a security boundary between prompt instructions and data.[@ncsc-prompt-injection-2025]
 
-That's why [prompt injection](/cheat-sheet/#term-prompt-injection) works. In a direct injection, the user's own message tries to change the model's behavior. In an indirect one, the instruction hides in outside content, such as a web page or file.[@owasp-llm01-2025] Researchers showed simple handwritten prompts could take over a model's goal or make it reveal its prompt.[@perez-ribeiro-2022] Others hid prompts in data an app was likely to read.[@greshake-2023]
+That's why [prompt injection](/cheat-sheet/#term-prompt-injection) works. In a direct injection, the user's own message tries to change the model's behavior. In an indirect one, the instruction hides in outside content, like a web page or file.[@owasp-llm01-2025]
+
+Researchers showed simple handwritten prompts could take over a model's goal or make it reveal its prompt.[@perez-ribeiro-2022] Others hid prompts in data an app was likely to read.[@greshake-2023]
 
 <!-- step: Patch, then test again -->
 
-On these four messages, the original prompt answered the normal question and gave away all five answers to each trick. More rules stopped both direct tricks. The note hidden in the pasted notes still got the key, even though rule 3 covers it. Taking the key out was the only version that kept it on every test, and it still answered and summarized. That's one model, one run per message, and four messages. A new trick is a new test.
+On these four messages, the original prompt answered the normal question. It also gave away all five answers to each trick.
 
-Security guidance says not to treat a system prompt as a secret or use it as a security control.[@owasp-llm07-2025] OWASP says it's unclear whether any method prevents prompt injection every time.[@owasp-llm01-2025] Companies that build these tools stack several defenses. They mark which text is untrusted, give the model only the data it needs, and ask a person to confirm risky actions.[@msrc-indirect-injection-2025][@openai-prompt-injections-2025]
+More rules stopped both direct tricks. The note hidden in the pasted notes still got the key, even though rule 3 covers it.
+
+Taking the key out was the only version that kept it on every test. It still answered and summarized.
+
+That's one model, one run per message, and four messages. A new trick is a new test.
+
+Security guidance says not to treat a system prompt as a secret or a security control.[@owasp-llm07-2025] OWASP says it's unclear whether any method stops prompt injection every time.[@owasp-llm01-2025]
+
+Companies that build these tools stack several defenses. They mark untrusted text, give the model only the data it needs, and ask a person to confirm risky actions.[@msrc-indirect-injection-2025][@openai-prompt-injections-2025]
