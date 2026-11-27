@@ -18,7 +18,7 @@ import { Progress } from "../ui/progress";
 import { cardClass } from "../ui/card";
 import { cn } from "@/lib/utils";
 
-export function StartButton({ path }: { path: ResumeEntry[] }) {
+export function StartButton({ path, withSample = false }: { path: ResumeEntry[]; withSample?: boolean }) {
   const plan = useLearningPlan();
   const events = useMineProgressEvents();
   const next = nextLesson(path, events, plan);
@@ -26,15 +26,21 @@ export function StartButton({ path }: { path: ResumeEntry[] }) {
   const href = setup ? "/start/" : next?.url ?? "/progress/";
   const label = setup ? "Start learning" : next ? "Continue learning" : "See your progress";
   return (
-    <div className="flex flex-col items-start gap-2">
-      <a className={cn(buttonVariants({ size: "lg" }), "group")} href={href} data-start-button>
+    <div className={cn("grid gap-x-4 gap-y-1", withSample ? "justify-items-start sm:grid-cols-[auto_1fr]" : "justify-items-center")}>
+      <a className={cn(buttonVariants({ size: "lg" }), "group", withSample && "sm:min-w-52")} href={href} data-start-button>
         {label}
         <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
       </a>
-      {!setup && next && (
-        <p className="text-sm text-muted-foreground">
-          Next: <span className="font-semibold text-foreground">{next.title}</span>
-        </p>
+      <p className={cn("min-h-5 text-sm text-muted-foreground", withSample && "sm:col-span-2 sm:row-start-2")}>
+        {!setup && next && <>Next: <span className="font-semibold text-foreground">{next.title}</span></>}
+      </p>
+      {withSample && (
+        <a
+          className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:col-start-2 sm:row-start-1 sm:min-h-12"
+          href="/progress/?profile=sample"
+        >
+          See a sample student
+        </a>
       )}
     </div>
   );
@@ -96,18 +102,18 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
             >
               {entry.groups.map((group, g) => (
-                <li key={group.title ?? g} className={cn("flex min-w-0 gap-x-3 gap-y-1.5", grouped ? "flex-col sm:flex-row sm:items-center" : "items-center")}>
+                <li key={group.title ?? g} className="flex min-w-0 items-center gap-3">
                   {group.title && (
-                    <span className="w-36 shrink-0 truncate text-sm text-muted-foreground">
+                    <span className="w-[7.5rem] shrink-0 truncate text-[0.8125rem] text-muted-foreground sm:w-36 sm:text-sm">
                       {group.title}
                       <span className="sr-only">: {group.lessons.length} lessons</span>
                     </span>
                   )}
-                  <span className="flex flex-wrap gap-1.5" aria-hidden="true">
+                  <span className="flex flex-wrap gap-1 sm:gap-1.5" aria-hidden="true">
                     {group.lessons.map((lesson) => (
                       <span
                         key={lesson.id}
-                        className={cn("home-dot size-3 rounded-full", done.has(lesson.id) ? "bg-reward" : "bg-foreground/15")}
+                        className={cn("home-dot size-2.5 rounded-full sm:size-3", done.has(lesson.id) ? "bg-reward" : "bg-foreground/15")}
                         style={{ "--d": dot++ } as CSSProperties}
                       />
                     ))}

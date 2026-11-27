@@ -84,7 +84,7 @@ const firstId = first?.data.id;
       <div class={progressClass.track} role="progressbar" aria-label={`${info.name} ${noun}s done`} aria-valuemin="0" aria-valuemax={cards.length} aria-valuenow="0" data-index-meter>
         <span class={cn(progressClass.fill, "bg-reward")} style="width: 0%" data-index-fill></span>
       </div>
-      <p class="text-xs text-muted-foreground" data-index-extra hidden></p>
+      {section === "ethics" && <p class="text-xs text-muted-foreground" data-index-extra>No rulings yet.</p>}
       {first && (
         <a class={cn(buttonVariants(), "w-full justify-between")} href={first.url} data-index-start>
           <span class="truncate" data-index-start-label>Start {noun} 1</span>
@@ -146,6 +146,7 @@ const firstId = first?.data.id;
                 <li
                   class="group relative flex min-h-16 items-center gap-3 border-t border-border px-4 py-3 transition-colors duration-[120ms] first:border-t-0 hover:bg-accent has-[a[data-row-link]:focus-visible]:outline-2 has-[a[data-row-link]:focus-visible]:-outline-offset-2 has-[a[data-row-link]:focus-visible]:outline-ring sm:gap-4 sm:px-5"
                   data-index-card={lesson.data.id}
+                  data-number={n}
                   data-state="todo"
                   data-next={isFirst || undefined}
                 >

@@ -46,7 +46,7 @@ if (root) {
       else lessonLink?.removeAttribute("aria-current");
       if (isNext) {
         nextLink = lessonLink;
-        nextIndex = i + 1;
+        nextIndex = Number(card.dataset.number ?? i + 1);
       }
     });
 
@@ -89,8 +89,9 @@ if (root) {
       const extra = find("[data-index-extra]");
       const profile = ethicsProfile(events.filter((e) => e.type !== "ethics.ruling" || ids.has(e.lessonId)));
       if (extra) {
-        extra.hidden = profile.rulings === 0;
-        extra.textContent = `${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"} made · ${profile.shifted} changed after new evidence`;
+        extra.textContent = profile.rulings === 0
+          ? "No rulings yet."
+          : `${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"} made · ${profile.shifted} changed after new evidence`;
       }
     }
     const sample = find("[data-index-sample]");

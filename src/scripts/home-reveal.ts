@@ -11,6 +11,7 @@ const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sections = document.querySelectorAll<HTMLElement>("[data-reveal]");
 
 if (!still && "IntersectionObserver" in window && sections.length) {
+  const revealInset = 24;
   const show = (el: Element) => el.setAttribute("data-revealed", "");
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -19,11 +20,11 @@ if (!still && "IntersectionObserver" in window && sections.length) {
         io.unobserve(entry.target);
       }
     }
-  }, { rootMargin: "0px 0px -12% 0px" });
+  }, { rootMargin: `0px 0px -${revealInset}px 0px` });
   // Anything already on screen shows without waiting for a frame.
-  const fold = window.innerHeight;
+  const fold = window.innerHeight - revealInset;
   sections.forEach((section) => {
-    if (section.getBoundingClientRect().top < fold * 0.88) show(section);
+    if (section.getBoundingClientRect().top < fold) show(section);
     else io.observe(section);
   });
   root.classList.add("home-reveal");

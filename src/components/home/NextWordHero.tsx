@@ -29,7 +29,7 @@ const LAND_MS = 420;
 /** Auto-play: wait this long after load, then draw this many words this far apart. */
 const AUTO_DELAY_MS = 1600;
 const AUTO_WORDS = 5;
-const AUTO_GAP_MS = 1500;
+const AUTO_GAP_MS = 850;
 
 type Mode = "idle" | "auto" | "yours";
 
@@ -89,11 +89,11 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
   // Auto-play once, as a hint of what the card does. Any touch hands it over for good.
   useEffect(() => {
     const el = root.current;
-    if (!el || prefersStill()) return;
+    if (!el || prefersStill() || !("IntersectionObserver" in window)) return;
     let visible = false;
     let started = false;
     const io = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting && entry.intersectionRatio > 0.6);
+      visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.6);
       if (visible && !started && !touched.current) {
         started = true;
         later(() => {
@@ -102,6 +102,7 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
           let left = AUTO_WORDS;
           const step = () => {
             if (touched.current) return;
+            if (!visible || document.hidden || prefersStill()) return setMode("yours");
             const opts = model.table[wordsRef.current.at(-1)!] ?? [];
             if (!opts.length || left <= 0) return setMode("yours");
             left -= 1;
@@ -110,8 +111,10 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
             later(() => {
               if (touched.current) return;
               setLanding(null);
+              if (!visible || document.hidden || prefersStill()) return setMode("yours");
               setWords((list) => [...list, chosen]);
-              later(step, AUTO_GAP_MS - LAND_MS);
+              if (left > 0) later(step, AUTO_GAP_MS - LAND_MS);
+              else setMode("yours");
             }, LAND_MS);
           };
           step();
@@ -166,9 +169,10 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
     <section
       ref={root}
       aria-labelledby={`${id}-title`}
-      className="relative flex flex-col gap-4 rounded-2xl bg-card p-4 shadow-float sm:p-6"
+      className="relative flex flex-col gap-3 rounded-2xl bg-card p-4 shadow-float sm:gap-4 sm:p-6"
       data-ui
       onPointerDownCapture={takeOver}
+      onFocusCapture={takeOver}
       onKeyDownCapture={takeOver}
     >
       <div className="flex items-center justify-between gap-3">
@@ -179,7 +183,7 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
           className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-semibold text-muted-foreground"
           aria-hidden="true"
         >
-          <span className={cn("size-1.5 rounded-full", mode === "auto" ? "bg-primary nw-pulse" : "bg-muted-foreground/60")} />
+          <span className={cn("size-1.5 rounded-full", mode === "auto" ? "bg-primary" : "bg-muted-foreground/60")} />
           {mode === "auto" ? "Writing…" : mode === "yours" ? "Your turn" : "Live model"}
         </span>
       </div>
@@ -206,9 +210,16 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
       </p>
 
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground" id={`${id}-after`}>
-          {options.length ? "What follows" : "Nothing ever followed"} <strong className="font-semibold text-foreground">“{current}”</strong>{options.length ? "?" : " in the book."}
-        </p>
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate text-sm text-muted-foreground" id={`${id}-after`}>
+            {options.length ? "What follows" : "Nothing ever followed"} <strong className="font-semibold text-foreground">“{current}”</strong>{options.length ? "?" : " in the book."}
+          </p>
+          {hidden > 0 && (
+            <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
+              +{hidden} more in the draw
+            </p>
+          )}
+        </div>
         <ul className="flex flex-col gap-1.5" aria-labelledby={`${id}-after`}>
           {Array.from({ length: ROWS }, (_, index) => {
             const option = shown[index];
@@ -284,9 +295,9 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
 
       <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
         It learned from {model.tokens.length} words of <cite>Alice&apos;s Adventures in Wonderland</cite>, nothing else.
-        {hidden > 0 && ` The draw includes ${hidden} more ${hidden === 1 ? "word" : "words"}.`}{" "}
+{" "}
         {lessonUrl && (
-          <a className="font-semibold text-primary underline-offset-4 hover:underline" href={lessonUrl}>
+          <a className="whitespace-nowrap font-semibold text-primary underline-offset-4 hover:underline" href={lessonUrl}>
             How it works
           </a>
         )}

@@ -6,7 +6,7 @@
  */
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, Award, Check, ChevronDown, Flame, Zap } from "lucide-react";
-import { LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { LENS_LABELS, SECTIONS, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
 import { completedLessons, completion, correctStreak, ethicsProfile, xpBreakdown } from "../../core/selectors";
 import { getClientStore, useCanSaveProgress, useDemoAccount, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
@@ -23,8 +23,8 @@ import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
 import { PuzzleStats } from "../puzzles/PuzzleStats";
 import { MatchArchive } from "../puzzles/MatchArchive";
 import { learningRoute, routeSections, type RoutePuzzle } from "../../core/learning-route";
-import { lessonNoun } from "../../core/lesson-numbers";
-import { JumpToCurrent, LearningRoute } from "../path/LearningRoute";
+import { JumpToCurrent } from "../path/LearningRoute";
+import { RouteSections } from "./RouteSections";
 import { BENCH_KEYS, readRecord, type BenchRecord } from "../bench/parts";
 import { Button, buttonVariants } from "../ui/button";
 import { badgeVariants } from "../ui/badge";
@@ -269,25 +269,9 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
         <section className="flex scroll-mt-20 flex-col gap-6" id="modules" aria-labelledby="pv-route-title">
           <div className="flex flex-col gap-1">
             <h2 id="pv-route-title" className={blockTitle}>Your route</h2>
-            <p className={meta}>Each lesson in order. Practice stops are optional.</p>
+            <p className={meta}>Open a part to see each lesson. The puzzle count is that lesson's optional practice.</p>
           </div>
-          <div className="grid min-w-0 gap-10 lg:grid-cols-3 lg:gap-8">
-            {parts.map((part) => {
-              const title = SECTION_INFO[part.part].name;
-              return (
-                <section key={part.part} className="flex min-w-0 flex-col gap-3" aria-labelledby={`pv-route-${part.part}`}>
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 id={`pv-route-${part.part}`} className="text-lg font-semibold"><a className="text-foreground no-underline hover:text-primary hover:underline" href={`/${part.part}/`}>{title}</a></h3>
-                      <span className={cn(meta, "tabular-nums")}>{part.lessons.done} / {part.lessons.total}</span>
-                    </div>
-                    <Progress label={`${title}: ${part.lessons.done} of ${part.lessons.total} done`} value={part.lessons.done} max={part.lessons.total} />
-                  </div>
-                  <LearningRoute route={part} noun={lessonNoun(part.part)} label={`${title} route`} />
-                </section>
-              );
-            })}
-          </div>
+          <RouteSections parts={parts} />
         </section>
 
         <div className="flex flex-col">
