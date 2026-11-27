@@ -51,4 +51,8 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "k-means": "K-means clustering",
   "error-types": "Error types and fair tests",
   embeddings: "Word vectors and embeddings",
+  "hierarchical-clustering": "Hierarchical clustering",
+  "anomaly-detection": "Anomaly scores and cutoffs",
+  "reward-policy": "Rewards and policies",
+  "exploration-exploitation": "Exploration and exploitation",
 };

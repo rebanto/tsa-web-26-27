@@ -53,7 +53,15 @@ export const MECHANISMS = [
   "error-types",
   "embeddings",
 ] as const;
-export const MechanismId = z.enum(MECHANISMS);
+
+/** Move an ID to MECHANISMS when its first teacher ships. */
+export const DRAFT_MECHANISMS = [
+  "hierarchical-clustering",
+  "anomaly-detection",
+  "reward-policy",
+  "exploration-exploitation",
+] as const;
+export const MechanismId = z.enum([...MECHANISMS, ...DRAFT_MECHANISMS]);
 export type MechanismId = z.infer<typeof MechanismId>;
 
 /** The Five Ethical Lenses, in their teaching order. */

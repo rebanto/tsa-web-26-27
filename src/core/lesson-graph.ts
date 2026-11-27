@@ -1,4 +1,4 @@
-import { MECHANISMS, type MechanismId, type Section } from "./contracts/vocab";
+import { DRAFT_MECHANISMS, MECHANISMS, MechanismId, type Section } from "./contracts/vocab";
 import { MECHANISM_LABELS } from "./mechanisms";
 
 export interface GraphLesson {
@@ -29,7 +29,7 @@ export function buildLessonGraph(lessons: readonly GraphLesson[]) {
       edges.push({ source: `mechanism:${mechanism}`, target: `lesson:${lesson.id}`, relation: "applies" });
     }
   }
-  const concepts = MECHANISMS.filter((mechanism) => edges.some((edge) => edge.source === `mechanism:${mechanism}` || edge.target === `mechanism:${mechanism}`));
+  const concepts = MechanismId.options.filter((mechanism) => edges.some((edge) => edge.source === `mechanism:${mechanism}` || edge.target === `mechanism:${mechanism}`));
   const nodes: GraphNode[] = [
     ...lessons.filter((lesson) => lesson.section === "fundamentals").map((lesson): GraphNode => ({ id: `lesson:${lesson.id}`, label: lesson.title, kind: "foundation", lesson })),
     ...concepts.map((mechanism): GraphNode => ({ id: `mechanism:${mechanism}`, label: MECHANISM_LABELS[mechanism], kind: "mechanism" })),
@@ -45,7 +45,8 @@ export function graphNeighbors(id: string, edges: readonly GraphEdge[]): Set<str
 export function mechanismConnections({ nodes, edges }: ReturnType<typeof buildLessonGraph>) {
   const lessons = new Map(nodes.flatMap((node) => node.lesson ? [[node.id, node.lesson] as const] : []));
 
-  return MECHANISMS.map((mechanism) => {
+  const visibleDrafts = DRAFT_MECHANISMS.filter((mechanism) => nodes.some(({ id }) => id === `mechanism:${mechanism}`));
+  return [...MECHANISMS, ...visibleDrafts].map((mechanism) => {
     const id = `mechanism:${mechanism}`;
     const teachers = edges.filter((edge) => edge.relation === "teaches" && edge.target === id)
       .map((edge) => lessons.get(edge.source)!);

@@ -1,0 +1,48 @@
+# cspell:ignore Chandola Varun Banerjee Arindam Vipin sklearn scipy scikit fcluster Barto psych
+- id: sklearn-hierarchical-clustering
+  kind: web
+  title: "Clustering: Hierarchical clustering"
+  authors: [scikit-learn developers]
+  organizationAuthors: [scikit-learn developers]
+  container: scikit-learn user guide
+  url: https://scikit-learn.org/stable/modules/clustering.html#hierarchical-clustering
+  accessed: "2026-11-27"
+  usedIn: [f39-hierarchical-clustering]
+  verified: true
+  note: "Codex opened sections 2.3.6 through 2.3.6.2 on 2026-11-27. They explain repeated group merges, the closest cross-group pair in single linkage, and the tree that records the merges."
+
+- id: scipy-cluster-cut
+  kind: web
+  title: "fcluster: Form flat clusters from hierarchical clustering"
+  authors: [SciPy developers]
+  organizationAuthors: [SciPy developers]
+  container: SciPy manual
+  url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.fcluster.html
+  accessed: "2026-11-27"
+  usedIn: [f39-hierarchical-clustering]
+  verified: true
+  note: "Codex checked the distance criterion on 2026-11-27. The cut keeps points together if their height of joining is at most the threshold."
+
+- id: chandola-anomaly-survey
+  kind: paper
+  title: "Anomaly Detection: A Survey"
+  authors: [Varun Chandola, Arindam Banerjee, Vipin Kumar]
+  year: 2009
+  container: "ACM Computing Surveys 41(3), Article 15, DOI 10.1145/1541880.1541882"
+  url: https://vs.inf.ethz.ch/edu/HS2011/CPS/papers/chandola09_anomaly-detection-survey.pdf
+  accessed: "2026-11-27"
+  usedIn: [f40-anomalies]
+  verified: true
+  note: "Codex checked the title page and sections 1.1, 2.4 and 7.1.1 on 2026-11-27. They define anomalies relative to normal behavior and describe scoring by distance from a mean and selecting a cutoff. The lesson uses its own distance rule in degrees."
+
+- id: sutton-barto-rl-introduction
+  kind: book
+  title: "Reinforcement Learning: An Introduction (2nd edition)"
+  authors: [Richard S. Sutton, Andrew G. Barto]
+  year: 2018
+  container: The MIT Press
+  url: https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf?TB_iframe=true&height=512.1&width=921.6
+  accessed: "2026-11-27"
+  usedIn: [f41-rewards, f42-exploration]
+  verified: true
+  note: "Codex checked the MIT Press edition details and opened Stanford's copy of the authors' text on 2026-11-27. Sections 2.1 and 2.2 explain bandits, sample averages, and epsilon-greedy choices. Section 4.4 gives the value update, stopping rule, and policy extraction."
