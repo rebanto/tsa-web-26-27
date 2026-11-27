@@ -29,7 +29,7 @@ figure:
             - label: Stay in the lane to protect the passenger.
               reply: "Your rule protects the passenger in this example. Two pedestrians bear the risk."
       - heading: What the study found
-        fact: "Across the online study, people tended to spare more lives. In the countries the authors grouped as Eastern, the preference for sparing younger people was weaker than in the other two groups. A slight preference for sparing pedestrians over passengers was similar across the three groups."
+        fact: "Across the online study, people tended to spare more lives. The preference for sparing younger people was weaker in the countries the authors grouped as Eastern than in those grouped as Southern. A slight preference for sparing pedestrians over passengers was similar across the three groups."
         source: awad-2018-moral-machine
 checks:
   - id: e7-ruling-car
