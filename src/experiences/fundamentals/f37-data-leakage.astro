@@ -1,0 +1,19 @@
+---
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import ShortExperiment from "../../components/fundamentals/ShortExperiment.astro";
+import { F37DataLeakage } from "../../figures/F37DataLeakage";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+---
+
+<ShortExperiment {...Astro.props} endHeading="Spot the next leak">
+  <slot />
+  <F37DataLeakage slot="figure" client:visible />
+</ShortExperiment>

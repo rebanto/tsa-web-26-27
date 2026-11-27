@@ -30,6 +30,7 @@ import { TOKEN_TAX_PASSAGE, mostTokens, tokenTaxRow } from "../../figures/tokeni
 import tokenTax from "../../fixtures/token-tax.json";
 import { recordedOutput } from "../recorded";
 import { PuzzleCatalog, sortAnswer, type Puzzle, type PuzzleSummary } from "./schema";
+import { SEARCH_EVAL_PUZZLES } from "./search-eval-puzzles";
 
 const F1 = "/fundamentals/f1-rules-learned-eras/";
 const F2 = "/fundamentals/f2-train-and-break/";
@@ -1369,6 +1370,7 @@ const entries: Puzzle[] = [
     hint: "What did participants actually do in the study?",
     lesson: E7, sources: ["awad-2018-moral-machine"],
   },
+  ...SEARCH_EVAL_PUZZLES,
 ];
 
 export const puzzleCatalog = PuzzleCatalog.parse(entries);
