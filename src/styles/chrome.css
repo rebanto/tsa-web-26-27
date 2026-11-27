@@ -32,6 +32,7 @@ html {
 }
 .site-header__bar {
   display: flex;
+  flex-wrap: wrap; /* large text sizes: the status drops below the wordmark instead of off the screen */
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -209,7 +210,7 @@ html {
 }
 .mobile-meter__row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--space-3);
   padding-block: var(--space-1) var(--space-3);
@@ -218,6 +219,7 @@ html {
 }
 .mobile-meter__row a {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap);
@@ -281,6 +283,7 @@ html {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  min-width: var(--tap);
   margin-block: calc((var(--tap) - 1.4em) / -2);
   color: var(--ink);
   font-weight: 600;
@@ -309,7 +312,7 @@ html {
   inset-inline: 0;
   z-index: 4;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr)); /* five equal tabs, even at large text sizes */
   height: var(--tab-bar-h);
   padding: 0 max(var(--space-2), env(safe-area-inset-right)) env(safe-area-inset-bottom)
     max(var(--space-2), env(safe-area-inset-left));
@@ -318,6 +321,8 @@ html {
 }
 .tab-bar__link {
   position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -423,6 +428,7 @@ html {
 @media (pointer: coarse) {
   .site-footer__links a {
     min-height: var(--tap);
+    min-width: var(--tap); /* short words like "About" reach the 44px goal */
   }
 }
 .ai-switch {
@@ -458,7 +464,12 @@ html {
     position: sticky;
     top: 0;
   }
+  /* Focus moves, Shift+Tab and in-page jumps stop below the sticky header, not under it. */
+  html {
+    scroll-padding-block-start: calc(3.5rem + var(--space-2));
+  }
   .site-header__bar {
+    flex-wrap: nowrap;
     min-height: 3.5rem;
     gap: var(--space-6);
   }

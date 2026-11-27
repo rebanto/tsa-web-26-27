@@ -40,7 +40,7 @@
 
 /* ---- E4 policy builder ---- */
 .policy-builder { display: grid; gap: var(--space-6); }
-.policy-builder__bench { display: grid; gap: var(--space-5); }
+.policy-builder__bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .policy-clauses { min-inline-size: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); }
 .policy-clauses legend { margin-bottom: var(--space-2); font-weight: 700; }
 .policy-clause {
@@ -54,7 +54,7 @@
 .policy-clause[data-touched] { border-color: var(--ink); }
 .policy-clause__name { margin: 0; font-weight: var(--weight-strong); }
 .policy-clause__n { font-family: var(--font-mono); color: var(--ink-muted); }
-.policy-clause__options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: 3px; border-radius: var(--radius-2); background: var(--paper-sunk); }
+.policy-clause__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); padding: 3px; border-radius: var(--radius-2); background: var(--paper-sunk); }
 .policy-clause__option {
   position: relative;
   display: grid;
@@ -81,7 +81,7 @@
 }
 .policy-doc__kicker { margin: 0; font-family: var(--font-mono); font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--unsure); }
 .policy-doc h3 { margin: var(--space-1) 0 var(--space-3); font-size: var(--step-3); }
-.policy-doc ol { display: grid; gap: var(--space-2); margin: 0 0 var(--space-4); padding-inline-start: 1.5rem; }
+.policy-doc ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0 0 var(--space-4); padding-inline-start: 1.5rem; }
 .policy-doc li { padding: 2px var(--space-1); border-radius: var(--radius-1); transition: background-color var(--duration-2) var(--ease); }
 .policy-doc li[data-flash] { background: var(--accent-wash); }
 .policy-doc__sub { margin-bottom: var(--space-1); }

@@ -39,13 +39,15 @@
 
 .temp-fig__more { margin-block: var(--space-3) 0; }
 .temp-fig__scroll { overflow-x: auto; }
+.temp__chart { overflow-x: auto; }
+.temp__chart > :is(.fan__axis, .fan__bars) { min-inline-size: 13.5rem; }
 .temp-fig__table { min-width: 19rem; }
 .temp-fig__table caption { text-align: left; font-size: var(--step--1); color: var(--ink-muted); padding-bottom: var(--space-2); }
 .temp-fig__table th, .temp-fig__table td { padding-inline: var(--space-2); }
 .temp-fig__table tbody th { font-weight: 500; overflow-wrap: anywhere; }
 .temp-fig__note { font-size: var(--step--1); color: var(--ink-muted); max-width: var(--measure); }
 .temp-fig__samples { display: grid; gap: var(--space-3); }
-.temp-fig__samples-title { margin: 0 0 var(--space-1); font-size: var(--step--1); }
+.temp-fig__samples-title { margin: 0 0 var(--space-1); font-size: var(--step--1); letter-spacing: 0; }
 .temp-fig__draws { margin: 0; padding-inline-start: 1.5rem; display: grid; gap: var(--space-1); }
 .temp-fig__seed { color: var(--ink-muted); font-size: var(--step--1); }
 @media (min-width: 600px) {

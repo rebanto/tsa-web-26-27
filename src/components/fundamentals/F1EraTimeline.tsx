@@ -44,13 +44,16 @@ export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned,
   const current = ERAS[era]!;
 
   const root = useRef<HTMLDivElement>(null);
-  const go = (next: number, scroll = false) => {
+  const placardTitle = useRef<HTMLHeadingElement>(null);
+  const go = (next: number, fromStep = false) => {
     setEra(Math.max(0, Math.min(ERAS.length - 1, next)));
-    const top = root.current?.getBoundingClientRect().top ?? 0;
-    if (scroll && top < 0) {
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      root.current?.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
-    }
+    if (fromStep) requestAnimationFrame(() => {
+      placardTitle.current?.focus({ preventScroll: true });
+      const timeline = root.current;
+      if (timeline && timeline.getBoundingClientRect().top < 0) {
+        timeline.scrollIntoView({ block: "start" });
+      }
+    });
   };
 
   return (
@@ -81,13 +84,15 @@ export function F1EraTimeline({ corpusText, corpusLabel, rules, counts, learned,
       </nav>
 
       <div className="eras__panel" id={`${id}-panel`}>
-        <aside className="eras__placard" aria-label={`About ${current.name.toLowerCase()}`}>
-          <p className="eras__placard-kicker">{current.kicker}</p>
-          <h2 className="eras__placard-title">{current.name}</h2>
-          <div className="eras__placard-body" hidden={era !== 0}>{rules}</div>
-          <div className="eras__placard-body" hidden={era !== 1}>{counts}</div>
-          <div className="eras__placard-body" hidden={era !== 2}>{learned}</div>
-        </aside>
+        <div className="eras__side">
+          <aside className="eras__placard" aria-label={`About ${current.name.toLowerCase()}`}>
+            <p className="eras__placard-kicker">{current.kicker}</p>
+            <h2 className="eras__placard-title" tabIndex={-1} ref={placardTitle}>{current.name}</h2>
+            <div className="eras__placard-body" hidden={era !== 0}>{rules}</div>
+            <div className="eras__placard-body" hidden={era !== 1}>{counts}</div>
+            <div className="eras__placard-body" hidden={era !== 2}>{learned}</div>
+          </aside>
+        </div>
         <div className="eras__exhibit" hidden={era !== 0}>
           {predict}
           <ElizaExhibit />

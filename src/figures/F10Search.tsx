@@ -75,6 +75,12 @@ export function F10Search({ lessonId }: { lessonId: string }) {
     setEditMessage("");
   }
 
+  /** A preset clears the results above it; keep the pressed button (and its focus) in view. */
+  function preset(nextMaze: Maze, button: HTMLElement) {
+    reset(nextMaze);
+    requestAnimationFrame(() => button.scrollIntoView({ block: "nearest" }));
+  }
+
   function edit(cell: number) {
     if (locked || !racedStarter) return;
     if (cell === maze.start || cell === maze.goal) {
@@ -236,8 +242,8 @@ export function F10Search({ lessonId }: { lessonId: string }) {
 
       {racedStarter && (
         <div className="search-actions search-presets">
-          <button className="button" type="button" onClick={() => reset(GREEDY_TRAP)}>Load greedy trap</button>
-          <button className="button" type="button" onClick={() => reset(STARTER_MAZE)}>Restore starting maze</button>
+          <button className="button" type="button" onClick={(event) => preset(GREEDY_TRAP, event.currentTarget)}>Load greedy trap</button>
+          <button className="button" type="button" onClick={(event) => preset(STARTER_MAZE, event.currentTarget)}>Restore starting maze</button>
         </div>
       )}
     </div>

@@ -517,7 +517,8 @@ export function F2ClassifierDemo({
 
       <details id={`${uid}-table`} ref={tableRef} className="clf__details disclosure">
         <summary>Show the chart as a table</summary>
-        <div className="clf__table-wrap">
+        {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables. */}
+        <div className="clf__table-wrap" role="region" aria-label="Classifier chart data" tabIndex={0}>
           <table className="clf__table">
             <thead>
               <tr>

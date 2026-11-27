@@ -93,6 +93,12 @@
   background: var(--paper-raised);
   box-shadow: var(--shadow-float);
 }
+/* Keyboard focus and fragment jumps stop above the floating composer, not behind it. */
+@media (max-width: 1023px) {
+  html:has(.forget__composer) {
+    scroll-padding-bottom: calc(var(--tab-bar-h) + var(--space-2) + 9rem);
+  }
+}
 .forget__status { margin: 0; font-size: var(--step--1); }
 .forget__send { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
 .forget__send .button { white-space: normal; }

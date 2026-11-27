@@ -76,9 +76,11 @@
   gap: var(--space-1);
   padding-block: var(--space-2) var(--space-3);
   border-bottom: 1px dashed var(--rule-strong);
-  transition: opacity var(--duration-2) var(--ease);
 }
-.receipt__line[data-dim] { opacity: 0.45; }
+.receipt__track { transition: opacity var(--duration-2) var(--ease); }
+/* Other tasks' lines step back, but their text keeps AA contrast: only the bar fades. */
+.receipt__line[data-dim] .receipt__track { opacity: 0.45; }
+.receipt__line[data-dim] .receipt__item:not([open]) { color: var(--ink-muted); }
 .receipt__item > summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

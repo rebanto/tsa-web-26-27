@@ -77,8 +77,8 @@
 .nw__unlock { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--step--1); }
 
 /* ---- One point through the neuron ---- */
-.nw__point { display: grid; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-2); background: var(--paper-raised); border: var(--hairline); }
-.nw__point-head { display: grid; gap: var(--space-1); }
+.nw__point { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-2); background: var(--paper-raised); border: var(--hairline); }
+.nw__point-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .nw__point-head label { font-size: var(--step--1); font-weight: 650; }
 .nw__point-head select { min-height: var(--tap); max-width: 100%; }
 .nw-neuron { display: block; width: 100%; max-width: 26rem; height: auto; overflow: visible; }
