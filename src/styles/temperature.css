@@ -11,7 +11,8 @@
 .temp-fig__panel .prov { margin-block: 0; }
 
 /* Same columns as the F3 fan (next-token.css sets them on .fan). */
-.temp { --fan-columns: minmax(5.25rem, 29%) minmax(0, 1fr) 3.25rem; display: grid; gap: var(--space-3); margin-block: var(--space-3); }
+.temp { --fan-columns: minmax(5.25rem, 29%) minmax(0, 1fr) 4rem; display: grid; gap: var(--space-3); margin-block: var(--space-3); }
+.temp .fan__p { white-space: nowrap; }
 .temp__control { display: grid; gap: var(--space-1); }
 .temp__label { font-size: var(--step--1); font-weight: 650; }
 .temp__value { margin-inline-start: var(--space-1); color: var(--accent-strong); }
