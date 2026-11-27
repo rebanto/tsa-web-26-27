@@ -1,143 +1,184 @@
 /*
- * Design tokens. One system, decided once (philosophy.md, "The craft" §10).
+ * Design tokens: the one source for color, type, space, radius and motion.
+ * Rules for using them: docs/webmaster/design-system.md.
  *
- * - Warm paper and ink. One accent (ballpoint blue), spent only on links,
- *   the current/selected state, focus, and the one primary action per view.
- * - Status green/red/amber appear only after an answer, always with ✓ ✗ ~.
- * - Structure comes from type, whitespace and 1px hairlines, not boxes.
- *   Things the learner manipulates sit on a sunk stage (--paper-sunk).
- * - One elevation (--shadow-float), only for floating things: popovers,
- *   sheets, the sticky check bar, toasts.
- * - Sections never get their own colors or fonts; structure tells them apart.
+ * Two layers live here:
+ * 1. System tokens (shadcn/ui names): --background, --foreground, --card,
+ *    --muted, --primary, --border, --ring … plus --reward (earned progress
+ *    only) and --ok / --bad / --unsure (answer status, always with ✓ ✗ ~).
+ *    Tailwind reads them through `@theme inline` in global.css, so
+ *    `bg-background`, `text-muted-foreground`, `border-border` etc. work.
+ *    Note: shadcn's `bg-accent` maps to --subtle (the hover surface). In this
+ *    repo --accent is the brand blue, kept for older CSS.
+ * 2. Legacy aliases (--paper, --ink, --accent, --rule, --step-*, --space-* …)
+ *    so pages not yet migrated pick up the new palette. New code uses
+ *    Tailwind utilities, not these names.
  *
- * Contrast is checked by tests/contrast.test.ts. If you change a color here,
- * run `npm test`.
+ * Contrast is checked by tests/contrast.test.ts (hex values only, so keep
+ * system colors as #rrggbb). If you change a color here, run `npm test`.
  *
- * Breakpoints (min-width only; base styles are the 360px phone layout):
- *   600px  large phones / small tablets
- *   900px  tablets, phone landscape (desktop header, desktop type scale)
- *   1200px Chromebook 1366×768 and up
+ * Breakpoints (min-width; base styles are the 360px phone layout):
+ *   sm 640px · md 768px · lg 1024px (Chromebook 1366×768) · xl 1280px
+ *   Older CSS also uses 600px / 900px / 1200px.
  */
 :root {
-  /* ---- Color: paper ---- */
-  --paper: #faf9f6;
-  /* Inputs, option rows, popovers: the brightest surface. */
-  --paper-raised: #ffffff;
-  --ambient-line: #dfd5c7;
-  /* The figure stage: a slightly sunk surface for things you manipulate. */
-  --paper-sunk: #f2f0eb;
+  color-scheme: light;
 
-  /* ---- Color: ink ---- */
-  --ink: #1d1c1a;
-  --ink-muted: #5f5c56;
+  /* ---- Surfaces ---- */
+  --background: #ffffff;
+  --card: #ffffff;
+  --popover: #ffffff;
+  /* Sunk surface: figure stages, inline code, table heads. */
+  --muted: #f4f4f5;
+  /* Hover and pressed backgrounds for quiet controls (shadcn's "accent"). */
+  --subtle: #f4f4f5;
+
+  /* ---- Text ---- */
+  --foreground: #18181b;
+  --card-foreground: #18181b;
+  --popover-foreground: #18181b;
+  --muted-foreground: #5b5b65;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --subtle-foreground: #18181b;
   /* Disabled text: clearly off, still legible. Never for running text. */
-  --ink-disabled: #8d8982;
+  --disabled-foreground: #8d8d96;
 
-  /* ---- Color: lines ---- */
-  /* Hairline rules between groups. Decoration, never the only signal. */
-  --rule: #e5e2db;
-  /* Borders of secondary buttons and option rows (labelled by their text). */
-  --rule-strong: #d3cfc6;
-  /* Borders that alone identify a control: inputs, radio rings, switches (≥ 3:1). */
-  --control: #8c877e;
+  /* ---- Lines ---- */
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  /* Borders that alone identify a control: inputs, radios, switches (≥ 3:1). */
+  --input: #8a8a94;
 
-  /* ---- Color: the one accent ---- */
-  --accent: #2747c4;
-  /* Hover/pressed on accent fills. */
-  --accent-strong: #1d379e;
-  --accent-ink: #ffffff;
-  /* Selected rows and chips only. Never a nav highlight. */
-  --accent-wash: #edf0fb;
+  /* ---- Brand: one blue, spent on action, selection and focus ---- */
+  --primary: #2952d9;
+  --primary-strong: #1f40b0;
+  --primary-foreground: #ffffff;
+  /* Selected rows and chips. Never a nav highlight. */
+  --primary-wash: #eef2fe;
+  --ring: #2952d9;
 
-  /* ---- Color: status (always with ✓ ✗ ~) ---- */
-  --ok: #1e6b3f;
-  --bad: #b02a20;
-  --unsure: #875a06;
-  --ok-wash: #e3f0e7;
-  --bad-wash: #f8e4e1;
-  --unsure-wash: #f4ead6;
+  /* ---- Reward: earned progress only (XP, completion, badges, streaks) ---- */
+  /* Fills and marks (non-text, ≥ 3:1). */
+  --reward: #149a43;
+  /* Reward text (≥ 4.5:1 on background and on --reward-wash). */
+  --reward-ink: #14743a;
+  --reward-wash: #e7f6ec;
+
+  /* ---- Answer status (always with ✓ ✗ ~) ---- */
+  --ok: #14743a;
+  --bad: #c0261c;
+  --unsure: #975a00;
+  --ok-wash: #e7f6ec;
+  --bad-wash: #fdecea;
+  --unsure-wash: #fbf0dc;
+  --destructive: #c0261c;
+  --destructive-foreground: #ffffff;
 
   /* ---- Type ---- */
   /* "Text Zero" supplies only a plain digit zero (fonts.css). */
   --font-text: "Text Zero", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
-  /* Modular scale, ratio 1.2 on phones (16px body). Desktop overrides below. */
-  --step--2: 0.75rem; /* 12px micro labels */
+
+  /* ---- Shape ---- */
+  /* Base radius. Buttons and inputs: --radius-md (8px). Cards: --radius-xl (14px). */
+  --radius: 0.625rem;
+
+  /* ---- Elevation: two levels ---- */
+  /* Cards at rest: a hairline ring and a breath of shadow. */
+  --shadow-card: 0 0 0 1px rgb(24 24 27 / 0.06), 0 1px 2px -1px rgb(24 24 27 / 0.08), 0 2px 4px 0 rgb(24 24 27 / 0.04);
+  /* Floating things only: sheets, popovers, the sticky check bar, toasts. */
+  --shadow-float: 0 1px 2px rgb(24 24 27 / 0.06), 0 12px 32px -12px rgb(24 24 27 / 0.28);
+
+  /* ---- Motion: explain or confirm, nothing else ---- */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Hover, press, color. */
+  --duration-1: 120ms;
+  /* Popovers, tabs, progress fills, small moves. */
+  --duration-2: 200ms;
+  /* Sheets entering. Exits use --duration-2. */
+  --duration-3: 300ms;
+
+  /* ---- Layout ---- */
+  --header-h: 3.5rem;
+  /* The phone bottom tab bar (content and sticky bars sit above it). */
+  --tab-bar-h: calc(3.75rem + env(safe-area-inset-bottom));
+  --tap: 44px;
+  --tap-gap: 8px;
+  /* Control height: 44px for touch, 40px with a fine pointer. */
+  --control-h: 44px;
+
+  /* =====================================================================
+   * Legacy aliases. Older CSS (src/styles/*.css, src/experiences/**) uses
+   * these names. Don't use them in new code; see design-system.md.
+   * ===================================================================== */
+  --paper: var(--background);
+  --paper-raised: var(--card);
+  --paper-sunk: var(--muted);
+  --ambient-line: var(--border);
+  --ink: var(--foreground);
+  --ink-muted: var(--muted-foreground);
+  --ink-disabled: var(--disabled-foreground);
+  --rule: var(--border);
+  --rule-strong: var(--border-strong);
+  --control: var(--input);
+  --accent: var(--primary);
+  --accent-strong: var(--primary-strong);
+  --accent-ink: var(--primary-foreground);
+  --accent-wash: var(--primary-wash);
+
+  /* Type scale (phones). Desktop steps up below. */
+  --step--2: 0.75rem; /* 12px badges only */
   --step--1: 0.875rem; /* 14px captions, meta, small UI */
   --step-0: 1rem; /* 16px body */
-  --step-1: 1.2rem; /* 19px lead, h4 */
-  --step-2: 1.44rem; /* 23px h3 */
-  --step-3: 1.728rem; /* 28px h2 */
-  --step-4: 2.0736rem; /* 33px h1 */
-  --step-5: 2.488rem; /* 40px the one display line, if any */
-  /* The title of each section index: the same size in all three. */
-  --section-title: clamp(2.5rem, 6vw, 4rem);
-  /* Kept for older pages; same as --step-5. */
+  --step-1: 1.125rem; /* 18px lead, h4 */
+  --step-2: 1.25rem; /* 20px h3 */
+  --step-3: 1.5rem; /* 24px h2 */
+  --step-4: 1.875rem; /* 30px h1 */
+  --step-5: 2.25rem; /* 36px display */
+  --section-title: clamp(1.875rem, 4vw, 2.5rem);
   --step-display: var(--step-5);
-  --tracking-display: -0.025em;
+  --tracking-display: -0.03em;
   --tracking-heading: -0.015em;
-  --tracking-label: 0.06em;
-  --leading-tight: 1.2;
+  --tracking-label: 0.02em;
+  --leading-tight: 1.25;
   --leading-heading: 1.15;
   --leading-body: 1.6;
   --weight-heading: 650;
   --weight-strong: 650;
 
-  /* ---- Measure and widths ---- */
-  /* Prose line length (~66ch). */
   --measure: 40rem;
-  /* The lesson's reading column. */
-  --column: 42.5rem;
-  /* A figure may break out to this width on desktop. */
-  --wide: 65rem;
-  /* The page container. */
-  --page: 75rem;
+  --column: 42rem;
+  --wide: 64rem;
+  --page: 72rem;
 
-  /* ---- Space (4px base) ---- */
-  --space-1: 0.25rem; /* 4 */
-  --space-2: 0.5rem; /* 8 */
-  --space-3: 0.75rem; /* 12 */
-  --space-4: 1rem; /* 16 */
-  --space-5: 1.5rem; /* 24 */
-  --space-6: 2rem; /* 32 */
-  --space-7: 3rem; /* 48 */
-  --space-8: 4rem; /* 64 */
-  --space-9: 6rem; /* 96 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
   --gutter: 1rem;
-  /* Inner padding of a figure stage. */
   --stage-pad: 1rem;
 
-  /* ---- Shape ---- */
-  --radius-1: 4px; /* keys, token tiles, tags, bar ends */
-  --radius-2: 8px; /* buttons, inputs, option rows, chips' squared variant */
-  --radius-3: 12px; /* stages, sheets, popovers, the summary panel */
-  --radius-pill: 999px; /* chips, switches */
-  --hairline: 1px solid var(--rule);
-  /* Kept for older components; same as --hairline. */
-  --border: var(--hairline);
-
-  /* ---- Elevation: the only shadow on the site ---- */
-  --shadow-float: 0 1px 2px rgb(29 28 26 / 0.06), 0 10px 28px -14px rgb(29 28 26 / 0.28);
-  --shadow-raised: var(--shadow-float);
-  /* Graph paper is retired. Kept as `none` so old backgrounds still parse. */
+  --radius-1: 6px;
+  --radius-2: 8px;
+  --radius-3: 14px;
+  --radius-pill: 999px;
+  --hairline: 1px solid var(--border);
+  --border-line: var(--hairline);
+  --shadow-raised: var(--shadow-card);
   --graph: none;
-  --grid: var(--rule);
-
-  /* ---- Touch and controls (mobile.md) ---- */
-  --tap: 44px;
-  --tap-gap: 8px;
-  /* Control height: 44px for touch, 40px with a fine pointer. */
-  --control-h: 44px;
-  --focus-ring: 2px solid var(--accent);
+  --grid: var(--border);
+  --focus-ring: 2px solid var(--ring);
   --focus-offset: 2px;
-  /* The phone bottom tab bar (content and sticky bars sit above it). */
-  --tab-bar-h: calc(3.5rem + env(safe-area-inset-bottom));
   --check-bar-height: 4.5rem;
-
-  /* ---- Motion: explain or confirm, nothing else ---- */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration-1: 120ms;
-  --duration-2: 200ms;
+  --ease: var(--ease-out);
 }
 
 @media (pointer: fine) {
@@ -146,23 +187,27 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 640px) {
   :root {
     --gutter: 1.5rem;
     --stage-pad: 1.5rem;
-    --tab-bar-h: 0px;
-    /* Ratio 1.25, 17px body. */
-    --step--1: 0.9375rem; /* 15px */
-    --step-0: 1.0625rem; /* 17px */
-    --step-1: 1.3125rem; /* 21px */
-    --step-2: 1.625rem; /* 26px */
-    --step-3: 2rem; /* 32px */
-    --step-4: 2.5rem; /* 40px */
-    --step-5: 3.125rem; /* 50px */
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 900px) {
+  :root {
+    --tab-bar-h: 0px;
+    --step--1: 0.875rem; /* 14px */
+    --step-0: 1.0625rem; /* 17px */
+    --step-1: 1.25rem; /* 20px */
+    --step-2: 1.375rem; /* 22px */
+    --step-3: 1.75rem; /* 28px */
+    --step-4: 2.25rem; /* 36px */
+    --step-5: 3rem; /* 48px */
+  }
+}
+
+@media (min-width: 1024px) {
   :root {
     --gutter: 2rem;
   }
@@ -171,27 +216,40 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: #211f1b;
-    --paper-raised: #2b2925;
-    --ambient-line: #4b4338;
-    --paper-sunk: #191815;
-    --ink: #f3eee6;
-    --ink-muted: #bbb4a9;
-    --ink-disabled: #9b9388;
-    --rule: #3b3831;
-    --rule-strong: #555046;
-    --control: #9c9485;
-    --accent: #adbbff;
-    --accent-strong: #cbd3ff;
-    --accent-ink: #191e38;
-    --accent-wash: #2b314b;
-    --ok: #9fddae;
-    --bad: #ffb1a6;
-    --unsure: #e5c587;
-    --ok-wash: #233c2c;
-    --bad-wash: #482d29;
-    --unsure-wash: #423722;
-    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.26), 0 10px 28px -14px rgb(0 0 0 / 0.55);
+    --background: #0e0e10;
+    --card: #17171a;
+    --popover: #17171a;
+    --muted: #1c1c20;
+    --subtle: #232328;
+    --foreground: #f4f4f5;
+    --card-foreground: #f4f4f5;
+    --popover-foreground: #f4f4f5;
+    --muted-foreground: #a1a1aa;
+    --secondary: #232328;
+    --secondary-foreground: #f4f4f5;
+    --subtle-foreground: #f4f4f5;
+    --disabled-foreground: #8a8a94;
+    --border: #2a2a30;
+    --border-strong: #3a3a42;
+    --input: #7a7a85;
+    --primary: #93a8ff;
+    --primary-strong: #b7c4ff;
+    --primary-foreground: #0c1433;
+    --primary-wash: #1d2442;
+    --ring: #93a8ff;
+    --reward: #4ade80;
+    --reward-ink: #86efac;
+    --reward-wash: #10291b;
+    --ok: #86efac;
+    --bad: #fca5a5;
+    --unsure: #fcd34d;
+    --ok-wash: #10291b;
+    --bad-wash: #3a1616;
+    --unsure-wash: #33280c;
+    --destructive: #fca5a5;
+    --destructive-foreground: #2a0a0a;
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.07);
+    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.7);
   }
 }
 
@@ -199,5 +257,6 @@
   :root {
     --duration-1: 0ms;
     --duration-2: 0ms;
+    --duration-3: 0ms;
   }
 }

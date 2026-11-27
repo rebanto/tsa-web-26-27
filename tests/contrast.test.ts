@@ -1,4 +1,4 @@
-/** WCAG AA contrast for every text/background pair the tokens allow (WP1.4). */
+/** WCAG AA contrast for every text/background pair the tokens allow (WP1.4; design-system.md). */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -22,8 +22,8 @@ function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
-const backgrounds = ["paper", "paper-raised", "paper-sunk"];
-const textColors = ["ink", "ink-muted", "accent", "ok", "bad", "unsure"];
+const backgrounds = ["background", "card", "muted"];
+const textColors = ["foreground", "muted-foreground", "primary", "ok", "bad", "unsure", "reward-ink"];
 
 describe.each(Object.entries(themes))("%s token contrast", (_, tokens) => {
   const color = (name: string) => {
@@ -38,8 +38,17 @@ describe.each(Object.entries(themes))("%s token contrast", (_, tokens) => {
         expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5);
       });
     }
-    it(`--control on --${bg} is at least 3:1 (non-text)`, () => {
-      expect(contrast(color("control"), color(bg))).toBeGreaterThanOrEqual(3);
+    for (const mark of ["input", "reward"]) {
+      it(`--${mark} on --${bg} is at least 3:1 (non-text)`, () => {
+        expect(contrast(color(mark), color(bg))).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
+
+  // Hover surfaces carry text too.
+  for (const fg of ["foreground", "muted-foreground"]) {
+    it(`--${fg} on --subtle is at least 4.5:1`, () => {
+      expect(contrast(color(fg), color("subtle"))).toBeGreaterThanOrEqual(4.5);
     });
   }
 
@@ -49,13 +58,21 @@ describe.each(Object.entries(themes))("%s token contrast", (_, tokens) => {
     });
   }
 
-  it("--accent-ink on --accent is at least 4.5:1", () => {
-    expect(contrast(color("accent-ink"), color("accent"))).toBeGreaterThanOrEqual(4.5);
+  it("--reward-ink on --reward-wash is at least 4.5:1", () => {
+    expect(contrast(color("reward-ink"), color("reward-wash"))).toBeGreaterThanOrEqual(4.5);
   });
 
-  for (const fg of ["ink", "ink-muted", "accent"]) {
-    it(`--${fg} on --accent-wash is at least 4.5:1`, () => {
-      expect(contrast(color(fg), color("accent-wash"))).toBeGreaterThanOrEqual(4.5);
+  it("--primary-foreground on --primary is at least 4.5:1", () => {
+    expect(contrast(color("primary-foreground"), color("primary"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("--background on --foreground is at least 4.5:1 (tooltips, the active tab)", () => {
+    expect(contrast(color("background"), color("foreground"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  for (const fg of ["foreground", "muted-foreground", "primary"]) {
+    it(`--${fg} on --primary-wash is at least 4.5:1`, () => {
+      expect(contrast(color(fg), color("primary-wash"))).toBeGreaterThanOrEqual(4.5);
     });
   }
 });

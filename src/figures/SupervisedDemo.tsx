@@ -98,7 +98,7 @@ function LinePlot({ points, line }: { points: readonly Point[]; line: ReturnType
   return (
     <>
       <svg role="img" aria-label={`Fitted line for ${points.length} seedling records. Dashes show each vertical gap.`}
-        viewBox="0 0 315 180" width="460" style={{ maxWidth: "100%", height: "auto" }}>
+        viewBox="0 0 315 180" width="640" style={{ maxWidth: "100%", height: "auto" }}>
         {[0, 4, 8, 12].map((height) => (
           <g key={height}>
             <line x1={chartX(0)} x2={chartX(6)} y1={chartY(height)} y2={chartY(height)} stroke="var(--rule-strong)" />
@@ -188,7 +188,7 @@ export function SupervisedDemo({ lessonId, choiceCount }: { lessonId: string; ch
   if (!Demo) throw new Error(`No supervised demo for ${lessonId}`);
   return (
     <>
-      {locked && <p><a href="#step-predict-title">Make a prediction</a> to change the example.</p>}
+      {locked && <p><a href="#step-predict">Make a prediction</a> to change the example.</p>}
       <Demo locked={locked} />
     </>
   );

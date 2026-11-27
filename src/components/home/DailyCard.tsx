@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { dailyPuzzle } from "../../core/puzzles/daily";
 import { puzzleAttempts } from "../../core/puzzles/rating";
-import { totalXp } from "../../core/selectors";
 import { PUZZLE_LABELS, puzzleUrl } from "../../core/puzzles/labels";
 import { saveAttempt } from "../../core/puzzles/save-attempt";
 import type { Puzzle } from "../../core/puzzles/schema";
@@ -62,57 +61,39 @@ function Round({ puzzle, today }: { puzzle: Puzzle; today: string }) {
   const chosen = options.find(({ id }) => result?.answer.includes(id));
   const solution = options.find(({ id }) => puzzle.solution.includes(id));
   const reason = puzzle.explanation.split(/(?<=[.!?])\s/)[0];
+  const choice =
+    "flex min-h-11 w-full items-center rounded-lg border border-border bg-card px-3 py-2 text-left text-[0.9375rem] font-semibold text-foreground " +
+    "transition-[border-color,background-color,scale] duration-[120ms] hover:border-border-strong hover:bg-accent active:scale-[0.98] " +
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
   return (
-    <section className="daily-card" aria-label="Today's puzzle">
-      <div className="daily-card__head">
-        <a href={puzzleUrl(puzzle.id)}>Today's puzzle</a>
-        <span>Starter · {PUZZLE_LABELS[puzzle.type].name}</span>
+    <section className="daily-card flex h-full flex-col gap-4 rounded-xl bg-muted p-5 sm:p-6" aria-label="Today's puzzle" data-ui>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <a className="font-semibold text-foreground no-underline underline-offset-4 hover:underline" href={puzzleUrl(puzzle.id)}>Today's puzzle</a>
+        <span className="text-muted-foreground">Starter · {PUZZLE_LABELS[puzzle.type].name}</span>
       </div>
-      <h2>{keepHyphens(puzzle.prompt)}</h2>
-      {puzzle.context && <p className="daily-card__context">{puzzle.context}</p>}
+      <h3 className="text-lg font-semibold leading-snug text-foreground">{keepHyphens(puzzle.prompt)}</h3>
+      {puzzle.context && <p className="text-sm leading-relaxed text-muted-foreground">{puzzle.context}</p>}
       {result ? (
-        <div className="daily-card__feedback" data-correct={result.correct}>
-          <p tabIndex={-1} ref={feedback}>
-            <strong>{result.correct ? "✓ Correct" : "✗ Not quite"}</strong> · {chosen?.text}
+        <div className="flex flex-col gap-2 text-sm leading-relaxed" data-correct={result.correct}>
+          <p tabIndex={-1} ref={feedback} className="outline-none">
+            <strong className={result.correct ? "text-ok" : "text-bad"}>{result.correct ? "✓ Correct" : "✗ Not quite"}</strong> · {chosen?.text}
           </p>
           {!result.correct && <p><strong>Answer</strong> · {solution?.text}</p>}
-          <p>{reason}</p>
-          <div className="daily-card__record">
-            {result.rated && <span>Rating <strong><CountUp from={fresh && result.correct ? result.ratingBefore : result.ratingAfter} to={result.ratingAfter} /></strong></span>}
-            {result.correct && <span>Solve streak <strong><CountUp from={fresh ? streak - 1 : streak} to={streak} /></strong></span>}
+          <p className="text-muted-foreground">{reason}</p>
+          <div className="flex flex-wrap gap-4 pt-1">
+            {result.rated && <span>Rating <strong className="tabular-nums"><CountUp from={fresh && result.correct ? result.ratingBefore : result.ratingAfter} to={result.ratingAfter} /></strong></span>}
+            {result.correct && <span className="text-reward-ink">Solve streak <strong className="tabular-nums"><CountUp from={fresh ? streak - 1 : streak} to={streak} /></strong></span>}
           </div>
-          <a href="/puzzles/">Play more puzzles <span aria-hidden="true">→</span></a>
+          <a className="font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/puzzles/">Play more puzzles</a>
         </div>
       ) : (
-        <div className="daily-card__choices">
+        <div className="flex flex-col gap-2">
           {options.map(({ id, text }) => (
-            <button type="button" key={id} onClick={(event) => void pick(id, event.timeStamp)}>{text}</button>
+            <button type="button" key={id} className={choice} onClick={(event) => void pick(id, event.timeStamp)}>{text}</button>
           ))}
         </div>
       )}
-      {error && <p role="status">{error}</p>}
+      {error && <p role="status" className="text-sm text-muted-foreground">{error}</p>}
     </section>
-  );
-}
-export function PuzzleBand() {
-  const events = useMineProgressEvents();
-  const stats = summarizePuzzles(puzzleAttempts(events));
-  const xp = totalXp(events);
-
-  return (
-    <dl className="home-scoreboard" aria-label="Your progress">
-      <div className="home-scoreboard__rating">
-        <dt>Your puzzle rating</dt>
-        <dd><strong>{stats.rating.toLocaleString("en-US")}</strong><span>{stats.attempts ? "Only first attempts affect rating" : "Starting rating · play to move it"}</span></dd>
-      </div>
-      <div>
-        <dt>Course XP</dt>
-        <dd><strong>{xp.toLocaleString("en-US")}</strong><span>From checks and rulings</span></dd>
-      </div>
-      <div>
-        <dt>Solve streak</dt>
-        <dd><strong>{stats.streak.toLocaleString("en-US")}</strong><span>Correct puzzles in a row</span></dd>
-      </div>
-    </dl>
   );
 }

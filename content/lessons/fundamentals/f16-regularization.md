@@ -61,8 +61,8 @@ sources: [scikit-learn-ridge-penalty, scikit-learn-ordinary-least-squares]
 
 Start with the four made-up heights from the [linear regression lesson](/fundamentals/f12-linear-regression/). At strength zero, the model picks the line with the smallest total squared error. This line passes through all four dots. [@scikit-learn-ordinary-least-squares]
 
+<!-- figure -->
+
 Regularization changes what the model tries to make small. This kind, called ridge regression, adds a penalty equal to the strength times the slope squared. The slope tells you how fast the line rises or falls. Squaring makes a steep line cost more in either direction. The model can choose a flatter line even if that means missing some of the dots. [@scikit-learn-ridge-penalty]
 
 Raise **Penalty strength** to 20. Compare the rise per day with the starting value. Look at the dashed gaps and the squared error to see what the flatter line gives up on these measurements.
-
-<!-- figure -->

@@ -47,35 +47,14 @@ const { Content } = lesson;
 const experiences = import.meta.glob<{ default: typeof LessonView }>("../../experiences/*/*.astro", { eager: true });
 const ExperiencePage = experiences[`../../experiences/${lesson.data.section}/${lesson.data.id}.astro`]?.default;
 const Experience = ExperiencePage ?? LessonView;
-// Experience pages keep secondary material (How this works, recording metadata, terms,
-// sources) in one Details sheet, opened from the running head. LessonView keeps its own.
-const details = Boolean(ExperiencePage);
+// Every lesson keeps secondary material (How this works, recording metadata, terms,
+// sources) in one Details sheet, opened from the lesson bar (design-system.md).
+const details = true;
 ---
 
 <Base title={lesson.data.title} runningHead={{ ...runningHead, details }} noindex={draft}>
   <Experience lesson={lesson.data} all={all} url={lesson.url} previous={previous} next={next}>
     <Content />
   </Experience>
-  {details && <LessonDetails lesson={lesson.data} />}
+  <LessonDetails lesson={lesson.data} />
 </Base>
-
-<style>
-  :global(body:has(.lesson) .running-head .page) {
-    max-width: calc(var(--lesson-width) + 2 * var(--gutter));
-  }
-  /* Line the breadcrumb up with the lesson's own title. */
-  :global(body:has(.lesson.fx) .running-head .page) {
-    max-width: calc(var(--page) + 2 * var(--gutter));
-  }
-  :global(body:has(.lesson.case-page, .case-page) .running-head .page) {
-    max-width: calc(var(--wide) + 2 * var(--gutter));
-  }
-  :global(#main:has(> .lesson)) {
-    padding-top: var(--space-4);
-  }
-  @media (min-width: 900px) {
-    :global(#main:has(> .lesson)) {
-      padding-top: var(--space-5);
-    }
-  }
-</style>

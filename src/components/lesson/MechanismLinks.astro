@@ -18,83 +18,34 @@ interface Props {
 const { lesson, all } = Astro.props;
 const back = lesson.section === "fundamentals" ? [] : whyItHappens(lesson, all, { drafts: SHOW_DRAFTS });
 const forward = lesson.section === "fundamentals" ? whereThisShowsUp(lesson, all, { drafts: SHOW_DRAFTS }) : [];
+const groups = [
+  back.length > 0 && {
+    title: "Why it happens",
+    items: back.map(({ mechanism, lesson: teacher }) => ({
+      url: teacher.url,
+      main: MECHANISM_LABELS[mechanism],
+      meta: `${SECTION_INFO[teacher.section].name} · ${teacher.title}${teacher.status === "draft" ? " (draft)" : ""}`,
+    })),
+  },
+  forward.length > 0 && {
+    title: "Where this shows up",
+    items: forward.map((l) => ({ url: l.url, main: l.title, meta: `${SECTION_INFO[l.section].name}${l.status === "draft" ? " (draft)" : ""}` })),
+  },
+].filter((g): g is { title: string; items: { url: string; main: string; meta: string }[] } => Boolean(g));
 ---
 
-{
-  back.length > 0 && (
-    <nav class="mech" aria-label="Why it happens">
-      <h2 class="mech__title">Why it happens</h2>
-      <ul class="mech__list">
-        {back.map(({ mechanism, lesson: teacher }) => (
-          <li>
-            <a href={teacher.url}>
-              <span class="mech__mechanism">{MECHANISM_LABELS[mechanism]}</span>
-              <span class="mech__where">
-                {SECTION_INFO[teacher.section].name} · {teacher.title}
-                {teacher.status === "draft" && " (draft)"}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
-{
-  forward.length > 0 && (
-    <nav class="mech" aria-label="Where this shows up">
-      <h2 class="mech__title">Where this shows up</h2>
-      <ul class="mech__list">
-        {forward.map((l) => (
-          <li>
-            <a href={l.url}>
-              <span class="mech__mechanism">{l.title}</span>
-              <span class="mech__where">
-                {SECTION_INFO[l.section].name}
-                {l.status === "draft" && " (draft)"}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
-
-<style>
-  .mech {
-    margin-block: var(--space-5);
-    max-width: var(--measure);
-  }
-  .mech__title {
-    font-size: var(--step-1);
-    margin-bottom: var(--space-2);
-  }
-  .mech__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-  }
-  .mech__list a {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-3);
-    min-height: var(--tap);
-    padding-block: var(--space-2);
-    border-top: var(--hairline);
-    text-decoration: none;
-  }
-  .mech__list a:hover .mech__mechanism {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .mech__mechanism {
-    font-weight: 650;
-  }
-  .mech__where {
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-</style>
+{groups.map((group) => (
+  <nav class="mech flex flex-col gap-1" aria-label={group.title} data-ui>
+    <h2 class="mech__title text-sm font-semibold text-muted-foreground">{group.title}</h2>
+    <ul class="flex flex-col">
+      {group.items.map((item) => (
+        <li>
+          <a href={item.url} class="group flex min-h-11 flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-border py-2.5 no-underline">
+            <span class="mech__mechanism font-semibold text-foreground underline-offset-4 group-hover:underline">{item.main}</span>
+            <span class="mech__where text-sm text-muted-foreground">{item.meta}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+))}
