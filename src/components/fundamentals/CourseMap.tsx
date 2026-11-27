@@ -18,12 +18,13 @@ import { cn } from "@/lib/utils";
 
 const BRANCHES = courseChildren(ATLAS_ROOT);
 
-export function CourseMap({ lessons }: { lessons: AtlasLesson[] }) {
+export function CourseMap({ lessons, staticMap = false }: { lessons: AtlasLesson[]; staticMap?: boolean }) {
   const { events } = useProgressEvents();
   const done = completedLessons(events);
   const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
   const number = new Map([...lessons].sort((a, b) => a.order - b.order).map((lesson, i) => [lesson.id, i + 1]));
   const planned = FUNDAMENTALS_COURSES.filter((course) => !course.lessonIds.some((id) => byId.has(id))).length;
+  const featured = featuredBranch(lessons, true) || BRANCHES[0]?.id;
 
   function row(node: AtlasTreeNode, depth: number) {
     const { course } = node;
@@ -65,35 +66,57 @@ export function CourseMap({ lessons }: { lessons: AtlasLesson[] }) {
     );
   }
 
+  function branchTopics(branch: (typeof BRANCHES)[number]) {
+    return (
+      <>
+        <p className="pb-3 text-sm text-muted-foreground">{branch.goal}</p>
+        <ul className="flex flex-col">{[{ course: branch, children: [] }, ...courseTree(branch.id)].map((node) => row(node, 0))}</ul>
+      </>
+    );
+  }
+
+  const sectionId = staticMap ? "course-map-static" : "course-map";
   return (
-    <section className="flex flex-col gap-4" aria-labelledby="course-map-title" id="course-map" data-ui>
+    <section className="flex flex-col gap-4" aria-labelledby={`${sectionId}-title`} id={sectionId} data-ui>
       <div className="flex flex-col gap-1">
-        <h2 id="course-map-title" className="text-xl font-bold tracking-[-0.015em] text-foreground">
+        <h2 id={`${sectionId}-title`} className="text-xl font-bold tracking-[-0.015em] text-foreground">
           Course map
         </h2>
         <p className="text-sm text-muted-foreground">
           Where each lesson fits. {FUNDAMENTALS_COURSES.length - planned} of {FUNDAMENTALS_COURSES.length} topics have a lesson so far.
         </p>
       </div>
-      <Tabs defaultValue={featuredBranch(lessons, true) || BRANCHES[0]?.id}>
-        <TabsList aria-label="Curriculum branches">
-          {BRANCHES.map((branch) => {
-            const summary = atlasBranchSummary(branch.id, lessons, events, true);
-            return (
-              <TabsTrigger key={branch.id} value={branch.id}>
-                {branch.title}
-                <span className="tabular-nums opacity-70">{summary.lessons}</span>
-              </TabsTrigger>
-            );
-          })}
-        </TabsList>
-        {BRANCHES.map((branch) => (
-          <TabsContent key={branch.id} value={branch.id} className="rounded-xl bg-card px-4 pb-2 pt-4 shadow-card sm:px-6">
-            <p className="pb-3 text-sm text-muted-foreground">{branch.goal}</p>
-            <ul className="flex flex-col">{[{ course: branch, children: [] } as AtlasTreeNode, ...courseTree(branch.id)].map((node) => row(node, 0))}</ul>
-          </TabsContent>
-        ))}
-      </Tabs>
+      {staticMap ? (
+        <ul aria-label="Curriculum branches" className="flex flex-col gap-2">
+          {BRANCHES.map((branch) => (
+            <li key={branch.id}>
+              <details open={branch.id === featured} className="rounded-xl bg-card px-4 shadow-card sm:px-6">
+                <summary className="cursor-pointer py-3 font-semibold">{branch.title}</summary>
+                {branchTopics(branch)}
+              </details>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Tabs defaultValue={featured}>
+          <TabsList aria-label="Curriculum branches">
+            {BRANCHES.map((branch) => {
+              const summary = atlasBranchSummary(branch.id, lessons, events, true);
+              return (
+                <TabsTrigger key={branch.id} value={branch.id}>
+                  {branch.title}
+                  <span className="tabular-nums opacity-70">{summary.lessons}</span>
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+          {BRANCHES.map((branch) => (
+            <TabsContent key={branch.id} value={branch.id} className="rounded-xl bg-card px-4 pb-2 pt-4 shadow-card sm:px-6">
+              {branchTopics(branch)}
+            </TabsContent>
+          ))}
+        </Tabs>
+      )}
     </section>
   );
 }

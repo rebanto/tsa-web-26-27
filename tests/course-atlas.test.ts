@@ -93,7 +93,7 @@ describe("branch layout and progressive disclosure", () => {
     const all = [last, lesson, draft, first];
     const path = atlasLearningPath(all, [done]);
     expect(path.map(({ course, state }) => [course?.id, state])).toEqual([
-      ["foundations", "next"], ["classification", "done"], ["context", "ahead"],
+      ["rules", "next"], ["classification", "done"], ["context", "ahead"],
     ]);
     const firstDone = { ...done, lessonId: first.id };
     expect(atlasLearningPath([first, lesson], [firstDone]).map(({ state }) => state)).toEqual(["done", "next"]);

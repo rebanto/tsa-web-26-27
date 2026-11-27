@@ -56,8 +56,8 @@ sources: [scikit-learn-ordinary-least-squares]
 
 Suppose you measure a seedling every two days. You want a simple way to estimate its height between visits. Each dot below is one made-up measurement. Reading the height off the line gives the model's estimate for that day.
 
+<!-- figure -->
+
 Linear regression fits a straight line. The slope says how many centimeters the estimate changes in one day. To choose the line, least squares subtracts the predicted height from each measured height, squares each gap and adds them up. A gap of 3 centimeters adds 9 square centimeters to the total. The rule picks the line with the smallest total. [@scikit-learn-ordinary-least-squares]
 
 Set **Day 6 height** to 12 cm. The dashed gaps show where the new fit misses the dots. Open **Values on the plot** to compare measured and predicted heights for each day.
-
-<!-- figure -->

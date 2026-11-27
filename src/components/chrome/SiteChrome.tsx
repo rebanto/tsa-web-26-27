@@ -71,7 +71,7 @@ export function ProgressChip({ siteLessons }: { siteLessons: SiteLessonRef[] }) 
   return (
     <a
       href="/progress/"
-      className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-semibold text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-semibold text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-10"
     >
       <Ring value={done} max={total} />
       <span className="tabular-nums">{done}/{total}</span>

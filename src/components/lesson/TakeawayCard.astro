@@ -12,8 +12,8 @@ interface Props {
 const { takeaway, heading = "Takeaway", headingId } = Astro.props;
 ---
 
-<aside class="takeaway flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card transition-opacity duration-200 sm:p-6" aria-label={heading} data-ui>
-  <h2 id={headingId} class="flex items-center gap-2 text-sm font-semibold text-reward-ink">
+<aside class="takeaway flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card sm:p-6" aria-label={heading} data-ui>
+  <h2 id={headingId} class="flex items-center gap-2 text-sm font-semibold text-foreground">
     <Lightbulb className="size-4" aria-hidden="true" />
     {heading}
   </h2>

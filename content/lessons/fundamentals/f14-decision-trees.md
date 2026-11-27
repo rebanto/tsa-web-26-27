@@ -55,8 +55,8 @@ terms: [Classifier]
 
 You have six made-up records of when a booth was busy. A decision tree is a [classifier](/cheat-sheet/#term-classifier) that learns a series of yes-or-no questions from those records. Each question sends the examples into two groups. Here every question asks whether the hour is at or below some cutoff. [@scikit-learn-tree-splits]
 
+<!-- figure -->
+
 To choose a question, the tree tests the gaps between neighboring hours. It measures how mixed the labels are on both sides and gives larger groups more weight. A group of all Quiet or all Busy has a mix score of zero. The tree chooses the split with the lowest combined score. [@scikit-learn-tree-splits]
 
 Select **Allow a second split**. The tree can now ask another question inside a mixed group. Follow the branches for 15:00. The prediction comes from whichever label has more votes in the last group. [@scikit-learn-tree-splits]
-
-<!-- figure -->

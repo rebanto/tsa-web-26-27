@@ -4,16 +4,16 @@
 
 - term: Rule-based system
   short: Software that follows fixed instructions a person wrote, such as "if X, then do Y."
-  lessons: [f1-rules-learned-eras]
+  lessons: [f1-rules-learned-eras, f25-early-ai]
 
 - term: Machine learning
   short: Finding patterns in examples so software can make predictions or decisions on new inputs.
-  lessons: [f1-rules-learned-eras, f2-train-and-break]
+  lessons: [f1-rules-learned-eras, f2-train-and-break, f26-training-labels, f28-training-inference]
 
 - term: Pixel
   short: One spot in a digital image. In grayscale it has one brightness value. In RGB it has three values, one each for red, green and blue.
   seeAlso: [Convolution]
-  lessons: [f9-pixels-convolution]
+  lessons: [f9-pixels-convolution, f29-pixel-values, f30-image-classification]
 
 - term: Convolution
   short: Sliding a small grid of weights (a filter) across an image. At each spot, multiply the pixels under it by the weights and add up the products. The sums make a new map.
@@ -42,7 +42,7 @@
   short: A model that sorts each input into one of a fixed set of labels, such as clickbait or normal.
   long: It learns where to draw the line between labels from labeled examples. An AI-writing detector is a classifier with the labels human and AI.
   seeAlso: [Machine learning, False positive]
-  lessons: [f2-train-and-break, f11-error-types]
+  lessons: [f2-train-and-break, f11-error-types, f30-image-classification, f31-object-detection]
 
 - term: Log loss
   short: A score for predicted probabilities. Take the probability the model gave the true answer, take its negative natural log, and average. Lower is better.
@@ -63,7 +63,7 @@
 - term: Data leakage
   short: When information about the answers slips into training or testing. It can make test scores look better than performance on new examples.
   seeAlso: [Classifier]
-  lessons: [f11-error-types]
+  lessons: [f11-error-types, f37-data-leakage]
 
 - term: Perplexity (text measure)
   short: How surprising a text is to a language model. Lower perplexity means the model found the text more predictable.
@@ -109,7 +109,7 @@
 - term: Heuristic
   short: An estimate a search can use to decide what to try next.
   long: "On a grid, the number of horizontal and vertical moves to the goal with walls ignored is a heuristic. A* adds that estimate to the moves it took to reach each square."
-  lessons: [f10-search]
+  lessons: [f10-search, f32-heuristics]
 
 - term: Neuron
   short: "In a neural network, a small calculation: multiply each input by its weight, add them up with a bias, and pass the total through an activation function."
@@ -120,7 +120,7 @@
 - term: Weight
   short: A number a neuron multiplies one input by. A weight farther from zero makes that input count more in the sum. A negative weight flips the sign of its contribution.
   seeAlso: [Neuron, Gradient descent]
-  lessons: [f7-neurons-weights]
+  lessons: [f7-neurons-weights, f25-early-ai]
 
 - term: Gradient descent
   short: Training by small steps. Work out which way each weight would lower the loss, move every weight a little that way, and repeat.
