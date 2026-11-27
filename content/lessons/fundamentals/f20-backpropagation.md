@@ -76,4 +76,4 @@ Turn on **Backward** and follow the signal that tells each neuron how the error 
 
 For a weight, multiply the signal coming back into the neuron by the input that weight scales. For the weight from A to the output, use A’s output and the final neuron’s signal. A ReLU that is off passes back 0. [@jurafsky-martin-slp]
 
-The nudge test estimates one slope from 2 runs. Backpropagation finds them all in one backward pass by reusing signals. Gradient descent uses them to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation]
+The nudge test estimates one slope from 2 runs. Backpropagation finds them all in one backward pass by reusing signals. [@goodfellow-bengio-courville-2016] Gradient descent uses them to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation]

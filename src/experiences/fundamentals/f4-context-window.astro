@@ -9,7 +9,7 @@ type Props = ComponentProps<typeof ShortLesson>;
 const { turns, restated } = chatTokens();
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <Fragment set:html={await Astro.slots.render("default")} />
   <ForgettingChat slot="figure" client:load {turns} {restated} />
 </ShortLesson>

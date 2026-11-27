@@ -11,7 +11,7 @@ const { lesson } = Astro.props;
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="figure">
     <F7NeuronDemo client:visible lessonId={lesson.id} choices={lesson.predictChoices ?? []}>

@@ -1,5 +1,5 @@
 /* Figure parts shared by F32–F38. */
-.sl-demo { display: grid; gap: var(--space-4); margin-block: var(--space-3); min-width: 0; }
+.sl-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-block: var(--space-3); }
 .sl-demo p { margin: 0; }
 .sl-controls { display: grid; gap: var(--space-3); min-width: 0; }
 .sl-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tap-gap); }

@@ -707,7 +707,14 @@ function EthicsRulingCheck({ check, lessonId, sources, onDone, onNext, nextLabel
 function useFocusOnMount(): RefObject<HTMLDivElement | null> {
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    ref.current?.focus();
+    const reveal = ref.current;
+    if (!reveal) return;
+    if (reveal.closest("[data-fundamentals-lesson]")) {
+      reveal.focus({ preventScroll: true });
+      reveal.scrollIntoView({ block: "nearest" });
+    } else {
+      reveal.focus();
+    }
   }, []);
   return ref;
 }

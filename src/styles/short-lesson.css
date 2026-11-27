@@ -1,5 +1,5 @@
 /* Figure parts */
-.slf { display: grid; gap: var(--space-4); min-width: 0; }
+.slf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .slf__controls { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: end; }
 .slf__controls > * { min-width: 0; }
 .slf__controls .segmented { min-width: min(100%, 16rem); }

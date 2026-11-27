@@ -10,7 +10,7 @@ const teacher = (mechanism: string) => all.find((l) => l.mechanisms?.some((m) =>
 const links = { tokens: teacher("tokens"), embeddings: teacher("embeddings"), temperature: teacher("temperature") };
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <slot />
   <F21Pipeline slot="figure" client:visible links={links} />
 </ShortLesson>
