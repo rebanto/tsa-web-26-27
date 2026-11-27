@@ -59,6 +59,11 @@ export const MECHANISMS = [
   "transformer",
   "attention",
   "reply-probability",
+  "linear-regression",
+  "logistic-regression",
+  "decision-trees",
+  "nearest-neighbors",
+  "regularization",
 ] as const;
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;
