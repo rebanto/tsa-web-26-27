@@ -64,34 +64,6 @@
 .slv[data-ok="true"] { color: var(--ok); }
 .slv[data-ok="false"] { color: var(--bad); }
 
-.short-lesson {
-  max-width: var(--lesson-width);
-  margin-inline: auto;
-}
-
-.short-lesson__body {
-  max-width: var(--column);
-  margin-inline: auto;
-}
-
-.short-lesson__body > * + *,
-.short-lesson__body > section > * + * {
-  margin-block-start: var(--space-4);
-}
-
-.short-lesson__figure {
-  margin-inline: 0;
-  border-block: var(--hairline);
-  padding-block: var(--space-3);
-  display: grid;
-  gap: var(--space-3);
-}
-
-.short-lesson__figure figcaption {
-  color: var(--ink-muted);
-  font-size: var(--step--1);
-}
-
 .short-demo,
 .short-demo__control {
   display: grid;
@@ -100,8 +72,7 @@
   min-width: 0;
 }
 
-.short-demo p,
-.short-lesson__figure > p {
+.short-demo p {
   margin: 0;
 }
 

@@ -178,7 +178,7 @@ export function F7NeuronDemo({ lessonId, choices, tune, steps }: F7NeuronDemoPro
       <div className="nw__panels">
         <section className="nw__panel" aria-labelledby={`${id}-tune`}>
           <h2 id={`${id}-tune`} className="nw__panel-title">Tune it by hand</h2>
-          {tune && <div className="fx-prose nw__notes">{tune}</div>}
+          {tune && <div className="nw__notes">{tune}</div>}
           <details>
             <summary>Try the weights</summary>
             <p>On these 16 made-up points, the lowest log loss is about 0.29 and gets 13 right. The best straight line gets 14 right.</p>
@@ -234,7 +234,7 @@ export function F7NeuronDemo({ lessonId, choices, tune, steps }: F7NeuronDemoPro
 
         <section className="nw__panel" aria-labelledby={`${id}-steps`}>
           <h2 id={`${id}-steps`} className="nw__panel-title">Try gradient descent</h2>
-          {steps && <div className="fx-prose nw__notes">{steps}</div>}
+          {steps && <div className="nw__notes">{steps}</div>}
           <p>Step at rate 1. Reset and compare 20 steps at rates 20 and 0.1.</p>
 
           <PointsChart className="nw__mini" points={POINTS} params={shown} summary={chartSummary} />
