@@ -18,23 +18,28 @@ import { COMPOSITIONS } from "../../core/contracts/lesson";
 import { listCheckTypes } from "../../checks";
 import { sampleLessons } from "../../fixtures/sample-lessons";
 import type { RecordedOutput } from "../../core/contracts/registry";
+import { buttonVariants } from "../../components/ui/button";
+import { badgeVariants } from "../../components/ui/badge";
+import { cardClass } from "../../components/ui/card";
+import { progressClass } from "../../components/ui/progress";
+import { cn } from "@/lib/utils";
 
 export const getStaticPaths = (() => (SHOW_DRAFTS ? [{ params: { page: "components" } }] : [])) satisfies GetStaticPaths;
 
+/** Design-system color roles (docs/webmaster/design-system.md, "Color"). */
 const swatches = [
-  ["paper", "ink"],
-  ["paper-raised", "ink"],
-  ["paper-sunk", "ink"],
-  ["ink", "paper"],
-  ["ink-muted", "paper"],
-  ["accent", "accent-ink"],
-  ["accent-wash", "ink"],
-  ["ok-wash", "ok"],
-  ["bad-wash", "bad"],
-  ["unsure-wash", "unsure"],
-  ["control", "paper"],
-  ["rule", "ink"],
+  ["bg-background", "text-foreground", "Page"],
+  ["bg-card shadow-card", "text-foreground", "Card"],
+  ["bg-muted", "text-foreground", "Sunk"],
+  ["bg-primary", "text-primary-foreground", "Brand"],
+  ["bg-primary-wash", "text-primary", "Brand wash"],
+  ["bg-reward", "text-white dark:text-black", "Reward"],
+  ["bg-reward-wash", "text-reward-ink", "Reward text"],
+  ["bg-ok-wash", "text-ok", "✓ Right"],
+  ["bg-bad-wash", "text-bad", "✗ Wrong"],
+  ["bg-unsure-wash", "text-unsure", "~ Unsure"],
 ] as const;
+const h2 = "border-b border-border pb-3 text-2xl font-bold tracking-[-0.02em]";
 
 const sampleOutput: RecordedOutput = {
   id: "sample-output",
@@ -48,42 +53,65 @@ const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` })
 ---
 
 <Base title="Components (dev)" noindex>
-  <h1>Components</h1>
-  <p>Dev only. Check every row at 360px and at 1366×768.</p>
+  <div data-ui class="flex flex-col gap-12">
+    <header class="flex flex-col gap-2">
+      <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">Components</h1>
+      <p class="text-lg text-muted-foreground">Dev only. Check every row at 360×800 and 1366×768, light and dark.</p>
+    </header>
 
-  <h2>Color tokens</h2>
-  <ul class="swatches">
-    {
-      swatches.map(([bg, fg]) => (
-        <li style={`background: var(--${bg}); color: var(--${fg})`}>
-          <span class="mono">--{bg}</span>
-          <span class="mono">text: --{fg}</span>
-        </li>
-      ))
-    }
-  </ul>
+    <section class="flex flex-col gap-4">
+      <h2 class={h2}>Color roles</h2>
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {swatches.map(([bg, fg, name]) => (
+          <li class={cn("flex h-20 flex-col justify-end rounded-xl border border-border p-3 text-sm font-semibold", bg, fg)}>{name}<span class="font-mono text-xs font-normal opacity-80">{bg.split(" ")[0]}</span></li>
+        ))}
+      </ul>
+    </section>
 
-  <h2>Type</h2>
-  <p style="font-size: var(--step-4); font-weight: 700; margin: 0">Step 4 heading</p>
-  <p style="font-size: var(--step-3); font-weight: 700; margin: 0">Step 3 heading</p>
-  <p style="font-size: var(--step-2); font-weight: 650; margin: 0">Step 2 heading</p>
-  <p style="font-size: var(--step-1)">Step 1 lede. One text face for headings and body on every page.</p>
-  <p>Body text at step 0. Mono marks <code>token IDs 4521 · 318</code> and recorded model output wherever it appears.</p>
-  <p style="font-size: var(--step--1)">Step −1 for captions and running heads.</p>
+    <section class="flex flex-col gap-3">
+      <h2 class={h2}>Type</h2>
+      <p class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">Page title</p>
+      <p class="text-2xl font-bold tracking-[-0.02em] sm:text-3xl">Section heading</p>
+      <p class="text-xl font-bold tracking-[-0.015em]">Block heading</p>
+      <p class="text-lg font-semibold">Card title</p>
+      <p class="text-lg text-muted-foreground">Lead line. One plain sentence.</p>
+      <p>Body text. Mono marks <code class="rounded bg-muted px-1 font-mono text-sm">token IDs 4521 · 318</code> and recorded model output.</p>
+      <p class="text-sm text-muted-foreground">Small and meta text.</p>
+    </section>
 
-  <h2>Controls</h2>
-  <div class="row">
-    <button class="button" type="button">Secondary</button>
-    <button class="button" data-variant="primary" type="button">Primary</button>
-    <button class="button" type="button" disabled>Disabled</button>
+    <section class="flex scroll-mt-24 flex-col gap-4" id="controls">
+      <h2 class={h2}>Controls</h2>
+      <div class="flex flex-wrap gap-3">
+        <button class={buttonVariants()} type="button">Filled (one per view)</button>
+        <button class={buttonVariants({ variant: "outline" })} type="button">Outline</button>
+        <button class={buttonVariants({ variant: "ghost" })} type="button">Ghost</button>
+        <button class={buttonVariants({ variant: "outline" })} type="button" disabled>Disabled</button>
+        <a class="link inline-flex min-h-11 items-center" href="#controls">Inline link</a>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <span class={badgeVariants()}>Up next</span>
+        <span class={badgeVariants({ variant: "secondary" })}>Not started</span>
+        <span class={badgeVariants({ variant: "outline" })}>Draft</span>
+        <span class={badgeVariants({ variant: "reward" })}>Done</span>
+        <span class="rounded-full bg-ok-wash px-2.5 py-0.5 text-xs font-semibold text-ok">✓ Verified</span>
+        <span class="rounded-full bg-bad-wash px-2.5 py-0.5 text-xs font-semibold text-bad">✗ Made up</span>
+        <span class="rounded-full bg-unsure-wash px-2.5 py-0.5 text-xs font-semibold text-unsure">~ Unsupported</span>
+      </div>
+      <div class="grid max-w-md gap-2">
+        <div class={progressClass.track} role="progressbar" aria-label="Reward progress example" aria-valuemin="0" aria-valuemax="10" aria-valuenow="6"><span class={cn(progressClass.fill, "bg-reward")} style="width: 60%"></span></div>
+        <div class={progressClass.track} role="progressbar" aria-label="Position example" aria-valuemin="0" aria-valuemax="10" aria-valuenow="3"><span class={cn(progressClass.fill, "bg-primary")} style="width: 30%"></span></div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class={cardClass.root}><h3 class={cardClass.title}>Card</h3><p class={cardClass.description}>One level only. Never a card in a card.</p></div>
+        <div class={cardClass.link}><h3 class={cardClass.title}><a class={cardClass.stretched} href="#controls">Link card</a></h3><p class={cardClass.description}>The whole card is one link.</p></div>
+      </div>
+      <p class="text-sm text-muted-foreground">Older classes (<code class="font-mono">.button</code>, <code class="font-mono">.toggle</code>, <code class="font-mono">.slider</code>) still render inside older lesson bodies:</p>
+      <div class="ui-isolate flex flex-wrap items-center gap-4">
+        <label class="toggle"><input type="checkbox" role="switch" /> Outline AI-written examples</label>
+        <label class="slider">Temperature <input type="range" min="0" max="2" step="0.1" value="1" /></label>
+      </div>
+    </section>
   </div>
-  <label class="toggle"><input type="checkbox" role="switch" /> Outline AI-written examples</label>
-  <label class="slider">Temperature <input type="range" min="0" max="2" step="0.1" value="1" /></label>
-  <p class="row">
-    <span class="status" data-status="ok">✓ Verified</span>
-    <span class="status" data-status="bad">✗ Made up</span>
-    <span class="status" data-status="unsure">~ Unsupported</span>
-  </p>
 
   <h2>Provenance card</h2>
   <ProvenanceCard output={sampleOutput} />
@@ -135,31 +163,9 @@ const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` })
 </Base>
 
 <style>
-  .swatches {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    gap: var(--space-2);
-    max-width: none;
-  }
-  .swatches li {
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-3);
-    border: var(--border);
-    border-radius: var(--radius-2);
-    font-size: var(--step--1);
-  }
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--tap-gap);
-    margin-bottom: var(--space-4);
-  }
   .sample {
     margin-top: var(--space-7);
     padding-top: var(--space-5);
-    border-top: 2px solid var(--ink);
+    border-top: 1px solid var(--border);
   }
 </style>
