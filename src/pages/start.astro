@@ -1,13 +1,16 @@
 ---
+/**
+ * Get started: a focused page without the site shell. Two choices, then the
+ * first lesson. Without JavaScript, two plain links do the same job.
+ */
 import "../styles/fonts.css";
 import "../styles/global.css";
-import "../styles/controls.css";
-import "../styles/onboarding.css";
 import { Wordmark } from "../components/chrome/SiteChrome";
 import { Onboarding } from "../components/onboarding/Onboarding";
 import { SITE } from "../config/site";
 import { lessons } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
+import { buttonVariants } from "../components/ui/button";
 
 const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, section: data.section, order: data.order, url })));
 const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
@@ -19,23 +22,27 @@ const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Choose a pace and starting point for your Show Your Work AI course." />
+    <meta name="description" content="Pick a pace and a starting point for the Show Your Work AI course." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Get started · {SITE.name}</title>
   </head>
-  <body class="setup-page">
-    <header class="setup-header">
-      <div class="page">
-        <a class="site-name" href="/" aria-label="Show Your Work home"><Wordmark /></a>
+  <body class="min-h-dvh bg-background text-foreground">
+    <header class="border-b border-border" data-ui>
+      <div class="page flex h-14 items-center">
+        <a class="-mx-1 inline-flex h-11 items-center rounded-md px-1 no-underline focus-visible:outline-2 focus-visible:outline-ring" href="/" aria-label={`${SITE.name} home`}><Wordmark /></a>
       </div>
     </header>
-    <main class="page setup-main">
+    <main class="page py-12 sm:py-20" id="main">
       <Onboarding client:load path={path} />
       <noscript>
         <style is:inline>.setup { display: none; }</style>
-        <h1>Start your first lesson</h1>
-        <a class="button button--primary" href={firstLesson}>Start learning</a>
-        <a class="button button--quiet" href={toolsLesson}>Jump to Tools &amp; Techniques</a>
+        <div data-ui class="mx-auto flex max-w-[32rem] flex-col gap-5">
+          <h1 class="text-3xl font-bold tracking-[-0.025em]">Start your first lesson</h1>
+          <div class="flex flex-wrap gap-3">
+            <a class={buttonVariants()} href={firstLesson}>Start learning</a>
+            <a class={buttonVariants({ variant: "outline" })} href={toolsLesson}>Jump to Tools</a>
+          </div>
+        </div>
       </noscript>
     </main>
   </body>

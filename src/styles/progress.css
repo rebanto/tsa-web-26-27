@@ -1,6 +1,6 @@
-/* Progress page. Imported by src/pages/progress.astro.
- * No boxes: type, hairlines and whitespace. */
-
+/* Older stat, empty-state and disclosure classes still used by the lesson
+ * review page (src/pages/puzzles/lesson-review.astro) and its practice round.
+ * Progress itself is styled with utilities (src/components/progress/ProgressView.tsx). */
 .pv-head {
   max-width: var(--column);
   padding-top: var(--space-4);
@@ -14,9 +14,6 @@
   margin-bottom: var(--space-5);
 }
 
-.pv-profile {
-  margin: 0 0 var(--space-5) calc(-1 * var(--space-3));
-}
 
 .pv-actions {
   display: flex;
@@ -44,22 +41,11 @@
   color: var(--ink-muted);
 }
 
-/* Three equal stats, values on one baseline, the XP working underneath. */
-.pv-summary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5) var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--ink);
-  margin-bottom: var(--space-7);
-}
+
 :where(.pv-stat) p {
   margin: 0;
 }
 .pv-stat--xp,
-.pv-how {
-  grid-column: 1 / -1;
-}
 .pv-stat__label {
   margin-bottom: var(--space-1);
   font-size: var(--step--1);
@@ -79,256 +65,10 @@
   color: var(--ink-muted);
 }
 
-/* ---------- Sections ---------- */
-.pv-section {
-  margin-bottom: var(--space-7);
-}
 .pv-h2 {
   font-size: var(--step-2);
   margin-bottom: var(--space-4);
 }
-.pv-sections {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-width: none;
-  display: grid;
-  gap: var(--space-5);
-}
-.pv-sec {
-  padding-top: var(--space-3);
-  border-top: var(--hairline);
-}
-.pv-sec__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-.pv-sec__name {
-  color: var(--ink);
-  font-weight: 650;
-  text-decoration: none;
-}
-.pv-sec__name:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.pv-sec__count {
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-.pv-sec__none {
-  margin: 0;
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-}
-/* One segment per lesson, so the bar counts lessons rather than implying a percentage. */
-.pv-meter {
-  display: flex;
-  gap: 3px;
-  height: 0.5rem;
-  margin-bottom: var(--space-3);
-}
-.pv-meter__seg {
-  flex: 1;
-  border-radius: var(--radius-1);
-  background: var(--rule);
-}
-.pv-meter__seg[data-done] {
-  background: var(--ok);
-}
-.pv-lessons {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--step--1);
-}
-.pv-lessons li {
-  display: grid;
-  grid-template-columns: 1.25rem 1fr;
-  align-items: baseline;
-}
-.pv-lessons a {
-  color: var(--ink-muted);
-  text-decoration: none;
-}
-.pv-lessons a:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.pv-lessons li[data-done] a {
-  color: var(--ink);
-}
-.pv-lessons__mark {
-  color: var(--ok);
-  font-weight: 700;
-}
-.pv-lessons li:not([data-done]) .pv-lessons__mark::before {
-  content: "";
-  display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
-  border: 1px solid var(--control);
-  border-radius: 50%;
-  vertical-align: 0.1em;
-}
-
-/* ---------- Calibration ---------- */
-.pv-cal {
-  padding-top: var(--space-4);
-  border-top: var(--hairline);
-}
-.pv-cal__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-4);
-}
-.pv-cal__head h2 {
-  margin: 0;
-}
-.pv-cal__body {
-  display: grid;
-  gap: var(--space-4);
-}
-.pv-cal__view {
-  min-width: 0;
-}
-.pv-cal__legend {
-  list-style: none;
-  margin: var(--space-3) 0 var(--space-2);
-  padding: 0;
-}
-.pv-cal__legend li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-.pv-cal__swatch {
-  display: inline-block;
-  flex: 0 0 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.pv-chart {
-  max-width: 28rem;
-  margin: 0;
-}
-.pv-chart__plot {
-  position: relative;
-  aspect-ratio: 1;
-  margin: var(--space-3) 1.25rem 1.5rem 2.75rem;
-  border-left: 1px solid var(--control);
-}
-.pv-chart__plot svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.pv-chart__grid {
-  position: absolute;
-  width: 100%;
-  height: 1px;
-  background: var(--rule);
-}
-.pv-chart__grid:first-of-type {
-  background: var(--control);
-}
-.pv-chart__axis,
-.pv-chart__tick-x,
-.pv-chart__tick-y {
-  color: var(--ink-muted);
-  font-size: 0.75rem;
-  line-height: 1.3;
-}
-.pv-chart__axis {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.pv-chart__axis--x {
-  margin: 0 1.25rem var(--space-4) 2.75rem;
-  text-align: center;
-}
-.pv-chart__tick-x,
-.pv-chart__tick-y {
-  position: absolute;
-  white-space: nowrap;
-}
-.pv-chart__tick-x {
-  top: calc(100% + var(--space-1));
-  transform: translateX(-50%);
-}
-.pv-chart__tick-y {
-  right: calc(100% + var(--space-2));
-  transform: translateY(-50%);
-}
-.pv-chart__plot [data-minor] {
-  display: none;
-}
-.pv-chart__ideal {
-  stroke: var(--ink-muted);
-  stroke-width: 1.25;
-  stroke-dasharray: 4 4;
-}
-/* A point sits on its value; the dot centres on it, the label beside it. */
-.pv-chart__point {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-.pv-chart__dot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  aspect-ratio: 1;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translate(-50%, -50%);
-}
-.pv-chart__n {
-  position: absolute;
-  left: 0.875rem;
-  top: 0;
-  transform: translateY(-50%);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 650;
-  white-space: nowrap;
-}
-/* Near the right edge the label sits above the dot instead, clear of neighbours. */
-.pv-chart__point[data-flip] .pv-chart__n {
-  left: 0;
-  top: -0.875rem;
-  transform: translate(-50%, -50%);
-}
-.pv-chart__point[data-model] .pv-chart__dot,
-.pv-cal__swatch[data-model] {
-  border: 2px solid var(--ink-muted);
-  border-radius: 0;
-  background: transparent;
-}
-.pv-chart__point[data-model] .pv-chart__dot {
-  width: 1.5rem;
-}
-.pv-chart__point[data-model] .pv-chart__n {
-  left: auto;
-  right: 1rem;
-  color: var(--ink-muted);
-}
-.pv-chart figcaption {
-  margin: 0;
-}
-
 .pv-details {
   margin-top: var(--space-3);
   font-size: var(--step--1);
@@ -339,19 +79,6 @@
 }
 .pv-details[open] > summary {
   margin-bottom: var(--space-2);
-}
-.pv-table {
-  margin-bottom: var(--space-3);
-}
-.pv-how {
-  margin-top: calc(-1 * var(--space-2));
-}
-.pv-how__working {
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-}
-.pv-how .pv-details {
-  margin-top: 0;
 }
 .pv-rules {
   display: grid;
@@ -368,115 +95,10 @@
   margin: 0 0 var(--space-2);
 }
 
-/* ---------- Backup: a quiet utility at the bottom ---------- */
-.pv-backup {
-  padding-top: var(--space-5);
-  border-top: var(--hairline);
-}
-.pv-backup__title {
-  font-size: var(--step-1);
-  margin-bottom: var(--space-2);
-  width: fit-content;
-  min-height: var(--tap);
-  padding-block: var(--space-2);
-  font-weight: 650;
-  cursor: pointer;
-}
-.pv-backup__intro {
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-  margin-bottom: var(--space-5);
-}
-.pv-backup__grid {
-  display: grid;
-  gap: var(--space-5);
-}
-.pv-backup__part {
-  min-width: 0;
-}
-.pv-backup__h3 {
-  display: block;
-  margin: 0 0 var(--space-2);
-  font-size: var(--step--1);
-  font-weight: 650;
-  letter-spacing: 0;
-  color: var(--ink);
-}
-.pv-code {
-  display: block;
-  width: 100%;
-  margin-bottom: var(--space-2);
-  font-family: var(--font-mono);
-  line-height: 1.4;
-  word-break: break-all;
-  resize: none;
-}
-.pv-copied {
-  color: var(--ok);
-  font-weight: 650;
-}
-.pv-restore {
-  display: flex;
-  gap: var(--tap-gap);
-}
-.pv-restore__input {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-mono);
-}
-.pv-confirm {
-  margin-top: var(--space-3);
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--unsure);
-  font-size: var(--step--1);
-}
-.pv-confirm p {
-  margin-bottom: var(--space-2);
-}
-.pv-message {
-  margin: var(--space-3) 0 0;
-  font-size: var(--step--1);
-  font-weight: 650;
-}
-.pv-message[data-ok="true"] {
-  color: var(--ok);
-}
-.pv-message[data-ok="false"] {
-  color: var(--bad);
-}
-
-@media (min-width: 600px) {
-  .pv-summary {
-    grid-template-columns: repeat(3, 1fr);
-    align-items: end;
-  }
-  .pv-chart__plot [data-minor] {
-    display: block;
-  }
-  .pv-stat--xp {
-    grid-column: auto;
-  }
-}
 
 @media (min-width: 900px) {
   .pv-head {
     padding-top: var(--space-5);
-  }
-  .pv-sections {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-6);
-  }
-  .pv-cal__body {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: var(--space-7);
-    align-items: start;
-  }
-  .pv-backup__grid {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-7);
-  }
-  .pv-backup__intro {
-    max-width: 40rem;
   }
   .pv-rules {
     grid-template-columns: max-content 1fr;
@@ -485,130 +107,3 @@
     margin: 0;
   }
 }
-
-.pv-next, .pv-storage-note {
-  margin-block: var(--space-4);
-  padding: var(--space-3);
-  background: var(--paper-sunk);
-  border-radius: var(--radius-2);
-}
-.pv-next strong { margin-inline-end: var(--space-2); }
-.pv-table-scroll { overflow-x: auto; }
-.pv-chart[data-provisional] .pv-chart__point:not([data-model]) .pv-chart__dot {
-  background: var(--paper-raised);
-  border: 2px solid var(--accent);
-}
-.pv-chart__point[data-upper] .pv-chart__n { translate: 0 0.75rem; }
-.pv-chart__point[data-upper][data-flip] .pv-chart__n { top: 0.375rem; }
-.pv-lenses {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0;
-  list-style: none;
-}
-.pv-lenses > li {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border: var(--hairline);
-  border-radius: var(--radius-2);
-}
-
-.badge-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-@media (min-width: 640px) {
-  .badge-grid { grid-template-columns: 1fr 1fr; column-gap: var(--space-5); }
-}
-.badge {
-  display: grid;
-  grid-template-columns: 3rem 1fr;
-  gap: var(--space-3);
-  align-items: start;
-  padding-block: var(--space-2);
-}
-.badge__text > p { margin: 0; }
-.badge__name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-2);
-  font-weight: 650;
-  line-height: var(--leading-tight);
-}
-.badge__state {
-  font-size: var(--step--1);
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-.badge[data-earned] .badge__state { color: var(--ok); font-weight: 650; }
-.badge__criteria {
-  font-size: var(--step--1);
-  color: var(--ink-muted);
-}
-.badge-art {
-  width: 3rem;
-  height: 3rem;
-  fill: none;
-  stroke: var(--ink-muted);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.badge-art__ring { stroke: var(--rule); }
-.badge-art__fill { fill: var(--rule); stroke: none; }
-.badge-art__accent { stroke: var(--ink-muted); }
-.badge[data-earned] .badge-art { stroke: var(--ink); }
-.badge[data-earned] .badge-art__ring { stroke: var(--accent); stroke-width: 2; fill: var(--accent-wash); }
-.badge[data-earned] .badge-art__fill { fill: var(--accent); }
-.badge[data-earned] .badge-art__accent { stroke: var(--accent); }
-
-.pv-resume { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-4); background: var(--paper-sunk); padding: var(--space-4) var(--space-5); border-radius: var(--radius-2); }
-.pv-resume > div { display: grid; gap: var(--space-1); }
-.pv-resume strong { font-size: var(--step-2); line-height: var(--leading-tight); }
-.pv-resume p, .pv-resume .eyebrow { margin: 0; }
-.pv-resume p { color: var(--ink-muted); }
-.pv-totals { margin: var(--space-5) 0; border-top: 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-4); }
-.pv-totals .pv-stat--xp { grid-column: auto; }
-.pv-how { margin: 0; }
-.pv-how__working { margin-bottom: 0; }
-.pv-resume__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-/* Your route: one part per section, stacked on phones and side by side on wide screens. */
-.pv-route { margin-block: var(--space-5) var(--space-6); }
-.pv-route__key { margin: 0 0 var(--space-4); color: var(--ink-muted); font-size: var(--step--1); }
-.pv-route__parts { display: grid; gap: var(--space-6); }
-.pv-route__part { min-width: 0; }
-.pv-route .route-head h3 { font-size: var(--step-1); }
-.pv-route .route-head .pv-sec__name { display: inline-flex; align-items: center; min-height: var(--tap); }
-@media (min-width: 64rem) {
-  .pv-route__parts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
-  .pv-route .route-map { --route-slot: 3rem; --route-lane: 2rem; }
-}
-.pv-puzzles .pz-stat-strip { margin-block: var(--space-4); }
-.pv-puzzles .pz-archive { margin: 0; }
-.pv-puzzles .pz-dashboard-grid h2 { font-size: var(--step-1); }
-.pv-profile { margin-left: 0; }
-.pv-mast + .pv-resume .button { min-height: var(--tap); }
-.pv [id] { scroll-margin-top: 5rem; }
-@media (min-width: 600px) {
-  .pv-totals { grid-template-columns: repeat(4,minmax(0,1fr)); }
-}
-@media (min-width: 1200px) { .badge-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
-
-.pv-sample-link { min-height: var(--tap); border: none; padding: 0; background: transparent; color: var(--accent); font-size: var(--step--1); font-weight: 600; cursor: pointer; }
-.pv-sample-link:hover { text-decoration: underline; }
-.pv .pv-how__working { margin-block: var(--space-2); }
-.pv-puzzles .pz-archive { border-top: var(--hairline); padding-top: var(--space-4); }
-.pv .pz-nav { flex-wrap: wrap; gap: 0 var(--space-3); }
-
-.badge-list { max-width: none; list-style: none; padding: 0; }
-.badge-row { padding: .65rem 0; border-top: 1px solid var(--rule); }
-.badge-row .badge__text { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr minmax(3rem, .6fr); align-items: center; gap: 1rem; }
-.badge-row progress { width: 100%; height: .45rem; }
-@media (max-width: 600px) { .badge-row .badge__text { grid-template-columns: 1fr; gap: .25rem; } }
-
-

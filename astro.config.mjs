@@ -3,6 +3,30 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
+import { loadEnv } from "vite";
+
+const root = fileURLToPath(new URL(".", import.meta.url));
+
+/** Check the public credentials without creating a session or writing data. */
+async function checkOnlineAccess(/** @type {string} */ mode) {
+  const env = loadEnv(mode, root, "PUBLIC_SUPABASE_");
+  const url = env.PUBLIC_SUPABASE_URL?.trim();
+  const key = env.PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!url || !key) return false;
+  try {
+    const endpoint = new URL("/auth/v1/settings", url);
+    if (endpoint.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname)) return false;
+    const response = await fetch(endpoint, { headers: { apikey: key }, signal: AbortSignal.timeout(4000), redirect: "error" });
+    if (!response.ok) return false;
+    const settings = await response.json();
+    return typeof settings?.external === "object" && settings?.disable_signup !== true;
+  } catch {
+    return false;
+  }
+}
+
+/** @type {Promise<boolean> | undefined} */
+let onlineAccess;
 
 // Static, multi-page output: every page is real HTML that works before any
 // script loads. Interactive figures are React islands that hydrate on their own.
@@ -17,7 +41,16 @@ export default defineConfig({
   trailingSlash: "ignore",
   vite: {
     // Tailwind CSS v4 (design system: docs/webmaster/design-system.md).
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: "check-public-backend",
+        async config(_config, { mode }) {
+          onlineAccess ??= checkOnlineAccess(mode);
+          return { define: { "import.meta.env.PUBLIC_SUPABASE_AVAILABLE": JSON.stringify(await onlineAccess) } };
+        },
+      },
+    ],
     // Pin this repo's tsconfig. Without it, Vite looks upward for a tsconfig
     // for files ours doesn't include (node_modules) and can pick up one from a
     // parent folder outside the repo.

@@ -1,7 +1,7 @@
 /**
  * The progress store (WP1.3). Saves the learner's events in the browser.
  *
- * - No login, ever: progress works from the first click.
+ * - The browser starts with a demo account when demo events are supplied.
  * - Two profiles: `mine` (the visitor's own events) and `sample` (a labeled
  *   sample dataset, never stored). Viewing the sample never touches `mine`.
  * - Storage can be missing, full or blocked (private mode, school policies).
@@ -22,6 +22,7 @@ const Persisted = z.strictObject({
   version: z.literal(SCHEMA_VERSION),
   active: z.enum(["mine", "sample"]),
   events: z.array(ProgressEvent),
+  demo: z.boolean().optional(),
 });
 type Persisted = z.infer<typeof Persisted>;
 
@@ -38,6 +39,8 @@ export interface ProgressStore {
   mineEvents(): readonly ProgressEvent[];
   active(): ProfileId;
   setActive(profile: ProfileId): void;
+  isDemo(): boolean;
+  resetAccount(demo: boolean): void;
   /** Records into the learner's profile. A builder derives its event from the latest saved history. */
   record(event: ProgressEvent | ((events: readonly ProgressEvent[]) => ProgressEvent)): void;
   exportCode(): string;
@@ -115,8 +118,9 @@ export function createStore(options: {
   storage?: StorageLike;
   /** The labeled sample dataset shown in the `sample` profile. */
   sampleEvents?: readonly ProgressEvent[];
+  demoEvents?: readonly ProgressEvent[];
 }): ProgressStore {
-  const { storage, sampleEvents = [] } = options;
+  const { storage, sampleEvents = [], demoEvents } = options;
   let state = read(storage);
   // The saved text `state` was read from or last written as. When storage still
   // holds exactly this text, `state` is already its parsed form, so a commit or
@@ -156,11 +160,24 @@ export function createStore(options: {
     return next;
   }
 
+  /** A fresh account: the demo history (validated like any recorded event) or an empty guest. */
+  function account(demo: boolean): Persisted {
+    const events = demo ? (demoEvents ?? []).map((event) => ProgressEvent.parse(event)) : [];
+    return { ...emptyState(), demo: demo && events.length > 0, events };
+  }
+
+  // Seed only a browser with no prior history, including no empty guest history.
+  if (stateRaw === null && rawText(storage) === null && demoEvents) {
+    commit((current) => rawText(storage) === null ? account(true) : current);
+  }
+
   return {
     events: () => (state.active === "sample" ? sampleEvents : state.events),
     mineEvents: () => state.events,
     active: () => state.active,
     setActive: (profile) => commit((current) => ({ ...current, active: profile })),
+    isDemo: () => state.demo === true,
+    resetAccount: (demo) => commit(() => account(demo)),
     record: (event) => commit((current) => {
       const valid = ProgressEvent.parse(typeof event === "function" ? event(current.events) : event);
       return { ...current, events: [...current.events, valid] };
@@ -175,7 +192,7 @@ export function createStore(options: {
       }
       const parsed = ExportPayload.safeParse(payload);
       if (!parsed.success) throw new Error("That progress code is damaged or from a different version.");
-      commit((current) => ({ ...current, active: "mine", events: parsed.data.events }));
+      commit((current) => ({ ...current, active: "mine", demo: false, events: parsed.data.events }));
     },
     subscribe: (listener) => {
       listeners.add(listener);

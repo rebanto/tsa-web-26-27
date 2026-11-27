@@ -2,11 +2,11 @@
 import Base from "../layouts/Base.astro";
 import { ProgressView } from "../components/progress/ProgressView";
 import { lessons } from "../core/content";
-import "../styles/progress.css";
 import "../styles/puzzles.css";
 import { visiblePuzzles, puzzleSummaries } from "../core/puzzles/catalog";
 import { FUNDAMENTALS_COURSES } from "../core/course-atlas";
 import { coursePath } from "../core/lesson-numbers";
+import { demoProgress } from "../core/demo-progress";
 
 // The same lessons the header counts: shipped lessons in production, drafts
 // too on preview builds where they're playable.
@@ -20,9 +20,10 @@ const list = coursePath(lessons().map((l) => ({
   checkIds: l.data.checks.map((check) => check.id),
   finding: l.data.takeaway.so,
 })));
+const demoEvents = demoProgress(lessons().map((l) => l.data));
 const puzzles = visiblePuzzles(list.map((l) => l.url));
 ---
 
-<Base title="Progress" description="Track lesson completion, puzzle rating, accuracy and badges.">
-  <ProgressView client:load lessons={list} catalog={puzzleSummaries(puzzles)} practice={puzzles.map(({ id, lesson, rating }) => ({ id, lesson, rating }))} />
+<Base title="Progress" description="Your XP, streak, lessons done, badges and Ethics Profile.">
+  <ProgressView client:load lessons={list} catalog={puzzleSummaries(puzzles)} practice={puzzles.map(({ id, lesson, rating }) => ({ id, lesson, rating }))} initialEvents={demoEvents} />
 </Base>
