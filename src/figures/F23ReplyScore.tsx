@@ -28,7 +28,7 @@ export function F23ReplyScore({ tokens, verdict }: ReplyScoreProps) {
       </ol>
       <ul className="slb" aria-label="Chance of the whole reply so far">
         <li data-top={done || undefined}>
-          <span>{done ? "Whole reply" : `First ${shown}`}</span>
+          <span>{done ? "Whole reply" : shown === 0 ? "Start" : `First ${shown}`}</span>
           <span className="slb__track" aria-hidden="true"><span className="slb__fill" style={{ width: `${total * 100}%` }} /></span>
           <span className="slb__num mono">{pct(total)}</span>
         </li>

@@ -9,7 +9,13 @@ export const fmt = (n: number, places = 2) => {
   const v = Number(n.toFixed(places));
   return (Object.is(v, -0) ? 0 : v).toFixed(places).replace("-", "−");
 };
-export const pct = (p: number, places = 1) => `${(p * 100).toFixed(places)}%`;
+/** A chance as a percent. Never shows 100% or 0% for a chance that isn't exactly 1 or 0. */
+export const pct = (p: number, places = 1) => {
+  const step = 10 ** -places;
+  if (p < 1 && p * 100 > 100 - step / 2) return `>${(100 - step).toFixed(places)}%`;
+  if (p > 0 && p * 100 < step / 2) return `<${step.toFixed(places)}%`;
+  return `${(p * 100).toFixed(places)}%`;
+};
 
 export interface Frame {
   x: readonly [number, number];

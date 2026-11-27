@@ -230,3 +230,16 @@ describe("F17–F23 practice puzzles", () => {
     expect(Number(answer("chance-of-a-reply"))).toBeCloseTo(replyProbability([{ token: "a", p: 0.9 }, { token: "b", p: 0.5 }, { token: "c", p: 0.8 }]), 10);
   });
 });
+
+describe("percent display", () => {
+  it("never shows 100% for a chance below 1", async () => {
+    const { pct: figurePct } = await import("../src/figures/ShortLessonParts");
+    const { pct: replyPct } = await import("../src/figures/f23-reply-score");
+    for (const show of [figurePct, replyPct]) {
+      expect(show(0.9998)).toBe(">99.9%");
+      expect(show(1)).toBe("100.0%");
+      expect(show(0.746)).toBe("74.6%");
+    }
+    expect(figurePct(0.0001)).toBe("<0.1%");
+  });
+});
