@@ -47,12 +47,16 @@ const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
 const T4 = "/tools/t4-model-detective/";
 const T5 = "/tools/t5-prompt-injection/";
+const T6 = "/tools/t6-ai-in-your-field/";
+const T7 = "/tools/t7-compare-models/";
+const T8 = "/tools/t8-prompt-golf/";
 const E1 = "/ethics/e1-false-accusations/";
 const E2 = "/ethics/e2-fakes-consent/";
 const E3 = "/ethics/e3-air-canada/";
 const E4 = "/ethics/e4-class-ai-policy/";
 const E5 = "/ethics/e5-bias-data/";
 const E6 = "/ethics/e6-energy-privacy-receipt/";
+const E7 = "/ethics/e7-dilemmas-trade-offs/";
 
 type Item = string | { text: string; meta?: string };
 const list = (prefix: string, items: readonly Item[]) => items.map((item, i) =>
@@ -1156,6 +1160,50 @@ const entries: Puzzle[] = [
     takeaway: "Check each claim against evidence that can answer it.",
     hint: "What evidence shows what was observed, and what evidence supports why it happened?",
     lesson: E4, sources: ["nist-genai-profile-2024", "mla-ai-disclosure"],
+  },
+  {
+    id: "check-the-support-reply", type: "verify", title: "Check the support reply", rating: 950, par: 35,
+    prompt: "What would tell you whether the suggested steps apply?",
+    context: "Made-up case: an AI tool suggests a reset procedure for a customer's device. The support ticket lists the device model.",
+    interaction: choose("Check whether the reply uses the company's usual greeting.", "Ask another AI to write a reply in fewer words.", "Find the reset procedure in the manual for that model."),
+    solution: pick(2),
+    explanation: "The manual for that model can confirm which steps apply. The greeting and the length of a second reply tell you about presentation.",
+    takeaway: "Match the AI suggestion to evidence for the specific case.",
+    hint: "Which evidence would still be useful if the customer had a different model?",
+    lesson: T6, sources: ["brynjolfsson-ai-at-work-2025"],
+  },
+  {
+    id: "pick-the-speed-measure", type: "verify", title: "Pick the speed measure", rating: 975, par: 40,
+    prompt: "Which measurement matches what people are complaining about?",
+    context: "Made-up case: people using a chat tool say the screen sits blank before an answer starts. Once they see text, it comes in quickly.",
+    interaction: choose("Time from sending the request to the first answer token.", "Number of tokens that fit in the model's window.", "Price for each million tokens the model writes."),
+    solution: pick(0),
+    explanation: "Time to the first answer token measures the wait with a blank screen. The window measures how much fits, while the price measures the cost of output.",
+    takeaway: "Pick a speed measure that matches what your users experience.",
+    hint: "When does the wait they are describing end?",
+    lesson: T7, sources: ["aa-api-performance"],
+  },
+  {
+    id: "trim-a-study-prompt", type: "prompt-surgery", title: "Trim a study prompt", rating: 975, par: 40,
+    prompt: "Which rewrite keeps both parts of the goal?",
+    context: "Made-up case: a classmate wants three vocabulary questions to try from memory before seeing the answers.",
+    interaction: choose("Make three vocabulary questions and add an answer key.", "Ask three vocabulary questions. Wait for my answers.", "Quiz me on the vocabulary and explain each answer."),
+    solution: pick(1),
+    explanation: "The second prompt keeps the count and tells the tool when to reveal the answers. The first requests answers now, and the third leaves out the count and timing.",
+    takeaway: "Keep the words that tell the model what to make and when to stop.",
+    hint: "Check the number of questions and when the answers appear.",
+    lesson: T8, sources: ["transformers-text-generation-4573"],
+  },
+  {
+    id: "read-the-car-survey", type: "data-audit", title: "Read the car survey", rating: 1025, par: 45,
+    prompt: "Which claim can the survey support?",
+    context: "The 2018 Moral Machine study asked volunteers online to make choices about made-up car crashes. Its authors found that the strength of some preferences differed across groups of countries.",
+    interaction: choose("The survey shows which rule every country should adopt.", "The survey measures how drivers actually react in a crash.", "The survey shows how choices differed among its participants."),
+    solution: pick(2),
+    explanation: "The study records volunteers' choices in imagined crashes. It can compare those choices across groups. Actual driving behavior and policy decisions require other evidence.",
+    takeaway: "Use survey results to describe the people and choices the study observed.",
+    hint: "What did participants actually do in the study?",
+    lesson: E7, sources: ["awad-2018-moral-machine"],
   },
 ];
 

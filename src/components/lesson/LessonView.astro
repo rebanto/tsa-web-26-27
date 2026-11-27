@@ -27,6 +27,9 @@ import { F10Search } from "../../figures/F10Search";
 import { F6KMeans } from "../../figures/F6KMeans";
 import E5BiasCases from "../../figures/E5BiasCases.astro";
 import { E6Receipt } from "../../figures/E6Receipt";
+import { FieldExplorer } from "../../figures/FieldExplorer";
+import { ModelExplorer } from "../../figures/ModelExplorer";
+import RecordedPromptGolf from "../../figures/RecordedPromptGolf.astro";
 import { recordedOutput } from "../../core/recorded";
 import { source as findSource } from "../../core/content";
 import { figureLabel } from "../../core/lesson-numbers";
@@ -198,6 +201,12 @@ const steps = [
                     <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
                   ) : figure.component === "E6Receipt" ? (
                     <E6Receipt client:visible />
+                  ) : figure.component === "FieldExplorer" ? (
+                    <FieldExplorer client:visible />
+                  ) : figure.component === "ModelExplorer" ? (
+                    <ModelExplorer client:visible />
+                  ) : figure.component === "RecordedPromptGolf" ? (
+                    <RecordedPromptGolf />
                   ) : figure.component === "E1Authorship" ? (
                     <E1Authorship lessonId={lesson.id} config={figure.config} />
                   ) : figure.component === "ClassPolicy" ? (

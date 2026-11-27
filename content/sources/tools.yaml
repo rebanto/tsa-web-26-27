@@ -198,7 +198,7 @@
   container: OpenStax
   url: https://openstax.org/books/elementary-algebra-2e/pages/preface
   accessed: "2026-11-26"
-  usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective]
+  usedIn: [t2-prompts-studying, t3-hallucination-autopsy, t4-model-detective, t8-prompt-golf]
   license: CC BY-NC-SA 4.0
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the preface lists the authors, publication year and license. Sections 2.1–2.2 were rechecked 2026-11-25 and support subtracting the same amount from both sides, dividing both sides by the same nonzero number, and checking a solution by substitution. T2 uses original exercises."
@@ -211,7 +211,7 @@
   container: Transformers v4.57.3 documentation
   url: https://huggingface.co/docs/transformers/v4.57.3/en/llm_tutorial
   accessed: "2026-11-26"
-  usedIn: [t2-prompts-studying]
+  usedIn: [t2-prompts-studying, t8-prompt-golf]
   verified: true
   note: "Verified by Codex (agent) 2026-11-23 at the team lead's request: the documentation describes next-token generation using the prompt and the tokens generated so far."
 
@@ -465,3 +465,190 @@
   usedIn: [t5-prompt-injection]
   verified: true
   note: "Verified by Claude (agent) 2026-11-23 by fetching the page (November 7, 2025): calls prompt injection “a hard, open problem,” describes “a multi-layered approach,” and recommends limiting an agent's access to only the sensitive data it needs and confirming sensitive steps. A second Claude agent re-fetched the page on 2026-11-23 and found each quoted phrase verbatim. Re-verified 2026-11-24 by the independent reviewer (Claude agent): page fetched (November 7, 2025); “a hard, open problem” and “a multi-layered approach” present, plus “limit an agent’s access to only the sensitive data or credentials it needs” and final confirmation before consequential actions."
+
+- id: jumper-alphafold-2021
+  kind: paper
+  title: "Highly accurate protein structure prediction with AlphaFold"
+  authors: [John Jumper, Richard Evans, Alexander Pritzel, Tim Green, Michael Figurnov, Olaf Ronneberger, Kathryn Tunyasuvunakool, Russ Bates, Augustin Žídek, Anna Potapenko, Alex Bridgland, Clemens Meyer, Simon A. A. Kohl, Andrew J. Ballard, Andrew Cowie, Bernardino Romera-Paredes, Stanislav Nikolov, Rishub Jain, Jonas Adler, Trevor Back, Stig Petersen, David Reiman, Ellen Clancy, Michal Zielinski, Martin Steinegger, Michalina Pacholska, Tamas Berghammer, Sebastian Bodenstein, David Silver, Oriol Vinyals, Andrew W. Senior, Koray Kavukcuoglu, Pushmeet Kohli, Demis Hassabis]
+  year: 2021
+  container: "Nature, vol. 596, pp. 583–589"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8371605/
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "The abstract and Main describe prediction of 3D protein structure from sequence, training from Protein Data Bank data and evaluation against structures solved experimentally."
+
+- id: fda-idx-dr-2018
+  kind: web
+  title: "De Novo Classification Request for IDx-DR"
+  authors: ["U.S. Food and Drug Administration"]
+  organizationAuthors: ["U.S. Food and Drug Administration"]
+  year: 2018
+  container: "FDA"
+  url: https://www.accessdata.fda.gov/cdrh_docs/reviews/DEN180001.pdf
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "Intended Use and Limitations describe which adults the retinal image screen applies to and say a positive screen calls for referral to an eye-care provider."
+
+- id: adobe-design-firefly-2023
+  kind: article
+  title: "Beyond the hype: 5 early adopter creators reflect on the future of generative AI"
+  authors: ["Adobe"]
+  organizationAuthors: ["Adobe"]
+  year: 2023
+  container: "Adobe Blog"
+  url: https://blog.adobe.com/en/publish/2023/12/08/beyond-hype-5-early-adopter-creators-reflect-future-generative-ai
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "Adobe's interview reports that designer Phil Pallen used Generative Fill to change the background color of a client's homepage banner."
+
+- id: aba-opinion-512
+  kind: web
+  title: "Formal Opinion 512: Generative Artificial Intelligence Tools"
+  authors: ["American Bar Association Standing Committee on Ethics and Professional Responsibility"]
+  organizationAuthors: ["American Bar Association Standing Committee on Ethics and Professional Responsibility"]
+  year: 2024
+  container: "American Bar Association"
+  url: https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "The introduction describes using technology-assisted review to sort documents by whether they answer a request and to separate privileged documents."
+
+- id: ap-ai-newsroom-standards-2026
+  kind: article
+  title: "AP updates newsroom standards for artificial intelligence"
+  authors: ["AP Corporate Communications"]
+  organizationAuthors: ["AP Corporate Communications"]
+  year: 2026
+  container: "The Associated Press"
+  url: https://www.ap.org/the-definitive-source/announcements/ap-updates-newsroom-standards-for-artificial-intelligence/
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "AP allows AI to assist with transcription and translation and says journalists verify, edit and review output before publication."
+
+- id: github-copilot-inline
+  kind: web
+  title: "Application card: GitHub Copilot inline suggestions"
+  authors: ["GitHub"]
+  organizationAuthors: ["GitHub"]
+  container: "GitHub Docs"
+  url: https://docs.github.com/en/copilot/responsible-use/inline-suggestions
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "The application card describes code completion and directs developers to review, test and validate suggestions."
+
+- id: bls-software-testing
+  kind: web
+  title: "Software Developers, Quality Assurance Analysts, and Testers"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "The duties section lists planning tests and reporting defects or areas for improvement."
+
+- id: brynjolfsson-ai-at-work-2025
+  kind: paper
+  title: "Generative AI at Work"
+  authors: [Erik Brynjolfsson, Danielle Li, Lindsey Raymond]
+  year: 2025
+  container: "The Quarterly Journal of Economics, vol. 140, pp. 889–942"
+  url: https://academic.oup.com/qje/article/140/2/889/7990658
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t6-ai-in-your-field]
+  verified: true
+  note: "The introduction and section II describe suggestions and documentation links in a software firm's customer-support chats. Agents remained responsible and could edit or ignore suggestions."
+
+- id: openai-gpt5-developer-evaluations
+  kind: article
+  title: "Introducing GPT-5 for developers"
+  authors: ["OpenAI"]
+  organizationAuthors: ["OpenAI"]
+  year: 2025
+  container: "OpenAI"
+  url: https://openai.com/index/introducing-gpt-5-for-developers/
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t7-compare-models]
+  verified: true
+  note: "The August 7, 2025 benchmark table gives GPQA Diamond with no tools: GPT-5 mini (High) 82.3%, GPT-5 nano (High) 71.2%, GPT-4.1 66.3% and GPT-4.1 mini 65.0%. The scores are from the same publisher table."
+
+- id: aa-api-performance
+  kind: web
+  title: "Language Model API Performance Benchmarking Methodology"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/methodology/performance-benchmarking/
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t7-compare-models]
+  verified: true
+  note: "Defines time to first answer token as the wait until the answer starts, including time spent reasoning. Outlines how different requests, workloads and endpoints are combined."
+
+- id: aa-gpt5-mini-snapshot
+  kind: web
+  title: "GPT-5 mini (High) model snapshot"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gpt-5-mini
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t7-compare-models]
+  verified: true
+  note: "The model summary lists a 400k token context window, $0.25 input and $2.00 output per million tokens, and 66.45 seconds to the first answer token. Snapshot values are from the day checked."
+
+- id: aa-gpt5-nano-snapshot
+  kind: web
+  title: "GPT-5 nano (High) model snapshot"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gpt-5-nano
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t7-compare-models]
+  verified: true
+  note: "The model summary lists a 400k token context window, $0.05 input and $0.40 output per million tokens, and 45.02 seconds to the first answer token. Snapshot values are from the day checked."
+
+- id: aa-gpt41-snapshot
+  kind: web
+  title: "GPT-4.1 model snapshot"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gpt-4-1
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t7-compare-models]
+  verified: true
+  note: "The model summary lists a 1M token context window, $2.00 input and $8.00 output per million tokens, and 1.76 seconds to the first answer token. Snapshot values are from the day checked."
+
+- id: aa-gpt41-mini-snapshot
+  kind: web
+  title: "GPT-4.1 mini model snapshot"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gpt-4-1-mini
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [t7-compare-models]
+  verified: true
+  note: "The model summary lists a 1M token context window, $0.40 input and $1.60 output per million tokens, and 1.81 seconds to the first answer token. Snapshot values are from the day checked."
