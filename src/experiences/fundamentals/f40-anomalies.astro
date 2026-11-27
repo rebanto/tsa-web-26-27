@@ -1,0 +1,11 @@
+---
+import type { ComponentProps } from "astro/types";
+import ExperimentLesson from "../../components/fundamentals/ExperimentLesson.astro";
+import { F40Anomalies } from "../../figures/F40Anomalies";
+
+type Props = Omit<ComponentProps<typeof ExperimentLesson>, "prose">;
+---
+
+<ExperimentLesson {...Astro.props} prose={await Astro.slots.render("default")}>
+  <F40Anomalies client:load lessonId={Astro.props.lesson.id} />
+</ExperimentLesson>
