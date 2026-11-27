@@ -79,7 +79,9 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Compare the airline's answers -->
 
-You're buying a ticket to get to a funeral. The chatbot and its linked page give opposite answers about asking for a lower fare after flying. That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
+You're buying a ticket to get to a funeral. The chatbot says you can ask for a lower fare after you fly. The page it links to says otherwise.
+
+That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
 
 <!-- step: Enter the record -->
 
