@@ -4,8 +4,7 @@ id: f29-pixel-values
 section: fundamentals
 order: 29
 title: "Edit an image one pixel at a time"
-# Draft pending independent philosophy and prose review.
-status: draft
+status: shipped
 predict: "The center pixel starts at 255. If you give it a value of 0, does the average fall to 0 too?"
 predictChoices:
   - label: "Yes"

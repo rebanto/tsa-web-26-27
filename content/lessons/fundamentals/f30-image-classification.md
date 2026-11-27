@@ -4,8 +4,7 @@ id: f30-image-classification
 section: fundamentals
 order: 30
 title: "Classify a picture by its pixels"
-# Draft pending independent philosophy and prose review.
-status: draft
+status: shipped
 predict: "If you move the test digit 1 one pixel to the right, will it still get the label 1?"
 predictChoices:
   - label: "It will stay 1"

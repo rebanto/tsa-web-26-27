@@ -4,8 +4,7 @@ id: f31-object-detection
 section: fundamentals
 order: 31
 title: "Score an object’s location"
-# Draft pending independent philosophy and prose review.
-status: draft
+status: shipped
 predict: "Both boxes are labeled Package. If you move yours to the far right, will it still pass the location check?"
 predictChoices:
   - label: "It passes"
