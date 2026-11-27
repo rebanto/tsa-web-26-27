@@ -620,7 +620,7 @@ function EthicsRulingCheck({ check, lessonId, sources, onDone, onNext, nextLabel
       <p className="check-card__prompt">{check.prompt}</p>
       <KeyHint options={payload.options.length} verb="make your call" />
       <fieldset className="mc-list" disabled={revealed || showNewEvidence}>
-        <legend className="check-card__sub">1. Your call</legend>
+        <legend className="check-card__sub">Your call</legend>
         {payload.options.map((opt, i) => (
           <label key={opt} className="mc-option">
             <input
@@ -641,7 +641,7 @@ function EthicsRulingCheck({ check, lessonId, sources, onDone, onNext, nextLabel
       </fieldset>
 
       <fieldset className="lens-list" disabled={revealed}>
-        <legend className="check-card__sub">2. Which Ethical Lenses matter most here?</legend>
+        <legend className="check-card__sub">Which lenses matter most here? Pick one or more.</legend>
         {availableLenses.map((lens) => (
           <label key={lens} className="lens-chip">
             <input type="checkbox" checked={lensesPicked.includes(lens)} onChange={() => toggleLens(lens)} />
@@ -660,11 +660,11 @@ function EthicsRulingCheck({ check, lessonId, sources, onDone, onNext, nextLabel
 
       {payload.newEvidence && showNewEvidence && (
         <div className="new-evidence" ref={newEvidence} tabIndex={-1}>
-          <p>
-            <strong>New evidence:</strong> {payload.newEvidence}
+          <p className="new-evidence__text">
+            <strong>New evidence.</strong> {payload.newEvidence}
           </p>
           <fieldset className="mc-list" disabled={revealed}>
-            <legend className="check-card__sub">3. Update your call (or keep it)</legend>
+            <legend className="check-card__sub">Update your call, or keep it</legend>
             {payload.options.map((opt, i) => (
               <label key={opt} className="mc-option">
                 <input type="radio" name={`ethics-final-${check.id}`} checked={finalCall === opt} onChange={() => setFinalCall(opt)} />
@@ -842,28 +842,33 @@ export function EthicsReveal({
   const ref = useFocusOnMount();
 
   return (
-    <div className="check-reveal" role="status" tabIndex={-1} ref={ref}>
+    <div className="check-reveal ethics-reveal" role="status" tabIndex={-1} ref={ref}>
       {initialCall !== finalCall && (
         <p className="check-reveal__shifted">
           New evidence changed your call from <em>{initialCall}</em> to <em>{finalCall}</em>.
         </p>
       )}
-      <p>
-        <strong>What happened:</strong> {check.outcome}
-      </p>
-      <p>
-        <strong>Strongest counter-argument:</strong> {check.counterArgument}
-      </p>
-      <p>
-        <strong>What to weigh:</strong> {check.explanation}
-      </p>
+      <dl className="ethics-reveal__facts">
+        <div>
+          <dt>What happened</dt>
+          <dd>{check.outcome}</dd>
+        </div>
+        <div>
+          <dt>Strongest counter-argument</dt>
+          <dd>{check.counterArgument}</dd>
+        </div>
+        <div>
+          <dt>What to weigh</dt>
+          <dd>{check.explanation}</dd>
+        </div>
+      </dl>
       <SourceLine sources={sources} />
       <div className="check-reveal__profile">
+        <p className="ethics-reveal__profile-title">Your Ethics Profile</p>
         <p>
-          <strong>Your Ethics Profile:</strong>{" "}
           {isFirst
-            ? `this ruling is counted. Across ${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"}, you weighed:`
-            : "you ruled on this case before, so only your first ruling counts. Across your rulings, you weighed:"}
+            ? `This ruling counts. Across ${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"}, you weighed:`
+            : "You ruled on this case before, so only your first ruling counts. Across your rulings, you weighed:"}
         </p>
         <ul className="check-reveal__lenses">
           {profile.lenses.map(({ lens, count }) => (
