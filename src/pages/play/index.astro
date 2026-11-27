@@ -1,5 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
+import BenchPage from "../../components/bench/BenchPage.astro";
+import Accordion from "../../components/bench/Accordion.astro";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import { HumanOrAi } from "../../components/play/HumanOrAi";
 import { buildCatalog } from "../../core/play/catalog";
@@ -7,7 +9,6 @@ import { playSpec } from "../../core/play/spec";
 import { MIN_VOTES } from "../../core/play/crowd";
 import { recordedOutput } from "../../core/recorded";
 import { sources } from "../../core/content";
-import "../../styles/play.css";
 
 const spec = playSpec();
 const recordingIds = [...new Set(spec.items.flatMap((item) => (item.kind === "ai" ? [item.recording] : [])))];
@@ -19,49 +20,35 @@ const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
 ---
 <Base title="Human or AI?" description="Guess whether a person or an AI model wrote each text. Compare your score with other players' scores."
   runningHead={{ full: "Play · Human or AI?", short: "Human or AI?" }}>
-  <header class="hoa-mast">
-    <h1>Human or AI?</h1>
-  </header>
+  <BenchPage title="Human or AI?" lead="Did a person or an AI model write it? Guess, then see the source."
+    back={{ href: "/bench/", label: "Bench" }}>
+    <HumanOrAi client:load roundId={spec.round} catalog={catalog} lessonHref={lessonHref} shareUrl={shareUrl} />
+    <noscript><p>Turn on JavaScript to play. The texts and their sources are listed below.</p></noscript>
 
-  <HumanOrAi client:load roundId={spec.round} catalog={catalog} lessonHref={lessonHref} shareUrl={shareUrl} />
-  <noscript><p>Turn on JavaScript to play. The texts and their sources are listed below.</p></noscript>
-
-  <section class="hoa-about" aria-labelledby="hoa-about-title">
-    <h2 id="hoa-about-title">How this game works</h2>
-    <div class="hoa-about__cols">
-      <div>
-        <h3>Where the texts come from</h3>
-        <p>
-          Every human text is quoted from a public-domain book or a Creative Commons dataset, word for word. Every AI text is
-          an unedited output we recorded from an open model running on our own computer. Nothing is generated while you play.
-        </p>
-      </div>
-      <div>
-        <h3>Crowd stats</h3>
-        <p>
-          Online play saves one answer per text per anonymous player. The percentage uses actual answers and appears after {MIN_VOTES} players answer the text. Play is solo when online play is off.
-        </p>
-      </div>
-      <div>
-        <h3>What the clues can tell you</h3>
-        <p>
-          The "Clues in the writing" notes explain what we noticed in each text. Writing style is weak evidence of who wrote it. <a href={lessonHref}>The false accusations lesson</a> shows what happens when people treat style as proof.
-        </p>
-      </div>
-    </div>
-
-    <h3>Human sources</h3>
-    <ul class="hoa-sources">
-      {humanSources.map((origin) => (
-        <li><a href={`/references/#${origin.sourceId}`}>{origin.author}, <cite>{origin.title}</cite></a> · {origin.license}</li>
-      ))}
-    </ul>
-
-    <details class="hoa-recordings">
-      <summary>Reveal all recorded AI outputs</summary>
-      <div class="hoa-recordings__list">
-        {recordings.map((output) => <ProvenanceCard output={output} />)}
-      </div>
-    </details>
-  </section>
+    <Fragment slot="details">
+      <Accordion title="Where the texts come from">
+        <p>Human texts are quoted word for word from public-domain books or Creative Commons datasets.</p>
+        <p>AI texts are unedited outputs we recorded from an open model on our own computer. Nothing is generated while you play.</p>
+      </Accordion>
+      <Accordion title="Crowd stats">
+        <p>Online play saves one answer per text per anonymous player. A text's percentage appears after {MIN_VOTES} players answer it.</p>
+        <p>When online play is off, you play solo.</p>
+      </Accordion>
+      <Accordion title="What the clues can tell you">
+        <p>Writing style is weak evidence of who wrote something. <a href={lessonHref}>The false accusations lesson</a> shows what happens when people treat it as proof.</p>
+      </Accordion>
+      <Accordion title="Human sources">
+        <ul>
+          {humanSources.map((origin) => (
+            <li><a href={`/references/#${origin.sourceId}`}>{origin.author}, <cite>{origin.title}</cite></a> · {origin.license}</li>
+          ))}
+        </ul>
+      </Accordion>
+      <Accordion title="All recorded AI outputs">
+        <div class="flex flex-col gap-4">
+          {recordings.map((output) => <ProvenanceCard output={output} />)}
+        </div>
+      </Accordion>
+    </Fragment>
+  </BenchPage>
 </Base>
