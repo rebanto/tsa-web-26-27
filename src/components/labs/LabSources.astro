@@ -1,0 +1,27 @@
+---
+/** The numbered source list at the end of a Labs page. */
+import type { PageRefs } from "../../labs/refs";
+interface Props { refs: PageRefs; title?: string }
+const { refs, title = "Sources" } = Astro.props;
+const date = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+---
+<section class="flex flex-col gap-3" aria-labelledby="lab-sources-title">
+  <h2 id="lab-sources-title" class="text-xl font-bold tracking-[-0.015em]">{title}</h2>
+  <ol class="flex flex-col border-t border-border">
+    {refs.list.map((s, i) => (
+      <li id={`ref-${s.id}`} class="flex scroll-mt-24 gap-3 border-b border-border py-3 text-sm target:rounded-md target:bg-primary-wash target:px-3">
+        <span class="w-6 shrink-0 font-semibold tabular-nums text-muted-foreground">{i + 1}.</span>
+        <span class="flex min-w-0 flex-col gap-1">
+          <span class="text-foreground">
+            {s.url ? <a class="font-semibold text-foreground underline decoration-border underline-offset-4 hover:text-primary" href={s.url}>{s.title}</a> : <span class="font-semibold">{s.title}</span>}
+            {s.container && <span class="text-muted-foreground"> · {s.container}{s.year ? `, ${s.year}` : ""}</span>}
+          </span>
+          <span class="text-muted-foreground">
+            {(s.checkedOn ?? s.accessed) && <>Checked {date((s.checkedOn ?? s.accessed)!)} · </>}
+            <a class="font-semibold text-primary no-underline hover:underline" href={`/references/#${s.id}`}>In References</a>
+          </span>
+        </span>
+      </li>
+    ))}
+  </ol>
+</section>
