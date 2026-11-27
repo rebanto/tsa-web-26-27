@@ -206,9 +206,16 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
       </p>
 
       <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground" id={`${id}-after`}>
-          {options.length ? "What follows" : "Nothing ever followed"} <strong className="font-semibold text-foreground">“{current}”</strong>{options.length ? "?" : " in the book."}
-        </p>
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="truncate text-sm text-muted-foreground" id={`${id}-after`}>
+            {options.length ? "What follows" : "Nothing ever followed"} <strong className="font-semibold text-foreground">“{current}”</strong>{options.length ? "?" : " in the book."}
+          </p>
+          {hidden > 0 && (
+            <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
+              +{hidden} more in the draw
+            </p>
+          )}
+        </div>
         <ul className="flex flex-col gap-1.5" aria-labelledby={`${id}-after`}>
           {Array.from({ length: ROWS }, (_, index) => {
             const option = shown[index];
@@ -284,7 +291,7 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
 
       <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
         It learned from {model.tokens.length} words of <cite>Alice&apos;s Adventures in Wonderland</cite>, nothing else.
-        {hidden > 0 && ` The draw includes ${hidden} more ${hidden === 1 ? "word" : "words"}.`}{" "}
+{" "}
         {lessonUrl && (
           <a className="font-semibold text-primary underline-offset-4 hover:underline" href={lessonUrl}>
             How it works
