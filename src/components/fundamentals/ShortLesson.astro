@@ -26,6 +26,7 @@ interface Props {
   endHeading?: string;
 }
 const { lesson, all, url, previous, next, endHeading = "Check what you saw" } = Astro.props;
+const predictionCount = lesson.figure.interaction === "experiment" ? (lesson.predictChoices?.length ?? 0) : 0;
 const steps = lessonSteps(await Astro.slots.render("default"), lesson);
 const html = (step: (typeof steps)[number]) => [step.before, step.after].filter(Boolean).join("\n");
 const [intro, ...rest] = steps;
@@ -41,26 +42,45 @@ const figureId = `${lesson.id}-figure`;
   {intro && <div class="fx-prose short-lesson__intro" set:html={html(intro)} />}
   {lesson.predict && lesson.predictChoices && (
     <div class="fx-predict short-lesson__predict">
-      <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+      <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice />
     </div>
   )}
-  {tryIt && (
-    <section class="short-lesson__try" aria-labelledby={`${lesson.id}-try`}>
-      <h2 id={`${lesson.id}-try`}>Try it</h2>
-      <div class="fx-prose" set:html={html(tryIt)} />
+  <noscript><p>Turn on JavaScript to run this experiment.</p></noscript>
+  <div class="short-lesson__body" data-short-experiment={lesson.id} data-choice-count={predictionCount} hidden={predictionCount > 0}>
+    {tryIt && (
+      <section class="short-lesson__try" aria-labelledby={`${lesson.id}-try`}>
+        <h2 id={`${lesson.id}-try`}>Try it</h2>
+        <div class="fx-prose" set:html={html(tryIt)} />
+      </section>
+    )}
+    <section class="short-lesson__stage" aria-labelledby={figureId}>
+      <p id={figureId} class="short-lesson__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
+      <slot name="figure" />
+      {lesson.figure.howItWorks && <p><DetailsLink to="details-how">How this works</DetailsLink></p>}
     </section>
-  )}
-  <section class="short-lesson__stage" aria-labelledby={figureId}>
-    <p id={figureId} class="short-lesson__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</p>
-    <slot name="figure" />
-    <noscript><p>Turn on JavaScript to run this figure.</p></noscript>
-    {lesson.figure.howItWorks && <p><DetailsLink to="details-how">How this works</DetailsLink></p>}
-  </section>
-  {after.map((step) => (
-    <section class="short-lesson__step">
-      {step.title && <h2>{step.title}</h2>}
-      <div class="fx-prose" set:html={html(step)} />
-    </section>
-  ))}
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading={endHeading} />
+    {after.map((step) => (
+      <section class="short-lesson__step">
+        {step.title && <h2>{step.title}</h2>}
+        <div class="fx-prose" set:html={html(step)} />
+      </section>
+    ))}
+    <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading={endHeading} />
+  </div>
 </article>
+
+<script>
+  import { readPrediction } from "../lesson/PredictChoice";
+
+  for (const body of document.querySelectorAll<HTMLElement>("[data-short-experiment][hidden]")) {
+    const lessonId = body.dataset.shortExperiment!;
+    const choiceCount = Number(body.dataset.choiceCount);
+    function reveal() {
+      const choice = readPrediction(lessonId);
+      if (choice === null || !Number.isInteger(choice) || choice < 0 || choice >= choiceCount) return;
+      body.hidden = false;
+      document.removeEventListener("syw:predicted", reveal);
+    }
+    document.addEventListener("syw:predicted", reveal);
+    reveal();
+  }
+</script>

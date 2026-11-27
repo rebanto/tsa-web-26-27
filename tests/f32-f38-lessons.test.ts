@@ -5,7 +5,7 @@ import { finishSearch, mazeFromRows } from "../src/figures/f10-search";
 import { ACTIONS, GOAL, START, applicable, apply, findPlan, satisfies, stacks, type State } from "../src/figures/f33-planning";
 import { PUZZLES, bestMove, boardFrom, minimax, play, scoreMoves } from "../src/figures/f34-game-trees";
 import { CANDIDATE_STEPS, VALIDATION_SIZES, makeExperiment, selectBest } from "../src/figures/f35-validation";
-import { BEST_TEST_DEGREE, RESULTS, TRAIN } from "../src/figures/f36-overfitting";
+import { BEST_VALIDATION_DEGREE, RESULTS, TRAIN } from "../src/figures/f36-overfitting";
 import { LOANS, leakReport } from "../src/figures/f37-data-leakage";
 import { HELD_BACK_HEADLINES, report, restyle } from "../src/figures/f38-robustness";
 import { HONEST_REPORT, right } from "../src/figures/f11-error-types";
@@ -101,11 +101,7 @@ describe("F34 minimax", () => {
     expect(values[0]).toEqual({ 2: 0, 3: 1, 5: 0, 6: 1, 7: 0 });
     expect(values[1]).toEqual({ 2: -1, 3: -1, 5: -1, 7: -1, 8: 0 });
     expect(values[2]).toEqual({ 1: -1, 2: 1, 3: -1, 5: -1, 7: -1 });
-    for (const p of PUZZLES) {
-      const searched = scoreMoves(p.board).reduce((sum, s) => sum + s.positions, 0);
-      expect(searched).toBeGreaterThan(150);
-      expect(searched).toBeLessThan(250);
-    }
+    expect(PUZZLES.map((p) => scoreMoves(p.board).reduce((sum, s) => sum + s.positions, 0))).toEqual([237, 209, 177]);
   });
 
   it("has O block X’s threat and pick a winning move when it has one", () => {
@@ -132,7 +128,8 @@ describe("F35 validation", () => {
   it("matches the numbers in the lesson", () => {
     expect(selectBest(makeExperiment(20), 20).winnerValidation).toBe(75);
     expect(selectBest(makeExperiment(200), 100).winnerValidation).toBe(56);
-    expect(selectBest(makeExperiment(20), 100).winnerValidation).toBeGreaterThan(selectBest(makeExperiment(200), 100).winnerValidation);
+    expect(selectBest(makeExperiment(20), 100).winnerValidation).toBe(75);
+    expect(selectBest(makeExperiment(20), 20).winnerTest).toBe(48.2);
   });
 });
 
@@ -146,10 +143,10 @@ describe("F36 overfitting", () => {
     expect(RESULTS[9]!.train).toBeLessThan(1e-6);
   });
 
-  it("has the lowest test error at degree 3 and the highest at degree 9", () => {
-    expect(BEST_TEST_DEGREE).toBe(3);
-    expect(Math.max(...RESULTS.map((r) => r.test))).toBe(RESULTS[9]!.test);
-    expect(RESULTS[9]!.test).toBeGreaterThan(5 * RESULTS[3]!.test);
+  it("has the lowest validation error at degree 3 and the highest at degree 9", () => {
+    expect(BEST_VALIDATION_DEGREE).toBe(3);
+    expect(Math.max(...RESULTS.map((r) => r.validation))).toBe(RESULTS[9]!.validation);
+    expect(RESULTS[9]!.validation).toBeGreaterThan(5 * RESULTS[3]!.validation);
   });
 });
 
@@ -223,7 +220,7 @@ describe("F32–F38 puzzles", () => {
     expect(plan).toHaveLength(3);
     const tower = byId("flip-the-tower");
     expect(tower.solution.map((id) => tower.interaction.options.find((o) => o.id === id)!.text)).toEqual(plan.map((a) => a.name));
-    expect(text("pick-a-degree")).toBe(`Degree ${BEST_TEST_DEGREE}`);
+    expect(text("pick-a-degree")).toBe(`Degree ${BEST_VALIDATION_DEGREE}`);
     const calm = report("calm");
     expect([calm.misses, calm.falseAlarms]).toEqual([28, 0]);
     expect(text("calm-rewrite-mistakes")).toBe("It let every clickbait headline through");

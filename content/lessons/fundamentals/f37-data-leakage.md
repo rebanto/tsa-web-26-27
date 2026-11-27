@@ -28,14 +28,14 @@ figure:
   howItWorks:
     summary: "The figure trains Lesson 2’s logistic regression twice in your browser on 200 made-up library records, with and without the fee column, and scores both on 100 held-back records."
     blocks:
-      - text: "Each made-up record has earlier late returns (0–4), books borrowed (1–8), whether a fee was charged and whether the books came back late. Lateness was drawn at random, more likely with more earlier late returns and more books. A fee was charged on about 95% of late returns and never on time."
+      - text: "Each made-up record has earlier late returns (0–4), books borrowed (1–8), whether a fee was charged and whether the books came back late. Lateness was more likely with more past late returns and more books. A late return had a 95% chance of a fee. On-time returns never got a fee."
       - code: |-
           inputs = [1, past late ÷ 4, books ÷ 8]   (+ fee, when the column is on)
           p(late) = 1 ÷ (1 + e^(−w · inputs))
           predict late when p ≥ 0.5
         lang: text
         caption: "From src/figures/f37-data-leakage.ts. The weights w come from Lesson 2’s gradient descent (fitWeights: rate 2, 3,000 steps)."
-      - text: "Checkout day uses the same 100 held-back records with the fee set to 0, because no books have come back yet. The tests check that the leaky model beats the honest one on the stored records and loses to it on checkout day."
+      - text: "Checkout day uses the same 100 held-back records. The model gets a 0 for the fee, since the books haven’t come back. The eventual return dates still tell us whether each prediction was right."
   config: {}
 checks:
   - id: f37-check-spot
@@ -58,7 +58,7 @@ checks:
         - "It trained on more records"
         - "Its held-back records were easier"
       answer: 0
-    explanation: "The held-back records came from the same file, so they carried the fee too. On checkout day the fee is blank, and the score falls."
+    explanation: "The held-back records came from the same file, so they carried the fee too. On checkout day there’s no fee to use, and the score falls."
     sources: [kaufman-rosset-perlich-2011]
 sources: [kaufman-rosset-perlich-2011, sklearn-pitfalls, google-mlcc-monitoring]
 terms: [Data leakage]
@@ -66,17 +66,17 @@ terms: [Data leakage]
 
 <!-- step: Start here -->
 
-[Data leakage](/cheat-sheet/#term-data-leakage) happens when a model learns from information it won’t have when it’s really used. The test score looks great, and then the model disappoints. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
+[Data leakage](/cheat-sheet/#term-data-leakage) can happen when a model learns from information it won’t have when it’s really used. That can make a test score look better than the model’s performance in real use. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
 
 <!-- step: Try it -->
 
-1. With the fee column off, read both scores.
-2. Turn on **Train with the “late fee charged” column**. Watch the first score jump.
-3. Turn on **Show the records as they look on checkout day**. On that day, no fee exists yet. Read the second score.
+1. With the fee column off, note the score.
+2. Turn on **Train with the “late fee charged” column**. Watch the score jump.
+3. Turn on **Show the records as they look on checkout day**. On that day, no fee exists yet. Compare the new score with the one you noted.
 
 <!-- step: What leaked -->
 
-A late fee is charged only after books come back late, so the column nearly gives away the answer. The model learns to lean on it. The held-back records come from the same file, so they have the fee too, and the score rises to 95%. On checkout day the fee is always blank. The leaky model drops to 49%, worse than the honest model’s 76%.
+A late fee is charged only after books come back late, so the column nearly gives away the answer. The model learns to lean on it. The held-back records come from the same file, so they have the fee too, and the score rises to 95%. On checkout day every fee is still uncharged, so the demo gives the model a zero there. The leaky model drops to 49%, worse than the honest model’s 76%.
 
 <!-- step: Spotting leaks -->
 

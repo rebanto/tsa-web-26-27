@@ -1,5 +1,5 @@
 # cspell:ignore Amit’s Pathfinding
-# Sources for lessons F32–F38 (search, planning and evaluation). Each was opened and read on 2026-11-27.
+# Sources for F32–F38. Codex (independent reviewer agent) reopened the references and checked the claims below on 2026-11-27.
 - id: hart-nilsson-raphael-1968
   kind: paper
   title: "A Formal Basis for the Heuristic Determination of Minimum Cost Paths"
@@ -17,7 +17,7 @@
   title: "Heuristics"
   authors: [Amit Patel]
   container: "Amit’s Thoughts on Pathfinding"
-  url: http://theory.stanford.edu/~amitp/GameProgramming/Heuristics.html
+  url: https://theory.stanford.edu/~amitp/GameProgramming/Heuristics.html
   accessed: "2026-11-27"
   usedIn: [f32-heuristics]
   verified: true
@@ -33,7 +33,7 @@
   accessed: "2026-11-27"
   usedIn: [f33-planning]
   verified: true
-  note: "Read pages 189–192 on 2026-11-27. STRIPS looks for a sequence of operators that turns an initial world model into one where the goal is true. Each operator has a precondition and its effects are a list of facts to add and a list to delete. Section 2.2 describes the simple approach of applying all applicable operators breadth-first until the goal holds, which the paper calls impractical for large problems and replaces with means-ends analysis."
+  note: "Read pages 189–193 on 2026-11-27. STRIPS looks for a sequence of operators that turns an initial world model into one where the goal is true. Each operator has a precondition and its effects are a list of facts to add and a list to delete. Section 2.2 describes applying all applicable operators breadth-first, then explains how STRIPS instead uses actions that reduce differences between the current state and the goal."
 
 - id: berkeley-cs188-minimax
   kind: web

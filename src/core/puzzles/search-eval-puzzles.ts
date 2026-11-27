@@ -80,13 +80,13 @@ export const SEARCH_EVAL_PUZZLES: Puzzle[] = [
   {
     id: "pick-a-degree", type: "data-audit", title: "Pick a degree", rating: 1220, par: 60,
     prompt: "Which curve should you use on new points?",
-    context: `Errors from the lesson’s curve fit (lower is better):\nDegree 1: training ${fmt(degree1!.train)}, test ${fmt(degree1!.test)}\nDegree 3: training ${fmt(degree3!.train)}, test ${fmt(degree3!.test)}\nDegree 9: training ${fmt(degree9.train)}, test ${fmt(degree9.test)}`,
+    context: `Errors from the lesson’s curve fit (lower is better):\nDegree 1: training ${fmt(degree1!.train)}, validation ${fmt(degree1!.validation)}\nDegree 3: training ${fmt(degree3!.train)}, validation ${fmt(degree3!.validation)}\nDegree 9: training ${fmt(degree9.train)}, validation ${fmt(degree9.validation)}`,
     interaction: choose("Degree 1", "Degree 3", "Degree 9"),
     solution: pick(1),
-    explanation: "Degree 3 has the lowest test error. Degree 9 has zero training error because it passes through every training point, noise included, and it does worst on the test points.",
+    explanation: "Degree 3 has the lowest validation error. Degree 9 has almost zero training error because it passes through every training point, noise included, and it does worst on the validation points.",
     takeaway: "Choose by error on examples the model didn’t fit, not by training error.",
     hint: "Which column tells you about new points?",
-    lesson: F36, sources: ["google-mlcc-overfitting"],
+    lesson: F36, sources: ["google-mlcc-overfitting", "google-mlcc-datasets"],
   },
   {
     id: "surgery-at-admission", type: "data-audit", title: "Known at admission?", rating: 1100, par: 45,

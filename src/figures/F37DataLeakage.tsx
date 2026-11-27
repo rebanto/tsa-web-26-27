@@ -48,7 +48,7 @@ export function F37DataLeakage() {
       </div>
       <div className="sl-readout" role="status">
         <p>Score on held-back records from the file: <strong className="sl-big">{current.testScore}%</strong></p>
-        <p>Score on the same records on checkout day: <strong className="sl-big">{current.checkoutScore}%</strong></p>
+        {checkoutDay && <p>Score on the same records using only checkout-day information: <strong className="sl-big">{current.checkoutScore}%</strong></p>}
         <p className="sl-note">{LATE_SHARE}% of these held-back loans came back late, so guessing “late” every time would score {LATE_SHARE}%.</p>
       </div>
     </div>

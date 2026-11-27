@@ -17,7 +17,7 @@ predictChoices:
 mechanisms: [heuristics]
 takeaway:
   howItWorks: "A search scores each waiting square as the moves taken plus a weight times the estimated moves left, so a bigger weight pulls it harder toward the goal."
-  so: "An estimate that never overshoots saves work and still finds a shortest route, while trusting it more saves more work but can give a longer route."
+  so: "On this grid, A* finds a shortest route while exploring fewer squares than Dijkstra’s algorithm. A bigger weight can save work at the cost of a longer route."
   sources: [hart-nilsson-raphael-1968, patel-heuristics]
 figure:
   number: "4.60"
@@ -36,7 +36,7 @@ figure:
         lang: text
         caption: "From src/figures/f32-heuristics.ts. The lowest score goes next."
       - text: "Weight 0 ignores the estimate. That is Dijkstra’s algorithm, and because every move costs one, it spreads out like breadth-first search. Weight 1 is A*. The explored count includes the start and the goal. The route length counts moves between squares."
-      - text: "The grid was made for this lesson. The tests check that weights 0, 0.5, 1 and 2 find a 12-move route, that weight 5 takes 16 moves, and that each bigger weight explores no more squares here."
+      - text: "The grid was made for this lesson. Each move costs one, and moving one square can lower the estimate by at most one."
   config: {}
 checks:
   - id: f32-check-zero
@@ -48,18 +48,18 @@ checks:
         - "By heading straight for the goal"
         - "By picking a waiting square at random"
       answer: 0
-    explanation: "With weight 0, the score is just the moves taken. The search spreads out evenly, so it explores the most squares, but it still finds a shortest route."
+    explanation: "With weight 0, the score is just the moves taken. On this grid it explores the most squares and still finds a shortest route."
     sources: [patel-heuristics]
   - id: f32-check-overshoot
     type: multiple-choice
-    prompt: "A delivery app must find the truly shortest route. Its estimate never overshoots the real distance. Which weight fits that job?"
+    prompt: "A robot must find the shortest route on a grid like this one, using the same estimate. Which weight uses the estimate and keeps the guarantee?"
     payload:
       options:
         - "1, so it uses the estimate and keeps the guarantee"
         - "5, because it explores the fewest places"
         - "Any weight, because they all find the same route"
       answer: 0
-    explanation: "Weight 1 is A*. With an estimate that never overshoots, it still finds a shortest route and saves work. Above 1, the route can come out longer, like weight 5’s 16 moves on this grid."
+    explanation: "Weight 1 is A*. On this grid, counting the moves left as if there were no walls still gives A* a shortest route. Above 1, the route can come out longer, like weight 5’s 16 moves on this grid."
     sources: [hart-nilsson-raphael-1968, patel-heuristics]
 sources: [hart-nilsson-raphael-1968, patel-heuristics]
 terms: [Heuristic]
@@ -67,7 +67,7 @@ terms: [Heuristic]
 
 <!-- step: Start here -->
 
-In Lesson 10, A* scored each waiting square by adding the moves taken so far to an estimate of the moves left. That estimate is a [heuristic](/cheat-sheet/#term-heuristic): a quick guess that guides a search. Here you decide how much the search trusts it. [@hart-nilsson-raphael-1968]
+In [Lesson 10](/fundamentals/f10-search/), A* ranked squares by adding the moves taken so far to an estimate of the moves left. That estimate is a [heuristic](/cheat-sheet/#term-heuristic), a quick guess that guides a search. The weight controls how much the estimate counts. [@hart-nilsson-raphael-1968]
 
 <!-- step: Try it -->
 
@@ -78,10 +78,10 @@ In Lesson 10, A* scored each waiting square by adding the moves taken so far to 
 
 <!-- step: What the weight changes -->
 
-At weight 0, this is Dijkstra’s algorithm. It finds a shortest route, but it explores the most squares. [@patel-heuristics]
+At weight 0, this is Dijkstra’s algorithm. On this grid it explores the most squares and finds a shortest route. [@patel-heuristics]
 
-The estimate counts moves as if there were no walls, so it is never more than the real number of moves left. Trusting it fully (weight 1) still guarantees a shortest route, and it saves work. [@hart-nilsson-raphael-1968]
+The estimate counts horizontal and vertical moves as if there were no walls. It never overshoots, and it drops by at most one each time you move a square. Here A* (weight 1) guarantees a shortest route and explores fewer squares. [@hart-nilsson-raphael-1968]
 
 <!-- step: When trust goes too far -->
 
-Above 1, the weighted estimate can overshoot. The search rushes toward the goal and explores even fewer squares, but the guarantee is gone. On this grid, weight 2 still found a 12-move route. Weight 5 took 16 moves. A bigger weight trades a shorter route for less work. [@patel-heuristics]
+Above 1, the weighted estimate can overshoot. A bigger weight can save work, and the route can get longer. [@patel-heuristics] On this grid, weight 2 still finds a 12-move route. Weight 5 takes 16 moves.

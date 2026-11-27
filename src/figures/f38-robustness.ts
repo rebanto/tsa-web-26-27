@@ -13,7 +13,7 @@ import { MODEL } from "./f11-error-types";
 export const SHIFTS = [
   { id: "none", name: "No change", detail: "The held-back headlines as written." },
   { id: "bang", name: "Add one !", detail: "Every headline ends with one extra exclamation mark." },
-  { id: "shout", name: "Shout one word", detail: "The first word of each headline is written in ALL CAPS." },
+  { id: "shout", name: "Shout one word", detail: "Each headline’s first word with at least two letters is written in ALL CAPS." },
   { id: "calm", name: "Calm rewrite", detail: "Every ! is removed and ALL-CAPS words get normal capitals." },
 ] as const;
 export type Shift = (typeof SHIFTS)[number]["id"];

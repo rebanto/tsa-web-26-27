@@ -41,7 +41,7 @@ figure:
         lang: text
         caption: "From src/figures/f33-planning.ts."
       - text: "The planner keeps a queue of states. It takes the oldest one and stops if every goal fact is true. Otherwise it adds each new state one allowed action away, skipping states it has already seen. The count of states checked includes the start and the goal state."
-      - text: "Our planner searches breadth-first. The 1971 STRIPS program used a different search, called means-ends analysis, because trying every action gets slow in big problems. The tests check the 3-move plan, that every step’s Needs hold, and that no 2-move plan exists."
+      - text: "Our planner searches breadth-first. The 1971 STRIPS program used means-ends analysis. It looked for differences between the current state and the goal, then picked actions that could reduce those differences."
   config: {}
 checks:
   - id: f33-check-needs
@@ -92,6 +92,6 @@ The planner describes the blocks as facts, like “C on A” and “B is clear�
 
 <!-- step: How it searches -->
 
-Our planner tries every allowed action from the start, then every action after those, and so on. That’s breadth-first search, as in Lesson 10, but each step is a whole arrangement of blocks. It checks all 1-move plans before any 2-move plan, so the first plan that reaches the goal is a shortest one. The original STRIPS searched more cleverly, because trying everything gets slow when there are many actions. [@fikes-nilsson-1971]
+Our planner tries every allowed action from the start, then every action after those, and so on. That’s [breadth-first search](/fundamentals/f10-search/). Here each step leads to a whole arrangement of blocks. The first plan to reach the goal uses the fewest moves because the planner checks shorter plans first. The original STRIPS looked for actions that brought it closer to the goal. [@fikes-nilsson-1971]
 
-Notice the trap. If you put A on B first, you have to take it apart again to get B onto C. Good plans look at all the goals together.
+After you clear A, it’s tempting to put A on B. Then you have to take A off again to get B onto C. Good plans look at all the goals together.

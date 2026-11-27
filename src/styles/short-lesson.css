@@ -1,5 +1,6 @@
 /* Short Fundamentals lessons F32–F38 (src/components/fundamentals/ShortLesson.astro) and their figures. Built at 360px first. */
 .short-lesson { display: grid; gap: var(--space-5); max-width: var(--column, 46rem); margin-inline: auto; }
+.short-lesson__body:not([hidden]) { display: grid; gap: var(--space-5); min-width: 0; }
 .short-lesson h2 { margin: 0 0 var(--space-2); font-size: var(--step-2); }
 .short-lesson__head { padding-bottom: var(--space-3); border-bottom: var(--hairline); }
 .short-lesson__stage {
@@ -29,7 +30,6 @@
 .sl-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--step--1); }
 .sl-table caption { text-align: start; font-weight: 650; padding-bottom: var(--space-1); }
 .sl-table th, .sl-table td { padding: var(--space-2); border-bottom: var(--hairline); text-align: start; }
-.sl-table thead th { white-space: nowrap; }
 .sl-table td.num, .sl-table th.num { text-align: end; }
 .sl-table tr[data-current] { background: var(--accent-wash); }
 .sl-chart { display: block; width: 100%; height: auto; max-width: 34rem; }

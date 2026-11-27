@@ -51,7 +51,7 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "k-means": "K-means clustering",
   "error-types": "Error types and fair tests",
   embeddings: "Word vectors and embeddings",
-  heuristics: "Heuristic estimates in search",
+  heuristics: "Weighting heuristic estimates in search",
   planning: "Planning with actions and goals",
   "game-search": "Game trees and minimax",
   validation: "Validation and test sets",

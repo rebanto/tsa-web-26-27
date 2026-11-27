@@ -17,7 +17,7 @@ predictChoices:
     reply: "Turn on the scores and check every square."
 mechanisms: [game-search]
 takeaway:
-  howItWorks: "Minimax scores finished games, then works backward: on X’s turn a position takes its highest child score, and on O’s turn its lowest."
+  howItWorks: "Minimax scores finished games, then works backward. On X’s turn, keep the highest score of the available moves. On O’s turn, keep the lowest."
   so: "A game AI’s move is only as good as its search of the replies, and a full search fits only very small games."
   sources: [berkeley-cs188-minimax]
 figure:
@@ -39,8 +39,7 @@ figure:
             O to move → lowest value(after each move)
         lang: text
         caption: "From src/figures/f34-game-trees.ts."
-      - text: "The search takes no shortcuts. It visits every position below the current one, and the count includes each position it scores. When several moves tie, O takes the first in reading order (left to right, top to bottom). The three endgames were made for this lesson."
-      - text: "The tests check that the empty board is a draw with best play, that the search visits 549,946 positions from it, and each endgame’s scores."
+      - text: "The search counts every visit in the game tree, even when different move orders reach the same board. The full search counts the starting board too. When several moves tie, O takes the first in reading order (left to right, top to bottom). The three endgames were made for this lesson."
   config: {}
 checks:
   - id: f34-check-min
@@ -81,8 +80,10 @@ In a game, your best move depends on your opponent’s reply. A **game tree** sh
 
 <!-- step: How minimax scores -->
 
-A finished game scores +1 if X wins, −1 if O wins and 0 for a draw. Minimax works backward from those endings. On X’s turn, a position is worth its highest child score. On O’s turn, it is worth the lowest, because O plays its best too. [@berkeley-cs188-minimax]
+A finished game scores +1 if X wins, −1 if O wins and 0 for a draw. Minimax works backward from those endings. On X’s turn, keep the highest score of the available moves. On O’s turn, keep the lowest, because O wants the worst outcome for X. [@berkeley-cs188-minimax]
 
 <!-- step: The cost of looking ahead -->
 
-Minimax assumes the opponent never makes a mistake. It also checks every line of play. Scoring the moves in one of these endgames takes about 200 positions. From an empty board, our code visits 549,946. In chess, the tree is far too big to search to the end, so programs need shortcuts, such as skipping branches that can’t change the choice. [@berkeley-cs188-minimax]
+Our search checks every line of play. Scoring the moves in Endgame 1 takes 237 visits. Starting from an empty board takes 549,946 visits, counting the same board again if another move order reaches it.
+
+In chess, the tree is too big to search to the end. Programs can skip branches that can’t change the choice and estimate how good a position is when they stop early. [@berkeley-cs188-minimax]

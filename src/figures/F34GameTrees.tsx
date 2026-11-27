@@ -67,7 +67,7 @@ export function F34GameTrees() {
             <p><strong>X to move.</strong> With best play from here: {outcomeLabel(minimax(board).value)}.</p>
           )}
           {message && <p>{message}</p>}
-          {showScores && !over && <p>Scoring these moves searched {searched.toLocaleString("en-US")} positions.</p>}
+          {showScores && !over && <p>Scoring these moves took {searched.toLocaleString("en-US")} visits in the game tree.</p>}
           {!showScores && !over && <p className="sl-note">Tap a square to play X. O answers with minimax.</p>}
         </div>
       </div>

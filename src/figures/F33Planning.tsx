@@ -16,6 +16,7 @@ export function F33Planning() {
     setMoves(0);
     setHeld(null);
     setMessage("");
+    setShowPlan(false);
   }
 
   function pick(block: Block) {

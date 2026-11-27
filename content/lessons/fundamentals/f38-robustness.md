@@ -35,7 +35,7 @@ figure:
           Calm rewrite:    remove every "!"; ALL-CAPS words → first letter capital, rest lowercase
         lang: text
         caption: "From src/figures/f38-robustness.ts. Every headline keeps its label."
-      - text: "All headlines are made-up samples from Lesson 2. The tests check every row of the table."
+      - text: "All headlines are made-up samples from Lesson 2. This figure uses only the held-back ones, which the filter never trained on."
   config: {}
 checks:
   - id: f38-check-why
@@ -58,7 +58,7 @@ checks:
         - "Trust the daytime score"
         - "Test it again on the same daytime photos"
       answer: 0
-    explanation: "A model’s score holds only for inputs like the ones it was tested on. Night photos are a change in style, like the restyled headlines, so they need their own test."
+    explanation: "A daytime score tells you how the app handled daytime photos. Testing labeled night photos tells you how it handles darker inputs."
     sources: [hendrycks-dietterich-2019, google-mlcc-monitoring]
 sources: [hendrycks-dietterich-2019, google-mlcc-monitoring]
 terms: []
@@ -70,13 +70,13 @@ A model is usually tested on examples like the ones it trained on. In real use, 
 
 <!-- step: Try it -->
 
-1. Start with **No change** and note the score from Lesson 11.
+1. Start with **No change** and note the score from [Lesson 11](/fundamentals/f11-error-types/).
 2. Try **Add one !**. The headlines mean the same thing. What does the filter do?
 3. Try **Calm rewrite** and **Shout one word**. Compare the false alarms and misses.
 
 <!-- step: Why it broke -->
 
-The filter measures only two things: the share of ALL-CAPS words and the number of “!” marks. It never learned what clickbait is about. Add one “!” and every normal headline looks like clickbait. Calm everything down and every clickbait headline slips through. Accuracy drops from 59% to 50% either way.
+The filter from [Lesson 2](/fundamentals/f2-train-and-break/) measures the share of ALL-CAPS words and the number of “!” marks. Add one “!” and every normal headline looks like clickbait. Calm everything down and every clickbait headline slips through. Accuracy drops from 59% to 50% either way.
 
 <!-- step: Same score, different mistakes -->
 

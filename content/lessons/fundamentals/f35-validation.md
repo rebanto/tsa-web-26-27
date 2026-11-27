@@ -15,7 +15,7 @@ predictChoices:
     reply: "Pick 20 models, then compare the two scores."
 mechanisms: [validation]
 takeaway:
-  howItWorks: "Choosing the best of many models on one validation set rewards lucky fits, so only a test set left out of every choice measures the winner fairly."
+  howItWorks: "Choosing the best of many models on one validation set rewards lucky fits. A separate test set estimates how well the winner will do on new examples."
   so: "When someone reports the best score out of many tries, ask whether it was then checked on examples that played no part in picking it."
   sources: [google-mlcc-datasets]
 figure:
@@ -35,7 +35,7 @@ figure:
           reported = the winner’s score on the 1,000 test examples
         lang: text
         caption: "From src/figures/f35-validation.ts. On a tie, the first model wins."
-      - text: "The coin flips come from Lesson 2’s seeded random number generator (mulberry32). The tests check that the best validation score rises as more models are tried, that more validation examples shrink it, and that the winner’s test score stays between 45% and 55%."
+      - text: "The coin flips come from Lesson 2’s seeded random number generator. For each validation size the same candidates are used as you raise the number tried."
   config: {}
 checks:
   - id: f35-check-report
@@ -76,7 +76,7 @@ To build a model, people split their examples into three sets. The **training se
 
 <!-- step: Winning by luck -->
 
-Every model here guesses by flipping a coin, so none is really better than 50%. Still, the more models you try, the higher the best validation score climbs. In our run, the best of 20 got 15 of 20 validation examples right. The test set shows the truth: the winner is still guessing. More validation examples make lucky streaks rarer.
+Every model here guesses by flipping a coin, so each has a 50% chance of getting an answer right. More models give you more chances to find a lucky one. In our run, the best of 20 got 15 of 20 validation examples right. It got 48% on the final test, close to what you’d expect from guessing. More validation examples make lucky streaks rarer.
 
 <!-- step: Why the test set stays locked -->
 
