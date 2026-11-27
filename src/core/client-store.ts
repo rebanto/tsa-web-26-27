@@ -18,7 +18,8 @@ export function getClientStore(): ProgressStore {
   if (!browserStore) {
     const storage = browserStorage();
     canSaveProgress = storage !== undefined;
-    const store = createStore({ storage, sampleEvents: sampleStudentEvents });
+    const demoData = document.getElementById("demo-progress")?.textContent;
+    const store = createStore({ storage, sampleEvents: sampleStudentEvents, demoEvents: demoData ? JSON.parse(demoData) : undefined });
     // Another tab saved progress: pick it up so this tab neither shows stale
     // numbers nor writes over the newer history.
     window.addEventListener("storage", (event) => {
@@ -40,6 +41,7 @@ export function getClientStore(): ProgressStore {
       ...store, active: () => profile, setActive,
       events: () => profile === "sample" ? sampleStudentEvents : store.mineEvents(),
       importCode(code) { store.importCode(code); setActive("mine"); },
+      resetAccount(demo) { store.resetAccount(demo); setActive("mine"); },
       subscribe(notify) {
         listeners.add(notify);
         const unsubscribe = store.subscribe(notify);
@@ -62,7 +64,11 @@ export function useCanSaveProgress(): boolean {
 
 const EMPTY_EVENTS: readonly ProgressEvent[] = [];
 
-export function useProgressEvents(): {
+export function useDemoAccount(): boolean {
+  return useSyncExternalStore(subscribeToStore, () => getClientStore().isDemo(), () => true);
+}
+
+export function useProgressEvents(initialEvents = EMPTY_EVENTS): {
   events: readonly ProgressEvent[];
   activeProfile: "mine" | "sample";
   store: ProgressStore;
@@ -71,7 +77,7 @@ export function useProgressEvents(): {
   const events = useSyncExternalStore(
     (onStoreChange) => store.subscribe(onStoreChange),
     () => store.events(),
-    () => EMPTY_EVENTS,
+    () => initialEvents,
   );
   const activeProfile = useSyncExternalStore(
     (onStoreChange) => store.subscribe(onStoreChange),
