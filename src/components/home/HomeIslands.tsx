@@ -18,7 +18,7 @@ import { Progress } from "../ui/progress";
 import { cardClass } from "../ui/card";
 import { cn } from "@/lib/utils";
 
-export function StartButton({ path }: { path: ResumeEntry[] }) {
+export function StartButton({ path, withSample = false }: { path: ResumeEntry[]; withSample?: boolean }) {
   const plan = useLearningPlan();
   const events = useMineProgressEvents();
   const next = nextLesson(path, events, plan);
@@ -26,15 +26,21 @@ export function StartButton({ path }: { path: ResumeEntry[] }) {
   const href = setup ? "/start/" : next?.url ?? "/progress/";
   const label = setup ? "Start learning" : next ? "Continue learning" : "See your progress";
   return (
-    <div className="flex flex-col items-start gap-2">
-      <a className={cn(buttonVariants({ size: "lg" }), "group")} href={href} data-start-button>
+    <div className={cn("grid gap-x-4 gap-y-1", withSample ? "justify-items-start sm:grid-cols-[auto_1fr]" : "justify-items-center")}>
+      <a className={cn(buttonVariants({ size: "lg" }), "group", withSample && "sm:min-w-52")} href={href} data-start-button>
         {label}
         <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
       </a>
-      {!setup && next && (
-        <p className="text-sm text-muted-foreground">
-          Next: <span className="font-semibold text-foreground">{next.title}</span>
-        </p>
+      <p className={cn("min-h-5 text-sm text-muted-foreground", withSample && "sm:col-span-2 sm:row-start-2")}>
+        {!setup && next && <>Next: <span className="font-semibold text-foreground">{next.title}</span></>}
+      </p>
+      {withSample && (
+        <a
+          className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:col-start-2 sm:row-start-1 sm:min-h-12"
+          href="/progress/?profile=sample"
+        >
+          See a sample student
+        </a>
       )}
     </div>
   );

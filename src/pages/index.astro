@@ -87,7 +87,7 @@ const proof = [
 ];
 // Tokens running along the hero's graph paper: axis, grid line, seconds per run, delay.
 const tokens: ["x" | "y", number, number, number][] = [
-  ["x", 3, 9, 0.6], ["x", 9, 11, 4.2], ["x", 14, 10, 7.5], ["y", 6, 10, 2.4], ["y", 21, 12, 5.8], ["y", 31, 9, 9],
+  ["x", 0, 3.8, 0.4], ["x", 14, 3.5, 1], ["y", 0, 4, 0.6], ["y", 15, 3.6, 0.9],
 ];
 const h2 = "text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl";
 const sub = "text-base text-muted-foreground";
@@ -96,18 +96,14 @@ const sub = "text-base text-muted-foreground";
 <Base>
   <div data-ui class="flex flex-col gap-20 sm:gap-28">
     <section
-      class="home-hero grid items-center gap-8 pt-2 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]"
+      class="home-hero grid items-center gap-6 pt-2 sm:gap-8 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]"
       aria-labelledby="home-title"
     >
-      <div class="home-hero__paper" aria-hidden="true">
-        {tokens.map(([axis, at, dur, delay]) => (
-          <span class="home-hero__token" data-axis={axis} style={`${axis === "x" ? "top" : "left"}: calc(${at} * var(--cell)); --dur: ${dur}s; --delay: ${delay}s`} />
-        ))}
-      </div>
-      <div class="flex flex-col items-start gap-5 sm:gap-6">
+      <div class="home-hero__paper" aria-hidden="true"></div>
+      <div class="flex flex-col items-start gap-4 sm:gap-6">
         <a
           href="#courses"
-          class="home-in group inline-flex min-h-8 items-center gap-2 rounded-full bg-card px-3 py-1 text-sm font-semibold text-muted-foreground no-underline shadow-card transition-colors duration-[120ms] hover:text-foreground"
+          class="home-in group inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-3 py-1 text-sm font-semibold text-muted-foreground no-underline shadow-card transition-colors duration-[120ms] hover:text-foreground pointer-fine:min-h-10"
           style="--i: 0"
         >
           <span class="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
@@ -121,20 +117,19 @@ const sub = "text-base text-muted-foreground";
         >
           See how AI really works.
         </h1>
-        <p class="home-in max-w-[34rem] text-lg leading-relaxed text-muted-foreground sm:text-xl" style="--i: 2">
+        <p class="home-in max-w-[34rem] text-lg leading-snug text-muted-foreground sm:text-xl sm:leading-relaxed" style="--i: 2">
           Run real models, catch their mistakes, and decide when to trust them.
         </p>
-        <div class="home-in flex flex-wrap items-start gap-x-4 gap-y-1" style="--i: 3">
-          <StartButton client:load path={path} />
-          <a
-            class="inline-flex h-11 items-center self-start text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline sm:h-12"
-            href="/progress/?profile=sample"
-          >
-            See a sample student
-          </a>
+        <div class="home-in w-full" style="--i: 3">
+          <StartButton client:load path={path} withSample />
         </div>
       </div>
-      <div class="home-in" style="--i: 2">
+      <div class="home-in home-hero__demo" style="--i: 2">
+        <div class="home-hero__tracks" aria-hidden="true">
+          {tokens.map(([axis, at, dur, delay]) => (
+            <span class="home-hero__token" data-axis={axis} style={`${axis === "x" ? "top" : "left"}: calc(${at} * var(--cell)); --dur: ${dur}s; --delay: ${delay}s`} />
+          ))}
+        </div>
         <NextWordHero client:load lessonUrl={firstLessonUrl} />
       </div>
     </section>
@@ -143,7 +138,7 @@ const sub = "text-base text-muted-foreground";
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
         <div class="flex flex-col gap-2" data-reveal-item>
           <h2 id="courses-title" class={h2}>The whole course, at a glance</h2>
-          <p class={sub}>Three parts, in order: how it works, how to use it, then what it changes. Each dot is a lesson.</p>
+          <p class={sub}>Explore how AI works, how to use it, and what it changes. Each dot is a lesson.</p>
         </div>
         <dl class="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4" data-reveal-item style="--i: 1">
           {stats.map(({ value, label }) => (
@@ -230,7 +225,7 @@ const sub = "text-base text-muted-foreground";
         <p class="text-lg text-muted-foreground">Open a lesson, move the parts, and test what you think you know.</p>
         <div class="flex flex-col items-center gap-2 pt-2">
           <StartButton client:visible path={path} />
-          <a class={cn(buttonVariants({ variant: "ghost" }), "text-muted-foreground")} href="/fundamentals/">Browse all {lessonTotal} lessons</a>
+          <a class={cn(buttonVariants({ variant: "ghost" }), "text-muted-foreground")} href="#courses">Browse all {lessonTotal} lessons</a>
         </div>
       </div>
     </section>

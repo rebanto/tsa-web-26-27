@@ -102,7 +102,7 @@ Borders are for dividers and inputs. Never a card inside a card. Never a shadow 
 - Press: `active:scale-[0.97]` on buttons (0.98 on large rows). Never below 0.95. Never `scale(0)`.
 - Animate only `transform` and `opacity` (and width on progress fills). Never `transition: all`.
 - No loops, parallax, scroll reveals or bounce. Keyboard-triggered changes don't animate.
-- **Home motion (the one exception).** Home may carry a little ambient motion so the first screen feels alive: graph paper behind the hero with a few tokens running its lines, a staggered entrance, the next-word demo auto-playing up to five real draws once when it's in view and untouched, and sections rising in once as they scroll into view (`src/components/home/home.css`, `src/scripts/home-reveal.ts`). Transform and opacity only. All of it is off under reduced motion, and without JavaScript everything is visible.
+- **Home motion (the one exception).** A few tokens make one pass around the demo, clear of the hero copy. The hero arrives in stages, the demo plays up to five real draws once when it's in view and untouched, and sections rise in once as they scroll into view (`src/components/home/home.css`, `src/scripts/home-reveal.ts`). Transform and opacity only. Reduced motion shows the still version. Everything is visible without JavaScript.
 - `prefers-reduced-motion`: global.css cuts durations to ~0. Keep the end state.
 
 ### Hit targets and focus
