@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { cardClass } from "../ui/card";
 import { ResultMark } from "../bench/parts";
-import { textClass } from "../puzzles/fields";
+import { aiOutline, textClass } from "../puzzles/fields";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -313,7 +313,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
               Text {index + 1} of {round.length}
             </p>
             <blockquote key={item.id}
-              className={cn("animate-fade-up text-foreground", item.text.length > 420 ? "text-base leading-relaxed" : "text-lg leading-relaxed sm:text-xl")}
+              className={cn("animate-fade-up rounded-sm text-foreground", revealed && item.answer === "ai" && aiOutline, item.text.length > 420 ? "text-base leading-relaxed" : "text-lg leading-relaxed sm:text-xl")}
               data-ai-example={revealed && item.answer === "ai" ? "" : undefined}>
               {item.text}
             </blockquote>

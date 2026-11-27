@@ -1,0 +1,38 @@
+---
+/**
+ * Title, one lead line and the sub-navigation shared by the Puzzles pages
+ * (Play, Human or AI?, Stats, Leaderboards).
+ */
+import { textClass } from "./fields";
+
+interface Props {
+  title: string;
+  lead: string;
+}
+const { title, lead } = Astro.props;
+const links = [
+  { href: "/puzzles/", name: "Play" },
+  { href: "/play/", name: "Human or AI?" },
+  { href: "/puzzles/stats/", name: "Stats" },
+  { href: "/puzzles/leaderboards/", name: "Leaderboards" },
+];
+const active = links.slice(1).find(({ href }) => Astro.url.pathname.startsWith(href))?.href ?? links[0]?.href;
+---
+<header class="flex flex-col gap-6" data-ui>
+  <div class="flex flex-col gap-3">
+    <h1 class={textClass.pageTitle}>{title}</h1>
+    <p class={textClass.lead}>{lead}</p>
+  </div>
+  <nav aria-label="Puzzles" class="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+    <ul class="flex gap-1 border-b border-border">
+      {links.map(({ href, name }) => (
+        <li>
+          <a href={href} aria-current={active === href ? "page" : undefined}
+            class="-mb-px inline-flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:text-foreground">
+            {name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>

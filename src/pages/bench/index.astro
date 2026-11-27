@@ -14,7 +14,6 @@ import { visiblePuzzles } from "../../core/puzzles/catalog";
 import { badgeVariants } from "../../components/ui/badge";
 import { cardClass } from "../../components/ui/card";
 import { textClass } from "../../components/puzzles/fields";
-import { cn } from "@/lib/utils";
 
 const all = lessons();
 const path = coursePath(all.map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));

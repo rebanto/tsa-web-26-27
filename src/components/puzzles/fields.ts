@@ -26,3 +26,7 @@ export const textClass = {
   /** Sunk tile for stats and the thing you manipulate. */
   tile: "flex flex-col gap-1 rounded-lg bg-muted p-4",
 };
+
+/** Outline for recorded AI text when the footer's "Outline AI-written examples" switch is on. */
+export const aiOutline =
+  "in-data-highlight-ai:outline-2 in-data-highlight-ai:outline-offset-4 in-data-highlight-ai:outline-dashed in-data-highlight-ai:outline-primary";
