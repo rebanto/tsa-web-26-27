@@ -70,6 +70,10 @@ terms: [Data leakage]
 
 Note the score with the fee column off. Train using the late fee. Then switch to checkout-day records and compare the scores.
 
-The fee nearly gives away the answer because it’s added after a late return. The held-back records come from the same file and include the fee. The model scores 95% there. On checkout day every fee is 0, so its score drops to 49%. Without using the fee for training, it scored 76%.
+The fee nearly gives away the answer because it’s added after a late return. The held-back records come from the same file and include the fee. The model scores 95% there.
 
-Ask which facts you will know when you make a prediction. A bank account number only exists after someone opens an account. [@kaufman-rosset-perlich-2011] In a Google course example, a cancer model relied on the hospital name. Most patients lacked that information at prediction time. [@google-mlcc-monitoring]
+On checkout day every fee is 0, so its score drops to 49%. Without using the fee for training, it scored 76%.
+
+Ask which facts you will know when you make a prediction. A bank account number only exists after someone opens an account. [@kaufman-rosset-perlich-2011]
+
+In a Google course example, a cancer model relied on the hospital name. Most patients lacked that information at prediction time. [@google-mlcc-monitoring]

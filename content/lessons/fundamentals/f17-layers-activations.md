@@ -74,4 +74,6 @@ The first layer adds and subtracts the coordinates, then applies your chosen act
 
 Move the circled point. With ReLU, a negative sum becomes 0, moving the point onto an axis in the hidden layer. Compare the straight dashed line there with the shaded edge in the input.
 
-With the activation off, the layers only multiply and add. They work like one layer and the border stays straight. [@jurafsky-martin-slp] Activations can make that border bend. That is how the [XOR example](/fundamentals/f7-neurons-weights/) caught 2 opposite corners. [@goodfellow-bengio-courville-2016]
+With the activation off, the layers only multiply and add. They work like one layer and the border stays straight. [@jurafsky-martin-slp]
+
+Activations can make that border bend. That is how the [XOR example](/fundamentals/f7-neurons-weights/) caught 2 opposite corners. [@goodfellow-bengio-courville-2016]

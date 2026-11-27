@@ -73,13 +73,17 @@ sources: [cs231n-image-classification, cs231n-convnets, goodfellow-deep-learning
 terms: [Pixel, Convolution, Convolutional neural network]
 ---
 
-A grayscale pixel has one brightness value. RGB pixels have 3 values: red, green, and blue. Images often use whole numbers from 0 to 255. [@cs231n-image-classification] Our grid uses 0 for black, 0.5 for gray, and 1 for white.
+A grayscale pixel has one brightness value. RGB pixels have 3 values: red, green, and blue. Images often use whole numbers from 0 to 255. [@cs231n-image-classification]
+
+Our grid uses 0 for black, 0.5 for gray, and 1 for white.
 
 <!-- figure -->
 
 <!-- step: Slide one filter -->
 
-A filter is a small grid of weights. Multiply 9 pixels by their matching weights and put the sum under the center. Slide one pixel and repeat. This is called convolution in machine learning. The textbook version flips the filter first. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
+A filter is a small grid of weights. Multiply 9 pixels by their matching weights and put the sum under the center. Slide one pixel and repeat.
+
+This is called convolution in machine learning. The textbook version flips the filter first, but ours does not. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
 
 The vertical filter subtracts the left column from the right. A 3 × 3 filter fits in 14 positions across a 16-pixel row. Its map is 14 × 14.
 
@@ -91,4 +95,4 @@ Try the box with all 4 filters. Your filter starts by copying the center pixel. 
 
 A convolutional neural network uses layers that slide filters. Each filter makes a map for later layers to use. Training on labeled images can tune weights, often learning edge filters first. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
 
-Our filters are hand-built. LeNet-5 learned handwritten digits. In 1998 its authors described how a system used this kind of network to read US bank checks. [@lecun-1998-gradient]
+Our filters are hand-built. LeNet-5, an early CNN, was built to read handwritten digits. In 1998 its authors described how a commercial system used this kind of network to read US bank checks. [@lecun-1998-gradient]

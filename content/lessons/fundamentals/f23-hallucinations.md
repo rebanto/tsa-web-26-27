@@ -65,12 +65,20 @@ sources: [jurafsky-martin-slp, ji-2023-hallucination, qwen25-1-5b-instruct, nasa
 terms: [Hallucination]
 ---
 
-A model writes each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written. Multiply the chances to get the chance of the sequence. This is the chain rule of probability. [@jurafsky-martin-slp]
+A model writes each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written.
 
-The same model finished both prompts. [@qwen25-1-5b-instruct] One asks for the capital of France. The other asks who first walked on Mars. NASA describes astronaut visits as a future goal. [@nasa-mars-exploration]
+Multiply the chances to get the chance of the sequence. This is the chain rule of probability. [@jurafsky-martin-slp]
+
+The same model finished both prompts. [@qwen25-1-5b-instruct] One asks for the capital of France. The other asks who first walked on Mars.
+
+No one has, so that question has no true answer. NASA describes astronaut visits as a future goal. [@nasa-mars-exploration]
 
 <!-- figure -->
 
-Multiply the chances and check both replies. The Mars tokens give 79.1%. The Paris tokens give 64.9%. The city name alone had a 99.6% chance. The period had a 65.1% chance, and the model could also have stopped after the name.
+Multiply the chances and check both replies. The Mars tokens give 79.1%. The Paris tokens give 64.9%.
 
-Each score describes its reply under its own prompt. A [hallucination](/cheat-sheet/#term-hallucination) is generated text that makes no sense or departs from the source. It can sound natural. [@ji-2023-hallucination] The City of Paris confirms the capital. NASA tells you what has reached Mars. [@ville-de-paris-capital] [@nasa-mars-exploration]
+The city name alone had a 99.6% chance. The period had a 65.1% chance, and the model could also have stopped after the name.
+
+Each score describes its reply under its own prompt. A [hallucination](/cheat-sheet/#term-hallucination) is generated text that makes no sense or departs from the source. It can sound natural. [@ji-2023-hallucination]
+
+The City of Paris confirms the capital. [@ville-de-paris-capital]

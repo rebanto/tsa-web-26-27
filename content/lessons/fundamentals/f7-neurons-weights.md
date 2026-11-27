@@ -75,7 +75,9 @@ A neuron multiplies inputs by weights and adds the results and a bias, an extra 
 
 <!-- step: Tune it by hand -->
 
-Our neuron reads a point’s coordinates and calls it filled at 0.5 or higher. At zero sum, the line splits the chart. Zero weights make one guess everywhere. Lesson 2 used the same calculation. [@cs231n-neural-networks-1]
+Our neuron reads a point’s coordinates and calls it filled at 0.5 or higher. The line marks where the weighted sum is zero.
+
+Zero weights make one guess everywhere. Lesson 2 used the same calculation. [@cs231n-neural-networks-1]
 
 <!-- step: Let gradient descent take steps -->
 
@@ -83,10 +85,12 @@ Loss scores mistakes. Gradient descent uses slopes to move weights and bias down
 
 <!-- step: One line isn't enough -->
 
-In XOR, exactly one input must be positive. One line cannot separate the filled diagonal corners. [@goodfellow-bengio-courville-2016]
+In XOR, a point is filled when exactly one input is positive. No single line separates the two filled corners from the other two. [@goodfellow-bengio-courville-2016]
 
 <!-- step: Why networks add layers -->
 
-Frank Rosenblatt described the perceptron, an early learning model, in 1958. [@rosenblatt-1958] [@goodfellow-bengio-courville-2016] Minsky and Papert analyzed limits of some perceptrons in 1969. [@minsky-papert-1969] [@goodfellow-bengio-courville-2016]
+Frank Rosenblatt described the perceptron, an early learning model, in 1958. [@rosenblatt-1958] [@goodfellow-bengio-courville-2016] In their 1969 book *Perceptrons*, Minsky and Papert analyzed limits of some perceptrons. [@minsky-papert-1969] [@goodfellow-bengio-courville-2016]
 
-Hidden layers with activations can handle shapes a straight line misses. We set the demo’s weights by hand. Backpropagation finds the slopes for training by working backward from the output. Rumelhart, Hinton, and Williams helped popularize it in 1986. [@goodfellow-bengio-courville-2016] [@rumelhart-hinton-williams-1986]
+Hidden layers with activations can handle shapes a straight line misses. We set the demo’s weights by hand.
+
+Backpropagation finds the slopes for training by working backward from the output. Rumelhart, Hinton, and Williams helped popularize it in 1986. [@goodfellow-bengio-courville-2016] [@rumelhart-hinton-williams-1986]

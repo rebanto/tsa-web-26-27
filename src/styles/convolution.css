@@ -12,7 +12,7 @@
 .conv-part > h2 { display: flex; align-items: baseline; gap: var(--space-3); margin: 0; font-size: var(--step-2); }
 
 
-/* The sunk stage every part's figure sits on. */
+/* The figure card is already the sunk stage, so each part just stacks inside it. */
 .conv-board,
 .conv-slide,
 .conv-compare {
@@ -20,12 +20,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
-  margin-inline: calc(-1 * var(--gutter) + 4px);
-  padding: var(--space-4) var(--space-3);
-  border-top: 3px solid var(--accent);
-  border-radius: var(--radius-3);
-  background: var(--paper-sunk);
 }
+.conv-part + .conv-part { padding-top: var(--space-6); border-top: var(--hairline); }
 
 /* ---- Grids ---- */
 .conv-grid { --n: 16; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); aspect-ratio: 1; width: 100%; background: var(--rule-strong); gap: 1px; border: 1px solid var(--rule-strong); }

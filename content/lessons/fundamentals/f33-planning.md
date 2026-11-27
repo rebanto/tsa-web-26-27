@@ -78,6 +78,8 @@ Tap a top block, then tap where it goes. Count your moves. Start over or run the
 
 The planner tracks facts like “C on A” and “B is clear,” meaning nothing sits on B. For each action, it lists facts needed first, facts added, and facts removed. [@fikes-nilsson-1971]
 
-Our planner uses breadth-first search. It tries each action from the start, then each action from those new arrangements. It checks shorter plans first, so the first plan that works uses the fewest moves. The original STRIPS looked for actions that got it closer to the goal. [@fikes-nilsson-1971]
+Our planner uses breadth-first search. It tries each action from the start, then each action from those new arrangements. It checks shorter plans first, so the first plan that works uses the fewest moves.
+
+The original STRIPS looked for actions that got it closer to the goal. [@fikes-nilsson-1971]
 
 After clearing A, you can put A on B. But then you must move it again before placing B on C. Plan for the whole goal.

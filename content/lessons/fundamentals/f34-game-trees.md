@@ -72,9 +72,13 @@ A **game tree** shows each move, then each reply, all the way to the end. **Mini
 
 <!-- figure -->
 
-Turn on **Show minimax scores** in Endgame 1. Each empty square shows what happens if both sides play their best. Play as X. O replies using minimax. Try Endgames 2 and 3 and look for one move that saves X.
+Turn on **Show minimax scores** in Endgame 1. Each empty square shows what happens if both sides play their best.
 
-A finished game scores +1 for an X win, −1 for an O win, or 0 for a draw. Minimax works backward. X picks the largest score. O picks the smallest score. [@berkeley-cs188-minimax]
+Play as X. O replies using minimax. Try Endgames 2 and 3 and look for one move that saves X.
+
+A finished game scores +1 for an X win, −1 for an O win, or 0 for a draw. Minimax works backward.
+
+X picks the largest score. O picks the smallest score. [@berkeley-cs188-minimax]
 
 The demo visits 237 positions from Endgame 1 and 549,946 from an empty board. It counts positions again when a different move order reaches them.
 

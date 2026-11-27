@@ -70,14 +70,20 @@ sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, pate
 terms: [Heuristic]
 ---
 
-Search finds a route by trying possible states. Here, each maze square is a state. Each move goes up, down, left, or right. The search rule decides which square to try next. [@berkeley-cs188-uninformed-search]
+Search finds a route by trying possible states. Here, each maze square is a state.
+
+Each move goes up, down, left, or right. The search rule decides which square to try next. [@berkeley-cs188-uninformed-search]
 
 <!-- figure -->
 
-Step through the search. The frontier is the list of squares waiting to be checked. Compare all 4 searches by moves and squares explored. Then load the greedy trap and compare their frontier orders. Edit walls or move an endpoint and try again.
+Step through the search. The frontier is the list of squares waiting to be checked.
+
+Compare all 4 searches by moves and squares explored. Then load the greedy trap and compare their frontier orders. Edit walls or move an endpoint and try again.
 
 Breadth-first search checks every square 1 move away, then every square 2 moves away. It reaches the goal by a shortest route. Depth-first search follows one branch first and can take a longer route. [@berkeley-cs188-uninformed-search]
 
 A heuristic is an estimate. Manhattan distance counts sideways and vertical moves to the goal as if walls were gone. It can guide the search and still miss a detour. [@berkeley-cs188-informed-search]
 
-Greedy picks by that estimate alone. A* adds the moves taken so far. With these movement rules, ignoring walls never makes the remaining route seem longer. That lets A* find a shortest route here. [@patel-a-star]
+Greedy picks by that estimate alone. A* adds the moves taken so far.
+
+With these movement rules, ignoring walls never makes the remaining route seem longer. That lets A* find a shortest route here. [@patel-a-star]

@@ -68,10 +68,16 @@ In [attention](/cheat-sheet/#term-attention), a **query** asks a question. A **k
 
 <!-- figure -->
 
-To compare a query and key, multiply their matching numbers and add the products. That’s a dot product. This toy divides it by √2. Softmax raises e to each score and divides by the sum, so the weights add to 1. [@vaswani-2017]
+To compare a query and key, multiply their matching numbers and add the products. That’s a dot product.
 
-Multiply each value by its weight and add the results. Here a word can see itself and earlier words. [@vaswani-2017] The toy’s query favors early nouns. The key carries noun and position information, and the value carries whether the word is plural.
+This toy divides it by √2. Softmax raises e to each score and divides by the sum, so the weights add to 1. [@vaswani-2017]
 
-Select “cabinet,” then set **query length** to 0 and to 2. A zero query ties the scores and shares the weight evenly. A longer query favors the best match. Change “keys” to “key” and watch the sum flip sign.
+Multiply each value by its weight and add the results. Here a word can see itself and earlier words. [@vaswani-2017]
+
+The toy’s query favors early nouns. The key carries noun and position information, and the value carries whether the word is plural.
+
+Select “cabinet,” then set **query length** to 0 and to 2. A zero query ties the scores and shares the weight evenly. A longer query favors the best match.
+
+Change “keys” to “key” and watch the sum flip sign.
 
 Transformers can run several attention heads side by side. Each head has its own queries, keys, and values. [@vaswani-2017]

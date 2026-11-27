@@ -68,9 +68,13 @@ terms: []
 
 <!-- figure -->
 
-Degree controls how much the curve can bend. Degree 1 is a straight line. It misses the hump. At degree 3 both errors fall. At degree 9 the curve goes through all 10 training points, including noise.
+Degree controls how much the curve can bend. Degree 1 is a straight line. It misses the hump.
 
-Each degree adds a number for the fit to adjust. Degree 9 has 10 numbers. Its training error rounds to 0, but the curve swings far from the hidden curve between points. Its validation error is highest.
+At degree 3 both errors fall. At degree 9 the curve goes through all 10 training points, including noise.
+
+Each degree adds a number for the fit to adjust. Degree 9 has 10 numbers.
+
+Its training error rounds to 0, but the curve swings far from the hidden curve between points. Its validation error is highest.
 
 Training error falls as the fit gets more flexible here. Validation error is lowest at degree 3. Falling training error and rising validation error can mean the model is fitting noise. [@google-mlcc-overfitting] [@google-mlcc-model-complexity]
 
