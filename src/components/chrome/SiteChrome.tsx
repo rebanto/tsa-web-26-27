@@ -164,7 +164,7 @@ export function AccountMenu() {
             <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
             <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
           </div> : <>
-            <a className={item} href="/progress/">View progress</a>
+            <a className={item} href="/profile/">View progress</a>
             <button type="button" className={item} onClick={() => setConfirm("demo")}>Reset demo</button>
             <button type="button" className={item} onClick={() => setConfirm("guest")}>Start fresh</button>
           </>}

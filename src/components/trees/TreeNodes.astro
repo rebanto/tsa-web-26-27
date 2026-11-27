@@ -1,0 +1,45 @@
+---
+import { Check, ChevronDown } from "lucide-react";
+import type { TreeNode } from "./tree-data";
+
+interface Props {
+  nodes: TreeNode[];
+  branch?: boolean;
+  prefix?: string;
+}
+const { nodes, branch = false, prefix } = Astro.props;
+const row = "tree-node flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+---
+
+<ul class="tree-nodes grid min-w-0 gap-2">
+  {nodes.map((node) => (
+    <li data-tree-node data-tree-branch={branch ? node.id : undefined} data-tree-lesson={node.lessonId} class="relative min-w-0">
+      {node.children?.length ? (
+        <details id={branch && prefix ? `${prefix}-${node.id}` : undefined} class="group/tree scroll-mt-24" open={!branch} name={branch ? prefix : undefined}>
+          <summary class:list={[row, "cursor-pointer list-none bg-card shadow-card hover:bg-accent [&::-webkit-details-marker]:hidden"]}>
+            <span class="min-w-0 flex-1">{node.title}</span>
+            <span data-tree-count class="text-xs font-semibold tabular-nums"></span>
+            <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open/tree:rotate-180" />
+          </summary>
+          <div class="tree-children py-2">
+            {node.detail && <p class="mb-2 text-sm text-muted-foreground">{node.detail}</p>}
+            <Astro.self nodes={node.children} />
+          </div>
+        </details>
+      ) : node.href ? (
+        <a href={node.href} class:list={[row, "bg-card text-primary no-underline hover:bg-accent hover:underline"]}>
+          <span>{node.title}</span>
+          {node.detail && <span class="ml-auto text-xs text-muted-foreground">{node.detail}</span>}
+          {node.lessonId && <span data-tree-check hidden class="ml-auto inline-flex items-center gap-1 text-xs text-reward-ink">
+            <Check className="size-4" aria-hidden="true" /> Done
+          </span>}
+        </a>
+      ) : (
+        <div class:list={[row, "border border-dashed border-border text-muted-foreground"]}>
+          <span>{node.title}</span>
+          {node.detail && <span class="ml-auto text-xs">{node.detail}</span>}
+        </div>
+      )}
+    </li>
+  ))}
+</ul>

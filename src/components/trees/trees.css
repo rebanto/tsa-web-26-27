@@ -1,0 +1,70 @@
+.tree-stage [hidden] {
+  display: none;
+}
+
+.tree-stage .tree-lit[data-tree-lesson] > a {
+  background: var(--reward-wash);
+  color: var(--reward-ink);
+}
+
+@layer components {
+  .tree-stage {
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .tree-fan {
+    margin-top: -1rem;
+  }
+
+  .tree-curve {
+    fill: none;
+    stroke: var(--input);
+    stroke-width: 1.5;
+  }
+
+  .tree-fan rect {
+    fill: var(--card);
+    stroke: var(--input);
+  }
+
+  .tree-fan a:is(:hover, :focus-visible) rect {
+    stroke: var(--primary);
+    stroke-width: 2;
+  }
+
+  .tree-fan .tree-lit .tree-curve {
+    stroke: var(--reward-ink);
+  }
+
+  .tree-fan .tree-lit :is(rect, circle) {
+    fill: var(--reward-wash);
+    stroke: var(--reward-ink);
+  }
+
+  .tree-nodes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tree-children {
+    position: relative;
+    margin-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--input);
+    padding-inline-start: 0.75rem;
+  }
+
+  .tree-children > .tree-nodes > li::before {
+    position: absolute;
+    inset-block-start: 1.375rem;
+    inset-inline-start: -0.75rem;
+    width: 0.75rem;
+    border-block-start: 1px solid var(--input);
+    content: "";
+  }
+
+  .tree-lit > details > summary > [data-tree-count] {
+    color: var(--reward-ink);
+  }
+}

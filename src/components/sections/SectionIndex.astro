@@ -96,6 +96,8 @@ const firstId = first?.data.id;
     </div>
   </header>
 
+  <slot name="atlas" />
+
   {grouped && (
     <nav aria-label={`${info.name} topics`} class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
@@ -159,7 +161,7 @@ const firstId = first?.data.id;
                   </span>
                   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <h3 class="text-[0.9375rem] font-semibold leading-snug text-foreground">
-                      <a class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={lesson.url} aria-current={isFirst ? "step" : undefined} data-row-link>
+                      <a class="inline-block min-h-6 text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={lesson.url} aria-current={isFirst ? "step" : undefined} data-row-link>
                         <span class="sr-only">{Noun} {n}: </span>{lesson.data.title}
                       </a>
                     </h3>
