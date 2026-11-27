@@ -38,6 +38,17 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
 
   return (
     <div className="mm">
+      <fieldset className="mm__jobs">
+        <legend className="mm__legend">I need to…</legend>
+        {jobs.map((job) => (
+          <label key={job} className="mm__job">
+            <input type="radio" name={`${group}-job`} value={job} checked={task === job} onChange={() => setTask(job)} />
+            <span className="mm__job-name">{TOOL_TASKS[job]?.label ?? job}</span>
+            <span className="mm__job-what">{TOOL_TASKS[job]?.description}</span>
+          </label>
+        ))}
+      </fieldset>
+
       <fieldset className="mm__rules">
         <legend className="mm__legend">Assignment rule</legend>
         {ASSIGNMENT_RULES.map(({ id, label }) => (
@@ -56,17 +67,6 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
           <p>For “{jobLabel},” the matchmaker found <strong>{fits.length} of {specs.length}</strong> tools.</p>
         )}
       </div>
-      <fieldset className="mm__jobs">
-        <legend className="mm__legend">I need to…</legend>
-        {jobs.map((job) => (
-          <label key={job} className="mm__job">
-            <input type="radio" name={`${group}-job`} value={job} checked={task === job} onChange={() => setTask(job)} />
-            <span className="mm__job-name">{TOOL_TASKS[job]?.label ?? job}</span>
-            <span className="mm__job-what">{TOOL_TASKS[job]?.description}</span>
-          </label>
-        ))}
-      </fieldset>
-
       <div className="mm__bar">
         <button type="button" className="button mm__toggle" aria-expanded={finePrint} aria-controls={`${group}-grid`} onClick={() => setFinePrint((open) => !open)}>
           {finePrint ? "Hide access, privacy and sources" : "Show access, privacy and sources"}
@@ -78,7 +78,7 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
           const fit = fits.includes(tool);
           let badge = "Built for another job";
           if (rule === "none" || (rule === "check" && task === "general-chat")) badge = "Not for this assignment";
-          else if (fit) badge = rule === "check" ? "For checking only" : "✓ Fits this job";
+          else if (fit) badge = rule === "check" ? "For checking only" : "Fits this job";
           const [, bestUse = tool.bestForSchool, eligibility = ""] = tool.bestForSchool.match(/^(.+?\.) (.+)$/) ?? [];
           return (
             <article key={tool.name} className="mm__tool" data-fit={fit || undefined}>
@@ -107,7 +107,7 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
                 <p>{tool.privacyNote}</p>
               </div>
               <div className="mm__cell mm__fine">
-                <span className="mm__label">Sources · checked <time dateTime={tool.checkedOn}>{tool.checkedOn}</time></span>
+                <span className="mm__label">Sources, checked <time dateTime={tool.checkedOn}>{tool.checkedOn}</time></span>
                 <ul className="mm__sources" aria-label={`Sources for ${tool.name}`}>
                   {Object.entries(tool.sources ?? {}).map(([label, id]) => (
                     <li key={label}><a href={`/references/#${id}`}>{label}</a></li>

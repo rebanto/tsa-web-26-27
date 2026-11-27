@@ -1,0 +1,25 @@
+---
+/**
+ * The interactive figure of a Tools or Ethics lesson: the sunk stage
+ * (`.stage`, bg-muted), up to 64rem wide, with a quiet link into the Details
+ * sheet when the figure has a "How this works" panel. How this works itself
+ * never sits in the column (design-system.md).
+ */
+import DetailsLink from "../lesson/DetailsLink.astro";
+
+interface Props {
+  /** Accessible name for the figure region. */
+  label: string;
+  /** Show the "How this works" link into the Details sheet. */
+  details?: boolean;
+  id?: string;
+}
+const { label, details = false, id } = Astro.props;
+---
+
+<section class="flex w-full flex-col gap-2" id={id} aria-label={label}>
+  <div class="stage xp-stage">
+    <slot />
+  </div>
+  {details && <p class="mx-auto w-full max-w-[42rem]"><DetailsLink to="details-how">How this works</DetailsLink></p>}
+</section>

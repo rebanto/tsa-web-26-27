@@ -1,13 +1,17 @@
 ---
-/** T1 as a product comparison: pick the job, compare the tools that fit, then learn how to check each kind of answer. */
+/** T1: pick the job, compare the tools that fit, then learn how to check each kind of answer. */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
 import { ToolMatchmaker } from "../../components/tools/ToolMatchmaker";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
+import LessonHead from "../../components/experience/LessonHead.astro";
+import ProseBlock from "../../components/experience/ProseBlock.astro";
+import Stage from "../../components/experience/Stage.astro";
 import LessonClose from "../../components/tools/LessonClose.astro";
 import { source } from "../../core/content";
 import { citeSourcesInHtml } from "../../core/source-notes";
 import type { ToolSpec } from "../../core/tool-catalog";
-import "../../styles/tools.css";
+import "../../styles/lesson-experience.css";
 import "../../styles/t1-matchmaker.css";
 
 type Props = WorkshopProps;
@@ -16,28 +20,21 @@ const catalog = lesson.figure.config as { specs: ToolSpec[]; initialTask: string
 const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
 ---
 
-<article class="tk t1" data-lesson={lesson.id}>
-  <header class="t1__head">
-    <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>01 · Matchmaker</span></p>
-    <h1>{lesson.title}</h1>
-    <div class="t1__lede tk-prose" set:html={prose.get("Pick what to check")} />
-  </header>
+<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
+  <LessonHead title={lesson.title} intro={prose.get("Pick what to check")}>
+    {lesson.predict && lesson.predictChoices && (
+      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+    )}
+  </LessonHead>
 
-  <section class="t1__compare" aria-labelledby="t1-compare-title">
-    <div class="t1__compare-head">
-      <h2 id="t1-compare-title">{lesson.figure.title}</h2>
-      <div class="t1__how tk-prose" set:html={prose.get("Compare the tools")} />
-    </div>
+  <ProseBlock id="t1-compare" title={lesson.figure.title} html={prose.get("Compare the tools")} />
+  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
     <ToolMatchmaker client:load specs={catalog.specs} initialTask={catalog.initialTask} />
-  </section>
+  </Stage>
 
-  <section class="t1__verify" aria-labelledby="t1-verify-title">
-    <p class="tk-tag">After you pick</p>
-    <h2 id="t1-verify-title">Check what it gives you</h2>
-    <div class="t1__verify-list tk-prose" set:html={prose.get("Check the answer")} />
-  </section>
+  <ProseBlock id="t1-verify" title="Check what it gives you" html={prose.get("Check the answer")} />
 
-  <LessonClose {...Astro.props} tone="match" checkpoint="Match the assignment">
+  <LessonClose {...Astro.props} checkpoint="Match the assignment">
     <Fragment set:html={prose.get("Match the assignment")} />
   </LessonClose>
 </article>

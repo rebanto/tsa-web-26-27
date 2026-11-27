@@ -1,0 +1,23 @@
+---
+/**
+ * One short block of lesson prose in the reading column: an optional h2 and
+ * the rendered Markdown. Same rhythm as the guided lesson (LessonView), so
+ * Tools, Ethics and Fundamentals read alike. Slot content follows the prose.
+ */
+interface Props {
+  title?: string;
+  /** Rendered prose (from the lesson Markdown). */
+  html?: string;
+  id?: string;
+}
+const { title, html, id } = Astro.props;
+const headingId = id ? `${id}-title` : undefined;
+---
+
+<section class="mx-auto flex w-full max-w-[42rem] flex-col gap-4" id={id} aria-labelledby={title ? headingId : undefined}>
+  <div class="prose">
+    {title && <h2 id={headingId}>{title}</h2>}
+    {html && <Fragment set:html={html} />}
+  </div>
+  <slot />
+</section>
