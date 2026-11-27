@@ -14,6 +14,7 @@ import "../styles/components.css";
 import "../styles/tool-browser.css";
 import { SITE } from "../config/site";
 import { lessons } from "../core/content";
+import { demoProgress } from "../core/demo-progress";
 import { IS_PREVIEW_BUILD } from "../config/build";
 import { SampleRibbon } from "../components/chrome/SiteChrome";
 import SiteHeader from "../components/chrome/SiteHeader.astro";
@@ -41,6 +42,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 // Completion counts out of the lessons that exist on this build: shipped
 // lessons in production; drafts too on previews, where they're playable.
 const siteLessons = lessons().map((l) => ({ id: l.data.id, section: l.data.section }));
+const demoEvents = demoProgress(lessons().map((l) => l.data));
 const currentPath = Astro.url.pathname;
 const [, area, subpage] = currentPath.split("/");
 const isPuzzlePlay = area === "puzzles" && !!subpage && subpage !== "stats" && subpage !== "leaderboards";
@@ -81,7 +83,8 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
         <p class="page py-1.5 text-unsure"><strong>Draft preview.</strong> Draft lessons haven't passed review and won't appear on the live site.</p>
       </div>
     )}
-    <SiteHeader siteLessons={siteLessons} currentPath={currentPath} />
+    <script is:inline type="application/json" id="demo-progress" set:html={JSON.stringify(demoEvents).replace(/</g, "\\u003c")} />
+    <SiteHeader siteLessons={siteLessons} currentPath={currentPath} demoEvents={demoEvents} />
     <SampleRibbon client:idle />
     {runningHead && <LessonBar runningHead={runningHead} currentPath={currentPath} />}
     <slot name="masthead" />
