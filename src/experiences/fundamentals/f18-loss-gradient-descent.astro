@@ -1,0 +1,13 @@
+---
+/** f18-loss-gradient-descent: the shared short-lesson layout with its one figure (src/figures/F18Loss.tsx). */
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { F18Loss } from "../../figures/F18Loss";
+
+type Props = ComponentProps<typeof ShortLesson>;
+---
+
+<ShortLesson {...Astro.props} requirePrediction>
+  <slot />
+  <F18Loss slot="figure" client:visible />
+</ShortLesson>

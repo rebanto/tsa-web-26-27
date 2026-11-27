@@ -1,4 +1,4 @@
-// cspell:ignore pishro torchvision tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn scipy chandola barto
+// cspell:ignore pishro torchvision tensión sión Ortiz COMPAS compas ERATER erater recidivated JWST truthfulqa petrov ension ramineni Publica propublica Northpointe northpointe scikit convnets mlcc sklearn telgarsky vaswani scipy chandola barto
 /**
  * The puzzle catalog. Every puzzle is a skill a student can reason through
  * from what is on the screen, and every review says why the answer is right.
@@ -43,6 +43,13 @@ const F8 = "/fundamentals/f8-embeddings/";
 const F9 = "/fundamentals/f9-pixels-convolution/";
 const F10 = "/fundamentals/f10-search/";
 const F11 = "/fundamentals/f11-error-types/";
+const F17 = "/fundamentals/f17-layers-activations/";
+const F18 = "/fundamentals/f18-loss-gradient-descent/";
+const F19 = "/fundamentals/f19-deep-learning/";
+const F20 = "/fundamentals/f20-backpropagation/";
+const F21 = "/fundamentals/f21-transformers/";
+const F22 = "/fundamentals/f22-attention/";
+const F23 = "/fundamentals/f23-hallucinations/";
 const F25 = "/fundamentals/f25-early-ai/";
 const F26 = "/fundamentals/f26-training-labels/";
 const F27 = "/fundamentals/f27-probability/";
@@ -55,12 +62,16 @@ const T2 = "/tools/t2-prompts-studying/";
 const T3 = "/tools/t3-hallucination-autopsy/";
 const T4 = "/tools/t4-model-detective/";
 const T5 = "/tools/t5-prompt-injection/";
+const T6 = "/tools/t6-ai-in-your-field/";
+const T7 = "/tools/t7-compare-models/";
+const T8 = "/tools/t8-prompt-golf/";
 const E1 = "/ethics/e1-false-accusations/";
 const E2 = "/ethics/e2-fakes-consent/";
 const E3 = "/ethics/e3-air-canada/";
 const E4 = "/ethics/e4-class-ai-policy/";
 const E5 = "/ethics/e5-bias-data/";
 const E6 = "/ethics/e6-energy-privacy-receipt/";
+const E7 = "/ethics/e7-dilemmas-trade-offs/";
 
 type Item = string | { text: string; meta?: string };
 const list = (prefix: string, items: readonly Item[]) => items.map((item, i) =>
@@ -976,6 +987,88 @@ const entries: Puzzle[] = [
     lesson: F8, sources: ["jurafsky-martin-slp"],
   },
   {
+    id: "relu-layer", type: "trace-steps", title: "Through a ReLU layer", rating: 1050, par: 50,
+    prompt: "What are the hidden numbers h₁ and h₂ for this point?",
+    context: "Point (x₁, x₂) = (−1, 2). Hidden neuron 1 adds the inputs: z₁ = x₁ + x₂. Hidden neuron 2 subtracts them: z₂ = x₁ − x₂. ReLU keeps a positive number and turns a negative one into 0.",
+    interaction: mono("(1, 0)", "(1, −3)", "(0, 3)", "(3, 1)"),
+    solution: pick(0),
+    notes: { "option-2": "Those are the sums before ReLU. ReLU turns −3 into 0." },
+    explanation: "z₁ = −1 + 2 = 1 and z₂ = −1 − 2 = −3. ReLU keeps 1 and turns −3 into 0, so h = (1, 0).",
+    takeaway: "Work out each weighted sum first, then apply the activation.",
+    hint: "Find both sums before applying ReLU.",
+    lesson: F17, sources: ["google-mlcc-activation-functions"],
+  },
+  {
+    id: "two-steps-downhill", type: "trace-steps", title: "Two steps downhill", rating: 1150, par: 70,
+    prompt: "Take two gradient descent steps. Where is w after the second one?",
+    context: "Loss(w) = (w − 3)². Its slope is 2(w − 3). Start at w = 0 with learning rate 0.25. Each step: w ← w − rate × slope.",
+    interaction: mono("2.25", "3", "1.5", "0.75"),
+    solution: pick(0),
+    notes: { "option-3": "That is after one step. Take a second one from 1.5.", "option-2": "The steps shrink as the slope flattens, so two steps don't reach the bottom." },
+    explanation: "At w = 0 the slope is −6, so w moves by 0.25 × 6 = 1.5 to 1.5. There the slope is −3, so w moves by 0.75 to 2.25. The second step is half the first.",
+    takeaway: "At a fixed rate, steps shrink as the slope flattens near the bottom.",
+    hint: "Recompute the slope at the new w before the second step.",
+    lesson: F18, sources: ["google-mlcc-gradient-descent"],
+  },
+  {
+    id: "fold-twice", type: "trace-steps", title: "Fold twice", rating: 1080, par: 60,
+    prompt: "What does a two-layer folding network output for x = 0.3?",
+    context: "Each layer folds a number from 0 to 1: fold(x) = 2x when x ≤ 0.5, and 2 − 2x when x > 0.5. The second layer folds the first layer's output.",
+    interaction: mono("0.8", "0.6", "1.2", "0.4"),
+    solution: pick(0),
+    notes: { "option-2": "That is one fold. Fold 0.6 again.", "option-3": "0.6 is above 0.5, so use 2 − 2x." },
+    explanation: "Layer 1: 0.3 ≤ 0.5, so 2 × 0.3 = 0.6. Layer 2: 0.6 > 0.5, so 2 − 1.2 = 0.8.",
+    takeaway: "Each layer works on the output of the layer before it.",
+    hint: "Check which rule applies before each fold.",
+    lesson: F19, sources: ["telgarsky-2016"],
+  },
+  {
+    id: "pass-the-error-back", type: "trace-steps", title: "Pass the error back", rating: 1250, par: 80,
+    prompt: "What is the slope of the loss for the weight from x₁ to hidden neuron A?",
+    context: "The output's error signal is −0.5. A connects to the output with weight 2, and A is on (its sum is above 0, so ReLU's slope is 1). The input x₁ is 0.5.\nA's signal = error × weight × ReLU slope. The weight's slope = A's signal × x₁.",
+    interaction: mono("−0.5", "−1", "−0.25", "0"),
+    solution: pick(0),
+    notes: { "option-2": "That is A's signal. Multiply it by x₁.", "option-4": "A is on, so the signal passes through." },
+    explanation: "A's signal is −0.5 × 2 × 1 = −1. The weight's slope is −1 × 0.5 = −0.5.",
+    takeaway: "Multiply the slopes along the path from the loss back to the weight.",
+    hint: "Find A's signal first, then multiply by the input on that weight.",
+    lesson: F20, sources: ["jurafsky-martin-slp"],
+  },
+  {
+    id: "which-stage-mixes", type: "trace-steps", title: "Which stage mixes words?", rating: 1000, par: 40,
+    prompt: "A Transformer predicts the word after “the keys to the cabinet”. Which stage lets the last position use the word “keys”?",
+    interaction: choose("The tokenizer", "The embedding", "Attention", "The final softmax"),
+    solution: pick(2),
+    explanation: "Attention is the only stage that takes in information from other positions. The embedding and the MLP work on each position by itself, and the softmax only turns the last position's scores into chances.",
+    takeaway: "Look for attention when a prediction depends on an earlier word.",
+    hint: "Which stage looks at more than one position?",
+    lesson: F21, sources: ["jurafsky-martin-slp", "vaswani-2017"],
+  },
+  {
+    id: "split-the-attention", type: "trace-steps", title: "Split the attention", rating: 1200, par: 70,
+    prompt: "Three words get attention scores 3, 1 and 1. What weight does the softmax give the first word?",
+    context: "Softmax raises e to each score, then divides each result by the total. e³ ≈ 20.09 and e¹ ≈ 2.72.",
+    interaction: mono("About 0.79", "About 0.60", "About 0.33", "Exactly 1"),
+    solution: pick(0),
+    notes: { "option-2": "That divides the scores themselves: 3 ÷ 5. Softmax uses e to each score.", "option-4": "The other two words still get some weight." },
+    explanation: "The total is 20.09 + 2.72 + 2.72 = 25.53. The first word's weight is 20.09 ÷ 25.53 ≈ 0.79.",
+    takeaway: "Softmax favors the top score but always leaves some weight for the rest.",
+    hint: "Add up all three values of e^score first.",
+    lesson: F22, sources: ["vaswani-2017"],
+  },
+  {
+    id: "chance-of-a-reply", type: "trace-steps", title: "Chance of a reply", rating: 1060, par: 50,
+    prompt: "What do the three token chances multiply to?",
+    context: "Made-up reply with three tokens. Their chances, each given the tokens before it, are 0.9, 0.5 and 0.8. Multiply them (the chain rule of probability).",
+    interaction: mono("0.36", "0.73", "2.2", "0.5"),
+    solution: pick(0),
+    notes: { "option-2": "That is the average. A reply's chance is the product.", "option-3": "That is the sum. A chance can't be above 1." },
+    explanation: "0.9 × 0.5 × 0.8 = 0.36. One unsure token pulls down the whole reply, but a high total still doesn't show the reply is true.",
+    takeaway: "Multiply token chances to score a reply, then check its facts separately.",
+    hint: "Multiply, don't add.",
+    lesson: F23, sources: ["jurafsky-martin-slp"],
+  },
+  {
     id: "sharpen-one-pixel", type: "trace-steps", title: "Sharpen one pixel", rating: 1170, par: 70,
     prompt: "What raw sum does the sharpen filter put at the center of this patch?",
     context: "Made-up pixels, top to bottom:\n1, 1, 0\n0.5, 0.5, 0\n0, 0.5, 1\nFilter: center × 5, direct neighbors (up, right, down, left) × −1, corners × 0.",
@@ -1384,6 +1477,50 @@ const entries: Puzzle[] = [
     takeaway: "Check each claim against evidence that can answer it.",
     hint: "What evidence shows what was observed, and what evidence supports why it happened?",
     lesson: E4, sources: ["nist-genai-profile-2024", "mla-ai-disclosure"],
+  },
+  {
+    id: "check-the-support-reply", type: "verify", title: "Check the support reply", rating: 950, par: 35,
+    prompt: "What would tell you whether the suggested steps apply?",
+    context: "Made-up case: an AI tool suggests a reset procedure for a customer's device. The support ticket lists the device model.",
+    interaction: choose("Check whether the reply uses the company's usual greeting.", "Ask another AI to write a reply in fewer words.", "Find the reset procedure in the manual for that model."),
+    solution: pick(2),
+    explanation: "The manual for that model can confirm which steps apply. The greeting and the length of a second reply tell you about presentation.",
+    takeaway: "Match the AI suggestion to evidence for the specific case.",
+    hint: "Which evidence would still be useful if the customer had a different model?",
+    lesson: T6, sources: ["brynjolfsson-ai-at-work-2025"],
+  },
+  {
+    id: "pick-the-speed-measure", type: "verify", title: "Pick the speed measure", rating: 975, par: 40,
+    prompt: "Which measurement matches what people are complaining about?",
+    context: "Made-up case: people using a chat tool say the screen sits blank before an answer starts. Once they see text, it comes in quickly.",
+    interaction: choose("Time from sending the request to the first answer token.", "Number of tokens that fit in the model's window.", "Price for each million tokens the model writes."),
+    solution: pick(0),
+    explanation: "Time to the first answer token measures the wait with a blank screen. The window measures how much fits, while the price measures the cost of output.",
+    takeaway: "Pick a speed measure that matches what your users experience.",
+    hint: "When does the wait they are describing end?",
+    lesson: T7, sources: ["aa-api-performance"],
+  },
+  {
+    id: "trim-a-study-prompt", type: "prompt-surgery", title: "Trim a study prompt", rating: 975, par: 40,
+    prompt: "Which rewrite keeps both parts of the goal?",
+    context: "Made-up case: a classmate wants three vocabulary questions to try from memory before seeing the answers.",
+    interaction: choose("Make three vocabulary questions and add an answer key.", "Ask three vocabulary questions. Wait for my answers.", "Quiz me on the vocabulary and explain each answer."),
+    solution: pick(1),
+    explanation: "The second prompt keeps the count and tells the tool when to reveal the answers. The first requests answers now, and the third leaves out the count and timing.",
+    takeaway: "Keep the words that tell the model what to make and when to stop.",
+    hint: "Check the number of questions and when the answers appear.",
+    lesson: T8, sources: ["transformers-text-generation-4573"],
+  },
+  {
+    id: "read-the-car-survey", type: "data-audit", title: "Read the car survey", rating: 1025, par: 45,
+    prompt: "Which claim can the survey support?",
+    context: "The 2018 Moral Machine study asked volunteers online to make choices about made-up car crashes. Its authors found that the strength of some preferences differed across groups of countries.",
+    interaction: choose("The survey shows which rule every country should adopt.", "The survey measures how drivers actually react in a crash.", "The survey shows how choices differed among its participants."),
+    solution: pick(2),
+    explanation: "The study records volunteers' choices in imagined crashes. It can compare those choices across groups. Actual driving behavior and policy decisions require other evidence.",
+    takeaway: "Use survey results to describe the people and choices the study observed.",
+    hint: "What did participants actually do in the study?",
+    lesson: E7, sources: ["awad-2018-moral-machine"],
   },
   ...SEARCH_EVAL_PUZZLES,
 ];

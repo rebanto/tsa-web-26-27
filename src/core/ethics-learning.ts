@@ -26,6 +26,10 @@ export const ETHICS_LEARNING_OUTCOMES: Readonly<Record<string, { question: strin
     question: "What does one AI request cost, and who keeps your chat?",
     outcome: "Compare sourced energy estimates for text, images and video, and check what your account keeps and trains on.",
   },
+  "e7-dilemmas-trade-offs": {
+    question: "Who bears the risk when an AI decision goes wrong?",
+    outcome: "Weigh who could be harmed and revise a decision as new evidence becomes available.",
+  },
 };
 
 export interface EthicsReviewQuestion {
@@ -41,7 +45,7 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
     id: "benefits-costs",
     question: "Who benefits, and who could be harmed?",
     detail: "Consider the people affected, including those who bear the cost of a mistake.",
-    lessonIds: ["e1-false-accusations", "e3-air-canada", "e5-bias-data", "e6-energy-privacy-receipt"],
+    lessonIds: ["e1-false-accusations", "e3-air-canada", "e5-bias-data", "e6-energy-privacy-receipt", "e7-dilemmas-trade-offs"],
   },
   {
     id: "consent",
@@ -77,4 +81,5 @@ export const ETHICS_CASE_FORMATS: Readonly<Record<string, string>> = {
   "e4-class-ai-policy": "Policy builder",
   "e5-bias-data": "Data desk",
   "e6-energy-privacy-receipt": "Itemized receipt",
+  "e7-dilemmas-trade-offs": "Decision dilemmas",
 };

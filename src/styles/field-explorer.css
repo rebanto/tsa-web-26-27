@@ -1,0 +1,5 @@
+.field-explorer > select {
+  display: block;
+  margin-block: var(--space-2) var(--space-3);
+  max-inline-size: 100%;
+}
