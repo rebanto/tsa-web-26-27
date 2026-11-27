@@ -4,10 +4,15 @@
  * test; the higher score wins. Solo mode plays one pick, for comparing across
  * two devices.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Trophy, Users } from "lucide-react";
 import { correctCount, quiz, train, type Example, type QuizResult } from "../../core/bench/teach";
 import { DUEL_PICKS, DUEL_POOL, DUEL_QUIZ } from "../../core/bench/teach-decks";
-import { BENCH_KEYS, ClueChart, LabelTag, saveScore } from "./parts";
+import { BENCH_KEYS, ClueChart, LabelTag, ResultMark, saveScore } from "./parts";
+import { Button } from "../ui/button";
+import { Badge, badgeVariants } from "../ui/badge";
+import { cardClass } from "../ui/card";
+import { cn } from "@/lib/utils";
 
 type Phase = "setup" | "pick" | "handoff" | "reveal";
 type Mode = "duel" | "solo";
@@ -35,42 +40,39 @@ function Picker({ player, onDone }: { player: string; onDone: (ids: string[]) =>
     setChosen((list) => (list.includes(id) ? list.filter((x) => x !== id) : list.length < DUEL_PICKS ? [...list, id] : list));
 
   return (
-    <section className="bn-pick" aria-labelledby="bn-pick-title">
-      <h2 id="bn-pick-title" className="bn-pick__title" tabIndex={-1} ref={headingRef}>{player}: pick {DUEL_PICKS} reviews to teach</h2>
-      <p className="bn-pick__lede">If every pizza review you pick is Positive, pizza can become a shortcut. Try picking praise and complaints about the same food so words like <span className="mono">fresh</span> and <span className="mono">soggy</span> can carry more weight.</p>
-      <p className="bn-tag-line"><span className="bn-tag">Made-up examples</span> Include at least one Positive and one Negative review.</p>
-      <ul className="bn-pick__grid">
+    <section className="flex flex-col gap-4" aria-labelledby="bn-pick-title">
+      <div className="flex flex-col gap-1">
+        <h2 id="bn-pick-title" className="text-xl font-bold tracking-[-0.015em] text-foreground outline-none" tabIndex={-1} ref={headingRef}>{player}: pick {DUEL_PICKS} reviews</h2>
+        <p className="text-muted-foreground">Mix praise and complaints about the same food. Then words like <span className="font-mono">fresh</span> and <span className="font-mono">soggy</span> carry the weight.</p>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-2">
         {DUEL_POOL.map((e) => {
           const on = chosen.includes(e.id);
           return (
             <li key={e.id}>
-              <button type="button" className="bn-pick__card" aria-pressed={on} disabled={!on && full} onClick={() => toggle(e.id)}>
-                <span className="bn-pick__text">“{e.text}”</span>
+              <button type="button" aria-pressed={on} disabled={!on && full} onClick={() => toggle(e.id)}
+                className={cn(
+                  "flex h-full min-h-14 w-full items-start gap-3 rounded-lg border bg-card p-3 text-left transition-[background-color,border-color,scale] duration-[120ms] ease-out active:scale-[0.98]",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50",
+                  on ? "border-primary bg-primary-wash" : "border-border hover:bg-accent",
+                )}>
+                <span aria-hidden="true" className={cn("mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded border text-xs font-bold", on ? "border-primary bg-primary text-primary-foreground" : "border-input")}>{on ? "✓" : ""}</span>
+                <span className="min-w-0 flex-1 text-foreground">“{e.text}”</span>
                 <LabelTag label={e.label} />
               </button>
             </li>
           );
         })}
       </ul>
-      <div className="bn-pick__bar">
-        <p className="bn-pick__count" aria-live="polite">
-          {chosen.length} of {DUEL_PICKS} picked
-          {full && !bothLabels && <span className="bn-pick__warn"> · include at least one Positive and one Negative</span>}
+      <div className="sticky bottom-[calc(var(--tab-bar-h,0px)+0.75rem)] z-10 flex items-center justify-between gap-3 rounded-xl bg-card p-3 pl-4 shadow-float">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          <span className="font-semibold tabular-nums text-foreground">{chosen.length} of {DUEL_PICKS}</span> picked
+          {full && !bothLabels && <span className="block text-foreground">Include one Positive and one Negative.</span>}
         </p>
-        <button type="button" className="button" data-variant="primary" disabled={!full || !bothLabels} onClick={() => onDone(chosen)}>
-          Lock in
-        </button>
+        <Button disabled={!full || !bothLabels} onClick={() => onDone(chosen)}>Lock in</Button>
       </div>
+      <p className="text-sm text-muted-foreground">All reviews are made up.</p>
     </section>
-  );
-}
-
-function Mark({ ok }: { ok: boolean }) {
-  return (
-    <span className="bn-mark" data-correct={ok}>
-      <span aria-hidden="true">{ok ? "✓" : "✗"}</span>
-      <span className="visually-hidden">{ok ? "right" : "wrong"}</span>
-    </span>
   );
 }
 
@@ -109,90 +111,118 @@ export function TeachOff() {
 
   if (phase === "setup") {
     return (
-      <section className="bn-setup" aria-labelledby="bn-setup-title">
-        <h2 id="bn-setup-title" className="visually-hidden">Start</h2>
-        <ol className="bn-setup__how">
-          <li><strong>Pick.</strong> Each player chooses {DUEL_PICKS} of {DUEL_POOL.length} labeled reviews to teach their own model.</li>
-          <li><strong>Test.</strong> Both models take the same {DUEL_QUIZ.length}-review test.</li>
-          <li><strong>Reveal.</strong> Higher score wins. See which clues each model learned.</li>
+      <section data-ui className={cn(cardClass.root, "max-w-[42rem]")} aria-labelledby="bn-setup-title">
+        <h2 id="bn-setup-title" className={cardClass.title}>How a round works</h2>
+        <ol className="flex flex-col gap-3">
+          {[
+            ["Pick", `Each player picks ${DUEL_PICKS} of ${DUEL_POOL.length} labeled reviews.`],
+            ["Test", `Both models take the same ${DUEL_QUIZ.length}-review test.`],
+            ["Reveal", "Higher score wins. See what each model learned."],
+          ].map(([name, line], i) => (
+            <li key={name} className="flex items-start gap-3">
+              <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold tabular-nums text-foreground">{i + 1}</span>
+              <span className="text-foreground"><strong className="font-semibold">{name}.</strong> <span className="text-muted-foreground">{line}</span></span>
+            </li>
+          ))}
         </ol>
-        <div className="bn-setup__go">
-          <button type="button" className="button bn-big" data-variant="primary" onClick={() => start("duel")}>Two players, one device</button>
-          <button type="button" className="button bn-big" onClick={() => start("solo")}>Play solo</button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button onClick={() => start("duel")}><Users aria-hidden="true" />Two players, one device</Button>
+          <Button variant="outline" onClick={() => start("solo")}>Play solo</Button>
         </div>
-        <p className="bn-setup__note">On two devices, each player can play solo and compare scores. The test is the same everywhere.</p>
+        <p className="text-sm text-muted-foreground">On two devices, each player plays solo. The test is the same everywhere.</p>
       </section>
     );
   }
 
   if (phase === "pick") {
     const player = players[ids.length]!;
-    return <Picker key={ids.length} player={player} onDone={lockIn} />;
+    return <div data-ui><Picker key={ids.length} player={player} onDone={lockIn} /></div>;
   }
 
   if (phase === "handoff") {
     return (
-      <section className="bn-handoff" aria-labelledby="bn-handoff-title">
-        <h2 id="bn-handoff-title" tabIndex={-1} ref={handoffRef}>Pass the device to {players[ids.length]}</h2>
-        <p>{players[0]}'s picks are locked in and hidden.</p>
-        <button type="button" className="button bn-big" data-variant="primary" onClick={() => setPhase("pick")}>I'm {players[ids.length]}. Show the reviews</button>
+      <section data-ui className={cn(cardClass.root, "max-w-[42rem] items-start")} aria-labelledby="bn-handoff-title">
+        <h2 id="bn-handoff-title" className="text-xl font-bold text-foreground outline-none" tabIndex={-1} ref={handoffRef}>Pass the device to {players[ids.length]}</h2>
+        <p className="text-muted-foreground">{players[0]}'s picks are locked in and hidden.</p>
+        <Button onClick={() => setPhase("pick")}>Show the reviews</Button>
       </section>
     );
   }
 
   // Reveal
   const [a, b] = runs;
-  const verdict = !b ? null : a!.score === b.score ? "Draw" : `${a!.score > b.score ? players[0] : players[1]} wins`;
+  const winner = !b || a!.score === b.score ? null : a!.score > b.score ? 0 : 1;
+  const verdict = !b ? null : winner === null ? "Draw" : `${players[winner]} wins`;
   return (
-    <section className="bn-reveal" aria-labelledby="bn-reveal-title">
-      <h2 id="bn-reveal-title" className="bn-reveal__title" tabIndex={-1} ref={revealRef}>
-        {b ? (
-          <>
-            <span className="bn-reveal__side"><span className="bn-reveal__who">{players[0]}</span> <strong>{a!.score}</strong></span>
-            <span className="bn-reveal__dash" aria-hidden="true">–</span>
-            <span className="visually-hidden">, </span>
-            <span className="bn-reveal__side"><strong>{b.score}</strong> <span className="bn-reveal__who">{players[1]}</span></span>
-            <span className="visually-hidden">. </span>
-            <span className="bn-reveal__verdict">{verdict}</span>
-          </>
-        ) : (
-          <><strong>{a!.score}</strong><span className="bn-reveal__of"> of {DUEL_QUIZ.length}</span><span className="bn-reveal__verdict">Your model's test score</span></>
-        )}
-      </h2>
-
-      <p className="bn-tag-line"><span className="bn-tag">Made-up test reviews</span></p>
-      <div className="bn-test-table" role="table" aria-label="The hidden test" style={{ "--players": players.length } as CSSProperties}>
-        <div role="row" className="bn-test-table__row bn-test-table__row--head">
-          <span role="columnheader">Test review</span>
-          {players.map((p) => <span key={p} role="columnheader" className="bn-test-table__who">{p}</span>)}
+    <section data-ui className="flex flex-col gap-6" aria-labelledby="bn-reveal-title">
+      <div className={cn(cardClass.root, "items-center text-center")}>
+        <h2 id="bn-reveal-title" className="flex flex-col items-center gap-2 outline-none" tabIndex={-1} ref={revealRef}>
+          {b ? (
+            <>
+              <span className="flex items-baseline gap-4 sm:gap-6">
+                <span className="flex flex-col items-center"><span className="text-sm font-semibold text-muted-foreground">{players[0]}</span><span className={cn("animate-pop text-5xl font-bold tabular-nums", winner === 0 ? "text-reward-ink" : "text-foreground")}>{a!.score}</span></span>
+                <span aria-hidden="true" className="text-3xl text-muted-foreground">–</span>
+                <span className="sr-only">, </span>
+                <span className="flex flex-col items-center"><span className="text-sm font-semibold text-muted-foreground">{players[1]}</span><span className={cn("animate-pop text-5xl font-bold tabular-nums", winner === 1 ? "text-reward-ink" : "text-foreground")}>{b.score}</span></span>
+              </span>
+              <span className="sr-only">. </span>
+              <span className={badgeVariants({ variant: winner === null ? "secondary" : "reward" })}>{winner !== null && <Trophy aria-hidden="true" />}{verdict}</span>
+            </>
+          ) : (
+            <>
+              <span className="text-sm font-semibold text-muted-foreground">Your model's score</span>
+              <span className="flex items-baseline gap-2"><span className="animate-pop text-5xl font-bold tabular-nums text-foreground">{a!.score}</span><span className="text-lg font-semibold text-muted-foreground">of {DUEL_QUIZ.length}</span></span>
+            </>
+          )}
+        </h2>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button onClick={() => start(mode)}>{mode === "duel" ? "Rematch" : "Try other picks"}</Button>
+          <Button variant="outline" onClick={() => setPhase("setup")}>Change mode</Button>
         </div>
-        {DUEL_QUIZ.map((q, i) => (
-          <div role="row" key={q.id} className="bn-test-table__row">
-            <span role="cell" className="bn-test-table__text">“{q.text}” <LabelTag label={q.label} /></span>
-            {runs.map((run, p) => <span role="cell" key={p} className="bn-test-table__cell"><Mark ok={run.results[i]!.correct} /></span>)}
-          </div>
-        ))}
       </div>
 
-      <div className="bn-reveal__models">
+      <div className={cardClass.root}>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className={cardClass.title}>The test</h3>
+          <Badge variant="outline">Made up</Badge>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border-strong text-left text-muted-foreground">
+                <th scope="col" className="py-2 pr-3 font-semibold">Review</th>
+                {players.map((p) => <th key={p} scope="col" className="w-16 py-2 text-center font-semibold">{p}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {DUEL_QUIZ.map((q, i) => (
+                <tr key={q.id} className="border-b border-border last:border-b-0">
+                  <td className="py-3 pr-3 align-top text-foreground">
+                    <span className="flex flex-wrap items-center gap-2">“{q.text}” <LabelTag label={q.label} /></span>
+                  </td>
+                  {runs.map((run, p) => <td key={p} className="py-3 text-center align-top"><ResultMark ok={run.results[i]!.correct} /></td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className={cn("grid gap-4", runs.length > 1 && "md:grid-cols-2")}>
         {runs.map((run, p) => (
-          <div key={p} className="bn-reveal__model">
-            <h3>{players[p]}: {run.score} of {DUEL_QUIZ.length}</h3>
-            <ul className="bn-reveal__picks">
-              {run.picks.map((e) => <li key={e.id}><LabelTag label={e.label} /> {e.text}</li>)}
+          <div key={p} className={cardClass.root}>
+            <h3 className={cardClass.title}>{players[p]}: {run.score} of {DUEL_QUIZ.length}</h3>
+            <ul className="flex flex-col gap-2 text-sm">
+              {run.picks.map((e) => <li key={e.id} className="flex items-start gap-2"><LabelTag label={e.label} /> <span className="text-foreground">{e.text}</span></li>)}
             </ul>
-            <ClueChart model={train(run.picks)} limit={4} caption="Strongest clues it learned" />
+            <div className="border-t border-border pt-4">
+              <ClueChart model={train(run.picks)} limit={4} caption="Strongest clues it learned" />
+            </div>
           </div>
         ))}
       </div>
 
-      <p className="bn-reveal__lesson">
-        Compare the clues with the reviews you picked. Did the model rely on words about the food or words about how it tasted?
-      </p>
-      <div className="bn-setup__go">
-        <button type="button" className="button bn-big" data-variant="primary" onClick={() => start(mode)}>{mode === "duel" ? "Rematch" : "Try other picks"}</button>
-        <button type="button" className="button bn-big" onClick={() => setPhase("setup")}>Change mode</button>
-      </div>
+      <p className="max-w-[42rem] text-muted-foreground">Did the model lean on food words or taste words? Compare its clues with the picks.</p>
     </section>
   );
 }
