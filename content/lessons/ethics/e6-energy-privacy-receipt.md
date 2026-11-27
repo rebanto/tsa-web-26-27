@@ -76,24 +76,26 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Two costs you can't see -->
 
-Computers in a data center generate each AI answer. Whoever runs your account sets the rules for storing your chats. The receipt lists the energy and privacy details with a source and date for each line.
+Computers in a data center generate each AI answer. Whoever runs your account sets the rules for storing your chats. The receipt lists energy and privacy details, with a source and a date on each line.
 
 <!-- step: Read the receipt -->
 
 1. **Energy:** highlight a task and compare its line with the phone charge.
-2. **Open a line to read what it measured.** An outside study and a company's own claim aren't measuring the same thing.
+2. **Open a line to read what it measured.** An outside study and a company's own claim don't measure the same thing.
 3. **Your data:** switch between a personal and a school account.
 
 <!-- figure -->
 
 <!-- step: Why a video costs more than a sentence -->
 
-A language model writes one token at a time. Each new token is another pass through the model, with everything written so far fed back in, so a longer answer takes more passes.[@luccioni-2024-power-hungry] That's the next-word step from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/), repeated.
+A language model writes one token at a time. Each new token is another pass through the model, with everything so far fed back in. So a longer answer takes more passes.[@luccioni-2024-power-hungry] That's the next-word step from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/), repeated.
 
-Video generators typically refine the whole clip over dozens of denoising steps, each one cleaning up the clip a little more. In one study, doubling a clip's frames roughly quadrupled the computing, and each extra denoising step added the same fixed amount.[@delavande-2025-video-energy] Google reports 0.24 watt-hours (Wh) for its median text prompt, but says no independent third party has verified it.[@google-gemini-energy-blog-2025]
+Video generators usually refine the whole clip over dozens of denoising steps. Each step cleans up the clip a little more.[@delavande-2025-video-energy] In one study, doubling a clip's frames roughly quadrupled the computing. Each extra denoising step added the same fixed amount.[@delavande-2025-video-energy]
+
+Google reports 0.24 watt-hours (Wh) for its median text prompt. It says no independent third party has verified that number.[@google-gemini-energy-blog-2025]
 
 <!-- step: Where your chats go -->
 
-When a company trains on your chats, they become examples a model learns from, like the labeled headlines in [Train & break a classifier](/fundamentals/f2-train-and-break/). Whether that happens depends on the account and its settings.[@openai-data-controls] Even with History off, a personal Gemini account keeps chats for about two months.[@gemini-apps-privacy-hub]
+When a company trains on your chats, they become examples a model learns from. That's like the labeled headlines in [Train & break a classifier](/fundamentals/f2-train-and-break/). Whether it happens depends on the account and its settings.[@openai-data-controls]
 
-These pages change, so the receipt dates every line. Weigh what to paste with the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses).
+Even with History off, a personal Gemini account keeps chats for about two months.[@gemini-apps-privacy-hub] These pages change, so the receipt dates every line. Weigh what to paste with the [Five Ethical Lenses](/cheat-sheet/#term-five-ethical-lenses).
