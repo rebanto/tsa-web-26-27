@@ -4,7 +4,7 @@ id: f13-logistic-regression
 section: fundamentals
 order: 13
 title: "Logistic regression: turn a score into a chance"
-status: draft
+status: shipped
 predict: "Which extra minute will raise the predicted chance more, minute 2 to 3 or minute 5 to 6?"
 predictChoices:
   - label: "Minute 2 to 3"
@@ -54,7 +54,7 @@ terms: [Classifier]
 
 <!-- step: Compare two jumps -->
 
-Will a visitor stay to see a booth demo? This made-up [classifier](/cheat-sheet/#term-classifier) uses one input, the minutes the visitor has already spent there. Each extra minute adds one to the score. The number starts at −2, so after two minutes the score is zero.
+Will a visitor stay to see a booth demo? This made-up [classifier](/cheat-sheet/#term-classifier) uses one input, the minutes the visitor has already spent there. The score starts at −2 and each minute adds one, so after two minutes the score is zero. We picked those numbers by hand. The [clickbait filter in Lesson 2](/fundamentals/f2-train-and-break/) is also a logistic regression, and it learns its numbers from examples.
 
 Logistic regression passes that score through a sigmoid, an S-shaped rule that turns any score into a probability between 0% and 100%. Zero maps to 50%. The curve flattens near both ends, so a score change near the middle moves the percentage more than the same change at either end. [@google-mlcc-sigmoid]
 
