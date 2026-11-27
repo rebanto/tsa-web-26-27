@@ -91,7 +91,9 @@ In the opening paragraph of [*Alice’s Adventures in Wonderland*](/references/#
 
 <!-- step: Learned patterns -->
 
-Today’s chatbots use a neural network called a Transformer. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct). In machine learning, training text shapes the model’s numbers. It uses more of the text so far to predict a token, a word, word part, or punctuation mark. [@jurafsky-martin-slp]
+Today’s chatbots use a neural network called a Transformer. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct).
+
+In machine learning, training text shapes the model’s numbers. It uses more of the text so far to predict a token, a word, word part, or punctuation mark. [@jurafsky-martin-slp]
 
 Guess the next token, then reveal the chances and step through the reply.
 

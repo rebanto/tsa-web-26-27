@@ -62,12 +62,16 @@ sources: [jurafsky-martin-slp, mcgillivray-2022-embeddings, qwen25-1-5b-embeddin
 terms: [Embedding, Cosine similarity]
 ---
 
-J. R. Firth summed up a way to study meaning: “You shall know a word by the company it keeps.” The **distributional hypothesis** says words used in similar places tend to have related meanings. [@mcgillivray-2022-embeddings] [@jurafsky-martin-slp]
+Linguist J. R. Firth wrote, “You shall know a word by the company it keeps.” The **distributional hypothesis** says words used in similar places tend to have related meanings. [@mcgillivray-2022-embeddings] [@jurafsky-martin-slp]
 
-The demo counts words that appear near each word. A vector is a list of those counts. Cosine similarity compares the directions of 2 vectors. A score of 1 means they point the same way. [@jurafsky-martin-slp]
+The demo counts words that appear near each word. A vector is a list of those counts.
+
+Cosine similarity compares the directions of 2 vectors. A score of 1 means they point the same way. [@jurafsky-martin-slp]
 
 <!-- figure -->
 
-Our vectors have one count per word in the text. In large texts, most counts would be zero. Language models learn [embeddings](/cheat-sheet/#term-embedding), or lists of numbers that represent tokens. Each list often has hundreds or thousands of numbers. Qwen2.5-1.5B-Instruct uses 1,536 per token. [@jurafsky-martin-slp] [@mcgillivray-2022-embeddings] [@qwen25-1-5b-embedding-config]
+Our vectors have one count per word in the text. In large texts, most counts would be zero.
+
+Language models learn [embeddings](/cheat-sheet/#term-embedding), or lists of numbers that represent tokens. Each list often has hundreds or thousands of numbers. Qwen2.5-1.5B-Instruct uses 1,536 per token. [@jurafsky-martin-slp] [@mcgillivray-2022-embeddings] [@qwen25-1-5b-embedding-config]
 
 Vectors can carry stereotypes from their training text. Bolukbasi and colleagues found gender stereotypes in vectors trained on Google News. [@bolukbasi-2016] See [Bias in the data](/ethics/e5-bias-data/) for more examples.

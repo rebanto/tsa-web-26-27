@@ -92,7 +92,9 @@ A [token](/cheat-sheet/#term-token) is a word, word part, or even part of a char
 
 <!-- step: Compare -->
 
-The 4 versions translate the same sentence. The Spanish one leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer might split them differently. More tokens fill more room in a prompt. They can cost more when a service charges by the token. [@flores-200] [@petrov-2023]
+The 4 versions translate the same sentence. The Spanish one leaves out what the needle is made of. [@flores-200-dev-352] Another tokenizer might split them differently.
+
+More tokens fill more room in a prompt. They can cost more when a service charges by the token. [@flores-200] [@petrov-2023]
 
 <!-- step: Predict -->
 

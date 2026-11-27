@@ -64,12 +64,18 @@ sources: [google-mlcc-linear-regression-loss, google-mlcc-gradient-descent, good
 terms: [Gradient descent, Learning rate, Local minimum]
 ---
 
-A **loss** scores how far predictions are from answers. Our line, y = w × x, fits 5 made-up points. Square the 5 differences between predictions and answers, then average them. This is the mean squared error. [@google-mlcc-linear-regression-loss]
+A **loss** scores how far predictions are from answers. Our line, y = w × x, fits 5 made-up points.
+
+Square the 5 differences between predictions and answers, then average them. This is the mean squared error. [@google-mlcc-linear-regression-loss]
 
 <!-- figure -->
 
 Each w has a loss. [Gradient descent](/cheat-sheet/#term-gradient-descent) measures the slope at the current w. Then it subtracts the slope times the learning rate, the number that scales each move. [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
 
-Take a few steps. A positive slope moves w left, and a negative one moves it right. A flatter slope gives smaller moves. At slope 0, the moves stop. [@goodfellow-bengio-courville-2016]
+Take a few steps. A positive slope moves w left, and a negative one moves it right.
 
-Switch to **Two valleys** and run 10 steps. Start at −0.5 and run again. A **local minimum** is lower than its neighbors, and it can still sit above the lowest point. Real networks tune many numbers and can have many low points. [@goodfellow-bengio-courville-2016]
+A flatter slope gives smaller moves. At slope 0, the moves stop. [@goodfellow-bengio-courville-2016]
+
+Switch to **Two valleys** and run 10 steps. Start at −0.5 and run again.
+
+A **local minimum** is lower than its neighbors, and it can still sit above the lowest point. Real networks tune many numbers and can have many low points. [@goodfellow-bengio-courville-2016]

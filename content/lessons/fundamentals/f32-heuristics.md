@@ -75,4 +75,6 @@ At weight 0, Dijkstra’s algorithm ignores the estimate. Here it explores the m
 
 The estimate counts moves as if there were no walls. It never overshoots and drops by at most 1 per move. With weight 1, A* guarantees a shortest route and explores fewer squares here. [@hart-nilsson-raphael-1968]
 
-Above 1, the weighted estimate can overshoot. A bigger weight can save work and lead to a longer route. [@patel-heuristics] Here weight 2 still takes 12 moves. Weight 5 takes 16.
+Above 1, the weighted estimate can overshoot. A bigger weight can save work and lead to a longer route. [@patel-heuristics]
+
+Here weight 2 still takes 12 moves. Weight 5 takes 16.

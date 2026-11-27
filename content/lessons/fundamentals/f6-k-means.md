@@ -73,4 +73,6 @@ Pick a starting spot for each center, or keep the defaults. Assign the points, t
 
 Try a different start and compare the squared distance totals. The demo squares each distance to a center and adds the results. Smaller totals mean tighter groups.
 
-Reveal the species and read across a row. Unsupervised learning looks for patterns without labels. These clusters are groups based on measurements. Use separate evidence to decide what they mean. [@scikit-learn-k-means] [@google-cluster-evaluation]
+Reveal the species and read across a row. Unsupervised learning looks for patterns without labels. These clusters are groups based on measurements.
+
+Use separate evidence to decide what they mean. [@scikit-learn-k-means] [@google-cluster-evaluation]

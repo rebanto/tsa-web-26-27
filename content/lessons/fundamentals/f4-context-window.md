@@ -67,12 +67,16 @@ terms: [Context window, Token]
 
 A [context window](/cheat-sheet/#term-context-window) is the most tokens a model can use at once. Tokens are small pieces of text. In a chat, the window holds pieces of both your messages and its replies. [@jurafsky-martin-slp]
 
-Qwen has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample window holds 45 tokens. Send the remaining messages one at a time and watch message 1. The whole sample fits at 90 tokens, though a longer chat can fill that window too.
+Qwen has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample window holds 45 tokens.
+
+Send the remaining messages one at a time and watch message 1. The whole sample fits at 90 tokens, though a longer chat can fill that window too.
 
 <!-- figure -->
 
 <!-- step: Bring the rule back -->
 
-Our demo drops the oldest tokens first. Crossed-out words stay on your screen after they leave the model’s input. The model can only use what’s still in its input for its next prediction. This can make a chat seem to forget. [@jurafsky-martin-slp]
+Our demo drops the oldest tokens first. Crossed-out words stay on your screen after they leave the model’s input.
+
+The model can only use what’s still in its input for its next prediction. This can make a chat seem to forget. [@jurafsky-martin-slp]
 
 At the end, restate the rule in the last message. The new copy fits inside the small window while the original stays crossed out.

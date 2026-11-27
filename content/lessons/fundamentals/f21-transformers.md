@@ -76,4 +76,6 @@ Many chatbots use a [Transformer](/cheat-sheet/#term-transformer). A Transformer
 
 We picked weights by hand for 6 input words and 4 possible next tokens. In “the keys to the cabinet,” the verb should match *keys*. The matching word is *are*. [@linzen-2016]
 
-Change the subject and last noun. Then turn attention off and compare the scores. Attention is the only stage that lets positions share information. The MLP works on each position separately. [@jurafsky-martin-slp] [@vaswani-2017] With attention off, the last position only uses *cabinet*, so the toy picks *is*.
+Change the subject and last noun. Then turn attention off and compare the scores.
+
+Attention is the only stage that lets positions share information. The MLP works on each position separately. [@jurafsky-martin-slp] [@vaswani-2017] With attention off, the last position only uses *cabinet*, so the toy picks *is*.

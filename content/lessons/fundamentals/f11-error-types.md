@@ -78,11 +78,17 @@ A miss lets clickbait through. A false alarm flags a normal headline. [@google-m
 
 <!-- step: Move the cutoff -->
 
-Raise the cutoff to flag fewer headlines. Lower it to flag more. Both changes can affect each group. [@google-mlcc-thresholds] Hiding a normal headline costs more in Hide it. In Tag it, misses leave readers without warnings. Recall is the share of clickbait caught. [@google-mlcc-accuracy] If you pick a cutoff with these examples, save fresh ones for the final test. [@google-mlcc-datasets]
+Raise the cutoff to flag fewer headlines. Lower it to flag more. Both changes can affect each group. [@google-mlcc-thresholds]
+
+Hiding a normal headline costs more in Hide it. In Tag it, misses leave readers without warnings. Recall is the share of clickbait caught. [@google-mlcc-accuracy]
+
+If you pick a cutoff with these examples, save fresh ones for the final test. [@google-mlcc-datasets]
 
 <!-- step: Rare clickbait -->
 
-Remove clickbait from the balanced test. When clickbait is rare, always guessing normal can score high and catch nothing. [@google-mlcc-accuracy] About 31% of 2,459 Webis posts were labeled clickbait. The filter trained on 2 thirds and got 69.1% on the rest, matching a normal guess every time. [@webis-clickbait-17]
+Remove clickbait from the balanced test. When clickbait is rare, always guessing normal can score high and catch nothing. [@google-mlcc-accuracy]
+
+About 31% of 2,459 Webis posts were labeled clickbait. The filter trained on 2 thirds and got 69.1% on the rest, matching a normal guess every time. [@webis-clickbait-17]
 
 <!-- step: Spot the leak -->
 

@@ -69,7 +69,9 @@ sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning", Classifier, Log loss]
 ---
 
-Each dot is a sample headline we wrote. The filter never reads the words. It measures the share of words in ALL CAPS and counts “!” marks. It calls headlines on one side of its line clickbait.
+Each dot is a sample headline we wrote. The filter never reads the words.
+
+It measures the share of words in ALL CAPS and counts “!” marks. It calls headlines on one side of its line clickbait.
 
 Machine learning uses examples to adjust a model. Here, weights set how much each measurement counts. They start at zero and change in small steps to give the training labels higher chances. [@jurafsky-martin-slp]
 
@@ -77,6 +79,8 @@ Machine learning uses examples to adjust a model. Here, weights set how much eac
 
 Flip a dot’s label and watch the line move. Then pick a way to break the training data and run it 20 times. Type a headline to see where it lands.
 
-Test on headlines the model has never seen. It can score well on training headlines and still miss new ones. Log loss scores the chances the model gives. Lower is better, and confident mistakes cost more. [@jurafsky-martin-slp]
+Test on headlines the model has never seen. It can score well on training headlines and still miss new ones.
 
-In 2,459 real Webis posts, many clickbait and normal posts share the same measurements: zero ALL-CAPS words and zero “!” marks. The filter has to give them the same label. That overlap is why the demo starts with sample headlines. [@webis-clickbait-17]
+Log loss scores the chances the model gives. Lower is better, and confident mistakes cost more. [@jurafsky-martin-slp]
+
+In 2,459 real Webis posts, many clickbait and normal posts share one pattern: zero ALL-CAPS words and zero “!” marks. The filter has to give them the same label. That overlap is why the demo starts with sample headlines. [@webis-clickbait-17]

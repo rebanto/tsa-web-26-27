@@ -70,6 +70,10 @@ terms: []
 
 Start with **No change** and note the score. Add one “!” and see what the filter does. Then compare **Calm rewrite** and **Shout one word**.
 
-The [Lesson 2 filter](/fundamentals/f2-train-and-break/) counts “!” marks and measures the share of ALL-CAPS words. An extra “!” makes it flag every normal headline. A calm rewrite makes it miss every clickbait headline. Accuracy falls from 59% to 50% in both cases.
+The [Lesson 2 filter](/fundamentals/f2-train-and-break/) counts “!” marks and measures the share of ALL-CAPS words. An extra “!” makes it flag every normal headline.
 
-When you shout one word, accuracy stays at 59%. False alarms rise from 11 to 20, and misses fall from 12 to 3. One score can hide a shift in mistakes. Teams keep checking performance as the data a model sees drifts from its training data. [@google-mlcc-monitoring]
+A calm rewrite makes it miss every clickbait headline. Accuracy falls from 59% to 50% in both cases.
+
+When you shout one word, accuracy stays at 59%. False alarms rise from 11 to 20, and misses fall from 12 to 3.
+
+One score can hide a shift in mistakes. Teams keep checking performance as the data a model sees drifts from its training data. [@google-mlcc-monitoring]

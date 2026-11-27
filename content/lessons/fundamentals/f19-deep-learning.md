@@ -69,6 +69,8 @@ Each layer uses 2 ReLU neurons. Together they make a triangle: 0 goes to 0, 0.5 
 
 Pick 1 to 5 layers and count the straight pieces. Move the slider to follow one input through the layers.
 
-Each fold doubles the pieces. 5 layers with 10 neurons make 32 pieces. With one input and one layer, each ReLU neuron can bend the line once. That layer needs at least 31 neurons to make 32 pieces. Stacking layers can save neurons for some patterns. [@montufar-2014] [@telgarsky-2016] [@goodfellow-bengio-courville-2016]
+Each fold doubles the pieces. 5 layers with 10 neurons make 32 pieces.
+
+With one input and one layer, each ReLU neuron can bend the line once. That layer needs at least 31 neurons to make 32 pieces. Stacking layers can save neurons for some patterns. [@montufar-2014] [@telgarsky-2016] [@goodfellow-bengio-courville-2016]
 
 We picked these weights by hand. A real network finds weights by training. Even a network that can draw a pattern may fail to learn it from data. [@goodfellow-bengio-courville-2016]

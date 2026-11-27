@@ -68,8 +68,12 @@ A **training set** teaches the model. A **validation set** helps compare version
 
 <!-- figure -->
 
-Start with 1 model, then try 5, 20, and 100. Watch the best validation score. Run the test set on 1,000 new examples. Change the number of validation examples and compare.
+Start with 1 model, then try 5, 20, and 100. Watch the best validation score.
 
-Each model flips a coin to guess, with a 50% chance of each answer. Trying more models gives you more chances to find a lucky one. In our run, the best of 20 got 15 of 20 validation answers right. It scored 48% on the final test. More validation examples make lucky streaks rarer.
+Run the test set on 1,000 new examples. Change the number of validation examples and compare.
+
+Each model flips a coin to guess, with a 50% chance of each answer. Trying more models gives you more chances to find a lucky one.
+
+In our run, the best of 20 got 15 of 20 validation answers right. It scored 48% on the final test. More validation examples make lucky streaks rarer.
 
 Every time you use a set to choose a model, your choice fits that set a little better. Save the test set for the end and collect fresh examples when you can. [@google-mlcc-datasets]
