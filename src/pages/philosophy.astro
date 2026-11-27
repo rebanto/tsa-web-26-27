@@ -1,0 +1,180 @@
+---
+/**
+ * Our philosophy: docs/webmaster/philosophy.md, learning-rules.md and
+ * teach-before-test.md boiled down to one idea and seven principles, each
+ * with one lesson (or page) that shows it. Only facts those docs and the
+ * site's own code already state; no new claims.
+ */
+import { ArrowRight, BookOpenCheck, ClipboardCheck, Eye, FileCheck2, Gavel, Mic, Sparkles, Trophy } from "lucide-react";
+import Base from "../layouts/Base.astro";
+import { lessons } from "../core/content";
+import { SECTION_INFO } from "../core/contracts/vocab";
+import { buttonVariants } from "../components/ui/button";
+import { cardClass } from "../components/ui/card";
+import { cn } from "@/lib/utils";
+
+const byId = new Map(lessons().map((l) => [l.data.id, l]));
+const LETTER = { fundamentals: "F", tools: "T", ethics: "E" } as const;
+/** A lesson as a link target: its code (F3), title and address. Missing on this build means no link. */
+const lesson = (id: string) => {
+  const l = byId.get(id);
+  return l ? { code: `${LETTER[l.data.section]}${l.data.order}`, title: l.data.title, href: l.url } : undefined;
+};
+
+/** The three parts, in the order the argument runs. */
+const chain = (["fundamentals", "tools", "ethics"] as const).map((section) => ({
+  section,
+  ...SECTION_INFO[section],
+  href: `/${section}/`,
+  verb: { fundamentals: "How it works", tools: "How to use it", ethics: "What it changes" }[section],
+}));
+
+/** The spine: one idea followed across all three parts. */
+const spine = [
+  { id: "f3-tokens-next-word", what: "A model writes a confident falsehood." },
+  { id: "t3-hallucination-autopsy", what: "You catch it, claim by claim." },
+  { id: "e3-air-canada", what: "A tribunal decides who pays." },
+].map((step) => ({ ...step, lesson: lesson(step.id) }));
+
+interface Example { line: string; id?: string; href?: string; label?: string }
+const entries: { icon: typeof Eye; title: string; text: string; example: Example }[] = [
+  {
+    icon: Eye,
+    title: "Guess first, then look",
+    text: "Where a surprise is the lesson, you commit to a guess before you see the answer. Where it isn’t, we don’t ask.",
+    example: { id: "f3-tokens-next-word", line: "Guess how a model answers a question about the first person to walk on Mars. Then open its recorded replies." },
+  },
+  {
+    icon: Sparkles,
+    title: "See how it works",
+    text: "Lesson demos run in your browser. Open Details to see how a demo works or where a recording came from.",
+    example: { id: "f2-train-and-break", line: "Train a small classifier, then flip its training labels and watch what it does." },
+  },
+  {
+    icon: FileCheck2,
+    title: "Show your work and sources",
+    text: "We cite research and data and label made-up examples.",
+    example: { href: "/references/", label: "References", line: "Lesson notes and References use the same source list." },
+  },
+  {
+    icon: Mic,
+    title: "Use recordings",
+    text: "Everyone can inspect the same saved replies, along with the model, date and prompt. The site makes no live AI calls.",
+    example: { id: "t3-hallucination-autopsy", line: "Start from one recorded answer. Check each claim against a source you can open." },
+  },
+  {
+    icon: BookOpenCheck,
+    title: "Teach before you test",
+    text: "Lessons give you a chance to use an idea before the check asks about it.",
+    example: { id: "e1-false-accusations", line: "Sort the evidence in the locker first. Then the checks ask about it." },
+  },
+  {
+    icon: Gavel,
+    title: "Ethics asks for judgment",
+    text: "A mechanism can show what happened. It can’t say what’s right. Ethics uses mechanisms as evidence, then asks you to weigh the case.",
+    example: { id: "e3-air-canada", line: "Who answers for a chatbot’s advice? Any ruling you make earns the same XP." },
+  },
+  {
+    icon: Trophy,
+    title: "Reward learning",
+    text: "A correct first answer on a factual check earns XP. You can finish a lesson even if you miss a check. Each badge shows how to earn it.",
+    example: { href: "/progress/", label: "Progress", line: "Your XP, lessons done and badges, all saved in your browser." },
+  },
+];
+const principles = entries.map((p) => {
+  const target = p.example.id ? lesson(p.example.id) : undefined;
+  return { ...p, link: target ? { href: target.href, label: `${target.code} ${target.title}` } : p.example.href && p.example.label ? { href: p.example.href, label: p.example.label } : undefined };
+});
+
+const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
+const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scroll-mt-24";
+---
+
+<Base title="Our philosophy" description="One idea, seven principles: how Show Your Work is built to teach AI." runningHead={{ full: "Our philosophy · Show Your Work", short: "Philosophy" }}>
+  <div data-ui class="flex flex-col gap-16 sm:gap-24">
+    <header class="flex flex-col gap-6">
+      <div class="flex max-w-[44rem] flex-col gap-4">
+        <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Our philosophy</h1>
+      </div>
+      <p class="max-w-[52rem] rounded-2xl bg-muted p-6 text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-balance sm:p-10 sm:text-5xl">
+        Every behavior has a mechanism <span class="text-primary">you can see.</span>
+      </p>
+      <p class="max-w-[42rem] text-lg">
+        Learn how AI works well enough to predict what it will do, even when it’s wrong. Then it stops being magic.
+      </p>
+    </header>
+
+    <section aria-labelledby="chain" class="flex flex-col gap-6">
+      <div class="flex max-w-[42rem] flex-col gap-2">
+        <h2 id="chain" class={h2}>Three parts, one chain</h2>
+        <p class="text-muted-foreground">Understanding comes first. Using AI well and judging what it changes build on it.</p>
+      </div>
+      <ol class="grid gap-3 md:grid-cols-3">
+        {chain.map((part, i) => (
+          <li class={cn(cardClass.link, "h-full")}>
+            <p class="text-sm font-semibold tabular-nums text-muted-foreground" aria-hidden="true">{i + 1}</p>
+            <h3 class={cardClass.title}><a class={cardClass.stretched} href={part.href}>{part.name}</a></h3>
+            <p class={cardClass.description}>{part.question}</p>
+            <p class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              {part.verb} <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+            </p>
+          </li>
+        ))}
+      </ol>
+      <div class="flex flex-col gap-4 rounded-xl bg-muted p-5 sm:p-6">
+        <h3 class="text-lg font-semibold">Follow one idea through all three</h3>
+        <ol class="grid gap-4 md:grid-cols-3">
+          {spine.map((step, i) => (
+            <li class="flex gap-3">
+              <span class="grid size-7 shrink-0 place-items-center rounded-full bg-card text-sm font-bold tabular-nums shadow-card" aria-hidden="true">{i + 1}</span>
+              <p class="flex flex-col gap-1 text-sm">
+                <span class="font-semibold">{step.what}</span>
+                {step.lesson
+                  ? <a class="link py-2 text-muted-foreground hover:text-foreground md:py-0" href={step.lesson.href}><span class="font-semibold tabular-nums text-primary">{step.lesson.code}</span> {step.lesson.title}</a>
+                  : null}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="principles" class="flex flex-col gap-6">
+      <h2 id="principles" class={h2}>Seven principles</h2>
+      <ol class="flex flex-col">
+        {principles.map(({ icon: Icon, title, text, example, link }, i) => (
+          <li class="grid gap-4 border-t border-border py-8 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-12 lg:grid-cols-[minmax(0,1fr)_26rem]">
+            <div class="flex gap-4">
+              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-wash text-primary"><Icon className="size-5" aria-hidden="true" /></span>
+              <div class="flex flex-col gap-2">
+                <h3 class="text-xl font-bold tracking-[-0.015em]"><span class="mr-2 tabular-nums text-muted-foreground">{i + 1}.</span>{title}</h3>
+                <p class="max-w-[34rem] leading-relaxed text-muted-foreground">{text}</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1 rounded-xl bg-muted p-4 md:self-start">
+              <p class="text-sm leading-relaxed">{example.line}</p>
+              {link && (
+                <a class="link mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold" href={link.href}>
+                  {link.label} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="limits" class="flex flex-col gap-6 border-t border-border pt-10 sm:pt-12">
+      <div class="flex max-w-[42rem] flex-col gap-3">
+        <h2 id="limits" class={h2}>What we haven’t proven</h2>
+        <p class="text-lg">
+          We haven’t tested the site with students yet, so we make no claims about learning results. The XP amounts are settings we chose, and we’ll revisit them after student testing.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <a class={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")} href={firstLesson}>Start learning <ArrowRight aria-hidden="true" /></a>
+        <a class="link inline-flex min-h-11 items-center text-sm font-semibold" href="/tsa/"><ClipboardCheck className="mr-1.5 size-4" aria-hidden="true" />TSA paperwork</a>
+      </div>
+    </section>
+  </div>
+</Base>

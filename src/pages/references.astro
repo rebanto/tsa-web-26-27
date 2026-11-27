@@ -8,7 +8,7 @@
  * count; without it, everything shows. Verification status shows on preview
  * builds only.
  */
-import { Download } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import { SHOW_DRAFTS } from "../config/build";
 import { lessons, sources } from "../core/content";
@@ -177,22 +177,10 @@ const titleLink = "font-semibold text-foreground underline decoration-border-str
           </section>
         ))}
 
-        <section class="flex flex-col" aria-labelledby="rf-paperwork">
+        <section class="flex flex-col gap-3" aria-labelledby="rf-paperwork">
           <h2 id="rf-paperwork" class={h2}>TSA paperwork</h2>
-          <dl>
-            <div class="grid gap-1 border-b border-border py-4 md:grid-cols-[16rem_1fr] md:gap-6">
-              <dt class="font-semibold">Plan of Work Log</dt>
-              <dd><a class={cn(buttonVariants({ variant: "outline" }), "w-fit")} href="/plan-of-work-log.md" download><Download aria-hidden="true" /> Download the log</a></dd>
-            </div>
-            <div class="grid gap-1 border-b border-border py-4 md:grid-cols-[16rem_1fr] md:gap-6">
-              <dt class="font-semibold">Student Copyright Checklist</dt>
-              <dd class="text-muted-foreground">Waiting for our advisor’s signature. Any written permissions go here after rights review.</dd>
-            </div>
-            <div class="grid gap-1 border-b border-border py-4 md:grid-cols-[16rem_1fr] md:gap-6">
-              <dt class="font-semibold">Resources and AI Reflection</dt>
-              <dd class="text-muted-foreground">Waiting for team review and sign-off.</dd>
-            </div>
-          </dl>
+          <p class={note}>The completed Copyright Checklist, AI reflection and any required permissions will go here. See the paperwork page for their status and the work log.</p>
+          <a class={cn(buttonVariants({ variant: "outline" }), "w-fit")} href="/tsa/">See TSA paperwork <ArrowRight aria-hidden="true" /></a>
         </section>
 
         <section class="flex flex-col gap-3" aria-labelledby="rf-credits">
