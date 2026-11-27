@@ -56,29 +56,32 @@ export function F5TemperatureDemo({ candidates, rows, lessonId }: F5TemperatureD
         <p className="fan__label" id={`${id}-caption`}>
           Chance of each first token at temperature {showTemperature(row.temperature)} (top {candidates.length}, then the rest)
         </p>
-        <div className="fan__axis" aria-hidden="true">
-          <span />
-          <span className="fan__ticks"><span>0%</span><span>50%</span><span>100%</span></span>
-          <span />
-        </div>
-        <ul className="fan__bars" aria-labelledby={`${id}-caption`}>
-          {candidates.map((token, i) => (
-            <li key={token} className="fan__bar">
-              <span className="fan__token mono">{showToken(token)}</span>
+        {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll the chart axis and bars together. */}
+        <div className="temp__chart" role="region" aria-labelledby={`${id}-caption`} tabIndex={0}>
+          <div className="fan__axis" aria-hidden="true">
+            <span />
+            <span className="fan__ticks"><span>0%</span><span>50%</span><span>100%</span></span>
+            <span />
+          </div>
+          <ul className="fan__bars" aria-labelledby={`${id}-caption`}>
+            {candidates.map((token, i) => (
+              <li key={token} className="fan__bar">
+                <span className="fan__token mono">{showToken(token)}</span>
+                <span className="fan__track" aria-hidden="true">
+                  <span className="fan__fill" style={{ width: `${row.p[i]! * 100}%` }} />
+                </span>
+                <span className="fan__p mono">{percent(row.p[i]!)}</span>
+              </li>
+            ))}
+            <li className="fan__bar fan__bar--rest">
+              <span className="fan__token">All other tokens</span>
               <span className="fan__track" aria-hidden="true">
-                <span className="fan__fill" style={{ width: `${row.p[i]! * 100}%` }} />
+                <span className="fan__fill" style={{ width: `${row.rest * 100}%` }} />
               </span>
-              <span className="fan__p mono">{percent(row.p[i]!)}</span>
+              <span className="fan__p mono">{percent(row.rest)}</span>
             </li>
-          ))}
-          <li className="fan__bar fan__bar--rest">
-            <span className="fan__token">All other tokens</span>
-            <span className="fan__track" aria-hidden="true">
-              <span className="fan__fill" style={{ width: `${row.rest * 100}%` }} />
-            </span>
-            <span className="fan__p mono">{percent(row.rest)}</span>
-          </li>
-        </ul>
+          </ul>
+        </div>
         {candidates.some((token) => token.startsWith(" ")) && <p className="fan__note">␣ marks a space.</p>}
       </div>
     </div>

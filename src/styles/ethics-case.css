@@ -39,6 +39,7 @@
 /* ---- Rulings ---- */
 .case-rulings {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 .case-rulings .check-card + .check-card { margin-top: 0; }

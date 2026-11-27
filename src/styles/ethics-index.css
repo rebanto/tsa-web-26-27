@@ -88,7 +88,7 @@
 .docket__entry:last-child { border-bottom: 1px solid var(--ink); }
 .docket__no { margin: 0.35rem 0 0; }
 .docket__body h3 { margin: 0 0 var(--space-1); font-family: var(--case-serif); font-size: var(--step-2); font-weight: 600; line-height: 1.2; }
-.docket__body h3 a { color: var(--ink); text-decoration: none; display: inline-block; min-height: var(--tap); padding-block: 0.3rem; }
+.docket__body h3 a { color: var(--ink); text-decoration: none; display: inline-block; max-inline-size: 100%; min-height: var(--tap); padding-block: 0.3rem; }
 .docket__body h3 a:hover { text-decoration: underline; }
 .docket__draft { font-family: var(--font-text); font-size: var(--step--1); font-weight: 400; color: var(--unsure); }
 .docket__question { margin: 0; font-weight: var(--weight-strong); }

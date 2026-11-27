@@ -48,7 +48,7 @@ The sub-question is *How do you use it well?* Tips without a mechanism behind th
 - [x] Link to shipped F3 for next-token prediction and verify the T2 sources.
 - [x] Validate keyboard and touch emulation, including the saved checks and XP. See [360px](../screenshots/t2/t2-mobile-360x800.png) and [1366px](../screenshots/t2/t2-desktop-1366x768.png).
 - [x] Independent agent review of T2 prose, takeaway and philosophy (Claude, November 23).
-- [x] Physical-phone verification of T2. *2026-11-26: **Chrome device emulation, not a physical device** (team lead decision 2026-11-26). T2 was played to the end by touch on four phone sizes, with the on-screen keyboard simulated while typing a prompt. [Device pass](../qa-log-2026-11.md#device-and-screen-reader-pass-chrome-emulation-2026-11-26).*
+- [x] T2 touch and keyboard-viewport verification. *2026-11-26: **Chrome device emulation, not a physical device** (team lead decision 2026-11-26). T2 was played to the end by touch on four phone sizes, with the on-screen keyboard simulated while typing a prompt. [Device pass](../qa-log-2026-11.md#device-and-screen-reader-pass-chrome-emulation-2026-11-26).*
 
 ### 4.4 Recordings and tool facts · Wed Nov 25
 - [x] Batch 2: T2–T4 and E1 captures. E2 uses original text scenarios.

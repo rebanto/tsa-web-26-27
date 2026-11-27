@@ -42,7 +42,8 @@ const panels = F5_PROMPTS.map(({ id, label }) => {
 
         <details class="disclosure temp-fig__more">
           <summary>All recorded numbers as a table</summary>
-          <div class="temp-fig__scroll">
+          {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables. */}
+          <div class="temp-fig__scroll" role="region" aria-label="First-token chances by temperature" tabindex="0">
             <table class="table temp-fig__table">
               <caption>Chance of each first token, by temperature</caption>
               <thead>

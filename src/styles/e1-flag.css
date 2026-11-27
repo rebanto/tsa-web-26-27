@@ -1,6 +1,7 @@
 /* Ethics case 1: the flag notice, the four moves rail, the guessing game and the unit chart. */
 .e1-head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   margin-block: var(--space-2) var(--space-6);
 }
@@ -46,7 +47,7 @@
 }
 
 /* ---- Layout: moves rail + main column ---- */
-.e1-layout { display: grid; gap: var(--space-5); }
+.e1-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .e1-moves {
   padding: var(--space-3) 0;
   border-block: var(--hairline);
@@ -161,7 +162,7 @@
 }
 .authorship-game__calls {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 .authorship-game__ask { grid-column: 1 / -1; margin: 0; font-weight: var(--weight-strong); }

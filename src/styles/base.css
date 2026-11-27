@@ -24,7 +24,7 @@ body {
   font-family: var(--font-text);
   font-size: var(--step-0);
   line-height: var(--leading-body);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -109,7 +109,6 @@ h4 {
   letter-spacing: var(--tracking-heading);
   margin: 0 0 var(--space-3);
   text-wrap: balance;
-  overflow-wrap: break-word; /* a long word at a large text size wraps instead of widening the page */
   color: var(--ink);
 }
 h1 {

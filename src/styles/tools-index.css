@@ -178,7 +178,6 @@
   background: var(--paper-raised);
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  white-space: nowrap;
 }
 .tki__state {
   color: var(--ink-muted);
