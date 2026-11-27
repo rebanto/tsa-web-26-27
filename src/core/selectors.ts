@@ -136,3 +136,14 @@ export function doneCount(events: readonly ProgressEvent[], lessonIds: readonly 
   const done = completedLessons(events);
   return new Set(lessonIds.filter((id) => done.has(id))).size;
 }
+
+/** Right first answers in a row: the current run and the best run so far. */
+export function correctStreak(events: readonly ProgressEvent[]): { current: number; best: number } {
+  let current = 0;
+  let best = 0;
+  for (const answer of firstAnswers(events)) {
+    current = answer.correct ? current + 1 : 0;
+    best = Math.max(best, current);
+  }
+  return { current, best };
+}

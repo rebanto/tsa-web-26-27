@@ -1,13 +1,18 @@
-// cspell:ignore noninteractive
-/** Progress is derived from the selected profile’s saved events. */
-import { memo, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
+/**
+ * Progress: everything here is derived from the selected profile's saved
+ * events (the demo or guest account, or the labeled sample student).
+ * Overview first (XP, streak, lessons, badges, what's next), then the route,
+ * the notebook and the backup code. Badges and Puzzles are hash views.
+ */
+import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ArrowRight, Award, Check, ChevronDown, Flame, Zap } from "lucide-react";
 import { LENS_LABELS, SECTIONS, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { completion, ethicsProfile, firstAnswers, totalXp } from "../../core/selectors";
-import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
+import { completedLessons, completion, correctStreak, ethicsProfile, xpBreakdown } from "../../core/selectors";
+import { getClientStore, useCanSaveProgress, useDemoAccount, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
-import { badges as computeBadges } from "../../core/badges";
+import { badges as computeBadges, type BadgeStatus } from "../../core/badges";
 import { useLearningPlan } from "../lesson/CourseResume";
 import { planPath } from "../../core/onboarding";
 import type { PuzzleSummary } from "../../core/puzzles/schema";
@@ -20,8 +25,12 @@ import { MatchArchive } from "../puzzles/MatchArchive";
 import { learningRoute, routeSections, type RoutePuzzle } from "../../core/learning-route";
 import { JumpToCurrent } from "../path/LearningRoute";
 import { RouteSections } from "./RouteSections";
-import { Notebook } from "../bench/Notebook";
-import "../../styles/learning-route.css";
+import { BENCH_KEYS, readRecord, type BenchRecord } from "../bench/parts";
+import { Button, buttonVariants } from "../ui/button";
+import { badgeVariants } from "../ui/badge";
+import { cardClass } from "../ui/card";
+import { Progress } from "../ui/progress";
+import { cn } from "@/lib/utils";
 
 export interface ProgressLesson {
   id: string;
@@ -34,341 +43,418 @@ export interface ProgressLesson {
   finding?: string;
 }
 
-export interface ProgressViewProps {
+interface ProgressViewProps {
   /** The lessons that count on this build: the same list the header counts. */
   lessons: ProgressLesson[];
   catalog: PuzzleSummary[];
   /** Puzzles for the route's practice stops: id, lesson URL and rating only. */
-  practice?: RoutePuzzle[];
+  practice: RoutePuzzle[];
+  /** What the page shows before the browser's own progress loads (the demo account). */
+  initialEvents: ProgressEvent[];
 }
+
+type Panel = "overview" | "badges" | "puzzles";
+const PANELS: { id: Panel; name: string }[] = [
+  { id: "overview", name: "Overview" },
+  { id: "badges", name: "Badges" },
+  { id: "puzzles", name: "Puzzles" },
+];
 
 function subscribePanel(notify: () => void) {
   window.addEventListener("hashchange", notify);
   return () => window.removeEventListener("hashchange", notify);
 }
-function currentPanel() {
-  return location.hash === "#badges" || location.hash === "#puzzles" ? location.hash.slice(1) : "overview";
+function currentPanel(): Panel {
+  return location.hash === "#badges" || location.hash === "#puzzles" ? (location.hash.slice(1) as Panel) : "overview";
 }
+
+const noSubscribe = () => () => {};
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const link = "font-semibold text-primary underline-offset-4 hover:underline";
+const field = "w-full min-w-0 rounded-md border border-input bg-card px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const blockTitle = "text-xl font-bold tracking-[-0.015em] text-balance";
+const meta = "text-sm text-muted-foreground";
 
-function rulingCount(events: readonly ProgressEvent[]): number {
-  return new Set(events.filter((e) => e.type === "ethics.ruling").map((e) => e.checkId)).size;
+/** Badges this browser has already celebrated, so a new one pops once. */
+const SEEN_KEY = "progress:v1:seen-badges";
+let seenAtLoad: string | undefined;
+/** Read once per page load: badges seen before this visit. */
+function readSeen(): string {
+  if (seenAtLoad === undefined) {
+    try {
+      seenAtLoad = localStorage.getItem(SEEN_KEY) ?? "";
+    } catch {
+      seenAtLoad = "*"; // Storage blocked: never celebrate, keep the badges.
+    }
+  }
+  return seenAtLoad;
+}
+function useNewBadges(earned: string[], enabled: boolean): Set<string> {
+  const seenText = useSyncExternalStore(noSubscribe, readSeen, () => "*");
+  const key = earned.join(" ");
+  useEffect(() => {
+    if (!enabled || !key || seenText === "*") return;
+    try {
+      const seen = new Set(seenText.split(" ").filter(Boolean));
+      localStorage.setItem(SEEN_KEY, [...new Set([...seen, ...key.split(" ")])].join(" "));
+    } catch {
+      // Storage blocked: nothing to remember.
+    }
+  }, [key, enabled, seenText]);
+  if (!enabled || seenText === "*") return new Set();
+  const seen = new Set(seenText.split(" "));
+  return new Set(earned.filter((id) => !seen.has(id)));
 }
 
-function completedIds(events: readonly ProgressEvent[]): Set<string> {
-  return new Set(events.filter((e) => e.type === "lesson.completed").map((e) => e.lessonId));
+function Disclosure({ id, title, open, children }: { id?: string; title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details id={id} className="group scroll-mt-20 border-t border-border" open={open || undefined}>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform duration-200 ease-out group-open:rotate-180" />
+      </summary>
+      <div className="pb-6">{children}</div>
+    </details>
+  );
 }
 
-const NO_PRACTICE: RoutePuzzle[] = [];
-
-export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: ProgressViewProps) {
-  const live = useProgressEvents();
-  const { store } = live;
-  // Switching profiles replaces most of this page, which took 100–200 ms of
-  // layout and paint on a throttled phone profile. Rendering it from deferred
-  // values lets the browser paint the tap's immediate feedback (header and
-  // sample ribbon) first and fill in this page in the frame after.
+export function ProgressView({ lessons, catalog, practice, initialEvents }: ProgressViewProps) {
+  const live = useProgressEvents(initialEvents);
+  // Switching profiles replaces most of this page; deferring lets the tap's
+  // own feedback (header, sample ribbon) paint first.
   const events = useDeferredValue(live.events);
-  const activeProfile = useDeferredValue(live.activeProfile);
+  const isSample = useDeferredValue(live.activeProfile) === "sample";
   const canSave = useCanSaveProgress();
-  const isSample = activeProfile === "sample";
-
+  const demo = useDemoAccount();
   const plan = useLearningPlan();
   const start = isSample ? "beginning" : plan?.start ?? "beginning";
-  const plannedPath = useMemo(() => planPath(lessons, start), [lessons, start]);
-  const summary = useMemo(() => {
-    const counts = completion(events, lessons);
-    const answers = firstAnswers(events);
-    const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
-    return {
-      profile: ethicsProfile(events),
-      xp: totalXp(events),
-      rightFirst: answers.filter((a) => a.correct).length,
-      rulings: rulingCount(events),
-      availableChecks,
-      checksAnswered: new Set(events.flatMap((event) =>
-        (event.type === "check.answered" || event.type === "ethics.ruling") && availableChecks.has(event.checkId)
-          ? [event.checkId]
-          : [],
-      )).size,
-      lessonsDone: SECTIONS.reduce((sum, s) => sum + counts[s].done, 0),
-      lessonsTotal: SECTIONS.reduce((sum, s) => sum + counts[s].total, 0),
-    };
-  }, [events, lessons]);
-  const { profile, xp, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
-  const lessonIds = useMemo(() => lessons.map((l) => l.id), [lessons]);
-  const attempts = useMemo(() => puzzleAttempts(events), [events]);
-  const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
-  // One route across the whole course, so the page has one "next" stop; drawn as one part per section.
-  const route = useMemo(() => learningRoute(plannedPath, practice, events), [plannedPath, practice, events]);
+  const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview" as Panel);
+
+  const planned = useMemo(() => planPath(lessons, start), [lessons, start]);
+  const route = useMemo(() => learningRoute(planned, practice, events), [planned, practice, events]);
   const parts = useMemo(() => routeSections(route, (lesson) => lesson.section)
     .sort((a, b) => SECTIONS.indexOf(a.part) - SECTIONS.indexOf(b.part)), [route]);
   const here = route.current;
-  const notebook = useMemo(() => {
-    const done = completedIds(events);
-    return lessons.flatMap((l) => done.has(l.id) && l.finding ? [{ id: l.id, title: l.title, url: l.url, finding: l.finding }] : []);
+  const summary = useMemo(() => {
+    const counts = completion(events, lessons);
+    const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
+    const done = completedLessons(events);
+    return {
+      lessonsDone: SECTIONS.reduce((sum, section) => sum + counts[section].done, 0),
+      checks: availableChecks.size,
+      answered: new Set(events.flatMap((event) =>
+        (event.type === "check.answered" || event.type === "ethics.ruling") && availableChecks.has(event.checkId) ? [event.checkId] : [],
+      )).size,
+      xp: xpBreakdown(events),
+      streak: correctStreak(events),
+      badges: computeBadges(events, { lessonIds: lessons.map((lesson) => lesson.id) }),
+      profile: ethicsProfile(events),
+      notebook: lessons.flatMap((lesson) => done.has(lesson.id) && lesson.finding
+        ? [{ id: lesson.id, title: lesson.title, url: lesson.url, finding: lesson.finding }]
+        : []),
+    };
   }, [events, lessons]);
-  const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview");
+  const { lessonsDone, xp, streak, badges, profile, notebook } = summary;
+  const earned = badges.filter((badge) => badge.earned);
+  const fresh = useNewBadges(earned.map((badge) => badge.id), !isSample);
+  const attempts = useMemo(() => puzzleAttempts(events), [events]);
+  const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const isEmpty = events.length === 0 && !isSample;
 
   return (
-    <div className="pv">
-      {!isSample && !canSave && (
-        <p className="pv-storage-note">Progress can't be saved in this browser. <a href="#backup">Use a backup code</a> before leaving.</p>
-      )}
-      <header className="pz-mast pv-mast">
-        <h1>Progress</h1>
-        <nav className="pz-nav" aria-label="Dashboard shortcuts">
-          {(["overview", "puzzles", "badges"] as const).map((key) => <a key={key} id={key} href={`#${key}`} aria-current={panel === key ? "page" : undefined}>{key === "overview" ? "Overview" : key === "puzzles" ? "Puzzles" : "Badges"}</a>)}
-          {!isSample && <button type="button" className="pv-sample-link" onClick={() => store.setActive("sample")}>Sample profile</button>}
-        </nav>
-      </header>
-      {panel === "overview" && <>
-      <div className="pv-resume">
-        {here ? <><div><span className="eyebrow">{here.kind === "practice" ? "Next stop" : "Next lesson"}</span>
-            <strong>{here.kind === "practice" ? `Practice: ${here.lesson.title}` : here.lesson.title}</strong>
-            {here.kind === "practice" && <p>{here.solved} of {here.total} {plural(here.total, "puzzle")} solved</p>}
-            {here.kind === "practice" && lessonsDone === lessonsTotal && <p>All lessons complete.</p>}
-            {isEmpty && <p>Finish this lesson to mark your first step on your route.</p>}</div>
-            <div className="pv-resume__actions">
-              <a className="button button--primary" href={here.href}>{here.kind === "practice" ? (here.solved ? "Continue practice" : "Start practice") : "Open lesson"} →</a>
-              <JumpToCurrent target={here.key} />
-            </div></>
-          : <><strong>Course complete</strong><a className="button button--primary" href="/puzzles/">Play a puzzle →</a></>}
-      </div>
-      <section className="pv-summary pv-totals" aria-label="Totals">
-        {attempts.length > 0 && <RatingChip rating={stats.rating} />}
-        <div className="pv-stat pv-stat--xp">
-          <p className="pv-stat__label">{isSample ? "Sample student's XP" : "Total XP"}</p>
-          <p className="pv-stat__value">
-            {xp}
-            <span className="pv-stat__unit"> XP</span>
-          </p>
-        </div>
-        <div className="pv-stat">
-          <p className="pv-stat__label">Lessons finished</p>
-          <p className="pv-stat__value">
-            {lessonsDone}
-            <span className="pv-stat__unit"> of {lessonsTotal}</span>
-          </p>
-        </div>
-        <div className="pv-stat">
-          <p className="pv-stat__label">Checks answered</p>
-          <p className="pv-stat__value">
-            {checksAnswered}
-            <span className="pv-stat__unit"> of {availableChecks.size}</span>
-          </p>
-        </div>
-        <div className="pv-how">
-          <details className="pv-details disclosure">
-            <summary>How XP is counted</summary>
-          <p className="pv-how__working">
-            {rightFirst} first {rightFirst === 1 ? "answer" : "answers"} right × {FACTUAL_CORRECT_XP} XP
-            {rulings > 0 && (
-              <>
-                {" "}
-                + {rulings} Ethics {rulings === 1 ? "ruling" : "rulings"} × {ETHICS_STEP_XP} XP
-              </>
-            )}
-          </p>
-            <dl className="pv-rules">
-              <dt>Factual checks</dt>
-              <dd>
-                {FACTUAL_CORRECT_XP} XP when your first answer is right, none when it's wrong. Answering again
-                adds nothing.
-              </dd>
-              <dt>Ethics rulings</dt>
-              <dd>
-                {ETHICS_STEP_XP} XP for each ruling you make, whatever you decide. Rulings aren't graded right or
-                wrong.
-              </dd>
-            </dl>
-          </details>
-        </div>
-      </section>
-      <section className="pv-route" id="modules" aria-labelledby="pv-route-title">
-        <div className="pz-section-head"><h2 id="pv-route-title">Your route</h2>
-          {route.practice.total > 0 && <span>Practice: {route.practice.solved} of {route.practice.puzzles} puzzles solved</span>}</div>
-        <p className="pv-route__key">Open a part to see each lesson. The puzzle count is that lesson's practice.</p>
-        <RouteSections parts={parts} />
-      </section>
-      <Notebook showBench={!isSample} entries={notebook} />
-      {!attempts.length && <p>Puzzle stats unlock after your first puzzle. <a href="/puzzles/">Try one →</a></p>}
-      </>}
-      {panel === "puzzles" && <>
-      <section className="pv-puzzles"><div className="pz-section-head"><h2>Puzzle record</h2><a className="pz-link" href="/puzzles/stats/">Full stats →</a></div>
-        {attempts.length ? <><RatingHistoryChart attempts={attempts} /><PuzzleStats stats={stats} />
-        <MatchArchive compact attempts={attempts} catalog={catalog} /></> : <p>Your rating history and match archive unlock after your first puzzle. <a href="/puzzles/">Try one →</a></p>}
-      </section>
-      </>}
-      {panel === "badges" && <Badges events={events} lessonIds={lessonIds} />}
-      {panel === "overview" && <>
-      <section className="pv-section" aria-labelledby="progress-ethics-title">
-        <h2 id="progress-ethics-title" className="pv-h2">Ethics profile</h2>
-        {profile.rulings === 0 ? <p className="muted">Finish an Ethics ruling to see which lenses you chose.</p> : (
-          <>
-            <p>New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
-            <ul className="pv-lenses">
-              {profile.lenses.map(({ lens, count }) => <li key={lens}>{LENS_LABELS[lens]} <strong>{count}</strong></li>)}
-            </ul>
-          </>
+    <div className="flex min-w-0 flex-col gap-10 sm:gap-12" data-ui>
+      <header className="flex flex-col gap-2">
+        <h1 className="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Progress</h1>
+        <p className="text-lg text-muted-foreground" data-account-line>
+          {isSample ? "A sample student’s progress. Yours is kept separately."
+            : demo ? "You’re in a demo account. It’s saved in this browser only."
+            : "Your progress is saved in this browser."}
+        </p>
+        {!isSample && !canSave && (
+          <p className={meta}>This browser can’t save progress. <a className={link} href="#backup">Make a backup code</a> before you leave.</p>
         )}
-      </section>
+      </header>
 
+      <nav className="-mt-4 flex flex-wrap items-center gap-1 border-b border-border pb-2" aria-label="Progress views">
+        {PANELS.map(({ id, name }) => (
+          <a key={id} id={id} href={`#${id}`} aria-current={panel === id ? "page" : undefined}
+            className={cn(buttonVariants({ variant: "ghost" }), "px-3 text-muted-foreground aria-[current=page]:bg-primary-wash aria-[current=page]:text-primary")}>{name}</a>
+        ))}
+        {!isSample && (
+          <Button variant="ghost" className="ml-auto px-3" onClick={() => live.store.setActive("sample")}>View sample</Button>
+        )}
+      </nav>
 
-      <Backup collapsed={isEmpty && canSave} />
+      {panel === "overview" && <>
+        <section aria-label="Totals" className="flex flex-col gap-3">
+          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Stat label={isSample ? "Sample XP" : "Total XP"} icon={<Zap aria-hidden="true" className="size-4" />} earned={xp.total > 0}
+              value={<>{xp.total.toLocaleString("en-US")}<span className="ml-1 text-base font-semibold">XP</span></>} />
+            <Stat label="Right in a row" icon={<Flame aria-hidden="true" className="size-4" />} earned={streak.current > 0}
+              value={streak.current} note={`Best ${streak.best}`} />
+            <Stat label="Lessons done" icon={<Check aria-hidden="true" className="size-4" />} earned={lessonsDone > 0}
+              value={<>{lessonsDone}<span className="ml-1 text-base font-semibold text-muted-foreground">/ {lessons.length}</span></>}
+              note={`${summary.answered} of ${summary.checks} checks answered`} />
+            <Stat label="Badges" icon={<Award aria-hidden="true" className="size-4" />} earned={earned.length > 0}
+              value={<>{earned.length}<span className="ml-1 text-base font-semibold text-muted-foreground">/ {badges.length}</span></>} />
+          </dl>
+          <details className="group text-sm">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              How XP counts <ChevronDown aria-hidden="true" className="size-4 transition-transform duration-200 ease-out group-open:rotate-180" />
+            </summary>
+            <div className="flex max-w-[42rem] flex-col gap-1 text-muted-foreground">
+              <p className="tabular-nums">{plural(xp.factualRight, "right first answer")} × {FACTUAL_CORRECT_XP} + {plural(xp.rulings, "ruling")} × {ETHICS_STEP_XP} = {xp.total} XP.</p>
+              <p>Only your first answer to a check can earn XP. Every Ethics ruling earns XP, whatever you decide.</p>
+            </div>
+          </details>
+        </section>
+
+        <section className={cn(cardClass.root, "flex-row flex-wrap items-center justify-between gap-4")} aria-labelledby="pv-next-title">
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className={meta}>{here ? (here.kind === "lesson" ? "Up next" : "Optional practice") : "All done"}</p>
+            <h2 id="pv-next-title" className="text-lg font-semibold text-balance">
+              {here ? (here.kind === "practice" ? `Practice: ${here.lesson.title}` : here.lesson.title) : "You finished the course"}
+            </h2>
+            {here?.kind === "practice" && <p className={meta}>{here.solved} of {plural(here.total, "puzzle")} solved</p>}
+            {isEmpty && <p className={meta}>Finish a lesson to mark your first stop.</p>}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {here && <span className="text-sm font-semibold [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1 [&_a]:text-primary [&_a]:no-underline [&_a:hover]:underline"><JumpToCurrent target={here.key}>See it on the route</JumpToCurrent></span>}
+            <a className={buttonVariants()} href={here?.href ?? "/puzzles/"}>
+              {here?.kind === "lesson" ? (here.started ? "Continue lesson" : "Start lesson") : here ? "Start practice" : "Play a puzzle"} <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
+        <div className="grid gap-10 md:grid-cols-2 md:gap-12">
+          <section className="flex flex-col gap-4" aria-labelledby="pv-badges-title">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="pv-badges-title" className={blockTitle}>Badges</h2>
+              <a className={cn(link, "text-sm")} href="#badges">See all {badges.length}</a>
+            </div>
+            {earned.length ? (
+              <ul className="flex flex-wrap gap-2">
+                {earned.map(({ id, name }) => (
+                  <li key={id} className={cn("inline-flex min-h-9 items-center gap-2 rounded-full bg-reward-wash px-3 text-sm font-semibold text-reward-ink", fresh.has(id) && "animate-pop")}>
+                    <Award aria-hidden="true" className="size-4" />{name}
+                    {fresh.has(id) && <span className="text-xs">New</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className={meta}>Nothing yet. Get a lesson’s checks right the first time to earn one.</p>}
+            <NextBadge badges={badges} />
+          </section>
+
+          <section className="flex flex-col gap-4" aria-labelledby="pv-ethics-title">
+            <h2 id="pv-ethics-title" className={blockTitle}>Ethics Profile</h2>
+            {profile.rulings === 0 ? (
+              <p className={meta}>Nothing yet. Make a ruling in an <a className={link} href="/ethics/">Ethics case</a> to see which lenses you use.</p>
+            ) : <>
+              <p className={meta}>Which lenses you weigh. There’s no right mix. New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
+              <ul className="flex flex-col gap-3">
+                {profile.lenses.map(({ lens, count }) => (
+                  <li key={lens} className="grid grid-cols-[minmax(0,9rem)_1fr_2rem] items-center gap-3 text-sm">
+                    <span className="truncate">{LENS_LABELS[lens]}</span>
+                    <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                      <span className="block h-full rounded-full bg-input" style={{ width: `${(count / profile.rulings) * 100}%` }} />
+                    </span>
+                    <span className="text-right font-semibold tabular-nums">{count}<span className="sr-only"> of {profile.rulings} rulings</span></span>
+                  </li>
+                ))}
+              </ul>
+            </>}
+          </section>
+        </div>
+
+        <section className="flex scroll-mt-20 flex-col gap-6" id="modules" aria-labelledby="pv-route-title">
+          <div className="flex flex-col gap-1">
+            <h2 id="pv-route-title" className={blockTitle}>Your route</h2>
+            <p className={meta}>Open a part to see each lesson. The puzzle count is that lesson's optional practice.</p>
+          </div>
+          <RouteSections parts={parts} />
+        </section>
+
+        <div className="flex flex-col">
+          <Disclosure title={`Notebook · ${plural(notebook.length, "finding")}`}>
+            <Notebook entries={notebook} showBench={!isSample} />
+          </Disclosure>
+          <Backup open={!isSample && !canSave} />
+        </div>
       </>}
+
+      {panel === "badges" && <section className="flex flex-col gap-4" aria-labelledby="pv-all-badges-title">
+        <div className="flex flex-col gap-1">
+          <h2 id="pv-all-badges-title" className={blockTitle}>Badges</h2>
+          <p className={meta}>{earned.length} of {badges.length} earned. Each one rewards understanding, not time spent.</p>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {badges.map((badge) => (
+            <li key={badge.id} className={cn(cardClass.root, "flex-row items-start gap-4 p-4 sm:p-5", fresh.has(badge.id) && "animate-pop")}>
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", badge.earned ? "bg-reward-wash text-reward-ink" : "bg-muted text-muted-foreground")}>
+                {badge.earned ? <Check className="size-5" strokeWidth={2.5} aria-hidden="true" /> : <Award className="size-5" aria-hidden="true" />}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-semibold">{badge.name}</h3>
+                  {badge.earned && <span className={badgeVariants({ variant: "reward" })}>Earned</span>}
+                </div>
+                <p className={meta}>{badge.criteria}</p>
+                {!badge.earned && <div className="flex items-center gap-3">
+                  <Progress className="flex-1" label={`${badge.name}: ${badge.progress} of ${badge.target}`} value={badge.progress} max={badge.target} />
+                  <span className={cn(meta, "tabular-nums")}>{badge.progress} / {badge.target}</span>
+                </div>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>}
+
+      {panel === "puzzles" && <section className="flex flex-col gap-4" aria-labelledby="pv-puzzle-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="pv-puzzle-title" className={blockTitle}>Puzzle record</h2>
+          <a className={buttonVariants({ variant: "outline" })} href="/puzzles/stats/">See full stats</a>
+        </div>
+        {attempts.length ? <>
+          <RatingChip rating={stats.rating} />
+          <RatingHistoryChart attempts={attempts} />
+          <PuzzleStats stats={stats} />
+          <MatchArchive compact attempts={attempts} catalog={catalog} />
+        </> : <p className={meta}>Nothing yet. <a className={link} href="/puzzles/">Play a puzzle</a> to start your rating.</p>}
+      </section>}
     </div>
   );
 }
 
-const Badges = memo(function Badges({ events, lessonIds }: { events: readonly ProgressEvent[]; lessonIds: readonly string[] }) {
-  const list = computeBadges(events, { lessonIds });
-  const earned = list.filter((b) => b.earned).length;
+function Stat({ label, value, icon, earned, note }: { label: string; value: ReactNode; icon: ReactNode; earned: boolean; note?: string }) {
   return (
-    <section className="pv-section" aria-labelledby="pv-badges-title">
-      <h2 id="pv-badges-title" className="pv-h2">Skill badges</h2>
-      <p className="muted">
-        {earned} of {list.length} earned. Each row shows what earns the badge and how close you are.
-      </p>
-      <ul className="badge-list">
-        {list.map((b) => (
-          <li key={b.id} className="badge-row" data-earned={b.earned ? "" : undefined}>
-            <div className="badge__text">
-              <p className="badge__name">
-                {b.name}
-                <span className="badge__state">{b.earned ? <><span aria-hidden="true">✓ </span>Earned</> : "Not yet"}</span>
-              </p>
-              <p className="badge__criteria">{b.criteria}</p>
-              <progress aria-label={`${b.name} progress`} value={b.progress} max={b.target} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className="flex min-w-0 flex-col gap-1 rounded-xl bg-muted p-4">
+      <dt className={cn("flex items-center gap-2 text-sm font-semibold", earned ? "text-reward-ink" : "text-muted-foreground")}>{icon}{label}</dt>
+      <dd className="text-3xl font-bold tabular-nums tracking-[-0.02em]">{value}</dd>
+      {note && <dd className="text-xs text-muted-foreground tabular-nums">{note}</dd>}
+    </div>
   );
-});
+}
+
+/** The closest badge not yet earned, so there's always one thing to aim for. */
+function NextBadge({ badges }: { badges: BadgeStatus[] }) {
+  const next = badges.filter((b) => !b.earned).sort((a, b) => b.progress / b.target - a.progress / a.target)[0];
+  if (!next) return null;
+  return (
+    <div className="flex flex-col gap-2 rounded-xl bg-muted p-4">
+      <p className="text-sm"><span className="font-semibold">Closest: {next.name}.</span> <span className="text-muted-foreground">{next.criteria}</span></p>
+      <Progress label={`${next.name}: ${next.progress} of ${next.target}`} value={next.progress} max={next.target} />
+    </div>
+  );
+}
+
+/** A Bench result saved on this device. The snapshot is a string so React sees a stable value. */
+function useBenchRecord(key: string): BenchRecord | null {
+  const raw = useSyncExternalStore(noSubscribe, () => {
+    const value = readRecord(key);
+    return value ? JSON.stringify(value) : "";
+  }, () => "");
+  return raw ? (JSON.parse(raw) as BenchRecord) : null;
+}
+
+/** What you found in each finished lesson (its takeaway), and your Bench results on this device. */
+function Notebook({ entries, showBench }: { entries: { id: string; title: string; url: string; finding: string }[]; showBench: boolean }) {
+  const teach = useBenchRecord(BENCH_KEYS.teach);
+  const teachOff = useBenchRecord(BENCH_KEYS.teachOff);
+  const bench = showBench ? [
+    teach && { href: "/bench/teach/", title: "Teach the Model", line: `First test ${teach.first} of ${teach.total}, best ${teach.best} of ${teach.total}` },
+    teachOff && { href: "/bench/teach-off/", title: "Teach-off", line: `Best model ${teachOff.best} of ${teachOff.total}` },
+  ].filter((x): x is { href: string; title: string; line: string } => Boolean(x)) : [];
+  return (
+    <div className="flex flex-col gap-4">
+      {entries.length === 0 ? <p className={meta}>Nothing yet. Each lesson ends with a finding. Finish one and it’s written here.</p> : (
+        <ol className="divide-y divide-border">
+          {entries.map((entry) => (
+            <li key={entry.id} className="flex flex-col gap-1 py-3">
+              <a className={link} href={entry.url}>{entry.title}</a>
+              <p className={cn(meta, "max-w-[42rem]")}>{entry.finding}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      {showBench && (
+        <div className="flex flex-col gap-1">
+          <h3 className="font-semibold">On the Bench</h3>
+          {bench.length ? (
+            <ul className="flex flex-col gap-1">{bench.map((b) => <li key={b.href} className="text-sm"><a className={link} href={b.href}>{b.title}</a> <span className="text-muted-foreground">{b.line}</span></li>)}</ul>
+          ) : <p className={meta}>Try <a className={link} href="/bench/teach/">Teach the Model</a> to save a result here.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /* ---------- Backup and restore ---------- */
 
-function Backup({ collapsed }: { collapsed: boolean }) {
+function Backup({ open }: { open: boolean }) {
   const store = getClientStore();
   const [code, setCode] = useState("");
-  const [copied, setCopied] = useState(false);
   const [input, setInput] = useState("");
-  const [confirming, setConfirming] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const make = () => {
-    setCode(store.exportCode());
-    setCopied(false);
-  };
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-    } catch {
-      const field = document.getElementById("backup-code") as HTMLTextAreaElement | null;
-      field?.select();
-    }
-  };
-
+  const [confirm, setConfirm] = useState(false);
+  const [message, setMessage] = useState("");
   const mine = useMineProgressEvents();
-  const mineAnswers = firstAnswers(mine).length + rulingCount(mine);
-  const mineLessons = completedIds(mine).size;
 
   const restore = () => {
     try {
       store.importCode(input);
       setInput("");
-      setConfirming(false);
-      setMessage({ ok: true, text: "✓ Progress restored from the code." });
-    } catch (e) {
-      setConfirming(false);
-      setMessage({ ok: false, text: `✗ ${e instanceof Error ? e.message : "That code didn't work."}` });
+      setCode("");
+      setMessage("✓ Progress restored.");
+    } catch (error) {
+      setMessage(`✗ ${error instanceof Error ? error.message : "That code didn’t work."}`);
     }
+    setConfirm(false);
   };
-  const askRestore = () => {
-    setMessage(null);
-    if (mine.length > 0) setConfirming(true);
-    else restore();
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setMessage("✓ Code copied.");
+    } catch {
+      const area = document.getElementById("backup-code") as HTMLTextAreaElement | null;
+      area?.focus();
+      area?.select();
+    }
   };
 
   return (
-    <details id="backup" className="disclosure pv-backup" open={!collapsed || undefined}>
-      <summary className="pv-backup__title">Back up or move your progress</summary>
-      <p className="pv-backup__intro">
-        To keep your progress or carry it to another device, make a backup code
-        and paste it there. The code holds your own answers, never the sample.
-      </p>
-      <div className="pv-backup__grid">
-        <div className="pv-backup__part">
-          <h3 className="pv-backup__h3">Make a code</h3>
-          {code ? (
-            <>
-              <label htmlFor="backup-code" className="visually-hidden">
-                Your backup code
-              </label>
-              <textarea id="backup-code" className="pv-code" readOnly rows={3} value={code} onFocus={(e) => e.target.select()} />
-              <div className="pv-actions">
-                <button type="button" className="button" onClick={copy}>
-                  Copy code
-                </button>
-                <span className="small pv-copied" role="status">
-                  {copied ? "✓ Copied" : ""}
-                </span>
-              </div>
-            </>
-          ) : (
-            <button type="button" className="button" onClick={make}>
-              Make a backup code
-            </button>
-          )}
+    <Disclosure id="backup" title="Back up or move progress" open={open}>
+      <p className={cn(meta, "max-w-[42rem]")}>Make a code here, then paste it in another browser. It holds your own answers, never the sample.</p>
+      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+        <div className="flex flex-col items-start gap-2">
+          <h3 className="text-sm font-semibold">Make a code</h3>
+          {code && <>
+            <label htmlFor="backup-code" className="sr-only">Your backup code</label>
+            <textarea id="backup-code" className={cn(field, "font-mono")} readOnly rows={3} value={code} onFocus={(e) => e.target.select()} />
+          </>}
+          <Button variant="outline" onClick={() => (code ? void copy() : setCode(store.exportCode()))}>{code ? "Copy code" : "Make backup code"}</Button>
         </div>
-        <div className="pv-backup__part">
-          <label htmlFor="import-code" className="pv-backup__h3">
-            Restore from a code
-          </label>
-          <div className="pv-restore">
-            <input
-              id="import-code"
-              type="text"
-              className="input pv-restore__input"
-              autoComplete="off"
-              spellCheck={false}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                setConfirming(false);
-              }}
-            />
-            <button type="button" className="button" onClick={askRestore} disabled={!input.trim() || confirming}>
-              Restore
-            </button>
-          </div>
-          {confirming && (
-            <div className="pv-confirm" role="alert">
-              <p>
-                This replaces the progress saved in this browser ({plural(mineAnswers, "check")} answered,{" "}
-                {plural(mineLessons, "lesson")} finished) with the progress in the code.
-              </p>
-              <div className="pv-actions">
-                <button type="button" className="button" onClick={restore}>
-                  Replace my progress
-                </button>
-                <button type="button" className="button button--quiet" onClick={() => setConfirming(false)}>
-                  Keep what I have
-                </button>
+        <div className="flex flex-col items-start gap-2">
+          <label htmlFor="import-code" className="text-sm font-semibold">Restore from a code</label>
+          <input id="import-code" className={field} value={input} autoComplete="off" spellCheck={false}
+            onChange={(event) => { setInput(event.target.value); setConfirm(false); }} />
+          {confirm ? (
+            <div className="flex flex-col gap-2" role="alert">
+              <p className={meta}>This replaces the progress in this browser ({plural(mine.filter((e) => e.type === "lesson.completed").length, "lesson")} done).</p>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={restore}>Replace progress</Button>
+                <Button variant="ghost" onClick={() => setConfirm(false)}>Keep mine</Button>
               </div>
             </div>
-          )}
-          {message && (
-            <p className="pv-message" role="status" data-ok={message.ok}>
-              {message.text}
-            </p>
+          ) : (
+            <Button variant="outline" disabled={!input.trim()} onClick={() => {
+              setMessage("");
+              if (mine.length > 0) setConfirm(true);
+              else restore();
+            }}>Restore progress</Button>
           )}
         </div>
       </div>
-    </details>
+      <p className={cn("mt-3", meta)} role="status">{message}</p>
+    </Disclosure>
   );
 }

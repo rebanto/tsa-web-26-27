@@ -1,4 +1,5 @@
 import type { PuzzleAttemptedEvent } from "../contracts/events";
+import { ONLINE_BACKEND } from "../backend/supabase";
 
 export type BoardScope = "overall" | { puzzleId: string };
 export type BoardRow = { player: string; value: number };
@@ -16,7 +17,7 @@ export interface LeaderboardProvider {
 
 const loadHostedProvider = () => import("./supabase-provider").then(({ supabaseLeaderboardProvider }) => supabaseLeaderboardProvider);
 /** Friends and Global boards exist only on builds connected to the backend. */
-export const ONLINE_BOARDS = Boolean(import.meta.env.PUBLIC_SUPABASE_URL?.trim() && import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim());
+export const ONLINE_BOARDS = ONLINE_BACKEND;
 
 export const leaderboardProvider: LeaderboardProvider = ONLINE_BOARDS ? {
   async submitAttempt(attempt) { return (await loadHostedProvider()).submitAttempt(attempt); },

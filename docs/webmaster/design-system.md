@@ -133,6 +133,7 @@ Older classes (`.button`, `.chip`, `.option`, `.mc-option`, `.check-card`, `.she
 ### Shell (`src/layouts/Base.astro`, `src/components/chrome/`)
 
 - **Header** (static): wordmark, five places from 900px (Fundamentals, Tools, Ethics, Bench, Puzzles), and the progress chip (ring of lessons done + XP, links to Progress).
+- **Account menu** (island, next to the progress chip): initials avatar. A first visit is the browser-local Demo Student (`src/core/demo-progress.ts`, seeded only when the browser has no saved progress). The menu shows the name, View progress, Reset demo and Start fresh (both confirm first).
 - **Phone tab bar** (static, below 900px): Learn, Bench, Puzzles, Progress, More. More opens a sheet with Cheat sheet, References, About.
 - **Lesson bar**: only on lessons. Breadcrumb ("Fundamentals / Lesson 3 of 11") and the one **Details** button.
 - **Footer**: one sentence on how the site was made, two short link lists, the "Outline AI-written examples" switch.
@@ -185,7 +186,7 @@ Reads top to bottom: **short intro → the interactive figure → 1–3 short ch
 
 ## Pages still on the older look
 
-Migrate these with this doc. They build and use the new tokens, buttons and sheets, but their layouts and copy are older: Progress, Cheat sheet, References, About, Get started (`/start/`), 404, the dev component page, and every lesson experience body in `src/experiences/**` (their shared ending already uses `LessonOutro`).
+The lesson experience bodies in `src/experiences/**` still need migration. Their shared ending already uses `LessonOutro`.
 
 ## Sources
 

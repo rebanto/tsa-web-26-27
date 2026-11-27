@@ -8,8 +8,11 @@ type NicknameResult = Database["public"]["Functions"]["set_nickname"]["Returns"]
 let clientPromise: Promise<Client> | undefined;
 let signInPromise: Promise<Session> | undefined;
 
+export const ONLINE_BACKEND = import.meta.env.PUBLIC_SUPABASE_AVAILABLE === true;
+
 // A site built without both public settings never imports the client SDK.
 export async function getSupabaseClient(): Promise<Client | null> {
+  if (!ONLINE_BACKEND) return null;
   const url = import.meta.env.PUBLIC_SUPABASE_URL?.trim();
   const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (!url || !key) return null;
