@@ -1,0 +1,37 @@
+---
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import DetailsLink from "../lesson/DetailsLink.astro";
+import { PredictChoice } from "../lesson/PredictChoice";
+import LessonEnd from "./LessonEnd.astro";
+import { lessonSteps } from "./lesson-parts";
+import "../../styles/fundamentals-lessons.css";
+import "../../styles/lesson-experiment.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+  prose: string;
+}
+const { lesson, all, url, previous, next, prose } = Astro.props;
+const [step] = lessonSteps(prose, lesson);
+---
+
+<article class="lesson fx lesson-experiment" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
+  <h1>{lesson.title}</h1>
+  <div class="fx-prose" set:html={step?.before} />
+  <div class="fx-predict">
+    {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice />}
+  </div>
+  <figure class="experiment" aria-labelledby="experiment-caption">
+    <figcaption id="experiment-caption">Fig. {lesson.figure.number} · {lesson.figure.title}</figcaption>
+    <slot />
+    <noscript><p>Turn on JavaScript to change the starting example.</p></noscript>
+    <p><DetailsLink to="details-how">How this works</DetailsLink></p>
+  </figure>
+  <div class="fx-prose" set:html={step?.after} />
+  <LessonEnd {lesson} {all} {url} {previous} {next} variant="desk" heading="Check your understanding" />
+</article>

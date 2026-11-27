@@ -53,12 +53,12 @@
 - term: False positive
   short: When a test flags something that isn't there, such as a detector calling a person's own essay AI-written.
   seeAlso: [Classifier, False negative]
-  lessons: [e1-false-accusations, e5-bias-data, f11-error-types]
+  lessons: [e1-false-accusations, e5-bias-data, f11-error-types, f40-anomalies]
 
 - term: False negative
   short: When a test misses something that is there, such as a filter letting a clickbait headline through. Also called a miss.
   seeAlso: [False positive, Classifier]
-  lessons: [f11-error-types]
+  lessons: [f11-error-types, f40-anomalies]
 
 - term: Data leakage
   short: When information about the answers slips into training or testing. It can make test scores look better than performance on new examples.
@@ -92,7 +92,7 @@
 
 - term: Hallucination
   short: A false or made-up detail in an AI response that can sound believable.
-  lessons: [f3-tokens-next-word, t3-hallucination-autopsy, f5-temperature]
+  lessons: [f3-tokens-next-word, t3-hallucination-autopsy, f5-temperature, f23-hallucinations]
 
 - term: Sycophancy
   short: When a model favors agreeing with the user over giving a truthful answer.
@@ -136,12 +136,12 @@
 - term: Cluster
   short: A group of examples that are similar under a chosen measure.
   seeAlso: [Unsupervised learning]
-  lessons: [f6-k-means]
+  lessons: [f6-k-means, f39-hierarchical-clustering]
 
 - term: Unsupervised learning
   short: Looking for patterns in data without using example labels.
   seeAlso: [Cluster]
-  lessons: [f6-k-means]
+  lessons: [f6-k-means, f39-hierarchical-clustering]
 
 - term: Embedding
   short: A vector, or list of numbers, that a model uses to represent something such as a token.
@@ -152,3 +152,35 @@
   short: A score for how closely two vectors point in the same direction. A score of 1 means they point in the same direction.
   seeAlso: [Embedding]
   lessons: [f8-embeddings]
+
+- term: Activation function
+  short: The step after a neuron adds up its inputs that bends the total, such as ReLU (negative numbers become 0) or sigmoid (squash to between 0 and 1).
+  long: Without one, stacked layers act like a single layer and can only draw straight borders.
+  seeAlso: [Neuron]
+  lessons: [f17-layers-activations]
+
+- term: Local minimum
+  short: A low point on a loss curve that is lower than the points around it but not the lowest overall. Gradient descent can stop there.
+  seeAlso: [Gradient descent]
+  lessons: [f18-loss-gradient-descent]
+
+- term: Deep learning
+  short: Training neural networks with many layers. Each layer works on the output of the one before it.
+  seeAlso: [Neuron, Activation function]
+  lessons: [f19-deep-learning]
+
+- term: Backpropagation
+  short: The method that finds how much each weight changed the loss, by starting at the output and using the chain rule one layer back at a time.
+  long: Gradient descent then uses those slopes to move the weights.
+  seeAlso: [Gradient descent, Weight]
+  lessons: [f20-backpropagation]
+
+- term: Transformer
+  short: The design behind today's chatbots. It turns tokens into embeddings, mixes information between positions with attention, runs a small network on each position, and scores every possible next token.
+  seeAlso: [Attention, Token, Embedding]
+  lessons: [f21-transformers]
+
+- term: Attention
+  short: The step in a Transformer where each token scores the tokens before it (query times key), turns the scores into weights with a softmax, and takes the weighted sum of their values.
+  seeAlso: [Transformer]
+  lessons: [f22-attention]
