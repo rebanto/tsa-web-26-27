@@ -10,7 +10,7 @@
   gap: var(--space-3) var(--space-5);
   flex-wrap: wrap;
 }
-.pz-mast { container-type: inline-size; padding-block: var(--space-6) var(--space-4); border-bottom: 1px solid var(--ink); margin-bottom: var(--space-5); }
+.pz-mast { container-type: inline-size; padding-block: var(--space-6) var(--space-4); border-bottom: 1px solid var(--border); margin-bottom: var(--space-5); }
 .pz-mast h1 { min-width: 0; font-size: var(--step-5); line-height: 1; margin: 0; }
 .pz-nav { display: flex; align-items: center; gap: 0 var(--space-4); overflow-wrap: normal; }
 @container (max-width: 19.5rem) {
