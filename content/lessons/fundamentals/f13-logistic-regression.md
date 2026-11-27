@@ -4,7 +4,7 @@ id: f13-logistic-regression
 section: fundamentals
 order: 13
 title: "Logistic regression: turn a score into a chance"
-status: draft
+status: shipped
 predict: "Which extra minute will raise the predicted chance more, minute 2 to 3 or minute 5 to 6?"
 predictChoices:
   - label: "Minute 2 to 3"

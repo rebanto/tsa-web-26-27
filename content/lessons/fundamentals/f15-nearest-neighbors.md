@@ -4,7 +4,7 @@ id: f15-nearest-neighbors
 section: fundamentals
 order: 15
 title: "Nearest neighbors: let nearby examples vote"
-status: draft
+status: shipped
 predict: "The closest book votes Mystery. If the three closest books vote, does Mystery still win?"
 predictChoices:
   - label: "Mystery still wins"

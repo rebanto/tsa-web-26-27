@@ -4,7 +4,7 @@ id: f16-regularization
 section: fundamentals
 order: 16
 title: "Regularization: make steep lines cost more"
-status: draft
+status: shipped
 predict: "When you raise the penalty, will the fitted line get steeper, get flatter or stay put?"
 predictChoices:
   - label: "Steeper"

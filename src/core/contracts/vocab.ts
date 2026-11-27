@@ -39,7 +39,7 @@ export const SECTION_INFO: Record<Section, { name: string; question: string; rol
   },
 };
 
-export const REQUIRED_SHIPPED_MECHANISMS = [
+export const MECHANISMS = [
   "rules-vs-learned",
   "learning-from-data",
   "convolution",
@@ -52,10 +52,6 @@ export const REQUIRED_SHIPPED_MECHANISMS = [
   "k-means",
   "error-types",
   "embeddings",
-] as const;
-// Move each ID above when its draft teacher passes the shipping review.
-export const MECHANISMS = [
-  ...REQUIRED_SHIPPED_MECHANISMS,
   "linear-regression",
   "logistic-regression",
   "decision-trees",

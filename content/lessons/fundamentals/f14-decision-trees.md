@@ -4,7 +4,7 @@ id: f14-decision-trees
 section: fundamentals
 order: 14
 title: "Decision trees: split the examples"
-status: draft
+status: shipped
 predict: "The tree predicts Busy at 15:00. If it can ask one more question, will its answer stay Busy or change to Quiet?"
 predictChoices:
   - label: "Stay Busy"

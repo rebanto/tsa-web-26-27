@@ -4,7 +4,7 @@ id: f12-linear-regression
 section: fundamentals
 order: 12
 title: "Linear regression: fit a line"
-status: draft
+status: shipped
 predict: "The line rises 1 cm per day. If you raise the last dot, will the line get steeper or flatter?"
 predictChoices:
   - label: "Steeper"
