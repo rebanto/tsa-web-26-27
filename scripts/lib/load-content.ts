@@ -10,7 +10,7 @@ import { RecordedOutput } from "../../src/core/contracts/registry";
 import { recordedCatalogErrors } from "../../src/core/recorded-validation";
 import { recordingIntegrityErrors } from "./recording-integrity";
 import { TemperatureScanFile } from "../../src/core/contracts/temperature-scan";
-import { MECHANISMS, RELEASE_MECHANISMS } from "../../src/core/contracts/vocab";
+import { MECHANISMS } from "../../src/core/contracts/vocab";
 import { SCAN_FOLDER, scanIntegrityErrors } from "./temperature-scan";
 import {
   crossValidate,
@@ -128,14 +128,10 @@ export function loadContent(root: string): LoadResult {
   const bundle = { lessons, sources, glossary };
   errors.push(...recordedCatalogErrors(outputs));
   errors.push(...crossValidate(bundle));
-  const releaseMechanisms = new Set<string>(RELEASE_MECHANISMS);
   const shippedTeachers = mechanismTeachers(lessons, true);
-  const teachers = mechanismTeachers(lessons, false);
   for (const mechanism of MECHANISMS) {
-    if (releaseMechanisms.has(mechanism) && !shippedTeachers.has(mechanism)) {
+    if (!shippedTeachers.has(mechanism)) {
       errors.push(`"${mechanism}" has no shipped Fundamentals lesson that teaches it.`);
-    } else if (!teachers.has(mechanism)) {
-      errors.push(`"${mechanism}" has no Fundamentals lesson that teaches it.`);
     }
   }
   return { bundle, errors, counts: { lessons: lessons.length, sources: sources.length, terms: glossary.length, recorded } };
