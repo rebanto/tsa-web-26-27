@@ -1,8 +1,11 @@
 ---
 /**
  * Home (design-system.md, "Home"): one headline, one primary action and a live
- * model above the fold; then the three parts, progress and rewards, more ways
- * to practice, and why the site can be trusted.
+ * model above the fold; then the whole course at a glance, how a lesson runs,
+ * progress and rewards, more ways to practice, why the site can be trusted,
+ * and one closing call to start.
+ *
+ * Every number here is counted from the content at build time.
  */
 import Base from "../layouts/Base.astro";
 import { NextWordHero } from "../components/home/NextWordHero";
@@ -11,13 +14,18 @@ import { HomeWarmup } from "../components/home/HomeWarmup";
 import { DailyCard } from "../components/home/DailyCard";
 import { dailyCandidates } from "../core/puzzles/daily";
 import { cardClass } from "../components/ui/card";
+import { buttonVariants } from "../components/ui/button";
 import { cn } from "@/lib/utils";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import { lessons, sources } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
 import { visiblePuzzles } from "../core/puzzles/catalog";
-import { ArrowRight, BookMarked, FlaskConical, MessageSquareQuote, Puzzle, ShieldCheck, Users } from "lucide-react";
+import { ATLAS_ROOT, courseChildren, courseDescendants } from "../core/course-atlas";
+import {
+  ArrowRight, BookMarked, BookOpen, CircleCheck, FlaskConical, MessageSquareQuote, Puzzle, ShieldCheck, SlidersHorizontal, Sparkles, Users,
+} from "lucide-react";
 import "../components/home/home-warmup.css";
+import "../components/home/home.css";
 
 const all = lessons();
 const path = coursePath(all.map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
@@ -27,13 +35,27 @@ const DOES: Record<Section, string> = {
   tools: "Try real tasks, then check the answers you get.",
   ethics: "Weigh real cases, then make a call.",
 };
+const inOrder = (section: Section) =>
+  all.filter(({ data }) => data.section === section).sort((a, b) => a.data.order - b.data.order).map(({ data }) => ({ id: data.id, section: data.section }));
+// Fundamentals is grouped by the course map's seven branches, lessons in course order inside each.
+const fundamentals = inOrder("fundamentals");
+const fundamentalsGroups = courseChildren(ATLAS_ROOT)
+  .map((branch) => {
+    const ids = new Set([branch, ...courseDescendants(branch.id)].flatMap((course) => course.lessonIds));
+    return { title: branch.title, lessons: fundamentals.filter((lesson) => ids.has(lesson.id)) };
+  })
+  .filter((group) => group.lessons.length > 0);
+const grouped = new Set(fundamentalsGroups.flatMap((group) => group.lessons.map((lesson) => lesson.id)));
+const ungrouped = fundamentals.filter((lesson) => !grouped.has(lesson.id));
+if (ungrouped.length) fundamentalsGroups.push({ title: "More", lessons: ungrouped });
 const entries: CourseCardEntry[] = SECTIONS.map((section) => ({
   section,
   name: SECTION_INFO[section].name,
   question: SECTION_INFO[section].question,
   does: DOES[section],
-  lessons: siteLessons.filter((l) => l.section === section),
+  groups: section === "fundamentals" ? fundamentalsGroups : [{ lessons: inOrder(section) }],
 }));
+const lessonTotal = all.length;
 const firstLessonUrl = all.find(({ data }) => data.id === "f1-rules-learned-eras")?.url;
 const puzzles = visiblePuzzles(path.map(({ url }) => url));
 const puzzleCount = puzzles.length;
@@ -41,6 +63,18 @@ const candidates = dailyCandidates(puzzles);
 const buildDay = Date.now();
 const checkedSources = sources().filter((s) => s.verified).length;
 
+const stats = [
+  { value: lessonTotal, label: "lessons" },
+  { value: SECTIONS.length, label: "parts" },
+  { value: puzzleCount, label: "practice puzzles" },
+  { value: checkedSources, label: "checked sources" },
+];
+const steps = [
+  { title: "Read a short setup", body: "A few plain sentences. No walls of text.", Icon: BookOpen },
+  { title: "Work the model", body: "Drag, type and test a real mechanism.", Icon: SlidersHorizontal },
+  { title: "Check yourself", body: "One to three quick questions. Right the first time earns XP.", Icon: CircleCheck },
+  { title: "Keep the takeaway", body: "One line to remember, then the next lesson.", Icon: Sparkles },
+];
 const practice = [
   { href: "/bench/", title: "Bench", does: "Experiments to play with a friend.", Icon: FlaskConical },
   { href: "/puzzles/", title: "Puzzles", does: `${puzzleCount} short skill puzzles.`, Icon: Puzzle },
@@ -51,78 +85,135 @@ const proof = [
   { title: "No live AI", body: "Model replies are recordings, labeled with the model and date.", href: "/about/", link: "How we built it", Icon: ShieldCheck },
   { title: "Made by students", body: "Students wrote the lessons. An AI tool helped edit the wording.", href: "/about/", link: "About us", Icon: Users },
 ];
+// Tokens running along the hero's graph paper: axis, grid line, seconds per run, delay.
+const tokens: ["x" | "y", number, number, number][] = [
+  ["x", 3, 9, 0.6], ["x", 9, 11, 4.2], ["x", 14, 10, 7.5], ["y", 6, 10, 2.4], ["y", 21, 12, 5.8], ["y", 31, 9, 9],
+];
 const h2 = "text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl";
 const sub = "text-base text-muted-foreground";
 ---
 
 <Base>
   <div data-ui class="flex flex-col gap-20 sm:gap-28">
-    <section class="grid items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]" aria-labelledby="home-title">
-      <div class="flex flex-col gap-4 sm:gap-6 lg:py-8">
+    <section
+      class="home-hero grid items-center gap-8 pt-2 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]"
+      aria-labelledby="home-title"
+    >
+      <div class="home-hero__paper" aria-hidden="true">
+        {tokens.map(([axis, at, dur, delay]) => (
+          <span class="home-hero__token" data-axis={axis} style={`${axis === "x" ? "top" : "left"}: calc(${at} * var(--cell)); --dur: ${dur}s; --delay: ${delay}s`} />
+        ))}
+      </div>
+      <div class="flex flex-col items-start gap-5 sm:gap-6">
+        <a
+          href="#courses"
+          class="home-in group inline-flex min-h-8 items-center gap-2 rounded-full bg-card px-3 py-1 text-sm font-semibold text-muted-foreground no-underline shadow-card transition-colors duration-[120ms] hover:text-foreground"
+          style="--i: 0"
+        >
+          <span class="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+          <span class="tabular-nums">{lessonTotal} hands-on lessons in {SECTIONS.length} parts</span>
+          <ArrowRight className="size-3.5 shrink-0 transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+        </a>
         <h1
           id="home-title"
-          class="max-w-[12ch] text-[2.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-balance text-foreground sm:text-6xl lg:text-[4.25rem]"
+          class="home-in max-w-[12ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.04em] text-balance text-foreground sm:text-6xl lg:text-[4.5rem]"
+          style="--i: 1"
         >
           See how AI really works.
         </h1>
-        <p class="max-w-[34rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
+        <p class="home-in max-w-[34rem] text-lg leading-relaxed text-muted-foreground sm:text-xl" style="--i: 2">
           Run real models, catch their mistakes, and decide when to trust them.
         </p>
-        <div class="flex flex-wrap items-start gap-x-4 gap-y-1">
+        <div class="home-in flex flex-wrap items-start gap-x-4 gap-y-1" style="--i: 3">
           <StartButton client:load path={path} />
-          <a class="inline-flex h-11 items-center self-start text-sm font-semibold sm:h-12 text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline" href="/progress/?profile=sample">
-            Sample progress
+          <a
+            class="inline-flex h-11 items-center self-start text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline sm:h-12"
+            href="/progress/?profile=sample"
+          >
+            See a sample student
           </a>
         </div>
       </div>
-      <NextWordHero client:load lessonUrl={firstLessonUrl} />
-    </section>
-
-    <section id="courses" class="flex scroll-mt-20 flex-col gap-6" aria-labelledby="courses-title">
-      <div class="flex flex-col gap-2">
-        <h2 id="courses-title" class={h2}>Three parts, in order</h2>
-        <p class={sub}>How it works, then how to use it, then what it changes.</p>
+      <div class="home-in" style="--i: 2">
+        <NextWordHero client:load lessonUrl={firstLessonUrl} />
       </div>
-      <CourseCards client:idle entries={entries} />
     </section>
 
-    <section class="flex flex-col gap-6" aria-labelledby="rewards-title">
-      <div class="flex flex-col gap-2">
+    <section id="courses" class="flex scroll-mt-20 flex-col gap-8" aria-labelledby="courses-title" data-reveal>
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
+        <div class="flex flex-col gap-2" data-reveal-item>
+          <h2 id="courses-title" class={h2}>The whole course, at a glance</h2>
+          <p class={sub}>Three parts, in order: how it works, how to use it, then what it changes. Each dot is a lesson.</p>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4" data-reveal-item style="--i: 1">
+          {stats.map(({ value, label }) => (
+            <div class="flex flex-col-reverse gap-0.5">
+              <dt class="text-sm text-muted-foreground">{label}</dt>
+              <dd class="text-3xl font-bold tabular-nums tracking-[-0.03em] text-foreground sm:text-4xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <CourseCards client:visible entries={entries} />
+    </section>
+
+    <section class="flex flex-col gap-8" aria-labelledby="steps-title" data-reveal>
+      <div class="flex flex-col gap-2" data-reveal-item>
+        <h2 id="steps-title" class={h2}>Every lesson, four steps</h2>
+        <p class={sub}>Short on reading, long on doing.</p>
+      </div>
+      <ol class="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+        {steps.map(({ title, body, Icon }, i) => (
+          <li class="home-step relative flex gap-4 lg:flex-col lg:gap-3" data-reveal-item style={`--i: ${i + 1}`}>
+            <span class="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-card" aria-hidden="true">
+              <Icon className="size-5" strokeWidth={1.75} />
+            </span>
+            <div class="flex flex-col gap-1">
+              <h3 class="text-base font-semibold text-foreground"><span class="mr-1.5 tabular-nums text-muted-foreground">{i + 1}</span>{title}</h3>
+              <p class="text-sm leading-relaxed text-muted-foreground">{body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="flex flex-col gap-6" aria-labelledby="rewards-title" data-reveal>
+      <div class="flex flex-col gap-2" data-reveal-item>
         <h2 id="rewards-title" class={h2}>Earn it as you go</h2>
         <p class={sub}>First-try answers earn XP. Badges show what you understood.</p>
       </div>
       <div class="grid gap-4 lg:grid-cols-2">
-        <RewardsPreview client:idle lessons={siteLessons} />
-        <div class="home-warmup"><HomeWarmup client:visible /></div>
+        <div data-reveal-item style="--i: 1"><RewardsPreview client:idle lessons={siteLessons} /></div>
+        <div class="home-warmup" data-reveal-item style="--i: 2"><HomeWarmup client:visible /></div>
       </div>
     </section>
 
-    <section class="flex flex-col gap-6" aria-labelledby="practice-title">
-      <h2 id="practice-title" class={h2}>More ways to practice</h2>
+    <section class="flex flex-col gap-6" aria-labelledby="practice-title" data-reveal>
+      <h2 id="practice-title" class={h2} data-reveal-item>More ways to practice</h2>
       <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <DailyCard client:visible candidates={candidates} buildDay={buildDay} />
-      <ul class="grid gap-4">
-        {practice.map(({ href, title, does, Icon }) => (
-          <li class={cn(cardClass.link, "flex-row items-center gap-4 p-4 sm:p-5")}>
-            <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-wash text-primary" aria-hidden="true">
-              <Icon className="size-5" strokeWidth={1.75} />
-            </span>
-            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-              <h3 class="text-base font-semibold text-foreground"><a class={cardClass.stretched} href={href}>{title}</a></h3>
-              <p class={cardClass.description}>{does}</p>
-            </div>
-            <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
-          </li>
-        ))}
-      </ul>
+        <div data-reveal-item style="--i: 1"><DailyCard client:visible candidates={candidates} buildDay={buildDay} /></div>
+        <ul class="grid gap-4">
+          {practice.map(({ href, title, does, Icon }, i) => (
+            <li class={cn(cardClass.link, "flex-row items-center gap-4 p-4 sm:p-5")} data-reveal-item style={`--i: ${i + 2}`}>
+              <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-wash text-primary" aria-hidden="true">
+                <Icon className="size-5" strokeWidth={1.75} />
+              </span>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <h3 class="text-base font-semibold text-foreground"><a class={cardClass.stretched} href={href}>{title}</a></h3>
+                <p class={cardClass.description}>{does}</p>
+              </div>
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
-    <section class="flex flex-col gap-6 border-t border-border pt-12" aria-labelledby="proof-title">
-      <h2 id="proof-title" class={h2}>Made to be checked</h2>
+    <section class="flex flex-col gap-6 border-t border-border pt-12" aria-labelledby="proof-title" data-reveal>
+      <h2 id="proof-title" class={h2} data-reveal-item>Made to be checked</h2>
       <ul class="grid gap-8 sm:grid-cols-3">
-        {proof.map(({ title, body, href, link, Icon }) => (
-          <li class="flex flex-col gap-2">
+        {proof.map(({ title, body, href, link, Icon }, i) => (
+          <li class="flex flex-col gap-2" data-reveal-item style={`--i: ${i + 1}`}>
             <Icon className="size-5 text-foreground" aria-hidden="true" strokeWidth={1.75} />
             <h3 class="text-base font-semibold text-foreground">{title}</h3>
             <p class="text-sm leading-relaxed text-muted-foreground">{body}</p>
@@ -131,5 +222,21 @@ const sub = "text-base text-muted-foreground";
         ))}
       </ul>
     </section>
+
+    <section class="home-close relative isolate overflow-hidden rounded-2xl bg-card px-5 py-14 text-center shadow-card sm:px-10 sm:py-20" aria-labelledby="close-title" data-reveal>
+      <div class="home-hero__paper home-close__paper" aria-hidden="true"></div>
+      <div class="mx-auto flex max-w-[36rem] flex-col items-center gap-4" data-reveal-item>
+        <h2 id="close-title" class="text-3xl font-bold tracking-[-0.03em] text-balance text-foreground sm:text-5xl">See it for yourself</h2>
+        <p class="text-lg text-muted-foreground">Open a lesson, move the parts, and test what you think you know.</p>
+        <div class="flex flex-col items-center gap-2 pt-2">
+          <StartButton client:visible path={path} />
+          <a class={cn(buttonVariants({ variant: "ghost" }), "text-muted-foreground")} href="/fundamentals/">Browse all {lessonTotal} lessons</a>
+        </div>
+      </div>
+    </section>
   </div>
 </Base>
+
+<script>
+  import "../scripts/home-reveal";
+</script>
