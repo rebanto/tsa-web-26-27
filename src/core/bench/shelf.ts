@@ -19,15 +19,15 @@ export const SHELF: readonly ShelfItem[] = [
   {
     href: "/bench/teach/",
     title: "Teach the Model",
-    does: "Label reviews, and a real model learns from your labels. Test it, find the shortcut it took, then fix it.",
-    meta: ["1 player", "Runs in your browser"],
+    does: "Label reviews and a real model learns from them. Then find the shortcut it took.",
+    meta: ["1 player"],
     lessons: ["f2-train-and-break", "e5-bias-data"],
     fresh: true,
   },
   {
     href: "/bench/teach-off/",
     title: "Teach-off",
-    does: "Two players each pick four reviews to teach their own model. Same hidden test. Higher score wins.",
+    does: "Each player picks four reviews to teach a model. Same test. Higher score wins.",
     meta: ["Solo or 2 players"],
     lessons: ["f2-train-and-break", "e5-bias-data"],
     fresh: true,
@@ -35,7 +35,7 @@ export const SHELF: readonly ShelfItem[] = [
   {
     href: "/play/",
     title: "Human or AI?",
-    does: "Guess whether a person or a model wrote each text. After you guess, see where it came from.",
+    does: "Guess whether a person or a model wrote each text. Then see the source.",
     meta: ["1 player", "Recorded outputs"],
     lessons: ["e1-false-accusations"],
   },
@@ -43,7 +43,7 @@ export const SHELF: readonly ShelfItem[] = [
     href: "/puzzles/",
     title: "Puzzles",
     does: "Fact-check a reply, catch a fake citation, or fix a broken prompt.",
-    meta: ["Daily puzzle", "Rated"],
+    meta: ["Rated"],
     lessons: [],
   },
 ];

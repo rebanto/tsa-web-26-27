@@ -1,17 +1,18 @@
 ---
 import Base from "../../layouts/Base.astro";
-import PuzzleNav from "../../components/puzzles/PuzzleNav.astro";
+import PuzzlesHead from "../../components/puzzles/PuzzlesHead.astro";
 import { PuzzleHub } from "../../components/puzzles/PuzzleHub";
 import { lessons } from "../../core/content";
 import { puzzleSummaries, visiblePuzzles } from "../../core/puzzles/catalog";
-import "../../styles/puzzles.css";
 
 const puzzles = visiblePuzzles(lessons().map(({ url }) => url));
 const catalog = puzzleSummaries(puzzles);
 const previews = Object.fromEntries(puzzles.map((p) => [p.id, p.prompt]));
 ---
 <Base title="Puzzles" description="Practice checking AI answers, tracing citations, and testing prompts in short puzzles.">
-  <header class="pz-mast"><h1>Puzzles</h1><PuzzleNav /></header>
-  <PuzzleHub client:load catalog={catalog} previews={previews} />
-  <noscript><p>Enable JavaScript to play and keep your puzzle record.</p></noscript>
+  <div class="flex flex-col gap-8 sm:gap-10">
+    <PuzzlesHead title="Puzzles" lead="Short puzzles that train you to check AI answers. Each one takes about a minute." />
+    <PuzzleHub client:load catalog={catalog} previews={previews} />
+    <noscript><p>Turn on JavaScript to play and keep your puzzle record.</p></noscript>
+  </div>
 </Base>
