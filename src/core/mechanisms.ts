@@ -56,4 +56,11 @@ export const MECHANISM_LABELS: Record<MechanismId, string> = {
   "nearest-neighbors": "Nearest neighbors",
   "regularization": "Regularization",
   embeddings: "Word vectors and embeddings",
+  "perceptron-learning": "Perceptron learning",
+  "training-labels": "Training labels",
+  "conditional-probability": "Conditional probability",
+  "training-vs-inference": "Training and inference",
+  "pixel-values": "Pixel values",
+  "image-distance": "Image classification by distance",
+  "box-overlap": "Bounding box overlap",
 };

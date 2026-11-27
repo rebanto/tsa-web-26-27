@@ -9,7 +9,7 @@
   container: "CS231n: Deep Learning for Computer Vision, Stanford University"
   url: https://cs231n.github.io/classification/
   accessed: "2026-11-26"
-  usedIn: [f9-pixels-convolution]
+  usedIn: [f9-pixels-convolution, f30-image-classification]
   verified: true
   note: "F9: pixel values and RGB channels. Independently rechecked by Codex (reviewer agent) on 2026-11-25. The CS231n example represents an RGB photo as width × height × 3 values with 8-bit channels from 0 to 255. F9 uses a grayscale drawing with brightness values from 0 to 1."
 
