@@ -109,6 +109,9 @@ export function JumpToCurrent({ target, children = "Jump to where you are" }: { 
     const link = stop?.querySelector<HTMLAnchorElement>("a");
     if (!stop || !link) return;
     event.preventDefault();
+    // The stop may sit in a folded part (Progress): open it first.
+    const part = stop.closest("details");
+    if (part) part.open = true;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     stop.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
     link.focus({ preventScroll: true });

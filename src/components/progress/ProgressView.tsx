@@ -1,7 +1,7 @@
 // cspell:ignore noninteractive
 /** Progress is derived from the selected profile’s saved events. */
 import { memo, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
-import { LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { LENS_LABELS, SECTIONS, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
 import { completion, ethicsProfile, firstAnswers, totalXp } from "../../core/selectors";
 import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
@@ -18,8 +18,8 @@ import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
 import { PuzzleStats } from "../puzzles/PuzzleStats";
 import { MatchArchive } from "../puzzles/MatchArchive";
 import { learningRoute, routeSections, type RoutePuzzle } from "../../core/learning-route";
-import { lessonNoun } from "../../core/lesson-numbers";
-import { JumpToCurrent, LearningRoute } from "../path/LearningRoute";
+import { JumpToCurrent } from "../path/LearningRoute";
+import { RouteSections } from "./RouteSections";
 import { Notebook } from "../bench/Notebook";
 import "../../styles/learning-route.css";
 
@@ -189,24 +189,8 @@ export function ProgressView({ lessons, catalog, practice = NO_PRACTICE }: Progr
       <section className="pv-route" id="modules" aria-labelledby="pv-route-title">
         <div className="pz-section-head"><h2 id="pv-route-title">Your route</h2>
           {route.practice.total > 0 && <span>Practice: {route.practice.solved} of {route.practice.puzzles} puzzles solved</span>}</div>
-        <p className="pv-route__key">Each lesson, then a practice stop when the lesson has puzzles. ✓ marks a finished stop.</p>
-        <div className="pv-route__parts">
-          {parts.map((part) => {
-            const section = part.part;
-            const noun = lessonNoun(section);
-            return (
-              <section key={section} className="pv-route__part" aria-labelledby={`pv-route-${section}`}>
-                <header className="route-head">
-                  <h3 id={`pv-route-${section}`}><a className="pv-sec__name" href={`/${section}/`}>{SECTION_INFO[section].name}</a></h3>
-                  <p className="route-head__counts"><strong>{part.lessons.done} of {part.lessons.total}</strong> {section === "ethics" ? "cases" : "lessons"} finished
-                    {part.practice.total > 0 && <> · {part.practice.solved} of {part.practice.puzzles} puzzles</>}</p>
-                  <progress className="route-meter" aria-label={`${SECTION_INFO[section].name} lessons finished`} value={part.lessons.done} max={part.lessons.total} />
-                </header>
-                <LearningRoute route={part} noun={noun} label={`${SECTION_INFO[section].name} route`} />
-              </section>
-            );
-          })}
-        </div>
+        <p className="pv-route__key">Open a part to see each lesson. The puzzle count is that lesson's practice.</p>
+        <RouteSections parts={parts} />
       </section>
       <Notebook showBench={!isSample} entries={notebook} />
       {!attempts.length && <p>Puzzle stats unlock after your first puzzle. <a href="/puzzles/">Try one →</a></p>}
