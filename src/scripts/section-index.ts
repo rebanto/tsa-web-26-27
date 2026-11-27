@@ -37,8 +37,11 @@ if (root) {
       card.toggleAttribute("data-next", isNext);
       const status = card.querySelector<HTMLElement>("[data-index-status]");
       if (status) status.textContent = done ? "Done" : isNext ? (started ? "Continue" : "Up next") : started ? "In progress" : "Not started";
+      const lessonLink = card.querySelector<HTMLAnchorElement>("h3 a");
+      if (isNext) lessonLink?.setAttribute("aria-current", "step");
+      else lessonLink?.removeAttribute("aria-current");
       if (isNext) {
-        nextLink = card.querySelector<HTMLAnchorElement>("h3 a");
+        nextLink = lessonLink;
         nextIndex = i + 1;
       }
     });

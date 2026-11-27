@@ -57,8 +57,8 @@ const sub = "text-base text-muted-foreground";
 
 <Base>
   <div data-ui class="flex flex-col gap-20 sm:gap-28">
-    <section class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]" aria-labelledby="home-title">
-      <div class="flex flex-col gap-6 lg:py-8">
+    <section class="grid items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]" aria-labelledby="home-title">
+      <div class="flex flex-col gap-4 sm:gap-6 lg:py-8">
         <h1
           id="home-title"
           class="max-w-[12ch] text-[2.5rem] font-bold leading-[1.05] tracking-[-0.035em] text-balance text-foreground sm:text-6xl lg:text-[4.25rem]"
@@ -66,12 +66,12 @@ const sub = "text-base text-muted-foreground";
           See how AI really works.
         </h1>
         <p class="max-w-[34rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
-          Run real models in your browser. Catch their mistakes. Decide how AI should be used.
+          Run real models, catch their mistakes, and decide when to trust them.
         </p>
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-4">
+        <div class="flex flex-wrap items-start gap-x-4 gap-y-1">
           <StartButton client:load path={path} />
           <a class="inline-flex h-11 items-center self-start text-sm font-semibold sm:h-12 text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline" href="/progress/?profile=sample">
-            Or see a sample student
+            Sample progress
           </a>
         </div>
       </div>

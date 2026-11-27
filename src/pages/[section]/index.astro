@@ -59,7 +59,15 @@ const atlasLessons = list.map(({ data, url }) => ({ id: data.id, title: data.tit
 
 <Base title={info.name}>
   <SectionIndex section={section} cards={cards} path={path} intro={INTRO[section]}>
-    {section === "fundamentals" && <CourseMap client:visible lessons={atlasLessons} />}
+    {section === "fundamentals" && (
+      <>
+        <div data-course-map-interactive><CourseMap client:visible lessons={atlasLessons} /></div>
+        <noscript>
+          <style is:inline>[data-course-map-interactive] { display: none; }</style>
+          <CourseMap lessons={atlasLessons} staticMap />
+        </noscript>
+      </>
+    )}
     {section === "ethics" && (
       <section class="flex flex-col gap-4" aria-labelledby="ethics-questions">
         <div class="flex flex-col gap-1">

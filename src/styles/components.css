@@ -703,10 +703,6 @@
 .lesson-step[data-upcoming] {
   color: var(--muted-foreground);
 }
-.lesson-step[data-upcoming] .takeaway {
-  opacity: 0.6;
-}
-
 .lesson-step[data-step="upcoming"] .check-card__prompt {
   color: var(--ink-muted);
 }

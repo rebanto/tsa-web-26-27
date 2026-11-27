@@ -43,6 +43,7 @@ import DetailsLink from "./DetailsLink.astro";
 import { FigureZoom } from "./FigureZoom";
 import { PredictChoice } from "./PredictChoice";
 import { splitProse, stepTitle } from "../../core/lesson-steps";
+import "../../styles/fundamentals-lessons.css";
 import "../../styles/figure-zoom.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
@@ -89,7 +90,7 @@ const proseSteps = splitProse(prose);
   </header>
 
   {lesson.predict && (
-    <section class="mx-auto w-full max-w-[42rem]" id="step-predict" aria-label="Predict" tabindex="-1">
+    <section class="fx-predict mx-auto w-full max-w-[42rem]" id="step-predict" aria-label="Predict" tabindex="-1">
       {lesson.predictChoices ? (
         <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice={isSupervised} />
       ) : (
