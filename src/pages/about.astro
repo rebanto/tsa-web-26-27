@@ -1,16 +1,19 @@
 ---
 /**
- * About: who we are, how we built it, the design process, the one idea and
- * how the site works. Every fact here comes from the repository: the commit
- * authors, docs/webmaster/decisions.md, the merged pull requests and the
- * source registry. No biographies, quotes or claims we can't point to.
+ * About: the idea, the team, how we built it, the design process and how the
+ * site works. Every fact comes from the repository: commit authors,
+ * docs/webmaster/decisions.md, merged pull requests and the source registry.
+ * No biographies, quotes or claims we can't point to.
  */
+import { Bot, CheckCheck, Database, FileCheck2, Highlighter, Layers, ListChecks, Mic, Save, Sigma } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config/site";
 import { lessons, source } from "../core/content";
+import { cardClass } from "../components/ui/card";
+import { cn } from "@/lib/utils";
 
-// The classifier lesson's "How this works" panel is the clearest example of
-// the real code behind a demo. Only linked when that lesson is on this build.
+// The classifier lesson's Details sheet is the clearest look at the real code
+// behind a demo. Only linked when that lesson is on this build.
 const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
 const REPO = "https://github.com/rebanto/tsa-web-26-27";
 const pr = (n: number) => `${REPO}/pull/${n}`;
@@ -18,337 +21,148 @@ const challenge = source("tsa-webmaster-challenge");
 
 /** What each person's work in the repository shows (commit authors and merged PRs). */
 const team = [
-  {
-    name: "Rebanto Nath",
-    did: "Led the team, chose the site’s name and software, set up publishing, and directed the AI-assisted writing and review.",
-  },
-  {
-    name: "Aman Sreejesh",
-    did: "Built the first classifier demo, redesigned the site and gave lessons their own layouts. Added skill puzzles, the Human or AI? game and the start page.",
-  },
-  {
-    name: "Aarav Nagar",
-    did: "Built the tokenizer activity and recording setup. Designed the first paper-and-ink layout, built the Fundamentals course atlas and rebuilt References.",
-  },
-  {
-    name: "Daivik Lakisetty",
-    did: "Shaped the early plan and visual direction, and built the first version that ran end to end.",
-  },
-  {
-    name: "Sreyas Sabbani",
-    did: "Refined the teaching approach and added the official competition guides to the project.",
-  },
+  { name: "Rebanto Nath", role: "Team lead", did: "Chose the name and software, set up publishing, and directed the AI-assisted writing and review." },
+  { name: "Aman Sreejesh", role: "Design and lessons", did: "Built the first classifier demo, redesigned the site, and added puzzles, Human or AI? and the start page." },
+  { name: "Aarav Nagar", role: "Course atlas", did: "Built the tokenizer and recording setup, the first paper-and-ink look, the course atlas and References." },
+  { name: "Daivik Lakisetty", role: "Early plan", did: "Shaped the early plan and visual direction, and built the first version that ran end to end." },
+  { name: "Sreyas Sabbani", role: "Teaching approach", did: "Refined the teaching approach and added the official competition guides to the project." },
+];
+const initials = (name: string) => name.split(" ").map((part) => part[0]).join("");
+
+/** How we built it: one line each. */
+const built = [
+  { icon: Layers, title: "Pages first", text: "Astro builds every page. React runs only the activities.", link: { href: "/references/#rf-credits", label: "Software and fonts" } },
+  { icon: Mic, title: "Recorded once", text: "We ran open-weights Qwen2.5 models on our own computer and saved each reply with its prompt and settings." },
+  { icon: ListChecks, title: "One check command", text: "It tests content, code, spelling, links and page size before anything ships." },
+  { icon: Bot, title: "With AI agents", text: "We set the direction. Claude and Codex drafted lessons, wrote and reviewed code, and checked sources.", link: { href: "/references/#rf-paperwork", label: "Plan of Work Log" } },
 ];
 
 /** Design process, in order, from decisions.md and the merged PRs. */
 const steps = [
-  {
-    when: "Nov 17–21",
-    title: "One idea before any pages",
-    text: "We wrote down how to show the science behind each lesson and connect it to how people use AI.",
-  },
-  {
-    when: "Nov 22–23",
-    title: "Show your work",
-    text: "Aarav’s redesign gave the site the look of its name: graph paper, a ballpoint-blue accent and red-pen ✓ and ✗. Aman’s redesign then became the visual base.",
-    prs: [4, 26],
-  },
-  {
-    when: "Nov 24",
-    title: "Every lesson its own page",
-    text: "Aman’s rework gave lessons their own layouts and distinct styles for each section. It added skill puzzles and the Human or AI? game.",
-    prs: [53],
-  },
-  {
-    when: "Nov 25",
-    title: "Calibration retired",
-    text: "We retired the confidence dial and chart. Factual checks award XP when your first answer is right.",
-    prs: [57],
-  },
-  {
-    when: "Nov 25",
-    title: "The Details sheet",
-    text: "How this works, recording details, terms and sources moved into one sheet that opens from Details, so the lesson itself stays clear.",
-    prs: [56],
-  },
-  {
-    when: "Nov 25–26",
-    title: "Teach before test",
-    text: "We matched each check to what its lesson teaches and added practice where the review found gaps.",
-    prs: [56, 66, 67],
-  },
-  {
-    when: "Nov 26",
-    title: "A map and a route",
-    text: "We put Aarav’s branching course atlas on the Fundamentals page and added a learning route with practice stops.",
-    prs: [34, 60, 70],
-  },
-  {
-    when: "Nov 26",
-    title: "The Workbench",
-    text: "Home opens with a small experiment. Label four reviews, watch a model train, then catch its mistake. The Bench gathers the activities in one place.",
-    prs: [73],
-  },
-  {
-    when: "Nov 26",
-    title: "Lesson connections",
-    text: "The Cheat sheet shows which Fundamentals lessons explain the ideas used in Tools and Ethics.",
-    prs: [75],
-  },
+  { when: "Nov 17–21", title: "One idea before any pages", text: "Show the science behind each lesson, then connect it to how people use AI." },
+  { when: "Nov 22–23", title: "Show your work", text: "Aarav’s graph-paper look, then Aman’s redesign as the visual base.", prs: [4, 26] },
+  { when: "Nov 24", title: "Every lesson its own page", text: "Lessons got their own layouts, plus skill puzzles and Human or AI?", prs: [53] },
+  { when: "Nov 25", title: "Calibration retired", text: "We dropped the confidence dial. A right first answer earns XP.", prs: [57] },
+  { when: "Nov 25", title: "The Details sheet", text: "How it works, recordings, terms and sources moved behind one button.", prs: [56] },
+  { when: "Nov 25–26", title: "Teach before test", text: "Every check now matches something its lesson teaches first.", prs: [56, 66, 67] },
+  { when: "Nov 26", title: "A map and a route", text: "The course atlas and a learning route with practice stops.", prs: [34, 60, 70] },
+  { when: "Nov 26", title: "The Bench", text: "A small experiment on Home, and all the activities in one place.", prs: [73] },
+  { when: "Nov 27", title: "One calm design", text: "One component library, less text on every page, and a demo account." },
 ];
+
+/** How the site works: the promises a judge can check. */
+const works = [
+  { icon: Sigma, title: "The demos are real", text: "ELIZA’s rules, the word counts and the classifier run in your browser." },
+  { icon: Mic, title: "No live AI", text: "Model replies are saved recordings, so everyone sees the same thing. Each shows its model, date and prompt." },
+  { icon: Highlighter, title: "AI text is marked", text: "The footer switch outlines every model recording on the page." },
+  { icon: Database, title: "One list of sources", text: "Lesson notes and References read from the same files." },
+  { icon: FileCheck2, title: "Numbers have a source", text: "They come from recordings, math you can inspect, or a cited source. Made-up examples say so." },
+  { icon: Save, title: "Progress stays here", text: "XP and lessons are saved in your browser. A backup code moves them." },
+];
+
+const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scroll-mt-24";
 ---
 
-<Base title="About" runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
-  <article class="ab">
-    <header class="ab-head">
-      <h1>About</h1>
-      <p class="lede">
-        {SITE.name} is a course on how AI works, how to use it at school, and how it affects people. We are students at FCS Innovation Academy, and we built it for
-        the{" "}
-        {challenge?.url ? <a href={challenge.url}>TSA High School Webmaster event</a> : "TSA High School Webmaster event"}.
+<Base title="About" description={`Who made ${SITE.name}, how we built it, and how it works.`} runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
+  <div data-ui class="flex flex-col gap-16 sm:gap-20">
+    <header class="flex max-w-[42rem] flex-col gap-4">
+      <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">About</h1>
+      <p class="text-lg text-muted-foreground">
+        We’re students at <span class="font-semibold text-foreground">FCS Innovation Academy</span>. We built {SITE.name} for the
+        {challenge?.url ? <a class="link" href={challenge.url}>TSA High School Webmaster event</a> : "TSA High School Webmaster event"}.
       </p>
-      <nav class="ab-jump" aria-label="On this page">
-        <a href="#idea">The idea</a>
-        <a href="#team">Who we are</a>
-        <a href="#built">How we built it</a>
-        <a href="#process">Design process</a>
-        <a href="#works">How this site works</a>
+      <nav class="flex flex-wrap gap-x-5 text-sm font-semibold" aria-label="On this page">
+        {[["team", "Team"], ["built", "How we built it"], ["process", "Process"], ["works", "How it works"]].map(([id, label]) => (
+          <a class="inline-flex min-h-11 items-center text-muted-foreground no-underline hover:text-foreground" href={`#${id}`}>{label}</a>
+        ))}
       </nav>
     </header>
 
-    <section class="ab-idea" aria-labelledby="idea">
-      <h2 id="idea" class="ab-h2">The idea</h2>
-      <p>
-        <strong>Every behavior has a mechanism, and you can see it.</strong> Once you understand an AI system well
-        enough to predict what it will do, including when it will be wrong, it stops being magic.
+    <section aria-labelledby="idea" class="flex max-w-[42rem] flex-col gap-3">
+      <h2 id="idea" class={h2}>The idea</h2>
+      <p class="text-lg">
+        Every AI behavior has a mechanism you can see. Learn it well enough to predict what AI will do, even when it’s wrong. Then it stops being magic.
       </p>
     </section>
 
-    <section aria-labelledby="team">
-      <h2 id="team" class="ab-h2">Who we are</h2>
-      <dl class="ab-facts">
+    <section aria-labelledby="team" class="flex flex-col gap-6">
+      <h2 id="team" class={h2}>Who we are</h2>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {team.map((person) => (
-          <div>
-            <dt>{person.name}</dt>
-            <dd>{person.did}</dd>
-          </div>
+          <li class={cn(cardClass.root, "gap-3")}>
+            <div class="flex items-center gap-3">
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold" aria-hidden="true">{initials(person.name)}</span>
+              <div class="flex flex-col">
+                <h3 class="font-semibold">{person.name}</h3>
+                <p class="text-sm text-muted-foreground">{person.role}</p>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed text-muted-foreground">{person.did}</p>
+          </li>
         ))}
-      </dl>
+        <li class="flex flex-col justify-center gap-1 rounded-xl bg-muted p-5 sm:p-6">
+          <p class="font-semibold">FCS Innovation Academy</p>
+          <p class="text-sm text-muted-foreground">Our school and our TSA chapter.</p>
+        </li>
+      </ul>
     </section>
 
-    <section aria-labelledby="built">
-      <h2 id="built" class="ab-h2">How we built it</h2>
-      <dl class="ab-facts">
-        <div>
-          <dt>Pages first</dt>
-          <dd>
-            Astro builds the pages and React powers interactive activities. We check lesson and source files and saved
-            recordings against a defined format. See the <a href="/references/#rf-credits">software and font credits</a>.
-          </dd>
-        </div>
-        <div>
-          <dt>Recorded once</dt>
-          <dd>
-            We ran open-weights Qwen2.5 models locally and saved the lesson recordings with their prompts, settings and
-            any edits.
-          </dd>
-        </div>
-        <div>
-          <dt>Project checks</dt>
-          <dd>
-            One command runs the project’s checks for content, code, spelling, internal links and script size.
-          </dd>
-        </div>
-        <div>
-          <dt>With AI agents</dt>
-          <dd>
-            Our team set the direction. At the team lead’s request, Claude and Codex drafted and finalized lesson text,
-            built and reviewed code, and checked sources. The <a href="/references/#rf-paperwork">Plan of Work Log</a>{" "}
-            records agent contributions.
-          </dd>
-        </div>
-      </dl>
+    <section aria-labelledby="built" class="flex flex-col gap-6">
+      <h2 id="built" class={h2}>How we built it</h2>
+      <ul class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+        {built.map(({ icon: Icon, title, text, link }) => (
+          <li class="flex gap-4">
+            <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon className="size-5" aria-hidden="true" /></span>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-semibold">{title}</h3>
+              <p class="text-sm leading-relaxed text-muted-foreground">{text}{link && <> <a class="link" href={link.href}>{link.label}</a></>}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
 
-    <section aria-labelledby="process">
-      <h2 id="process" class="ab-h2">Our design process</h2>
-      <p class="ab-intro">
-        We tracked these changes in the <a href={REPO}>project’s history</a>. We haven’t tested the site with students or
-        held a blind review. We have yet to measure learning outcomes.
-      </p>
-      <ol class="ab-facts ab-steps">
+    <section aria-labelledby="process" class="flex flex-col gap-6">
+      <div class="flex max-w-[42rem] flex-col gap-2">
+        <h2 id="process" class={h2}>Our design process</h2>
+        <p class="text-muted-foreground">
+          Each step is in the <a class="link" href={REPO}>project history</a>. We haven’t tested it with students yet, so we make no claims about learning results.
+        </p>
+      </div>
+      <ol class="flex flex-col border-l border-border">
         {steps.map((step) => (
-          <li>
-            <p class="ab-step__head">
-              <span class="ab-step__when">{step.when}</span>
-              <span class="ab-step__title">{step.title}</span>
-            </p>
-            <p class="ab-step__text">
-              {step.text}
-              {step.prs && (
-                <span class="ab-step__prs">
-                  {" "}
-                  {step.prs.map((n, i) => (
-                    <>
-                      {i > 0 && ", "}
-                      <a href={pr(n)}>PR #{n}</a>
-                    </>
-                  ))}
-                </span>
-              )}
-            </p>
+          <li class="relative flex flex-col gap-1 pb-6 pl-6 last:pb-0 sm:flex-row sm:gap-6">
+            <span class="absolute -left-[5px] top-2 size-2.5 rounded-full bg-input" aria-hidden="true"></span>
+            <span class="w-24 shrink-0 pt-0.5 text-sm tabular-nums text-muted-foreground">{step.when}</span>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-semibold">{step.title}</h3>
+              <p class="text-sm text-muted-foreground">
+                {step.text}
+                {step.prs && <> {step.prs.map((n, i) => <>{i > 0 && ", "}<a class="link whitespace-nowrap" href={pr(n)}>PR #{n}</a></>)}</>}
+              </p>
+            </div>
           </li>
         ))}
       </ol>
     </section>
 
-    <section aria-labelledby="works">
-      <h2 id="works" class="ab-h2">How this site works</h2>
-      <dl class="ab-facts">
-        <div>
-          <dt>The demos are real</dt>
-          <dd>
-            ELIZA’s rules, the Markov word counts and the classifier run in your browser.
-            {classifier && (
-              <>
-                {" "}Open Details in <a href={classifier.url}>{classifier.data.title}</a> to see how the classifier works.
-              </>
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt>No live AI</dt>
-          <dd>
-            The lessons use saved model replies so everyone can check the same examples. Your input stays out of model
-            calls. Each lesson recording identifies the model, date and prompt.{" "}
-            <a href={`${REPO}/blob/main/docs/webmaster/recording-pipeline.md`}>Read how we recorded the examples</a>.
-          </dd>
-        </div>
-        <div>
-          <dt>AI examples are marked</dt>
-          <dd>
-            The <em>Outline AI-written examples</em> switch in the footer outlines labeled model recordings on the
-            page, so you can tell our words from a model’s at a glance.
-          </dd>
-        </div>
-        <div>
-          <dt>One list of sources</dt>
-          <dd>
-            The notes beside each lesson and the <a href="/references/">References</a> page read from the same source
-            files. Source notes give the dates for our tool checks.
-          </dd>
-        </div>
-        <div>
-          <dt>Where the numbers come from</dt>
-          <dd>
-            Numbers that describe AI behavior come from recordings, calculations you can inspect, or sources we cite.
-            We label made-up examples.
-          </dd>
-        </div>
-        <div>
-          <dt>Where we save progress</dt>
-          <dd>
-            XP and completion stay in your browser when local storage is available. To move to another device, use the
-            backup code on <a href="/progress/">Progress</a>.
-          </dd>
-        </div>
-      </dl>
+    <section aria-labelledby="works" class="flex flex-col gap-6">
+      <h2 id="works" class={h2}>How this site works</h2>
+      <ul class="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        {works.map(({ icon: Icon, title, text }) => (
+          <li class="flex gap-4">
+            <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-muted"><Icon className="size-5" aria-hidden="true" /></span>
+            <div class="flex flex-col gap-1">
+              <h3 class="font-semibold">{title}</h3>
+              <p class="text-sm leading-relaxed text-muted-foreground">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        {classifier && <a class="link inline-flex min-h-11 items-center gap-1" href={classifier.url}><CheckCheck className="size-4" aria-hidden="true" /> See the classifier’s code in Details</a>}
+        <a class="link inline-flex min-h-11 items-center" href={`${REPO}/blob/main/docs/webmaster/recording-pipeline.md`}>How we recorded the examples</a>
+      </p>
     </section>
-  </article>
+  </div>
 </Base>
-
-<style>
-  .ab {
-    max-width: var(--column);
-  }
-  .ab-head {
-    padding-top: var(--space-4);
-    margin-bottom: var(--space-6);
-  }
-  .ab-head h1 {
-    font-size: var(--step-5);
-    line-height: 1.02;
-    margin-bottom: var(--space-3);
-  }
-  .ab-head .lede {
-    max-width: var(--measure);
-    color: var(--ink);
-  }
-  .ab-jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-    margin-top: var(--space-4);
-    font-size: var(--step--1);
-  }
-  .ab-jump a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-  .ab section {
-    margin-bottom: var(--space-7);
-  }
-  .ab-h2 {
-    font-size: var(--step-2);
-    margin: 0 0 var(--space-3);
-  }
-  .ab-intro {
-    max-width: var(--measure);
-    color: var(--ink-muted);
-    margin: 0 0 var(--space-4);
-  }
-  .ab-idea p {
-    max-width: var(--measure);
-    font-size: var(--step-1);
-    margin: 0;
-  }
-  .ab-facts {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--ink);
-  }
-  .ab-facts > div,
-  .ab-facts > li {
-    display: grid;
-    gap: var(--space-1) var(--space-6);
-    padding-block: var(--space-4);
-    border-bottom: var(--hairline);
-  }
-  .ab-facts dt,
-  .ab-step__title {
-    font-weight: 650;
-  }
-  .ab-facts dd,
-  .ab-step__text {
-    margin: 0;
-    color: var(--ink-muted);
-  }
-  .ab-step__head {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-  .ab-step__when {
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    color: var(--ink-muted);
-  }
-  .ab-step__prs a {
-    white-space: nowrap;
-  }
-  @media (min-width: 48rem) {
-    .ab-facts > div,
-    .ab-facts > li {
-      grid-template-columns: 13rem 1fr;
-      padding-block: var(--space-5);
-    }
-  }
-  @media (min-width: 900px) {
-    .ab-head {
-      padding-top: var(--space-5);
-    }
-  }
-</style>
