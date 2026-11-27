@@ -93,12 +93,27 @@ const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
 
   <ProseBlock id="t2-golf" title="Prompt golf: what did each word buy?" html={prose.get("Play prompt golf")} />
   <Stage label="Prompt golf">
-    <PromptGolf client:visible rounds={golfRounds} />
-    <div class="golf__prov">
-      {golf.map(({ spec, capture }) => (
-        <div><p class="golf__prov-name">{spec.name}</p><ProvenanceCard output={capture} hideOutput /></div>
-      ))}
-    </div>
+    <PromptGolf client:visible rounds={golfRounds.map(({ reply, ...round }) => ({
+      ...round,
+      spanHoles: reply.flatMap(({ hole }) => hole ? [hole] : []),
+    }))}>
+      <div class="golf__recordings">
+        {golf.map(({ capture }, i) => {
+          const round = golfRounds[i]!;
+          return (
+            <ProvenanceCard output={capture} hideOutput>
+              <div class="golf__recording">
+                <p class="golf__label">Recorded reply · {round.replyWords} words</p>
+                <p class="golf__text mono">{round.reply.map((piece) => piece.hole
+                  ? <mark class="golf__span" data-hole={piece.hole}>{piece.text}</mark>
+                  : <Fragment>{piece.text}</Fragment>
+                )}</p>
+              </div>
+            </ProvenanceCard>
+          );
+        })}
+      </div>
+    </PromptGolf>
     <p class="t2w__footnote">The highlights are our reading of the three recordings above, one run each. The game idea comes from <a href="https://promptgolf.app/">Prompt Golf</a>.</p>
   </Stage>
 
