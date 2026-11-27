@@ -52,6 +52,11 @@ export const MECHANISMS = [
   "k-means",
   "error-types",
   "embeddings",
+  "linear-regression",
+  "logistic-regression",
+  "decision-trees",
+  "nearest-neighbors",
+  "regularization",
 ] as const;
 
 /** Move an ID to MECHANISMS when its first teacher ships. */

@@ -1,0 +1,12 @@
+# cspell:ignore scikit mlcc
+- id: scikit-learn-ordinary-least-squares
+  kind: web
+  title: "Ordinary least squares"
+  authors: [scikit-learn developers]
+  organizationAuthors: [scikit-learn developers]
+  container: scikit-learn user guide
+  url: https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares
+  accessed: "2026-11-27"
+  usedIn: [f12-linear-regression, f16-regularization]
+  verified: true
+  note: "Verified by Codex (agent) on 2026-11-27. The guide gives the minimization objective as the squared differences between observed and fitted values and includes a fitted slope and intercept."
