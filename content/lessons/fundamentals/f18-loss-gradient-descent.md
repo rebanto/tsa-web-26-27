@@ -15,8 +15,8 @@ predictChoices:
     reply: "Press Take one step a few times and compare each move with the last."
 mechanisms: [loss-landscape]
 takeaway:
-  howItWorks: "Gradient descent moves w by the learning rate times the slope where it stands, so steps shrink as the curve flattens and it stops wherever the slope is 0."
-  so: "Training finds a low point near where it started, not always the lowest one, so a trained model can still be improved."
+  howItWorks: "Gradient descent subtracts the learning rate times the current slope from w. The moves get smaller as the curve flattens."
+  so: "On a curve with several valleys, where you start can decide which valley you reach."
   sources: [google-mlcc-gradient-descent, goodfellow-bengio-courville-2016]
 figure:
   number: "4.41"
@@ -31,7 +31,7 @@ figure:
       - code: "loss(w) = average of (w × x − y)²\nslope(w) = average of 2x(w × x − y)\nw ← w − 0.01 × slope(w)"
         lang: text
         caption: "Fit a line. The slope is the exact derivative of the loss. The tests compare it with tiny nudges to w."
-      - text: "The five points are made up: (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8) and (5, 10.1). The lowest loss is at w = Σxy ÷ Σx² ≈ 2.004. From w = 0 the first move is 0.44. Each later move is 0.78 times the one before, because the slope shrinks as w nears the bottom."
+      - text: "The five points are made up: (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8) and (5, 10.1). The lowest loss is at w = Σxy ÷ Σx² ≈ 2.004. From w = 0 the first move is about 0.441. Each later move is 0.78 times the one before, because the slope shrinks as w nears the bottom."
       - code: "loss(w) = (w² − 4)² ÷ 8 + w ÷ 2 + 1.5\nslope(w) = w(w² − 4) ÷ 2 + 0.5\nw ← w − 0.1 × slope(w)"
         lang: text
         caption: "Two valleys: a made-up curve, not from any data. Its valleys are near w = −2.11 (loss 0.47) and w = 1.86 (loss 2.47)."
@@ -66,9 +66,9 @@ terms: [Gradient descent, Learning rate, Local minimum]
 
 <!-- step: A score for mistakes -->
 
-A **loss** is one number that says how wrong a model is. Here the model is a line through five made-up points, y = w × x. Its loss is the mean squared error: the average of each miss, squared. [@google-mlcc-linear-regression-loss] Every value of w has its own loss, so together they make a curve.
+A **loss** is a score for how far a model’s predictions are from the answers. Here we fit a line, y = w × x, to five made-up points. For each point, square the difference between the prediction and the answer, then average the five results. This is the mean squared error. [@google-mlcc-linear-regression-loss]
 
-Training means finding a low point on that curve. [Gradient descent](/cheat-sheet/#term-gradient-descent) works out the slope where w is now, moves w a little downhill and repeats. The move is the [learning rate](/cheat-sheet/#term-learning-rate) times the slope. [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
+Every value of w has its own loss, so together they make a curve. [Gradient descent](/cheat-sheet/#term-gradient-descent) measures the slope at the current w. It subtracts that slope times the [learning rate](/cheat-sheet/#term-learning-rate), then repeats. A positive slope moves w left and a negative slope moves it right. [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
 
 <!-- figure -->
 

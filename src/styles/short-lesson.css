@@ -11,6 +11,9 @@
 .sl__figure { margin: var(--space-5) 0; padding: 0; }
 .sl__fig { margin: 0 0 var(--space-3); font-size: var(--step--1); color: var(--ink-muted); }
 .sl__how { margin: var(--space-3) 0 0; font-size: var(--step--1); }
+.sl__experiment { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+.sl__experiment[disabled] .slc { pointer-events: none; }
+.sl__experiment[disabled] .slf__results { display: none; }
 
 /* Figure parts */
 .slf { display: grid; gap: var(--space-4); min-width: 0; }
@@ -71,7 +74,6 @@
 /* Pipeline stages (F21) */
 .slp { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; counter-reset: stage; }
 .slp > li { border-left: 2px solid var(--rule-strong); padding-left: var(--space-3); min-width: 0; }
-.slp > li[data-off] { opacity: 0.55; }
 .slp h3 { margin: 0 0 var(--space-2); font-size: var(--step-0); }
 
 /* Verdict (F23) */

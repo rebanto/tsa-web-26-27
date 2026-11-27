@@ -1,7 +1,7 @@
 // cspell:ignore unembed unembedding
 /**
  * A tiny Transformer layer with numbers we picked by hand (F21 and F22). It is
- * not trained and knows nine words. It runs the real steps in order: token
+ * not trained and accepts six input words. It runs the real steps in order: token
  * embeddings plus a position signal, one causal attention head
  * (softmax(q·k / √d_k), then a weighted sum of values), a position-wise MLP,
  * and an unembedding with a softmax over four next tokens.

@@ -36,7 +36,7 @@ figure:
         caption: "The backward pass. B’s weights follow the same pattern as A’s. At exactly 0 we count ReLU’s slope as 0."
       - code: "nudge(p) = (loss(p + 0.001) − loss(p − 0.001)) ÷ 0.002"
         lang: text
-        caption: "The nudge test changes one number and runs the forward pass twice. The tests compare it with backprop for all nine numbers on 100 random networks."
+        caption: "The nudge test changes one number and runs the forward pass twice. It estimates the slope. If the nudge crosses the corner of a ReLU, the estimate can differ from backprop."
       - text: "We picked the starting numbers by hand. A’s weights are 0.5 and 0.5, B’s are −0.5 and 0.5, both biases are 0, both output weights are 1 and the output bias is 0. With input (1, 0.5), A’s sum is 0.75 and B’s is −0.25, so B is off. Take one step moves all nine numbers by −0.1 × slope."
   config: {}
 checks:
@@ -84,6 +84,6 @@ This network has two inputs, two ReLU neurons (A and B) and one output. Its one 
 
 <!-- step: Why it works -->
 
-Each weight’s slope is the signal coming back into its neuron times the input going in. When a ReLU neuron is off, its slope is 0, so nothing passes back through it. Its weights don’t change on this example.
+Each weight’s slope is the signal coming back into its neuron times the input going in. For the weight from A to the output, multiply A’s output by the output’s error signal. When a ReLU neuron is off, its slope is 0, so nothing passes back through it. [@jurafsky-martin-slp]
 
-Backprop only finds the slopes. Gradient descent then uses them to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation] The nudge test finds the same slopes, but it runs the network twice for every weight. Backprop gets them all in one pass back, which is why it is used to train networks. [@goodfellow-bengio-courville-2016]
+Gradient descent uses the slopes from backprop to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation] The nudge test estimates one slope from two runs of the network. Backprop gets every slope in one backward pass by reusing each layer’s signal. [@goodfellow-bengio-courville-2016]

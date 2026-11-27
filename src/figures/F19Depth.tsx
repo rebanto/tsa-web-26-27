@@ -51,7 +51,7 @@ export function F19Depth() {
         <input id={`${id}-x`} type="range" min={0} max={1} step={0.01} value={x} onChange={(e) => setX(Number(e.target.value))} />
       </div>
       <p className="slf__readout mono" aria-live="polite">{values.map((v, i) => `${i === 0 ? "x" : `layer ${i}`} ${fmt(v)}`).join(" → ")}</p>
-      <ScrollRegion label="Pieces by depth">
+      <div className="slf__results"><ScrollRegion label="Pieces by depth">
         <table className="table">
           <caption>Straight pieces, counted by the code</caption>
           <thead><tr><th scope="col" className="num">Layers</th><th scope="col" className="num">Neurons</th><th scope="col" className="num">Pieces</th><th scope="col" className="num">One layer, same neurons: at most</th><th scope="col" className="num">One layer needs</th></tr></thead>
@@ -62,12 +62,12 @@ export function F19Depth() {
                 <td className="num mono">{k * NEURONS_PER_LAYER}</td>
                 <td className="num mono">{PIECES[i]}</td>
                 <td className="num mono">{oneLayerMax(k * NEURONS_PER_LAYER)}</td>
-                <td className="num mono">{oneLayerNeeds(PIECES[i]!)} neurons</td>
+                <td className="num mono">≥ {oneLayerNeeds(PIECES[i]!)} neurons</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </ScrollRegion>
+      </ScrollRegion></div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ section: fundamentals
 order: 23
 title: "Hallucinations: likely isn’t true"
 status: shipped
-predict: "The same model gave two replies: “Paris.” (true) and “Yuri Gagarin” as the first person to walk on Mars (false). Which whole reply did the model give a higher chance?"
+predict: "The same model gave two replies: “Paris.” (true) and “Yuri Gagarin” as the first person to walk on Mars (false). Which reply’s tokens have a higher product under its own prompt?"
 predictChoices:
   - label: "“Paris.”"
     reply: "Multiply both replies’ tokens and compare the totals."
@@ -16,12 +16,12 @@ predictChoices:
 mechanisms: [reply-probability]
 because: [next-token-probability]
 takeaway:
-  howItWorks: "A reply’s chance is the product of its tokens’ chances, and it measures how likely the model finds the text, not whether the text is true."
+  howItWorks: "Multiplying the recorded token chances measures how likely the model found that sequence under its prompt."
   so: "A smooth, confident answer can still be made up, so check the facts that matter against a source."
   sources: [jurafsky-martin-slp, ji-2023-hallucination]
 figure:
   number: "4.46"
-  title: "The chance of a whole reply"
+  title: "The chances of two recorded token sequences"
   interaction: experiment
   composition: custom
   component: F23ReplyScore
@@ -29,19 +29,19 @@ figure:
   howItWorks:
     summary: "No model runs in your browser. It multiplies the token probabilities recorded in Lesson 3, as they were recorded (src/figures/f23-reply-score.ts)."
     blocks:
-      - code: "P(reply) = P(token₁) × P(token₂ | token₁) × P(token₃ | token₁, token₂) × …"
+      - code: "P(tokens | prompt) = P(token₁ | prompt) × P(token₂ | prompt, token₁) × …"
         lang: text
         caption: "The chain rule of probability (Jurafsky & Martin, chapter 3, equation 3.4)."
       - code: "let total = 1;\nfor (const { p } of tokens) total *= p;"
         lang: ts
         caption: "runningProduct in src/figures/f23-reply-score.ts. Each p is e^logprob from the recording, at full precision."
-      - text: "The two recordings are Lesson 3’s. We ran Qwen2.5-1.5B-Instruct offline once per prompt with greedy decoding, which takes the most likely token each time. The Paris reply has 2 tokens and the Mars reply has 5, in Qwen’s own pieces. The tests recompute both totals from the recording files."
+      - text: "Lesson 3’s Qwen2.5-1.5B-Instruct captures used greedy decoding, which takes the highest-scoring token each time. The Paris reply has 2 displayed tokens and the Mars reply has 5. The product includes those tokens. It leaves out the separate chance of stopping afterward."
       - text: "The check against a source is a separate step. Here the sources are the City of Paris and NASA."
   config: {}
 checks:
   - id: f23-check-score
     type: multiple-choice
-    prompt: "Every token in a reply got a high chance, so the whole reply scored 90%. What does that tell you?"
+    prompt: "Suppose the token chances in a reply multiply to 90%. What does that tell you?"
     payload:
       options:
         - "The model found this text likely. It doesn’t show the reply is true."
@@ -59,7 +59,7 @@ checks:
         - "Ask again at a lower temperature"
         - "Trust it if the reply sounds confident"
       answer: 0
-    explanation: "Temperature changes how varied a reply is, not whether it is true (Lesson 5). Hallucinated text can sound fluent and sure. Only a source settles a fact."
+    explanation: "A lower temperature changes which tokens the model tends to pick. A reliable source gives you evidence about the claim itself."
     sources: [ji-2023-hallucination, jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, ji-2023-hallucination, qwen25-1-5b-instruct, nasa-mars-exploration, ville-de-paris-capital]
 terms: [Hallucination]
@@ -67,7 +67,7 @@ terms: [Hallucination]
 
 <!-- step: One token at a time -->
 
-In [Lesson 3](/fundamentals/f3-tokens-next-word/), a model wrote each reply one token at a time and gave every token a chance. The chance of the whole reply is those chances multiplied together. This is the chain rule of probability. [@jurafsky-martin-slp]
+In [Lesson 3](/fundamentals/f3-tokens-next-word/), a model wrote each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written. Multiply those chances to get the chance of that sequence of tokens. This is the chain rule of probability. [@jurafsky-martin-slp]
 
 Both replies below came from the same recorded model. [@qwen25-1-5b-instruct] One finishes “The capital of France is”. The other finishes “The first person to walk on Mars was”, a question with no true answer, because no one has walked on Mars. [@nasa-mars-exploration]
 
@@ -80,6 +80,6 @@ Both replies below came from the same recorded model. [@qwen25-1-5b-instruct] On
 
 <!-- step: What the score measures -->
 
-The false reply scored higher. Most of the chance Paris lost went on one choice of format: end with a period or just stop. The score measures how likely the model finds the text, not whether it’s true.
+The Mars tokens multiply to 79.1%. The Paris tokens multiply to 64.9%. In the Paris recording, the city name itself had a 99.6% chance. The period that followed had a 65.1% chance, and stopping just after the name was another option. Each score describes the recorded text under its own prompt.
 
-Researchers call generated text that is nonsense or unfaithful to its source a [hallucination](/cheat-sheet/#term-hallucination). It can sound fluent and natural, which makes it hard to catch at first glance. [@ji-2023-hallucination] Nothing in the steps above checks a fact. A source does. [Hallucination Autopsy](/tools/t3-hallucination-autopsy/) shows how to check a reply claim by claim.
+Researchers call generated text that is nonsense or unfaithful to its source a [hallucination](/cheat-sheet/#term-hallucination). It can sound fluent and natural. [@ji-2023-hallucination] The City of Paris confirms the capital, and NASA describes astronaut visits to Mars as a future goal. [@ville-de-paris-capital] [@nasa-mars-exploration] [Hallucination Autopsy](/tools/t3-hallucination-autopsy/) shows how to check a reply claim by claim.

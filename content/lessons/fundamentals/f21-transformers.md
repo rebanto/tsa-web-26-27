@@ -15,8 +15,8 @@ predictChoices:
     reply: "Switch Attention off and compare the two top bars in stage 5."
 mechanisms: [transformer]
 takeaway:
-  howItWorks: "A Transformer turns tokens into embeddings, lets each position take in earlier positions with attention, runs a small network on each position, and scores every possible next token."
-  so: "Attention is the only step where words use each other, so what a model predicts depends on which earlier words it weighs, not just the last one."
+  howItWorks: "In a Transformer that predicts the next token, attention lets each position use earlier positions. A small network works on each position separately."
+  so: "The last word can use a subject from earlier in the sentence when predicting a verb."
   sources: [jurafsky-martin-slp, vaswani-2017]
 figure:
   number: "4.44"
@@ -34,7 +34,7 @@ figure:
       - code: "plural = ReLU(number),  singular = ReLU(−number)\nsays are += 2 × plural,  says is += 2 × singular\nscore(are) = 2 × says are + noun\nscore(is) = 2 × says is + noun\nscore(the) = 2 × function word,  score(and) = 0.5 × noun\nchances = softmax(scores)"
         lang: text
         caption: "The MLP runs on each position. The unembedding and the softmax read only the last position."
-      - text: "Words with the same role share an embedding, and the position signal is 1 − 0.2 × position. The original Transformer used 512 numbers per token, normalized between steps (layer norm), stacked 6 layers and ran 8 attention heads in each. Real models learn their numbers in training. The toy skips all of that so every number fits on the screen."
+      - text: "In this toy, words with the same role share an embedding. The position signal is 1 − 0.2 × index, with the first word at index 0. We use one layer and one attention head, with no layer normalization. Real models learn their weights in training."
       - text: "With attention off, the last position keeps its own embedding and skips straight to the MLP. The tests check all four sentences with attention on and off."
   config: {}
 checks:
@@ -66,7 +66,7 @@ terms: [Transformer]
 
 <!-- step: Five stages -->
 
-Chatbots run on a design called the [Transformer](/cheat-sheet/#term-transformer). [@vaswani-2017] It turns text into next-token chances in stages: [@jurafsky-martin-slp] [@sanderson-2024-transformers]
+Many chatbots use a [Transformer](/cheat-sheet/#term-transformer). A Transformer that writes text works out the chances of the next token in stages. [@jurafsky-martin-slp] [@sanderson-2024-transformers]
 
 1. Split the text into tokens ([Lesson 3](/fundamentals/f3-tokens-next-word/)).
 2. Give each token a list of numbers, its embedding ([Lesson 8](/fundamentals/f8-embeddings/)), plus a signal for its position.
@@ -74,7 +74,7 @@ Chatbots run on a design called the [Transformer](/cheat-sheet/#term-transformer
 4. An MLP, a small network like the one in [Layers & activations](/fundamentals/f17-layers-activations/), runs on each position by itself.
 5. The last position’s numbers become a score for each possible next token. A softmax turns the scores into chances ([Lesson 5](/fundamentals/f5-temperature/)).
 
-Ours is a made-up toy that knows six words. After “the keys to the cabinet”, the verb should agree with *keys*, not the nearer *cabinet*. [@linzen-2016]
+We picked the toy’s weights by hand. It accepts six input words and scores four possible next tokens. In “the keys to the cabinet”, *keys* is the subject, so the matching verb is *are*. [@linzen-2016]
 
 <!-- figure -->
 

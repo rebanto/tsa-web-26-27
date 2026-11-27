@@ -16,7 +16,7 @@ export function F22Attention() {
   const id = useId();
   const [subject, setSubject] = useState<Subject>("keys");
   const [object, setObject] = useState<ObjectNoun>("cabinet");
-  const [at, setAt] = useState(4);
+  const [at, setAt] = useState(2);
   const [strength, setStrength] = useState(1);
   const tokens = sentence(subject, object);
   const r = run(tokens, { strength });
@@ -28,6 +28,7 @@ export function F22Attention() {
 
   return (
     <div className="slf">
+      <p className="slf__note">Worked example from the hand-set toy Transformer.</p>
       <div className="slf__controls">
         <Segmented legend="Subject" name={`${id}-s`} value={subject} options={opts(SUBJECTS)} onChange={setSubject} />
         <Segmented legend="Last noun" name={`${id}-o`} value={object} options={opts(OBJECTS)} onChange={setObject} />
@@ -68,7 +69,7 @@ export function F22Attention() {
           <tfoot><tr><th scope="row" colSpan={5}>Sum: what attention adds to word {at + 1}’s number</th><td className="num mono"><strong>{fmt(row.output[1]!, 3)}</strong></td></tr></tfoot>
         </table>
       </ScrollRegion>
-      <figure className="slf__panel">
+      <figure className="slf__panel slf__results">
         <figcaption>Every word’s weights (rows ask, columns answer)</figcaption>
         <ScrollRegion label="All attention weights">
           <table className="table">

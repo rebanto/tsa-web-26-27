@@ -8,15 +8,15 @@ status: shipped
 predict: "In “the keys to the cabinet”, the last word looks back before the toy picks the next word. Which word will it give the most weight?"
 predictChoices:
   - label: "“cabinet”, itself"
-    reply: "Read the weight column for word 5, “cabinet”."
+    reply: "Select word 5, “cabinet”, and read the weight column."
   - label: "“keys”, the subject"
-    reply: "Read the weight column, then compare the scores for “keys” and “cabinet”."
+    reply: "Select “cabinet” and compare the scores for “keys” and “cabinet”."
   - label: "The first “the”"
-    reply: "Read the weight column for word 5. Which row is highlighted?"
+    reply: "Select word 5, “cabinet”. Which row is highlighted?"
 mechanisms: [attention]
 takeaway:
-  howItWorks: "Each word’s query is multiplied with every earlier word’s key, a softmax turns those scores into weights that add up to 1, and the output is the weighted sum of their values."
-  so: "Attention gives some weight to every earlier word, and how much depends on learned numbers, so a model can still lean on the wrong word."
+  howItWorks: "Attention scores how well a query matches each available key. Softmax turns those scores into weights for adding up the values."
+  so: "A word can draw more information from a stronger match earlier in the sentence."
   sources: [vaswani-2017, jurafsky-martin-slp]
 figure:
   number: "4.45"
@@ -68,7 +68,7 @@ terms: [Attention]
 
 In [attention](/cheat-sheet/#term-attention), each word plays three roles. As a **query**, it asks a question. As a **key**, it answers other words’ questions. As a **value**, it holds what it passes on. [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
-A pair’s score is the query times the key (a dot product), divided by √2 here. A bigger score means a better match. A softmax turns the scores into weights that add up to 1, the same softmax as [Lesson 5](/fundamentals/f5-temperature/). The output is the weighted sum of the values. Each word may only look at itself and the words before it. [@vaswani-2017]
+To score a pair, multiply matching numbers in the query and key, add the products, then divide by √2 here. This match score is based on a dot product. Softmax turns scores into weights that add up to 1, as in [Lesson 5](/fundamentals/f5-temperature/). Multiply each value by its weight and add the results. In this kind of attention, a word can see itself and earlier words. [@vaswani-2017]
 
 In this toy from [Transformers](/fundamentals/f21-transformers/), a noun’s query asks for nouns near the start. Each key says whether the word is a noun and how early it came. Each value says whether it is plural.
 
@@ -76,8 +76,8 @@ In this toy from [Transformers](/fundamentals/f21-transformers/), a noun’s que
 
 <!-- step: Try it -->
 
-1. Read the row for “keys”. Then tap “to” as the word that asks.
-2. Slide **query length** to 0, then to 2.
+1. Select “cabinet” as the word that asks. Read the row for “keys”.
+2. Slide **query length** to 0, then to 2. Watch the weights spread out and then concentrate.
 3. Change the subject to “key” and watch the sum flip sign.
 
 <!-- step: What the numbers show -->

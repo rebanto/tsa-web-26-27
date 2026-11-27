@@ -983,7 +983,7 @@ const entries: Puzzle[] = [
   },
   {
     id: "chance-of-a-reply", type: "trace-steps", title: "Chance of a reply", rating: 1060, par: 50,
-    prompt: "What chance does the model give this whole reply?",
+    prompt: "What do the three token chances multiply to?",
     context: "Made-up reply with three tokens. Their chances, each given the tokens before it, are 0.9, 0.5 and 0.8. Multiply them (the chain rule of probability).",
     interaction: mono("0.36", "0.73", "2.2", "0.5"),
     solution: pick(0),

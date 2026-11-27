@@ -23,6 +23,7 @@ export function F21Pipeline({ links }: { links: { tokens?: string; embeddings?: 
 
   return (
     <div className="slf">
+      <p className="slf__note">Toy Transformer with hand-set weights and four possible next tokens.</p>
       <div className="slf__controls">
         <Segmented legend="Subject" name={`${id}-s`} value={subject} options={opts(SUBJECTS)} onChange={setSubject} />
         <Segmented legend="Last noun" name={`${id}-o`} value={object} options={opts(OBJECTS)} onChange={setObject} />
@@ -48,9 +49,9 @@ export function F21Pipeline({ links }: { links: { tokens?: string; embeddings?: 
           </ScrollRegion>
           <p className="slf__note">Each word gets 6 numbers; the last two (says are, says is) start at 0. The position number shrinks along the sentence.</p>
         </li>
-        <li data-off={!attention || undefined}>
+        <li>
           <h3>3 · Attention: what the last word looks at</h3>
-          <Bars label="Attention from the last position" rows={r.positions.map((p, i) => ({ label: `${i + 1} ${p.token}`, p: last.attention.weights[i]! }))} />
+          {attention && <Bars label="Attention from the last position" rows={r.positions.map((p, i) => ({ label: `${i + 1} ${p.token}`, p: last.attention.weights[i]! }))} />}
           <p className="slf__note">{attention
             ? `It adds ${fmt(brought)} to its number (${fmt(last.input[1]!)} on its own), so it now holds ${fmt(last.mixed[1]!)}.`
             : `Off: the last position keeps only its own number, ${fmt(last.input[1]!)}.`}</p>

@@ -15,8 +15,8 @@ predictChoices:
     reply: "Pick 4 layers and check the count under the chart."
 mechanisms: [depth]
 takeaway:
-  howItWorks: "Each layer works on the last layer’s output, so its folds multiply: two ReLU neurons per layer give 2, 4, 8, 16 pieces, while one wide layer adds only one bend per neuron."
-  so: "Depth lets a network build complex patterns from few parts, but it still has to learn them from data, so bigger isn’t automatically better."
+  howItWorks: "In this network each layer folds the last layer’s output again, doubling the number of straight pieces."
+  so: "For some patterns, stacking layers lets you use fewer neurons."
   sources: [goodfellow-bengio-courville-2016, montufar-2014]
 figure:
   number: "4.42"
@@ -65,17 +65,17 @@ terms: [Deep learning]
 
 [Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] Why not one very wide layer instead?
 
-Here every layer is the same two ReLU neurons from [Layers & activations](/fundamentals/f17-layers-activations/). Together they fold the numbers from 0 to 1 in half: 0 stays 0, 0.5 goes to 1, and 1 goes back to 0. The next layer folds that result again.
+Here every layer uses two ReLU neurons, the kind you met in [Layers & activations](/fundamentals/f17-layers-activations/). Together they make a triangle: 0 goes to 0, 0.5 goes to 1, and 1 goes back to 0. The next layer applies that same fold to the result. [@telgarsky-2016]
 
 <!-- figure -->
 
 <!-- step: Try it -->
 
-1. Pick 1, 2, 3, 4 and 5 layers. Count the peaks each time.
+1. Pick 1, 2, 3, 4 and 5 layers. Compare the number of straight pieces each time.
 2. Follow one input with the slider. Each layer’s output is the next layer’s input.
 
 <!-- step: Why depth helps -->
 
-Each fold doubles the straight pieces: 2, 4, 8, 16, 32. One layer of ReLU neurons on a single input can only bend once per neuron. To make 32 pieces in one layer, you’d need 31 neurons instead of 10. Researchers have proved that some patterns a deep network makes would need far more neurons in a single layer. [@montufar-2014] [@telgarsky-2016] [@goodfellow-bengio-courville-2016]
+Each fold doubles the straight pieces. Five layers with ten neurons total make 32 pieces. One layer with one input can bend at most once per ReLU neuron, so it would need at least 31 neurons for 32 pieces. Researchers have shown how stacking layers can save neurons for some patterns. [@montufar-2014] [@telgarsky-2016] [@goodfellow-bengio-courville-2016]
 
 We set these weights by hand. A real network has to find its weights by training, and a network that could draw a pattern may still fail to learn it from data. [@goodfellow-bengio-courville-2016]

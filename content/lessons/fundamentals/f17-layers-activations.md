@@ -68,15 +68,17 @@ terms: [Activation function]
 
 The neuron in [Neurons & weights](/fundamentals/f7-neurons-weights/) could only draw one straight line. A network stacks neurons in **layers**: the outputs of one layer become the inputs of the next. [@jurafsky-martin-slp]
 
-Here, layer 1 turns each point (x₁, x₂) into two hidden numbers. h₁ comes from x₁ + x₂ and h₂ from x₁ − x₂. Between the layers sits an [activation function](/cheat-sheet/#term-activation-function). ReLU keeps a positive number and turns a negative one into 0. Sigmoid squashes any number to between 0 and 1. The output neuron says yes when h₁ + h₂ is more than 1.2. [@google-mlcc-activation-functions]
+An [activation function](/cheat-sheet/#term-activation-function) changes a neuron’s weighted sum before passing it on. ReLU keeps positive numbers and replaces negative numbers with 0. Sigmoid maps its input to a number between 0 and 1. [@google-mlcc-activation-functions]
+
+In the figure, layer 1 adds and subtracts the two coordinates of each point, then applies your chosen activation. The output neuron adds the two results and says yes when the sum is more than 1.2. We picked the weights by hand.
 
 <!-- figure -->
 
 <!-- step: Try it -->
 
-1. With ReLU, look at the right panel. Points whose h is negative get pushed onto an edge. That’s a fold.
+1. With ReLU, look at the hidden-layer panel. A negative sum becomes 0, so the point moves onto an axis.
 2. The dashed line is straight in the right panel every time. See where it lands on the left.
-3. Drag the circled point and follow its numbers from z to the output.
+3. Move the circled point with the sliders or by dragging it. Follow its sums through to the output.
 
 <!-- step: Why it matters -->
 

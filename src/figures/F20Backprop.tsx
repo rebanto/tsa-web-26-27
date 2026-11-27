@@ -99,7 +99,7 @@ export function F20Backprop() {
         <button type="button" className="button" data-variant="quiet" onClick={() => { setNet(START); setX(START_INPUT); setSteps(0); }}>Start over</button>
       </div>
       <p className="slf__status" role="status">{steps === 0 ? "No steps yet." : `${steps} ${steps === 1 ? "step" : "steps"} taken. Loss now ${fmt(f.loss, 3)}.`}</p>
-      <div className="slf__controls">
+      <div className="slf__controls slf__results">
         <div className="field">
           <label className="field__label" htmlFor={`${id}-nudge`}>Nudge test: check one slope</label>
           <select id={`${id}-nudge`} className="input" value={nudge} onChange={(e) => setNudge(e.target.value as Param)}>
@@ -107,8 +107,9 @@ export function F20Backprop() {
           </select>
         </div>
         <p className="slf__readout mono">backprop {fmt(b.grad[nudge], 4)} · nudge ±0.001 {fmt(nudgeSlope(net, x, nudge), 4)}</p>
+        <p className="slf__note">The nudge estimates the slope. Near a ReLU corner it can differ from backprop.</p>
       </div>
-      <details className="disclosure">
+      <details className="disclosure slf__results">
         <summary>All nine numbers and their slopes</summary>
         <ScrollRegion label="Weights and slopes">
           <table className="table">

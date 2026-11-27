@@ -43,7 +43,7 @@ export function countPieces(f: (x: number) => number, n = 4096): number {
 /** The most pieces one hidden layer of `neurons` ReLU neurons can give a single input: one bend per neuron. */
 export const oneLayerMax = (neurons: number) => neurons + 1;
 
-/** Fewest neurons one hidden layer needs for `pieces` straight pieces. */
+/** Lower bound on neurons one hidden layer needs for `pieces` straight pieces. */
 export const oneLayerNeeds = (pieces: number) => pieces - 1;
 
 export interface Unit { a: number; b: number; c: number }

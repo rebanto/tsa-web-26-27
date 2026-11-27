@@ -26,15 +26,15 @@ export function F23ReplyScore({ tokens, verdict }: ReplyScoreProps) {
           <li key={i}><span>{showToken(t.token)}&nbsp;<span className="slf__note">{i < shown ? pct(t.p) : "?"}</span></span></li>
         ))}
       </ol>
-      <ul className="slb" aria-label="Chance of the whole reply so far">
+      <ul className="slb" aria-label="Product of recorded token chances">
         <li data-top={done || undefined}>
-          <span>{done ? "Whole reply" : shown === 0 ? "Start" : `First ${shown}`}</span>
+          <span>{done ? "All shown tokens" : shown === 0 ? "Start" : `First ${shown}`}</span>
           <span className="slb__track" aria-hidden="true"><span className="slb__fill" style={{ width: `${total * 100}%` }} /></span>
           <span className="slb__num mono">{pct(total)}</span>
         </li>
       </ul>
       <p className="slf__readout mono" aria-live="polite">
-        {shown === 0 ? "Nothing multiplied yet: 100%" : tokens.slice(0, shown).map((t) => pct(t.p)).join(" × ") + ` = ${pct(total)}`}
+        {shown === 0 ? "Start at 100% before multiplying any tokens." : tokens.slice(0, shown).map((t) => pct(t.p)).join(" × ") + ` ≈ ${pct(total)}`}
       </p>
       <div className="slf__buttons">
         <button type="button" className="button" data-variant="primary" disabled={done} onClick={() => setShown(shown + 1)}>Multiply the next token</button>

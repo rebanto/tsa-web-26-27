@@ -44,7 +44,11 @@ const slug = (title: string) => `${lesson.id}-${title.toLowerCase().replace(/[^a
           )}
           <figure class="sl__figure" aria-labelledby={`${lesson.id}-fig`}>
             <figcaption id={`${lesson.id}-fig`} class="sl__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}</figcaption>
-            <slot name="figure" />
+            {lesson.predict && lesson.predictChoices ? (
+              <fieldset class="sl__experiment" aria-label="Experiment controls" data-short-experiment={lesson.id} data-choice-count={lesson.predictChoices.length} disabled>
+                <slot name="figure" />
+              </fieldset>
+            ) : <slot name="figure" />}
             <noscript><p>Turn on JavaScript to change the inputs. The figure above shows its starting state.</p></noscript>
             {lesson.figure.howItWorks && <p class="sl__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
           </figure>
@@ -55,3 +59,20 @@ const slug = (title: string) => `${lesson.id}-${title.toLowerCase().replace(/[^a
   ))}
   <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="short" heading="Check yourself" lede="Answer from what the figure showed." />
 </article>
+
+<script>
+  import { readPrediction } from "../lesson/PredictChoice";
+
+  function unlockExperiments() {
+    for (const experiment of document.querySelectorAll<HTMLFieldSetElement>("[data-short-experiment]")) {
+      const choice = readPrediction(experiment.dataset.shortExperiment!);
+      if (choice !== null && Number.isInteger(choice) && choice >= 0 && choice < Number(experiment.dataset.choiceCount)) {
+        experiment.disabled = false;
+      }
+    }
+  }
+
+  unlockExperiments();
+  document.addEventListener("astro:page-load", unlockExperiments);
+  document.addEventListener("syw:predicted", unlockExperiments);
+</script>
