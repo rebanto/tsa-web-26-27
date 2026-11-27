@@ -45,12 +45,12 @@ export function graphNeighbors(id: string, edges: readonly GraphEdge[]): Set<str
 export function mechanismConnections({ nodes, edges }: ReturnType<typeof buildLessonGraph>) {
   const lessons = new Map(nodes.flatMap((node) => node.lesson ? [[node.id, node.lesson] as const] : []));
 
-  return MECHANISMS.map((mechanism) => {
+  return MECHANISMS.flatMap((mechanism) => {
     const id = `mechanism:${mechanism}`;
     const teachers = edges.filter((edge) => edge.relation === "teaches" && edge.target === id)
       .map((edge) => lessons.get(edge.source)!);
     const downstream = edges.filter((edge) => edge.relation === "applies" && edge.source === id)
       .map((edge) => lessons.get(edge.target)!);
-    return { mechanism, teachers, downstream };
+    return teachers.length || downstream.length ? [{ mechanism, teachers, downstream }] : [];
   });
 }

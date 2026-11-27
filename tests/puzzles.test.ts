@@ -25,6 +25,8 @@ import { cosine, countVectors } from "../src/figures/f8-embeddings";
 import { at, blank, filterById, windowAt } from "../src/figures/f9-convolution";
 import { finishSearch, MAZE_COLUMNS, manhattan, mazeFromRows } from "../src/figures/f10-search";
 import { table } from "../src/figures/f11-error-types";
+import { mean, matchingCards, tallyLabels, teachPerceptron } from "../src/figures/foundations-models";
+import { boxOverlap, meanBrightness, squaredDistance } from "../src/figures/vision-models";
 import { tokenizerEngine } from "../src/figures/tokenizer-engine";
 import tokenTax from "../src/fixtures/token-tax.json";
 
@@ -375,5 +377,57 @@ describe("puzzle records", () => {
     expect(actual.personalBests).toEqual([replay]);
     expect(await leaderboardProvider.getFriends("overall")).toEqual({ status: "coming-soon" });
     expect(await leaderboardProvider.getGlobal({ puzzleId: first.id })).toEqual({ status: "coming-soon" });
+  });
+});
+
+describe("F25–F31 puzzle answers", () => {
+  const nums = (text: string) => (text.replaceAll("−", "-").match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const lines = (id: string) => byId(id).context!.split("\n");
+
+  it("updates the perceptron the way the F25 figure does", () => {
+    const [bias, left, right] = nums(lines("teach-right-only-no")[0]!);
+    const next = teachPerceptron([bias!, left!, right!], [0, 1], 0);
+    expect(nums(chosen("teach-right-only-no"))).toEqual([next[0], next[2]]);
+  });
+
+  it("recounts the ticket labels with the F26 model", () => {
+    const tickets = Array.from(byId("flip-a-blue-keep").context!.matchAll(/(\d) (Blue|Orange) (Return|Keep)/g),
+      ([, n, color, label]) => ({ color: color as "Blue" | "Orange", label: (n === "2" || label === "Return" ? 1 : 0) as 0 | 1 }));
+    expect(tickets).toHaveLength(6);
+    const name = (color: "Blue" | "Orange") => tallyLabels(tickets, color).predictsYes ? "Return" : "Keep";
+    expect(chosen("flip-a-blue-keep")).toBe(`Blue: ${name("Blue")}. Orange: ${name("Orange")}.`);
+  });
+
+  it("uses the F27 decks for the drum puzzle", () => {
+    const { counts, total } = matchingCards("Drum");
+    expect(chosen("drum-from-mixed")).toBe(`${counts[1]!.count}/${total}`);
+  });
+
+  it("averages the bus waits before and after training", () => {
+    const [a, b, c] = nums(lines("predict-train-predict")[0]!);
+    const [added] = nums(byId("predict-train-predict").prompt);
+    expect(nums(chosen("predict-train-predict"))).toEqual([mean([a!, b!, c!]), mean([a!, b!, c!, added!])]);
+  });
+
+  it("finds the only 2 × 2 image with the same average brightness", () => {
+    const target = meanBrightness(nums(byId("same-average-picture").prompt).slice(-4));
+    const matches = byId("same-average-picture").interaction.options.filter(({ text }) => meanBrightness(nums(text)) === target);
+    expect(matches.map(({ text }) => text)).toEqual([chosen("same-average-picture")]);
+  });
+
+  it("ties the two squared distances", () => {
+    const [, avgA, avgB, test] = lines("closer-average")[1]!.split(/[A-Z][a-z]+(?: [AB])?: /).map(nums);
+    const a = squaredDistance(test!, avgA!);
+    const b = squaredDistance(test!, avgB!);
+    expect(chosen("closer-average")).toBe(a === b ? "A tie" : a < b ? "Average A" : "Average B");
+  });
+
+  it("scores the shifted box with the F31 overlap function", () => {
+    const [col, row, width, height, guessCol, guessRow] = nums(byId("shifted-box-score").context!);
+    const { shared, combined } = boxOverlap(
+      { x: col!, y: row!, width: width!, height: height! },
+      { x: guessCol!, y: guessRow!, width: width!, height: height! },
+    );
+    expect(chosen("shifted-box-score")).toBe(`${shared}/${combined}`);
   });
 });

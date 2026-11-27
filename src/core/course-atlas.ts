@@ -23,7 +23,7 @@ const course = (id: string, title: string, parentId: string, goal: string, ...le
 
 /** Planned courses have no invented lesson route, estimated time or completion. */
 export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
-  course("foundations", "AI Foundations", ATLAS_ROOT, "Compare rule-based and learned systems through working examples.", "f1-rules-learned-eras"),
+  course("foundations", "AI Foundations", ATLAS_ROOT, "Compare rule-based and learned systems through working examples."),
   course("machine-learning", "Machine Learning", ATLAS_ROOT, "Follow a model from examples through training to new predictions."),
   course("neural-networks", "Neural Networks", ATLAS_ROOT, "Build an intuition for networks of adjustable weights."),
   course("language-ai", "Language AI", ATLAS_ROOT, "Investigate how models turn text into predictions."),
@@ -31,11 +31,11 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("search-planning", "Search & Planning", ATLAS_ROOT, "Compare ways of finding a path and choosing an action."),
   course("evaluation", "AI Evaluation", ATLAS_ROOT, "Design tests that reveal what a model can and cannot do."),
 
-  course("rules", "Rules & learned behavior", "foundations", "Decide when an explicit rule or a learned pattern fits a problem."),
-  course("history", "A playable history of AI", "foundations", "Experiment with historical approaches and inspect their limitations."),
-  course("data", "Data & examples", "foundations", "Choose useful examples and describe what their labels mean."),
-  course("probability", "Probability & uncertainty", "foundations", "Use probabilities to describe uncertain predictions."),
-  course("training-inference", "Training & inference", "foundations", "Distinguish changing a model from using it."),
+  course("rules", "Rules & learned behavior", "foundations", "Decide when an explicit rule or a learned pattern fits a problem.", "f1-rules-learned-eras"),
+  course("history", "A playable history of AI", "foundations", "Experiment with historical approaches and inspect their limitations.", "f25-early-ai"),
+  course("data", "Data & examples", "foundations", "Choose useful examples and describe what their labels mean.", "f26-training-labels"),
+  course("probability", "Probability & uncertainty", "foundations", "Use probabilities to describe uncertain predictions.", "f27-probability"),
+  course("training-inference", "Training & inference", "foundations", "Distinguish changing a model from using it.", "f28-training-inference"),
 
   course("supervised", "Supervised Learning", "machine-learning", "Introduce learning from labeled examples."),
   course("unsupervised", "Unsupervised Learning", "machine-learning", "Introduce finding structure without target labels."),
@@ -68,21 +68,21 @@ export const FUNDAMENTALS_COURSES: AtlasCourse[] = [
   course("sampling", "Sampling & temperature", "transformers", "Compare ways to select a token from output probabilities.", "f5-temperature"),
   course("hallucinations", "Hallucinations", "language-ai", "Distinguish plausible generated text from supported claims."),
 
-  course("pixels", "Pixels & features", "computer-vision", "Change an image and inspect the information represented by its pixels."),
-  course("image-classification", "Image Classification", "computer-vision", "Compare image predictions against labeled test examples."),
+  course("pixels", "Pixels & features", "computer-vision", "Change an image and inspect the information represented by its pixels.", "f29-pixel-values"),
+  course("image-classification", "Image Classification", "computer-vision", "Compare image predictions against labeled test examples.", "f30-image-classification"),
   course("convolution", "Convolution", "computer-vision", "Slide a filter across an image and inspect its output.", "f9-pixels-convolution"),
-  course("object-detection", "Object Detection", "computer-vision", "Distinguish assigning an image label from locating objects."),
+  course("object-detection", "Object Detection", "computer-vision", "Distinguish assigning an image label from locating objects.", "f31-object-detection"),
 
   course("search", "Search algorithms", "search-planning", "Compare strategies for exploring possible solutions.", "f10-search"),
-  course("heuristics", "Heuristics", "search", "Test how an estimate changes a search's choices."),
-  course("planning", "Planning", "search-planning", "Construct a sequence of actions toward a goal."),
-  course("game-search", "Game trees", "search-planning", "Explore choices and responses in a small game."),
+  course("heuristics", "Heuristics", "search", "Test how an estimate changes a search's choices.", "f32-heuristics"),
+  course("planning", "Planning", "search-planning", "Construct a sequence of actions toward a goal.", "f33-planning"),
+  course("game-search", "Game trees", "search-planning", "Explore choices and responses in a small game.", "f34-game-trees"),
 
-  course("validation", "Validation & test sets", "evaluation", "Separate model development from evidence about new examples."),
-  course("overfitting", "Overfitting & generalization", "evaluation", "Compare training performance with performance on unseen examples."),
+  course("validation", "Validation & test sets", "evaluation", "Separate model development from evidence about new examples.", "f35-validation"),
+  course("overfitting", "Overfitting & generalization", "evaluation", "Compare training performance with performance on unseen examples.", "f36-overfitting"),
   course("metrics", "Accuracy & error types", "evaluation", "Compare mistakes that an overall accuracy can hide.", "f11-error-types"),
-  course("data-leakage", "Data leakage", "validation", "Find information that would not be available at prediction time."),
-  course("robustness", "Robustness", "evaluation", "Test how a model behaves when the inputs change."),
+  course("data-leakage", "Data leakage", "validation", "Find information that would not be available at prediction time.", "f37-data-leakage"),
+  course("robustness", "Robustness", "evaluation", "Test how a model behaves when the inputs change.", "f38-robustness"),
 ];
 
 export function courseChildren(id: string, courses = FUNDAMENTALS_COURSES): AtlasCourse[] {

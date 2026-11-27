@@ -1,0 +1,47 @@
+---
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import { PredictChoice } from "../lesson/PredictChoice";
+import DetailsLink from "../lesson/DetailsLink.astro";
+import LessonEnd from "./LessonEnd.astro";
+import { lessonSteps } from "./lesson-parts";
+import "../../styles/fundamentals-lessons.css";
+import "../../styles/short-lesson.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+const { lesson, all, url, previous, next } = Astro.props;
+const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+---
+
+<article class="lesson short-lesson" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
+  <div class="short-lesson__body">
+    <h1>{lesson.title}</h1>
+    {steps.map((step) => (
+      <>
+        {step.title && <h2>{step.title}</h2>}
+        {step.before && <div class="fx-prose" set:html={step.before} />}
+        {step.figure && (
+          <>
+            {lesson.predict && (lesson.predictChoices
+              ? <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+              : <p class="callout"><strong>Predict.</strong> {lesson.predict}</p>
+            )}
+            <figure class="short-lesson__figure">
+              <figcaption>Fig. {lesson.figure.number} · {lesson.figure.title}</figcaption>
+              <slot name="figure" />
+              <p><DetailsLink to="details-how">How this works</DetailsLink></p>
+            </figure>
+          </>
+        )}
+        {step.after && <div class="fx-prose" set:html={step.after} />}
+      </>
+    ))}
+  </div>
+  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Check what you learned" />
+</article>
