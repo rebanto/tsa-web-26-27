@@ -251,11 +251,11 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
   }
 
   return (
-    <div data-ui className="flex scroll-mt-[calc(var(--header-h)+0.75rem)] flex-col gap-6" ref={root} data-phase={phase}>
+    <div data-ui className="flex max-w-[42rem] scroll-mt-[calc(var(--header-h)+0.75rem)] flex-col gap-6" ref={root} data-phase={phase}>
       <p className="sr-only" aria-live="polite">{announcement}</p>
 
       {phase === "intro" && (
-        <section className={cn(cardClass.root, "max-w-[42rem]")} aria-labelledby="hoa-intro-title">
+        <section className={cardClass.root} aria-labelledby="hoa-intro-title">
           <h2 id="hoa-intro-title" className={cardClass.title}>How to play</h2>
           <p className="text-muted-foreground">
             Read each text and guess who wrote it. A round has up to {ROUND_SIZE} texts. After each guess you see the real source.
@@ -347,12 +347,12 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
             )}
           </article>
 
-          <div className="sticky bottom-[calc(var(--tab-bar-h,0px)+0.75rem)] z-10">
+          <div className="sticky bottom-[calc(var(--tab-bar-h,0px)+0.75rem)] z-10 rounded-xl shadow-float min-[900px]:static min-[900px]:shadow-none">
             {!revealed ? (
               <div className="grid grid-cols-2 gap-3" role="group" aria-label="Who wrote this text?">
                 {(["human", "ai"] as const).map((choice) => (
                   <button key={choice} type="button" onClick={() => guess(choice)}
-                    className="flex h-14 items-center justify-center gap-2 rounded-xl border border-border-strong bg-card text-lg font-bold text-foreground shadow-float transition-[background-color,scale] duration-[120ms] ease-out hover:bg-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                    className="flex h-14 items-center justify-center gap-2 rounded-xl border border-border-strong bg-card text-lg font-bold text-foreground transition-[background-color,scale] duration-[120ms] ease-out hover:bg-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                     {choice === "human" ? <User aria-hidden="true" className="size-5" /> : <Bot aria-hidden="true" className="size-5" />}
                     {LABEL[choice]}
                     <kbd aria-hidden="true" className="hidden pointer-fine:inline-grid">{choice === "human" ? "H" : "A"}</kbd>
@@ -360,7 +360,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
                 ))}
               </div>
             ) : (
-              <button type="button" ref={nextRef} onClick={advance} className={cn(buttonVariants({ size: "lg" }), "w-full shadow-float")}>
+              <button type="button" ref={nextRef} onClick={advance} className={cn(buttonVariants({ size: "lg" }), "w-full")}>
                 {index + 1 >= round.length ? "See results" : "Next text"}
                 <ArrowRight aria-hidden="true" />
               </button>
