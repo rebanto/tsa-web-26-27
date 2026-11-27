@@ -1,0 +1,94 @@
+---
+import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
+import { recordedOutput } from "../core/recorded";
+import { GOLF_SPECS, golfRound, type Hole } from "./t2-golf";
+
+const prompts = GOLF_SPECS.map((spec) => {
+  const capture = recordedOutput(spec.id);
+  return {
+    capture,
+    name: spec.name,
+    characters: [...capture.prompt].length,
+    hits: golfRound(spec, capture).holes,
+  };
+});
+const targets: { title: string; need: Hole[] }[] = [
+  { title: "Find x and show the solving steps", need: ["steps"] },
+  { title: "Show the steps and check x by substitution", need: ["steps", "check"] },
+];
+---
+
+<div class="recorded-golf">
+  {targets.map(({ title, need }, index) => {
+    const options = prompts.map((item) => ({ ...item, hit: need.every((hole) => item.hits[hole].hit) }));
+    const best = Math.min(...options.filter(({ hit }) => hit).map(({ characters }) => characters));
+    return (
+      <section data-golf-round data-best={best} aria-labelledby={`golf-target-${index}`}>
+        <h3 id={`golf-target-${index}`}>{title}</h3>
+        {options.map(({ capture, name, characters, hit }) => (
+          <div class="recorded-golf__option">
+            <p class="mono">{capture.prompt}</p>
+            <button type="button" class="button" aria-pressed="false" data-golf-pick data-score={characters}
+              data-hit={String(hit)} data-name={name} hidden>Pick {name} · {characters} characters</button>
+            <p role="status" data-golf-status></p>
+            <details class="disclosure" data-golf-reply>
+              <summary>{name} reply · {hit ? "Meets goal" : "Misses goal"}<noscript> · {characters} characters</noscript></summary>
+              <ProvenanceCard output={capture} />
+            </details>
+          </div>
+        ))}
+      </section>
+    );
+  })}
+</div>
+
+<script>
+  for (const round of document.querySelectorAll<HTMLElement>("[data-golf-round]")) {
+    const buttons = [...round.querySelectorAll<HTMLButtonElement>("[data-golf-pick]")];
+    const replies = [...round.querySelectorAll<HTMLDetailsElement>("[data-golf-reply]")];
+    const statuses = [...round.querySelectorAll<HTMLElement>("[data-golf-status]")];
+    for (const reply of replies) reply.hidden = true;
+    for (const [index, button] of buttons.entries()) {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        const { name, hit, score } = button.dataset;
+        const best = Number(round.dataset.best);
+        buttons.forEach((choice) => choice.setAttribute("aria-pressed", String(choice === button)));
+        replies.forEach((reply) => {
+          reply.hidden = false;
+          reply.open = false;
+        });
+        const status = statuses[index];
+        if (!status) return;
+        statuses.forEach((item) => { if (item !== status) item.textContent = ""; });
+        if (hit === "false") {
+          status.textContent = `${name}: ${score} characters. The reply misses the goal. The shortest match takes ${best} characters.`;
+        } else if (Number(score) === best) {
+          status.textContent = `${name}: ${score} characters. That's the shortest match.`;
+        } else {
+          status.textContent = `${name}: ${score} characters. The reply meets the goal. The shortest match takes ${best} characters.`;
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .recorded-golf section + section {
+    border-block-start: var(--hairline);
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
+  }
+
+  .recorded-golf__option {
+    margin-block: var(--space-3);
+  }
+
+  .recorded-golf__option > p {
+    margin-block-end: var(--space-2);
+  }
+
+  [data-golf-status]:empty {
+    margin: 0;
+  }
+</style>
