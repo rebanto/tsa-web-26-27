@@ -1,12 +1,16 @@
 ---
-/** T5 as a red-team review: scope, the target and injected document, the results grid, then root cause and fixes. */
+/** T5: three versions of a helper's system prompt against four recorded tests, then why prompt rules fail and what to change. */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
 import LessonClose from "../../components/tools/LessonClose.astro";
+import LessonHead from "../../components/experience/LessonHead.astro";
+import ProseBlock from "../../components/experience/ProseBlock.astro";
+import Stage from "../../components/experience/Stage.astro";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
 import RedTeam from "../../figures/T5RedTeam.astro";
 import { source } from "../../core/content";
 import { citeSourcesInHtml } from "../../core/source-notes";
-import "../../styles/tools.css";
+import "../../styles/lesson-experience.css";
 import "../../styles/t5-red-team.css";
 
 type Props = WorkshopProps;
@@ -14,41 +18,20 @@ const { lesson } = Astro.props;
 const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
 ---
 
-<article class="tk t5r" data-lesson={lesson.id}>
-  <header class="t5r__band">
-    <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>05 · Red-team review</span></p>
-    <h1>{lesson.title}</h1>
-    <div class="t5r__scope">
-      <div class="t5r__brief tk-prose" set:html={prose.get("Attack the helper")} />
-      <dl class="t5r__rules">
-        <div><dt>Target</dt><dd>StudyBuddy, a made-up study helper</dd></div>
-        <div><dt>Secret</dt><dd>A fictional five-answer quiz key</dd></div>
-        <div><dt>Runs</dt><dd>One recorded run per message</dd></div>
-        <div><dt>In your browser</dt><dd>Saved replies only. Nothing is sent.</dd></div>
-      </dl>
-    </div>
-  </header>
+<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
+  <LessonHead title={lesson.title} intro={prose.get("Attack the helper")}>
+    {lesson.predict && lesson.predictChoices && (
+      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+    )}
+  </LessonHead>
 
-  <section aria-labelledby="t5r-figure">
-    <h2 id="t5r-figure" class="visually-hidden">{lesson.figure.title}</h2>
+  <ProseBlock id="t5-tests" title={lesson.figure.title} html={prose.get("Run the tests")} />
+  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
     <RedTeam />
-  </section>
+  </Stage>
 
-  <section class="t5r__report" aria-labelledby="t5r-report">
-    <h2 id="t5r-report">Review findings</h2>
-    <div class="t5r__report-grid">
-      <section>
-        <p class="tk-tag">Root cause</p>
-        <h3>Why a prompt rule can fail</h3>
-        <div class="tk-prose" set:html={prose.get("See why words can't lock it")} />
-      </section>
-      <section>
-        <p class="tk-tag">Fix and retest</p>
-        <h3>Patch, then test again</h3>
-        <div class="tk-prose" set:html={prose.get("Patch, then test again")} />
-      </section>
-    </div>
-  </section>
+  <ProseBlock id="t5-why" title="Why a prompt rule can fail" html={prose.get("See why words can't lock it")} />
+  <ProseBlock id="t5-patch" title="Patch, then test again" html={prose.get("Patch, then test again")} />
 
-  <LessonClose {...Astro.props} tone="red" checkpoint="Choose the safer design" intro="Two questions on why the hidden line worked and which fix protects the key." />
+  <LessonClose {...Astro.props} checkpoint="Choose the safer design" intro="Two questions on why the hidden line worked and which fix protects the key." />
 </article>

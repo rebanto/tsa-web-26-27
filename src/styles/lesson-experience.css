@@ -1,0 +1,183 @@
+/*
+ * Tools and Ethics lessons (src/experiences/tools, src/experiences/ethics).
+ * The page itself is built from utilities (src/components/experience/*); this
+ * file holds only what utilities can't reach: the pieces the React islands
+ * share (ruling cards, what-would-you-do choices) and the stage pacing hook.
+ * Each figure's own look lives next to it (t1-matchmaker.css, e2-consent.css …).
+ */
+
+/* Figures open in a worked state on the sunk stage. */
+.xp-stage {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.xp-stage > * {
+  min-width: 0;
+}
+
+/* A quiet group label inside a figure: sentence case, never small caps. */
+.xp-label {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+/* A card on the stage: one level only, never a card inside a card. */
+.xp-card {
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 640px) {
+  .xp-card {
+    padding: 1.25rem;
+  }
+}
+
+/* ---- The prediction (PredictChoice), under the intro ---- */
+.xp-predict {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background: var(--muted);
+}
+@media (min-width: 640px) {
+  .xp-predict {
+    padding: 1.25rem;
+  }
+}
+.xp-predict .predict__choices {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.xp-predict .predict__question {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.xp-predict .predict__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--tap);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color var(--duration-1) var(--ease-out), background-color var(--duration-1) var(--ease-out);
+}
+.xp-predict .predict__choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.xp-predict .predict__choice:hover {
+  border-color: var(--input);
+}
+.xp-predict .predict__choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+.xp-predict .predict__choice:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.xp-predict .predict__choices:disabled .predict__choice {
+  cursor: default;
+}
+.xp-predict .predict__choices:disabled .predict__choice:not(:has(input:checked)) {
+  color: var(--muted-foreground);
+}
+.xp-predict .predict__reply {
+  margin: 0.75rem 0 0;
+}
+.xp-predict .predict__reply:not([data-shown]) {
+  display: none;
+}
+
+/* ---- Rulings (CaseRuling) ---- */
+.case-rulings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.case-rulings .check-card + .check-card {
+  margin-top: 0;
+}
+.case-ruling {
+  scroll-margin-top: 5rem;
+}
+
+/* ---- What would you do (ChoiceReply, never graded) ---- */
+.choice-reply__set {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice-reply__prompt {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.choice-reply__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--tap);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color var(--duration-1) var(--ease-out), background-color var(--duration-1) var(--ease-out);
+}
+.choice-reply__option input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.choice-reply__option:hover {
+  border-color: var(--input);
+}
+.choice-reply__option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+.choice-reply__option:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.choice-reply__reply {
+  margin: 0.75rem 0 0;
+}
+.choice-reply__reply:not([data-shown]) {
+  margin: 0;
+}
+.choice-reply__hint {
+  color: var(--muted-foreground);
+}
+
+/* One-stage-at-a-time cases (E2, E3): hidden stages stay out of the way. */
+[data-stage-hidden] {
+  display: none !important;
+}

@@ -60,22 +60,26 @@ terms: [Hallucination, Token]
 
 <!-- step: Inspect the answer -->
 
-You're making a slide about Neptune. A model gives you a discovery year, a moon count and four references. Find evidence you could show to your class. We recorded the answer from Qwen2.5-7B-Instruct on our computer with no web lookup.[@qwen25-7b-instruct]
+You're making a slide about Neptune. A model gives you a discovery year, a moon count and four references. Can you find evidence to show your class? We recorded the answer from Qwen2.5-7B-Instruct on our own computer, with no web lookup.[@qwen25-7b-instruct]
+
+<!-- step: Stamp each claim -->
 
 1. **Tap an underlined claim** and read its evidence.
-2. **Stamp the claim.** Pick **Verified** if the evidence backs it up, **Made up** if the evidence contradicts it, or **Unsupported** if you still can't tell.
-3. **Reveal the verdict.** Then try another claim.
+2. **Stamp it.** Pick **Verified** if the evidence backs it, **Made up** if the evidence contradicts it, or **Unsupported** if you still can't tell.
+3. **Reveal the verdict.** Then try the next claim.
 
 <!-- figure -->
 
 <!-- step: Explain why it sounds right -->
 
-A model uses probabilities to generate one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by "new moons" fits the pattern of a science explanation. A bibliography follows familiar patterns too. A detail can follow a pattern and still be false. That's a [hallucination](/cheat-sheet/#term-hallucination).
+A model uses probabilities to generate one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] After a sentence about a flyby, a number followed by "new moons" fits the pattern of a science explanation. A bibliography follows familiar patterns too.
+
+A detail can follow a pattern and still be false. That's a [hallucination](/cheat-sheet/#term-hallucination).
 
 <!-- step: Verify a source -->
 
-A dead link alone can't tell you whether a cited work ever existed. Even an official link can take you to a page that has nothing to say about the claim.
+A dead link alone can't tell you whether a cited work ever existed. Even an official link can lead to a page that says nothing about the claim.
 
-Pick one detail your schoolwork depends on. Open the source and find the passage about the same event. Write down what you checked so you can find it again.
+Pick one detail your schoolwork depends on. Open the source and find the passage about that same event. Write down what you checked so you can find it again.
 
 In the [Air Canada case](/ethics/e3-air-canada/), a chatbot's claim about a fare refund became evidence in a dispute.[@moffatt-v-air-canada-2024]

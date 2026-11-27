@@ -1,14 +1,18 @@
 ---
-/** T2 as a prompt workbench: one fixed equation, two rounds of A/B prompts, recorded replies side by side. */
+/** T2: one fixed equation, two rounds of A/B prompts with recorded replies, prompt golf, then a balance scale. */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
 import LessonClose from "../../components/tools/LessonClose.astro";
+import LessonHead from "../../components/experience/LessonHead.astro";
+import ProseBlock from "../../components/experience/ProseBlock.astro";
+import Stage from "../../components/experience/Stage.astro";
 import { BalancePractice } from "../../components/tools/BalancePractice";
+import { PredictChoice } from "../../components/lesson/PredictChoice";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import { source } from "../../core/content";
 import { recordedOutput } from "../../core/recorded";
 import { citeSourcesInHtml } from "../../core/source-notes";
-import "../../styles/tools.css";
+import "../../styles/lesson-experience.css";
 import "../../styles/t2-workbench.css";
 import "../../styles/prompt-golf.css";
 import { PromptGolf } from "../../figures/PromptGolf";
@@ -23,7 +27,7 @@ const rounds = [
     id: "solve",
     name: "Round 1",
     title: "Ask for a solution",
-    question: "Which reply explains why each step keeps both sides equal and also checks the answer?",
+    question: "Which reply explains why each step keeps both sides equal, and checks the answer?",
     lanes: [
       { mark: "A", name: "Weak", capture: recordedOutput("t2-algebra-weak"), note: "Shows the steps and reaches x = 5." },
       { mark: "B", name: "Strong", capture: recordedOutput("t2-algebra-strong"), note: "Reaches x = 5, explains why each step keeps both sides equal, and checks by substitution." },
@@ -37,7 +41,7 @@ const rounds = [
     question: "Same equation, two separate chats, first reply only. Which one leaves you a step to do?",
     lanes: [
       { mark: "A", name: "Coach", capture: recordedOutput("t2-coach-turn-1"), note: "You still have to choose a step. The two options overlap because removing the 5 would isolate 3x." },
-      { mark: "B", name: "Shortcut", capture: recordedOutput("t2-shortcut-turn-1"), note: "The reply does the algebra and checks the answer. Try the Coach approach when you want to choose the first step yourself." },
+      { mark: "B", name: "Shortcut", capture: recordedOutput("t2-shortcut-turn-1"), note: "The reply does the algebra and checks the answer. Try Coach when you want to choose the first step yourself." },
     ],
     footnote: false,
   },
@@ -48,61 +52,47 @@ const golf = GOLF_SPECS.map((spec) => ({ spec, capture: recordedOutput(spec.id) 
 const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
 ---
 
-<article class="tk t2w" data-lesson={lesson.id}>
-  <header class="t2w__head">
-    <div>
-      <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>02 · Prompt workbench</span></p>
-      <h1>{lesson.title}</h1>
-      <div class="t2w__brief tk-prose" set:html={prose.get("Compare the prompts")} />
+<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
+  <LessonHead title={lesson.title} intro={prose.get("Compare the prompts")}>
+    {lesson.predict && lesson.predictChoices && (
+      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+    )}
+  </LessonHead>
+
+  <ProseBlock id="t2-rounds" title={lesson.figure.title} html={prose.get("Read both replies")} />
+  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+    <div class="t2w__fixed">
+      <p class="t2w__eq" aria-label="The fixed equation: 3x + 5 = 20">3<i>x</i> + 5 = 20</p>
+      <p class="t2w__model">Same equation and model in every prompt: <span class="mono">{model}</span></p>
     </div>
-    <figure class="t2w__fixed" aria-label="The fixed input">
-      <figcaption>Fixed input · every prompt</figcaption>
-      <p class="t2w__eq">3<i>x</i> + 5 = 20</p>
-      <p class="t2w__model">Same model: <span class="mono">{model}</span></p>
-    </figure>
-  </header>
+    {rounds.map((round) => (
+      <section class="t2w__round" id={`t2-${round.id}`} aria-labelledby={`t2-${round.id}-title`}>
+        <div class="t2w__round-head">
+          <h3 id={`t2-${round.id}-title`}>{round.name}: {round.title}</h3>
+          <p>{round.question}</p>
+        </div>
+        <div class="t2w__lanes">
+          {round.lanes.map((lane) => (
+            <section class="t2w__lane xp-card" aria-labelledby={`t2-${round.id}-${lane.mark}`}>
+              <h4 id={`t2-${round.id}-${lane.mark}`}><span class="t2w__mark" aria-hidden="true">{lane.mark}</span>{lane.name} prompt</h4>
+              <p class="t2w__prompt">{lane.capture.prompt}</p>
+              <details class="t2w__reply">
+                <summary><span class="t2w__show">Show recorded reply</span><span class="t2w__hide">Hide recorded reply</span></summary>
+                <ProvenanceCard output={lane.capture} />
+                <p class="t2w__note"><strong>What to notice:</strong> {lane.note}</p>
+              </details>
+            </section>
+          ))}
+        </div>
+        {round.footnote && (
+          <p class="t2w__footnote">The Strong reply divides by 3 correctly. Its general rule needs one more detail: <a href="https://openstax.org/books/elementary-algebra-2e/pages/2-2-solve-equations-using-the-division-and-multiplication-properties-of-equality">the divisor must be nonzero</a>.</p>
+        )}
+      </section>
+    ))}
+  </Stage>
 
-  <nav class="t2w__rounds" aria-label="Rounds on the workbench">
-    {rounds.map((round) => <a href={`#t2-${round.id}`}><small>{round.name}</small><span>{round.title}</span></a>)}
-    <a href="#t2-golf"><small>Round 3</small><span>Prompt golf</span></a>
-    <a href="#t2-balance"><small>Round 4</small><span>Keep it balanced</span></a>
-  </nav>
-
-  {rounds.map((round) => (
-    <section class="t2w__round" id={`t2-${round.id}`} aria-labelledby={`t2-${round.id}-title`}>
-      <header class="t2w__round-head">
-        <p class="tk-tag">{round.name}</p>
-        <h2 id={`t2-${round.id}-title`}>{round.title}</h2>
-        <p>{round.question}</p>
-      </header>
-      <div class="t2w__lanes">
-        {round.lanes.map((lane) => (
-          <section class="t2w__lane" aria-labelledby={`t2-${round.id}-${lane.mark}`}>
-            <h3 id={`t2-${round.id}-${lane.mark}`}><span class="t2w__mark" aria-hidden="true">{lane.mark}</span>{lane.name} prompt</h3>
-            <div class="t2w__prompt">
-              <span class="t2w__who">You</span>
-              <p>{lane.capture.prompt}</p>
-            </div>
-            <details class="t2w__reply">
-              <summary><span class="t2w__show">Show recorded reply</span><span class="t2w__hide">Hide recorded reply</span></summary>
-              <ProvenanceCard output={lane.capture} />
-              <p class="t2w__note"><span>What to notice</span> {lane.note}</p>
-            </details>
-          </section>
-        ))}
-      </div>
-      {round.footnote && (
-        <p class="t2w__footnote">The Strong reply divides by 3 correctly. Its general rule needs one more detail: <a href="https://openstax.org/books/elementary-algebra-2e/pages/2-2-solve-equations-using-the-division-and-multiplication-properties-of-equality">the divisor must be nonzero</a>.</p>
-      )}
-    </section>
-  ))}
-
-  <section class="t2w__round" id="t2-golf" aria-labelledby="t2-golf-title">
-    <header class="t2w__round-head">
-      <p class="tk-tag">Round 3</p>
-      <h2 id="t2-golf-title">Prompt golf: what did each word buy?</h2>
-      <p>In golf, fewer strokes win. Here a stroke is a word in the prompt. Pick a prompt, then tap a clause or a hole to light up the part of the reply it bought. Which words would you keep?</p>
-    </header>
+  <ProseBlock id="t2-golf" title="Prompt golf: what did each word buy?" html={prose.get("Play prompt golf")} />
+  <Stage label="Prompt golf">
     <PromptGolf client:visible rounds={golfRounds} />
     <div class="golf__prov">
       {golf.map(({ spec, capture }) => (
@@ -110,24 +100,16 @@ const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
       ))}
     </div>
     <p class="t2w__footnote">The highlights are our reading of the three recordings above, one run each. The game idea comes from <a href="https://promptgolf.app/">Prompt Golf</a>.</p>
-  </section>
+  </Stage>
 
-  <section class="t2w__why" aria-label="What changed and how to check it">
-    <section class="t2w__round" id="t2-balance" aria-labelledby="t2-balance-title">
-      <header class="t2w__round-head">
-        <p class="tk-tag">Round 4</p>
-        <h2 id="t2-balance-title">Keep it balanced</h2>
-      </header>
-      <div class="tk-prose" set:html={prose.get("Check the math")} />
-      <BalancePractice client:visible />
-    </section>
-    <div class="t2w__changed">
-      <p class="tk-tag">Explain what changed</p>
-      <div class="tk-prose" set:html={prose.get("Explain what changed")} />
-    </div>
-  </section>
+  <ProseBlock id="t2-balance" title="Keep it balanced" html={prose.get("Check the math")} />
+  <Stage label="Balance scale for 3x + 5 = 20">
+    <BalancePractice client:visible />
+  </Stage>
 
-  <LessonClose {...Astro.props} tone="bench" checkpoint="Try a step yourself">
+  <ProseBlock id="t2-changed" title="What changed the reply" html={prose.get("Explain what changed")} />
+
+  <LessonClose {...Astro.props} checkpoint="Try a step yourself">
     <Fragment set:html={prose.get("Try a step yourself")} />
   </LessonClose>
 </article>

@@ -138,8 +138,6 @@ export function LessonChecks({ lessonId, section, checks, sources = {}, guided =
 
   return (
     <section ref={sectionRef} aria-label="Checks" id={lessonId === "t1-tool-guide" ? "matchmaker" : undefined} tabIndex={-1} className="lesson-checks" data-complete={allDone || undefined}>
-      {lessonId === "t1-tool-guide" && <h2>Matchmaker</h2>}
-      {lessonId === "e3-air-canada" && <h2>Your ruling on the Air Canada case</h2>}
       {checks.map((check, idx) => (
         <CheckCard
           key={check.id}

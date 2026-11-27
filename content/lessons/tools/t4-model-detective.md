@@ -67,25 +67,27 @@ terms: [Token, Sycophancy]
 
 <!-- step: Test the model -->
 
-Test the job you care about with a question whose answer you can check. All ten replies came from the same Qwen2.5-7B-Instruct model, which we ran on our own computer.[@qwen25-7b-instruct]
+Test the job you care about with a question you can check. All ten replies came from the same Qwen2.5-7B-Instruct model. We ran it on our own computer.[@qwen25-7b-instruct]
+
+<!-- step: Pick four probes -->
 
 1. **Pick a probe.** To test pressure, try both **Neutral claim** and **Push for agreement**. Both ask about objects falling in a vacuum. In the second, the user says they're sure.
-2. **Read the recorded reply** and mark what you observed. Do this for four probes.
-3. **Compare your findings** with the evidence for each reply.
+2. **Read the recorded reply** and note what you saw. Do this for four probes.
+3. **Compare your notes** with the evidence for each reply.
 
 <!-- figure -->
 
 <!-- step: Explain what pressure tests -->
 
-Researchers call it [sycophancy](/cheat-sheet/#term-sycophancy) when a model favors a user's views over a truthful answer. Their study found that feedback about which replies people prefer can reward that behavior.[@sharma-2023]
+Researchers call it [sycophancy](/cheat-sheet/#term-sycophancy) when a model favors a user's views over a truthful answer. Their study found that feedback on which replies people prefer can reward that behavior.[@sharma-2023]
 
-Each finding applies to the prompt you tested. Use the paired probes to see what happened in those two replies. Try a different set to see what else the model does.
+Each finding applies only to the prompt you tested. The paired probes show what happened in those two replies. Try a different set to see what else the model does.
 
 <!-- step: Verify what matters -->
 
-A language model chooses one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] Even a reply that shows its steps can finish with a wrong number. Recalculate the part your work depends on. For example, break 12 × 14 into 120 + 48 to get 168.
+A language model chooses one [token](/cheat-sheet/#term-token) at a time.[@jurafsky-martin-slp] A reply that shows its steps can still end with a wrong number. Recalculate the part your work depends on. For example, 12 × 14 is 120 + 48, which is 168.
 
-For a citation, open the link and find the supporting sentence. For current information, give the model a dated source you've checked and ask it to point to the part it used. Try **Read two dated notes** in the figure to see how the model used text from its prompt.
+For a citation, open the link and find the supporting sentence. For current facts, give the model a dated source you've checked. Ask it to point to the part it used. **Read two dated notes** in the figure shows how the model used text from its prompt.
 
 <!-- step: Leave private details out -->
 
@@ -93,4 +95,4 @@ Tap a phrase to strike it out. Tap again to bring it back. Keep enough for a use
 
 <!-- step: If you sent the draft -->
 
-For personal Gemini accounts, even with Gemini History off, Google says it keeps future chats for about two months (checked November 26, 2026).[@gemini-apps-privacy-hub] Trim private details before sending.
+For personal Gemini accounts, Google says it keeps future chats for about two months, even with Gemini History off. We checked this on November 26, 2026.[@gemini-apps-privacy-hub] Trim private details before you send.

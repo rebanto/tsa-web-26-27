@@ -1,95 +1,100 @@
 /* T2 Prompt golf (src/figures/PromptGolf.tsx). Phones: one column. From 900px: prompt beside reply. */
-.golf { display: grid; gap: var(--space-4); }
+.golf { display: grid; gap: 1rem; }
 .golf__label {
-  margin: 0 0 var(--space-2);
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
+  margin: 0 0 0.5rem;
+  color: var(--muted-foreground);
+  font-size: var(--step--1);
   font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 /* Prompt picker */
-.golf__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.golf__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
 .golf__tab {
   position: relative;
   display: grid;
   gap: 2px;
   min-height: var(--tap);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--control);
-  border-radius: var(--radius-2);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.625rem;
+  background: var(--card);
   cursor: pointer;
+  transition: border-color var(--duration-1) var(--ease-out), background-color var(--duration-1) var(--ease-out);
 }
+.golf__tab:hover { border-color: var(--input); }
 .golf__tab input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.golf__tab:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
-.golf__tab:has(input:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-.golf__tab-name { font-weight: var(--weight-strong); }
-.golf__tab-strokes { color: var(--ink-muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.golf__tab:has(input:checked) { border-color: var(--primary); background: var(--primary-wash); }
+.golf__tab:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.golf__tab-name { font-weight: 600; }
+.golf__tab-strokes { color: var(--muted-foreground); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
 
 /* Scorecard */
-.golf__card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule-strong); border-radius: var(--radius-2); }
+.golf__card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border-radius: 0.625rem; background: var(--card); box-shadow: var(--shadow-card); }
 .golf__hole {
   display: grid;
   justify-items: start;
   gap: 2px;
   min-height: var(--tap);
-  padding: var(--space-2) var(--space-3);
+  padding: 0.5rem 0.75rem;
   border: 0;
   background: none;
-  color: var(--ink);
+  color: var(--foreground);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background-color var(--duration-1) var(--ease-out);
 }
-.golf__hole + .golf__hole { border-left: 1px solid var(--rule-strong); }
-.golf__hole[aria-pressed="true"] { background: var(--accent-wash); }
-.golf__hole-mark { font-size: var(--step-1); font-weight: 700; color: var(--ink-muted); line-height: 1; }
-.golf__hole[data-hit] .golf__hole-mark { color: var(--ink); }
-.golf__hole-name { font-weight: var(--weight-strong); }
-.golf__hole-asked { color: var(--ink-muted); font-size: var(--step--2); }
+.golf__hole:hover { background: var(--subtle); }
+.golf__hole:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.golf__hole + .golf__hole { border-left: 1px solid var(--border); }
+.golf__hole[aria-pressed="true"] { background: var(--primary-wash); }
+.golf__hole-mark { font-size: var(--step-1); font-weight: 700; color: var(--muted-foreground); line-height: 1; }
+.golf__hole[data-hit] .golf__hole-mark { color: var(--foreground); }
+.golf__hole-name { font-weight: 600; }
+.golf__hole-asked { color: var(--muted-foreground); font-size: var(--step--1); }
 
 /* Prompt and reply */
-.golf__pair { display: grid; gap: var(--space-4); }
-.golf__prompt, .golf__reply { min-width: 0; padding: var(--space-3); border-radius: var(--radius-2); background: var(--paper-sunk); }
-.golf__clauses { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.golf__pair { display: grid; gap: 1rem; }
+.golf__prompt, .golf__reply { min-width: 0; padding: 1rem; border-radius: 0.875rem; background: var(--card); box-shadow: var(--shadow-card); }
+.golf__clauses { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
 .golf__clause {
   min-height: var(--tap);
-  padding: var(--space-1) var(--space-2);
-  border: 1px dashed var(--control);
-  border-radius: var(--radius-1);
-  background: var(--paper-raised);
-  color: var(--ink);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--foreground);
   font: inherit;
   font-size: var(--step--1);
   text-align: left;
   cursor: pointer;
 }
-.golf__clause[data-asks] { border-style: solid; }
-.golf__clause[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-strong); }
+.golf__clause:not([data-asks]) { color: var(--muted-foreground); }
+.golf__clause:hover { border-color: var(--input); }
+.golf__clause:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.golf__clause[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-wash); color: var(--primary); }
 .golf__text { margin: 0; font-size: 0.875rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.golf__span { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 0.2em; }
-.golf__span[data-lit] { background: var(--accent-wash); color: var(--accent-strong); text-decoration-color: var(--accent); outline: 1px solid var(--accent); }
-.golf__explain { margin: 0; min-height: 3em; padding-left: var(--space-3); border-left: 3px solid var(--accent); }
+.golf__span { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 0.2em; }
+.golf__span[data-lit] { background: var(--primary-wash); color: var(--primary); text-decoration-color: var(--primary); }
+.golf__explain { margin: 0; min-height: 3em; }
 
 /* Your turn */
 .golf__yours > p { max-width: var(--measure); }
-.golf__draft { width: 100%; font: inherit; font-size: 1rem; padding: var(--space-2); border: 1px solid var(--control); border-radius: var(--radius-2); background: var(--paper); color: var(--ink); }
-.golf__caddie { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0; padding: 0; list-style: none; color: var(--ink-muted); font-size: var(--step--1); }
-.golf__caddie li[data-hit] { color: var(--ink); font-weight: 600; }
+.golf__draft { width: 100%; font: inherit; font-size: 1rem; padding: 0.5rem; border: 1px solid var(--input); border-radius: 0.5rem; background: var(--card); color: var(--foreground); }
+.golf__draft:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.golf__caddie { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.5rem 0; padding: 0; list-style: none; color: var(--muted-foreground); font-size: var(--step--1); }
+.golf__caddie li[data-hit] { color: var(--foreground); font-weight: 600; }
 .golf__score { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* The three recordings' provenance labels */
-.golf__prov { display: grid; gap: 0 var(--space-4); }
+.golf__prov { display: grid; gap: 0 1rem; }
 .golf__prov .prov { margin: 0; }
 .golf__prov-name { margin: 0; font-size: var(--step--1); font-weight: 600; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .golf__span { transition: background-color var(--duration-1, 120ms) var(--ease, ease-out); }
+  .golf__span { transition: background-color var(--duration-1) var(--ease-out); }
 }
 @media (min-width: 900px) {
   .golf__pair { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: start; }
   .golf__prov { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.t2w__rounds:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
