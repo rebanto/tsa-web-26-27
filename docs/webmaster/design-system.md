@@ -102,6 +102,7 @@ Borders are for dividers and inputs. Never a card inside a card. Never a shadow 
 - Press: `active:scale-[0.97]` on buttons (0.98 on large rows). Never below 0.95. Never `scale(0)`.
 - Animate only `transform` and `opacity` (and width on progress fills). Never `transition: all`.
 - No loops, parallax, scroll reveals or bounce. Keyboard-triggered changes don't animate.
+- **Home motion (the one exception).** A few tokens make one pass around the demo, clear of the hero copy. The hero arrives in stages, the demo plays up to five real draws once when it's in view and untouched, and sections rise in once as they scroll into view (`src/components/home/home.css`, `src/scripts/home-reveal.ts`). Transform and opacity only. Reduced motion shows the still version. Everything is visible without JavaScript.
 - `prefers-reduced-motion`: global.css cuts durations to ~0. Keep the end state.
 
 ### Hit targets and focus
@@ -142,14 +143,16 @@ Older classes (`.button`, `.chip`, `.option`, `.mc-option`, `.check-card`, `.she
 ## 4. Page templates
 
 ### Home (`src/pages/index.astro`)
-1. Hero: headline (≤ 6 words), one line, **Start learning** (the one filled button), a quiet "see a sample student" link, and the live next-word model you can touch within two seconds.
-2. Three parts as cards: number, name, question, one line, lesson count, progress.
-3. Earn it as you go: XP, lessons, badges, plus the four-card warm-up.
-4. More ways to practice: today's puzzle and three link cards.
-5. Made to be checked: sources, no live AI, made by students.
+1. Hero: a pill with the lesson count, headline (≤ 6 words), one line, **Start learning** (the one filled button), a quiet "See a sample student" link, and the live next-word model you can touch within two seconds.
+2. The whole course, at a glance: four counts (lessons, parts, puzzles, checked sources, all counted from content), then the three parts as cards where every lesson is a dot (Fundamentals by branch). Dots turn green as lessons are finished.
+3. Every lesson, four steps: setup, work the model, check yourself, takeaway.
+4. Earn it as you go: XP, lessons, badges, plus the four-card warm-up.
+5. More ways to practice: today's puzzle and three link cards.
+6. Made to be checked: sources, no live AI, made by students.
+7. Closing call: one heading and the start button again.
 
 ### Section index (`src/components/sections/SectionIndex.astro`)
-Title, question + one sentence, a progress card with the one filled button (start or continue), then every lesson as a card (number or ✓, title, one line, status badge). Extras go below the lessons: Fundamentals' course map (tabs), Ethics' five questions (accordion).
+Title, question + one sentence, a progress card with the one filled button (start or continue), then every lesson as a compact row in one card (number or ✓, title, one line, a status badge only when there's a status, the practice-puzzle count). Fundamentals groups its rows by the course map's seven branches (`groups`): a jump list of branches with counts, then each branch with its goal and its own progress bar. That grouping replaces the separate course map. Extras go below the lessons: Ethics' five questions (accordion).
 
 ### Lesson page
 Reads top to bottom: **short intro → the interactive figure → 1–3 short checks → takeaway → up next.**

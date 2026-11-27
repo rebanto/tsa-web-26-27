@@ -1,7 +1,8 @@
 /**
  * Fills a section index (src/components/sections/SectionIndex.astro) from this
- * browser's progress: each card's state (done / in progress / up next), the
- * done count and bar, and the one primary action (the next lesson).
+ * browser's progress: each row's state (done / in progress / up next), the
+ * done counts and bars (the part's and each group's), and the one primary
+ * action (the next lesson). A row that's simply not started shows no badge.
  * Ethics also shows its rulings record under the bar.
  */
 import { getClientStore } from "../core/client-store";
@@ -36,14 +37,27 @@ if (root) {
       card.dataset.state = done ? "done" : started ? "started" : "todo";
       card.toggleAttribute("data-next", isNext);
       const status = card.querySelector<HTMLElement>("[data-index-status]");
-      if (status) status.textContent = done ? "Done" : isNext ? (started ? "Continue" : "Up next") : started ? "In progress" : "Not started";
+      if (status) {
+        status.textContent = done ? "Done" : isNext ? (started ? "Continue" : "Up next") : started ? "In progress" : "";
+        status.hidden = !status.textContent;
+      }
       const lessonLink = card.querySelector<HTMLAnchorElement>("h3 a");
       if (isNext) lessonLink?.setAttribute("aria-current", "step");
       else lessonLink?.removeAttribute("aria-current");
       if (isNext) {
         nextLink = lessonLink;
-        nextIndex = i + 1;
+        nextIndex = Number(card.dataset.number ?? i + 1);
       }
+    });
+
+    root.querySelectorAll<HTMLElement>("[data-index-group]").forEach((group) => {
+      const groupIds = JSON.parse(group.dataset.groupIds ?? "[]") as string[];
+      const groupDone = groupIds.filter((id) => state.completedIds.has(id)).length;
+      const chip = root.querySelector(`[data-group-chip="${group.dataset.indexGroup}"] [data-group-done]`);
+      group.querySelectorAll("[data-group-done]").forEach((el) => { el.textContent = String(groupDone); });
+      if (chip) chip.textContent = String(groupDone);
+      const groupFill = group.querySelector<HTMLElement>("[data-group-fill]");
+      if (groupFill) groupFill.style.width = `${(groupDone / Math.max(1, groupIds.length)) * 100}%`;
     });
 
     const doneEl = find("[data-index-done]");
@@ -75,8 +89,9 @@ if (root) {
       const extra = find("[data-index-extra]");
       const profile = ethicsProfile(events.filter((e) => e.type !== "ethics.ruling" || ids.has(e.lessonId)));
       if (extra) {
-        extra.hidden = profile.rulings === 0;
-        extra.textContent = `${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"} made · ${profile.shifted} changed after new evidence`;
+        extra.textContent = profile.rulings === 0
+          ? "No rulings yet."
+          : `${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"} made · ${profile.shifted} changed after new evidence`;
       }
     }
     const sample = find("[data-index-sample]");

@@ -5,10 +5,11 @@
  * - CourseCards: the three parts as cards with lesson counts and progress.
  * - RewardsPreview: XP, lessons done and badges, the way Progress shows them.
  */
+import type { CSSProperties } from "react";
 import { ArrowRight, Award, Lock } from "lucide-react";
 import { useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { needsLearningSetup, nextLesson } from "../../core/onboarding";
-import { completion, totalXp } from "../../core/selectors";
+import { completedLessons, completion, totalXp } from "../../core/selectors";
 import { badges as computeBadges } from "../../core/badges";
 import type { Section } from "../../core/contracts/vocab";
 import { useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
@@ -17,7 +18,7 @@ import { Progress } from "../ui/progress";
 import { cardClass } from "../ui/card";
 import { cn } from "@/lib/utils";
 
-export function StartButton({ path }: { path: ResumeEntry[] }) {
+export function StartButton({ path, withSample = false }: { path: ResumeEntry[]; withSample?: boolean }) {
   const plan = useLearningPlan();
   const events = useMineProgressEvents();
   const next = nextLesson(path, events, plan);
@@ -25,15 +26,21 @@ export function StartButton({ path }: { path: ResumeEntry[] }) {
   const href = setup ? "/start/" : next?.url ?? "/progress/";
   const label = setup ? "Start learning" : next ? "Continue learning" : "See your progress";
   return (
-    <div className="flex flex-col items-start gap-2">
-      <a className={cn(buttonVariants({ size: "lg" }), "group")} href={href} data-start-button>
+    <div className={cn("grid gap-x-4 gap-y-1", withSample ? "justify-items-start sm:grid-cols-[auto_1fr]" : "justify-items-center")}>
+      <a className={cn(buttonVariants({ size: "lg" }), "group", withSample && "sm:min-w-52")} href={href} data-start-button>
         {label}
         <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
       </a>
-      {!setup && next && (
-        <p className="text-sm text-muted-foreground">
-          Next: <span className="font-semibold text-foreground">{next.title}</span>
-        </p>
+      <p className={cn("min-h-5 text-sm text-muted-foreground", withSample && "sm:col-span-2 sm:row-start-2")}>
+        {!setup && next && <>Next: <span className="font-semibold text-foreground">{next.title}</span></>}
+      </p>
+      {withSample && (
+        <a
+          className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:col-start-2 sm:row-start-1 sm:min-h-12"
+          href="/progress/?profile=sample"
+        >
+          See a sample student
+        </a>
       )}
     </div>
   );
@@ -45,28 +52,43 @@ export interface CourseCardEntry {
   question: string;
   /** One plain line on what you do in this part. */
   does: string;
-  lessons: { id: string; section: Section }[];
+  /** The part's lessons in order, in named groups (Fundamentals: the course map's branches). */
+  groups: { title?: string; lessons: { id: string; section: Section }[] }[];
 }
 
+/**
+ * The three parts as one map of the whole course: every lesson is a dot, in
+ * order, grouped the way the part groups them. Dots fill in green as lessons
+ * are finished. Counts come from the content, never typed in.
+ */
 export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   const { events } = useProgressEvents();
-  const counts = completion(events, entries.flatMap((e) => e.lessons));
+  const all = entries.flatMap((e) => e.groups.flatMap((g) => g.lessons));
+  const counts = completion(events, all);
+  const done = completedLessons(events);
+  let dot = 0;
   return (
-    <ol className="grid gap-4 md:grid-cols-3">
+    <ol className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       {entries.map((entry, i) => {
         const c = counts[entry.section];
+        const grouped = entry.groups.length > 1;
         return (
-          <li key={entry.section} className={cardClass.link}>
+          <li
+            key={entry.section}
+            className={cn(cardClass.link, "gap-5 p-5 sm:p-6", i === 0 && "lg:row-span-2")}
+            data-reveal-item
+            style={{ "--i": i } as CSSProperties}
+          >
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex size-8 items-center justify-center rounded-full bg-muted text-sm font-bold tabular-nums text-foreground" aria-hidden="true">
-                {i + 1}
+              <span className="inline-flex h-7 items-center rounded-full bg-muted px-2.5 text-xs font-semibold tabular-nums text-muted-foreground">
+                Part {i + 1}
               </span>
               <span className="text-sm tabular-nums text-muted-foreground">
                 {c.done > 0 ? `${c.done} of ${c.total} done` : `${c.total} ${c.total === 1 ? "lesson" : "lessons"}`}
               </span>
             </div>
             <div className="flex flex-col gap-1">
-              <h3 className={cardClass.title}>
+              <h3 className="text-xl font-bold tracking-[-0.015em] text-foreground sm:text-2xl">
                 <a className={cardClass.stretched} href={`/${entry.section}/`}>
                   <span className="sr-only">Part {i + 1}: </span>
                   {entry.name}
@@ -75,10 +97,34 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               <p className="text-[0.9375rem] font-semibold text-foreground">{entry.question}</p>
               <p className={cardClass.description}>{entry.does}</p>
             </div>
-            <div className="mt-auto flex flex-col gap-3 pt-2">
+            <ul
+              className={cn("flex flex-col", grouped ? "gap-2.5 border-t border-border pt-4" : "gap-2")}
+              aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
+            >
+              {entry.groups.map((group, g) => (
+                <li key={group.title ?? g} className="flex min-w-0 items-center gap-3">
+                  {group.title && (
+                    <span className="w-[7.5rem] shrink-0 truncate text-[0.8125rem] text-muted-foreground sm:w-36 sm:text-sm">
+                      {group.title}
+                      <span className="sr-only">: {group.lessons.length} lessons</span>
+                    </span>
+                  )}
+                  <span className="flex flex-wrap gap-1 sm:gap-1.5" aria-hidden="true">
+                    {group.lessons.map((lesson) => (
+                      <span
+                        key={lesson.id}
+                        className={cn("home-dot size-2.5 rounded-full sm:size-3", done.has(lesson.id) ? "bg-reward" : "bg-foreground/15")}
+                        style={{ "--d": dot++ } as CSSProperties}
+                      />
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-auto flex flex-col gap-3">
               <Progress value={c.done} max={c.total} label={`${entry.name}: ${c.done} of ${c.total} lessons done`} />
               <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary" aria-hidden="true">
-                {c.done > 0 ? "Keep going" : "Open"}
+                {c.done > 0 ? "Keep going" : `Open ${entry.name}`}
                 <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" />
               </span>
             </div>
