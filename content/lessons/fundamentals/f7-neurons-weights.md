@@ -79,7 +79,7 @@ Our neuron reads a point’s coordinates and calls it filled at 0.5 or higher. A
 
 <!-- step: Let gradient descent take steps -->
 
-Gradient descent uses slopes to move weights and bias downhill on the loss curve. The learning rate scales each move. [@goodfellow-bengio-courville-2016] [@cs231n-optimization-1]
+Loss scores mistakes. Gradient descent uses slopes to move weights and bias downhill on the loss curve. The learning rate scales each move. [@goodfellow-bengio-courville-2016] [@cs231n-optimization-1]
 
 <!-- step: One line isn't enough -->
 

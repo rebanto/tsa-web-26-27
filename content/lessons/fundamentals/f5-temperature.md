@@ -92,4 +92,4 @@ At 1.5, “are” still leads with 18%, while all the other tokens together get 
 
 Sampling means drawing a token at random using its chance. That can give different replies to the same prompt. [@jurafsky-martin-slp] [@hf-generation-strategies] At 0, our recorder always takes the top token, so replies repeat.
 
-Qwen defaults to 0.7 and samples from its most likely tokens. [@qwen25-1-5b-generation-config] [@hf-generation-config] Lower temperatures make replies more repeatable. Check facts even when the reply repeats.
+Qwen defaults to 0.7 and samples from its most likely tokens. [@qwen25-1-5b-generation-config] [@hf-generation-config] Lower temperatures make replies more repeatable. A reply can repeat a [hallucination](/cheat-sheet/#term-hallucination), a made-up detail. Check facts at any temperature.

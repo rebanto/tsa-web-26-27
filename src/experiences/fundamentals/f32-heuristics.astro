@@ -13,7 +13,7 @@ interface Props {
 }
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <slot />
   <F32Heuristics slot="figure" client:visible />
 </ShortLesson>

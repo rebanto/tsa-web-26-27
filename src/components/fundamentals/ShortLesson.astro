@@ -15,10 +15,11 @@ interface Props {
   url: string;
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
+  wideFigure?: boolean;
 }
 
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+const { lesson, all, url, previous, next, wideFigure = false } = Astro.props;
+const steps = lessonSteps((await Astro.slots.render("default")) ?? "", lesson);
 const [intro, ...rest] = steps;
 const figureStep = steps.findIndex((step) => step.figure);
 const before = steps.slice(1, figureStep + 1);
@@ -28,8 +29,8 @@ const gate = lesson.predict && choices?.length ? choices.length : undefined;
 const caption = `${lesson.id}-figure`;
 ---
 
-<article class="lesson mx-auto grid w-full min-w-0 max-w-[64rem] gap-6" data-fundamentals-lesson data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
-  <header class="mx-auto grid w-full max-w-[42rem] gap-4">
+<article class="lesson mx-auto grid w-full min-w-0 max-w-[64rem] grid-cols-1 gap-6" data-fundamentals-lesson data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
+  <header class="mx-auto grid w-full max-w-[42rem] grid-cols-1 gap-4">
     <h1 class="text-3xl font-bold tracking-[-0.025em] text-balance sm:text-4xl" data-ui>{lesson.title}</h1>
     <div class="prose">
       <Fragment set:html={intro?.before} />
@@ -38,8 +39,8 @@ const caption = `${lesson.id}-figure`;
   </header>
 
   {lesson.predict && (
-    <section class="mx-auto grid w-full max-w-[42rem] scroll-mt-28 gap-3 rounded-xl bg-card p-5 shadow-card sm:p-6" id="step-predict-title" aria-labelledby="predict-title" tabindex="-1" data-ui>
-      <h2 id="predict-title" class="text-xl font-bold tracking-[-0.015em]">Make a prediction</h2>
+    <section class="mx-auto grid w-full max-w-[42rem] scroll-mt-28 gap-3 rounded-xl bg-card p-5 shadow-card sm:p-6" id="step-predict" aria-labelledby="step-predict-title" tabindex="-1" data-ui>
+      <h2 id="step-predict-title" class="scroll-mt-28 text-xl font-bold tracking-[-0.015em]" tabindex="-1">Make a prediction</h2>
       {choices ? (
         <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={choices} confirmChoice appearance="lesson" />
       ) : <p>{lesson.predict}</p>}
@@ -47,13 +48,13 @@ const caption = `${lesson.id}-figure`;
   )}
 
   <noscript><p class="mx-auto w-full max-w-[42rem] text-sm text-muted-foreground">Turn on JavaScript to try the figure and answer the checks.</p></noscript>
-  <div class="grid min-w-0 gap-6" data-fundamentals-figure={gate ? lesson.id : undefined} data-choice-count={gate}>
+  <div class="grid min-w-0 grid-cols-1 gap-6" data-fundamentals-figure={gate ? lesson.id : undefined} data-choice-count={gate}>
     {before.length > 0 && (
       <div class="prose mx-auto w-full max-w-[42rem]">
         {before.map((step) => <Fragment set:html={step.before} />)}
       </div>
     )}
-    <figure class="m-0 grid min-w-0 gap-4 rounded-xl bg-muted p-4 sm:p-6" aria-labelledby={caption}>
+    <figure class:list={["mx-auto my-0 grid w-full min-w-0 grid-cols-1 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption}>
       <figcaption id={caption} class="text-sm text-muted-foreground" data-ui>{figureLabel(lesson.figure)} · {lesson.figure.title}</figcaption>
       <slot name="figure" />
     </figure>
@@ -75,9 +76,27 @@ const caption = `${lesson.id}-figure`;
   </div>
 </article>
 
-<style>
+<style is:global>
   @media (scripting: enabled) {
     [data-fundamentals-figure]:not([data-predicted]) { display: none; }
+  }
+
+  /* A source note opens beside its claim, including inside a wide figure. */
+  @media (min-width: 1100px) {
+    [data-fundamentals-lesson] .source-note__toggle { display: block; }
+    [data-fundamentals-lesson] .source-note__marker { cursor: pointer; pointer-events: auto; }
+    [data-fundamentals-lesson] .source-note__marker::after { content: ""; }
+    [data-fundamentals-lesson] .source-note__body,
+    [data-fundamentals-lesson] .source-note__toggle:checked ~ .source-note__body {
+      float: none;
+      width: auto;
+      margin: var(--space-2) 0;
+      padding: var(--space-2) var(--space-3);
+      border-left: 1px solid var(--rule-strong);
+      background: var(--paper-raised);
+    }
+    [data-fundamentals-lesson] .source-note__body { display: none; }
+    [data-fundamentals-lesson] .source-note__toggle:checked ~ .source-note__body { display: block; }
   }
 </style>
 

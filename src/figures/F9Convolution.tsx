@@ -105,7 +105,7 @@ export function F9Convolution({ lessonId, slide, compare }: F9ConvolutionProps) 
 
       <section className="conv-part" aria-labelledby={`${id}-slide`}>
         <h2 id={`${id}-slide`}>Slide one filter</h2>
-        <div className="fx-prose">{slide}</div>
+        {slide}
         <Slider
           picture={picture}
           drawingName={drawingName}
@@ -120,7 +120,7 @@ export function F9Convolution({ lessonId, slide, compare }: F9ConvolutionProps) 
 
       <section className="conv-part" aria-labelledby={`${id}-compare`}>
         <h2 id={`${id}-compare`}>Compare filters</h2>
-        <div className="fx-prose">{compare}</div>
+        {compare}
         <Compare picture={picture} drawingName={drawingName} locked={locked} onPreset={loadDrawing} />
       </section>
     </div>

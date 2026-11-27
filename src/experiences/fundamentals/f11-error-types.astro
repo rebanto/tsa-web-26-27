@@ -9,7 +9,7 @@ type Props = ComponentProps<typeof ShortLesson>;
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="figure">
     <section id="finding-sort" class="grid min-w-0 gap-3">

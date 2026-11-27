@@ -31,7 +31,7 @@ const loop = comparison?.logprobs && {
 };
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="figure">
     <section class="grid min-w-0 gap-3" id="station-split">
@@ -60,7 +60,7 @@ const loop = comparison?.logprobs && {
       {loop && comparison && (
         <ProvenanceCard output={comparison} hideOutput>
           <TokenLoop client:visible {...loop} vocabularySize={QWEN_VOCABULARY}>
-            <p class="loop__fact"><strong>Check against NASA.</strong> <a href="/references/#nasa-mars-exploration">Only robots have explored Mars so far.</a></p>
+            <p class="loop__fact"><strong>Check against NASA.</strong> <a href="/references/#nasa-mars-exploration">Nobody has walked on Mars yet.</a></p>
           </TokenLoop>
         </ProvenanceCard>
       )}

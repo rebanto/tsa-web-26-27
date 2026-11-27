@@ -1,8 +1,5 @@
 /**
- * Helpers shared by the four Fundamentals lesson experiences
- * (src/experiences/fundamentals/*). Each experience lays its prose out its own
- * way, so this only turns the rendered Markdown into named steps and resolves
- * the sources the checks cite.
+ * Turn rendered lesson Markdown into cited steps and resolve check sources.
  */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { source as findSource } from "../../core/content";
@@ -20,11 +17,6 @@ export function stepHtml(steps: ProseStep[], title: string): string {
   const step = steps.find((s) => s.title === title);
   if (!step) throw new Error(`Lesson prose has no step titled "${title}".`);
   return [step.before, step.after].filter(Boolean).join("\n");
-}
-
-/** Split one step's HTML into its top-level paragraphs and lists, so they can sit beside different parts of a figure. */
-export function blocksOf(html: string): string[] {
-  return html.split(/\n(?=<(?:p|ol|ul|blockquote|h\d)[\s>])/).map((b) => b.trim()).filter(Boolean);
 }
 
 /** Registry entries for every source a check cites, for the answer reveal. */

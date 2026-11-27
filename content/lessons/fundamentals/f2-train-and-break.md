@@ -69,7 +69,7 @@ sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning", Classifier, Log loss]
 ---
 
-Each dot is a sample headline we wrote. The filter measures how many words use ALL CAPS and how many “!” marks appear. It calls headlines on one side of its line clickbait.
+Each dot is a sample headline we wrote. The filter measures the share of words in ALL CAPS and counts “!” marks. It calls headlines on one side of its line clickbait.
 
 Machine learning uses examples to adjust a model. Here, weights set how much each measurement counts. They start at zero and change in small steps to give the training labels higher chances. [@jurafsky-martin-slp]
 

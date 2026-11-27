@@ -10,7 +10,7 @@ type Props = ComponentProps<typeof ShortLesson>;
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <F9Convolution slot="figure" client:visible lessonId={Astro.props.lesson.id}>
     <div slot="slide" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Slide one filter")} />

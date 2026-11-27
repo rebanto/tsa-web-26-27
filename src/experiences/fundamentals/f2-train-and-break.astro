@@ -8,7 +8,7 @@ import "../../styles/classifier.css";
 type Props = ComponentProps<typeof ShortLesson>;
 ---
 
-<ShortLesson {...Astro.props}>
+<ShortLesson {...Astro.props} wideFigure>
   <Fragment set:html={await Astro.slots.render("default")} />
   <Fragment slot="figure">
     <F2ClassifierDemo client:visible />
