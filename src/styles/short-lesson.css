@@ -1,21 +1,5 @@
-/*
- * Short Fundamentals lessons (F17–F23) and their figures. Generic on purpose:
- * one column, one figure, shared tokens only, so the site-wide restyle can
- * replace it in one place.
- */
-.sl { max-width: var(--column); margin-inline: auto; }
-.sl__head { margin-bottom: var(--space-5); }
-.sl__step + .sl__step { margin-top: var(--space-6); }
-.sl__step h2 { margin: 0 0 var(--space-3); font-size: var(--step-2); line-height: var(--leading-heading); }
-.sl__predict { margin-block: var(--space-5); }
-.sl__figure { margin: var(--space-5) 0; padding: 0; }
-.sl__fig { margin: 0 0 var(--space-3); font-size: var(--step--1); color: var(--ink-muted); }
-.sl__how { margin: var(--space-3) 0 0; font-size: var(--step--1); }
-.sl__experiment { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
-.sl__experiment[disabled] .slf__results { display: none; }
-
 /* Figure parts */
-.slf { display: grid; gap: var(--space-4); min-width: 0; }
+.slf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .slf__controls { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: end; }
 .slf__controls > * { min-width: 0; }
 .slf__controls .segmented { min-width: min(100%, 16rem); }
@@ -80,34 +64,6 @@
 .slv[data-ok="true"] { color: var(--ok); }
 .slv[data-ok="false"] { color: var(--bad); }
 
-.short-lesson {
-  max-width: var(--lesson-width);
-  margin-inline: auto;
-}
-
-.short-lesson__body {
-  max-width: var(--column);
-  margin-inline: auto;
-}
-
-.short-lesson__body > * + *,
-.short-lesson__body > section > * + * {
-  margin-block-start: var(--space-4);
-}
-
-.short-lesson__figure {
-  margin-inline: 0;
-  border-block: var(--hairline);
-  padding-block: var(--space-3);
-  display: grid;
-  gap: var(--space-3);
-}
-
-.short-lesson__figure figcaption {
-  color: var(--ink-muted);
-  font-size: var(--step--1);
-}
-
 .short-demo,
 .short-demo__control {
   display: grid;
@@ -116,8 +72,7 @@
   min-width: 0;
 }
 
-.short-demo p,
-.short-lesson__figure > p {
+.short-demo p {
   margin: 0;
 }
 

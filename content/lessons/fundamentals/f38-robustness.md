@@ -64,20 +64,16 @@ sources: [hendrycks-dietterich-2019, google-mlcc-monitoring]
 terms: []
 ---
 
-<!-- step: Start here -->
+**Robustness** is how well a model holds up when inputs change. New writing styles, blurry photos, and slang can differ from the examples a model trained on. [@hendrycks-dietterich-2019]
 
-A model is usually tested on examples like the ones it trained on. In real use, inputs change: new writing styles, blurry photos, new slang. **Robustness** is how well a model holds up when that happens. [@hendrycks-dietterich-2019]
+<!-- figure -->
 
-<!-- step: Try it -->
+Start with **No change** and note the score. Add one “!” and see what the filter does. Then compare **Calm rewrite** and **Shout one word**.
 
-1. Start with **No change** and note the score from [Lesson 11](/fundamentals/f11-error-types/).
-2. Try **Add one !**. The headlines mean the same thing. What does the filter do?
-3. Try **Calm rewrite** and **Shout one word**. Compare the false alarms and misses.
+The [Lesson 2 filter](/fundamentals/f2-train-and-break/) counts “!” marks and measures the share of ALL-CAPS words. An extra “!” makes it flag every normal headline.
 
-<!-- step: Why it broke -->
+A calm rewrite makes it miss every clickbait headline. Accuracy falls from 59% to 50% in both cases.
 
-The filter from [Lesson 2](/fundamentals/f2-train-and-break/) measures the share of ALL-CAPS words and the number of “!” marks. Add one “!” and every normal headline looks like clickbait. Calm everything down and every clickbait headline slips through. Accuracy drops from 59% to 50% either way.
+When you shout one word, accuracy stays at 59%. False alarms rise from 11 to 20, and misses fall from 12 to 3.
 
-<!-- step: Same score, different mistakes -->
-
-**Shout one word** leaves accuracy at 59%, but the mistakes move. False alarms jump from 11 to 20, and misses fall from 12 to 3. One number can hide a big change. When the data a model sees in use drifts away from its training data, its quality can drop, so teams keep checking it. [@google-mlcc-monitoring]
+One score can hide a shift in mistakes. Teams keep checking performance as the data a model sees drifts from its training data. [@google-mlcc-monitoring]

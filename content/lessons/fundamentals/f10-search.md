@@ -70,25 +70,20 @@ sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, pate
 terms: [Heuristic]
 ---
 
-<!-- step: Start here -->
+Search finds a route by trying possible states. Here, each maze square is a state.
 
-To find a route, an AI can **search**. In this maze, each square is a possible state, and a move goes up, down, left, or right. A search rule picks which square to try next. [@berkeley-cs188-uninformed-search]
-
-<!-- step: Try the maze -->
-
-1. **Step** breadth-first search a few times. Watch the waiting squares, called the *frontier*, grow outward from the start.
-2. **Compare all four** on the same maze. Look for a short route in the Moves column and a small count in Explored.
-3. **Load greedy trap.** Step once with BFS and open **Frontier order**. Switch to A*, step once, and compare the order. The squares took one move each to reach. What puts a different square first?
-4. **Compare all four** again. Switch between Greedy and A* to trace their routes. Add or clear a wall, move the start, or move the goal and compare again.
+Each move goes up, down, left, or right. The search rule decides which square to try next. [@berkeley-cs188-uninformed-search]
 
 <!-- figure -->
 
-<!-- step: Why the rings matter -->
+Step through the search. The frontier is the list of squares waiting to be checked.
 
-BFS checks squares one move away, then two moves away, and so on. When it reaches the goal, it has already ruled out every shorter route. DFS follows one branch deep into the maze first, so it can reach the goal by a longer route. [@berkeley-cs188-uninformed-search]
+Compare all 4 searches by moves and squares explored. Then load the greedy trap and compare their frontier orders. Edit walls or move an endpoint and try again.
 
-<!-- step: What the estimate changes -->
+Breadth-first search checks every square 1 move away, then every square 2 moves away. It reaches the goal by a shortest route. Depth-first search follows one branch first and can take a longer route. [@berkeley-cs188-uninformed-search]
 
-A **heuristic** is an estimate. Here it counts the side-to-side moves plus the up-and-down moves to the goal, as if the walls were gone. That’s called *Manhattan distance*. It can guide the search toward the goal and still miss a detour. [@berkeley-cs188-informed-search]
+A heuristic is an estimate. Manhattan distance counts sideways and vertical moves to the goal as if walls were gone. It can guide the search and still miss a detour. [@berkeley-cs188-informed-search]
 
-Greedy uses that estimate alone to choose its next square. A* adds the moves taken so far. Ignoring walls for the estimate can only make the remaining route look shorter or the same. In other words, the estimate never overshoots: it is never more than the real number of moves left, so A* still finds a shortest route here. [@patel-a-star]
+Greedy picks by that estimate alone. A* adds the moves taken so far.
+
+With these movement rules, ignoring walls never makes the remaining route seem longer. That lets A* find a shortest route here. [@patel-a-star]

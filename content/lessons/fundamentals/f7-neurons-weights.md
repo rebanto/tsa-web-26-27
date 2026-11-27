@@ -69,37 +69,28 @@ sources: [cs231n-neural-networks-1, cs231n-optimization-1, goodfellow-bengio-cou
 terms: [Neuron, Weight, Gradient descent, Learning rate, Log loss]
 ---
 
-<!-- step: A neuron is a small sum -->
+A neuron multiplies inputs by weights and adds the results and a bias, an extra number. An activation changes that sum. Here, sigmoid keeps the output between 0 and 1. [@cs231n-neural-networks-1]
 
-Neural networks are built from one small calculation, repeated many times. A [neuron](/cheat-sheet/#term-neuron) multiplies each input by its own [weight](/cheat-sheet/#term-weight), adds the results and one more number, the bias, then passes the total through an activation function. Here that’s the sigmoid σ, which squashes any number into an output between 0 and 1. [@cs231n-neural-networks-1]
-
-Our neuron gets two inputs, x₁ and x₂, for a point’s position on the chart. When its output is 0.5 or more, it calls the point filled. The straight line marks where the weighted sum crosses zero. Set both weights to zero and the neuron makes the same guess everywhere. Lesson 2’s straight clickbait fence used the same calculation. [@cs231n-neural-networks-1]
+<!-- figure -->
 
 <!-- step: Tune it by hand -->
 
-1. Drag **w₁**, **w₂** and **b**. Watch the line turn and slide, and the loss change. Get the loss as low as you can. The lowest possible is about 0.29. Watch the right count too: the lowest-loss setting gets 13 of 16 points right, but the best straight line gets 14.
-2. **Reset to the start**, then **Follow point 8**. Its x₂ is negative. Raise w₂ from 1 to 3. What happens to the output? Reset again and try the same change on point 7, whose x₂ is positive.
-3. Reset and set w₂ to 0. Now x₂ is ignored, and the line stands straight up.
+Our neuron reads a point’s coordinates and calls it filled at 0.5 or higher. The line marks where the weighted sum is zero.
+
+Zero weights make one guess everywhere. Lesson 2 used the same calculation. [@cs231n-neural-networks-1]
 
 <!-- step: Let gradient descent take steps -->
 
-Training does the tuning for you. It works out how the loss would change if each weight or the bias grew a little. That’s the slope. [Gradient descent](/cheat-sheet/#term-gradient-descent) moves each number in the opposite direction. The [learning rate](/cheat-sheet/#term-learning-rate) scales those moves. [@goodfellow-bengio-courville-2016] [@cs231n-optimization-1]
-
-1. Press **Reset**, then press **Take one step** a few times at learning rate 1. Watch the line and the loss curve.
-2. Make the prediction below. Then press **Reset**, set the rate to 20 and press **Run 20 steps**.
-3. Reset and try 0.1 as well. If you like, open the loss landscape to see how the weights moved.
+Loss scores mistakes. Gradient descent uses slopes to move weights and bias downhill on the loss curve. The learning rate scales each move. [@goodfellow-bengio-courville-2016] [@cs231n-optimization-1]
 
 <!-- step: One line isn't enough -->
 
-One neuron can only draw one straight line. In the XOR pattern, a point is filled when exactly one of its inputs is positive. The two filled corners sit diagonally across from each other, and no single line can separate them from the other two. [@goodfellow-bengio-courville-2016]
-
-1. Try the sliders, then press **Train 200 steps**.
-2. Switch on **two hidden neurons that feed a third**.
+In XOR, a point is filled when exactly one input is positive. No single line separates the two filled corners from the other two. [@goodfellow-bengio-courville-2016]
 
 <!-- step: Why networks add layers -->
 
-In 1958, Frank Rosenblatt described the perceptron, an early model that could learn from examples. [@rosenblatt-1958] [@goodfellow-bengio-courville-2016] In their 1969 book *Perceptrons*, Marvin Minsky and Seymour Papert analyzed the limits of a class of perceptrons. The XOR board shows a limit of the simpler case you just tried, where a single straight line makes the decision. [@minsky-papert-1969] [@goodfellow-bengio-courville-2016]
+Frank Rosenblatt described the perceptron, an early learning model, in 1958. [@rosenblatt-1958] [@goodfellow-bengio-courville-2016] In their 1969 book *Perceptrons*, Minsky and Papert analyzed limits of some perceptrons. [@minsky-papert-1969] [@goodfellow-bengio-courville-2016]
 
-Adding a hidden layer with its own activation functions lets the network learn shapes a straight line can’t capture. We picked this network’s numbers by hand. To learn them from data, gradient descent needs the slope for each weight, including those in the hidden layer. Backpropagation works those out from the output layer back toward the input. David Rumelhart, Geoffrey Hinton and Ronald Williams helped popularize it in 1986. [@goodfellow-bengio-courville-2016] [@rumelhart-hinton-williams-1986]
+Hidden layers with activations can handle shapes a straight line misses. We set the demo’s weights by hand.
 
-On the [course map](/fundamentals/), Neural Networks leads on to Layers & activations, Deep Learning, and Loss & gradient descent, which leads to Backpropagation.
+Backpropagation finds the slopes for training by working backward from the output. Rumelhart, Hinton, and Williams helped popularize it in 1986. [@goodfellow-bengio-courville-2016] [@rumelhart-hinton-williams-1986]

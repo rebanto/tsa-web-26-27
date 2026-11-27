@@ -68,22 +68,18 @@ sources: [berkeley-cs188-minimax]
 terms: []
 ---
 
-<!-- step: Start here -->
+A **game tree** shows each move, then each reply, all the way to the end. **Minimax** reads that tree to choose a move based on the opponent’s best reply. [@berkeley-cs188-minimax]
 
-In a game, your best move depends on your opponent’s reply. A **game tree** shows every move, every reply, and so on to the end of the game. **Minimax** reads that tree to choose a move. [@berkeley-cs188-minimax]
+<!-- figure -->
 
-<!-- step: Try it -->
+Turn on **Show minimax scores** in Endgame 1. Each empty square shows what happens if both sides play their best.
 
-1. In Endgame 1, turn on **Show minimax scores**. Each empty square shows how the game ends if both sides play their best after that move.
-2. Play a move as X. O answers using minimax. Can you still win?
-3. Try Endgames 2 and 3. Look for the one square that saves X.
+Play as X. O replies using minimax. Try Endgames 2 and 3 and look for one move that saves X.
 
-<!-- step: How minimax scores -->
+A finished game scores +1 for an X win, −1 for an O win, or 0 for a draw. Minimax works backward.
 
-A finished game scores +1 if X wins, −1 if O wins and 0 for a draw. Minimax works backward from those endings. On X’s turn, keep the highest score of the available moves. On O’s turn, keep the lowest, because O wants the worst outcome for X. [@berkeley-cs188-minimax]
+X picks the largest score. O picks the smallest score. [@berkeley-cs188-minimax]
 
-<!-- step: The cost of looking ahead -->
+The demo visits 237 positions from Endgame 1 and 549,946 from an empty board. It counts positions again when a different move order reaches them.
 
-Our search checks every line of play. Scoring the moves in Endgame 1 takes 237 visits. Starting from an empty board takes 549,946 visits, counting the same board again if another move order reaches it.
-
-In chess, the tree is too big to search to the end. Programs can skip branches that can’t change the choice and estimate how good a position is when they stop early. [@berkeley-cs188-minimax]
+Chess has too many branches to search to the end. Programs can skip branches that cannot change the choice. They can also estimate how good a position is when they stop early. [@berkeley-cs188-minimax]

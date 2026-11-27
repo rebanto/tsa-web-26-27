@@ -65,16 +65,18 @@ sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, gpt-tokenizer]
 terms: [Context window, Token]
 ---
 
-<!-- step: What the model can read -->
+A [context window](/cheat-sheet/#term-context-window) is the most tokens a model can use at once. Tokens are small pieces of text. In a chat, the window holds pieces of both your messages and its replies. [@jurafsky-martin-slp]
+
+Qwen has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample window holds 45 tokens.
+
+Send the remaining messages one at a time and watch message 1. The whole sample fits at 90 tokens, though a longer chat can fill that window too.
 
 <!-- figure -->
 
-A language model can read only so much text at a time. Its [context window](/cheat-sheet/#term-context-window) is the most [tokens](/cheat-sheet/#term-token) it can use at once. In a chat, those tokens include your messages and its replies. [@jurafsky-martin-slp]
-
-The Qwen model from Lesson 3 has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample uses 45 tokens so you can see when the early messages stop fitting. Send the messages one at a time and watch message 1. The whole sample fits at 90 tokens, but a longer chat can fill that window too.
-
 <!-- step: Bring the rule back -->
 
-Our demo drops the oldest tokens first. Crossed-out text is still on the screen, but it is outside the window. Once a token is left out of the input, the model can't use it for the next prediction. That's how a long chat can seem to "forget" what you said. [@jurafsky-martin-slp]
+Our demo drops the oldest tokens first. Crossed-out words stay on your screen after they leave the model’s input.
 
-Restating the rule near the end puts it back in the input. At the end of the chat, turn on **Restate the rule in the last message** and look for the new copy inside the small window, even while message 1 stays crossed out.
+The model can only use what’s still in its input for its next prediction. This can make a chat seem to forget. [@jurafsky-martin-slp]
+
+At the end, restate the rule in the last message. The new copy fits inside the small window while the original stays crossed out.

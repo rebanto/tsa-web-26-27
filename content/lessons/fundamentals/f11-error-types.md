@@ -68,38 +68,28 @@ sources: [google-mlcc-thresholds, google-mlcc-accuracy, google-mlcc-datasets, sk
 terms: [Classifier, False positive, False negative, Data leakage]
 ---
 
+Lesson 2’s clickbait filter flags headlines with scores of 50 or more. It got 22 of 24 training headlines right. Test it on 56 new ones.
+
+<!-- figure -->
+
 <!-- step: Sort the mistakes -->
 
-The filter is the [classifier](/cheat-sheet/#term-classifier) from Lesson 2. It gives each sample headline a clickbait score from 0 to 100 and flags it at 50 or more.
-
-The 92% came from the 24 headlines it trained on. Now give it 56 headlines it never saw. For each one, tap the box where it belongs: what it really is, and what the model said.
-
-<!-- step: What sorting showed -->
-
-Two boxes hold mistakes. A *miss* lets clickbait through. A *false alarm* flags a normal headline. [@google-mlcc-thresholds] Accuracy counts both the same. [@google-mlcc-accuracy]
+A miss lets clickbait through. A false alarm flags a normal headline. [@google-mlcc-thresholds] Accuracy counts both mistakes equally. [@google-mlcc-accuracy]
 
 <!-- step: Move the cutoff -->
 
-You pick the score cutoff. Raise it to flag fewer headlines. Lower it to flag more. Either change can affect both clickbait and normal headlines. [@google-mlcc-thresholds]
+Raise the cutoff to flag fewer headlines. Lower it to flag more. Both changes can affect each group. [@google-mlcc-thresholds]
 
-Try two jobs for the same filter. Find a cutoff that does each one.
+Hiding a normal headline costs more in Hide it. In Tag it, misses leave readers without warnings. Recall is the share of clickbait caught. [@google-mlcc-accuracy]
 
-<!-- step: What the cutoff showed -->
-
-Which mistake matters more depends on the job. In **Hide it**, hiding a normal headline is a costly [false alarm](/cheat-sheet/#term-false-positive). In **Tag it**, a [miss](/cheat-sheet/#term-false-negative) means readers lose a warning. Recall is the share of clickbait the filter caught. [@google-mlcc-accuracy] If you use these examples to pick a cutoff, save fresh examples for the final test. [@google-mlcc-datasets]
+If you pick a cutoff with these examples, save fresh ones for the final test. [@google-mlcc-datasets]
 
 <!-- step: Rare clickbait -->
 
-Our sample test has as much clickbait as normal headlines. Take clickbait out of the test and compare the model with a rule that always says normal.
+Remove clickbait from the balanced test. When clickbait is rare, always guessing normal can score high and catch nothing. [@google-mlcc-accuracy]
 
-<!-- step: What rare clickbait showed -->
-
-When clickbait is rare, a rule that never flags anything can score high and catch nothing. [@google-mlcc-accuracy] In a set of 2,459 real Webis posts, about 31% were labeled clickbait. We trained Lesson 2’s classifier on two thirds of those posts. On the held-back third, it got 69.1% right, the same as always guessing normal. [@webis-clickbait-17]
+About 31% of 2,459 Webis posts were labeled clickbait. The filter trained on 2 thirds and got 69.1% on the rest, matching a normal guess every time. [@webis-clickbait-17]
 
 <!-- step: Spot the leak -->
 
-How much can the score rise if the test uses training examples or the model gets a clue it won’t have later? Turn each switch on to find out.
-
-<!-- step: What the leaks showed -->
-
-Mixing in examples it trained on pulls the score toward the training score. [@google-mlcc-datasets] Our file gives away each label in the headline’s name, a clue new headlines won’t have. Both are [data leakage](/cheat-sheet/#term-data-leakage) and can make a score look better than you can expect on new examples. [@sklearn-pitfalls]
+Mixing in training examples pulls the score toward the training result. [@google-mlcc-datasets] Headline names also give away labels. Data leakage lets answers or unavailable clues inflate a test score. [@sklearn-pitfalls]

@@ -64,21 +64,18 @@ sources: [google-mlcc-linear-regression-loss, google-mlcc-gradient-descent, good
 terms: [Gradient descent, Learning rate, Local minimum]
 ---
 
-<!-- step: A score for mistakes -->
+A **loss** scores how far predictions are from answers. Our line, y = w × x, fits 5 made-up points.
 
-A **loss** is a score for how far a model’s predictions are from the answers. Here we fit a line, y = w × x, to five made-up points. For each point, square the difference between the prediction and the answer, then average the five results. This is the mean squared error. [@google-mlcc-linear-regression-loss]
-
-Every value of w has its own loss, so together they make a curve. [Gradient descent](/cheat-sheet/#term-gradient-descent) measures the slope at the current w. It subtracts that slope times the [learning rate](/cheat-sheet/#term-learning-rate), then repeats. A positive slope moves w left and a negative slope moves it right. [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
+Square the 5 differences between predictions and answers, then average them. This is the mean squared error. [@google-mlcc-linear-regression-loss]
 
 <!-- figure -->
 
-<!-- step: Try it -->
+Each w has a loss. [Gradient descent](/cheat-sheet/#term-gradient-descent) measures the slope at the current w. Then it subtracts the slope times the learning rate, the number that scales each move. [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
 
-1. Press **Take one step** a few times. Watch the dashed slope line and the **Move** column.
-2. Switch to **Two valleys** and run 10 steps. Then set the start to −0.5 and run again.
+Take a few steps. A positive slope moves w left, and a negative one moves it right.
 
-<!-- step: What the slope can’t tell you -->
+A flatter slope gives smaller moves. At slope 0, the moves stop. [@goodfellow-bengio-courville-2016]
 
-The slope only describes the spot where w is standing. Near the bottom the curve flattens, so the same rate gives smaller moves. Gradient descent stops where the slope is 0. That can be a [local minimum](/cheat-sheet/#term-local-minimum): lower than its neighbors, but not the lowest point. [@goodfellow-bengio-courville-2016] Real networks tune many numbers at once, and their loss can have many low points like this. [@goodfellow-bengio-courville-2016]
+Switch to **Two valleys** and run 10 steps. Start at −0.5 and run again.
 
-[Neurons & weights](/fundamentals/f7-neurons-weights/) showed what a rate that’s too big does. [Backpropagation](/fundamentals/f20-backpropagation/) shows how a network finds the slope for every weight.
+A **local minimum** is lower than its neighbors, and it can still sit above the lowest point. Real networks tune many numbers and can have many low points. [@goodfellow-bengio-courville-2016]

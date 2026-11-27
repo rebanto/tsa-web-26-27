@@ -63,16 +63,16 @@ sources: [palmer-penguins-data, palmer-penguins-release, gorman-penguin-study, s
 terms: [Cluster, Unsupervised learning]
 ---
 
-<!-- step: Group the penguins -->
+Each dot shows bill and flipper length for one Palmer Penguins bird. [@palmer-penguins-data] We scale both measurements so a step on either axis shows the same amount of spread. [@scikit-learn-standard-scaler]
 
-Each dot is a penguin from the Palmer Penguins dataset. It shows two measurements: bill length and flipper length. [@palmer-penguins-data] We scaled both so a step on either axis represents the same amount of spread. [@scikit-learn-standard-scaler]
-
-K-means sorts points into a number of groups you choose, called k. Here k is 3. Each group has a center, and each point joins the center nearest to it. [@scikit-learn-k-means]
-
-1. Pick a center and move it, or use the starting positions. Press **Assign points** to send each penguin to its nearest center.
-2. Press **Update centers** to move each center to the average of its group. Keep alternating until zero penguins switch groups. [@scikit-learn-k-means]
-3. Try another start and compare the squared distance totals: each penguin's squared distance to its center, added up. Smaller means tighter. Then **Reveal species** and read across a row. How many species landed in that group?
-
-[Unsupervised learning](/cheat-sheet/#term-unsupervised-learning) looks for patterns in examples without using labels. Here the patterns are [clusters](/cheat-sheet/#term-cluster): groups built from the measurements. You need separate evidence to decide what those groups mean. [@scikit-learn-k-means] [@google-cluster-evaluation]
+K-means groups points around a number of centers you choose. Here, k means 3 centers. Each point joins the nearest center. [@scikit-learn-k-means]
 
 <!-- figure -->
+
+Pick a starting spot for each center, or keep the defaults. Assign the points, then update each center to the average of its group. Repeat until no penguins switch groups. [@scikit-learn-k-means]
+
+Try a different start and compare the squared distance totals. The demo squares each distance to a center and adds the results. Smaller totals mean tighter groups.
+
+Reveal the species and read across a row. Unsupervised learning looks for patterns without labels. These clusters are groups based on measurements.
+
+Use separate evidence to decide what they mean. [@scikit-learn-k-means] [@google-cluster-evaluation]

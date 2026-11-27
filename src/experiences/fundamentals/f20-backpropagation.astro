@@ -8,7 +8,7 @@ import { F20Backprop } from "../../figures/F20Backprop";
 type Props = ComponentProps<typeof ShortLesson>;
 ---
 
-<ShortLesson {...Astro.props} requirePrediction>
+<ShortLesson {...Astro.props} wideFigure>
   <slot />
   <F20Backprop slot="figure" client:visible />
 </ShortLesson>

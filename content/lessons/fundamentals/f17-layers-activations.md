@@ -64,22 +64,16 @@ sources: [jurafsky-martin-slp, google-mlcc-activation-functions, goodfellow-beng
 terms: [Activation function]
 ---
 
-<!-- step: Two layers -->
+A network stacks neurons in **layers**. The outputs of one layer become the inputs of the next. [@jurafsky-martin-slp]
 
-The neuron in [Neurons & weights](/fundamentals/f7-neurons-weights/) could only draw one straight line. A network stacks neurons in **layers**: the outputs of one layer become the inputs of the next. [@jurafsky-martin-slp]
-
-An [activation function](/cheat-sheet/#term-activation-function) changes a neuron’s weighted sum before passing it on. ReLU keeps positive numbers and replaces negative numbers with 0. Sigmoid maps its input to a number between 0 and 1. [@google-mlcc-activation-functions]
-
-In the figure, layer 1 adds and subtracts the two coordinates of each point, then applies your chosen activation. The output neuron adds the two results and says yes when the sum is more than 1.2. We picked the weights by hand.
+An [activation function](/cheat-sheet/#term-activation-function) changes a neuron’s weighted sum. ReLU keeps positive numbers and replaces negative ones with 0. Sigmoid returns a number between 0 and 1. [@google-mlcc-activation-functions]
 
 <!-- figure -->
 
-<!-- step: Try it -->
+The first layer adds and subtracts the coordinates, then applies your chosen activation. The output neuron says yes when the 2 results add up to more than 1.2. We picked the weights by hand.
 
-1. With ReLU, look at the hidden-layer panel. A negative sum becomes 0, so the point moves onto an axis.
-2. The dashed line in the hidden-layer panel stays straight. Compare it with the edge of the shaded area in the input panel.
-3. Move the circled point with the sliders. Follow its sums through to the output.
+Move the circled point. With ReLU, a negative sum becomes 0, moving the point onto an axis in the hidden layer. Compare the straight dashed line there with the shaded edge in the input.
 
-<!-- step: Why it matters -->
+With the activation off, the layers only multiply and add. They work like one layer and the border stays straight. [@jurafsky-martin-slp]
 
-Without an activation, layer 2 just multiplies and adds layer 1’s sums again. Two layers then work like one, and the border stays straight however many you stack. [@jurafsky-martin-slp] An activation bends the space between layers. A straight line in the hidden space can then become a bent border in the input. That’s how the XOR network in Neurons & weights caught two opposite corners. [@goodfellow-bengio-courville-2016]
+Activations can make that border bend. That is how the [XOR example](/fundamentals/f7-neurons-weights/) caught 2 opposite corners. [@goodfellow-bengio-courville-2016]

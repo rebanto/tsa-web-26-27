@@ -65,23 +65,16 @@ sources: [hart-nilsson-raphael-1968, patel-heuristics]
 terms: [Heuristic]
 ---
 
-<!-- step: Start here -->
+A* ranks squares by adding the moves taken to an estimate of the moves left. A [heuristic](/cheat-sheet/#term-heuristic) is an estimate that guides a search. The weight controls how much it counts. [@hart-nilsson-raphael-1968]
 
-In [Lesson 10](/fundamentals/f10-search/), A* ranked squares by adding the moves taken so far to an estimate of the moves left. That estimate is a [heuristic](/cheat-sheet/#term-heuristic), a quick guess that guides a search. The weight controls how much the estimate counts. [@hart-nilsson-raphael-1968]
+<!-- figure -->
 
-<!-- step: Try it -->
+Start at weight 1, then try 0, 2, and 5. Compare the squares explored and moves in the route. Use **Compare every weight** to see them together.
 
-1. Start at weight 1 (A*). Note the squares explored and the route length.
-2. Slide to 0. The search ignores the estimate and spreads out in every direction.
-3. Slide to 2, then 5. Watch both numbers.
-4. Press **Compare every weight** to see them side by side.
+At weight 0, Dijkstra’s algorithm ignores the estimate. Here it explores the most squares and finds a shortest route. [@patel-heuristics]
 
-<!-- step: What the weight changes -->
+The estimate counts moves as if there were no walls. It never overshoots and drops by at most 1 per move. With weight 1, A* guarantees a shortest route and explores fewer squares here. [@hart-nilsson-raphael-1968]
 
-At weight 0, this is Dijkstra’s algorithm. On this grid it explores the most squares and finds a shortest route. [@patel-heuristics]
+Above 1, the weighted estimate can overshoot. A bigger weight can save work and lead to a longer route. [@patel-heuristics]
 
-The estimate counts horizontal and vertical moves as if there were no walls. It never overshoots, and it drops by at most one each time you move a square. Here A* (weight 1) guarantees a shortest route and explores fewer squares. [@hart-nilsson-raphael-1968]
-
-<!-- step: When trust goes too far -->
-
-Above 1, the weighted estimate can overshoot. A bigger weight can save work, and the route can get longer. [@patel-heuristics] On this grid, weight 2 still finds a 12-move route. Weight 5 takes 16 moves.
+Here weight 2 still takes 12 moves. Weight 5 takes 16.

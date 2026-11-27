@@ -64,24 +64,20 @@ sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-attention]
 terms: [Attention]
 ---
 
-<!-- step: Asking and answering -->
-
-In [attention](/cheat-sheet/#term-attention), each word plays three roles. As a **query**, it asks a question. As a **key**, it answers other words’ questions. As a **value**, it holds what it passes on. [@jurafsky-martin-slp] [@sanderson-2024-attention]
-
-To score a pair, multiply matching numbers in the query and key and add the products. That’s a dot product. Here we divide it by √2. Softmax raises e to each score and divides each result by their sum, giving weights that add up to 1. [@vaswani-2017] You’ve seen this in [Lesson 5](/fundamentals/f5-temperature/).
-
-Multiply each value by its weight and add the results. In this kind of attention, a word can see itself and earlier words. [@vaswani-2017]
-
-In this toy from [Transformers](/fundamentals/f21-transformers/), a noun’s query asks for nouns near the start. Each key says whether the word is a noun and how early it came. Each value says whether it is plural.
+In [attention](/cheat-sheet/#term-attention), a **query** asks a question. A **key** helps score a match. A **value** holds what the word passes on. [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
 <!-- figure -->
 
-<!-- step: Try it -->
+To compare a query and key, multiply their matching numbers and add the products. That’s a dot product.
 
-1. Select “cabinet” as the word that asks. Read the row for “keys”.
-2. Slide **query length** to 0, then to 2. Watch the weights spread out and then concentrate.
-3. Change the subject to “key” and watch the sum flip sign.
+This toy divides it by √2. Softmax raises e to each score and divides by the sum, so the weights add to 1. [@vaswani-2017]
 
-<!-- step: What the numbers show -->
+Multiply each value by its weight and add the results. Here a word can see itself and earlier words. [@vaswani-2017]
 
-Attention doesn’t look a word up. It scores every earlier word, and every one gets some weight. A word with a zero query, like “to” here, ties every score and spreads its weight evenly. A longer query makes the softmax favor the best match more. Real Transformers run several attention heads side by side, each with its own queries, keys and values. [@vaswani-2017]
+The toy’s query favors early nouns. The key carries noun and position information, and the value carries whether the word is plural.
+
+Select “cabinet,” then set **query length** to 0 and to 2. A zero query ties the scores and shares the weight evenly. A longer query favors the best match.
+
+Change “keys” to “key” and watch the sum flip sign.
+
+Transformers can run several attention heads side by side. Each head has its own queries, keys, and values. [@vaswani-2017]

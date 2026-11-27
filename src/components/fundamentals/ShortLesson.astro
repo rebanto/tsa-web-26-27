@@ -1,17 +1,12 @@
 ---
-/**
- * One layout for short Fundamentals lessons: the prose steps in
- * order, the prediction and the figure where the Markdown says `<!-- figure -->`,
- * then the shared checks, takeaway and links (LessonEnd). Each lesson's
- * experience file only passes its figure in the `figure` slot.
- */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import DetailsLink from "../lesson/DetailsLink.astro";
+import { figureLabel } from "../../core/lesson-numbers";
 import { PredictChoice } from "../lesson/PredictChoice";
-import LessonEnd from "./LessonEnd.astro";
+import LessonOutro from "../lesson/LessonOutro.astro";
 import { lessonSteps } from "./lesson-parts";
-import "../../styles/fundamentals-lessons.css";
 import "../../styles/short-lesson.css";
+import "../../styles/short-experiment.css";
+import "../../styles/lesson-experiment.css";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 interface Props {
@@ -20,61 +15,104 @@ interface Props {
   url: string;
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
-  requirePrediction?: boolean;
+  wideFigure?: boolean;
 }
-const { lesson, all, url, previous, next, requirePrediction = false } = Astro.props;
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
-const slug = (title: string) => `${lesson.id}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
+const { lesson, all, url, previous, next, wideFigure = false } = Astro.props;
+const steps = lessonSteps((await Astro.slots.render("default")) ?? "", lesson);
+const [intro, ...rest] = steps;
+const figureStep = steps.findIndex((step) => step.figure);
+const before = steps.slice(1, figureStep + 1);
+const after = rest.slice(Math.max(0, figureStep));
+const choices = lesson.predictChoices;
+const gate = lesson.predict && choices?.length ? choices.length : undefined;
+const caption = `${lesson.id}-figure`;
 ---
 
-<article class:list={["lesson", requirePrediction ? "fx sl" : "short-lesson"]} data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <div class:list={[!requirePrediction && "short-lesson__body"]}>
-    <header class="sl__head">
-      <h1>{lesson.title}</h1>
-    </header>
-    {steps.map((step, i) => (
-      <section class="sl__step" aria-labelledby={step.title ? slug(step.title) : undefined}>
-        {step.title && <h2 id={slug(step.title)} class:list={[requirePrediction && i === 0 && "visually-hidden"]}>{step.title}</h2>}
-        {step.before && <div class="fx-prose" set:html={step.before} />}
-        {step.figure && (
-          <>
-            {lesson.predict && (lesson.predictChoices ? (
-              <div class:list={[requirePrediction && "fx-predict sl__predict"]}>
-                <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-              </div>
-            ) : <p class="callout"><strong>Predict.</strong> {lesson.predict}</p>)}
-            <figure class={requirePrediction ? "sl__figure" : "short-lesson__figure"} aria-labelledby={`${lesson.id}-fig`}>
-              <figcaption id={`${lesson.id}-fig`} class:list={[requirePrediction && "sl__fig"]}><span class:list={[requirePrediction && "mono"]}>Fig. {lesson.figure.number}</span>{requirePrediction ? " " : " · "}{lesson.figure.title}</figcaption>
-              {requirePrediction && lesson.predict && lesson.predictChoices ? (
-                <fieldset class="sl__experiment" aria-label="Experiment controls" data-short-experiment={lesson.id} data-choice-count={lesson.predictChoices.length} disabled>
-                  <slot name="figure" />
-                </fieldset>
-              ) : <slot name="figure" />}
-              {requirePrediction && <noscript><p>Turn on JavaScript to change the inputs. The figure above shows its starting state.</p></noscript>}
-              {lesson.figure.howItWorks && <p class:list={[requirePrediction && "sl__how"]}><DetailsLink to="details-how">How this works</DetailsLink></p>}
-            </figure>
-          </>
-        )}
-        {step.after && <div class="fx-prose" set:html={step.after} />}
-      </section>
-    ))}
+<article class="lesson mx-auto grid w-full min-w-0 max-w-[64rem] grid-cols-1 gap-6" data-fundamentals-lesson data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((check) => check.id).join(" ")}>
+  <header class="mx-auto grid w-full max-w-[42rem] grid-cols-1 gap-4">
+    <h1 class="text-3xl font-bold tracking-[-0.025em] text-balance sm:text-4xl" data-ui>{lesson.title}</h1>
+    <div class="prose">
+      <Fragment set:html={intro?.before} />
+      <slot name="intro" />
+    </div>
+  </header>
+
+  {lesson.predict && (
+    <section class="mx-auto grid w-full max-w-[42rem] scroll-mt-28 gap-3 rounded-xl bg-card p-5 shadow-card sm:p-6" id="step-predict" aria-labelledby="step-predict-title" tabindex="-1" data-ui>
+      <h2 id="step-predict-title" class="scroll-mt-28 text-xl font-bold tracking-[-0.015em]" tabindex="-1">Make a prediction</h2>
+      {choices ? (
+        <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={choices} confirmChoice appearance="lesson" />
+      ) : <p>{lesson.predict}</p>}
+    </section>
+  )}
+
+  <noscript><p class="mx-auto w-full max-w-[42rem] text-sm text-muted-foreground">Turn on JavaScript to try the figure and answer the checks.</p></noscript>
+  <div class="grid min-w-0 grid-cols-1 gap-6" data-fundamentals-figure={gate ? lesson.id : undefined} data-choice-count={gate}>
+    {before.length > 0 && (
+      <div class="prose mx-auto w-full max-w-[42rem]">
+        {before.map((step) => <Fragment set:html={step.before} />)}
+      </div>
+    )}
+    <figure class:list={["mx-auto my-0 grid w-full min-w-0 grid-cols-1 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption}>
+      <figcaption id={caption} class="text-sm text-muted-foreground" data-ui>{figureLabel(lesson.figure)} · {lesson.figure.title}</figcaption>
+      <slot name="figure" />
+    </figure>
+    {(steps[figureStep]?.after || after.length > 0 || Astro.slots.has("after")) && (
+      <div class="prose mx-auto w-full max-w-[42rem]">
+        <Fragment set:html={steps[figureStep]?.after} />
+        {after.map((step) => (
+          <Fragment>
+            {step.title && <h2>{step.title}</h2>}
+            <Fragment set:html={step.before} />
+          </Fragment>
+        ))}
+        <slot name="after" />
+      </div>
+    )}
+    {Astro.slots.has("check-example") ? (
+      <LessonOutro {lesson} {all} {url} {previous} {next}><slot name="check-example" /></LessonOutro>
+    ) : <LessonOutro {lesson} {all} {url} {previous} {next} />}
   </div>
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant={requirePrediction ? "short" : "desk"} heading={requirePrediction ? "Check yourself" : "Check what you learned"} />
 </article>
+
+<style is:global>
+  @media (scripting: enabled) {
+    [data-fundamentals-figure]:not([data-predicted]) { display: none; }
+  }
+
+  /* A source note opens beside its claim, including inside a wide figure. */
+  @media (min-width: 1100px) {
+    [data-fundamentals-lesson] .source-note__toggle { display: block; }
+    [data-fundamentals-lesson] .source-note__marker { cursor: pointer; pointer-events: auto; }
+    [data-fundamentals-lesson] .source-note__marker::after { content: ""; }
+    [data-fundamentals-lesson] .source-note__body,
+    [data-fundamentals-lesson] .source-note__toggle:checked ~ .source-note__body {
+      float: none;
+      width: auto;
+      margin: var(--space-2) 0;
+      padding: var(--space-2) var(--space-3);
+      border-left: 1px solid var(--rule-strong);
+      background: var(--paper-raised);
+    }
+    [data-fundamentals-lesson] .source-note__body { display: none; }
+    [data-fundamentals-lesson] .source-note__toggle:checked ~ .source-note__body { display: block; }
+  }
+</style>
 
 <script>
   import { readPrediction } from "../lesson/PredictChoice";
 
-  function unlockExperiments() {
-    for (const experiment of document.querySelectorAll<HTMLFieldSetElement>("[data-short-experiment]")) {
-      const choice = readPrediction(experiment.dataset.shortExperiment!);
-      if (choice !== null && Number.isInteger(choice) && choice >= 0 && choice < Number(experiment.dataset.choiceCount)) {
-        experiment.disabled = false;
+  function revealFigures() {
+    for (const figure of document.querySelectorAll<HTMLElement>("[data-fundamentals-figure]:not([data-predicted])")) {
+      const choice = readPrediction(figure.dataset.fundamentalsFigure!);
+      if (choice !== null && Number.isInteger(choice) && choice >= 0 && choice < Number(figure.dataset.choiceCount)) {
+        figure.setAttribute("data-predicted", "");
       }
     }
   }
 
-  unlockExperiments();
-  document.addEventListener("astro:page-load", unlockExperiments);
-  document.addEventListener("syw:predicted", unlockExperiments);
+  revealFigures();
+  document.addEventListener("astro:page-load", revealFigures);
+  document.addEventListener("syw:predicted", revealFigures);
 </script>

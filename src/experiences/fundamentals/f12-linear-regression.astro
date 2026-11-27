@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import { SupervisedDemo } from "../../figures/SupervisedDemo";
+
+type Props = ComponentProps<typeof ShortLesson>;
+const { lesson } = Astro.props;
+---
+
+<ShortLesson {...Astro.props}>
+  <Fragment set:html={await Astro.slots.render("default")} />
+  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
+</ShortLesson>

@@ -23,8 +23,6 @@ import {
 export interface F9ConvolutionProps {
   lessonId: string;
   /** Lesson prose for each part (server-rendered slots). */
-  pixels?: ReactNode;
-  predict?: ReactNode;
   slide?: ReactNode;
   compare?: ReactNode;
 }
@@ -40,7 +38,7 @@ const gray = (v: number) => {
 };
 const brightnessName = (v: number) => (v >= 1 ? "white" : v <= 0 ? "black" : "gray");
 
-/** Background for one output value on a fixed scale: blue positive, amber negative, page color at 0. */
+/** Background for one output value on a fixed scale. */
 function mapColor(v: number, scale: number): string {
   const share = Math.min(1, Math.abs(v) / scale);
   if (share < 1e-9) return "var(--conv-zero)";
@@ -56,7 +54,7 @@ function reducedMotion(): boolean {
   }
 }
 
-export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9ConvolutionProps) {
+export function F9Convolution({ lessonId, slide, compare }: F9ConvolutionProps) {
   const id = useId();
   const prediction = usePrediction(lessonId);
   const locked = prediction === null;
@@ -86,8 +84,7 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
   return (
     <div className="conv">
       <section className="conv-part" aria-labelledby={`${id}-pixels`}>
-        <h2 id={`${id}-pixels`}><span className="conv-part__n mono">1</span> Pixels are numbers</h2>
-        <div className="fx-prose">{pixels}</div>
+        <h2 id={`${id}-pixels`}>Draw with pixels</h2>
         <DrawingBoard
           picture={picture}
           drawingName={drawingName}
@@ -107,9 +104,8 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
       </section>
 
       <section className="conv-part" aria-labelledby={`${id}-slide`}>
-        <h2 id={`${id}-slide`}><span className="conv-part__n mono">2</span> Slide one filter</h2>
-        <div className="fx-prose">{slide}</div>
-        <div className="fx-predict conv-predict" id="step-predict-title" tabIndex={-1}>{predict}</div>
+        <h2 id={`${id}-slide`}>Slide one filter</h2>
+        {slide}
         <Slider
           picture={picture}
           drawingName={drawingName}
@@ -123,8 +119,8 @@ export function F9Convolution({ lessonId, pixels, predict, slide, compare }: F9C
       </section>
 
       <section className="conv-part" aria-labelledby={`${id}-compare`}>
-        <h2 id={`${id}-compare`}><span className="conv-part__n mono">3</span> Compare filters</h2>
-        <div className="fx-prose">{compare}</div>
+        <h2 id={`${id}-compare`}>Compare filters</h2>
+        {compare}
         <Compare picture={picture} drawingName={drawingName} locked={locked} onPreset={loadDrawing} />
       </section>
     </div>
@@ -531,7 +527,7 @@ function Compare({ picture, drawingName, locked, onPreset }: {
   if (locked) {
     return (
       <div className="conv-compare" data-locked>
-        <p className="conv-compare__locked">The four maps appear after your prediction in part 2.</p>
+        <p className="conv-compare__locked">The four maps appear after your prediction.</p>
         <a className="button conv-unlock" href="#step-predict-title">Make a prediction to unlock the filters</a>
       </div>
     );

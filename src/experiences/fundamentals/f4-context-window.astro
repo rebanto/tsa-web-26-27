@@ -1,47 +1,15 @@
 ---
-/**
- * F4 experience: a chat that visibly forgets. The learner sends a sample chat
- * one message at a time and watches its oldest tokens fall out of a 45-token
- * window, then brings the rule back by restating it. The checks follow.
- */
-import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
-import { PredictChoice } from "../../components/lesson/PredictChoice";
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { ForgettingChat } from "../../components/fundamentals/ForgettingChat";
-import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
-import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import { chatTokens } from "../../figures/context-window-tokens";
-import "../../styles/fundamentals-lessons.css";
 import "../../styles/fx-chat.css";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
-interface Props {
-  lesson: LessonFrontmatter;
-  all: Ref[];
-  url: string;
-  previous?: { url: string; title: string };
-  next?: { url: string; title: string };
-}
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+type Props = ComponentProps<typeof ShortLesson>;
 const { turns, restated } = chatTokens();
 ---
 
-<article class="lesson fx fx-chat" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <header class="fx-chat__head">
-    <h1>{lesson.title}</h1>
-    <p class="fx-chat__dek">A model reads a fixed number of tokens. Send this chat one message at a time and watch the start of it fall away.</p>
-  </header>
-
-  <ForgettingChat client:load lessonId={lesson.id} turns={turns} restated={restated}>
-    <div slot="predict">
-      {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
-    </div>
-    <div slot="explain" set:html={stepHtml(steps, "What the model can read")} />
-    <div slot="restate" set:html={stepHtml(steps, "Bring the rule back")} />
-  </ForgettingChat>
-
-  {lesson.figure.howItWorks && <p class="fx-chat__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
-
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="chat" heading="Before you close the chat" lede="Two questions about what the model could still read." />
-</article>
+<ShortLesson {...Astro.props} wideFigure>
+  <Fragment set:html={await Astro.slots.render("default")} />
+  <ForgettingChat slot="figure" client:load {turns} {restated} />
+</ShortLesson>

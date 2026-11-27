@@ -64,20 +64,16 @@ sources: [kaufman-rosset-perlich-2011, sklearn-pitfalls, google-mlcc-monitoring]
 terms: [Data leakage]
 ---
 
-<!-- step: Start here -->
+[Data leakage](/cheat-sheet/#term-data-leakage) happens when a model learns from information it will lack in real use. That can make a test score look better than real performance. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
 
-[Data leakage](/cheat-sheet/#term-data-leakage) can happen when a model learns from information it won’t have when it’s really used. That can make a test score look better than the model’s performance in real use. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
+<!-- figure -->
 
-<!-- step: Try it -->
+Note the score with the fee column off. Train using the late fee. Then switch to checkout-day records and compare the scores.
 
-1. With the fee column off, note the score.
-2. Turn on **Train with the “late fee charged” column**. Watch the score jump.
-3. Turn on **Show the records as they look on checkout day**. On that day, no fee exists yet. Compare the new score with the one you noted.
+The fee nearly gives away the answer because it’s added after a late return. The held-back records come from the same file and include the fee. The model scores 95% there.
 
-<!-- step: What leaked -->
+On checkout day every fee is 0, so its score drops to 49%. Without using the fee for training, it scored 76%.
 
-A late fee is charged only after books come back late, so the column nearly gives away the answer. The model learns to lean on it. The held-back records come from the same file, so they have the fee too, and the score rises to 95%. On checkout day every fee is still uncharged, so the demo gives the model a zero there. The leaky model drops to 49%, worse than the honest model’s 76%.
+Ask which facts you will know when you make a prediction. A bank account number only exists after someone opens an account. [@kaufman-rosset-perlich-2011]
 
-<!-- step: Spotting leaks -->
-
-Ask of every column: would I know this when I make the prediction? A classic example is predicting who will open a bank account from the account number. That number exists only after the account is opened. [@kaufman-rosset-perlich-2011] In a Google course example, a cancer model leaned on the hospital’s name, which most patients didn’t have yet. [@google-mlcc-monitoring] A score that seems too good to be true is a reason to check.
+In a Google course example, a cancer model relied on the hospital name. Most patients lacked that information at prediction time. [@google-mlcc-monitoring]

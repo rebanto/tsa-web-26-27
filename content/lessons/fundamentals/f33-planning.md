@@ -70,28 +70,16 @@ sources: [fikes-nilsson-1971]
 terms: []
 ---
 
-<!-- step: Start here -->
+A **plan** lists actions that reach a goal. To plan, AI needs to know what each action needs and changes. A 1971 planner called STRIPS wrote this down for every action. [@fikes-nilsson-1971]
 
-A **plan** is a list of actions that gets from how things are now to a goal. To plan, an AI needs to know what each action needs and what it changes. A 1971 planner called STRIPS wrote this down for every action. [@fikes-nilsson-1971]
+<!-- figure -->
 
-<!-- step: Try it -->
+Tap a top block, then tap where it goes. Count your moves. Start over or run the planner to compare routes.
 
-1. Build the tower yourself. Tap a top block, then tap where it goes.
-2. Count your moves. Press **Start over** and try for fewer.
-3. Press **Run the planner** and compare its plan with yours.
+The planner tracks facts like “C on A” and “B is clear,” meaning nothing sits on B. For each action, it lists facts needed first, facts added, and facts removed. [@fikes-nilsson-1971]
 
-<!-- step: Facts and actions -->
+Our planner uses breadth-first search. It tries each action from the start, then each action from those new arrangements. It checks shorter plans first, so the first plan that works uses the fewest moves.
 
-The planner describes the blocks as facts, like “C on A” and “B is clear” (nothing on top). Each action lists three things:
+The original STRIPS looked for actions that got it closer to the goal. [@fikes-nilsson-1971]
 
-- **Needs:** facts that must be true first.
-- **Adds:** facts that become true.
-- **Removes:** facts that stop being true.
-
-[@fikes-nilsson-1971]
-
-<!-- step: How it searches -->
-
-Our planner tries every allowed action from the start, then every action after those, and so on. That’s [breadth-first search](/fundamentals/f10-search/). Here each step leads to a whole arrangement of blocks. The first plan to reach the goal uses the fewest moves because the planner checks shorter plans first. The original STRIPS looked for actions that brought it closer to the goal. [@fikes-nilsson-1971]
-
-After you clear A, it’s tempting to put A on B. Then you have to take A off again to get B onto C. Good plans look at all the goals together.
+After clearing A, you can put A on B. But then you must move it again before placing B on C. Plan for the whole goal.

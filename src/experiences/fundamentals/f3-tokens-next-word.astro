@@ -1,36 +1,18 @@
 ---
-/**
- * F3 experience: a token machine. A schematic at the top shows the whole
- * pipeline (text → tokenizer → numbered tokens → model → next token) and links
- * to its stations. Text goes in at station 1, the token count is compared
- * across languages at station 2, the recorded model writes one token at a time
- * at station 3, and station 4 is the output tray: a likely reply still needs checking.
- */
-import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { recordedOutput } from "../../core/recorded";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan } from "../../figures/NextTokenFan";
 import { TokenLoop } from "../../figures/TokenLoop";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
-import { PredictChoice } from "../../components/lesson/PredictChoice";
-import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import "../../styles/tokenizer.css";
 import "../../styles/next-token.css";
-import "../../styles/fundamentals-lessons.css";
-import "../../styles/fx-machine.css";
 import "../../styles/token-loop.css";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
-interface Props {
-  lesson: LessonFrontmatter;
-  all: Ref[];
-  url: string;
-  previous?: { url: string; title: string };
-  next?: { url: string; title: string };
-}
-const { lesson, all, url, previous, next } = Astro.props;
+type Props = ComponentProps<typeof ShortLesson>;
+const lesson = Astro.props.lesson;
 const cfg = lesson.figure.config as { recording?: string; comparisonRecording?: string };
 const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
 const comparison = cfg.comparisonRecording ? recordedOutput(cfg.comparisonRecording) : undefined;
@@ -40,121 +22,49 @@ const fan = recording?.logprobs && {
   modelName: recording.model.split("/").at(-1) ?? recording.model,
   positions: recording.logprobs.map((p) => ({ token: p.token, top: p.top.map(({ token, p }) => ({ token, p })) })),
 };
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
-// Station 4 steps through the Mars recording one pass at a time. Its token-list size is the
-// pinned model's config `vocab_size` (checked in the qwen25-1-5b-instruct registry note).
+const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 const QWEN_VOCABULARY = 151_936;
 const loop = comparison?.logprobs && {
   prompt: comparison.prompt,
   modelName: comparison.model.split("/").at(-1) ?? comparison.model,
   positions: comparison.logprobs.map((p) => ({ token: p.token, top: p.top.map(({ token, p }) => ({ token, p })) })),
 };
-const stations = [
-  { id: "station-split", n: "01", name: "Split text", does: "Text in, numbered tokens out", how: "Type a word, then add a space and watch the tiles change. Turn on Show token IDs to see each tile's number." },
-  { id: "station-compare", n: "02", name: "Compare languages", does: "Same sentence, four languages", how: "Guess which version uses the most tiles, reveal the counts, then tap a bar to see its tiles." },
-  { id: "station-predict", n: "03", name: "Predict a token", does: "Tokens in, one next token out", how: "Guess the next piece of text, reveal what the model scored, and let it write one token at a time." },
-] as const;
 ---
 
-<article class="lesson fx fx-machine" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <header class="fx-machine__head">
-    <h1>{lesson.title}</h1>
-  </header>
-
-  <nav class="schematic" aria-label="Machine stations">
-    <ol class="schematic__line">
-      <li class="schematic__io"><span class="schematic__tag">In</span><span class="schematic__name">Your text</span></li>
-      {stations.map((s) => (
-        <li class="schematic__unit">
-          <a href={`#${s.id}`}>
-            <span class="schematic__tag mono">{s.n}</span>
-            <span class="schematic__name">{s.name}</span>
-            <span class="schematic__does">{s.does}</span>
-          </a>
-        </li>
-      ))}
-      <li class="schematic__unit schematic__unit--out">
-        <a href="#station-check">
-          <span class="schematic__tag mono">04</span>
-          <span class="schematic__name">Check the fact</span>
-          <span class="schematic__does">Likely is not the same as true</span>
-        </a>
-      </li>
-    </ol>
-  </nav>
-
-  <section class="fx-machine__predict fx-predict" aria-label="Before you start">
-    {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />}
-  </section>
-
-  <div class="belt">
-    <section class="station" id={stations[0].id} aria-labelledby={`${stations[0].id}-title`}>
-      <header class="station__plate">
-        <span class="station__n mono">{stations[0].n}</span>
-        <h2 id={`${stations[0].id}-title`}>{stations[0].name}</h2>
-        <p class="station__how">{stations[0].how}</p>
-      </header>
-      <div class="station__body">
-        <div class="station__unit"><F3TokensDemo client:visible={{ rootMargin: "160px" }} only="split" /></div>
-        <div class="station__note fx-prose" set:html={stepHtml(steps, "Split")} />
-      </div>
+<ShortLesson {...Astro.props} wideFigure>
+  <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="figure">
+    <section class="grid min-w-0 gap-3" id="station-split">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Split text</h2>
+      <F3TokensDemo client:visible={{ rootMargin: "160px" }} only="split" />
     </section>
-
-    <section class="station" id={stations[1].id} aria-labelledby={`${stations[1].id}-title`}>
-      <header class="station__plate">
-        <span class="station__n mono">{stations[1].n}</span>
-        <h2 id={`${stations[1].id}-title`}>{stations[1].name}</h2>
-        <p class="station__how">{stations[1].how}</p>
-      </header>
-      <div class="station__body">
-        <div class="station__unit"><F3TokensDemo client:idle only="compare" /></div>
-        <div class="station__note fx-prose" set:html={stepHtml(steps, "Compare")} />
-      </div>
+    <section id="station-compare" class="grid min-w-0 gap-3 border-t border-border pt-5">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Compare languages</h2>
+      <div class="prose" set:html={stepHtml(steps, "Compare")} />
+      <F3TokensDemo client:visible only="compare" />
     </section>
-
-    <section class="station" id={stations[2].id} aria-labelledby={`${stations[2].id}-title`}>
-      <header class="station__plate">
-        <span class="station__n mono">{stations[2].n}</span>
-        <h2 id={`${stations[2].id}-title`}>{stations[2].name}</h2>
-        <p class="station__how">{stations[2].how}</p>
-      </header>
-      <div class="station__body">
-        <div class="station__unit">
-          {fan && recording ? (
-            <ProvenanceCard output={recording} hideOutput>
-              <NextTokenFan client:visible {...fan} checkStep>
-                <blockquote class="mono">{recording.output}</blockquote>
-                {comparison && <div slot="comparison"><ProvenanceCard output={comparison} showPrompt /></div>}
-              </NextTokenFan>
-            </ProvenanceCard>
-          ) : <p class="mono">No recorded model probabilities are attached to this lesson yet.</p>}
-        </div>
-        <div class="station__note fx-prose" set:html={stepHtml(steps, "Predict")} />
-      </div>
+    <section id="station-predict" class="grid min-w-0 gap-3 border-t border-border pt-5">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Predict a token</h2>
+      <div class="prose" set:html={stepHtml(steps, "Predict")} />
+      {fan && recording && (
+        <ProvenanceCard output={recording} hideOutput>
+          <NextTokenFan client:visible {...fan} checkStep>
+            <blockquote class="mono">{recording.output}</blockquote>
+            {comparison && <div slot="comparison"><ProvenanceCard output={comparison} showPrompt /></div>}
+          </NextTokenFan>
+        </ProvenanceCard>
+      )}
     </section>
-
-    <section class="station station--out" id="station-check" aria-labelledby="station-check-title">
-      <header class="station__plate">
-        <span class="station__n mono">04</span>
-        <h2 id="station-check-title">Check the fact</h2>
-        {loop && <p class="station__how">Run the loop on a question with no true answer, one pass at a time. Each pass picks a likely piece. Then check what it wrote.</p>}
-      </header>
-      <div class="station__body">
-        {loop && comparison && (
-          <div class="station__unit">
-            <ProvenanceCard output={comparison} hideOutput>
-              <TokenLoop client:visible {...loop} vocabularySize={QWEN_VOCABULARY}>
-                <p class="loop__fact"><strong>Is it true?</strong> No. Nobody has walked on Mars yet: <a href="/references/#nasa-mars-exploration">NASA</a> calls Mars &ldquo;the only planet we know of inhabited entirely by robots.&rdquo; Likely is not the same as true.</p>
-              </TokenLoop>
-            </ProvenanceCard>
-          </div>
-        )}
-        <div class:list={["station__note fx-prose", !loop && "station__note--wide"]} set:html={stepHtml(steps, "Check")} />
-      </div>
+    <section id="station-check" class="grid min-w-0 gap-3 border-t border-border pt-5">
+      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Check the fact</h2>
+      {loop && comparison && (
+        <ProvenanceCard output={comparison} hideOutput>
+          <TokenLoop client:visible {...loop} vocabularySize={QWEN_VOCABULARY}>
+            <p class="loop__fact"><strong>Check against NASA.</strong> <a href="/references/#nasa-mars-exploration">Nobody has walked on Mars yet.</a></p>
+          </TokenLoop>
+        </ProvenanceCard>
+      )}
+      <div class="prose" set:html={stepHtml(steps, "Check")} />
     </section>
-  </div>
-
-  {lesson.figure.howItWorks && <p class="fx-machine__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
-
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="machine" heading="Quality control" lede="Two checks on what came out of the machine." />
-</article>
+  </Fragment>
+</ShortLesson>

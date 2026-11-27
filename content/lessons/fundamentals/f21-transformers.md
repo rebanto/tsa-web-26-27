@@ -64,25 +64,18 @@ sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-transformers, linzen
 terms: [Transformer]
 ---
 
-<!-- step: Five stages -->
-
 Many chatbots use a [Transformer](/cheat-sheet/#term-transformer). A Transformer that writes text works out the chances of the next token in stages. [@jurafsky-martin-slp] [@sanderson-2024-transformers]
 
-1. Split the text into tokens ([Lesson 3](/fundamentals/f3-tokens-next-word/)).
-2. Give each token a list of numbers, its embedding ([Lesson 8](/fundamentals/f8-embeddings/)), plus a signal for its position.
-3. **Attention** lets each position take in information from the positions before it.
-4. An MLP, a small network like the one in [Layers & activations](/fundamentals/f17-layers-activations/), runs on each position by itself.
-5. The last position’s numbers become a score for each possible next token. A softmax turns the scores into chances ([Lesson 5](/fundamentals/f5-temperature/)).
-
-We picked the toy’s weights by hand. It accepts six input words and scores four possible next tokens. In “the keys to the cabinet”, *keys* is the subject, so the matching verb is *are*. [@linzen-2016]
+1. Split text into tokens, or small pieces.
+2. Give each token an embedding, a list of numbers, and add a signal for its position.
+3. Use attention to take in information from earlier positions.
+4. Run a small network, called an MLP, on each position by itself.
+5. Use the final position to score possible tokens. Softmax turns scores into chances.
 
 <!-- figure -->
 
-<!-- step: Try it -->
+We picked weights by hand for 6 input words and 4 possible next tokens. In “the keys to the cabinet,” the verb should match *keys*. The matching word is *are*. [@linzen-2016]
 
-1. Change the subject and the last noun. Read each stage.
-2. Turn **Attention** off, then on again.
+Change the subject and last noun. Then turn attention off and compare the scores.
 
-<!-- step: Where words meet -->
-
-Attention is the only stage where one position takes in information from other positions. The MLP works on each position separately. [@jurafsky-martin-slp] [@vaswani-2017] With attention off, the last position only knows *cabinet*, so the toy picks “is”. It agrees with the nearest noun, the mistake the sentence is built to catch. [Attention](/fundamentals/f22-attention/) works out stage 3 number by number.
+Attention is the only stage that lets positions share information. The MLP works on each position separately. [@jurafsky-martin-slp] [@vaswani-2017] With attention off, the last position only uses *cabinet*, so the toy picks *is*.

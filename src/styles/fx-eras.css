@@ -1,132 +1,3 @@
-/*
- * F1 experience: a timeline of three machines (src/components/fundamentals/F1EraTimeline.tsx).
- * Look: a museum wall. A heavy rail with three stops, an exhibit you operate,
- * and a placard beside it. Built at 360px first.
- */
-.fx-eras { max-width: var(--page); margin-inline: auto; }
-.fx-eras__head { max-width: var(--column); }
-.fx-eras__crumb { margin: 0 0 var(--space-2); font-size: var(--step--1); color: var(--ink-muted); }
-.fx-eras__dek { margin: var(--space-3) 0 0; font-size: var(--step-1); color: var(--ink-muted); max-width: 34rem; }
-.fx-eras__how { max-width: var(--column); margin: var(--space-6) auto 0; }
-
-/* ---- The rail ---- */
-.eras { margin-top: var(--space-6); scroll-margin-top: calc(var(--header-h, 3.5rem) + var(--space-2)); }
-.eras__rail { position: relative; }
-.eras__stops {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.eras__stops::before {
-  /* The rail itself, through the stop markers. */
-  content: "";
-  position: absolute;
-  inset-inline: calc(100% / 6);
-  top: 0.6875rem;
-  height: 3px;
-  background: var(--rule-strong);
-}
-.eras__stops li { position: relative; display: flex; justify-content: center; }
-.eras__stop {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  align-content: start;
-  gap: var(--space-1);
-  width: 100%;
-  min-height: var(--tap);
-  padding: 1.75rem var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-2);
-  background: transparent;
-  color: var(--ink-muted);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-}
-.eras__stop::before {
-  /* The stop marker on the rail. */
-  content: "";
-  position: absolute;
-  top: 0.25rem;
-  left: 50%;
-  width: 1rem;
-  height: 1rem;
-  translate: -50% 0;
-  border: 3px solid var(--rule-strong);
-  border-radius: 50%;
-  background: var(--paper);
-  transition: background-color var(--duration-2) var(--ease), border-color var(--duration-2) var(--ease), scale var(--duration-2) var(--ease);
-}
-.eras__stops li[data-state="past"] .eras__stop::before { border-color: var(--ink); background: var(--ink); }
-.eras__stop[aria-pressed="true"] { color: var(--ink); }
-.eras__stop[aria-pressed="true"]::before { border-color: var(--accent); background: var(--accent); scale: 1.35; }
-.eras__stop:hover { color: var(--ink); }
-.eras__stop:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
-.eras__kicker { font-family: var(--font-mono); font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.eras__name { font-size: var(--step--1); font-weight: 650; line-height: 1.25; text-wrap: balance; }
-.eras__stop[aria-pressed="true"] .eras__kicker { color: var(--accent); }
-
-/* The scrubber: a quiet track under the stops, for dragging along the line. */
-.eras__scrub {
-  display: block;
-  width: calc(100% * 2 / 3 + 1rem);
-  margin: var(--space-1) auto 0;
-  min-height: var(--tap);
-  accent-color: var(--accent);
-  cursor: grab;
-}
-
-/* ---- Panel: placard + exhibit ---- */
-.eras__panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  margin-top: var(--space-4);
-  padding-top: var(--space-5);
-  border-top: 3px solid var(--ink);
-}
-.eras__placard { min-width: 0; }
-.eras__placard-kicker { margin: 0; font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.eras__placard-title { margin: var(--space-1) 0 var(--space-3); font-size: var(--step-3); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
-.eras__placard-body { font-size: var(--step-0); }
-.eras__exhibit { display: grid; gap: var(--space-5); min-width: 0; }
-.eras__exhibit[hidden], .eras__placard-body[hidden] { display: none; }
-.eras__step { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
-.eras__step .button { white-space: normal; text-align: start; }
-
-@media (min-width: 1024px) {
-  .eras__panel {
-    grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr);
-    column-gap: var(--space-7);
-  }
-  .eras__exhibit { grid-column: 1; grid-row: 1; }
-  /* The placard stays inside the exhibit row, above the era controls. */
-  .eras__side { grid-column: 2; grid-row: 1; min-width: 0; }
-  .eras__placard { position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); }
-  .eras__step { grid-column: 2; grid-row: 2; }
-  .eras__stop { padding-top: 2rem; }
-  .eras__name { font-size: var(--step-0); }
-}
-
-/* Era change: the exhibit slides in a little, never under reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .eras__exhibit:not([hidden]) { animation: eras-in var(--duration-2) var(--ease); }
-  @keyframes eras-in { from { opacity: 0; translate: 0 6px; } }
-}
-
-/* The prediction sits on the first exhibit as a card. */
-.fx-eras__predict:empty { display: none; }
-.fx-eras__predict {
-  padding: var(--space-4);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-3);
-}
-
-/* ---- Stop 1: ELIZA terminal + rulebook ---- */
 .eliza { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); min-width: 0; }
 .eliza__terminal {
   display: grid;
@@ -134,24 +5,23 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-3);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--paper-raised); color: var(--ink);
   font-family: var(--font-mono);
   font-size: var(--step--1);
   min-width: 0;
 }
-.eliza__title { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid color-mix(in srgb, var(--paper) 25%, transparent); color: color-mix(in srgb, var(--paper) 75%, var(--ink)); font-size: var(--step--2); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.eliza__title { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--rule); color: var(--ink-muted); font-size: var(--step--1); }
 .eliza__log { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .eliza__log p { margin: 0; overflow-wrap: anywhere; }
-.eliza__you::before { content: "> "; color: color-mix(in srgb, var(--paper) 70%, var(--ink)); }
+.eliza__you::before { content: "> "; color: var(--ink-muted); }
 .eliza__bot { margin-top: var(--space-1) !important; font-weight: 650; }
 .eliza__tag {
   display: inline-block;
   margin-inline-start: var(--space-2);
   padding: 0 var(--space-1);
-  border: 1px solid color-mix(in srgb, var(--paper) 45%, transparent);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-1);
-  font-size: var(--step--2);
+  font-size: var(--step--1);
   font-weight: 500;
 }
 .eliza__form { display: flex; gap: var(--tap-gap); }
@@ -160,31 +30,29 @@
   min-width: 0;
   min-height: var(--tap);
   padding: 0 var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--paper) 50%, transparent);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-2);
   background: transparent;
-  color: var(--paper);
+  color: var(--ink);
   font: inherit;
 }
-.eliza__form input::placeholder { color: color-mix(in srgb, var(--paper) 65%, var(--ink)); }
-.eliza__form input:focus-visible { outline: 2px solid var(--paper); outline-offset: 1px; }
-.eliza__form .button[data-variant="primary"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
-.eliza__form .button[data-variant="primary"]:disabled { opacity: 0.6; }
+.eliza__form input::placeholder { color: var(--ink-muted); }
+.eliza__form input:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
 .eliza__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .eliza__chip {
   min-height: var(--tap);
   padding: var(--space-1) var(--space-3);
-  border: 1px dashed color-mix(in srgb, var(--paper) 50%, transparent);
+  border: 1px dashed var(--rule-strong);
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--paper);
+  color: var(--ink);
   font: inherit;
-  font-size: var(--step--2);
+  font-size: var(--step--1);
   text-align: start;
   cursor: pointer;
 }
 .eliza__chip:hover { border-style: solid; }
-.eliza__chip:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.eliza__chip:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
 .rulebook h3 { margin: 0; font-size: var(--step-1); }
 .rulebook__note { margin: var(--space-1) 0 var(--space-3); color: var(--ink-muted); font-size: var(--step--1); }
@@ -203,7 +71,7 @@
 }
 .rulebook__list li::before { content: counter(rule); grid-row: 1 / span 3; color: var(--ink-muted); font-family: var(--font-mono); }
 .rulebook__id { font-weight: 650; }
-.rulebook__pattern { overflow-wrap: anywhere; font-size: var(--step--2); background: none; padding: 0; }
+.rulebook__pattern { overflow-wrap: anywhere; font-size: var(--step--1); background: none; padding: 0; }
 .rulebook__arrow { display: none; }
 .rulebook__template { overflow-wrap: anywhere; }
 .rulebook__list li[data-state="skipped"] { color: var(--ink-muted); }
@@ -279,12 +147,6 @@
 .markov__corpus p { max-width: var(--measure); }
 
 /* ---- After the timeline: Swap the examples + warm-up sort (src/components/fundamentals/F1SwapTest.tsx) ---- */
-.fx-eras__swap { margin-top: var(--space-8); padding-top: var(--space-5); border-top: 3px solid var(--ink); }
-.fx-eras__swap > h2, .fx-eras__warmup > h2 { margin: 0; font-size: var(--step-3); letter-spacing: var(--tracking-heading); line-height: var(--leading-heading); }
-.fx-eras__swap-intro { max-width: var(--measure); margin-top: var(--space-3); }
-.fx-eras__kicker { margin: 0 0 var(--space-1); font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.fx-eras__warmup { margin-top: var(--space-7); max-width: var(--column); }
-.fx-eras__warmup > p { max-width: var(--measure); margin: var(--space-2) 0 var(--space-4); color: var(--ink-muted); }
 
 .swap { display: grid; gap: var(--space-5); margin-top: var(--space-5); }
 .swap__machines { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
@@ -323,10 +185,10 @@
 .swap__in { color: var(--ink-muted); font-size: var(--step--1); }
 .swap__out { font-weight: 650; }
 .swap__out.mono { font-size: var(--step--1); }
-.swap__tag { margin-inline-start: var(--space-2); color: var(--ink-muted); font-size: var(--step--2); font-weight: 500; white-space: nowrap; }
-.swap__changed { display: inline-block; margin-inline-start: var(--space-2); padding: 0 var(--space-1); border-radius: var(--radius-1); background: var(--accent); color: var(--accent-ink); font-family: var(--font-text); font-size: var(--step--2); font-weight: 650; }
+.swap__tag { margin-inline-start: var(--space-2); color: var(--ink-muted); font-size: var(--step--1); font-weight: 500; white-space: nowrap; }
+.swap__changed { display: inline-block; margin-inline-start: var(--space-2); padding: 0 var(--space-1); border-radius: var(--radius-1); background: var(--accent); color: var(--accent-ink); font-family: var(--font-text); font-size: var(--step--1); font-weight: 650; }
 .swap__none { color: var(--ink-muted); font-weight: 500; }
-.swap__before { color: var(--ink-muted); font-size: var(--step--2); }
+.swap__before { color: var(--ink-muted); font-size: var(--step--1); }
 .swap__tally { margin: 0; font-size: var(--step--1); }
 .swap__so { margin: 0; max-width: var(--measure); padding-inline-start: var(--space-3); border-inline-start: 3px solid var(--accent); }
 

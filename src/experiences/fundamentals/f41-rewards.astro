@@ -1,11 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ExperimentLesson from "../../components/fundamentals/ExperimentLesson.astro";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { F41Rewards } from "../../figures/F41Rewards";
 
-type Props = Omit<ComponentProps<typeof ExperimentLesson>, "prose">;
+type Props = ComponentProps<typeof ShortLesson>;
 ---
 
-<ExperimentLesson {...Astro.props} prose={await Astro.slots.render("default")}>
-  <F41Rewards client:load lessonId={Astro.props.lesson.id} />
-</ExperimentLesson>
+<ShortLesson {...Astro.props}>
+  <Fragment set:html={await Astro.slots.render("default")} />
+  <F41Rewards slot="figure" client:load lessonId={Astro.props.lesson.id} />
+</ShortLesson>

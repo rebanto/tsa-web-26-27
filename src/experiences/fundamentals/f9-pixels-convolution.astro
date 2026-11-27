@@ -1,70 +1,27 @@
 ---
-// cspell:ignore conv convolutional
-/**
- * F9 experience: pixels and convolution. One drawing runs through three parts:
- * draw on the pixels and see their numbers, slide one filter across them a step
- * at a time (after the prediction), then compare four filters and type your own.
- * A short bridge to convolutional networks and the checks follow.
- */
-import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import DetailsLink from "../../components/lesson/DetailsLink.astro";
-import { PredictChoice } from "../../components/lesson/PredictChoice";
-import LessonEnd from "../../components/fundamentals/LessonEnd.astro";
-import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
+import type { ComponentProps } from "astro/types";
+import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
 import { F9Convolution } from "../../figures/F9Convolution";
 import { CHECK_BAR, SIZE } from "../../figures/f9-convolution";
-import "../../styles/fundamentals-lessons.css";
+import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import "../../styles/convolution.css";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
-interface Props {
-  lesson: LessonFrontmatter;
-  all: Ref[];
-  url: string;
-  previous?: { url: string; title: string };
-  next?: { url: string; title: string };
-}
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = lessonSteps(await Astro.slots.render("default"), lesson);
+type Props = ComponentProps<typeof ShortLesson>;
+const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 ---
 
-<article class="lesson fx fx-conv" data-section={lesson.section} data-lesson={lesson.id} data-check-ids={lesson.checks.map((c) => c.id).join(" ")}>
-  <header class="fx-conv__head">
-    <h1>{lesson.title}</h1>
-    <p class="fx-conv__dek">To a computer, a picture is a grid of numbers. Draw one, then slide a small filter across it and see where it lights up.</p>
-  </header>
-
-  <section aria-label={`Fig. ${lesson.figure.number}: ${lesson.figure.title}`}>
-    <p class="fx-conv__fig"><span class="mono">Fig. {lesson.figure.number}</span> {lesson.figure.title}. The drawings are presets we made in code, not photos.</p>
-    <F9Convolution client:visible lessonId={lesson.id}>
-      <div slot="pixels" set:html={stepHtml(steps, "Pixels are numbers")} />
-      <div slot="predict">
-        {lesson.predict && lesson.predictChoices && <PredictChoice client:load lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice />}
-      </div>
-      <div slot="slide" set:html={stepHtml(steps, "Slide one filter")} />
-      <div slot="compare" set:html={stepHtml(steps, "Compare filters")} />
-    </F9Convolution>
-    {lesson.figure.howItWorks && <p class="fx-conv__how"><DetailsLink to="details-how">How this works</DetailsLink></p>}
-  </section>
-
-  <section class="fx-conv__why" aria-labelledby="conv-why">
-    <h2 id="conv-why">Why this matters</h2>
-    <div class="fx-prose" set:html={stepHtml(steps, "Why this matters")} />
-  </section>
-
-  <LessonEnd lesson={lesson} all={all} url={url} previous={previous} next={next} variant="desk" heading="Check what you learned" lede="Two new examples use the same pixels and filters.">
-    <figure slot="head" class="conv-check-drawing">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width="96" height="96" role="img" aria-label="Drawing for question 1: a white horizontal bar, 8 pixels long and 2 pixels tall, in the middle of a black 16 by 16 grid.">
-        <rect width={SIZE} height={SIZE} fill="#000" />
-        {CHECK_BAR.map((v, i) => v > 0 && <rect x={i % SIZE} y={Math.floor(i / SIZE)} width="1" height="1" fill="#fff" />)}
-      </svg>
-      <figcaption>Question 1’s drawing: a horizontal bar.</figcaption>
-    </figure>
-  </LessonEnd>
-</article>
-
-<style>
-  .conv-check-drawing { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-4) 0 0; }
-  .conv-check-drawing svg { flex: none; border: 1px solid var(--rule-strong); image-rendering: pixelated; }
-  .conv-check-drawing figcaption { font-size: var(--step--1); color: var(--ink-muted); }
-</style>
+<ShortLesson {...Astro.props} wideFigure>
+  <Fragment slot="intro" set:html={steps[0]?.before} />
+  <F9Convolution slot="figure" client:visible lessonId={Astro.props.lesson.id}>
+    <div slot="slide" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Slide one filter")} />
+    <div slot="compare" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Compare filters")} />
+  </F9Convolution>
+  <Fragment slot="after" set:html={stepHtml(steps, "Why this matters")} />
+  <figure slot="check-example" class="m-0 flex items-center gap-3">
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width="96" height="96" role="img" aria-label="A white horizontal bar, 8 pixels long and 2 pixels tall, on a black 16 by 16 grid.">
+      <rect width={SIZE} height={SIZE} fill="#000" />
+      {CHECK_BAR.map((v, i) => v > 0 && <rect x={i % SIZE} y={Math.floor(i / SIZE)} width="1" height="1" fill="#fff" />)}
+    </svg>
+    <figcaption>Question 1’s drawing: a horizontal bar.</figcaption>
+  </figure>
+</ShortLesson>

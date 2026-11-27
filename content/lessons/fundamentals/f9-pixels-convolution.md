@@ -73,37 +73,26 @@ sources: [cs231n-image-classification, cs231n-convnets, goodfellow-deep-learning
 terms: [Pixel, Convolution, Convolutional neural network]
 ---
 
-<!-- step: Pixels are numbers -->
+A grayscale pixel has one brightness value. RGB pixels have 3 values: red, green, and blue. Images often use whole numbers from 0 to 255. [@cs231n-image-classification]
 
-A grayscale image is a grid with one brightness value per [pixel](/cheat-sheet/#term-pixel). An RGB image has three values per pixel: red, green and blue. Images often use whole numbers from 0 to 255 for each value. [@cs231n-image-classification] Our drawing uses 0 for black, 0.5 for gray and 1 for white.
+Our grid uses 0 for black, 0.5 for gray, and 1 for white.
 
-1. Draw on the grid with your finger or mouse, or focus it and use the arrow keys and Space.
-2. Turn on **Show numbers**. Each square you paint changes one number, and nothing else.
+<!-- figure -->
 
 <!-- step: Slide one filter -->
 
-A filter is a small grid of weights, here 3 × 3. Lay it over 9 pixels, multiply each pixel by the weight on top of it and add up the nine products. The sum goes in the output map at the spot under the window’s center. Then move one pixel over and do it again. In machine learning this is usually called [convolution](/cheat-sheet/#term-convolution). Unlike the textbook version, our filter isn’t flipped before it slides. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
+A filter is a small grid of weights. Multiply 9 pixels by their matching weights and put the sum under the center. Slide one pixel and repeat.
 
-The vertical-edge filter has −1 down its left column and 1 down its right, so each sum is the right column minus the left.
+This is called convolution in machine learning. The textbook version flips the filter first, but ours does not. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
 
-1. Make a prediction, then pick **Vertical line**.
-2. Press **Next step** until the window crosses the line. Watch the sum at each step.
-3. Press **Run the rest** to fill the whole map. Try it again on your own drawing.
-
-The map is 14 × 14, not 16 × 16, because a 3-pixel window fits in only 14 places across a row of 16.
+The vertical filter subtracts the left column from the right. A 3 × 3 filter fits in 14 positions across a 16-pixel row. Its map is 14 × 14.
 
 <!-- step: Compare filters -->
 
-The same drawing goes through four filters at once.
-
-1. Pick **Vertical line**. Which maps light up, and which stay blank?
-2. Pick **Box**. Which map lights up on its left and right sides, and which on its top and bottom?
-3. **Your filter** starts with 1 in the middle and 0 everywhere else, so its map copies the pixel under the window’s center. Change its weights so the box’s top and bottom edges light up and its sides stay dark.
+Try the box with all 4 filters. Your filter starts by copying the center pixel. Change its weights to find the top and bottom edges.
 
 <!-- step: Why this matters -->
 
-In a [convolutional neural network](/cheat-sheet/#term-convolutional-neural-network) (CNN) for image classification, training can adjust the filter weights to help the network predict the labels on its examples. A convolution layer slides several filters over its input, making one map per filter. Later convolution layers can use those maps as input. [@cs231n-convnets] CNNs trained on photos often learn edge detectors in their first layer. [@goodfellow-deep-learning-ch9]
+A convolutional neural network uses layers that slide filters. Each filter makes a map for later layers to use. Training on labeled images can tune weights, often learning edge filters first. [@cs231n-convnets] [@goodfellow-deep-learning-ch9]
 
-One early CNN, LeNet-5, was built to recognize handwritten digits. In 1998 its authors described how a commercial system used this type of network to read bank checks in the United States. [@lecun-1998-gradient]
-
-This page trains nothing: our four filters were written by hand. Learning filters from labeled photos belongs to the Image Classification course, planned in the Computer Vision branch of the [course map](/fundamentals/).
+Our filters are hand-built. LeNet-5, an early CNN, was built to read handwritten digits. In 1998 its authors described how a commercial system used this kind of network to read US bank checks. [@lecun-1998-gradient]

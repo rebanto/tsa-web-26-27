@@ -65,21 +65,20 @@ sources: [jurafsky-martin-slp, ji-2023-hallucination, qwen25-1-5b-instruct, nasa
 terms: [Hallucination]
 ---
 
-<!-- step: One token at a time -->
+A model writes each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written.
 
-In [Lesson 3](/fundamentals/f3-tokens-next-word/), a model wrote each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written. Multiply those chances to get the chance of that sequence of tokens. This is the chain rule of probability. [@jurafsky-martin-slp]
+Multiply the chances to get the chance of the sequence. This is the chain rule of probability. [@jurafsky-martin-slp]
 
-Both replies below came from the same recorded model. [@qwen25-1-5b-instruct] One finishes “The capital of France is”. The other finishes “The first person to walk on Mars was”, a question with no true answer, because no one has walked on Mars. [@nasa-mars-exploration]
+The same model finished both prompts. [@qwen25-1-5b-instruct] One asks for the capital of France. The other asks who first walked on Mars.
+
+No one has, so that question has no true answer. NASA describes astronaut visits as a future goal. [@nasa-mars-exploration]
 
 <!-- figure -->
 
-<!-- step: Try it -->
+Multiply the chances and check both replies. The Mars tokens give 79.1%. The Paris tokens give 64.9%.
 
-1. Multiply each reply’s tokens and compare the two totals.
-2. Then check each reply against its source.
+The city name alone had a 99.6% chance. The period had a 65.1% chance, and the model could also have stopped after the name.
 
-<!-- step: What the score measures -->
+Each score describes its reply under its own prompt. A [hallucination](/cheat-sheet/#term-hallucination) is generated text that makes no sense or departs from the source. It can sound natural. [@ji-2023-hallucination]
 
-The Mars tokens multiply to 79.1%. The Paris tokens multiply to 64.9%. In the Paris recording, the city name itself had a 99.6% chance. The period that followed had a 65.1% chance, and stopping just after the name was another option. Each score describes the recorded text under its own prompt.
-
-Researchers call generated text that is nonsense or unfaithful to its source a [hallucination](/cheat-sheet/#term-hallucination). It can sound fluent and natural. [@ji-2023-hallucination] The City of Paris confirms the capital, and NASA describes astronaut visits to Mars as a future goal. [@ville-de-paris-capital] [@nasa-mars-exploration] [Hallucination Autopsy](/tools/t3-hallucination-autopsy/) shows how to check a reply claim by claim.
+The City of Paris confirms the capital. [@ville-de-paris-capital]

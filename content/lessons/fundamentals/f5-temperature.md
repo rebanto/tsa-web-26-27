@@ -80,24 +80,20 @@ sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, qwen25-1-5b-generation-conf
 terms: [Temperature, Token, Hallucination]
 ---
 
-<!-- step: Turn up the temperature -->
+Temperature changes how much a model favors its top choice. Move the dial from 0.2 to 1.5. Watch the top bar and “All other tokens.”
 
-1. Leave **Students learn best when they…** picked. Slide **Temperature** from 0.2 to 1.5. Watch the top bar and **All other tokens**.
-2. Pick **The capital of France is…** and slide again.
-3. Open **Five recorded draws** and compare the replies at 0.2 and at 1.
+Switch to the France prompt and compare. Open the recorded draws to see replies at 0.2 and 1.
 
 <!-- figure -->
 
-<!-- step: Divide the scores -->
+The model scores every possible next token. Temperature divides each score. Softmax then converts the scores into chances. [@jurafsky-martin-slp]
 
-The model from Lesson 3 gives every possible next [token](/cheat-sheet/#term-token) a score. A step called softmax turns the scores into chances. [Temperature](/cheat-sheet/#term-temperature) divides every score first. [@jurafsky-martin-slp]
+Below 1, score gaps grow. Above 1, gaps shrink and rare tokens gain chance. The order stays the same.
 
-Below 1, the gaps between scores grow, so the top token gets even more likely. Above 1, the gaps shrink: the top token loses chance, and the many rare tokens gain. The order never changes. At 1.5, “are” still leads, but all the other tokens together get 72%. Each one is unlikely, but together they take most of the chance.
+At 1.5, “are” still leads with 18%, while all the other tokens together get 72%. A strong favorite like “Paris” stays well ahead.
 
-When the model strongly favors a token such as “Paris,” that token stays far ahead even at 1.5.
+Sampling means drawing a token at random using its chance. That can give different replies to the same prompt. [@jurafsky-martin-slp] [@hf-generation-strategies] At 0, our recorder always takes the top token, so replies repeat.
 
-<!-- step: Roll the dice -->
+Qwen defaults to 0.7 and samples from its most likely tokens. [@qwen25-1-5b-generation-config] [@hf-generation-config]
 
-The most common way to choose the next token is to sample: pick it at random, by its chance. [@jurafsky-martin-slp] [@hf-generation-strategies] So the same prompt can get different replies. At temperature 0, our recorder always takes the top token instead, so its replies repeat.
-
-Qwen’s default settings sample at temperature 0.7 and keep only its most likely tokens. [@qwen25-1-5b-generation-config] [@hf-generation-config] A low temperature makes a reply more repeatable, but it doesn’t make the reply true. A likely reply can still be a [hallucination](/cheat-sheet/#term-hallucination), so check facts against a source.
+Lower temperatures make replies more repeatable. A likely reply can still be a [hallucination](/cheat-sheet/#term-hallucination), a made-up detail. Check facts at any temperature.

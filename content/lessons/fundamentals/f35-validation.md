@@ -64,20 +64,16 @@ sources: [google-mlcc-datasets]
 terms: []
 ---
 
-<!-- step: Start here -->
+A **training set** teaches the model. A **validation set** helps compare versions during development. A **test set** is saved for one final check. [@google-mlcc-datasets]
 
-To build a model, people split their examples into three sets. The **training set** teaches the model. The **validation set** compares versions while you build. The **test set** is saved for one final check. [@google-mlcc-datasets]
+<!-- figure -->
 
-<!-- step: Try it -->
+Start with 1 model, then try 5, 20, and 100. Watch the best validation score.
 
-1. Start with 1 model tried. Then try 5, 20 and 100. Watch the best validation score.
-2. Press **Run the test set** to score the winner on 1,000 new examples.
-3. Change the number of validation examples and compare.
+Run the test set on 1,000 new examples. Change the number of validation examples and compare.
 
-<!-- step: Winning by luck -->
+Each model flips a coin to guess, with a 50% chance of each answer. Trying more models gives you more chances to find a lucky one.
 
-Every model here guesses by flipping a coin, so each has a 50% chance of getting an answer right. More models give you more chances to find a lucky one. In our run, the best of 20 got 15 of 20 validation examples right. It got 48% on the final test, close to what you’d expect from guessing. More validation examples make lucky streaks rarer.
+In our run, the best of 20 got 15 of 20 validation answers right. It scored 48% on the final test. More validation examples make lucky streaks rarer.
 
-<!-- step: Why the test set stays locked -->
-
-Each time you use a set to make a choice, the choice fits that set a little. Validation and test sets both “wear out” with repeated use. Keep the test set for the end, and collect fresh examples when you can. [@google-mlcc-datasets]
+Every time you use a set to choose a model, your choice fits that set a little better. Save the test set for the end and collect fresh examples when you can. [@google-mlcc-datasets]
