@@ -3,9 +3,8 @@ id: t7-compare-models
 section: tools
 order: 7
 title: Compare models
-# Draft pending independent philosophy and prose review and physical-device testing.
-status: draft
-because: [tokens, context-window, error-types]
+status: shipped
+because: [tokens, context-window]
 terms: [Token, Context window]
 takeaway:
   howItWorks: "A benchmark measures performance on a set of tasks, while price, speed and context measure different parts of using a model."

@@ -3,8 +3,7 @@ id: e7-dilemmas-trade-offs
 section: ethics
 order: 7
 title: Dilemmas & trade-offs
-# Draft pending independent philosophy and prose review and physical-device testing.
-status: draft
+status: shipped
 because: [learning-from-data, error-types]
 terms: [Five Ethical Lenses]
 takeaway:

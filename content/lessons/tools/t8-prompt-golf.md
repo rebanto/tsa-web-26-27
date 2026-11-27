@@ -3,8 +3,7 @@ id: t8-prompt-golf
 section: tools
 order: 8
 title: Prompt golf
-# Draft pending independent philosophy and prose review and physical-device testing.
-status: draft
+status: shipped
 because: [next-token-probability]
 terms: [Token]
 takeaway:

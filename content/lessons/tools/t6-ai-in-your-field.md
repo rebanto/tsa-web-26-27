@@ -3,8 +3,7 @@ id: t6-ai-in-your-field
 section: tools
 order: 6
 title: AI in your field
-# Draft pending independent philosophy and prose review and physical-device testing.
-status: draft
+status: shipped
 because: [learning-from-data, next-token-probability]
 takeaway:
   howItWorks: "Different models learn different patterns, from shapes in biology to words in a support chat."
