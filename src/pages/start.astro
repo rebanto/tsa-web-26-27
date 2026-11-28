@@ -5,7 +5,7 @@
  */
 import "../styles/fonts.css";
 import "../styles/global.css";
-import { Wordmark } from "../components/chrome/SiteChrome";
+import Logo from "../components/chrome/Logo.astro";
 import { Onboarding } from "../components/onboarding/Onboarding";
 import { SITE } from "../config/site";
 import { lessons } from "../core/content";
@@ -23,13 +23,16 @@ const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Pick a pace and a starting point for the Show Your Work AI course." />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>Get started · {SITE.name}</title>
   </head>
   <body class="min-h-dvh bg-background text-foreground">
     <header class="border-b border-border" data-ui>
       <div class="page flex h-14 items-center">
-        <a class="-mx-1 inline-flex h-11 items-center rounded-md px-1 no-underline focus-visible:outline-2 focus-visible:outline-ring" href="/" aria-label={`${SITE.name} home`}><Wordmark /></a>
+        <a class="-mx-1 inline-flex h-11 items-center rounded-md px-1 no-underline focus-visible:outline-2 focus-visible:outline-ring" href="/" aria-label={`${SITE.name} home`}><Logo /></a>
       </div>
     </header>
     <main class="page py-12 sm:py-20" id="main">

@@ -2,46 +2,49 @@
  * The parts of Home that read saved progress (everything else is static):
  * - StartButton: the one primary action. "Start learning" until there's a plan
  *   or progress, then "Continue learning" with the next lesson named under it.
- * - CourseCards: the three parts as cards with lesson counts and progress.
- * - RewardsPreview: XP, lessons done and badges, the way Progress shows them.
+ * - CourseCards: the three parts as cards, each in its own color, with every
+ *   lesson as a dot and the part's progress.
+ * - RewardsPreview: XP, each part's progress ring and badges, the way the
+ *   profile shows them.
  */
 import type { CSSProperties } from "react";
-import { ArrowRight, Award, Lock } from "lucide-react";
+import { ArrowRight, Award, Lock, Zap } from "lucide-react";
 import { useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { needsLearningSetup, nextLesson } from "../../core/onboarding";
 import { completedLessons, completion, totalXp } from "../../core/selectors";
 import { badges as computeBadges } from "../../core/badges";
-import type { Section } from "../../core/contracts/vocab";
+import { SECTIONS, type Section } from "../../core/contracts/vocab";
+import type { ProgressEvent } from "../../core/contracts/events";
 import { useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
 import { buttonVariants } from "../ui/button";
-import { Progress } from "../ui/progress";
 import { cardClass } from "../ui/card";
+import { SECTION_ICON, SECTION_SHORT } from "../ui/section";
 import { cn } from "@/lib/utils";
 
-export function StartButton({ path, withSample = false }: { path: ResumeEntry[]; withSample?: boolean }) {
+export function StartButton({ path, initialEvents, withSample = false, align = "center" }: { path: ResumeEntry[]; initialEvents?: readonly ProgressEvent[]; withSample?: boolean; align?: "center" | "start" }) {
   const plan = useLearningPlan();
-  const events = useMineProgressEvents();
+  const events = useMineProgressEvents(initialEvents);
   const next = nextLesson(path, events, plan);
   const setup = needsLearningSetup(events, plan);
   const href = setup ? "/start/" : next?.url ?? "/profile/";
-  const label = setup ? "Start learning" : next ? "Continue learning" : "See your progress";
+  const label = setup ? "Start learning" : next ? "Continue learning" : "See your profile";
+  const center = align === "center";
   return (
-    <div className={cn("grid gap-x-4 gap-y-1", withSample ? "justify-items-start sm:grid-cols-[auto_1fr]" : "justify-items-center")}>
-      <a className={cn(buttonVariants({ size: "lg" }), "group", withSample && "sm:min-w-52")} href={href} data-start-button>
-        {label}
-        <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
-      </a>
-      <p className={cn("min-h-5 text-sm text-muted-foreground", withSample && "sm:col-span-2 sm:row-start-2")}>
+    <div className={cn("flex flex-col gap-2", center ? "items-center text-center" : "items-start")}>
+      <div className={cn("flex flex-wrap items-center gap-x-2 gap-y-1", center && "justify-center")}>
+        <a className={cn(buttonVariants({ size: "lg" }), "group")} href={href} data-start-button>
+          {label}
+          <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
+        </a>
+        {withSample && (
+          <a className={cn(buttonVariants({ variant: "ghost" }), "px-2 text-muted-foreground hover:text-foreground")} href="/profile/?profile=sample" aria-label="View sample student">
+            View sample
+          </a>
+        )}
+      </div>
+      <p className="min-h-5 text-sm text-muted-foreground">
         {!setup && next && <>Next: <span className="font-semibold text-foreground">{next.title}</span></>}
       </p>
-      {withSample && (
-        <a
-          className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:col-start-2 sm:row-start-1 sm:min-h-12"
-          href="/profile/?profile=sample"
-        >
-          See a sample student
-        </a>
-      )}
     </div>
   );
 }
@@ -57,9 +60,10 @@ export interface CourseCardEntry {
 }
 
 /**
- * The three parts as one map of the whole course: every lesson is a dot, in
- * order, grouped the way the part groups them. Dots fill in green as lessons
- * are finished. Counts come from the content, never typed in.
+ * The three parts as the course's table of contents: one wide row per part,
+ * in its color, with every lesson as a dot (in order, grouped the way the part
+ * groups them). Dots fill in as lessons are finished. Counts come from the
+ * content, never typed in.
  */
 export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   const { events } = useProgressEvents();
@@ -68,66 +72,76 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   const done = completedLessons(events);
   let dot = 0;
   return (
-    <ol className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <ol className="border-b border-border">
       {entries.map((entry, i) => {
         const c = counts[entry.section];
         const grouped = entry.groups.length > 1;
+        const Icon = SECTION_ICON[entry.section];
+        const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
         return (
           <li
             key={entry.section}
-            className={cn(cardClass.link, "gap-5 p-5 sm:p-6", i === 0 && "lg:row-span-2")}
+            data-section={entry.section}
+            className="group relative grid gap-5 border-t border-border py-8 transition-colors duration-200 ease-out first:border-t-0 hover:bg-section-wash/35 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring sm:py-10 lg:grid-cols-12 lg:gap-8 lg:py-12"
             data-reveal-item
             style={{ "--i": i } as CSSProperties}
           >
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex h-7 items-center rounded-full bg-muted px-2.5 text-xs font-semibold tabular-nums text-muted-foreground">
-                Part {i + 1}
+            <div className="flex items-start gap-4 lg:col-span-6 lg:gap-6">
+              <span className="w-14 shrink-0 font-display text-5xl leading-[0.85] font-bold tracking-[-0.05em] text-section-ink tabular-nums sm:w-20 sm:text-7xl" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="text-sm tabular-nums text-muted-foreground">
-                {c.done > 0 ? `${c.done} of ${c.total} done` : `${c.total} ${c.total === 1 ? "lesson" : "lessons"}`}
-              </span>
+              <div className="flex min-w-0 flex-col gap-2">
+                <h3 className="flex items-center gap-3 font-display text-[1.75rem] leading-[1.05] font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
+                  <a className="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={`/${entry.section}/`}>
+                    <span className="sr-only">Part {i + 1}: </span>
+                    {entry.name}
+                  </a>
+                  <Icon className="hidden size-6 shrink-0 text-section-ink sm:block" strokeWidth={1.75} aria-hidden="true" />
+                </h3>
+                <p className="text-base font-semibold text-section-ink sm:text-lg">{entry.question}</p>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{entry.does}</p>
+              </div>
             </div>
-            <div className="flex flex-col gap-1">
-              <h3 className="text-xl font-bold tracking-[-0.015em] text-foreground sm:text-2xl">
-                <a className={cardClass.stretched} href={`/${entry.section}/`}>
-                  <span className="sr-only">Part {i + 1}: </span>
-                  {entry.name}
-                </a>
-              </h3>
-              <p className="text-[0.9375rem] font-semibold text-foreground">{entry.question}</p>
-              <p className={cardClass.description}>{entry.does}</p>
-            </div>
-            <ul
-              className={cn("flex flex-col", grouped ? "gap-2.5 border-t border-border pt-4" : "gap-2")}
-              aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
-            >
-              {entry.groups.map((group, g) => (
-                <li key={group.title ?? g} className="flex min-w-0 items-center gap-3">
-                  {group.title && (
-                    <span className="w-[7.5rem] shrink-0 truncate text-[0.8125rem] text-muted-foreground sm:w-36 sm:text-sm">
-                      {group.title}
-                      <span className="sr-only">: {group.lessons.length} lessons</span>
+            <div className="flex flex-col gap-4 pl-[4.5rem] sm:pl-24 lg:col-span-5 lg:pl-0">
+              <ul
+                className={cn("flex flex-col", grouped ? "gap-2" : "gap-2 pt-1")}
+                aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
+              >
+                {entry.groups.map((group, g) => (
+                  <li key={group.title ?? g} className="flex min-w-0 items-center gap-3">
+                    {group.title && (
+                      <span className="hidden w-36 shrink-0 truncate text-sm text-muted-foreground sm:block">
+                        {group.title}
+                        <span className="sr-only">: {group.lessons.length} lessons</span>
+                      </span>
+                    )}
+                    <span className="flex flex-wrap gap-1 sm:gap-1.5" aria-hidden="true">
+                      {group.lessons.map((lesson) => (
+                        <span
+                          key={lesson.id}
+                          className={cn("home-dot size-2.5 rounded-full sm:size-3", done.has(lesson.id) ? "bg-section" : "bg-section/20")}
+                          style={{ "--d": dot++ } as CSSProperties}
+                        />
+                      ))}
                     </span>
-                  )}
-                  <span className="flex flex-wrap gap-1 sm:gap-1.5" aria-hidden="true">
-                    {group.lessons.map((lesson) => (
-                      <span
-                        key={lesson.id}
-                        className={cn("home-dot size-2.5 rounded-full sm:size-3", done.has(lesson.id) ? "bg-reward" : "bg-foreground/15")}
-                        style={{ "--d": dot++ } as CSSProperties}
-                      />
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-auto flex flex-col gap-3">
-              <Progress value={c.done} max={c.total} label={`${entry.name}: ${c.done} of ${c.total} lessons done`} />
-              <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary" aria-hidden="true">
-                {c.done > 0 ? "Keep going" : `Open ${entry.name}`}
-                <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" />
-              </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex items-center gap-3">
+                <span className="relative block h-1 flex-1 overflow-hidden rounded-full bg-section/15" aria-hidden="true">
+                  <span className="block h-full rounded-full bg-section transition-[width] duration-200 ease-out" style={{ width: `${pct}%` }} />
+                </span>
+                <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                  {c.done}/{c.total} done
+                </span>
+              </div>
             </div>
+            <span
+              className="absolute top-8 right-0 hidden size-11 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,color,box-shadow] duration-200 ease-out group-hover:bg-section group-hover:text-board group-hover:shadow-none sm:top-10 sm:flex lg:static lg:col-span-1 lg:justify-self-end"
+              aria-hidden="true"
+            >
+              <ArrowRight className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
+            </span>
           </li>
         );
       })}
@@ -135,50 +149,74 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   );
 }
 
+/** A ring for one part: share of its lessons done, in its color. */
+function PartRing({ section, done, total }: { section: Section; done: number; total: number }) {
+  const r = 22;
+  const c = 2 * Math.PI * r;
+  const pct = total > 0 ? done / total : 0;
+  const Icon = SECTION_ICON[section];
+  return (
+    <div data-section={section} className="flex flex-col items-center gap-2 text-center">
+      <span className="relative grid size-16 place-items-center">
+        <svg viewBox="0 0 52 52" width="64" height="64" className="absolute inset-0 size-16 -rotate-90" aria-hidden="true" focusable="false">
+          <circle cx="26" cy="26" r={r} fill="none" stroke="var(--section-wash)" strokeWidth="5" />
+          <circle cx="26" cy="26" r={r} fill="none" stroke="var(--section)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${pct > 0 ? Math.max(c * pct, 4) : 0} ${c}`} />
+        </svg>
+        <Icon className="size-5 text-section-ink" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <span className="flex flex-col">
+        <span className="text-sm font-semibold text-foreground">{SECTION_SHORT[section]}</span>
+        <span className="text-xs tabular-nums text-muted-foreground">{done}/{total}</span>
+      </span>
+    </div>
+  );
+}
+
 export function RewardsPreview({ lessons }: { lessons: { id: string; section: Section }[] }) {
   const { events, activeProfile } = useProgressEvents();
   const counts = completion(events, lessons);
-  const done = counts.fundamentals.done + counts.tools.done + counts.ethics.done;
   const xp = totalXp(events);
   const all = computeBadges(events, { lessonIds: lessons.map((l) => l.id) });
   const earned = all.filter((b) => b.earned).length;
-  const stats = [
-    { label: "XP", value: xp.toLocaleString("en-US") },
-    { label: "Lessons", value: `${done}/${lessons.length}` },
-    { label: "Badges", value: `${earned}/${all.length}` },
-  ];
   return (
-    <div className={cn(cardClass.root, "h-full")}>
-      <div className="flex items-center justify-between gap-3">
-        <h3 className={cardClass.title}>{activeProfile === "sample" ? "Sample student" : "Your progress"}</h3>
+    <div className={cn(cardClass.root, "h-full gap-6")}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-0.5">
+          <h3 className={cardClass.title}>{activeProfile === "sample" ? "Sample student" : "Your progress"}</h3>
+          <p className="flex items-center gap-1.5 font-display text-4xl font-bold tracking-[-0.03em] tabular-nums text-foreground">
+            <Zap className={cn("size-7", xp > 0 ? "fill-reward text-reward" : "text-muted-foreground")} aria-hidden="true" />
+            {xp.toLocaleString("en-US")}
+            <span className="text-lg font-semibold tracking-normal text-muted-foreground">XP</span>
+          </p>
+        </div>
         <a className="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/profile/">
-          Open Progress
+          My profile
         </a>
       </div>
-      <dl className="grid grid-cols-3 gap-2">
-        {stats.map(({ label, value }) => (
-          <div key={label} className="flex flex-col gap-0.5 rounded-lg bg-muted px-3 py-2.5">
-            <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
-            <dd className={cn("text-xl font-bold tabular-nums tracking-[-0.02em]", label === "XP" ? "text-reward-ink" : "text-foreground")}>{value}</dd>
-          </div>
+      <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted px-2 py-4" role="group" aria-label="Lessons done in each part">
+        {SECTIONS.map((section) => (
+          <PartRing key={section} section={section} done={counts[section].done} total={counts[section].total} />
         ))}
-      </dl>
-      <ul className="flex flex-wrap gap-2" aria-label="Badges">
-        {all.map((badge) => (
-          <li
-            key={badge.id}
-            title={badge.criteria}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
-              badge.earned ? "bg-reward-wash text-reward-ink" : "bg-muted text-muted-foreground",
-            )}
-          >
-            {badge.earned ? <Award className="size-3.5" aria-hidden="true" /> : <Lock className="size-3" aria-hidden="true" />}
-            {badge.name}
-            <span className="sr-only">{badge.earned ? ", earned" : `, not yet: ${badge.criteria}`}</span>
-          </li>
-        ))}
-      </ul>
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground tabular-nums">{earned} of {all.length}</span> badges earned</p>
+        <ul className="flex flex-wrap gap-1.5" aria-label="Badges">
+          {all.map((badge) => (
+            <li
+              key={badge.id}
+              title={badge.criteria}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
+                badge.earned ? "bg-reward-wash text-reward-ink" : "bg-muted text-muted-foreground",
+              )}
+            >
+              {badge.earned ? <Award className="size-3.5" aria-hidden="true" /> : <Lock className="size-3" aria-hidden="true" />}
+              {badge.name}
+              <span className="sr-only">{badge.earned ? ", earned" : `, not yet: ${badge.criteria}`}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
       {xp === 0 && activeProfile !== "sample" && (
         <p className="text-sm text-muted-foreground">
           Nothing yet. Answer a check right the first time to earn XP, or{" "}
