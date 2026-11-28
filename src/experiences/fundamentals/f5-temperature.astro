@@ -1,13 +1,32 @@
 ---
 import type { ComponentProps } from "astro/types";
 import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
 import F5Temperature from "../../figures/F5Temperature.astro";
 import "../../styles/next-token.css";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: Props["worked"] = {
+  label: "Worked example: rescale scores before drawing a token",
+  rows: [
+    { label: "Given", html: "Two made-up token scores are 3 and 0." },
+    { label: "Divide", html: "At temperature 0.5 the scores become 6 and 0. At temperature 3 they become 1 and 0." },
+    { label: "Compare", html: "The two gaps are 6 and 1. After softmax, the leader’s chances are <code>e⁶ ÷ (e⁶ + 1)</code> and <code>e ÷ (e + 1)</code>, respectively." },
+    { label: "So", html: "The leader is the same, but its chance is closer to half at temperature 3.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "Two made-up scores are 5 and 1. At temperature 2, what is their new gap before softmax?",
+  options: [
+    { label: "2", feedback: "Divide both scores by 2: 2.5 − 0.5 = 2.", correct: true },
+    { label: "4", feedback: "Four is the original gap. Dividing both scores by 2 halves it." },
+    { label: "8", feedback: "Multiplying by 2 would widen the gap. Temperature divides the scores." },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="explain how temperature changes token chances and what those chances can tell you" hook="When you turn the temperature dial, what happens to the model’s favorite?">
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain how temperature changes token chances and what those chances can tell you" hook="When you turn the temperature dial, what happens to the model’s favorite?">
+  <WorkedFlow slot="teach-visual" labels={["Token scores", "Divide by T", "Softmax"]} caption="Temperature T changes the gap between scores. Softmax converts the rescaled scores into chances." />
   <Fragment set:html={await Astro.slots.render("default")} />
   <F5Temperature slot="figure" lessonId={Astro.props.lesson.id} />
 </GuidedFundamentals>
