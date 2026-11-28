@@ -1,5 +1,5 @@
 ---
-// cspell:ignore COMPAS Broward propublica
+// cspell:ignore COMPAS Broward propublica Northpointe chouldechova
 /**
  * Ethics case 5: state a hypothesis, warm up by programming a car, then work
  * three published datasets side by side (COMPAS with a fairness-test switch
@@ -11,11 +11,15 @@ import { PredictChoice } from "../../components/lesson/PredictChoice";
 import E5BiasCases from "../../figures/E5BiasCases.astro";
 import { MoralPairs } from "../../figures/MoralPairs";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
-import CaseClose from "../../components/ethics/CaseClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
 import CaseFile from "../../components/experience/CaseFile.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
 import Stage from "../../components/experience/Stage.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import WorkedExample from "../../components/lesson/WorkedExample.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import { source as findSource } from "../../core/content";
+import { pageCiter } from "../../core/step-cite";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import "../../styles/lesson-experience.css";
 import "../../styles/e5-moral.css";
@@ -28,46 +32,139 @@ interface Props {
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
 }
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const { lesson, all } = Astro.props;
+const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const steps = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
 const [same, files, both, grades] = steps;
+
+const testCaptions = [
+  "A risk score labels some people “higher risk”. Later we learn who was arrested again. Every label is then right or wrong.",
+  "<strong>One measure Northpointe used:</strong> of everyone labeled higher risk, what share was arrested again? Compare that share across groups.[@northpointe-response-2016]",
+  "<strong>First mistake rate ProPublica compared:</strong> of everyone not arrested again, what share was labeled higher risk? Use the whole right column.[@propublica-compas-method-2016]",
+  "<strong>Second mistake rate:</strong> of everyone arrested again, what share was labeled lower risk? Use the whole left column.[@propublica-compas-method-2016]",
+  "When groups are arrested again at different rates, matching Northpointe’s measure for higher-risk labels generally means at least one of the two mistake rates differs.[@chouldechova-2017]",
+].map(citeHtml);
+
+const worked = [
+  { label: "Given", html: "Made-up numbers. Group A: 100 people, 50 arrested again. Group B: 100 people, 20 arrested again." },
+  { label: "Group A", html: "The score labels 50 people higher risk; 40 of them were arrested again. Right 40 of 50 times: 80%." },
+  { label: "Group B", html: "It labels 20 people higher risk, and 16 were arrested again. That’s also 80%." },
+  { label: "Mistake 1", html: "Of those not arrested again, 10 of 50 in Group A (20%) and 4 of 80 in Group B (5%) were labeled higher risk." },
+  { label: "Mistake 2", html: "Of those arrested again, 10 of 50 in Group A (20%) and 4 of 20 in Group B (20%) were labeled lower risk." },
+  { label: "Result", html: "The higher-risk label is right 80% of the time in both groups. The first mistake rate still differs.", so: true },
+];
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
-  <LessonHead title={lesson.title} intro={same?.html}>
-    <CaseFile slot="case" rows={[
-      { label: "Real case", value: "COMPAS risk scores, Broward County, Florida", href: "/references/#propublica-machine-bias-2016" },
-      { label: "Also on file", value: "Essay scores and token counts" },
-      { label: "Your job", value: "Decide how to use scores about people" },
-    ]} />
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  checks={false}
+  goals={[
+    "Explain two different tests for whether a risk score is fair",
+    "Show how matching one measure can leave a gap in another",
+    "Test a scorer group by group before its scores count",
+  ]}
+  hook={same?.html}
+  recap={[
+    "People disagree about the rules a machine should follow, so someone has to choose.",
+    "Northpointe started from the risk label. ProPublica started from what happened afterward.",
+    "A scorer trained on human scores can score groups differently. Check each group before scores count.",
+  ]}
+  takeawayHeading="Before you trust a score about people"
+>
+  <CaseFile slot="hook" rows={[
+    { label: "Real case", value: "COMPAS risk scores, Broward County, Florida", href: "/references/#propublica-machine-bias-2016" },
+    { label: "Also on file", value: "Essay scores and token counts" },
+    { label: "Your job", value: "Decide how to use scores about people" },
+  ]} />
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="e5-car" title="Warm-up: program the car">
-    <p class="text-muted-foreground" data-ui>
+  <LessonStep title="Warm-up: program the car" kind="try" id="e5-car" short="Warm-up: program the car">
+    <p class="lstep__col text-muted-foreground" data-ui>
       A self-driving car's brakes fail, and someone has to write the rule for who it spares. Write that rule yourself, one choice at a time. Then compare it with millions of people's choices, in the style of MIT's <a class="text-primary underline underline-offset-2" href="https://www.moralmachine.net/">Moral Machine</a>. Not scored.
     </p>
-  </ProseBlock>
-  <Stage label="Program the car, not scored">
-    <MoralPairs client:visible sourceHref="/references/#awad-2018-moral-machine" />
-  </Stage>
+    <Stage label="Program the car, not scored">
+      <MoralPairs client:visible sourceHref="/references/#awad-2018-moral-machine" />
+    </Stage>
+  </LessonStep>
 
-  <ProseBlock id="e5-desk" title={files?.title} html={files?.before} />
-  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
-    <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
-  </Stage>
-  {files?.after && <ProseBlock html={files.after} />}
+  <LessonStep title="Two ways to call a score fair" kind="learn" requireDiagram id="e5-tests" short="Two fairness tests">
+    <StepDiagram label="Two fairness tests for a risk score" viewBox="0 0 340 280" captions={testCaptions} desc="Northpointe’s measure starts with the higher-risk row and counts correct labels. ProPublica compares each mistake rate using an outcome column: false alarms among people not arrested again, and missed cases among people arrested again.">
+      <text class="dg-small" x="120" y="22" text-anchor="middle">Arrested again</text>
+      <text class="dg-small" x="252" y="22" text-anchor="middle">Not arrested again</text>
+      <text class="dg-small" x="8" y="66">Labeled</text>
+      <text class="dg-small" x="8" y="83">higher</text>
+      <text class="dg-small" x="8" y="100">risk</text>
+      <text class="dg-small" x="8" y="152">Labeled</text>
+      <text class="dg-small" x="8" y="169">lower</text>
+      <rect class="dg-box" x="64" y="34" width="112" height="80" rx="8" />
+      <text class="dg-label" x="120" y="80" text-anchor="middle">right</text>
+      <rect class="dg-box" x="196" y="34" width="112" height="80" rx="8" />
+      <text class="dg-label" x="252" y="80" text-anchor="middle">wrong</text>
+      <rect class="dg-box" x="64" y="122" width="112" height="70" rx="8" />
+      <text class="dg-label" x="120" y="162" text-anchor="middle">wrong</text>
+      <rect class="dg-box" x="196" y="122" width="112" height="70" rx="8" />
+      <text class="dg-label" x="252" y="162" text-anchor="middle">right</text>
+      <g data-frame-from="1">
+        <rect x="58" y="28" width="256" height="92" rx="12" fill="none" stroke="var(--section)" stroke-width="2.5" />
+        <text class="dg-small dg-ink-part" x="8" y="222">Northpointe: look across the top row.</text>
+        <text class="dg-small dg-ink-part" x="8" y="239">How often is the label right?</text>
+      </g>
+      <g data-frame-from="2">
+        <rect x="190" y="28" width="124" height="170" rx="12" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4" />
+        <text class="dg-small dg-ink-bad" x="8" y="258">ProPublica: false alarms ÷ right column.</text>
+      </g>
+      <g data-frame-from="3">
+        <rect x="58" y="28" width="124" height="170" rx="12" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4" />
+        <text class="dg-small dg-ink-bad" x="8" y="275">Missed cases ÷ left column.</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <ProseBlock id="e5-both" title={both?.title} html={both?.html} />
-  <ProseBlock id="e5-grades" title={grades?.title} html={grades?.html} />
+  <LessonStep title="Same reliability, different mistake rates" kind="example" id="e5-worked" short="Worked example: both tests" after={both?.html}>
+    <WorkedExample label="Worked example with made-up numbers" rows={worked} />
+  </LessonStep>
 
-  <ProseBlock id="e5-calls" title="Decide how to use the scores">
-    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
-      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["The county's risk score", "The school's auto-grader"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </ProseBlock>
+  <LessonStep title="Your turn: who do you count?" kind="try" id="e5-try-rates" gate short="Try: count a mistake rate">
+    <div class="lstep__col">
+      <StepTry client:visible
+        prompt="In Group B, 4 people were wrongly labeled higher risk. What do you divide 4 by to find the false-alarm rate ProPublica compared?"
+        hint="Start with the outcome, then count the wrong labels."
+        options={[
+          { label: "20 people labeled higher risk", feedback: "That starts with the label, as Northpointe did. ProPublica started with what happened afterward." },
+          { label: "80 people who weren’t arrested again", feedback: "Those 80 people could have been falsely flagged. Four of them were, so the false-alarm rate is 5%.", correct: true },
+          { label: "100 people in Group B", feedback: "That includes people who were arrested again. A higher-risk label for them isn’t a false alarm." },
+        ]}
+      />
+    </div>
+  </LessonStep>
 
-  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before you trust a score about people" />
-</article>
+  <LessonStep title={files?.title ?? "Open the case files"} kind="try" id="e5-desk" short="Try: open the case files" html={files?.before} after={files?.after}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
+    </Stage>
+  </LessonStep>
+
+  <LessonStep title={grades?.title ?? "Grades and languages"} kind="learn" id="e5-grades" short="Grades and languages" html={grades?.html}>
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="On the same essays, a machine scorer’s average for one group is below the human raters’ average for that group. What does that show?"
+        options={[
+          { label: "That group wrote worse essays.", feedback: "Both averages are for the same essays. The gap is between the two scorers, not in the writing." },
+          { label: "The machine scores that group differently from how people do.", feedback: "Right. That’s why a scorer should be checked group by group before its scores count.", correct: true },
+          { label: "Nothing, because averages always differ a little.", feedback: "Small differences happen, but a steady gap for one group is worth testing before any score counts." },
+        ]}
+      />
+    </div>
+  </LessonStep>
+
+  <LessonStep title="Decide how to use the scores" kind="check" label="Your ruling" id="e5-calls" short="Your rulings">
+    <div class="lstep__col">
+      <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+        labels={["The county's risk score", "The school's auto-grader"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+    </div>
+  </LessonStep>
+</LessonSteps>

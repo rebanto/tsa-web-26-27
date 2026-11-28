@@ -55,18 +55,38 @@ sources: [dartmouth-1955, rosenblatt-1958, weizenbaum-1966]
 terms: ["Weight","Rule-based system"]
 ---
 
-In 1955, four researchers proposed a summer study at Dartmouth to explore whether machines could simulate parts of intelligence. Their proposal included ways to use language and ways to learn. [@dartmouth-1955]
+Why would a machine say yes when both lights are off?
 
-Frank Rosenblatt described the perceptron in 1958. Its connections could change with experience. In 1966, ELIZA took a different approach to conversation. It used [written rules](/cheat-sheet/#term-rule-based-system) to turn what a person typed into a reply. [@rosenblatt-1958] [@weizenbaum-1966]
+<!-- step: Rules or learned numbers -->
+
+Early AI tried two ways to make a machine answer. In 1966, ELIZA followed [rules](/cheat-sheet/#term-rule-based-system) that people wrote to turn typed text into a reply. Frank Rosenblatt's 1958 perceptron instead had connections that could change with experience. [@weizenbaum-1966] [@rosenblatt-1958]
+
+Those changing numbers are what “learning” means here. This lesson's machine is a tiny made-up perceptron that looks at two lights and answers yes or no.
+
+<!-- step: Work out the score -->
+
+Each light is 0 when off and 1 when on. Multiply each light by its [weight](/cheat-sheet/#term-weight), add the products, then add the **bias**, a number that is added every time. A score of zero or more means yes.
+
+Our machine starts with a bias of −1, a left weight of 0 and a right weight of 1.
+
+| Test lights | Score | Answer |
+| --- | --- | --- |
+| Both off | −1 + 0 × 0 + 1 × 0 = −1 | No |
+| Right only | −1 + 0 × 0 + 1 × 1 = 0 | Yes |
+| Left only | −1 + 0 × 1 + 1 × 0 = −1 | No |
+
+An off light adds nothing, so “Both off” scores the bias alone.
+
+<!-- step: Teach one example -->
+
+Teach “Left only” as yes, then select “Both off.” Watch the bias and the score.
 
 <!-- figure -->
 
-Try a small perceptron on a made-up task with two lights. An off light is 0 and an on light is 1.
+The missed example adds 1 to the left weight and the bias. The right weight stays put because the right light was off. The bias moves from −1 to 0. That fixes “Left only” but flips “Both off” to yes. If the left light must be on, the second answer is now wrong.
 
-Multiply each light by its [weight](/cheat-sheet/#term-weight), then add the two products and a starting value called the bias. A score of zero or higher means yes.
+Try editing a written rule in the [ELIZA activity](/fundamentals/f1-rules-learned-eras/).
 
-Teach “Left only” as yes. The machine missed that example, so it adds 1 to the left weight and the bias. The right light was off, so its weight stays put.
+<!-- step: Hints -->
 
-Now try “Both off.” It flips to yes, though no light is on. If the goal is yes only when the left light is on, that one update fixed one answer and broke another.
-
-Try the [ELIZA activity](/fundamentals/f1-rules-learned-eras/) to see what changes when you edit a written rule.
+For each light, multiply its weight by 0 or 1. A light that is off contributes zero. The bias is added every time.

@@ -5,7 +5,9 @@
  *
  * - `kind` says what the student does here and prints as a quiet word above
  *   the title: learn ("Learn"), show ("See it"), example ("Worked example"),
- *   try ("Try it"). Check and Recap steps are added by LessonSteps.
+ *   try ("Try it"), check ("Check": only for a page's own check step, e.g.
+ *   Ethics rulings with LessonSteps checks={false}). `label` overrides the word.
+ *   The Check and Recap steps are otherwise added by LessonSteps.
  * - `gate`: Next stays disabled until something inside dispatches
  *   `syw:step-done` (StepTry does on a right answer) or the learner skips.
  * - `wide`: the slot may use the figure width (64rem); prose stays 42rem.
@@ -14,24 +16,28 @@
  */
 interface Props {
   title: string;
-  kind?: "learn" | "show" | "example" | "try";
+  kind?: "learn" | "show" | "example" | "try" | "check";
+  /** Overrides the kind word above the title (e.g. "Your ruling"). */
+  label?: string;
   /** Stable id for links (#id). Defaults to a slug of the title. */
   id?: string;
   gate?: boolean;
+  /** Require the last frame of the teaching diagram before continuing. */
+  requireDiagram?: boolean;
   html?: string;
   after?: string;
   /** Short label in the step list, when the title is long. */
   short?: string;
 }
-const { title, kind = "learn", id, gate = false, html, after, short } = Astro.props;
-const KIND_LABEL = { learn: "Learn", show: "See it", example: "Worked example", try: "Try it" } as const;
+const { title, kind = "learn", label, id, gate = false, requireDiagram = false, html, after, short } = Astro.props;
+const KIND_LABEL = { learn: "Learn", show: "See it", example: "Worked example", try: "Try it", check: "Check" } as const;
 const slug = id ?? `step-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48)}`;
 const headingId = `${slug}-title`;
 ---
 
-<section class="lstep" data-lstep data-lstep-kind={kind} data-lstep-title={short ?? title} data-lstep-gate={gate || undefined} id={slug} aria-labelledby={headingId}>
+<section class="lstep" data-lstep data-lstep-kind={kind} data-lstep-title={short ?? title} data-lstep-gate={gate || requireDiagram || undefined} data-lstep-diagram={requireDiagram || undefined} id={slug} aria-labelledby={headingId}>
   <div class="lstep__head mx-auto flex w-full max-w-[42rem] flex-col gap-1" data-ui>
-    <p class="lstep__kind text-sm font-semibold text-section-ink">{KIND_LABEL[kind]}</p>
+    <p class="lstep__kind text-sm font-semibold text-section-ink">{label ?? KIND_LABEL[kind]}</p>
     <h2 id={headingId} class="lstep__title font-display text-2xl font-bold tracking-[-0.025em] text-balance text-foreground sm:text-3xl" tabindex="-1">{title}</h2>
   </div>
   {html && <div class="prose mx-auto w-full max-w-[42rem]" set:html={html} />}

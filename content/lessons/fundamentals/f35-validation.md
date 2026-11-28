@@ -64,16 +64,32 @@ sources: [google-mlcc-datasets]
 terms: []
 ---
 
-A **training set** teaches the model. A **validation set** helps compare versions during development. A **test set** is saved for one final check. [@google-mlcc-datasets]
+The best guesser in a tryout can look much stronger than it really is.
+
+<!-- step: Give each set one job -->
+
+| Set | Job |
+| --- | --- |
+| Training | Teach the model |
+| Validation | Compare versions as you work |
+| Test | Check the final choice on examples saved for the end |
+
+The test set gives the winner a new set of examples after all choices are made. [@google-mlcc-datasets]
+
+<!-- step: Watch luck choose a winner -->
+
+Each model here guesses by coin flip, so either answer is equally likely. The best of 20 guessed 15 of 20 validation answers right. The same model scored 48% on the separate test, about what a coin flip earns.
+
+Its high validation score was luck. A lucky streak is easy over 20 questions and much harder over 200, so more validation examples make the winner's lucky score smaller.
+
+<!-- step: Try more models and more examples -->
+
+Try 1, 5, 20 and 100 models. Run the test on 1,000 new examples, then compare the best validation score using 20 and 200 validation examples.
 
 <!-- figure -->
 
-Start with 1 model, then try 5, 20, and 100. Watch the best validation score.
+Trying more models gives you more chances to find a lucky one. Every choice you make using a set fits that set a little better. Save the test set for the end and collect fresh examples when you can. [@google-mlcc-datasets]
 
-Run the test set on 1,000 new examples. Change the number of validation examples and compare.
+<!-- step: Hints -->
 
-Each model flips a coin to guess, with a 50% chance of each answer. Trying more models gives you more chances to find a lucky one.
-
-In our run, the best of 20 got 15 of 20 validation answers right. It scored 48% on the final test. More validation examples make lucky streaks rarer.
-
-Every time you use a set to choose a model, your choice fits that set a little better. Save the test set for the end and collect fresh examples when you can. [@google-mlcc-datasets]
+Ask which examples the team already used to choose its favorite model. For the second check, compare the scores at 20 and 200 validation examples.

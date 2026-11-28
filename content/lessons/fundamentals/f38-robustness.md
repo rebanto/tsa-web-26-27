@@ -64,16 +64,31 @@ sources: [hendrycks-dietterich-2019, google-mlcc-monitoring]
 terms: []
 ---
 
-**Robustness** is how well a model holds up when inputs change. New writing styles, blurry photos, and slang can differ from the examples a model trained on. [@hendrycks-dietterich-2019]
+Add one “!” to a headline. A reader may see the same meaning while a filter sees a different input.
+
+<!-- step: Look at what the model measures -->
+
+**Robustness** is how well a model holds up when inputs change, as with new writing styles, blurry photos, or slang. [@hendrycks-dietterich-2019] Our [Lesson 2 filter](/fundamentals/f2-train-and-break/) counts “!” marks and measures the share of ALL-CAPS words.
+
+<!-- step: Look past one score -->
+
+The figure tests the same headlines with changes in style.
+
+| Headline style | False alarms | Misses | Accuracy |
+| --- | --- | --- | --- |
+| Original | 11 | 12 | 59% |
+| Shout one word | 20 | 3 | 59% |
+
+A false alarm flags a normal headline. A miss lets clickbait pass. Teams keep checking both performance and how their inputs drift from training data. [@google-mlcc-monitoring]
+
+<!-- step: Change one part of the input -->
+
+Start with **No change**. Add one “!” and find which headlines now get flagged. Then compare **Calm rewrite** and **Shout one word**.
 
 <!-- figure -->
 
-Start with **No change** and note the score. Add one “!” and see what the filter does. Then compare **Calm rewrite** and **Shout one word**.
+An extra “!” pushes every normal headline over the line. A calm rewrite makes the filter miss every clickbait headline. Accuracy drops to 50% in both cases. Shouting keeps accuracy at 59%, but the mix of mistakes changes.
 
-The [Lesson 2 filter](/fundamentals/f2-train-and-break/) counts “!” marks and measures the share of ALL-CAPS words. An extra “!” makes it flag every normal headline.
+<!-- step: Hints -->
 
-A calm rewrite makes it miss every clickbait headline. Accuracy falls from 59% to 50% in both cases.
-
-When you shout one word, accuracy stays at 59%. False alarms rise from 11 to 20, and misses fall from 12 to 3.
-
-One score can hide a shift in mistakes. Teams keep checking performance as the data a model sees drifts from its training data. [@google-mlcc-monitoring]
+List what the filter can measure. For photos, ask which conditions the original test included and which the app will face in use.

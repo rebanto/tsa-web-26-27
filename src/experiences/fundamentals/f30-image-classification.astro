@@ -1,12 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedShortLesson from "../../components/fundamentals/GuidedShortLesson.astro";
 import { DigitsExercise } from "../../figures/VisionExercises";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 ---
 
-<ShortLesson {...Astro.props}>
-  <slot />
+<GuidedShortLesson {...Astro.props} goal="Explain how a classifier picks the closest average image and why position matters">
+  <Fragment set:html={await Astro.slots.render("default")} />
   <DigitsExercise slot="figure" client:visible />
-</ShortLesson>
+</GuidedShortLesson>

@@ -50,18 +50,29 @@ sources: [google-supervised-learning]
 terms: ["Machine learning"]
 ---
 
-Imagine a school club sorting borrowed supplies into Keep or Return. In this made-up example, a person fills in a ticket for each item with its color and a label, Keep or Return.
+One mislabeled supply ticket can change how a model sorts the next one.
 
-The color is a feature, which means an input the model can use. The label is the answer the model is supposed to learn. Using examples with answers is one form of [machine learning](/cheat-sheet/#term-machine-learning). [@google-supervised-learning]
+<!-- step: Read a training ticket -->
 
-Our small model remembers the most common label for each color. When two labels tie, it uses Keep. The ticket number helps you pick a row to edit.
+Imagine a club sorting borrowed supplies. Each made-up ticket has a color and a person's answer, Keep or Return. Color is a **feature**, an input the model can use. Keep or Return is the **label**, the answer it is supposed to learn. Training on examples with answers is one form of [machine learning](/cheat-sheet/#term-machine-learning). [@google-supervised-learning]
+
+<!-- step: Count one color at a time -->
+
+This model learns the most common label for each color. When the counts tie, it uses Keep.
+
+| Made-up blue labels | Next blue ticket |
+| --- | --- |
+| Return, Return, Keep | Return wins 2 to 1 |
+| Keep, Return, Keep | Keep wins 2 to 1 |
+
+<!-- step: Change one training label -->
+
+Find a blue Return row by its ticket number and flip it to Keep. Switch the new ticket to orange to see which count stayed put.
 
 <!-- figure -->
 
-Flip one blue Return label and compare the count for a new blue ticket. Then switch the new ticket to orange.
+A mistaken label counts like any other. The model only sees color, so it gives the same answer to two blue items even if one belongs in Keep and one in Return. Try two features in [Train & break a classifier](/fundamentals/f2-train-and-break/).
 
-The model counts blue and orange tickets separately, so editing a blue label leaves the orange prediction alone.
+<!-- step: Hints -->
 
-A person could mark an item Return by mistake. The model would count that label like any other.
-
-It also has only color to work with. Giving it two blue items with different answers means at least one of them will get the wrong prediction. Try a model that learns from two features in [Train & break a classifier](/fundamentals/f2-train-and-break/).
+Find the answer written by a person on the ticket. When you count labels, use only the tickets with the new item's color.

@@ -1,0 +1,157 @@
+---
+import type { ComponentProps } from "astro/types";
+import LessonStep from "../lesson/LessonStep.astro";
+import LessonSteps from "../lesson/LessonSteps.astro";
+import { PredictChoice } from "../lesson/PredictChoice";
+import { lessonSteps } from "./lesson-parts";
+import "../../styles/short-lesson.css";
+import "../../styles/short-experiment.css";
+import "../../styles/lesson-experiment.css";
+
+interface Props extends Omit<ComponentProps<typeof LessonSteps>, "goals"> {
+  goal: string;
+  wideFigure?: boolean;
+}
+
+const { goal, wideFigure, ...props } = Astro.props;
+const { lesson } = props;
+const [hook, learn, example, practice, hints] = lessonSteps((await Astro.slots.render("default")) ?? "", lesson);
+if (!hook || !learn || !example || !practice?.figure || !hints) {
+  throw new Error(`${lesson.id} needs a hook, lesson, worked example, experiment and check hints.`);
+}
+const choices = lesson.predictChoices;
+const prediction = lesson.predict;
+const captionId = `${lesson.id}-figure`;
+---
+
+<div class="guided-short">
+  <LessonSteps {...props} goals={[goal]} hook={hook.before} recap={[]} checkTitle="Quick check">
+    <LessonStep title={learn.title!} kind="learn" short="Learn" html={learn.before} />
+    <LessonStep title={example.title!} kind="example" short="See an example" html={example.before} />
+    <LessonStep title={practice.title!} kind="try" short="Try the demo">
+      {prediction && (
+        <div class="mx-auto grid w-full max-w-[42rem] gap-4" data-ui>
+          {choices?.length ? (
+            <PredictChoice client:visible lessonId={lesson.id} question={prediction} {choices} confirmChoice appearance="lesson" />
+          ) : <p class="font-semibold">{prediction}</p>}
+        </div>
+      )}
+      <div class="prose mx-auto w-full max-w-[42rem]" set:html={practice.before} />
+      <div
+        class="grid min-w-0 gap-5"
+        data-guided-figure={prediction && choices?.length ? lesson.id : undefined}
+        data-choice-count={prediction ? choices?.length : undefined}
+      >
+        <figure
+          class:list={["mx-auto my-0 grid w-full min-w-0 grid-cols-1 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]}
+          aria-labelledby={captionId}
+        >
+          <figcaption id={captionId} class="text-sm text-muted-foreground" data-ui>{lesson.figure.title}</figcaption>
+          <slot name="figure" />
+        </figure>
+        <div class="prose mx-auto w-full max-w-[42rem]" set:html={practice.after} />
+      </div>
+      <noscript><p class="mx-auto w-full max-w-[42rem] text-sm text-muted-foreground">Turn on JavaScript to try the figure and answer the checks.</p></noscript>
+    </LessonStep>
+    <details slot="before-check" class="guided-short__hint rounded-lg border border-border px-4">
+      <summary class="cursor-pointer rounded-sm py-3 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Get a hint</summary>
+      <Fragment set:html={hints.before} />
+    </details>
+  </LessonSteps>
+</div>
+
+<style is:global>
+  @media (scripting: enabled) {
+    [data-guided-figure]:not([data-predicted]) { display: none; }
+  }
+
+  body:has(.guided-short) .running-head nav { padding-block: 0; }
+  body:has(.guided-short) .running-head nav a { min-height: var(--tap); }
+
+  .guided-short .guided-example {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    margin-inline: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
+  }
+
+  .guided-short .guided-example svg { width: min(100%, 18rem); }
+  .guided-short .guided-example figcaption {
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: .9375rem;
+  }
+
+  .guided-short [data-lsteps-bar] {
+    background: var(--background);
+  }
+  .guided-short .lstep__head { scroll-margin-top: 4.5rem; }
+  .guided-short .predict__choice input[type="radio"] { inline-size: 1.5rem; block-size: 1.5rem; }
+  .guided-short .short-demo .button:disabled { color: var(--muted-foreground); }
+
+  .guided-short .prose table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .guided-short .prose th,
+  .guided-short .prose td {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--border);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .guided-short .prose th { background: var(--section-wash); }
+
+  @media (min-width: 1100px) {
+    .guided-short .source-note__toggle { display: block; }
+    .guided-short .source-note__marker { cursor: pointer; pointer-events: auto; }
+    .guided-short .source-note__marker::after { content: ""; }
+    .guided-short .source-note__body,
+    .guided-short .source-note__toggle:checked ~ .source-note__body {
+      float: none;
+      width: auto;
+      margin: var(--space-2) 0;
+      padding: var(--space-2) var(--space-3);
+      border-left: 1px solid var(--rule-strong);
+      background: var(--paper-raised);
+    }
+    .guided-short .source-note__body { display: none; }
+    .guided-short .source-note__toggle:checked ~ .source-note__body { display: block; }
+  }
+</style>
+
+<script>
+  import { readPrediction } from "../lesson/PredictChoice";
+
+  function revealFigures() {
+    for (const figure of document.querySelectorAll<HTMLElement>("[data-guided-figure]:not([data-predicted])")) {
+      const choice = readPrediction(figure.dataset.guidedFigure!);
+      if (choice !== null && Number.isInteger(choice) && choice >= 0 && choice < Number(figure.dataset.choiceCount)) {
+        figure.setAttribute("data-predicted", "");
+      }
+    }
+  }
+
+  revealFigures();
+  document.addEventListener("astro:page-load", revealFigures);
+  document.addEventListener("syw:predicted", revealFigures);
+
+  for (const lesson of document.querySelectorAll(".guided-short [data-lsteps]")) {
+    lesson.addEventListener("syw:step-change", () => {
+      const heading = lesson.querySelector<HTMLElement>("[data-lstep-current] .lstep__head");
+      const bar = lesson.querySelector("[data-lsteps-bar]");
+      if (heading?.contains(document.activeElement) && bar) {
+        const top = heading.getBoundingClientRect().top;
+        if (top < bar.getBoundingClientRect().bottom || top > innerHeight * 0.6) {
+          heading.scrollIntoView({ block: "start" });
+        }
+      }
+    });
+  }
+</script>

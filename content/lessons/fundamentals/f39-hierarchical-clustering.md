@@ -50,12 +50,33 @@ sources: [sklearn-hierarchical-clustering, scipy-cluster-cut]
 terms: [Cluster, Unsupervised learning]
 ---
 
-Suppose you measure six made-up plant stems. No one has given you categories to sort them into. [Unsupervised learning](/cheat-sheet/#term-unsupervised-learning) can use similarities in those lengths to make groups, called [clusters](/cheat-sheet/#term-cluster). Here, shorter gaps mean more similar stems. [@sklearn-hierarchical-clustering]
+The same six stems can form different groups without changing any measurements.
 
-Each stem starts alone. At each step, find the closest pair of stems that are still in different groups and join their groups. This rule is called **single linkage**. The tree records that join at the height of the gap. [@sklearn-hierarchical-clustering]
+<!-- step: Join the nearest pair -->
+
+No one labeled these six made-up stems. [Unsupervised learning](/cheat-sheet/#term-unsupervised-learning) groups them into [clusters](/cheat-sheet/#term-cluster) using similarity. Here, short gaps mean more similar stems. [@sklearn-hierarchical-clustering]
+
+**Single linkage** starts with every stem alone and joins the groups with the closest pair of stems. [@sklearn-hierarchical-clustering]
+
+<!-- step: Read a branch height -->
+
+First the 1 and 2 cm stems join at a 1 cm gap. For the 5 cm stem, the closest member of that group is 2 cm, so the branch joins at a height of 3 cm. [@sklearn-hierarchical-clustering]
+
+| Cut | Merges kept in that branch |
+| --- | --- |
+| 2 cm | 1 and 2 cm stems only |
+| 3 cm | The 5 cm stem joins too |
+
+A cut keeps merges at or below the line. [@scipy-cluster-cut]
+
+<!-- step: Move the cut -->
+
+Press **Cut tree** at 4 cm and compare with the starting 2 cm cut. Then try 0 cm and check which stems are still grouped.
 
 <!-- figure -->
 
-Press **Cut tree** at 4 cm and compare with the starting cut at 2 cm. The dashed line marks the cut. A merge counts when it touches the line or sits below it. Try 0 cm to see the same tree before any stems join. [@scipy-cluster-cut]
+The tree records the same merges at the same heights. Moving the dashed line changes how many of them count.
 
-Look at the branch with stems of 1, 2 and 5 cm. The two shortest stems first join at 1 cm. The 5 cm stem joins at a gap of 3 cm because its closest neighbor in the group is 2 cm. The height tells you about that nearest pair. [@sklearn-hierarchical-clustering]
+<!-- step: Hints -->
+
+Find the closest pair with one stem from each group. Then check whether the merge sits above, below, or exactly on the cut.

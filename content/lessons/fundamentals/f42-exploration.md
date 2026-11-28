@@ -51,10 +51,29 @@ sources: [sutton-barto-rl-introduction]
 terms: []
 ---
 
-Three made-up prize machines each pay either one point or zero per pull. Each secretly has a different chance of paying out. A learning agent tries to earn points by estimating each machine's reward from the points it has seen so far, divided by its pulls. This setup is called a **multi-armed bandit**. [@sutton-barto-rl-introduction]
+If a prize machine loses on its first pull, how will the agent learn whether it just had bad luck?
 
-**Exploiting** means picking the machine with the highest observed average. **Exploring** means making a random pick from all three, which can still choose the leader. In **epsilon-greedy**, epsilon is the chance of making a random pick on each turn. [@sutton-barto-rl-introduction]
+<!-- step: Compare reward per pull -->
+
+Three made-up machines pay one point or zero per pull. Each has a different hidden chance of paying out. This is a **multi-armed bandit**. The agent estimates reward per pull by dividing points earned by pulls made. [@sutton-barto-rl-introduction]
+
+| Made-up result | Observed average |
+| --- | --- |
+| 1 point in 2 pulls | 1 ÷ 2 = 0.5 |
+| 2 points in 6 pulls | 2 ÷ 6 ≈ 0.33 |
+
+<!-- step: Choose between two ways to pick -->
+
+**Exploit**: pick the highest observed average, 0.5 in the example. **Explore**: pick at random from all machines, including the leader. In **epsilon-greedy**, epsilon is the chance of exploring on a turn. [@sutton-barto-rl-introduction]
+
+<!-- step: Change the chance of exploring -->
+
+Run 30 pulls at 0%, then at 30%. Both start from the same three results. Compare pulls per machine. Try 100% for an example with every pick random.
 
 <!-- figure -->
 
-Run 30 pulls at 0%, then at 30%. Each run starts from the same three results. Compare how often the agent tries each machine. If the best machine loses on its first pull, the agent needs chances to go back and collect more evidence. Try 100% and see what happens when every pick is random. These runs show what happened in this example. [@sutton-barto-rl-introduction]
+If the best machine loses its first pull, the agent needs another chance to collect evidence. Read what happened in these runs and see which options each rate let the agent revisit. [@sutton-barto-rl-introduction]
+
+<!-- step: Hints -->
+
+Divide each machine’s points by its own pull count. When it’s time to explore, ask what goes into the random draw.
