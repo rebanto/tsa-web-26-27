@@ -64,7 +64,7 @@ export function LabelsExercise({ lessonId }: { lessonId: string }) {
               <th scope="row">{index + 1}</th>
               <td>{color}</td>
               <td>
-                <button type="button" className="button" disabled={prediction === null}
+                <button type="button" className="button short-demo__label" disabled={prediction === null}
                   aria-label={`Flip ticket ${index + 1} from ${labelName(label)} to ${labelName(!label)}`}
                   onClick={() => setExamples((current) => current.map((row, i) => i === index ? { ...row, label: row.label === 1 ? 0 : 1 } : row))}
                 >
@@ -81,7 +81,10 @@ export function LabelsExercise({ lessonId }: { lessonId: string }) {
           <option>Blue</option><option>Orange</option>
         </select>
       </label>
-      <p aria-live="polite">{result.yes} of {result.total} {color.toLowerCase()} examples say Return. Prediction <strong>{labelName(result.predictsYes)}</strong>.</p>
+      <div className="short-demo__readout" aria-live="polite">
+        <p>{result.yes} of {result.total} {color.toLowerCase()} tickets say Return.</p>
+        <p>New {color.toLowerCase()} ticket gets <strong>{labelName(result.predictsYes)}</strong>.</p>
+      </div>
       <button className="button" type="button" disabled={examples === SAMPLE_LABELS} onClick={() => setExamples(SAMPLE_LABELS)}>Reset labels</button>
     </div>
   );

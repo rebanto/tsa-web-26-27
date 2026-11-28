@@ -50,12 +50,18 @@ sources: [google-supervised-learning]
 terms: ["Machine learning"]
 ---
 
-Imagine a school club sorting borrowed supplies into Keep or Return. In this made-up example, a person fills in a ticket for each item with its color and a label, Keep or Return. The color is a feature, which means an input the model can use. The label is the answer the model is supposed to learn. Using examples with answers is one form of [machine learning](/cheat-sheet/#term-machine-learning). [@google-supervised-learning]
+Imagine a school club sorting borrowed supplies into Keep or Return. In this made-up example, a person fills in a ticket for each item with its color and a label, Keep or Return.
+
+The color is a feature, which means an input the model can use. The label is the answer the model is supposed to learn. Using examples with answers is one form of [machine learning](/cheat-sheet/#term-machine-learning). [@google-supervised-learning]
 
 Our small model remembers the most common label for each color. When two labels tie, it uses Keep. The ticket number helps you pick a row to edit.
 
 <!-- figure -->
 
-Flip one blue Return label and compare the count for a new blue ticket. Then switch the new ticket to orange. The model counts blue and orange tickets separately, so editing a blue label leaves the orange prediction alone.
+Flip one blue Return label and compare the count for a new blue ticket. Then switch the new ticket to orange.
 
-A person could mark an item Return by mistake. The model would count that label like any other. It also has only color to work with. Giving it two blue items with different answers means at least one of them will get the wrong prediction. Try a model that learns from two features in [Train & break a classifier](/fundamentals/f2-train-and-break/).
+The model counts blue and orange tickets separately, so editing a blue label leaves the orange prediction alone.
+
+A person could mark an item Return by mistake. The model would count that label like any other.
+
+It also has only color to work with. Giving it two blue items with different answers means at least one of them will get the wrong prediction. Try a model that learns from two features in [Train & break a classifier](/fundamentals/f2-train-and-break/).
