@@ -52,12 +52,16 @@ sources: [pishro-nik-bayes]
 terms: []
 ---
 
-Suppose you mix two tiny decks and draw one card. Every card has the same chance of being drawn. The Music deck has one guitar and one drum. The Mixed deck has one guitar and five drums. These decks were made up for the lesson.
+Suppose you mix two tiny decks and draw one card. Every card has the same chance of being drawn.
+
+The Music deck has one guitar and one drum. The Mixed deck has one guitar and five drums. These decks were made up for the lesson.
 
 Before you look at the card, the chance of drawing from the Music deck is 2 out of 8. Now someone tells you that the card shows a guitar. You still do not know which deck it came from, but you have fewer cards to consider.
 
 <!-- figure -->
 
-Choose Guitar to keep just the cards with a guitar. Both decks contribute one, so the chance of the Music deck is now 1 out of 2. This is a conditional probability, the chance of something given a clue. Bayes’ rule gives the same answer when you start with the chance of seeing the clue from each deck. [@pishro-nik-bayes]
+Choose Guitar to keep just the cards with a guitar. Both decks contribute one, so the chance of the Music deck is now 1 out of 2.
+
+This is a conditional probability, the chance of something given a clue. Bayes’ rule gives the same answer when you start with the chance of seeing the clue from each deck. [@pishro-nik-bayes]
 
 Try Drum. The clue leaves more possibilities, but most came from the Mixed deck. One clue can change your best guess without settling the answer.
