@@ -22,7 +22,7 @@ function contrast(a: string, b: string): number {
   return (hi! + 0.05) / (lo! + 0.05);
 }
 
-const backgrounds = ["background", "card", "muted"];
+const backgrounds = ["background", "card", "muted", "stage"];
 const textColors = ["foreground", "muted-foreground", "primary", "ok", "bad", "unsure", "reward-ink"];
 
 describe.each(Object.entries(themes))("%s token contrast", (_, tokens) => {

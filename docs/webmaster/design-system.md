@@ -28,7 +28,8 @@ Palette (2026-11-27): **Studio White & Highlighter** in light, **Pitch Black & P
 | --- | --- | --- | --- | --- |
 | Page | `bg-background` | #ffffff | #050505 | the page |
 | Card | `bg-card` | #ffffff | #101010 | cards, sheets, inputs |
-| Sunk | `bg-muted` | #f6f7f9 | #191919 | figure stages, stat tiles, code, the thing you manipulate |
+| Sunk | `bg-muted` | #f6f7f9 | #191919 | stat tiles, code, chips, the thing you manipulate |
+| Stage | `bg-stage` + hairline | #f6f7f9 | #0b0b0b | the frame a lesson figure sits in (`.stage`, Fundamentals figures). Dark sits below cards so cards on it stay raised |
 | Hover | `bg-accent` | #f1f3f6 | #222222 | hover/pressed on quiet controls |
 | Text | `text-foreground` | #0f172a | #ffffff | body and headings |
 | Muted text | `text-muted-foreground` | #5e6a7e | #999999 | secondary lines, meta |

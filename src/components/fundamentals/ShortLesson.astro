@@ -54,7 +54,7 @@ const caption = `${lesson.id}-figure`;
         {before.map((step) => <Fragment set:html={step.before} />)}
       </div>
     )}
-    <figure class:list={["mx-auto my-0 grid w-full min-w-0 grid-cols-1 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption}>
+    <figure class:list={["mx-auto my-0 grid w-full min-w-0 grid-cols-1 gap-4 rounded-xl bg-stage p-4 shadow-[inset_0_0_0_1px_var(--border)] sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption}>
       <figcaption id={caption} class="text-sm text-muted-foreground" data-ui>{figureLabel(lesson.figure)} · {lesson.figure.title}</figcaption>
       <slot name="figure" />
     </figure>

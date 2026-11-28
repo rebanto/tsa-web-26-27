@@ -36,6 +36,8 @@
   --muted: #f6f7f9;
   /* Hover and pressed backgrounds for quiet controls (shadcn's "accent"). */
   --subtle: #f1f3f6;
+  /* Figure stages (the framed area a lesson figure sits in), with a hairline. */
+  --stage: #f6f7f9;
 
   /* ---- Text ---- */
   --foreground: #0f172a;
@@ -240,6 +242,8 @@
     --popover: #191919;
     --muted: #191919;
     --subtle: #222222;
+    /* Just above the page, below cards, so cards on a stage still read as raised. */
+    --stage: #0b0b0b;
     --foreground: #ffffff;
     --card-foreground: #ffffff;
     --popover-foreground: #ffffff;
