@@ -9,10 +9,10 @@ type Props = ComponentProps<typeof GuidedFundamentals>;
 const worked: Props["worked"] = {
   label: "Worked example: rescale scores before drawing a token",
   rows: [
-    { label: "Given", html: "Two made-up token scores are 3 and 0." },
+    { label: "Example", html: "Two made-up token scores are 3 and 0." },
     { label: "Divide", html: "At temperature 0.5 the scores become 6 and 0. At temperature 3 they become 1 and 0." },
     { label: "Compare", html: "The two gaps are 6 and 1. After softmax, the leader’s chances are <code>e⁶ ÷ (e⁶ + 1)</code> and <code>e ÷ (e + 1)</code>, respectively." },
-    { label: "So", html: "The leader is the same, but its chance is closer to half at temperature 3.", so: true },
+    { label: "Result", html: "The leader is the same, but its chance is closer to half at temperature 3.", so: true },
   ],
 };
 const practice: Props["practice"] = {

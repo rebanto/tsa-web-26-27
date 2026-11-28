@@ -399,3 +399,31 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Page and element transitions ----------
+ * Same-site navigations cross-fade (native cross-document view transitions;
+ * browsers without them just navigate). The header and phone tab bar hold
+ * still while the page under them changes. Off under reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+  .tab-bar { view-transition-name: tab-bar; }
+  ::view-transition-old(root) { animation: 140ms var(--ease-out) both vt-out; }
+  ::view-transition-new(root) { animation: 260ms var(--ease-out) 40ms both vt-in; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+
+  /* In-page jumps glide; disclosures open and close smoothly. */
+  html { scroll-behavior: smooth; }
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 220ms var(--ease-out), opacity 180ms var(--ease-out), content-visibility 220ms allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+  /* The account menu floats over the page; it keeps its own pop-in. */
+  details[data-account-menu]::details-content { block-size: auto; overflow: visible; transition: none; opacity: 1; }
+}

@@ -9,10 +9,10 @@ type Props = ComponentProps<typeof GuidedFundamentals>;
 const worked: Props["worked"] = {
   label: "Worked example: trace one input through two folds",
   rows: [
-    { label: "Given", html: "Try the made-up input 1/8. Each fold is <code>2 × ReLU(x) − 4 × ReLU(x − 0.5)</code>. ReLU outputs zero for negative inputs." },
+    { label: "Example", html: "Try the made-up input 1/8. Each fold is <code>2 × ReLU(x) − 4 × ReLU(x − 0.5)</code>. ReLU outputs zero for negative inputs." },
     { label: "First fold", html: "At 1/8, the second ReLU is off. The first contributes 2 × 1/8 = 1/4." },
     { label: "Second fold", html: "Feed 1/4 into the same rule. The second ReLU is still off. The first contributes 2 × 1/4 = 1/2." },
-    { label: "So", html: "Two folds give 1/2. Each layer uses the previous layer’s output.", so: true },
+    { label: "Result", html: "Two folds give 1/2. Each layer uses the previous layer’s output.", so: true },
   ],
 };
 const practice: Props["practice"] = {

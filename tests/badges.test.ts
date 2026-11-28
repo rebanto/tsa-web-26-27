@@ -27,9 +27,9 @@ const earned = (events: ProgressEvent[], lessonIds: string[] = ["x"]) =>
   badges(events, { lessonIds }).filter((b) => b.earned).map((b) => b.id);
 
 describe("skill badges", () => {
-  it("has 8–10 badges, each with a plain-words rule", () => {
+  it("has 8–14 badges, each with a plain-words rule", () => {
     expect(BADGES.length).toBeGreaterThanOrEqual(8);
-    expect(BADGES.length).toBeLessThanOrEqual(10);
+    expect(BADGES.length).toBeLessThanOrEqual(14);
     for (const b of BADGES) expect(b.criteria.length).toBeGreaterThan(20);
   });
 
@@ -81,5 +81,23 @@ describe("skill badges", () => {
     const n = earned(sampleStudentEvents, ["f1-rules-learned-eras", "e4-class-ai-policy"]).length;
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThan(BADGES.length);
+  });
+});
+
+describe("specialized badges", () => {
+  const done = (lessonId: string, at: number): ProgressEvent => ({ type: "lesson.completed", at, lessonId, section: lessonId.startsWith("f") ? "fundamentals" : lessonId.startsWith("t") ? "tools" : "ethics" });
+  it("Hot Streak needs five right first answers in a row", () => {
+    const four = [1, 2, 3, 4].map((i) => answer(`c${i}`, i, true));
+    expect(earned(four)).not.toContain("hot-streak");
+    expect(earned([...four, answer("c5", 5, true)])).toContain("hot-streak");
+    expect(earned([...four, answer("c5", 5, false), answer("c6", 6, true)])).not.toContain("hot-streak");
+  });
+  it("part badges need every lesson in that part, and only that part", () => {
+    const ids = ["f1-a", "f2-b", "t1-c", "e1-d"];
+    const got = earned([done("f1-a", 1), done("f2-b", 2), done("t1-c", 3)], ids);
+    expect(got).toContain("fundamentals-complete");
+    expect(got).toContain("tools-complete");
+    expect(got).not.toContain("ethics-complete");
+    expect(got).not.toContain("course-complete");
   });
 });

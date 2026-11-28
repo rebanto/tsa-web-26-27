@@ -8,10 +8,10 @@ const { lesson } = Astro.props;
 const worked: Props["worked"] = {
   label: "Worked example: sort distances before counting votes",
   rows: [
-    { label: "Given", html: "A made-up book has 120 pages. Labeled books are Mystery at 112, Adventure at 125 and 135, and Mystery at 150." },
+    { label: "Example", html: "A made-up book has 120 pages. Labeled books are Mystery at 112, Adventure at 125 and 135, and Mystery at 150." },
     { label: "Rank", html: "Their gaps from 120 are 8, 5, 15, and 30 pages. In order: 125, 112, 135, 150." },
     { label: "Vote", html: "With three neighbors, the first three vote Adventure, Mystery, Adventure." },
-    { label: "So", html: "Adventure wins 2 to 1. The book at 150 pages is outside this vote.", so: true },
+    { label: "Result", html: "Adventure wins 2 to 1. The book at 150 pages is outside this vote.", so: true },
   ],
 };
 const practice: Props["practice"] = {

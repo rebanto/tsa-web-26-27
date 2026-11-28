@@ -5,12 +5,13 @@
  * - AccountArea: XP (links to My profile) and the avatar, ringed by lessons
  *   done, which opens the account menu.
  * - SampleRibbon: shown only while the sample student is on view.
- * - SiteFooterControls: the "Outline AI-written examples" switch.
+ * - SiteFooterControls: the "Outline AI-written examples" switch (in the account menu).
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Zap } from "lucide-react";
 import type { Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
+import { levelFor } from "../../core/levels";
 import { getClientStore, useDemoAccount, useHighlightAi, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { Button, buttonVariants } from "../ui/button";
@@ -41,6 +42,7 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
   const done = counts.fundamentals.done + counts.tools.done + counts.ethics.done;
   const total = counts.fundamentals.total + counts.tools.total + counts.ethics.total;
   const xp = totalXp(events);
+  const { level } = levelFor(xp);
   const previous = useRef(xp);
   const [bumped, setBumped] = useState(0);
   useEffect(() => {
@@ -108,9 +110,10 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
           {xp.toLocaleString("en-US")}
           <span className="hidden min-[360px]:inline"> XP</span>
         </span>
+        <span aria-hidden="true" className="hidden border-l border-border pl-2 font-medium text-muted-foreground tabular-nums sm:inline">Level {level.n}</span>
         <span className="sr-only">
           {sample ? "Sample student: " : ""}
-          {xp} XP, {done} of {total} lessons done. Open Profile
+          {xp} XP, level {level.n}, {done} of {total} lessons done. Open Profile
         </span>
       </a>
       <details
@@ -142,7 +145,7 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
               <span className="text-muted-foreground">{sample ? "A sample, to look around" : demo ? "Demo account in this browser" : "Saved in this browser"}</span>
             </span>
           </div>
-          <dl className="mx-1 grid grid-cols-2 gap-1">
+          <dl className="mx-1 grid grid-cols-3 gap-1">
             <div className="flex flex-col rounded-lg bg-muted px-3 py-2">
               <dt className="text-xs text-muted-foreground">Lessons done</dt>
               <dd className="font-display text-lg font-bold tabular-nums text-foreground">{done}<span className="text-sm font-semibold text-muted-foreground">/{total}</span></dd>
@@ -151,7 +154,12 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
               <dt className="text-xs text-muted-foreground">XP</dt>
               <dd className="font-display text-lg font-bold tabular-nums text-reward-ink">{xp.toLocaleString("en-US")}</dd>
             </div>
+            <div className="flex flex-col rounded-lg bg-muted px-3 py-2">
+              <dt className="text-xs text-muted-foreground">Level</dt>
+              <dd className="font-display text-lg font-bold tabular-nums text-foreground" title={level.name}>{level.n}</dd>
+            </div>
           </dl>
+          <div className="px-3 py-2"><SiteFooterControls /></div>
           <div className="mx-1 my-1 h-px bg-border" />
           {confirm ? <div className="flex flex-col gap-2 p-2">
             <p className="text-muted-foreground">{confirm === "demo" ? "This replaces your progress with the demo’s." : "This clears all progress in this browser."}</p>

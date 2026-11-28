@@ -1,141 +1,208 @@
 ---
 /**
- * Cheat sheet: every lesson's takeaway in teaching order (Fundamentals, then
- * Tools, then Ethics), then the glossary as a term / definition list. Each
- * term keeps its `#term-<slug>` anchor: lesson <Term> links point at it.
- * Part anchors under Takeaways, an A–Z index under Terms, and a Print button;
- * `print:` utilities turn the page into a compact handout.
+ * Cheat sheet: every lesson's takeaway and every glossary term, as two
+ * searchable tabs of cards instead of one long page.
+ *
+ * - Takeaways: one card per lesson in teaching order, filterable by part.
+ * - Glossary: one card per term, A–Z, each with "More" for the long
+ *   definition and where it's taught. Every term keeps its `#term-<slug>`
+ *   anchor (lesson <Term> links point at it); arriving on one opens the
+ *   Glossary tab and highlights it.
+ * - Connections: which Fundamentals lessons explain Tools and Ethics.
+ *
+ * Without JavaScript the tabs are just stacked sections and search is hidden.
+ * Print shows both lists.
  */
-import { Printer } from "lucide-react";
+import { Printer, Search } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import { LessonGraph } from "../components/reference/LessonGraph";
 import "../styles/lesson-graph.css";
 import { glossary, lessons } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 import { buttonVariants } from "../components/ui/button";
+import { typeClass } from "../components/ui/type";
 import { glossarySlug as slug } from "../core/knowledge-graph";
+import { cn } from "@/lib/utils";
 
 const all = lessons();
 const graphLessons = all.map(({ data, url }) => ({
   id: data.id, title: data.title, section: data.section, status: data.status,
   url, mechanisms: data.mechanisms, because: data.because,
 }));
-const bySection = SECTIONS.map((section) => ({
-  section,
-  list: all.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order),
-})).filter((g) => g.list.length > 0);
+const LETTER = { fundamentals: "F", tools: "T", ethics: "E" } as const;
+const takeaways = SECTIONS.flatMap((section) =>
+  all.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order),
+);
 const terms = [...glossary()].sort((a, b) => a.term.localeCompare(b.term));
 const lessonById = new Map(all.map((l) => [l.data.id, l]));
-/** A–Z: each letter that starts a term links to its first term. */
 const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${slug(t.term)}`])).entries()];
 
-const h2 = "scroll-mt-24 border-b border-border pb-3 text-2xl font-bold tracking-[-0.02em] sm:text-3xl print:pb-1 print:text-[13pt]";
-const jump = "inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground no-underline hover:text-foreground";
+const tab =
+  "relative inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-muted-foreground transition-colors duration-[120ms] hover:text-foreground aria-selected:text-foreground aria-selected:after:absolute aria-selected:after:inset-x-3 aria-selected:after:-bottom-px aria-selected:after:h-0.5 aria-selected:after:rounded-full aria-selected:after:bg-foreground aria-selected:after:content-['']";
+const chip =
+  "inline-flex min-h-9 items-center rounded-full border border-border bg-card px-3.5 text-sm font-semibold text-muted-foreground transition-colors duration-[120ms] hover:text-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background pointer-coarse:min-h-11";
 const inline = "font-semibold text-primary no-underline underline-offset-4 hover:underline";
-const rowTitle = "text-foreground no-underline hover:text-primary hover:underline print:text-black";
+const card = "flex flex-col gap-3 rounded-2xl bg-card p-5 shadow-card print:break-inside-avoid print:p-2 print:shadow-none";
 ---
 
-<Base title="Cheat sheet" description="Every lesson's takeaway and every term, on one page." runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
-  <div data-ui class="flex flex-col gap-12 sm:gap-16 print:gap-4">
-    <header class="flex flex-col gap-4">
-      <div class="flex max-w-[42rem] flex-col gap-2">
-        <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl print:text-[20pt]">Cheat sheet</h1>
-        <p class="text-lg text-muted-foreground print:text-[10pt]">Every lesson’s takeaway and every term, on one page.</p>
+<Base title="Cheat sheet" description="Every lesson's takeaway and every term, searchable." runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
+  <div data-ui class="flex flex-col gap-8 print:gap-4" data-cs>
+    <header class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex max-w-[42rem] flex-col gap-3">
+          <h1 class={cn(typeClass.title, "print:text-[20pt]")}>Cheat sheet</h1>
+          <p class={typeClass.lead}>What each lesson teaches, in one or two lines, and every term you’ll meet.</p>
+        </div>
+        <button type="button" class={cn(buttonVariants({ variant: "outline" }), "print:hidden")} data-print hidden><Printer aria-hidden="true" /> Print</button>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <nav class="flex flex-wrap gap-x-5" aria-label="On this page">
-          <a class={jump} href="#takeaways">Takeaways</a>
-          <a class={jump} href="#terms">Terms</a>
-          <a class={jump} href="#connections-title">Connections</a>
-        </nav>
-        <button type="button" class={buttonVariants({ variant: "outline" })} data-print hidden><Printer aria-hidden="true" /> Print sheet</button>
+      <div class="flex flex-col gap-4 print:hidden">
+        <label class="relative block max-w-md" data-cs-search-wrap hidden>
+          <span class="sr-only">Search the cheat sheet</span>
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input type="search" data-cs-search placeholder="Search lessons and terms" class="h-11 w-full rounded-xl border border-input bg-card pr-3 pl-9 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
+        </label>
+        <div class="flex gap-1 border-b border-border" role="tablist" aria-label="Cheat sheet" data-cs-tabs hidden>
+          <button type="button" role="tab" id="tab-takeaways" aria-controls="takeaways" aria-selected="true" class={tab} data-cs-tab="takeaways">Takeaways <span class="tabular-nums text-muted-foreground">{takeaways.length}</span></button>
+          <button type="button" role="tab" id="tab-terms" aria-controls="terms" aria-selected="false" tabindex="-1" class={tab} data-cs-tab="terms">Glossary <span class="tabular-nums text-muted-foreground">{terms.length}</span></button>
+          <button type="button" role="tab" id="tab-connections" aria-controls="connections" aria-selected="false" tabindex="-1" class={tab} data-cs-tab="connections">Connections</button>
+        </div>
       </div>
     </header>
 
-    <section class="flex flex-col gap-6 print:gap-2" aria-labelledby="takeaways">
-      <h2 id="takeaways" class={h2}>Takeaways</h2>
-      {bySection.length > 1 && (
-        <nav class="-mt-3 flex flex-wrap gap-x-5 print:hidden" aria-label="Takeaways by part">
-          {bySection.map(({ section }) => <a class={jump} href={`#takeaways-${section}`}>{SECTION_INFO[section].name}</a>)}
-        </nav>
-      )}
-      {bySection.length === 0 ? (
-        <p class="text-muted-foreground">Nothing yet. Takeaways appear here as lessons pass review.</p>
-      ) : bySection.map(({ section, list }) => (
-        <div class="flex scroll-mt-24 flex-col gap-2" id={`takeaways-${section}`}>
-          <h3 class="flex flex-wrap items-baseline gap-x-3 text-xl font-bold tracking-[-0.015em] print:text-[11pt]">
-            {SECTION_INFO[section].name}
-            <span class="text-sm font-normal text-muted-foreground">{SECTION_INFO[section].question}</span>
-          </h3>
-          <ol>
-            {list.map((l) => (
-              <li class="grid gap-x-6 gap-y-1 border-t border-border py-4 md:grid-cols-[14rem_1fr] print:break-inside-avoid print:grid-cols-[9.5rem_1fr] print:py-1">
-                <h4 class="font-semibold"><a class={rowTitle} href={l.url}>{l.data.title}</a></h4>
-                <dl class="grid max-w-[42rem] gap-x-4 gap-y-1 sm:grid-cols-[6.5rem_1fr] print:grid-cols-[5rem_1fr]">
-                  <dt class="text-sm font-semibold text-muted-foreground">How it works</dt>
-                  <dd>{l.data.takeaway.howItWorks}</dd>
-                  <dt class="text-sm font-semibold text-muted-foreground">So</dt>
-                  <dd>{l.data.takeaway.so}</dd>
-                </dl>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
+    <section id="takeaways" class="flex scroll-mt-24 flex-col gap-5" role="tabpanel" aria-labelledby="tab-takeaways" data-cs-panel="takeaways">
+      <h2 class="sr-only">Takeaways</h2>
+      <div class="flex flex-wrap gap-2 print:hidden" role="group" aria-label="Show lessons from" data-cs-parts hidden>
+        <button type="button" class={chip} aria-pressed="true" data-cs-part="all">All</button>
+        {SECTIONS.map((s) => <button type="button" class={chip} aria-pressed="false" data-cs-part={s}>{SECTION_INFO[s].name}</button>)}
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2">
+        {takeaways.map((l) => (
+          <li class={cn(card, "relative overflow-hidden pl-6")} data-section={l.data.section} data-cs-item data-part={l.data.section}
+            data-text={`${l.data.title} ${l.data.takeaway.howItWorks} ${l.data.takeaway.so}`.toLowerCase()}>
+            <span class="absolute inset-y-0 left-0 w-1 bg-section" aria-hidden="true"></span>
+            <h3 class="flex items-baseline gap-2 font-semibold">
+              <span class="text-sm tabular-nums text-section-ink">{LETTER[l.data.section]}{l.data.order}</span>
+              <a class="text-foreground no-underline hover:underline" href={l.url}>{l.data.title}</a>
+            </h3>
+            <p class="text-sm leading-relaxed text-muted-foreground">{l.data.takeaway.howItWorks}</p>
+            <p class="mt-auto font-display text-lg leading-snug font-semibold tracking-[-0.015em] text-balance text-foreground">{l.data.takeaway.so}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="text-muted-foreground" data-cs-none hidden>Nothing matches. Try another word.</p>
     </section>
 
-    <section class="flex flex-col gap-4 print:gap-2" aria-labelledby="terms">
-      <h2 id="terms" class={h2}>Terms</h2>
+    <section id="terms" class="flex scroll-mt-24 flex-col gap-5" role="tabpanel" aria-labelledby="tab-terms" data-cs-panel="terms">
+      <h2 class="sr-only">Glossary</h2>
       {letters.length > 1 && (
-        <nav class="-mt-1 flex flex-wrap print:hidden" aria-label="Terms A to Z">
+        <nav class="flex flex-wrap gap-0.5 print:hidden" aria-label="Terms A to Z">
           {letters.map(([letter, id]) => (
-            <a class="inline-flex size-11 items-center justify-center rounded-md text-sm font-semibold text-muted-foreground no-underline hover:bg-accent hover:text-foreground" href={`#${id}`}>{letter}</a>
+            <a class="inline-flex size-9 items-center justify-center rounded-lg text-sm font-semibold text-muted-foreground no-underline hover:bg-accent hover:text-foreground pointer-coarse:size-11" href={`#${id}`}>{letter}</a>
           ))}
         </nav>
       )}
-      <dl>
+      <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2">
         {terms.map((item) => {
           const taught = item.lessons.map((id) => lessonById.get(id)).filter((l) => l !== undefined);
-          // Lessons on this build that mark the term but aren't where it's taught.
           const usedIn = all.filter((l) => l.data.terms.includes(item.term) && !item.lessons.includes(l.data.id));
+          const more = Boolean(item.long) || taught.length > 0 || usedIn.length > 0 || item.seeAlso.length > 0;
           return (
-            <div class="grid scroll-mt-24 gap-x-6 gap-y-1 border-b border-border py-4 target:rounded-md target:bg-primary-wash target:px-3 md:grid-cols-[14rem_1fr] print:break-inside-avoid print:grid-cols-[9.5rem_1fr] print:py-1" id={`term-${slug(item.term)}`}>
-              <dt class="font-semibold"><a class={rowTitle} href={`#term-${slug(item.term)}`}>{item.term}</a></dt>
-              <dd class="flex max-w-[42rem] flex-col gap-2">
-                <p>{item.short}</p>
-                {item.long && <p class="text-muted-foreground">{item.long}</p>}
-                {(taught.length > 0 || usedIn.length > 0 || item.seeAlso.length > 0) && (
-                  <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground print:hidden">
-                    {taught.length > 0 && <span>Taught in {taught.map((l, i) => <>{i > 0 && ", "}<a class={inline} href={l.url}>{l.data.title}</a></>)}</span>}
-                    {usedIn.length > 0 && <span>{taught.length > 0 ? "Also used in" : "Used in"} {usedIn.map((l, i) => <>{i > 0 && ", "}<a class={inline} href={l.url}>{l.data.title}</a></>)}</span>}
-                    {item.seeAlso.length > 0 && <span>See also {item.seeAlso.map((t, i) => <>{i > 0 && ", "}<a class={inline} href={`#term-${slug(t)}`}>{t}</a></>)}</span>}
-                  </p>
-                )}
-              </dd>
-            </div>
+            <li class={cn(card, "scroll-mt-24 target:ring-2 target:ring-primary")} id={`term-${slug(item.term)}`} data-cs-item
+              data-text={`${item.term} ${item.short} ${item.long ?? ""}`.toLowerCase()}>
+              <h3 class="font-display text-xl font-bold tracking-[-0.02em]">{item.term}</h3>
+              <p class="leading-relaxed">{item.short}</p>
+              {more && (
+                <details class="group mt-auto text-sm">
+                  <summary class="inline-flex min-h-9 cursor-pointer list-none items-center font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+                    <span class="group-open:hidden">More</span><span class="hidden group-open:inline">Less</span>
+                  </summary>
+                  <div class="flex flex-col gap-2 pt-1 text-muted-foreground">
+                    {item.long && <p>{item.long}</p>}
+                    {taught.length > 0 && <p>Taught in {taught.map((l, i) => <>{i > 0 && ", "}<a class={inline} href={l.url}>{l.data.title}</a></>)}</p>}
+                    {usedIn.length > 0 && <p>{taught.length > 0 ? "Also used in" : "Used in"} {usedIn.map((l, i) => <>{i > 0 && ", "}<a class={inline} href={l.url}>{l.data.title}</a></>)}</p>}
+                    {item.seeAlso.length > 0 && <p>See also {item.seeAlso.map((t, i) => <>{i > 0 && ", "}<a class={inline} href={`#term-${slug(t)}`}>{t}</a></>)}</p>}
+                  </div>
+                </details>
+              )}
+            </li>
           );
         })}
-      </dl>
+      </ul>
+      <p class="text-muted-foreground" data-cs-none hidden>Nothing matches. Try another word.</p>
     </section>
 
-    <section class="flex flex-col gap-3 print:hidden" aria-labelledby="connections-title">
-      <h2 id="connections-title" class={h2}>Lesson connections</h2>
+    <section id="connections" class="flex scroll-mt-24 flex-col gap-3 print:hidden" role="tabpanel" aria-labelledby="tab-connections" data-cs-panel="connections">
+      <h2 class={typeClass.subheading}>Lesson connections</h2>
       <p class="text-muted-foreground">Which Fundamentals lessons explain the ideas used in Tools and Ethics.</p>
-      <details class="group">
-        <summary class="inline-flex min-h-11 cursor-pointer list-none items-center font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-          <span class="group-open:hidden">Open the map</span><span class="hidden group-open:inline">Close the map</span>
-        </summary>
-        <LessonGraph client:visible lessons={graphLessons} />
-      </details>
+      <LessonGraph client:visible lessons={graphLessons} />
     </section>
   </div>
 </Base>
 
 <script>
-  // Printing needs JavaScript, so the button only appears when it works.
-  const print = document.querySelector<HTMLButtonElement>("[data-print]");
-  if (print) {
-    print.hidden = false;
-    print.addEventListener("click", () => window.print());
+  const root = document.querySelector<HTMLElement>("[data-cs]");
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-cs-tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-cs-panel]")];
+    const search = root.querySelector<HTMLInputElement>("[data-cs-search]");
+    const parts = [...root.querySelectorAll<HTMLButtonElement>("[data-cs-part]")];
+    let part = "all";
+
+    for (const el of root.querySelectorAll<HTMLElement>("[data-cs-tabs], [data-cs-search-wrap], [data-cs-parts], [data-print]")) el.hidden = false;
+
+    const show = (id: string, focus = false) => {
+      for (const t of tabs) {
+        const on = t.dataset.csTab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      }
+      for (const p of panels) p.hidden = p.dataset.csPanel !== id;
+    };
+    const filter = () => {
+      const words = (search?.value ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+      for (const panel of panels) {
+        let shown = 0;
+        for (const item of panel.querySelectorAll<HTMLElement>("[data-cs-item]")) {
+          const ok = words.every((w) => (item.dataset.text ?? "").includes(w)) && (!item.dataset.part || part === "all" || item.dataset.part === part);
+          item.hidden = !ok;
+          if (ok) shown += 1;
+        }
+        const none = panel.querySelector<HTMLElement>("[data-cs-none]");
+        if (none) none.hidden = shown > 0;
+      }
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(t.dataset.csTab ?? "takeaways"));
+      t.addEventListener("keydown", (event) => {
+        const step = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[event.key];
+        if (!step) return;
+        event.preventDefault();
+        show(tabs[(i + step + tabs.length) % tabs.length]!.dataset.csTab ?? "takeaways", true);
+      });
+    });
+    for (const p of parts) p.addEventListener("click", () => {
+      part = p.dataset.csPart ?? "all";
+      for (const q of parts) q.setAttribute("aria-pressed", String(q === p));
+      filter();
+    });
+    search?.addEventListener("input", filter);
+
+    // A link to a term (#term-…) opens the Glossary and shows that term.
+    const reveal = () => {
+      const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      const panel = target?.closest<HTMLElement>("[data-cs-panel]") ?? (target?.matches("[data-cs-panel]") ? target : null);
+      show(panel?.dataset.csPanel ?? "takeaways");
+      if (target?.hidden && search) { search.value = ""; filter(); }
+      if (target && !target.matches("[data-cs-panel]")) target.scrollIntoView({ block: "center" });
+    };
+    window.addEventListener("hashchange", reveal);
+    reveal();
+
+    const print = root.querySelector<HTMLButtonElement>("[data-print]");
+    print?.addEventListener("click", () => window.print());
+    window.addEventListener("beforeprint", () => { for (const p of panels) p.hidden = false; });
+    window.addEventListener("afterprint", reveal);
   }
 </script>

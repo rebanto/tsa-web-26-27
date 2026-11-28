@@ -21,7 +21,7 @@ const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
 <Base title="Human or AI?" description="Guess whether a person or an AI model wrote each text. Compare your score with other players' scores."
   runningHead={{ full: "Play · Human or AI?", short: "Human or AI?" }}>
   <BenchPage title="Human or AI?" lead="Did a person or an AI model write it? Guess, then see the source."
-    back={{ href: "/bench/", label: "Bench" }}>
+    back={{ href: "/arena/", label: "Arena" }}>
     <HumanOrAi client:load roundId={spec.round} catalog={catalog} lessonHref={lessonHref} shareUrl={shareUrl} />
     <noscript><p>Turn on JavaScript to play. The texts and their sources are listed below.</p></noscript>
 

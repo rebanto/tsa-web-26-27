@@ -1,6 +1,6 @@
 /**
- * What's on the Bench: the hands-on experiments and games that stand on their
- * own, outside a lesson. Home and /bench/ both read this list.
+ * The Arena's stand-alone experiments: the hands-on experiments and games that stand on their
+ * own, outside a lesson. The Arena and lesson endings read this list.
  */
 export interface ShelfItem {
   href: string;
@@ -17,7 +17,7 @@ export interface ShelfItem {
 
 export const SHELF: readonly ShelfItem[] = [
   {
-    href: "/bench/teach/",
+    href: "/arena/teach/",
     title: "Teach Bob",
     does: "Bob is a real model that starts knowing nothing. Teach Bob with labeled reviews, then find the shortcut Bob took.",
     meta: ["1 player"],
@@ -25,7 +25,7 @@ export const SHELF: readonly ShelfItem[] = [
     fresh: true,
   },
   {
-    href: "/bench/teach-off/",
+    href: "/arena/teach-off/",
     title: "Teach-off",
     does: "Each player picks four reviews to teach a model. Same test. Higher score wins.",
     meta: ["Solo or 2 players"],

@@ -8,10 +8,10 @@ const { lesson } = Astro.props;
 const worked: Props["worked"] = {
   label: "Worked example: trade a closer fit for a smaller penalty",
   rows: [
-    { label: "Given", html: "Two made-up candidate lines have squared error totals of 1 and 5. Their slopes are 3 and 1. Set penalty strength to 1." },
+    { label: "Example", html: "Two made-up candidate lines have squared error totals of 1 and 5. Their slopes are 3 and 1. Set penalty strength to 1." },
     { label: "Steeper line", html: "Cost = 1 + 1 × 3² = 10." },
     { label: "Flatter line", html: "Cost = 5 + 1 × 1² = 6." },
-    { label: "So", html: "Of these two candidates, the flatter line wins. Its smaller penalty outweighs its larger error.", so: true },
+    { label: "Result", html: "Of these two candidates, the flatter line wins. Its smaller penalty outweighs its larger error.", so: true },
   ],
 };
 const practice: Props["practice"] = {
