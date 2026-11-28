@@ -107,10 +107,10 @@ export function ProbabilityExercise() {
         <caption>Cards that match</caption>
         <tbody>
           {counts.map(({ name, count }) => <tr key={name}><th scope="row">{name}</th><td>{count}</td></tr>)}
-          <tr><th scope="row">Total</th><td>{total}</td></tr>
+          <tr className="short-demo__total"><th scope="row">Total</th><td>{total}</td></tr>
         </tbody>
       </table>
-      <p aria-live="polite">Chance of Music deck <strong>{counts[0]!.count}/{total} ({(100 * musicShare).toFixed(0)}%)</strong>.</p>
+      <p aria-live="polite">Chance the card came from the Music deck: <strong>{counts[0]!.count}/{total} ({(100 * musicShare).toFixed(0)}%)</strong>.</p>
     </div>
   );
 }
