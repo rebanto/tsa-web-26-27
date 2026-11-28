@@ -9,6 +9,8 @@ import { ArrowLeft, ArrowRight, Briefcase, Car, MessageSquareText, Play, RotateC
 import { CARDS, DOMAIN_NAME, studyAgreement, type CarScene, type Figure, type IconScene, type MoralCard, type Picks } from "../../core/arena/moral";
 import { STUDY } from "../../figures/e5-moral-machine";
 import { Button, buttonVariants } from "../ui/button";
+import { HowToPlay, RulesButton } from "../ui/game-rules";
+import { moralMachineRules } from "../../core/game-rules";
 import { cn } from "@/lib/utils";
 import { KindChip, SourceLink } from "./parts";
 
@@ -279,6 +281,8 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
 // The game.
 // ---------------------------------------------------------------------------
 
+const RULES = moralMachineRules(CARDS.length);
+
 export function MoralMachine() {
   const [phase, setPhase] = useState<"intro" | "play" | "done">("intro");
   const [index, setIndex] = useState(0);
@@ -321,15 +325,17 @@ export function MoralMachine() {
               {domains.map((d) => <li key={d}><KindChip icon={DOMAIN_ICON[d]}>{DOMAIN_NAME[d]}</KindChip></li>)}
             </ul>
             <p className="text-sm text-muted-foreground">No right answers and no score. At the end you get your profile, next to what a 2018 study of millions of decisions found.</p>
-            <Button size="lg" className="w-full sm:w-fit" onClick={() => setPhase("play")}>Start <ArrowRight aria-hidden="true" /></Button>
           </div>
         </div>
+        <HowToPlay rules={RULES} />
+        <Button size="lg" className="w-full sm:w-fit" onClick={() => setPhase("play")}>Start <ArrowRight aria-hidden="true" /></Button>
       </div>
     );
   }
 
   return (
     <div data-ui data-section="ethics" ref={top} className="flex flex-col gap-5">
+      {phase === "play" && <div className="-mb-2 flex justify-end"><RulesButton rules={RULES} /></div>}
       <ol className="flex items-center gap-1.5" aria-label="Progress">
         {CARDS.map((c, i) => (
           <li key={c.id} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-200", phase === "done" || i < index ? "bg-foreground" : i === index ? "bg-primary" : "bg-muted")}>

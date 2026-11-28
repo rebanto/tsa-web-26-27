@@ -18,7 +18,6 @@ const tasks = chapters.map(({ lessonId }) => {
   <div class="quest-shell" data-ui>
     <header class="quest-cover">
       <div class="quest-cover__copy">
-        <p class="quest-cover__kicker">A story in {chapters.length} chapters</p>
         <h1 class="font-display text-[clamp(2.25rem,1.6vw_+_1.9rem,3rem)] font-bold leading-[1.05] tracking-[-0.03em] text-balance">Lost &amp; found</h1>
         <p class="text-lg text-muted-foreground">Help a school library build an AI sorter. Make a call, then learn what it costs.</p>
         <p class="text-sm text-muted-foreground">The story is made up. The lessons are real.</p>
@@ -41,11 +40,6 @@ const tasks = chapters.map(({ lessonId }) => {
     background: var(--muted);
   }
   .quest-cover__copy { display: grid; gap: .75rem; justify-items: start; }
-  .quest-cover__kicker {
-    color: var(--muted-foreground);
-    font-size: .875rem;
-    font-weight: 600;
-  }
   .quest-cover__art { display: block; width: 100%; max-width: 21rem; height: auto; justify-self: center; }
   @media (min-width: 768px) {
     .quest-cover { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; padding: 2.5rem; }

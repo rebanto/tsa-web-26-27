@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Bot, ChevronDown, Copy, Flame, Share2, Timer, Trophy, User } from "lucide-react";
 import type { PlayItem, Verdict } from "../../core/play/catalog";
-import { createCrowd, type CrowdStat, type CrowdStatus } from "../../core/play/crowd";
+import { createCrowd, MIN_VOTES, type CrowdStat, type CrowdStatus } from "../../core/play/crowd";
 import { buildRound, ROUND_SIZE } from "../../core/play/round";
 import { bestKey, EMPTY_RUN, formatTime, recordGuess, shareText, summarize, type RunState } from "../../core/play/score";
 import { Button, buttonVariants } from "../ui/button";
 import { Badge } from "../ui/badge";
+import { gameShortcutBlocked, RulesButton, RulesList } from "../ui/game-rules";
+import { humanOrAiRules } from "../../core/game-rules";
 import { cardClass } from "../ui/card";
 import { ResultMark } from "../bench/parts";
 import { aiOutline, textClass } from "../puzzles/fields";
@@ -20,6 +22,7 @@ interface Props {
 
 type Phase = "intro" | "play" | "end";
 
+const RULES = humanOrAiRules(ROUND_SIZE, MIN_VOTES);
 const LABEL: Record<Verdict, string> = { human: "Human", ai: "AI" };
 const noSubscribe = () => () => {};
 const browserCanShare = () => typeof navigator.share === "function";
@@ -62,7 +65,7 @@ function CrowdLine({ stat, status }: { stat: CrowdStat | undefined; status: Crow
     );
   }
   if (stat.kind === "pending") {
-    return <p className={quiet}>Crowd stats appear after 5 people answer this text.</p>;
+    return <p className={quiet}>Crowd stats appear after {MIN_VOTES} people answer this text.</p>;
   }
   return <p className={quiet}>Crowd stats are off for this round.</p>;
 }
@@ -199,9 +202,9 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.repeat || gameShortcutBlocked()) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
       const key = event.key.toLowerCase();
       if (phase === "play" && !revealed && (key === "h" || key === "a")) {
         event.preventDefault();
@@ -257,9 +260,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
       {phase === "intro" && (
         <section className={cardClass.root} aria-labelledby="hoa-intro-title">
           <h2 id="hoa-intro-title" className={cardClass.title}>How to play</h2>
-          <p className="text-muted-foreground">
-            Read each text and guess who wrote it. A round has up to {ROUND_SIZE} texts. After each guess you see the real source.
-          </p>
+          <RulesList rules={RULES} />
           <ul className="hidden flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground pointer-fine:flex" aria-label="Keyboard shortcuts">
             <li><kbd>H</kbd> Human</li>
             <li><kbd>A</kbd> AI</li>
@@ -274,6 +275,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
 
       {phase === "play" && item && (
         <section className="flex flex-col gap-4" aria-label="Human or AI round">
+          <div className="flex justify-end -mb-2"><RulesButton rules={RULES} /></div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <ol className="flex items-center gap-1.5" aria-label={`Text ${index + 1} of ${round.length}`}>
               {round.map((entry, step) => {
