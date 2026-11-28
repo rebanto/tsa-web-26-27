@@ -176,6 +176,26 @@ describe("progress store", () => {
     expect(b.events()).toEqual(a.events());
   });
 
+  it("keeps profile edits local through reloads and progress transfers", () => {
+    const storage = memoryStorage();
+    const event = answer("legacy", 0.75, true, 10);
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, active: "mine", events: [event] }));
+    const store = createStore({ storage });
+    const identity = { name: "Ada", color: "Ink", avatar: "Book" } as const;
+    store.saveIdentity(identity);
+    const reloaded = createStore({ storage });
+    expect(reloaded.identity()).toEqual(identity);
+    expect(reloaded.joinedAt()).toBe(10);
+    expect(reloaded.mineEvents()).toEqual([event]);
+    const receivingDevice = createStore({});
+    receivingDevice.importCode(store.exportCode());
+    expect(receivingDevice.mineEvents()).toEqual([event]);
+    expect(receivingDevice.identity()).toBeUndefined();
+    reloaded.resetAccount(false);
+    expect(reloaded.identity()).toBeUndefined();
+    expect(reloaded.mineEvents()).toEqual([]);
+  });
+
   it("rejects a damaged code", () => {
     const store = createStore({ storage: memoryStorage() });
     expect(() => store.importCode("not-a-code")).toThrow();

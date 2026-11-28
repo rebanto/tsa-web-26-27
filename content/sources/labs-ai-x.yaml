@@ -1,0 +1,125 @@
+# cspell:ignore EMBL Expasy Hydropathicity Kyte LDDT pLDDT convolutional halicin imageability nowcasts ungauged
+# AI + X (/labs/ai-x/ and its field pages). Opened 2026-11-27. Lesson T6
+# sources that these pages reuse stay in tools.yaml with labs-ai-x added.
+
+- id: alphafold-db-entries
+  kind: dataset
+  title: "AlphaFold Protein Structure Database entries AF-P69905-F1, AF-P42212-F1 and AF-P04637-F1"
+  authors: ["EMBL-EBI", "Google DeepMind"]
+  organizationAuthors: ["EMBL-EBI", "Google DeepMind"]
+  container: "AlphaFold Protein Structure Database"
+  url: https://alphafold.ebi.ac.uk/entry/P04637
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-ai-x]
+  license: "CC BY 4.0"
+  verified: true
+  note: "Downloaded 2026-11-27 from the database API (alphafold.ebi.ac.uk/api/prediction/<accession>) and the v6 model and confidence files. Model version 6, created 2025-08-01. Mean pLDDT: hemoglobin subunit alpha (P69905, 142 residues) 98.06; green fluorescent protein (P42212, 238 residues) 96.62; p53 (P04637, 393 residues) 75.06, with 52.7% of residues very high and 29.8% very low. The site keeps only each residue's alpha-carbon position and pLDDT; the snapshot's per-residue scores match the model files and average to the database's mean."
+
+- id: ebi-plddt-guide
+  kind: web
+  title: "pLDDT: Understanding local confidence"
+  authors: ["EMBL-EBI Training"]
+  organizationAuthors: ["EMBL-EBI Training"]
+  container: "AlphaFold online course, EMBL-EBI"
+  url: https://www.ebi.ac.uk/training/online/courses/alphafold/inputs-and-outputs/evaluating-alphafolds-predicted-structures-using-confidence-scores/plddt-understanding-local-confidence/
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x]
+  verified: true
+  note: "Opened 2026-11-27. pLDDT is a per-residue confidence from 0 to 100 that estimates agreement with an experimental structure. Above 90: backbone and side chains typically accurate; above 70: usually a correct backbone. Below 50 can mean the region is naturally disordered or that AlphaFold lacks information. High pLDDT does not measure confidence in how domains sit relative to each other. Categories: very high > 90, confident 70–90, low 50–70, very low < 50."
+
+- id: kyte-doolittle-scale
+  kind: web
+  title: "Amino acid scale: Hydropathicity (Kyte & Doolittle)"
+  authors: ["SIB Swiss Institute of Bioinformatics"]
+  organizationAuthors: ["SIB Swiss Institute of Bioinformatics"]
+  container: "Expasy ProtScale"
+  url: https://web.expasy.org/protscale/pscale/Hphob.Doolittle.html
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x]
+  verified: true
+  note: "Opened 2026-11-27. Lists the 20 Kyte and Doolittle values (J. Mol. Biol. 157:105–132, 1982), from Ile 4.5 and Val 4.2 down to Arg −4.5. The site's hydropathy strip uses these exact values."
+
+- id: stokes-halicin-2020
+  kind: paper
+  title: "A Deep Learning Approach to Antibiotic Discovery"
+  authors: [Jonathan M. Stokes, Kevin Yang, Kyle Swanson, Wengong Jin, et al.]
+  year: 2020
+  container: "Cell, vol. 180, no. 4, pp. 688–702"
+  url: https://europepmc.org/article/MED/32084340
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x, labs-careers]
+  verified: true
+  note: "Abstract read 2026-11-27 via Europe PMC (PMC8349178, doi 10.1016/j.cell.2020.01.021). A deep neural network trained to predict antibacterial activity found halicin in the Drug Repurposing Hub; halicin worked against many pathogens and treated infections in mice. Of 23 predictions tested from over 107 million ZINC15 molecules, eight were antibacterial."
+
+- id: abramoff-idx-dr-trial-2018
+  kind: paper
+  title: "Pivotal trial of an autonomous AI-based diagnostic system for detection of diabetic retinopathy in primary care offices"
+  authors: [Michael D. Abràmoff, Philip T. Lavin, Michele Birch, Nilay Shah, James C. Folk]
+  year: 2018
+  container: "npj Digital Medicine, vol. 1, article 39"
+  url: https://www.nature.com/articles/s41746-018-0040-6
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x]
+  verified: true
+  note: "Opened 2026-11-27. 900 people with diabetes enrolled at primary care clinics; results compared against Wisconsin Fundus Photograph Reading Center grading. Primary sensitivity 87.2% (173 of 198 with more-than-mild retinopathy) and specificity 90.7% for more-than-mild diabetic retinopathy; imageability 96.1%."
+
+- id: deepvariant-github
+  kind: web
+  title: "DeepVariant"
+  authors: ["Google"]
+  organizationAuthors: ["Google"]
+  container: "GitHub"
+  url: https://github.com/google/deepvariant
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x]
+  verified: true
+  note: "Opened 2026-11-27. The README: DeepVariant is a deep learning-based variant caller that turns aligned sequencing reads into pileup image tensors, classifies each with a convolutional neural network and reports variants in a VCF file. It cites Poplin et al., Nature Biotechnology 36, 983–987 (2018)."
+
+- id: lam-graphcast-2023
+  kind: paper
+  title: "GraphCast: Learning skillful medium-range global weather forecasting"
+  authors: [Remi Lam, Alvaro Sanchez-Gonzalez, Matthew Willson, et al.]
+  year: 2023
+  container: "arXiv:2212.12794 (v2); published in Science"
+  url: https://arxiv.org/abs/2212.12794
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x, labs-careers]
+  verified: true
+  note: "Abstract read 2026-11-27. GraphCast is trained from reanalysis data, predicts hundreds of weather variables 10 days ahead at 0.25 degree resolution in under a minute, and outperforms the most accurate operational deterministic systems on 90% of 1,380 verification targets."
+
+- id: nearing-floods-2024
+  kind: paper
+  title: "Global prediction of extreme floods in ungauged watersheds"
+  authors: [Grey Nearing, Deborah Cohen, Vusumuzi Dube, et al.]
+  year: 2024
+  container: "Nature, vol. 627, pp. 559–563"
+  url: https://www.nature.com/articles/s41586-024-07145-1
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x, labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. AI forecasts of extreme river events in ungauged watersheds at up to five days' lead time are as reliable as or better than same-day nowcasts from the Copernicus Global Flood Awareness System. The model runs in an operational early warning system with public forecasts in over 80 countries."
+
+- id: kestin-ai-tutor-2025
+  kind: paper
+  title: "AI tutoring outperforms in-class active learning: an RCT introducing a novel research-based design in an authentic educational setting"
+  authors: [Greg Kestin, Kelly Miller, Anna Klales, Timothy Milbourne, Gregorio Ponti]
+  year: 2025
+  container: "Scientific Reports, vol. 15, article 17458"
+  url: https://www.nature.com/articles/s41598-025-97652-6
+  accessed: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. A randomized controlled experiment in a large undergraduate physics course at Harvard (Fall 2023): they learned significantly more in less time with the AI tutor than in an active-learning class. Because of hallucinations, the team did not rely on GPT-4 for solutions; prompts carried pre-written step-by-step answers, and the tutor's accuracy relied on them."
+
+- id: dellacqua-jagged-frontier-2023
+  kind: paper
+  title: "Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality"
+  authors: [Fabrizio Dell'Acqua, Edward McFowland III, Ethan Mollick, et al.]
+  year: 2026
+  container: "Organization Science"
+  url: https://www.hbs.edu/ris/Publication%20Files/dell-acqua-et-al-2026-navigating-the-jagged-technological-frontier_5c589c8c-fbb5-458f-b285-c944746cd717.pdf
+  accessed: "2026-11-27"
+  usedIn: [labs-ai-x, labs-careers]
+  verified: true
+  note: "Full paper read 2026-11-27. Study of 758 Boston Consulting Group consultants. On 18 tasks inside AI's capabilities, participants using GPT-4 completed 12.2% more tasks and finished 25.1% faster. For the outside task, the share of correct answers fell about 19 percentage points when the authors compared the two groups using GPT-4 with the control group. See Figure 5 and Table 7."

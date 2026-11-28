@@ -16,6 +16,7 @@ import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab
 import { buttonVariants } from "../ui/button";
 import { badgeVariants } from "../ui/badge";
 import { cardClass } from "../ui/card";
+import { SECTION_ICON, sectionClass } from "../ui/section";
 import { progressClass } from "../ui/progress";
 import { cn } from "@/lib/utils";
 
@@ -56,33 +57,38 @@ const number = new Map(cards.map(({ lesson }, i) => [lesson.data.id, i + 1]));
 const grouped = Boolean(groups?.length);
 const sets: IndexGroup[] = grouped ? groups! : [{ id: section, title: `${Noun}s`, cards }];
 const firstId = first?.data.id;
+const Icon = SECTION_ICON[section];
 ---
 
 <div
   data-ui
   class="flex flex-col gap-10 sm:gap-14"
+  data-section={section}
   data-section-index={section}
   data-lessons={JSON.stringify(tiles)}
   data-course-path={JSON.stringify(path.map(({ id, section }) => ({ id, section })))}
   data-noun={noun}
 >
-  <header class="grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:items-start md:gap-12">
-    <div class="flex flex-col gap-3">
-      <p class="text-sm font-semibold text-muted-foreground">Part {part} of {SECTIONS.length}</p>
-      <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance text-foreground sm:text-5xl">{info.name}</h1>
-      <p class="max-w-[36rem] text-lg leading-relaxed text-muted-foreground">
-        <span class="font-semibold text-foreground">{info.question}</span> {intro}
+  <header class="relative grid gap-8 lg:grid-cols-12 lg:items-end">
+    <div class="flex flex-col gap-4 lg:col-span-8">
+      <p class="flex items-center gap-2.5 text-sm font-semibold text-section-ink">
+        <span class={cn(sectionClass.tile, "size-8 rounded-lg")} aria-hidden="true"><Icon className="size-4" strokeWidth={2} /></span>
+        Part {part} of {SECTIONS.length}
+      </p>
+      <h1 class="font-display text-5xl leading-[0.95] font-bold tracking-[-0.045em] text-balance text-foreground sm:text-7xl">{info.name}</h1>
+      <p class="max-w-[38rem] text-lg leading-relaxed text-muted-foreground">
+        <span class="font-display text-xl font-semibold tracking-[-0.015em] text-section-ink">{info.question}</span> {intro}
       </p>
     </div>
-    <div class={cn(cardClass.root, "gap-4")} aria-label={`Your progress in ${info.name}`} role="group">
+    <div class={cn(cardClass.root, "w-full max-w-md gap-4 lg:col-span-4")} aria-label={`Your progress in ${info.name}`} role="group">
       <div class="flex items-baseline justify-between gap-3">
         <p class="text-sm font-semibold text-foreground">
           <span data-index-done>0</span> of {cards.length} {noun}s done
         </p>
-        <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/progress/">Progress</a>
+        <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/profile/">My profile</a>
       </div>
       <div class={progressClass.track} role="progressbar" aria-label={`${info.name} ${noun}s done`} aria-valuemin="0" aria-valuemax={cards.length} aria-valuenow="0" data-index-meter>
-        <span class={cn(progressClass.fill, "bg-reward")} style="width: 0%" data-index-fill></span>
+        <span class={cn(progressClass.fill, "bg-section")} style="width: 0%" data-index-fill></span>
       </div>
       {section === "ethics" && <p class="text-xs text-muted-foreground" data-index-extra>No rulings yet.</p>}
       {first && (
@@ -96,6 +102,8 @@ const firstId = first?.data.id;
     </div>
   </header>
 
+  <slot name="atlas" />
+
   {grouped && (
     <nav aria-label={`${info.name} topics`} class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
@@ -103,8 +111,9 @@ const firstId = first?.data.id;
           <li>
             <a
               href={`#group-${group.id}`}
-              class="inline-flex h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground no-underline shadow-card transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-9"
+              class="inline-flex h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-semibold text-foreground no-underline shadow-card transition-colors duration-[120ms] hover:bg-section-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-9"
             >
+              <span class="size-2 rounded-full bg-section" aria-hidden="true"></span>
               {group.title}
               <span class="tabular-nums text-muted-foreground" data-group-chip={group.id}>
                 <span data-group-done>0</span>/{group.cards.length}
@@ -127,12 +136,15 @@ const firstId = first?.data.id;
           data-group-ids={JSON.stringify(group.cards.map(({ lesson }) => lesson.data.id))}
         >
           <div class={cn("flex flex-col gap-2", grouped && "lg:sticky lg:top-24 lg:self-start lg:pt-3")}>
-            <h2 id={`group-${group.id}-title`} class="text-xl font-bold tracking-[-0.015em] text-foreground">{group.title}</h2>
+            <h2 id={`group-${group.id}-title`} class="flex items-baseline gap-3 font-display text-2xl font-bold tracking-[-0.025em] text-foreground">
+              {grouped && <span class="font-mono text-sm font-normal tracking-normal text-section-ink tabular-nums" aria-hidden="true">{String(sets.indexOf(group) + 1).padStart(2, "0")}</span>}
+              {group.title}
+            </h2>
             {group.goal && <p class="text-sm leading-relaxed text-muted-foreground">{group.goal}</p>}
             {grouped && (
               <div class="flex items-center gap-3 pt-1">
                 <span class={cn(progressClass.track, "h-1.5 max-w-40 flex-1")} aria-hidden="true">
-                  <span class={cn(progressClass.fill, "bg-reward")} style="width: 0%" data-group-fill></span>
+                  <span class={cn(progressClass.fill, "bg-section")} style="width: 0%" data-group-fill></span>
                 </span>
                 <span class="shrink-0 text-sm tabular-nums text-muted-foreground"><span data-group-done>0</span> of {group.cards.length} done</span>
               </div>
@@ -151,7 +163,7 @@ const firstId = first?.data.id;
                   data-next={isFirst || undefined}
                 >
                   <span
-                    class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold tabular-nums text-muted-foreground group-data-[state=done]:bg-reward group-data-[state=done]:text-white group-data-[next]:bg-primary group-data-[next]:text-primary-foreground dark:group-data-[state=done]:text-black"
+                    class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-section-wash font-mono text-[0.8125rem] font-bold tabular-nums text-section-ink group-data-[state=done]:bg-reward group-data-[state=done]:text-white group-data-[next]:bg-primary group-data-[next]:text-primary-foreground dark:group-data-[state=done]:text-black"
                     aria-hidden="true"
                   >
                     <span class="group-data-[state=done]:hidden">{n}</span>
@@ -159,7 +171,7 @@ const firstId = first?.data.id;
                   </span>
                   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <h3 class="text-[0.9375rem] font-semibold leading-snug text-foreground">
-                      <a class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={lesson.url} aria-current={isFirst ? "step" : undefined} data-row-link>
+                      <a class="inline-block min-h-6 text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={lesson.url} aria-current={isFirst ? "step" : undefined} data-row-link>
                         <span class="sr-only">{Noun} {n}: </span>{lesson.data.title}
                       </a>
                     </h3>

@@ -15,6 +15,8 @@ import { visiblePuzzles } from "../../core/puzzles/catalog";
 import { ATLAS_ROOT, FUNDAMENTALS_COURSES, courseChildren, courseDescendants } from "../../core/course-atlas";
 import { ETHICS_LEARNING_OUTCOMES, ETHICS_REVIEW_QUESTIONS } from "../../core/ethics-learning";
 import { stations } from "../../components/tools/workshop";
+import CourseTree from "../../components/trees/CourseTree.astro";
+import MechanismTrees from "../../components/trees/MechanismTrees.astro";
 
 export const getStaticPaths = (() =>
   SECTIONS.map((section) => ({
@@ -72,6 +74,8 @@ if (section === "fundamentals") {
 
 <Base title={info.name}>
   <SectionIndex section={section} cards={cards} groups={groups} path={path} intro={INTRO[section]}>
+    {section === "fundamentals" && <CourseTree slot="atlas" lessons={list} />}
+    {section !== "fundamentals" && <MechanismTrees section={section} lessons={allLessons} />}
     {section === "ethics" && (
       <section class="flex flex-col gap-4" aria-labelledby="ethics-questions">
         <div class="flex flex-col gap-1">

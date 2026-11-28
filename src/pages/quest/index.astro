@@ -1,0 +1,56 @@
+---
+import Base from "../../layouts/Base.astro";
+import { QuestStory } from "../../components/quest/QuestStory";
+import { QuestCover } from "../../components/quest/QuestArt";
+import { shippedLessons } from "../../core/content";
+import { chapters } from "../../core/quest";
+
+const shipped = shippedLessons();
+const tasks = chapters.map(({ lessonId }) => {
+  const lesson = shipped.find((entry) => entry.data.id === lessonId);
+  if (!lesson || !lesson.data.checks.length) throw new Error(`Quest needs a shipped lesson with checks: ${lessonId}`);
+  return { url: lesson.url, title: lesson.data.title };
+});
+---
+
+<Base title="Quest: Lost & found" description="A four-chapter story about building an AI sorter for a school library. Every chapter opens a real lesson."
+  runningHead={{ full: "Quest · Lost & found", short: "Quest" }}>
+  <div class="quest-shell" data-ui>
+    <header class="quest-cover">
+      <div class="quest-cover__copy">
+        <span class="quest-cover__pill">Quest · {chapters.length} chapters</span>
+        <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Lost &amp; found</h1>
+        <p class="text-lg text-muted-foreground">Help a school library build an AI sorter. Make a call, then learn what it costs.</p>
+        <p class="text-sm text-muted-foreground">The story is made up. The lessons are real.</p>
+      </div>
+      <QuestCover />
+    </header>
+    <noscript><p>Turn on JavaScript to make choices and track your lesson progress.</p></noscript>
+    <QuestStory client:load tasks={tasks} />
+  </div>
+</Base>
+
+<style is:global>
+  .quest-shell { display: grid; gap: 2rem; max-width: 62rem; margin-inline: auto; }
+  .quest-cover {
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.5rem 1.25rem;
+    border-radius: calc(var(--radius) + 8px);
+    background: var(--muted);
+  }
+  .quest-cover__copy { display: grid; gap: .75rem; justify-items: start; }
+  .quest-cover__pill {
+    padding: .125rem .625rem;
+    border-radius: 999px;
+    background: var(--primary-wash);
+    color: var(--primary);
+    font-size: .75rem;
+    font-weight: 600;
+  }
+  .quest-cover__art { display: block; width: 100%; max-width: 21rem; height: auto; justify-self: center; }
+  @media (min-width: 768px) {
+    .quest-cover { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; padding: 2.5rem; }
+  }
+</style>

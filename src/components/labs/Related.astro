@@ -1,0 +1,23 @@
+---
+/** "Learn the idea behind it": quiet links to the lessons a Labs page builds on. */
+import { ArrowRight } from "lucide-react";
+import { relatedLessons } from "../../labs/related";
+interface Props { ids: string[]; title?: string }
+const { ids, title = "Learn the idea behind it" } = Astro.props;
+const links = relatedLessons(ids);
+---
+{links.length > 0 && (
+  <section class="flex flex-col gap-3" aria-labelledby="lab-related-title">
+    <h2 id="lab-related-title" class="text-xl font-bold tracking-[-0.015em]">{title}</h2>
+    <ul class="flex flex-col border-t border-border">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} class="group flex min-h-12 items-center justify-between gap-3 border-b border-border py-3 font-semibold text-foreground no-underline">
+            <span class="underline-offset-4 group-hover:underline">{l.title}</span>
+            <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

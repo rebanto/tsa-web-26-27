@@ -5,7 +5,7 @@ export function lighthouseConfig(previewUrl = process.env.PREVIEW_URL) {
   const paths = process.env.LIGHTHOUSE_SET === "lessons"
     ? ["/", "/bench/teach/", "/fundamentals/f3-tokens-next-word/", "/fundamentals/f9-pixels-convolution/",
       "/tools/t2-prompts-studying/", "/ethics/e5-bias-data/"]
-    : ["/", "/fundamentals/", "/tools/", "/ethics/", "/progress/"];
+    : ["/", "/fundamentals/", "/tools/", "/ethics/", "/profile/"];
   let origin = "http://localhost:4173";
   if (previewUrl) {
     const url = new URL(previewUrl);
