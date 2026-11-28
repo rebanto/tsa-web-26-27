@@ -5,6 +5,9 @@ import {
   tallyLabels, teachPerceptron, type Bit, type Clue, type Lights,
 } from "./foundations-models";
 
+/** Show negative numbers with a true minus sign, like the lesson text. */
+const signed = (value: number) => value < 0 ? `−${-value}` : String(value);
+
 const LIGHT_INPUTS: { name: string; bits: Lights }[] = [
   { name: "Left only", bits: [1, 0] },
   { name: "Right only", bits: [0, 1] },
@@ -27,8 +30,9 @@ export function PerceptronExercise({ lessonId }: { lessonId: string }) {
         </select>
       </label>
       <div className="short-demo__readout" aria-live="polite">
-        <p>Bias {weights[0]}, left weight {weights[1]}, right weight {weights[2]}</p>
-        <p>Score {perceptronScore(weights, bits)}. Perceptron says <strong>{perceptronOutput(weights, bits) ? "Yes" : "No"}</strong>.</p>
+        <p>Bias {signed(weights[0])}, left weight {signed(weights[1])}, right weight {signed(weights[2])}</p>
+        <p>Score {signed(weights[0])} + {signed(weights[1])} × {bits[0]} + {signed(weights[2])} × {bits[1]} = {signed(perceptronScore(weights, bits))}</p>
+        <p>Perceptron says <strong>{perceptronOutput(weights, bits) ? "Yes" : "No"}</strong>.</p>
       </div>
       {prediction === null && <p>Make a prediction to train.</p>}
       <div className="short-demo__actions">
