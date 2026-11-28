@@ -6,7 +6,7 @@
  * - SampleRibbon: shown only while the sample student is on view.
  * - SiteFooterControls: the "Outline AI-written examples" switch.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SITE } from "../../config/site";
 import type { Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
@@ -72,7 +72,7 @@ export function ProgressChip({ siteLessons, initialEvents }: { siteLessons: Site
   }, [xp]);
   return (
     <a
-      href="/progress/"
+      href="/profile/"
       className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-2 text-sm font-semibold whitespace-nowrap text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-10 sm:px-3"
     >
       <Ring value={done} max={total} />
@@ -95,9 +95,16 @@ export function ProgressChip({ siteLessons, initialEvents }: { siteLessons: Site
  * restores that history; Start fresh empties it and continues as a guest.
  * Both ask once before replacing what this browser has saved.
  */
+const subscribeStore = (onChange: () => void) => getClientStore().subscribe(onChange);
+const readIdentity = () => getClientStore().identity();
+const noIdentity = () => undefined;
+
 export function AccountMenu() {
   const demo = useDemoAccount();
-  const name = demo ? "Demo Student" : "Guest";
+  // A name saved on My profile replaces the default account name.
+  const identity = useSyncExternalStore(subscribeStore, readIdentity, noIdentity);
+  const name = identity?.name ?? (demo ? "Demo Student" : "Guest");
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toLocaleUpperCase();
   const [confirm, setConfirm] = useState<"demo" | "guest" | null>(null);
   const [message, setMessage] = useState("");
   const menu = useRef<HTMLDetailsElement>(null);
@@ -150,7 +157,7 @@ export function AccountMenu() {
           ref={trigger}
           className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:size-10 [&::-webkit-details-marker]:hidden"
         >
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-primary-wash text-xs font-bold text-primary">{demo ? "DS" : "G"}</span>
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-primary-wash text-xs font-bold text-primary">{initials}</span>
           <span className="sr-only">Account: {name}</span>
         </summary>
         <div className="absolute end-0 top-full z-50 mt-2 flex w-64 animate-fade-up flex-col gap-1 rounded-xl bg-card p-2 text-sm shadow-float">
@@ -164,7 +171,7 @@ export function AccountMenu() {
             <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
             <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
           </div> : <>
-            <a className={item} href="/progress/">View progress</a>
+            <a className={item} href="/profile/">My profile</a>
             <button type="button" className={item} onClick={() => setConfirm("demo")}>Reset demo</button>
             <button type="button" className={item} onClick={() => setConfirm("guest")}>Start fresh</button>
           </>}
@@ -193,7 +200,7 @@ export function SampleRibbon() {
             document.getElementById("main")?.focus();
           }}
         >
-          Back to my progress
+          Back to my profile
         </button>
       </div>
     </div>

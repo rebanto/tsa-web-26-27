@@ -1,29 +1,20 @@
----
-import Base from "../layouts/Base.astro";
-import { ProgressView } from "../components/progress/ProgressView";
-import { lessons } from "../core/content";
-import "../styles/puzzles.css";
-import { visiblePuzzles, puzzleSummaries } from "../core/puzzles/catalog";
-import { FUNDAMENTALS_COURSES } from "../core/course-atlas";
-import { coursePath } from "../core/lesson-numbers";
-import { demoProgress } from "../core/demo-progress";
-
-// The same lessons the header counts: shipped lessons in production, drafts
-// too on preview builds where they're playable.
-const list = coursePath(lessons().map((l) => ({
-  id: l.data.id,
-  order: l.data.order,
-  section: l.data.section,
-  title: l.data.title,
-  branch: FUNDAMENTALS_COURSES.find((course) => course.lessonIds.includes(l.data.id))?.title,
-  url: l.url,
-  checkIds: l.data.checks.map((check) => check.id),
-  finding: l.data.takeaway.so,
-})));
-const demoEvents = demoProgress(lessons().map((l) => l.data));
-const puzzles = visiblePuzzles(list.map((l) => l.url));
----
-
-<Base title="Progress" description="Your XP, streak, lessons done, badges and Ethics Profile.">
-  <ProgressView client:load lessons={list} catalog={puzzleSummaries(puzzles)} practice={puzzles.map(({ id, lesson, rating }) => ({ id, lesson, rating }))} initialEvents={demoEvents} />
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My profile · Show Your Work</title>
+    <link rel="canonical" href={new URL("/profile/", Astro.site ?? Astro.url)} />
+    <script is:inline>
+      // Keep saved links to the sample, badges, puzzles, route and backup.
+      location.replace("/profile/" + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=/profile/" /></noscript>
+  </head>
+  <body>
+    <main>
+      <h1>My profile</h1>
+      <a href="/profile/">Open My profile</a>
+    </main>
+  </body>
+</html>

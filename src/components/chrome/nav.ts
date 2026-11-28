@@ -17,7 +17,7 @@ export const NAV_PLACES: Place[] = [
 
 /** Reached from the footer, and from More on phones. */
 export const MORE_PLACES: Place[] = [
-  { href: "/progress/", label: "Progress" },
+  { href: "/profile/", label: "Progress" },
   { href: "/cheat-sheet/", label: "Cheat sheet" },
   { href: "/references/", label: "References" },
   { href: "/about/", label: "About" },
