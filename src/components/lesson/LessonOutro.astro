@@ -23,6 +23,7 @@ import TakeawayCard from "./TakeawayCard.astro";
 import MechanismLinks from "./MechanismLinks.astro";
 import BenchLink from "../bench/BenchLink.astro";
 import { checkSourcesFor } from "../fundamentals/lesson-parts";
+import { chapters } from "../../core/quest";
 
 type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
 
@@ -47,6 +48,7 @@ const n = lesson.checks.length;
 const headingId = `${lesson.id}-end-title`;
 const sectionName = SECTION_INFO[lesson.section].name;
 const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName} lessons`;
+const questLesson = chapters.some(({ lessonId }) => lessonId === lesson.id);
 ---
 
 <section class="lesson-outro ui-isolate mx-auto mt-16 flex w-full max-w-[42rem] flex-col gap-10 sm:mt-20" aria-label="End of lesson" id="lesson-checks">
@@ -68,9 +70,16 @@ const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName}
   </div>
 
   <nav class="flex flex-col gap-3" aria-label="Lesson navigation" data-ui>
+    {questLesson && (
+      <a href="/quest/#quest-chapters" hidden data-return-to-quest class="group flex items-center gap-4 rounded-2xl bg-primary p-5 text-primary-foreground no-underline hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+        <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
+        <span class="text-lg font-semibold">Return to Quest</span>
+      </a>
+    )}
     <a
       href={next ? next.url : "/practice/"}
       rel={next ? "next" : undefined}
+      data-quest-alternative={questLesson || undefined}
       class="group flex items-center gap-4 rounded-2xl bg-primary p-5 text-primary-foreground no-underline transition-[background-color,scale] duration-[120ms] hover:bg-primary-strong active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -106,3 +115,14 @@ const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName}
     </p>
   </div>
 </section>
+
+<script>
+  if (new URLSearchParams(location.search).get("from") === "quest") {
+    const link = document.querySelector<HTMLElement>("[data-return-to-quest]");
+    const alternative = document.querySelector<HTMLElement>("[data-quest-alternative]");
+    if (link && alternative) {
+      link.hidden = false;
+      alternative.hidden = true;
+    }
+  }
+</script>
