@@ -78,7 +78,7 @@ export function F22Attention() {
               <tr key={i} data-current={i === at || undefined}>
                 <th scope="row" className="mono">{i + 1} {p.token}</th>
                 {tokens.map((_, j) => (
-                  <td key={j} className="num mono" style={j <= i ? { background: `color-mix(in srgb, var(--accent) ${Math.round(p.attention.weights[j]! * 45)}%, transparent)` } : undefined}>
+                  <td key={j} className="num mono" style={j <= i ? { background: `color-mix(in srgb, var(--viz) ${Math.round(p.attention.weights[j]! * 45)}%, transparent)` } : undefined}>
                     {j <= i ? fmt(p.attention.weights[j]!) : "·"}
                   </td>
                 ))}

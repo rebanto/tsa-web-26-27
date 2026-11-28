@@ -60,9 +60,9 @@
 }
 .clf__dot-target:focus-visible { outline: 2px solid var(--accent); z-index: 1; }
 .clf__bg { fill: var(--paper-raised); }
-.clf__region { fill: var(--accent-wash); }
+.clf__region { fill: var(--viz-wash); }
 .clf__grid-line { stroke: var(--rule-strong); stroke-width: 0.2; }
-.clf__fence { fill: none; stroke: var(--accent); stroke-width: 0.55; stroke-linecap: round; }
+.clf__fence { fill: none; stroke: var(--viz); stroke-width: 0.55; stroke-linecap: round; }
 .clf__dot--bait { fill: var(--ink); }
 .clf__dot--normal { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.6; }
 /* New (held-back) headlines: hollow with a dashed outline, so they differ by line, not only by color. */

@@ -21,8 +21,8 @@ export function RatingHistoryChart({ attempts }: { attempts: readonly PuzzleAtte
           <line x1="45" x2="360" y1={y(tick)} y2={y(tick)} stroke="var(--border)" />
           <text x="37" y={y(tick) + 4} textAnchor="end" fontSize="11" fill="currentColor">{tick}</text>
         </g>)}
-        <path d={line} fill="none" stroke="var(--primary)" strokeWidth="2" strokeLinejoin="round" />
-        {values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3" fill="var(--primary)"><title>{i ? "Attempt " + i : "Start"} · {v}</title></circle>)}
+        <path d={line} fill="none" stroke="var(--viz)" strokeWidth="2" strokeLinejoin="round" />
+        {values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3" fill="var(--viz)"><title>{i ? "Attempt " + i : "Start"} · {v}</title></circle>)}
         <text x="45" y="137" fontSize="11" fill="currentColor">Start</text><text x="360" y="137" textAnchor="end" fontSize="11" fill="currentColor">Attempt {rated.length}</text>
       </svg></figure>
       <details className="group border-t border-border">

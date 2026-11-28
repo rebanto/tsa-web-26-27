@@ -39,7 +39,7 @@ export function F36Overfitting() {
         <svg className="sl-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Degree ${degree} curve fitted to ${TRAIN.length} training points, drawn with ${VALIDATION.length} validation points.`}>
           <rect x={PAD} y={PAD} width={W - 2 * PAD} height={H - 2 * PAD} fill="var(--paper)" stroke="var(--rule-strong)" />
           {VALIDATION.map((p, i) => <circle key={`t${i}`} cx={sx(p.x)} cy={sy(p.y)} r={3} fill="none" stroke="var(--ink-muted)" />)}
-          <path d={curvePath(result.weights)} fill="none" stroke="var(--accent)" strokeWidth={2.5} />
+          <path d={curvePath(result.weights)} fill="none" stroke="var(--viz)" strokeWidth={2.5} />
           {TRAIN.map((p, i) => <circle key={`r${i}`} cx={sx(p.x)} cy={sy(p.y)} r={4.5} fill="var(--ink)" />)}
         </svg>
         <svg className="sl-chart" viewBox={`0 0 ${EW} ${EH}`} role="img" aria-label="Training and validation error for every degree from 0 to 9.">

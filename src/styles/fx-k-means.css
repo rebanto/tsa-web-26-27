@@ -63,7 +63,7 @@
 .k-means__plot text { fill: var(--ink); font-size: 11px; }
 .k-means__grid line { stroke: var(--rule); stroke-width: 0.8; }
 .k-means__border { fill: none; stroke: var(--rule-strong); }
-.k-means [data-group="0"] { --group: var(--accent); }
+.k-means [data-group="0"] { --group: var(--viz); }
 .k-means [data-group="1"] { --group: var(--k-means-orange, #994811); }
 .k-means [data-group="2"] { --group: var(--k-means-purple, #7a2d72); }
 .k-means__dot { fill: var(--group, var(--ink-muted)); stroke: var(--paper-raised); stroke-width: 0.55; }

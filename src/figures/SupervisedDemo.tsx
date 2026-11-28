@@ -114,7 +114,7 @@ function LinePlot({ points, line }: { points: readonly Point[]; line: ReturnType
         <text x="43" y="12" fill="currentColor" fontSize="13">Height (cm)</text>
         <text x="172" y="174" textAnchor="middle" fill="currentColor" fontSize="13">Time (days)</text>
         <line x1={chartX(0)} x2={chartX(6)} y1={chartY(line.predict(0))} y2={chartY(line.predict(6))}
-          stroke="var(--accent)" strokeWidth="2" />
+          stroke="var(--viz)" strokeWidth="2" />
         {points.map(({ x, y }) => (
           <g key={x}>
             <line x1={chartX(x)} x2={chartX(x)} y1={chartY(y)} y2={chartY(line.predict(x))}

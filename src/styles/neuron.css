@@ -31,11 +31,11 @@
 .nw-chart--land .nw-chart__plot { aspect-ratio: 114 / 113; }
 .nw-chart__plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .nw-chart__bg { fill: var(--paper-raised); stroke: var(--rule-strong); stroke-width: 0.3; }
-.nw-chart__region { fill: var(--accent-wash); }
+.nw-chart__region { fill: var(--viz-wash); }
 .nw-chart__grid { stroke: var(--rule-strong); stroke-width: 0.2; }
 .nw-chart__grid[data-zero] { stroke: var(--control); stroke-width: 0.3; }
 .nw-chart__tick { fill: var(--ink-muted); font-family: var(--font-mono); font-size: 4.4px; }
-.nw-chart__line { stroke: var(--accent); stroke-width: 0.8; stroke-linecap: round; }
+.nw-chart__line { stroke: var(--viz); stroke-width: 0.8; stroke-linecap: round; }
 .nw-chart__line--hidden { stroke-dasharray: 2 1.4; }
 .nw-chart__dot--filled { fill: var(--ink); }
 .nw-chart__dot--hollow { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.7; }
@@ -103,9 +103,9 @@
 .nw-curve__caption { font-size: var(--step--1); font-weight: 650; }
 .nw-curve__n { margin-inline-start: var(--space-2); color: var(--ink-muted); font-weight: 400; }
 .nw-curve svg { display: block; width: 100%; height: auto; aspect-ratio: 115 / 64; overflow: visible; }
-.nw-curve__line { fill: none; stroke: var(--accent); stroke-width: 0.6; stroke-linejoin: round; }
-.nw-curve__dot { fill: var(--accent); }
-.nw-curve__dot[data-last] { fill: var(--paper-raised); stroke: var(--accent); stroke-width: 0.6; }
+.nw-curve__line { fill: none; stroke: var(--viz); stroke-width: 0.6; stroke-linejoin: round; }
+.nw-curve__dot { fill: var(--viz); }
+.nw-curve__dot[data-last] { fill: var(--paper-raised); stroke: var(--viz); stroke-width: 0.6; }
 .nw-curve__x { margin: 0; text-align: center; color: var(--ink-muted); font-size: var(--step--1); }
 
 .nw__table, .nw__landscape { max-width: 100%; }
@@ -116,7 +116,7 @@
 /* ---- Landscape ---- */
 .nw-land { display: grid; gap: var(--space-3); margin: var(--space-3) 0 0; }
 .nw-land__caption { font-size: var(--step--1); }
-.nw-land__cell { fill: var(--accent); }
+.nw-land__cell { fill: var(--viz); }
 .nw-land__cell[data-band="0"] { fill-opacity: 0.92; }
 .nw-land__cell[data-band="1"] { fill-opacity: 0.74; }
 .nw-land__cell[data-band="2"] { fill-opacity: 0.58; }
