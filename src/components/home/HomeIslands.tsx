@@ -86,23 +86,22 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
             data-reveal-item
             style={{ "--i": i } as CSSProperties}
           >
-            <div className="flex items-start gap-4 lg:col-span-6 lg:gap-6">
-              <span className="w-14 shrink-0 font-display text-5xl leading-[0.85] font-bold tracking-[-0.05em] text-section-ink tabular-nums sm:w-20 sm:text-7xl" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
+            <div className="flex items-start gap-4 lg:col-span-6 lg:gap-5">
+              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-section-wash text-section-ink sm:size-14" aria-hidden="true">
+                <Icon className="size-6 sm:size-7" strokeWidth={1.75} />
               </span>
               <div className="flex min-w-0 flex-col gap-2">
-                <h3 className="flex items-center gap-3 font-display text-[1.75rem] leading-[1.05] font-bold tracking-[-0.03em] text-foreground sm:text-4xl">
+                <h3 className="font-display text-[clamp(1.75rem,1vw_+_1.5rem,2.25rem)] leading-[1.05] font-bold tracking-[-0.03em] text-foreground">
                   <a className="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={`/${entry.section}/`}>
                     <span className="sr-only">Part {i + 1}: </span>
                     {entry.name}
                   </a>
-                  <Icon className="hidden size-6 shrink-0 text-section-ink sm:block" strokeWidth={1.75} aria-hidden="true" />
                 </h3>
                 <p className="text-base font-semibold text-section-ink sm:text-lg">{entry.question}</p>
                 <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{entry.does}</p>
               </div>
             </div>
-            <div className="flex flex-col gap-4 pl-[4.5rem] sm:pl-24 lg:col-span-5 lg:pl-0">
+            <div className="flex flex-col gap-4 pl-16 sm:pl-[4.75rem] lg:col-span-5 lg:pl-0">
               <ul
                 className={cn("flex flex-col", grouped ? "gap-2" : "gap-2 pt-1")}
                 aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
@@ -131,8 +130,8 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
                 <span className="relative block h-1 flex-1 overflow-hidden rounded-full bg-section/15" aria-hidden="true">
                   <span className="block h-full rounded-full bg-section transition-[width] duration-200 ease-out" style={{ width: `${pct}%` }} />
                 </span>
-                <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-                  {c.done}/{c.total} done
+                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+                  {c.done} of {c.total} done
                 </span>
               </div>
             </div>

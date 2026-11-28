@@ -1,16 +1,26 @@
 ---
 /**
- * The top bar (design-system.md, "Shell"): the logo; from 900px the Learn
- * cluster (exactly Fundamentals · Tools · Ethics, each in its own color),
- * then Labs and Arena; then XP and the avatar (AccountArea). Phones get the
- * logo and the account area; the places move to the bottom tab bar
- * (TabBar.astro). Translucent, so the page's color shows through as it
- * scrolls under. Static except AccountArea.
+ * The top bar (design-system.md, "Shell"): the logo; from 900px three plain
+ * places, Courses · Labs · Arena; then XP and the avatar (AccountArea).
+ *
+ * Courses is a disclosure: a button that opens a small panel listing the
+ * three parts, each with its question and lesson count. It opens on click,
+ * tap, Enter, Space or ArrowDown, and on hover with a mouse; Escape closes it
+ * and returns focus to the button. One highlight glides under the pointer
+ * (src/scripts/glide.ts). The current place is marked by a short rule on the
+ * header's bottom edge (the part's color inside a part), never a pill.
+ *
+ * Phones get the logo and the account area; the places move to the bottom
+ * tab bar (TabBar.astro). Static except AccountArea and the small script.
  */
+import { ChevronDown } from "lucide-react";
 import { SITE } from "../../config/site";
 import { AccountArea, type SiteLessonRef } from "./SiteChrome";
 import type { ProgressEvent } from "../../core/contracts/events";
-import { LEARN_PLACES, PLAY_PLACES, isActivePlace } from "./nav";
+import { COURSES_LABEL, LEARN_PLACES, PLAY_PLACES, isActivePlace, isLearnPath } from "./nav";
+import { SECTION_ICON, sectionClass } from "../ui/section";
+import { lessonNoun } from "../../core/lesson-numbers";
+import { cn } from "@/lib/utils";
 import Logo from "./Logo.astro";
 
 interface Props {
@@ -19,10 +29,19 @@ interface Props {
   demoEvents: ProgressEvent[];
 }
 const { siteLessons, currentPath, demoEvents } = Astro.props;
+const count = (section: string) => siteLessons.filter((lesson) => lesson.section === section).length;
+const inCourses = isLearnPath(currentPath);
+const current = (href: string) => (currentPath === href ? "page" : currentPath.startsWith(href) ? "true" : undefined);
+
+// One size for every place: 36px tall, no weight change between states.
+const item =
+  "relative inline-flex h-9 items-center gap-1 rounded-md px-3 text-sm font-medium text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+// The current place: ink text and a 2px rule sitting on the header's bottom edge.
+const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.8125rem] after:h-0.5 after:rounded-full after:content-['']";
 ---
 
 <header class="site-header sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl backdrop-saturate-150" data-ui>
-  <div class="page flex h-[3.75rem] items-center gap-2 lg:gap-5">
+  <div class="page flex h-[3.75rem] items-center gap-2 lg:gap-6">
     <a
       class="-mx-1 inline-flex h-11 shrink-0 items-center rounded-lg px-1 no-underline focus-visible:outline-2 focus-visible:outline-ring"
       href="/"
@@ -31,52 +50,156 @@ const { siteLessons, currentPath, demoEvents } = Astro.props;
     >
       <Logo />
     </a>
-    <nav class="hidden min-[900px]:block" aria-label="Main navigation">
-      <ul class="flex items-center gap-1">
-        <li class="flex items-center gap-1 rounded-full bg-muted p-1 shadow-[inset_0_0_0_1px_var(--border)]">
-          <span id="nav-learn" class="pr-1 pl-2.5 text-xs font-semibold text-muted-foreground">Learn</span>
-          <ul class="flex items-center gap-0.5" aria-labelledby="nav-learn">
-            {LEARN_PLACES.map((place) => {
-              const active = isActivePlace(place, currentPath);
-              return (
-                <li data-section={place.section}>
-                  <a
-                    href={place.href}
-                    aria-current={active ? "page" : undefined}
-                    class:list={[
-                      "group inline-flex h-8 items-center gap-2 rounded-full px-3 text-sm font-semibold no-underline transition-[background-color,color,box-shadow] duration-[120ms]",
-                      active ? "bg-card text-section-ink shadow-card" : "text-muted-foreground hover:bg-card/70 hover:text-foreground",
-                    ]}
-                  >
-                    <span class="size-2 rounded-full bg-section transition-transform duration-200 ease-out group-hover:scale-125" aria-hidden="true" />
-                    {place.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </li>
-        {PLAY_PLACES.map((place) => {
-          const active = isActivePlace(place, currentPath);
-          return (
-            <li>
-              <a
-                href={place.href}
-                aria-current={active ? "page" : undefined}
-                class:list={[
-                  "inline-flex h-10 items-center rounded-full px-3.5 text-sm font-semibold no-underline transition-colors duration-[120ms]",
-                  active ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                ]}
-              >
-                {place.label}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+    <nav class="hidden min-[900px]:block" aria-label="Main navigation" data-site-nav>
+      <div class="relative" data-glide-root>
+        <span data-glide aria-hidden="true"></span>
+        <ul class="flex items-center gap-1">
+          <li class="relative" data-courses>
+            <button
+              type="button"
+              class={cn(item, "group aria-expanded:bg-accent aria-expanded:text-foreground", inCourses && here, inCourses && "after:bg-section")}
+              aria-expanded="false"
+              aria-controls="courses-menu"
+              aria-current={inCourses ? "true" : undefined}
+              data-courses-trigger
+              data-glide-item
+            >
+              {COURSES_LABEL}
+              <ChevronDown className="size-3.5 opacity-70 transition-transform duration-[160ms] ease-out group-aria-expanded:rotate-180" strokeWidth={2.25} aria-hidden="true" />
+            </button>
+            <div
+              id="courses-menu"
+              class="courses-menu absolute top-[calc(100%+0.8125rem)] left-0 z-50 w-[24rem] rounded-xl bg-popover p-1.5 shadow-float before:absolute before:inset-x-0 before:-top-4 before:h-4 before:content-['']"
+              data-state="closed"
+            >
+              <div class="relative" data-glide-root>
+                <span data-glide aria-hidden="true"></span>
+                <ul class="grid gap-0.5">
+                  {LEARN_PLACES.map((place) => {
+                    const section = place.section!;
+                    const Icon = SECTION_ICON[section];
+                    const n = count(section);
+                    const noun = lessonNoun(section).toLowerCase();
+                    return (
+                      <li data-section={section}>
+                        <a
+                          href={place.href}
+                          aria-current={current(place.href)}
+                          class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-3 py-2.5 no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&[aria-current]]:bg-accent"
+                          data-glide-item
+                        >
+                          <span class={cn(sectionClass.tile, "size-9")} aria-hidden="true"><Icon className="size-[1.125rem]" strokeWidth={1.75} /></span>
+                          <span class="flex min-w-0 flex-col">
+                            <span class="text-sm font-semibold text-foreground">{place.label}</span>
+                            <span class="text-sm text-muted-foreground">{place.line}</span>
+                          </span>
+                          <span class="self-start pt-0.5 text-xs tabular-nums text-muted-foreground">{n} {noun}{n === 1 ? "" : "s"}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          </li>
+          {PLAY_PLACES.map((place) => {
+            const active = isActivePlace(place, currentPath);
+            return (
+              <li>
+                <a href={place.href} aria-current={active ? current(place.href) ?? "true" : undefined} class={cn(item, active && here, active && "after:bg-foreground")} data-glide-item>
+                  {place.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
     <div class="ml-auto flex items-center">
       <AccountArea client:load siteLessons={siteLessons} initialEvents={demoEvents} />
     </div>
   </div>
 </header>
+
+<script>
+  import { wireGlide } from "../../scripts/glide";
+
+  const nav = document.querySelector<HTMLElement>("[data-site-nav]");
+  const holder = nav?.querySelector<HTMLElement>("[data-courses]");
+  const trigger = holder?.querySelector<HTMLButtonElement>("[data-courses-trigger]");
+  const panel = trigger ? document.getElementById(trigger.getAttribute("aria-controls") ?? "") : null;
+
+  if (nav) for (const root of nav.querySelectorAll<HTMLElement>("[data-glide-root]")) wireGlide(root);
+
+  if (holder && trigger && panel) {
+    let timer = 0;
+    // Opened by hovering: a pointer leaving closes it. A click pins it open.
+    let byHover = false;
+    const links = () => [...panel.querySelectorAll<HTMLAnchorElement>("a")];
+    const isOpen = () => trigger.getAttribute("aria-expanded") === "true";
+    const set = (open: boolean, focus?: "first" | "last" | "trigger") => {
+      window.clearTimeout(timer);
+      trigger.setAttribute("aria-expanded", String(open));
+      panel.dataset.state = open ? "open" : "closed";
+      if (!open) byHover = false;
+      if (focus === "first") links()[0]?.focus();
+      if (focus === "last") links().at(-1)?.focus();
+      if (focus === "trigger") trigger.focus();
+    };
+
+    trigger.addEventListener("click", (event) => {
+      if (isOpen() && byHover) {
+        byHover = false;
+        return;
+      }
+      // Enter and Space arrive as a click with no pointer (detail 0): like
+      // ArrowDown, they open the menu and move focus to its first row.
+      const open = !isOpen();
+      set(open, open && event.detail === 0 ? "first" : undefined);
+    });
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        set(true, event.key === "ArrowDown" ? "first" : "last");
+      }
+    });
+    panel.addEventListener("keydown", (event) => {
+      const list = links();
+      const at = list.indexOf(document.activeElement as HTMLAnchorElement);
+      const move = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[event.key];
+      if (move === undefined || at < 0) return;
+      event.preventDefault();
+      list[(move + list.length) % list.length]?.focus();
+    });
+
+    holder.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "mouse") return;
+      window.clearTimeout(timer);
+      if (!isOpen())
+        timer = window.setTimeout(() => {
+          set(true);
+          byHover = true;
+        }, 80);
+    });
+    // Keyboard focus inside the menu keeps it open, wherever the mouse is.
+    const keyboardInside = () => holder.contains(document.activeElement) && document.activeElement?.matches(":focus-visible") === true;
+    holder.addEventListener("focusin", () => {
+      if (keyboardInside()) byHover = false;
+    });
+    holder.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse") return;
+      window.clearTimeout(timer);
+      if (isOpen() && byHover && !keyboardInside()) timer = window.setTimeout(() => !keyboardInside() && set(false), 200);
+    });
+    holder.addEventListener("focusout", (event) => {
+      if (isOpen() && event.relatedTarget instanceof Node && !holder.contains(event.relatedTarget)) set(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !isOpen()) return;
+      set(false, holder.contains(document.activeElement) ? "trigger" : undefined);
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (isOpen() && event.target instanceof Node && !holder.contains(event.target)) set(false);
+    });
+  }
+</script>
