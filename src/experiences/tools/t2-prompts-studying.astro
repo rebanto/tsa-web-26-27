@@ -92,7 +92,7 @@ const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="Your prompt is context, not training" kind="learn" id="t2-context" short="A prompt is context">
+  <LessonStep title="Your prompt is context, not training" kind="learn" requireDiagram id="t2-context" short="A prompt is context">
     <StepDiagram label="How a prompt shapes the reply" viewBox="0 0 340 300" captions={contextCaptions} desc="A trained model stays the same. The prompt and the reply so far go in; the next token comes out and joins the text. Adding a request for a check makes a check a likely continuation.">
       <rect class="dg-box" x="200" y="120" width="132" height="64" rx="12" />
       <text class="dg-label" x="266" y="148" text-anchor="middle">Model</text>

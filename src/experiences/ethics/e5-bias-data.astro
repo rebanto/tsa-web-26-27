@@ -39,18 +39,19 @@ const [same, files, both, grades] = steps;
 
 const testCaptions = [
   "A risk score labels some people “higher risk”. Later we learn who was arrested again. Every label is then right or wrong.",
-  "<strong>Northpointe’s test:</strong> among people labeled higher risk, the label is right equally often in each group.[@northpointe-response-2016]",
-  "<strong>ProPublica’s test:</strong> each kind of mistake happens equally often in each group: labeling someone higher risk who wasn’t arrested again, and labeling someone lower risk who was.[@propublica-machine-bias-2016]",
-  "Both sound fair. But when the groups are re-arrested at different rates and the label is equally reliable, at least one kind of mistake must happen more often in one group.[@chouldechova-2017]",
+  "<strong>One measure Northpointe used:</strong> of everyone labeled higher risk, what share was arrested again? Compare that share across groups.[@northpointe-response-2016]",
+  "<strong>First mistake rate ProPublica compared:</strong> of everyone not arrested again, what share was labeled higher risk? Use the whole right column.[@propublica-compas-method-2016]",
+  "<strong>Second mistake rate:</strong> of everyone arrested again, what share was labeled lower risk? Use the whole left column.[@propublica-compas-method-2016]",
+  "When groups are arrested again at different rates, matching Northpointe’s measure for higher-risk labels generally means at least one of the two mistake rates differs.[@chouldechova-2017]",
 ].map(citeHtml);
 
 const worked = [
   { label: "Given", html: "Made-up numbers. Group A: 100 people, 50 arrested again. Group B: 100 people, 20 arrested again." },
   { label: "Group A", html: "The score labels 50 people higher risk; 40 of them were arrested again. Right 40 of 50 times: 80%." },
-  { label: "Group B", html: "It labels 20 people higher risk; 16 were arrested again. Right 16 of 20 times: 80%. Northpointe’s test passes." },
-  { label: "Mistake 1", html: "Labeled higher risk but not arrested again: Group A 10 of 50 (20%). Group B 4 of 80 (5%)." },
-  { label: "Mistake 2", html: "Labeled lower risk but arrested again: Group A 10 of 50 (20%). Group B 4 of 20 (20%). One kind of mistake differs, so ProPublica’s test fails." },
-  { label: "So", html: citeHtml("Equally reliable labels, but one mistake rate differs, because the groups started at different rates. Someone has to choose which test counts.[@chouldechova-2017]"), so: true },
+  { label: "Group B", html: "It labels 20 people higher risk, and 16 were arrested again. That’s also 80%." },
+  { label: "Mistake 1", html: "Of those not arrested again, 10 of 50 in Group A (20%) and 4 of 80 in Group B (5%) were labeled higher risk." },
+  { label: "Mistake 2", html: "Of those arrested again, 10 of 50 in Group A (20%) and 4 of 20 in Group B (20%) were labeled lower risk." },
+  { label: "Result", html: "The higher-risk label is right 80% of the time in both groups. The first mistake rate still differs.", so: true },
 ];
 ---
 
@@ -59,13 +60,13 @@ const worked = [
   checks={false}
   goals={[
     "Explain two different tests for whether a risk score is fair",
-    "Show why a score can’t pass both when groups differ",
+    "Show how matching one measure can leave a gap in another",
     "Test a scorer group by group before its scores count",
   ]}
   hook={same?.html}
   recap={[
     "People disagree about the rules a machine should follow, so someone has to choose.",
-    "“Right equally often” and “wrong equally often” are different tests, and both can’t always hold.",
+    "Northpointe started from the risk label. ProPublica started from what happened afterward.",
     "A scorer trained on human scores can score groups differently. Check each group before scores count.",
   ]}
   takeawayHeading="Before you trust a score about people"
@@ -88,8 +89,8 @@ const worked = [
     </Stage>
   </LessonStep>
 
-  <LessonStep title="Two ways to call a score fair" kind="learn" id="e5-tests" short="Two fairness tests">
-    <StepDiagram label="Two fairness tests for a risk score" viewBox="0 0 340 280" captions={testCaptions} desc="People are split by label (higher risk or not) and by outcome (arrested again or not). Northpointe's test compares, within the higher-risk label, how often the label was right in each group. ProPublica's test compares, among people not arrested again, how often each group was wrongly labeled higher risk.">
+  <LessonStep title="Two ways to call a score fair" kind="learn" requireDiagram id="e5-tests" short="Two fairness tests">
+    <StepDiagram label="Two fairness tests for a risk score" viewBox="0 0 340 280" captions={testCaptions} desc="Northpointe’s measure starts with the higher-risk row and counts correct labels. ProPublica compares each mistake rate using an outcome column: false alarms among people not arrested again, and missed cases among people arrested again.">
       <text class="dg-small" x="120" y="22" text-anchor="middle">Arrested again</text>
       <text class="dg-small" x="252" y="22" text-anchor="middle">Not arrested again</text>
       <text class="dg-small" x="8" y="66">Labeled</text>
@@ -111,16 +112,32 @@ const worked = [
         <text class="dg-small dg-ink-part" x="8" y="239">How often is the label right?</text>
       </g>
       <g data-frame-from="2">
-        <rect x="190" y="28" width="124" height="92" rx="12" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4" />
-        <rect x="58" y="116" width="124" height="82" rx="12" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4" />
-        <text class="dg-small dg-ink-bad" x="8" y="258">ProPublica: look at the two “wrong” boxes.</text>
-        <text class="dg-small dg-ink-bad" x="8" y="275">Is each mistake equally common?</text>
+        <rect x="190" y="28" width="124" height="170" rx="12" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4" />
+        <text class="dg-small dg-ink-bad" x="8" y="258">ProPublica: false alarms ÷ right column.</text>
+      </g>
+      <g data-frame-from="3">
+        <rect x="58" y="28" width="124" height="170" rx="12" fill="none" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4" />
+        <text class="dg-small dg-ink-bad" x="8" y="275">Missed cases ÷ left column.</text>
       </g>
     </StepDiagram>
   </LessonStep>
 
-  <LessonStep title="Why a score can’t pass both" kind="example" id="e5-worked" short="Worked example: both tests" after={both?.html}>
+  <LessonStep title="Same reliability, different mistake rates" kind="example" id="e5-worked" short="Worked example: both tests" after={both?.html}>
     <WorkedExample label="Worked example with made-up numbers" rows={worked} />
+  </LessonStep>
+
+  <LessonStep title="Your turn: who do you count?" kind="try" id="e5-try-rates" gate short="Try: count a mistake rate">
+    <div class="lstep__col">
+      <StepTry client:visible
+        prompt="In Group B, 4 people were wrongly labeled higher risk. What do you divide 4 by to find the false-alarm rate ProPublica compared?"
+        hint="Start with the outcome, then count the wrong labels."
+        options={[
+          { label: "20 people labeled higher risk", feedback: "That starts with the label, as Northpointe did. ProPublica started with what happened afterward." },
+          { label: "80 people who weren’t arrested again", feedback: "Those 80 people could have been falsely flagged. Four of them were, so the false-alarm rate is 5%.", correct: true },
+          { label: "100 people in Group B", feedback: "That includes people who were arrested again. A higher-risk label for them isn’t a false alarm." },
+        ]}
+      />
+    </div>
   </LessonStep>
 
   <LessonStep title={files?.title ?? "Open the case files"} kind="try" id="e5-desk" short="Try: open the case files" html={files?.before} after={files?.after}>

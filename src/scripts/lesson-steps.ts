@@ -41,7 +41,7 @@ function save(key: string, value: Saved) {
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function initLessonSteps(root: HTMLElement) {
-  if (root.dataset.lstepsReady) return;
+  if (root.hasAttribute("data-lsteps-ready")) return;
   root.dataset.lstepsReady = "";
   const key = root.dataset.lsteps ?? "lesson";
   const container = root.querySelector<HTMLElement>("[data-lsteps-steps]");
@@ -59,6 +59,7 @@ export function initLessonSteps(root: HTMLElement) {
   const list = root.querySelector<HTMLOListElement>("[data-lsteps-list]");
   const menu = root.querySelector<HTMLDetailsElement>("[data-lsteps-menu]");
   const gateNote = root.querySelector<HTMLElement>("[data-lsteps-gate]");
+  const diagramNote = root.querySelector<HTMLElement>("[data-lsteps-diagram-note]");
   const skip = root.querySelector<HTMLButtonElement>("[data-lsteps-skip]");
   const titles = steps.map((step) => step.dataset.lstepTitle ?? "Step");
   const opened = new Set<number>();
@@ -68,7 +69,7 @@ export function initLessonSteps(root: HTMLElement) {
 
   // Steps that are already done (a gate passed) stay open.
   steps.forEach((step, i) => {
-    if (!step.hasAttribute("data-lstep-gate")) opened.add(i);
+    if (!step.hasAttribute("data-lstep-gate") || (i < reached && step.hasAttribute("data-lstep-diagram"))) opened.add(i);
     step.addEventListener("syw:step-done", () => {
       opened.add(i);
       if (i === active) render(false);
@@ -111,7 +112,9 @@ export function initLessonSteps(root: HTMLElement) {
       next.toggleAttribute("data-quiet", checkStep && takeaway?.hasAttribute("data-upcoming") === true);
     }
     if (nextLabel) nextLabel.textContent = isLast ? "" : `Next: ${titles[active + 1]}`;
-    if (gateNote) gateNote.hidden = !gated;
+    const diagramGate = steps[active]?.hasAttribute("data-lstep-diagram") === true;
+    if (gateNote) gateNote.hidden = !gated || diagramGate;
+    if (diagramNote) diagramNote.hidden = !gated || !diagramGate;
     items.forEach((button, i) => {
       button.disabled = i > reached;
       if (i === active) button.setAttribute("aria-current", "step");
@@ -121,9 +124,10 @@ export function initLessonSteps(root: HTMLElement) {
     if (focus) {
       const heading = steps[active]?.querySelector<HTMLElement>(".lstep__title") ?? steps[active];
       heading?.focus({ preventScroll: true });
-      const top = (bar ?? root).getBoundingClientRect().top;
-      if (top < 0 || top > window.innerHeight * 0.6) {
-        (bar ?? root).scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
+      const top = heading?.getBoundingClientRect().top ?? 0;
+      const covered = bar?.getBoundingClientRect().bottom ?? 0;
+      if (top < covered || top > window.innerHeight * 0.6) {
+        heading?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
       }
     }
     root.dispatchEvent(new CustomEvent("syw:step-change", { detail: { index: active, id: steps[active]?.id } }));
@@ -137,6 +141,16 @@ export function initLessonSteps(root: HTMLElement) {
   }
 
   const stepOf = (el: Element | null) => (el ? steps.findIndex((step) => step.contains(el)) : -1);
+
+  root.querySelector(".lsteps__hook")?.addEventListener("focusin", (event) => {
+    const control = event.target;
+    if (!(control instanceof HTMLElement) || !control.matches(".predict__choice input")) return;
+    const choice = control.closest("label");
+    const topInset = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    if (choice && choice.getBoundingClientRect().top < topInset) {
+      choice.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  });
 
   back?.addEventListener("click", () => go(active - 1));
   next?.addEventListener("click", () => go(active + 1));
@@ -192,7 +206,7 @@ export function initLessonSteps(root: HTMLElement) {
  * frame. Without JavaScript the last frame shows with every caption.
  */
 export function initFrames(root: HTMLElement) {
-  if (root.dataset.framesReady) return;
+  if (root.hasAttribute("data-frames-ready")) return;
   root.dataset.framesReady = "";
   const captions = [...root.querySelectorAll<HTMLElement>("[data-frame-caption]")];
   const parts = [...root.querySelectorAll<SVGElement | HTMLElement>("[data-frame-from]")];

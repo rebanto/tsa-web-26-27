@@ -49,7 +49,7 @@ const detectorCaptions = [
   "A detector is a classifier: it reads a text and gives it a score for how likely it is to be AI-written.",
   "Some detectors score how predictable the text is to a language model, a measure called perplexity.[@liang-2023] Others learn their own clues from labeled examples.[@al-ali-2026]",
   "Someone picks a cutoff. Every text scoring above it gets flagged “likely AI”.[@google-mlcc-thresholds]",
-  "Human and AI writing can land on the same scores. Then any cutoff flags some people who wrote every word. That mistake is a false positive.[@liang-2023]",
+  "Human and AI writing can get similar scores. A flagged human text is a false positive. Raising the cutoff can reduce these mistakes, but can also miss more AI writing.[@google-mlcc-thresholds]",
 ].map(cite);
 ---
 
@@ -78,7 +78,7 @@ const detectorCaptions = [
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="How a detector decides" kind="learn" id="e1-how" short="How a detector decides">
+  <LessonStep title="How a detector decides" kind="learn" requireDiagram id="e1-how" short="How a detector decides">
     <StepDiagram label="From text to a flag" viewBox="0 0 340 270" captions={detectorCaptions} desc="An essay goes into a detector, which gives it a score. A cutoff line splits the scores; texts above it are flagged likely AI. Human and AI scores overlap, so some human essays fall above the cutoff and are wrongly flagged.">
       <rect class="dg-box--card" x="8" y="8" width="96" height="44" rx="10" />
       <text class="dg-label" x="56" y="35" text-anchor="middle">Essay</text>

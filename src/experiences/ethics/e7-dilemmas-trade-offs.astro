@@ -28,12 +28,15 @@ interface Props {
 }
 const { lesson } = Astro.props;
 const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const { figure } = lesson;
+if (figure.composition === "custom") throw new Error("E7 expects a case-fold composition.");
+const composition = figure.composition;
 const [disagree, costs] = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
 
 const filterCaptions = [
-  "A post filter is a model trained on decisions people made when they reviewed posts. It gives each new post a score.[@meta-content-review-2020]",
-  "The service picks cutoffs. When its systems are near certain a post breaks the rules, they may remove it.[@meta-content-review-2020]",
-  "When they’re less certain, the post goes to people to review first.[@meta-content-review-2020] Context matters: a quoted insult can be part of a report about bullying.",
+  "Imagine a forum that estimates how likely a post is to break a rule. The score feeds into two cutoffs chosen by the forum.",
+  "Above the higher cutoff, the forum removes the post automatically. Meta describes removing content when its systems are nearly certain it breaks a rule.[@meta-content-review-2020]",
+  "Between the cutoffs, a person reviews the post. Below both, it stays up in this example. A reviewer can tell whether an insult is a quote in a report about bullying.",
 ].map(citeHtml);
 
 const hiringCaptions = [
@@ -62,12 +65,12 @@ const hiringCaptions = [
 >
   <LessonStep title="A car dilemma, and what people chose" kind="try" id="e7-car" short="Try: the car dilemma" html={disagree?.html}>
     <Stage label={lesson.figure.title}>
-      <CompositionView client:visible composition={lesson.figure.composition} config={lesson.figure.config} />
+      <CompositionView client:visible composition={composition} config={figure.config} />
     </Stage>
   </LessonStep>
 
-  <LessonStep title="From a score to an action" kind="learn" id="e7-filter" short="From score to action" after={costs?.html}>
-    <StepDiagram label="How a post filter turns a score into an action" viewBox="0 0 340 260" captions={filterCaptions} desc="A post gets a score from a filter trained on reviewers' decisions. Near-certain scores lead to removal; less certain scores send the post to people for review; others stay up.">
+  <LessonStep title="From a score to an action" kind="learn" requireDiagram id="e7-filter" short="From score to action" after={costs?.html}>
+    <StepDiagram label="How a post filter turns a score into an action" viewBox="0 0 340 260" captions={filterCaptions} desc="An example forum uses two cutoffs. Scores above both trigger removal. Scores in the middle go to a person. Scores below both stay up.">
       <rect class="dg-box--card" x="8" y="8" width="96" height="44" rx="10" />
       <text class="dg-label" x="56" y="35" text-anchor="middle">Post</text>
       <path class="dg-line" d="M104 30 L 122 30" />
@@ -111,7 +114,7 @@ const hiringCaptions = [
     </div>
   </LessonStep>
 
-  <LessonStep title="When a score measures the wrong thing" kind="learn" id="e7-hiring" short="When a score misses the job">
+  <LessonStep title="When a score measures the wrong thing" kind="learn" requireDiagram id="e7-hiring" short="When a score misses the job">
     <StepDiagram label="A hiring score that measures a trait instead of the job" viewBox="0 0 340 230" captions={hiringCaptions} desc="Recorded video answers go into a scoring tool that weighs speech pace. The job needs counting and moving stock. The mismatch can screen out qualified people; a fair test measures the job skills, with accommodations.">
       <rect class="dg-box--card" x="8" y="8" width="150" height="48" rx="10" />
       <text class="dg-label" x="83" y="37" text-anchor="middle">Video answers</text>

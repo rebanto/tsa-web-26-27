@@ -75,7 +75,7 @@ const worked = [
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="A policy protects a skill" kind="learn" id="e4-skill" short="A policy protects a skill">
+  <LessonStep title="A policy protects a skill" kind="learn" requireDiagram id="e4-skill" short="A policy protects a skill">
     <StepDiagram label="Help around a skill versus help that does it" viewBox="0 0 340 280" captions={skillCaptions} desc="An assignment assesses one skill. Help around the skill, like grammar, leaves the student doing the graded work. Help that does the skill, like writing the supporting paragraphs, replaces it. A good rule allows the first and limits the second.">
       <rect class="dg-box--part" x="70" y="8" width="200" height="56" rx="10" />
       <text class="dg-small" x="170" y="28" text-anchor="middle">Skill being graded</text>

@@ -27,7 +27,7 @@ const prose = proseByTitle(cite(await Astro.slots.render("default")));
 const kindsCaptions = [
   "Tools answer in different ways. Before you pick one, ask how it gets its answer, because that decides how you check it.",
   "<strong>Generate.</strong> A chat model writes text by predicting what comes next.[@tool-chatgpt-2026] Check it against your class notes.",
-  "<strong>Search and cite.</strong> Perplexity searches the web and links its sources.[@tool-perplexity-2026] Gemini Notebook cites the notes you add.[@tool-notebooklm-2026] Open the citation and find the passage.",
+  "<strong>Search and cite.</strong> Perplexity searches the web and links its sources.[@tool-perplexity-2026] Gemini Notebook cites the sources you add.[@tool-notebooklm-2026] Open the citation and find the passage.",
   "<strong>Calculate.</strong> Wolfram|Alpha uses math procedures to solve equations.[@wolfram-algebra-examples] Plug the answer back in and check both sides match.",
 ].map(cite);
 
@@ -57,7 +57,7 @@ const ruleCaptions = [
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="Three ways a tool gets its answer" kind="learn" id="t1-kinds" short="Three ways tools answer">
+  <LessonStep title="Three ways a tool gets its answer" kind="learn" requireDiagram id="t1-kinds" short="Three ways tools answer">
     <StepDiagram label="Three ways a tool gets its answer" viewBox="0 0 340 300" captions={kindsCaptions} desc="One question goes to three kinds of tool. A chat model generates text; check it against your notes. A search tool cites sources; open the passage. A math engine calculates; plug the answer back in.">
       <rect class="dg-box--card" x="95" y="8" width="150" height="40" rx="10" />
       <text class="dg-label" x="170" y="33" text-anchor="middle">Your question</text>
@@ -96,7 +96,7 @@ const ruleCaptions = [
     </StepDiagram>
   </LessonStep>
 
-  <LessonStep title="The assignment’s rule comes first" kind="learn" id="t1-rule" short="The rule comes first">
+  <LessonStep title="The assignment’s rule comes first" kind="learn" requireDiagram id="t1-rule" short="The rule comes first">
     <StepDiagram label="Read the rule, then pick a tool" viewBox="0 0 340 280" captions={ruleCaptions} desc="The assignment rule splits three ways: no AI means do it yourself; AI for checking only means do it by hand, then check; AI allowed means pick the tool by the job.">
       <rect class="dg-box--card" x="70" y="8" width="200" height="40" rx="10" />
       <text class="dg-label" x="170" y="33" text-anchor="middle">The assignment’s rule</text>

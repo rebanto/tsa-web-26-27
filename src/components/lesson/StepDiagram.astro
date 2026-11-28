@@ -51,12 +51,12 @@ const svgMax = maxWidth ?? `${Math.round(vbWidth * 1.4)}px`;
   </div>
   {stepped && (
     <div class="step-diagram__controls" data-frames-controls hidden>
-      <button type="button" class="inline-flex h-11 items-center gap-1.5 rounded-md bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] hover:bg-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 pointer-fine:h-10" data-frames-prev>
+      <button type="button" class="inline-flex h-11 items-center gap-1.5 rounded-md bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] hover:bg-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:text-muted-foreground pointer-fine:h-10" data-frames-prev aria-label="Back one diagram frame">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
         Back
       </button>
       <span class="step-diagram__count" data-frames-count>1 of {captions.length}</span>
-      <button type="button" class="inline-flex h-11 items-center gap-1.5 rounded-md bg-section-wash px-3.5 text-sm font-semibold text-section-ink shadow-[inset_0_0_0_1px_var(--section)] hover:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 pointer-fine:h-10" data-frames-next>
+      <button type="button" class="inline-flex h-11 items-center gap-1.5 rounded-md bg-section-wash px-3.5 text-sm font-semibold text-section-ink shadow-[inset_0_0_0_1px_var(--section)] hover:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:bg-card disabled:text-muted-foreground pointer-fine:h-10" data-frames-next aria-label="Show next diagram frame">
         Show next
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
