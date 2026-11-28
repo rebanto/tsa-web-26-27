@@ -122,7 +122,8 @@ function Disclosure({ id, title, open, children }: { id?: string; title: string;
 }
 
 const XP_PER_LEVEL = 5 * FACTUAL_CORRECT_XP;
-const activityDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+// The reader's own time zone, so dates render only in the browser.
+const activityDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 const activityLabels: Record<ProgressEvent["type"], string> = {
   "check.answered": "Answered a check",
   "ethics.ruling": "Made a ruling",
@@ -175,6 +176,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const isEmpty = events.length === 0 && !isSample;
   const level = 1 + Math.floor(xp.total / XP_PER_LEVEL);
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const recent = useMemo(() => events.filter(({ at }) => at <= 8.64e15).sort((a, b) => b.at - a.at).slice(0, 6), [events]);
 
   return (
@@ -312,7 +314,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
                       {puzzle && <a href={`/puzzles/${puzzle.id}/`} className={link}>{puzzle.title}</a>}
                       {badge && <span className={meta}>{badge.name}</span>}
                     </div>
-                    <time className={cn(meta, "shrink-0 tabular-nums")} dateTime={new Date(event.at).toISOString()}>{activityDate.format(event.at)}</time>
+                    {mounted && <time className={cn(meta, "shrink-0 tabular-nums")} dateTime={new Date(event.at).toISOString()}>{activityDate.format(event.at)}</time>}
                   </li>
                 );
               })}

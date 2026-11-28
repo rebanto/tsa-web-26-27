@@ -1,10 +1,18 @@
 ---
+/**
+ * The Fundamentals course atlas as a real tree: the root fans out to seven
+ * branches, and the open branch draws every course under it with curved
+ * links. Wide screens lay it out left to right; phones get an indented
+ * outline with elbow links, so nothing scrolls sideways. Without JS every
+ * branch's tree is shown, one after another, and the branch cards jump to it.
+ * With `personal`, the lessons this browser finished light up their path.
+ */
 import { Network } from "lucide-react";
-import { ATLAS_ROOT, courseChildren, type AtlasCourse } from "../../core/course-atlas";
+import { ATLAS_ROOT, courseChildren } from "../../core/course-atlas";
 import type { Lesson } from "../../core/content";
 import { buttonVariants } from "../ui/button";
 import TreeNodes from "./TreeNodes.astro";
-import type { TreeNode } from "./tree-data";
+import { outlinePath, placeBranch, widePath, type TreeLesson } from "./tree-data";
 import "./trees.css";
 
 interface Props {
@@ -13,69 +21,79 @@ interface Props {
 }
 const { lessons, personal = false } = Astro.props;
 const prefix = personal ? "skill-tree" : "course-tree";
-const byId = new Map(lessons.map((lesson) => [lesson.data.id, lesson]));
-function branch(course: AtlasCourse): TreeNode {
-  const children = [
-    ...course.lessonIds.flatMap((id): TreeNode[] => {
-      const lesson = byId.get(id);
-      return lesson ? [{ id, lessonId: id, title: lesson.data.title, href: lesson.url }] : [];
-    }),
-    ...courseChildren(course.id).map(branch),
-  ];
-  return { id: course.id, title: course.title, detail: children.length ? course.goal : "Planned", children };
-}
-const branches = courseChildren(ATLAS_ROOT).map(branch);
-const width = branches.length * 140;
-const center = width / 2;
+const fundamentals = lessons.filter(({ data }) => data.section === "fundamentals").sort((a, b) => a.data.order - b.data.order);
+const numbers = new Map(fundamentals.map(({ data }, index) => [data.id, index + 1]));
+const lessonById = new Map<string, TreeLesson>(fundamentals.map(({ data, url }) => [data.id, { id: data.id, title: data.title, url }]));
+const branches = courseChildren(ATLAS_ROOT).map((branch) => placeBranch(branch, lessonById));
+const total = new Set(branches.flatMap(({ nodes }) => nodes[0]!.subtreeLessons)).size;
+const count = branches.length;
+const half = count / 2;
+// The atlas opens on its deepest branch; the skill tree opens where the learner has done the most.
+const defaultBranch = [...branches].sort((a, b) => b.nodes.length - a.nodes.length)[0]!.course.id;
 ---
 
 <section aria-labelledby={`${prefix}-title`} data-ui class="grid min-w-0 gap-4">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div class="grid gap-1">
       <h2 id={`${prefix}-title`} class="text-xl font-bold tracking-[-0.015em]">{personal ? "Your skill tree" : "Course atlas"}</h2>
-      <p class="text-sm text-muted-foreground">{personal ? "See what you’ve finished in Fundamentals." : "Open a branch to find its courses and lessons."}</p>
+      <p class="text-sm text-muted-foreground">
+        {personal ? "Every Fundamentals lesson you finish lights up its path." : "Pick a branch to see how its courses fit together. Every card opens its lesson."}
+      </p>
     </div>
-    {personal && <a href="/fundamentals/#course-tree-title" class={buttonVariants({ variant: "outline" })}>Open course atlas</a>}
-    {!personal && <a href="/labs/brain/" class={buttonVariants({ variant: "outline" })}>Explore all connections</a>}
+    <a href={personal ? "/fundamentals/" : "/labs/brain/"} class={buttonVariants({ variant: "outline" })}>{personal ? "Open Fundamentals" : "Explore all connections"}</a>
   </div>
-  <course-tree data-personal={personal ? "" : undefined} class="block min-w-0">
-    <div class="tree-stage grid gap-4 rounded-xl bg-muted p-3 sm:p-5">
-      {personal && (
-        <label data-tree-filter hidden class="flex min-h-11 w-fit cursor-pointer items-center gap-2 px-2 text-sm font-semibold">
-          <input type="checkbox" checked class="size-4 accent-primary" /> Show completed only
-        </label>
-      )}
-      <div class="tree-root mx-auto flex w-fit items-center gap-2 rounded-lg bg-card px-4 py-2 font-semibold shadow-card">
-        <Network className="size-4 text-muted-foreground" aria-hidden="true" /> Fundamentals
+  <course-tree data-prefix={prefix} data-personal={personal ? "" : undefined} class="ct block min-w-0">
+    <script is:inline>document.currentScript.parentElement.setAttribute("data-js", "");</script>
+    <div class="ct-stage">
+      <div class="ct-root">
+        <span class="ct-root-icon" aria-hidden="true"><Network className="size-4" /></span>
+        <span class="font-semibold">Fundamentals</span>
+        <span class="ct-root-meta text-sm tabular-nums" data-ct-total data-total={total}>{total} lessons · {count} branches</span>
       </div>
-      <svg viewBox="0 0 240 34" aria-hidden="true" class="tree-fan mx-auto block w-full max-w-60 lg:hidden">
-        {branches.map((item, index) => {
-          const x = 12 + index * 36;
-          return <g data-fan-branch={item.id}>
-            <path class="tree-curve" d={`M 120 0 Q 120 16 ${x} 28`} />
-            <circle cx={x} cy="29" r="4" class="fill-card stroke-input" />
-          </g>;
-        })}
+      <svg class="ct-fan" viewBox={`0 0 ${count} 1`} preserveAspectRatio="none" aria-hidden="true">
+        {branches.map(({ course }, index) => (
+          <path data-ct-fan={course.id} vector-effect="non-scaling-stroke" d={`M ${half} 0 C ${half} 0.55, ${index + 0.5} 0.45, ${index + 0.5} 1`} />
+        ))}
       </svg>
-      <svg class="tree-fan mx-auto hidden w-full lg:block" viewBox={`0 0 ${width} 106`} role="group" aria-labelledby={`${prefix}-fan-title`}>
-        <title id={`${prefix}-fan-title`}>The seven branches of Fundamentals</title>
-        {branches.map((item, index) => {
-          const x = index * 140 + 70;
-          const words = item.title.split(" ");
-          const line = words.slice(0, -1).join(" ");
-          return <g data-fan-branch={item.id}>
-            <path class="tree-curve" d={`M ${center} 0 C ${center} 28 ${x} 17 ${x} 62`} />
-            <a href={`#${prefix}-${item.id}`} aria-label={item.title} data-fan-link>
-              <rect x={x - 64} y="61" width="128" height="43" rx="8" />
-              <text x={x} y="79" text-anchor="middle" class="fill-current text-sm font-semibold">
-                <tspan x={x}>{line}</tspan><tspan x={x} dy="16">{words.at(-1)}</tspan>
-              </text>
+      <ul class="ct-branches" aria-label="Fundamentals branches">
+        {branches.map(({ course, nodes }) => (
+          <li>
+            <a href={`#${prefix}-${course.id}`} class="ct-branch" data-ct-pick={course.id} data-ct-lessons={nodes[0]!.subtreeLessons.join(" ")}>
+              <span class="ct-branch-title">{course.title}</span>
+              <span class="ct-branch-meta tabular-nums" data-ct-count>{nodes[0]!.subtreeLessons.length} lessons</span>
+              <span class="ct-meter" aria-hidden="true"><span data-ct-fill></span></span>
             </a>
-          </g>;
-        })}
-      </svg>
-      {personal && <p data-tree-empty hidden class="px-2 text-center text-sm text-muted-foreground" role="status">Finish a Fundamentals lesson to light up your first branch.</p>}
-      <TreeNodes nodes={branches} branch prefix={prefix} />
+          </li>
+        ))}
+      </ul>
+      {branches.map(({ course, nodes, cols, rows, lines }) => {
+        const byId = new Map(nodes.map((node) => [node.id, node]));
+        const links = nodes.filter((node) => node.parentId).map((node) => ({ node, parent: byId.get(node.parentId!)! }));
+        return (
+          <div id={`${prefix}-${course.id}`} class="ct-panel" data-ct-panel={course.id} data-ct-default={course.id === defaultBranch ? "" : undefined}
+            role="group" aria-labelledby={`${prefix}-${course.id}-title`} tabindex="-1"
+            style={`--cols:${cols};--rows:${rows};--lines:${lines};--depth:${cols}`}>
+            <div class="ct-panel-head">
+              <h3 id={`${prefix}-${course.id}-title`} class="font-semibold">{course.title}</h3>
+              <p class="text-sm text-muted-foreground">{course.goal}</p>
+            </div>
+            <div class="ct-canvas">
+              <svg class="ct-links ct-wide" viewBox={`0 0 ${cols} ${rows}`} preserveAspectRatio="none" aria-hidden="true">
+                {links.map(({ node, parent }) => <path data-ct-link={node.id} vector-effect="non-scaling-stroke" d={widePath(parent, node)} />)}
+              </svg>
+              <svg class="ct-links ct-outline" viewBox={`0 0 ${cols} ${lines}`} preserveAspectRatio="none" aria-hidden="true">
+                {links.map(({ node, parent }) => <path data-ct-link={node.id} vector-effect="non-scaling-stroke" d={outlinePath(parent, node)} />)}
+              </svg>
+              <TreeNodes nodes={nodes} numbers={numbers} />
+            </div>
+          </div>
+        );
+      })}
+      <p class="ct-legend text-xs text-muted-foreground">
+        <span><span class="ct-key" data-kind="lesson"></span> Lesson</span>
+        <span><span class="ct-key" data-kind="done"></span> Done</span>
+        <span><span class="ct-key" data-kind="group"></span> Topic group</span>
+      </p>
     </div>
   </course-tree>
 </section>
@@ -84,60 +102,113 @@ const center = width / 2;
   import { getClientStore } from "../../core/client-store";
   import { completedLessons } from "../../core/selectors";
 
+  const lessonsOf = (element: Element, name = "ctLessons") =>
+    ((element as HTMLElement).dataset[name] ?? "").split(" ").filter(Boolean);
+
   class CourseTreeElement extends HTMLElement {
+    private cleanup?: () => void;
+
     connectedCallback() {
       const store = getClientStore();
-      const filter = this.querySelector<HTMLInputElement>("[data-tree-filter] input");
-      if (filter?.parentElement) filter.parentElement.hidden = false;
-      const nodes = [...this.querySelectorAll<HTMLElement>("[data-tree-node]")].reverse();
-      const fan = [...this.querySelectorAll<SVGGElement>("[data-fan-branch]")];
+      const prefix = this.dataset.prefix ?? "";
+      const personal = this.hasAttribute("data-personal");
+      const picks = [...this.querySelectorAll<HTMLAnchorElement>("[data-ct-pick]")];
+      const panels = [...this.querySelectorAll<HTMLElement>("[data-ct-panel]")];
+      const fans = [...this.querySelectorAll<SVGPathElement>("[data-ct-fan]")];
+      const nodes = [...this.querySelectorAll<HTMLElement>("[data-ct-node]")];
+      const totalLabel = this.querySelector<HTMLElement>("[data-ct-total]");
       const listeners = new AbortController();
-      const empty = this.querySelector<HTMLElement>("[data-tree-empty]");
+      const { signal } = listeners;
+      let chosen = false;
+
+      const select = (id: string, focus = false) => {
+        if (!panels.some((panel) => panel.dataset.ctPanel === id)) return;
+        for (const panel of panels) panel.hidden = panel.dataset.ctPanel !== id;
+        for (const pick of picks) {
+          if (pick.dataset.ctPick === id) pick.setAttribute("aria-current", "true");
+          else pick.removeAttribute("aria-current");
+        }
+        for (const fan of fans) fan.toggleAttribute("data-open", fan.dataset.ctFan === id);
+        if (focus) panels.find((panel) => panel.dataset.ctPanel === id)?.focus({ preventScroll: true });
+      };
+
       const render = () => {
         const done = completedLessons(store.events());
-        let any = false;
+        const finished = (ids: string[]) => ids.filter((id) => done.has(id)).length;
         for (const node of nodes) {
-          const leaves = node.dataset.treeLesson ? [node] : [...node.querySelectorAll<HTMLElement>("[data-tree-lesson]")];
-          const count = leaves.filter((leaf) => done.has(leaf.dataset.treeLesson!)).length;
-          const completed = leaves.length > 0 && count === leaves.length;
-          node.hidden = !!filter?.checked && count === 0;
-          const mark = node.querySelector<HTMLElement>(":scope > a [data-tree-check]");
-          if (mark) mark.hidden = !completed;
-          const badge = node.querySelector<HTMLElement>(":scope > details > summary [data-tree-count]");
-          if (badge) badge.textContent = leaves.length ? `${count}/${leaves.length} done` : "";
-          if (node.dataset.treeBranch) {
-            any ||= !node.hidden;
-            for (const item of fan.filter((item) => item.dataset.fanBranch === node.dataset.treeBranch)) {
-              item.classList.toggle("tree-lit", count > 0);
-              item.classList.toggle("hidden", node.hidden);
-            }
-          }
-          node.classList.toggle("tree-lit", count > 0);
+          const all = lessonsOf(node);
+          const own = lessonsOf(node, "ctOwn");
+          const isDone = own.length > 0 && finished(own) === own.length;
+          const lit = finished(all) > 0;
+          node.toggleAttribute("data-done", isDone);
+          node.toggleAttribute("data-lit", lit);
+          for (const link of this.querySelectorAll(`[data-ct-link="${node.dataset.ctNode}"]`)) link.toggleAttribute("data-lit", lit);
+          const meta = node.dataset.kind === "root" || node.dataset.kind === "group" ? node.querySelector("[data-ct-meta]") : null;
+          if (meta && all.length) meta.textContent = `${finished(all)} of ${all.length} done`;
         }
-        if (empty) empty.hidden = any;
+        let best: { id: string; count: number } | undefined;
+        for (const pick of picks) {
+          const all = lessonsOf(pick);
+          const count = finished(all);
+          pick.querySelector("[data-ct-count]")!.textContent = `${count} of ${all.length} done`;
+          pick.querySelector<HTMLElement>("[data-ct-fill]")!.style.width = `${all.length ? (count / all.length) * 100 : 0}%`;
+          pick.toggleAttribute("data-lit", count > 0);
+          for (const fan of fans) if (fan.dataset.ctFan === pick.dataset.ctPick) fan.toggleAttribute("data-lit", count > 0);
+          if (count > 0 && (!best || count > best.count)) best = { id: pick.dataset.ctPick!, count };
+        }
+        if (totalLabel) {
+          const total = Number(totalLabel.dataset.total);
+          totalLabel.textContent = `${finished(picks.flatMap((pick) => lessonsOf(pick)))} of ${total} lessons done`;
+        }
+        // The skill tree opens where this learner has done the most, until they pick a branch.
+        if (personal && !chosen && best) select(best.id);
       };
-      const openBranch = (id: string) => {
-        const branch = this.querySelector<HTMLDetailsElement>(`details[id="${CSS.escape(id)}"]`);
-        if (!branch) return;
-        branch.open = true;
-        branch.querySelector("summary")?.focus({ preventScroll: true });
+
+      const fromHash = () => {
+        const id = location.hash.startsWith(`#${prefix}-`) ? location.hash.slice(prefix.length + 2) : "";
+        if (id && picks.some((pick) => pick.dataset.ctPick === id)) {
+          chosen = true;
+          select(id);
+        }
       };
+
       this.addEventListener("click", (event) => {
-        if (!(event.target instanceof Element)) return;
-        const link = event.target.closest("[data-fan-link]");
-        const href = link?.getAttribute("href");
-        if (href) openBranch(href.slice(1));
-      }, { signal: listeners.signal });
-      filter?.addEventListener("change", render, { signal: listeners.signal });
+        const pick = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("[data-ct-pick]") : null;
+        if (!pick) return;
+        event.preventDefault();
+        chosen = true;
+        history.replaceState(null, "", `#${prefix}-${pick.dataset.ctPick}`);
+        select(pick.dataset.ctPick!);
+      }, { signal });
+
+      // Pointing at a card traces its path back to the branch.
+      const trace = (event: Event) => {
+        for (const link of this.querySelectorAll("[data-hot]")) link.removeAttribute("data-hot");
+        let node = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-ct-node]") : null;
+        const panel = node?.closest("[data-ct-panel]");
+        while (node && panel) {
+          node.setAttribute("data-hot", "");
+          for (const link of panel.querySelectorAll(`[data-ct-link="${node.dataset.ctNode}"]`)) link.setAttribute("data-hot", "");
+          const parent: string | undefined = node.dataset.ctParent;
+          node = parent ? panel.querySelector<HTMLElement>(`[data-ct-node="${parent}"]`) : null;
+        }
+      };
+      this.addEventListener("pointerover", trace, { signal });
+      this.addEventListener("focusin", trace, { signal });
+      this.addEventListener("pointerleave", trace, { signal });
+      window.addEventListener("hashchange", fromHash, { signal });
+
       const unsubscribe = store.subscribe(render);
       this.cleanup = () => {
         listeners.abort();
         unsubscribe();
       };
+      fromHash();
+      if (!chosen) select(panels.find((panel) => panel.hasAttribute("data-ct-default"))?.dataset.ctPanel ?? "");
       render();
+      this.setAttribute("data-ready", "");
     }
 
-    private cleanup?: () => void;
     disconnectedCallback() {
       this.cleanup?.();
     }

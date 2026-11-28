@@ -1,45 +1,44 @@
 ---
-import { Check, ChevronDown } from "lucide-react";
-import type { TreeNode } from "./tree-data";
+/** One level of a branch's course tree. Cards are placed by trees.css from each node's depth, row and line. */
+import { Check } from "lucide-react";
+import type { PlacedCourse } from "./tree-data";
 
 interface Props {
-  nodes: TreeNode[];
-  branch?: boolean;
-  prefix?: string;
+  nodes: PlacedCourse[];
+  parentId?: string;
+  numbers: ReadonlyMap<string, number>;
 }
-const { nodes, branch = false, prefix } = Astro.props;
-const row = "tree-node flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const { nodes, parentId, numbers } = Astro.props;
+const level = nodes.filter((node) => node.parentId === parentId);
 ---
 
-<ul class="tree-nodes grid min-w-0 gap-2">
-  {nodes.map((node) => (
-    <li data-tree-node data-tree-branch={branch ? node.id : undefined} data-tree-lesson={node.lessonId} class="relative min-w-0">
-      {node.children?.length ? (
-        <details id={branch && prefix ? `${prefix}-${node.id}` : undefined} class="group/tree scroll-mt-24" open={!branch} name={branch ? prefix : undefined}>
-          <summary class:list={[row, "cursor-pointer list-none bg-card shadow-card hover:bg-accent [&::-webkit-details-marker]:hidden"]}>
-            <span class="min-w-0 flex-1">{node.title}</span>
-            <span data-tree-count class="text-xs font-semibold tabular-nums"></span>
-            <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open/tree:rotate-180" />
-          </summary>
-          <div class="tree-children py-2">
-            {node.detail && <p class="mb-2 text-sm text-muted-foreground">{node.detail}</p>}
-            <Astro.self nodes={node.children} />
+<ul class="ct-list">
+  {level.map((node) => {
+    const lesson = node.lessons[0];
+    const style = `--d:${node.depth};--r:${node.row};--l:${node.line}`;
+    const kind = node.depth === 0 ? "root" : lesson ? "lesson" : node.hasChildren ? "group" : "planned";
+    const count = node.subtreeLessons.length;
+    const meta = kind === "root" || kind === "group"
+      ? `${count} ${count === 1 ? "lesson" : "lessons"}`
+      : kind === "planned" ? "Planned" : node.lessons.length > 1 ? `${node.lessons.length} lessons` : `Lesson ${numbers.get(lesson!.id)}`;
+    return (
+      <li>
+        {lesson ? (
+          <a href={lesson.url} class="ct-node" data-kind={kind} data-ct-node={node.id} data-ct-parent={node.parentId}
+            data-ct-lessons={node.subtreeLessons.join(" ")} data-ct-own={node.lessons.map(({ id }) => id).join(" ")} style={style}>
+            <span class="ct-title">{node.title}</span>
+            <span class="ct-meta"><span data-ct-meta>{meta}</span><span class="ct-done"><Check className="size-3.5" aria-hidden="true" /> Done</span></span>
+            <span class="sr-only">, {lesson.title}</span>
+          </a>
+        ) : (
+          <div class="ct-node" data-kind={kind} data-ct-node={node.id} data-ct-parent={node.parentId}
+            data-ct-lessons={node.subtreeLessons.join(" ")} style={style}>
+            <span class="ct-title">{node.title}</span>
+            <span class="ct-meta"><span data-ct-meta>{meta}</span></span>
           </div>
-        </details>
-      ) : node.href ? (
-        <a href={node.href} class:list={[row, "bg-card text-primary no-underline hover:bg-accent hover:underline"]}>
-          <span>{node.title}</span>
-          {node.detail && <span class="ml-auto text-xs text-muted-foreground">{node.detail}</span>}
-          {node.lessonId && <span data-tree-check hidden class="ml-auto inline-flex items-center gap-1 text-xs text-reward-ink">
-            <Check className="size-4" aria-hidden="true" /> Done
-          </span>}
-        </a>
-      ) : (
-        <div class:list={[row, "border border-dashed border-border text-muted-foreground"]}>
-          <span>{node.title}</span>
-          {node.detail && <span class="ml-auto text-xs">{node.detail}</span>}
-        </div>
-      )}
-    </li>
-  ))}
+        )}
+        {node.hasChildren && <Astro.self nodes={nodes} parentId={node.id} numbers={numbers} />}
+      </li>
+    );
+  })}
 </ul>

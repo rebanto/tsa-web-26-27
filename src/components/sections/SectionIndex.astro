@@ -79,7 +79,7 @@ const firstId = first?.data.id;
         <p class="text-sm font-semibold text-foreground">
           <span data-index-done>0</span> of {cards.length} {noun}s done
         </p>
-        <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/progress/">Progress</a>
+        <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/profile/">Progress</a>
       </div>
       <div class={progressClass.track} role="progressbar" aria-label={`${info.name} ${noun}s done`} aria-valuemin="0" aria-valuemax={cards.length} aria-valuenow="0" data-index-meter>
         <span class={cn(progressClass.fill, "bg-reward")} style="width: 0%" data-index-fill></span>

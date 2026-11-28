@@ -4,7 +4,8 @@ import { PROFILE_AVATARS, PROFILE_COLORS, type ProfileIdentity, type ProgressSto
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 
-const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+// The reader's own time zone, so it renders only in the browser.
+const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 const valueOnServer = () => undefined;
 const noSubscribe = () => () => {};
 const avatarColors: Record<ProfileIdentity["color"], string> = {
@@ -64,7 +65,7 @@ export function ProfileHeader({ store, sample, firstAt }: { store: ProgressStore
             <p className="text-xl font-bold break-words" data-profile-name>{profile.name}</p>
             <p className="text-sm text-muted-foreground" data-account-line>
               {sample ? "Sample progress" : demo ? "Demo account" : "Guest account"}
-              {since !== undefined && <> · {sample ? "First activity" : "Joined"} <time dateTime={new Date(since).toISOString().slice(0, 10)}>{date.format(since)}</time></>}
+              {since !== undefined && ready && <> · {sample ? "First activity" : "Joined"} <time dateTime={new Date(since).toISOString().slice(0, 10)}>{date.format(since)}</time></>}
             </p>
           </div>
         </div>
