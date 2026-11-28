@@ -11,10 +11,10 @@ type Props = ComponentProps<typeof GuidedFundamentals>;
 const worked: Props["worked"] = {
   label: "Worked example: follow an error signal through one relu",
   rows: [
-    { label: "Given", html: "In a made-up pass, the output is 4 and the target is 2. Hidden neuron A is on. Its weight to the output is −1. Input 1 into A is 3." },
+    { label: "Example", html: "In a made-up pass, the output is 4 and the target is 2. Hidden neuron A is on. Its weight to the output is −1. Input 1 into A is 3." },
     { label: "Start at the output", html: "The output signal is 4 − 2 = 2." },
     { label: "Go back to A", html: "Multiply the signal by the connecting weight and by 1 for the active ReLU: 2 × (−1) × 1 = −2." },
-    { label: "So", html: "The slope for the weight from input 1 into A is the signal at A times its input: −2 × 3 = −6.", so: true },
+    { label: "Result", html: "The slope for the weight from input 1 into A is the signal at A times its input: −2 × 3 = −6.", so: true },
   ],
 };
 const practice: Props["practice"] = {

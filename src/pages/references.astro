@@ -10,6 +10,7 @@
  */
 import { ArrowRight } from "lucide-react";
 import Base from "../layouts/Base.astro";
+import TsaTabs from "../components/tsa/TsaTabs.astro";
 import { SHOW_DRAFTS } from "../config/build";
 import { lessons, sources } from "../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
@@ -103,9 +104,12 @@ const titleLink = "font-semibold text-foreground underline decoration-border-str
 
 <Base title="References" description="Every source behind the lessons, grouped and searchable." runningHead={{ full: "References · Sources and credits", short: "References" }}>
   <div data-ui class="flex flex-col gap-10">
-    <header class="flex max-w-[42rem] flex-col gap-2">
-      <h1 class="font-display text-[clamp(2.75rem,2.9vw_+_2.1rem,4.5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance">References</h1>
-      <p class="text-lg text-muted-foreground">{citations.length} sources behind the lessons. Each one links to where it’s used.</p>
+    <header class="flex flex-col gap-6">
+      <div class="flex max-w-[44rem] flex-col gap-3">
+        <h1 class="font-display text-[clamp(2.75rem,2.9vw_+_2.1rem,4.5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance">References</h1>
+        <p class="text-lg text-muted-foreground">{citations.length} sources behind the lessons. Each one links to where it’s used.</p>
+      </div>
+      <TsaTabs current="references" />
     </header>
 
     <div class="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
@@ -180,7 +184,7 @@ const titleLink = "font-semibold text-foreground underline decoration-border-str
         <section class="flex flex-col gap-3" aria-labelledby="rf-paperwork">
           <h2 id="rf-paperwork" class={h2}>TSA paperwork</h2>
           <p class={note}>The completed Copyright Checklist, AI reflection and any required permissions will go here. See the paperwork page for their status and the work log.</p>
-          <a class={cn(buttonVariants({ variant: "outline" }), "w-fit")} href="/tsa/">See TSA paperwork <ArrowRight aria-hidden="true" /></a>
+          <a class={cn(buttonVariants({ variant: "outline" }), "w-fit")} href="/tsa/">See the TSA overview <ArrowRight aria-hidden="true" /></a>
         </section>
 
         <section class="flex flex-col gap-3" aria-labelledby="rf-credits">

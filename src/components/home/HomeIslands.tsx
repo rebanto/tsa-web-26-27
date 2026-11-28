@@ -9,6 +9,7 @@
  */
 import type { CSSProperties } from "react";
 import { ArrowRight, Award, Lock, Zap } from "lucide-react";
+import { levelFor } from "../../core/levels";
 import { useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { needsLearningSetup, nextLesson } from "../../core/onboarding";
 import { completedLessons, completion, totalXp } from "../../core/selectors";
@@ -72,7 +73,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   const done = completedLessons(events);
   let dot = 0;
   return (
-    <ol className="border-b border-border">
+    <ol className="-mx-4 flex flex-col gap-1 sm:-mx-6 lg:-mx-8">
       {entries.map((entry, i) => {
         const c = counts[entry.section];
         const grouped = entry.groups.length > 1;
@@ -82,7 +83,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
           <li
             key={entry.section}
             data-section={entry.section}
-            className="group relative grid gap-5 border-t border-border py-8 transition-colors duration-200 ease-out first:border-t-0 hover:bg-section-wash/35 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring sm:py-10 lg:grid-cols-12 lg:gap-8 lg:py-12"
+            className="group relative grid gap-5 rounded-2xl px-4 py-7 transition-colors duration-200 ease-out hover:bg-section-wash/35 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring sm:px-6 sm:py-9 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-10"
             data-reveal-item
             style={{ "--i": i } as CSSProperties}
           >
@@ -136,7 +137,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               </div>
             </div>
             <span
-              className="absolute top-8 right-0 hidden size-11 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,color,box-shadow] duration-200 ease-out group-hover:bg-section group-hover:text-board group-hover:shadow-none sm:top-10 sm:flex lg:static lg:col-span-1 lg:justify-self-end"
+              className="absolute top-7 right-4 hidden size-11 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,color,box-shadow] duration-200 ease-out group-hover:bg-section group-hover:text-board group-hover:shadow-none sm:top-9 sm:right-6 sm:flex lg:static lg:col-span-1 lg:justify-self-end"
               aria-hidden="true"
             >
               <ArrowRight className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
@@ -187,6 +188,7 @@ export function RewardsPreview({ lessons }: { lessons: { id: string; section: Se
             {xp.toLocaleString("en-US")}
             <span className="text-lg font-semibold tracking-normal text-muted-foreground">XP</span>
           </p>
+          <p className="text-sm font-semibold text-reward-ink">Level {levelFor(xp).level.n} · {levelFor(xp).level.name}</p>
         </div>
         <a className="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/profile/">
           My profile

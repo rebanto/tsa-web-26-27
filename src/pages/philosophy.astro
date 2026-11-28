@@ -1,184 +1,218 @@
 ---
 /**
- * Our philosophy: docs/webmaster/philosophy.md, learning-rules.md and
- * teach-before-test.md boiled down to one idea and seven principles, each
- * with one lesson (or page) that shows it. Only facts those docs and the
- * site's own code already state; no new claims.
+ * Philosophy: why the site teaches the way it does, and who made it (the
+ * About page folded in). Short on purpose: one claim, a small interactive
+ * proof of it, four habits, the team, and what we haven't proven.
+ *
+ * The "tap a behavior" cards are native <details> (no script): each one
+ * opens to show the mechanism behind a familiar AI behavior and links to
+ * the lesson that teaches it. Every mechanism line restates what that lesson
+ * already shows; no new claims, no numbers. Facts about the team and the
+ * build come from src/config/team.ts and docs/webmaster (as About did).
  */
-import { ArrowRight, BookOpenCheck, ClipboardCheck, Eye, FileCheck2, Gavel, Mic, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Base from "../layouts/Base.astro";
-import { lessons } from "../core/content";
-import { SECTION_INFO } from "../core/contracts/vocab";
+import { SITE } from "../config/site";
+import { SCHOOL, TEAM } from "../config/team";
+import { lessons, source } from "../core/content";
 import { buttonVariants } from "../components/ui/button";
-import { SECTION_ICON, sectionClass } from "../components/ui/section";
+import { typeClass } from "../components/ui/type";
 import { cn } from "@/lib/utils";
 
 const byId = new Map(lessons().map((l) => [l.data.id, l]));
-const LETTER = { fundamentals: "F", tools: "T", ethics: "E" } as const;
-/** A lesson as a link target: its code (F3), title and address. Missing on this build means no link. */
-const lesson = (id: string) => {
+const link = (id: string) => {
   const l = byId.get(id);
-  return l ? { code: `${LETTER[l.data.section]}${l.data.order}`, title: l.data.title, href: l.url } : undefined;
+  return l ? { href: l.url, title: l.data.title } : undefined;
 };
+const challenge = source("tsa-webmaster-challenge");
 
-/** The three parts, in the order the argument runs. */
-const chain = (["fundamentals", "tools", "ethics"] as const).map((section) => ({
-  section,
-  ...SECTION_INFO[section],
-  href: `/${section}/`,
-}));
-
-/** The spine: one idea followed across all three parts. */
-const spine = [
-  { id: "f3-tokens-next-word", what: "A model writes a confident falsehood." },
-  { id: "t3-hallucination-autopsy", what: "You catch it, claim by claim." },
-  { id: "e3-air-canada", what: "A tribunal decides who pays." },
-].map((step) => ({ ...step, lesson: lesson(step.id) }));
-
-interface Example { line: string; id?: string; href?: string; label?: string }
-const entries: { icon: typeof Eye; title: string; text: string; example: Example }[] = [
+/** What you see an AI do, and the mechanism that does it. */
+const behaviors = [
   {
-    icon: Eye,
-    title: "Guess first, then look",
-    text: "Where a surprise is the lesson, you commit to a guess before you see the answer. Where it isn’t, we don’t ask.",
-    example: { id: "f3-tokens-next-word", line: "Guess how a model answers a question about the first person to walk on Mars. Then open its recorded replies." },
+    see: "It answers with total confidence, and it’s wrong.",
+    why: "It writes one likely next word at a time. Nothing in that step checks whether the sentence is true.",
+    lesson: link("f3-tokens-next-word"),
   },
   {
-    icon: Sparkles,
-    title: "See how it works",
-    text: "Lesson demos run in your browser. Open Details to see how a demo works or where a recording came from.",
-    example: { id: "f2-train-and-break", line: "Train a small classifier, then flip its training labels and watch what it does." },
+    see: "Ask the same thing twice, get two different replies.",
+    why: "It draws each word from a spread of likely words. Temperature sets how wide that spread is.",
+    lesson: link("f5-temperature"),
   },
   {
-    icon: FileCheck2,
-    title: "Show your work and sources",
-    text: "We cite research and data and label made-up examples.",
-    example: { href: "/references/", label: "References", line: "Lesson notes and References use the same source list." },
+    see: "In a long chat, it forgets what you said first.",
+    why: "It only reads a fixed number of tokens at once. The oldest ones fall out of its window.",
+    lesson: link("f4-context-window"),
   },
   {
-    icon: Mic,
-    title: "Use recordings",
-    text: "Everyone can inspect the same saved replies, along with the model, date and prompt. The site makes no live AI calls.",
-    example: { id: "t3-hallucination-autopsy", line: "Start from one recorded answer. Check each claim against a source you can open." },
-  },
-  {
-    icon: BookOpenCheck,
-    title: "Teach before you test",
-    text: "Lessons give you a chance to use an idea before the check asks about it.",
-    example: { id: "e1-false-accusations", line: "Sort the evidence in the locker first. Then the checks ask about it." },
-  },
-  {
-    icon: Gavel,
-    title: "Ethics asks for judgment",
-    text: "A mechanism can show what happened. It can’t say what’s right. Ethics uses mechanisms as evidence, then asks you to weigh the case.",
-    example: { id: "e3-air-canada", line: "Who answers for a chatbot’s advice? Any ruling you make earns the same XP." },
-  },
-  {
-    icon: Trophy,
-    title: "Reward learning",
-    text: "A correct first answer on a factual check earns XP. You can finish a lesson even if you miss a check. Each badge shows how to earn it.",
-    example: { href: "/profile/", label: "Profile", line: "Your XP, lessons done and badges, all saved in your browser." },
+    see: "A filter flags a headline for the wrong reason.",
+    why: "It learned its weights from labeled examples. Change the examples and it learns something else.",
+    lesson: link("f2-train-and-break"),
   },
 ];
-const principles = entries.map((p) => {
-  const target = p.example.id ? lesson(p.example.id) : undefined;
-  return { ...p, link: target ? { href: target.href, label: `${target.code} ${target.title}` } : p.example.href && p.example.label ? { href: p.example.href, label: p.example.label } : undefined };
-});
 
+/** How every lesson is built. One line each. */
+const habits = [
+  { title: "Guess, then look", text: "Where a surprise is the lesson, you commit to a guess before the answer shows." },
+  { title: "Real mechanisms only", text: "Demos run real math in your browser. Model replies are saved recordings with their model, date and prompt. Nothing calls a live AI." },
+  { title: "Teach, then test", text: "Every question checks something the lesson showed you first. A right first answer earns XP." },
+  { title: "Ethics is judgment", text: "A mechanism shows what happened. It can’t say what’s right. That part is yours." },
+];
+
+const initials = (name: string) => name.split(" ").map((part) => part[0]).join("");
 const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
-const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scroll-mt-24";
+const h2 = cn(typeClass.heading, "scroll-mt-24");
 ---
 
-<Base title="Our philosophy" description="One idea, seven principles: how Show Your Work is built to teach AI." runningHead={{ full: "Our philosophy · Show Your Work", short: "Philosophy" }}>
-  <div data-ui class="flex flex-col gap-16 sm:gap-24">
-    <header class="flex flex-col gap-6">
-      <div class="flex max-w-[44rem] flex-col gap-4">
-        <h1 class="font-display text-[clamp(2.75rem,2.9vw_+_2.1rem,4.5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance">Our philosophy</h1>
-      </div>
-      <p class="max-w-[46rem] font-display text-[clamp(1.75rem,1.9vw_+_1.3rem,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-foreground">
-        Every behavior has a mechanism you can see.
-      </p>
-      <p class="max-w-[42rem] text-lg text-muted-foreground">
-        Learn how AI works well enough to predict what it will do, even when it’s wrong. Then it stops being magic.
+<Base title="Philosophy" description={`Why ${SITE.name} teaches AI the way it does, and who made it.`} runningHead={{ full: `Philosophy · ${SITE.name}`, short: "Philosophy" }}>
+  <div data-ui class="flex flex-col gap-20 sm:gap-28">
+    <header class="flex max-w-[48rem] flex-col gap-6">
+      <h1 class={typeClass.title}>AI isn’t magic. It has parts.</h1>
+      <p class="max-w-[38rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
+        Every strange thing an AI does has a cause you can see. Once you’ve seen it, you can predict the next mistake before it happens. That’s the whole course.
       </p>
     </header>
 
-    <section aria-labelledby="chain" class="flex flex-col gap-6">
+    <section aria-labelledby="see-title" class="flex flex-col gap-6">
       <div class="flex max-w-[42rem] flex-col gap-2">
-        <h2 id="chain" class={h2}>Three parts, one chain</h2>
-        <p class="text-muted-foreground">Understanding comes first. Using AI well and judging what it changes build on it.</p>
+        <h2 id="see-title" class={h2}>Pick a behavior. See the cause.</h2>
+        <p class={typeClass.lead}>Things you’ve probably seen a chatbot do. Tap one.</p>
       </div>
-      <ol class="max-w-[52rem] divide-y divide-border border-y border-border">
-        {chain.map((part) => {
-          const Icon = SECTION_ICON[part.section];
-          return (
-            <li data-section={part.section}>
-              <a class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-3 text-foreground no-underline hover:bg-section-wash/35 sm:gap-5" href={part.href}>
-                <span class={cn(sectionClass.tile, "size-10")} aria-hidden="true"><Icon className="size-5" strokeWidth={1.75} /></span>
-                <span class="flex min-w-0 flex-col">
-                  <span class="font-display text-lg font-bold">{part.name}</span>
-                  <span class="text-sm text-muted-foreground">{part.question}</span>
-                </span>
-                <ArrowRight className="size-5 text-section-ink transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
-              </a>
-            </li>
-          );
-        })}
-      </ol>
-      <div class="flex flex-col gap-4 rounded-xl bg-muted p-5 sm:p-6">
-        <h3 class="text-lg font-semibold">Follow one idea through all three</h3>
-        <ol class="grid gap-4 md:grid-cols-3">
-          {spine.map((step, i) => (
-            <li class="flex gap-3">
-              <span class="grid size-7 shrink-0 place-items-center rounded-full bg-card text-sm font-bold tabular-nums shadow-card" aria-hidden="true">{i + 1}</span>
-              <p class="flex flex-col gap-1 text-sm">
-                <span class="font-semibold">{step.what}</span>
-                {step.lesson
-                  ? <a class="link py-2 text-muted-foreground hover:text-foreground md:py-0" href={step.lesson.href}><span class="font-semibold tabular-nums text-primary">{step.lesson.code}</span> {step.lesson.title}</a>
-                  : null}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    <section aria-labelledby="principles" class="flex flex-col gap-6">
-      <h2 id="principles" class={h2}>Seven principles</h2>
-      <ol class="flex flex-col">
-        {principles.map(({ icon: Icon, title, text, example, link }, i) => (
-          <li class="grid gap-4 border-t border-border py-8 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-12 lg:grid-cols-[minmax(0,1fr)_26rem]">
-            <div class="flex gap-4">
-              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-foreground"><Icon className="size-5" aria-hidden="true" /></span>
-              <div class="flex flex-col gap-2">
-                <h3 class="text-xl font-bold tracking-[-0.015em]"><span class="mr-2 tabular-nums text-muted-foreground">{i + 1}.</span>{title}</h3>
-                <p class="max-w-[34rem] leading-relaxed text-muted-foreground">{text}</p>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1 rounded-xl bg-muted p-4 md:self-start">
-              <p class="text-sm leading-relaxed">{example.line}</p>
-              {link && (
-                <a class="link mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold" href={link.href}>
-                  {link.label} <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-                </a>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {behaviors.map((b) => (
+          <li>
+           <details class="ph-card">
+            <summary class="ph-card__face">
+              <span class="ph-card__label">What you see</span>
+              <span class="ph-card__see">{b.see}</span>
+              <span class="ph-card__hint" aria-hidden="true">Why? <ArrowRight className="size-4" /></span>
+            </summary>
+            <div class="ph-card__why">
+              <span class="ph-card__label ph-card__label--why">What’s happening</span>
+              <p class="ph-card__mech">{b.why}</p>
+              {b.lesson && (
+                <a class="ph-card__link" href={b.lesson.href}>See it in “{b.lesson.title}” <ArrowRight className="size-4 shrink-0" aria-hidden="true" /></a>
               )}
             </div>
+           </details>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="habits-title" class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <div class="flex flex-col gap-2 lg:col-span-4">
+        <h2 id="habits-title" class={h2}>How every lesson works</h2>
+        <p class={typeClass.lead}>Four habits, the same in all {lessons().length} lessons.</p>
+      </div>
+      <ol class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
+        {habits.map((h, i) => (
+          <li class="flex flex-col gap-2">
+            <span class="font-display text-3xl font-bold tabular-nums text-muted-foreground/60" aria-hidden="true">{i + 1}</span>
+            <h3 class="text-lg font-semibold text-foreground">{h.title}</h3>
+            <p class="leading-relaxed text-muted-foreground">{h.text}</p>
           </li>
         ))}
       </ol>
     </section>
 
-    <section aria-labelledby="limits" class="flex flex-col gap-6 border-t border-border pt-10 sm:pt-12">
-      <div class="flex max-w-[42rem] flex-col gap-3">
-        <h2 id="limits" class={h2}>What we haven’t proven</h2>
-        <p class="text-lg">
-          We haven’t tested the site with students yet, so we make no claims about learning results. The XP amounts are settings we chose, and we’ll revisit them after student testing.
+    <section aria-labelledby="team-title" class="flex flex-col gap-6">
+      <div class="flex max-w-[42rem] flex-col gap-2">
+        <h2 id="team-title" class={h2}>Who made it</h2>
+        <p class={typeClass.lead}>
+          {TEAM.length} students at {SCHOOL}, for the{" "}
+          {challenge?.url ? <a class="link" href={challenge.url}>TSA High School Webmaster event</a> : "TSA High School Webmaster event"}.
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <a class={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")} href={firstLesson}>Start learning <ArrowRight aria-hidden="true" /></a>
-        <a class="link inline-flex min-h-11 items-center text-sm font-semibold" href="/tsa/"><ClipboardCheck className="mr-1.5 size-4" aria-hidden="true" />TSA paperwork</a>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {TEAM.map((person) => (
+          <li class="flex flex-col gap-3 rounded-2xl bg-card p-5 shadow-card">
+            <div class="flex items-center gap-3">
+              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-sm font-bold text-background" aria-hidden="true">{initials(person.name)}</span>
+              <div class="flex flex-col">
+                <h3 class="font-semibold">{person.name}</h3>
+                <p class="text-sm text-muted-foreground">{person.role}</p>
+              </div>
+            </div>
+            <p class="text-sm leading-relaxed text-muted-foreground">{person.did}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="max-w-[46rem] leading-relaxed text-muted-foreground">
+        Astro builds the pages; React runs only the activities. We recorded model replies once with open-weights Qwen2.5 models on our own computer. We set the direction, and AI agents (Claude and Codex) helped draft, code and check. The details are in our <a class="link" href="/tsa/#reflection">AI reflection</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="limits-title" class="flex flex-col gap-6 rounded-3xl bg-muted p-6 sm:p-10">
+      <div class="flex max-w-[42rem] flex-col gap-3">
+        <h2 id="limits-title" class="font-display text-2xl font-bold tracking-[-0.025em]">What we haven’t proven</h2>
+        <p class="text-lg leading-relaxed">
+          We haven’t tested the site with a class yet, so we make no claims about learning results. The XP amounts are our own settings.
+        </p>
       </div>
+      <a class={cn(buttonVariants({ size: "lg" }), "w-full sm:w-fit")} href={firstLesson}>Start with lesson 1 <ArrowRight aria-hidden="true" /></a>
     </section>
   </div>
 </Base>
+
+<style>
+  .ph-card {
+    position: relative;
+    display: grid;
+    border-radius: 1rem;
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: background-color 200ms var(--ease-out);
+  }
+  .ph-card__face {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-height: 9.5rem;
+    padding: 1.25rem 1.25rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  .ph-card__face:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .ph-card__label { font-size: 0.8125rem; font-weight: 600; color: var(--muted-foreground); }
+  .ph-card__label--why { color: var(--primary); }
+  .ph-card__see {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 0.6vw + 1.1rem, 1.5rem);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    text-wrap: balance;
+  }
+  .ph-card__hint {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .ph-card__hint :global(svg) { transition: transform 200ms var(--ease-out); }
+  .ph-card__face:hover .ph-card__hint :global(svg) { transform: translateX(2px); }
+  .ph-card[open] .ph-card__hint :global(svg) { transform: rotate(90deg); }
+  .ph-card__face { list-style: none; }
+  .ph-card__face::-webkit-details-marker { display: none; }
+  .ph-card__why { display: grid; gap: 0.5rem; padding: 0.25rem 1.25rem 1.25rem; }
+  .ph-card[open] { background: var(--primary-wash); }
+  .ph-card__mech { font-size: 1rem; line-height: 1.55; color: var(--foreground); }
+  .ph-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .ph-card__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+</style>
+

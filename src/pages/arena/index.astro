@@ -1,7 +1,7 @@
 ---
 /**
  * The Arena: quick games built on real recordings and real math. Two featured games
- * (Judge vs. Judge, Moral Machine), then the Bench games, Prompt golf, Human or AI? and
+ * (Judge vs. Judge, Moral Machine), then Teach Bob, Teach-off, Prompt golf, Human or AI? and
  * Puzzles at their existing URLs. The featured art renders as static HTML (no React).
  */
 import { ArrowRight, Bot, Flag, FlaskConical, Puzzle, Smartphone, Users } from "lucide-react";
@@ -22,12 +22,11 @@ import "../../styles/arena.css";
 const puzzleCount = visiblePuzzles(lessons().map(({ url }) => url)).length;
 const ageScene = CARDS.find((c) => c.id === "car-age")!.scene as CarScene;
 const more = [
-  { href: "/bench/teach/", title: "Teach Bob", does: "Label reviews to teach a real model and catch the shortcut it learns.", meta: ["1 player"], icon: FlaskConical, section: "fundamentals" },
-  { href: "/bench/teach-off/", title: "Teach-off", does: "Each player teaches a model with four reviews. Same test. Higher score wins.", meta: ["Solo or 2 players"], icon: Users, section: "fundamentals" },
+  { href: "/arena/teach/", title: "Teach Bob", does: "Label reviews to teach a real model and catch the shortcut it learns.", meta: ["1 player"], icon: FlaskConical, section: "fundamentals" },
+  { href: "/arena/teach-off/", title: "Teach-off", does: "Each player teaches a model with four reviews. Same test. Higher score wins.", meta: ["Solo or 2 players"], icon: Users, section: "fundamentals" },
   { href: "/tools/t8-prompt-golf/", title: "Prompt golf", does: "Every character is a stroke. Find the shortest recorded prompt that still hits the goal.", meta: ["Lesson T8"], icon: Flag, section: "tools" },
   { href: "/play/", title: "Human or AI?", does: "Did a person or a model write it? Guess, then see the source.", meta: ["1 player"], icon: Bot, section: "ethics" },
   { href: "/puzzles/", title: "Puzzles", does: "Fact-check a reply, catch a fake citation or fix a broken prompt.", meta: [`${puzzleCount} puzzles`, "Rated"], icon: Puzzle },
-  { href: "/bench/", title: "The Bench", does: "Every hands-on experiment, including the live demo inside each lesson.", meta: ["All experiments"], icon: FlaskConical },
 ];
 const feature = cn(cardClass.link, "gap-0 overflow-hidden p-0 sm:p-0");
 ---

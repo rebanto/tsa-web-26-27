@@ -8,10 +8,10 @@ const { lesson } = Astro.props;
 const worked: Props["worked"] = {
   label: "Worked example: weigh the mix on both sides",
   rows: [
-    { label: "Given", html: "Four made-up booth records: Quiet at 8 and 10, Busy at 12 and 14." },
+    { label: "Example", html: "Four made-up booth records: Quiet at 8 and 10, Busy at 12 and 14." },
     { label: "Cut at 11", html: "Each group of two has one label only. Both mix scores are 0, so the combined score is 0." },
     { label: "Cut at 9", html: "The left group has one Quiet, so its mix is 0. The right group has one Quiet and two Busy. Its mix score is 1 − (1/3)² − (2/3)² = 4/9." },
-    { label: "So", html: "Weight by group size. The second split scores (1/4) × 0 + (3/4) × (4/9) = 1/3. The first split wins with 0.", so: true },
+    { label: "Result", html: "Weight by group size. The second split scores (1/4) × 0 + (3/4) × (4/9) = 1/3. The first split wins with 0.", so: true },
   ],
 };
 const practice: Props["practice"] = {

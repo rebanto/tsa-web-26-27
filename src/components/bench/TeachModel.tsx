@@ -1,6 +1,6 @@
 // cspell:words geirhos
 /**
- * Teach the Model (/bench/teach/): label reviews, watch a real Naive Bayes
+ * Teach the Model (/arena/teach/): label reviews, watch a real Naive Bayes
  * model learn from them, test it on new reviews, find the shortcut it took,
  * then fix it with counterexamples or reviews of your own.
  */

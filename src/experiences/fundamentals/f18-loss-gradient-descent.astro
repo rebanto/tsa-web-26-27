@@ -8,10 +8,10 @@ type Props = ComponentProps<typeof GuidedFundamentals>;
 const worked: Props["worked"] = {
   label: "Worked example: compute a slope and take one downhill step",
   rows: [
-    { label: "Given", html: "A made-up line <code>y = w × x</code> has weight 1. Use one point, x = 2 and y = 6, and a learning rate of 0.01." },
+    { label: "Example", html: "A made-up line <code>y = w × x</code> has weight 1. Use one point, x = 2 and y = 6, and a learning rate of 0.01." },
     { label: "Measure", html: "The prediction is 1 × 2 = 2. The difference is 2 − 6 = −4, so the squared error is 16." },
     { label: "Find the slope", html: "Average <code>2 × x × gap</code> across the points, using prediction minus answer for the gap. Here the only term is 2 × 2 × (−4) = −16." },
-    { label: "So", html: "Subtract 0.01 × (−16) from 1. The new weight is 1.16.", so: true },
+    { label: "Result", html: "Subtract 0.01 × (−16) from 1. The new weight is 1.16.", so: true },
   ],
 };
 const practice: Props["practice"] = {

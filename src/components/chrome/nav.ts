@@ -5,8 +5,10 @@
  * - Courses: the three parts, always together (one menu in the header, one
  *   sheet on phones), each with its question and lesson count.
  * - Labs and Arena: explore bigger mechanisms; play quick games.
+ * - Cheat sheet: every takeaway and term (study aid, in the header).
+ * - Philosophy and TSA: why the site works this way, and the event paperwork
+ *   with references (right side of the header).
  * - Profile: your progress, XP and badges.
- * - More: everything else, Quest included (footer and the phone More sheet).
  */
 import type { Section } from "../../core/contracts/vocab";
 
@@ -34,20 +36,22 @@ export const LEARN_PLACES: Place[] = [
 /** After Courses in the header: explore, then play. */
 export const PLAY_PLACES: Place[] = [
   { href: "/labs/", label: "Labs", line: "Explore bigger mechanisms" },
-  { href: "/arena/", label: "Arena", also: ["/bench/", "/play/", "/puzzles/", "/practice/"], line: "Quick games, alone or head to head" },
+  { href: "/arena/", label: "Arena", also: ["/play/", "/puzzles/", "/practice/"], line: "Quick games, alone or head to head" },
+];
+
+/** Study aid, right after the games in the header. */
+export const STUDY_PLACE: Place = { href: "/cheat-sheet/", label: "Cheat sheet", line: "Every takeaway and term, searchable" };
+
+/** About the site, at the header's right edge. */
+export const SITE_PLACES: Place[] = [
+  { href: "/philosophy/", label: "Philosophy", line: "Why the site teaches this way, and who made it" },
+  { href: "/tsa/", label: "TSA", also: ["/references/"], line: "Event paperwork, references and work log" },
 ];
 
 export const PROFILE_PLACE: Place = { href: "/profile/", label: "Profile", also: ["/progress/"] };
 
-/** Reached from the footer, and from More on phones. */
-export const MORE_PLACES: Place[] = [
-  { href: "/quest/", label: "Quest", line: "A story that opens four real lessons" },
-  { href: "/about/", label: "About", line: "Who made it, and how" },
-  { href: "/philosophy/", label: "Philosophy", line: "How the site is built to teach" },
-  { href: "/tsa/", label: "TSA forms", line: "Our Webmaster paperwork" },
-  { href: "/references/", label: "References", line: "Every source behind the lessons" },
-  { href: "/cheat-sheet/", label: "Cheat sheet", line: "Every takeaway on one page" },
-];
+/** The phone More sheet: the study aid and the site pages. */
+export const MORE_PLACES: Place[] = [STUDY_PLACE, ...SITE_PLACES];
 
 export function isActivePlace(place: Place, path: string): boolean {
   return [place.href, ...(place.also ?? [])].some((prefix) => path.startsWith(prefix));

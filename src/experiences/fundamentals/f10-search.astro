@@ -8,10 +8,10 @@ type Props = ComponentProps<typeof GuidedFundamentals>;
 const worked: Props["worked"] = {
   label: "Worked example: see when greedy and a* disagree",
   rows: [
-    { label: "Given", html: "In a made-up maze, square A took 6 moves to reach and looks 1 move from the goal. B took 2 moves and looks 3 away." },
+    { label: "Example", html: "In a made-up maze, square A took 6 moves to reach and looks 1 move from the goal. B took 2 moves and looks 3 away." },
     { label: "Greedy", html: "Compare estimates only. A’s 1 is smaller than B’s 3." },
     { label: "A*", html: "Add moves taken and estimated moves left. A scores 6 + 1 = 7. B scores 2 + 3 = 5." },
-    { label: "So", html: "Greedy picks A next. A* picks B because its combined score is lower.", so: true },
+    { label: "Result", html: "Greedy picks A next. A* picks B because its combined score is lower.", so: true },
   ],
 };
 const practice: Props["practice"] = {

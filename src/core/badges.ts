@@ -9,7 +9,7 @@
  * They never award XP (only ../scoring.ts does that).
  */
 import type { ProgressEvent } from "./contracts/events";
-import { completedLessons, firstAnswers, firstRulings } from "./selectors";
+import { completedLessons, correctStreak, firstAnswers, firstRulings } from "./selectors";
 
 export type BadgeId =
   | "time-traveler"
@@ -20,11 +20,17 @@ export type BadgeId =
   | "model-detective"
   | "open-mind"
   | "policy-architect"
+  | "hot-streak"
+  | "fundamentals-complete"
+  | "tools-complete"
+  | "ethics-complete"
   | "course-complete";
 
 export interface BadgeSpec {
   id: BadgeId;
   name: string;
+  /** The part it belongs to (its color), or "any" for course-wide badges. */
+  part: "fundamentals" | "tools" | "ethics" | "any";
   /** The rule in plain words, shown next to the badge whether earned or not. */
   criteria: string;
 }
@@ -36,21 +42,28 @@ export interface BadgeContext {
 
 /** Different lenses needed across the two class-policy rulings. */
 export const POLICY_MIN_LENSES = 3;
+/** Right first answers in a row for Hot Streak. */
+export const STREAK_TARGET = 5;
 
 export const BADGES: readonly BadgeSpec[] = [
-  { id: "time-traveler", name: "Time Traveler", criteria: "Get both checks in Rules, learned & 3 eras right the first time." },
-  { id: "model-breaker", name: "Model Breaker", criteria: "Get both checks in Train & break a classifier right the first time." },
-  { id: "token-counter", name: "Token Counter", criteria: "Get both checks in Tokens, next word & hallucinations right the first time." },
-  { id: "matchmaker", name: "Matchmaker", criteria: "Match all three school tasks to the right tool the first time." },
-  { id: "citation-sleuth", name: "Citation Sleuth", criteria: "Get both checks in Hallucination autopsy & citation sleuth right the first time." },
-  { id: "model-detective", name: "Model Detective", criteria: "Get both checks in Model detective & safe prompting right the first time." },
-  { id: "open-mind", name: "Open Mind", criteria: "Change your call in an Ethics case after the new evidence comes in." },
+  { id: "time-traveler", name: "Time Traveler", part: "fundamentals", criteria: "Get both checks in Rules, learned & 3 eras right the first time." },
+  { id: "model-breaker", name: "Model Breaker", part: "fundamentals", criteria: "Get both checks in Train & break a classifier right the first time." },
+  { id: "token-counter", name: "Token Counter", part: "fundamentals", criteria: "Get both checks in Tokens, next word & hallucinations right the first time." },
+  { id: "matchmaker", name: "Matchmaker", part: "tools", criteria: "Match all three school tasks to the right tool the first time." },
+  { id: "citation-sleuth", name: "Citation Sleuth", part: "tools", criteria: "Get both checks in Hallucination autopsy & citation sleuth right the first time." },
+  { id: "model-detective", name: "Model Detective", part: "tools", criteria: "Get both checks in Model detective & safe prompting right the first time." },
+  { id: "open-mind", name: "Open Mind", part: "ethics", criteria: "Change your call in an Ethics case after the new evidence comes in." },
   {
     id: "policy-architect",
     name: "Policy Architect",
+    part: "ethics",
     criteria: `Make both rulings in Write your class’s AI policy, weighing at least ${POLICY_MIN_LENSES} different lenses between them.`,
   },
-  { id: "course-complete", name: "Course Complete", criteria: "Finish every lesson in all three parts." },
+  { id: "hot-streak", name: "Hot Streak", part: "any", criteria: `Get ${STREAK_TARGET} first answers right in a row.` },
+  { id: "fundamentals-complete", name: "Mechanic", part: "fundamentals", criteria: "Finish every Fundamentals lesson." },
+  { id: "tools-complete", name: "Power User", part: "tools", criteria: "Finish every Tools lesson." },
+  { id: "ethics-complete", name: "Judge", part: "ethics", criteria: "Finish every Ethics case." },
+  { id: "course-complete", name: "Course Complete", part: "any", criteria: "Finish every lesson in all three parts." },
 ];
 
 const CHECK_GROUPS = {
@@ -75,12 +88,22 @@ export function badges(events: readonly ProgressEvent[], ctx: BadgeContext): Bad
   const policy = rulings.filter((r) => r.checkId === "e4-ruling-writing" || r.checkId === "e4-ruling-evidence");
   const lenses = new Set(policy.flatMap((r) => r.lenses));
   const done = completedLessons(events);
+  const streak = correctStreak(events);
+  // Lesson ids start with their part's letter (f1-, t2-, e3-).
+  const part = (letter: string): [number, number] => {
+    const ids = ctx.lessonIds.filter((id) => id.startsWith(letter));
+    return [ids.filter((id) => done.has(id)).length, Math.max(1, ids.length)];
+  };
   // Multi-part badges count each specified requirement up to its threshold.
   const progressByRule = {
     "open-mind": [Number(rulings.some((r) => r.initialCall !== r.finalCall)), 1],
     "policy-architect": [policy.length + Math.min(lenses.size, POLICY_MIN_LENSES), 2 + POLICY_MIN_LENSES],
+    "hot-streak": [Math.min(streak.best, STREAK_TARGET), STREAK_TARGET],
+    "fundamentals-complete": part("f"),
+    "tools-complete": part("t"),
+    "ethics-complete": part("e"),
     "course-complete": [ctx.lessonIds.filter((id) => done.has(id)).length, Math.max(1, ctx.lessonIds.length)],
-  } as const satisfies Record<Exclude<BadgeId, keyof typeof CHECK_GROUPS>, readonly [number, number]>;
+  } satisfies Record<Exclude<BadgeId, keyof typeof CHECK_GROUPS>, readonly [number, number]>;
 
   return BADGES.map((spec) => {
     const checks = CHECK_GROUPS[spec.id as keyof typeof CHECK_GROUPS];

@@ -1,5 +1,5 @@
 /**
- * Teach-off (/bench/teach-off/): two players, one device. Each picks four
+ * Teach-off (/arena/teach-off/): two players, one device. Each picks four
  * labeled reviews to teach their own model; both models take the same hidden
  * test; the higher score wins. Solo mode plays one pick, for comparing across
  * two devices.

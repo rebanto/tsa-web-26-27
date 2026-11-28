@@ -28,7 +28,7 @@ const links = [
   { href: PROFILE_PLACE.href, label: PROFILE_PLACE.label, active: isActivePlace(PROFILE_PLACE, currentPath), Icon: CircleUserRound },
 ];
 const coursesActive = isLearnPath(currentPath);
-const moreActive = MORE_PLACES.some((place) => currentPath.startsWith(place.href));
+const moreActive = MORE_PLACES.some((place) => isActivePlace(place, currentPath));
 const current = (href: string) => (currentPath === href ? "page" : currentPath.startsWith(href) ? "true" : undefined);
 
 const item =

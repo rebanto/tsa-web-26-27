@@ -8,10 +8,10 @@ const { lesson } = Astro.props;
 const worked: Props["worked"] = {
   label: "Worked example: compare the total cost of two lines",
   rows: [
-    { label: "Given", html: "Two made-up seedling heights measured on different days are 4 cm and 8 cm. Line A predicts 4 and 5 cm. Line B predicts 6 and 6 cm." },
+    { label: "Example", html: "Two made-up seedling heights measured on different days are 4 cm and 8 cm. Line A predicts 4 and 5 cm. Line B predicts 6 and 6 cm." },
     { label: "Line A", html: "The gaps are 4 − 4 = 0 and 8 − 5 = 3. Total: 0² + 3² = 9 cm²." },
     { label: "Line B", html: "The gaps are 4 − 6 = −2 and 8 − 6 = 2. Total: (−2)² + 2² = 8 cm²." },
-    { label: "So", html: "B has the lower total, even though A hits one dot exactly.", so: true },
+    { label: "Result", html: "B has the lower total, even though A hits one dot exactly.", so: true },
   ],
 };
 const practice: Props["practice"] = {

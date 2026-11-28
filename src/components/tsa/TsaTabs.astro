@@ -1,0 +1,27 @@
+---
+/**
+ * The TSA hub's two tabs, shared by /tsa/ (Overview) and /references/
+ * (References), so the event paperwork and the sources read as one place.
+ * Plain links styled as tabs; the current one is marked with aria-current.
+ */
+interface Props {
+  current: "overview" | "references";
+}
+const { current } = Astro.props;
+const tabs = [
+  { id: "overview", href: "/tsa/", label: "Overview" },
+  { id: "references", href: "/references/", label: "References" },
+] as const;
+---
+
+<nav class="flex gap-1 border-b border-border" aria-label="TSA pages" data-ui>
+  {tabs.map((tab) => (
+    <a
+      href={tab.href}
+      aria-current={tab.id === current ? "page" : undefined}
+      class="relative inline-flex min-h-11 items-center px-3 text-sm font-semibold text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:-bottom-px aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-foreground aria-[current=page]:after:content-['']"
+    >
+      {tab.label}
+    </a>
+  ))}
+</nav>

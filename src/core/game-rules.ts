@@ -107,20 +107,6 @@ export function puzzleRules(): GameRules {
   };
 }
 
-export function questRules(chapters: number): GameRules {
-  return {
-    game: "Quest",
-    steps: [
-      `Read each of ${chapters} chapters of a story about a school library's AI sorter.`,
-      "Choose how your team handles the decision. Nothing is graded.",
-      "Open the chapter's lesson, answer its checks, then choose Return to Quest.",
-      "Finish each chapter’s lesson to unlock the next chapter.",
-      "After the last chapter, read the trial report. You can replay with other choices.",
-    ],
-    note: "Your place is saved on this device.",
-  };
-}
-
 export function promptGolfRules(rounds: number): GameRules {
   return {
     game: "Prompt golf",

@@ -38,6 +38,14 @@ export default defineConfig({
   build: {
     format: "directory",
   },
+  // Pages that moved or merged (2026-11-28): old links keep working.
+  redirects: {
+    "/bench": "/arena/",
+    "/bench/teach": "/arena/teach/",
+    "/bench/teach-off": "/arena/teach-off/",
+    "/quest": "/",
+    "/about": "/philosophy/",
+  },
   trailingSlash: "ignore",
   vite: {
     // Tailwind CSS v4 (design system: docs/webmaster/design-system.md).
