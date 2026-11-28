@@ -18,11 +18,22 @@ export const SCHEMA_VERSION = 1;
 
 export type ProfileId = "mine" | "sample";
 
+export const PROFILE_COLORS = ["Slate", "Blue", "Green", "Ink"] as const;
+export const PROFILE_AVATARS = ["Initials", "Star", "Book", "Leaf", "Rocket"] as const;
+const ProfileIdentity = z.strictObject({
+  name: z.string().trim().min(1).max(48),
+  color: z.enum(PROFILE_COLORS),
+  avatar: z.enum(PROFILE_AVATARS),
+});
+export type ProfileIdentity = z.infer<typeof ProfileIdentity>;
+
 const Persisted = z.strictObject({
   version: z.literal(SCHEMA_VERSION),
   active: z.enum(["mine", "sample"]),
   events: z.array(ProgressEvent),
   demo: z.boolean().optional(),
+  identity: ProfileIdentity.optional(),
+  joinedAt: z.number().int().nonnegative().max(8.64e15).optional(),
 });
 type Persisted = z.infer<typeof Persisted>;
 
@@ -40,6 +51,9 @@ export interface ProgressStore {
   active(): ProfileId;
   setActive(profile: ProfileId): void;
   isDemo(): boolean;
+  identity(): ProfileIdentity | undefined;
+  joinedAt(): number | undefined;
+  saveIdentity(identity: ProfileIdentity): void;
   resetAccount(demo: boolean): void;
   /** Records into the learner's profile. A builder derives its event from the latest saved history. */
   record(event: ProgressEvent | ((events: readonly ProgressEvent[]) => ProgressEvent)): void;
@@ -53,6 +67,12 @@ export interface ProgressStore {
 
 function emptyState(): Persisted {
   return { version: SCHEMA_VERSION, active: "mine", events: [] };
+}
+
+/** Older saves use their first recorded activity when no join date was saved. */
+export function firstActivity(events: readonly ProgressEvent[]): number | undefined {
+  return events.reduce<number | undefined>((first, { at }) =>
+    at <= 8.64e15 && (first === undefined || at < first) ? at : first, undefined);
 }
 
 function read(storage: StorageLike | undefined): Persisted {
@@ -163,7 +183,7 @@ export function createStore(options: {
   /** A fresh account: the demo history (validated like any recorded event) or an empty guest. */
   function account(demo: boolean): Persisted {
     const events = demo ? (demoEvents ?? []).map((event) => ProgressEvent.parse(event)) : [];
-    return { ...emptyState(), demo: demo && events.length > 0, events };
+    return { ...emptyState(), demo: demo && events.length > 0, events, joinedAt: firstActivity(events) ?? Date.now() };
   }
 
   // Seed only a browser with no prior history, including no empty guest history.
@@ -177,6 +197,16 @@ export function createStore(options: {
     active: () => state.active,
     setActive: (profile) => commit((current) => ({ ...current, active: profile })),
     isDemo: () => state.demo === true,
+    identity: () => state.identity,
+    joinedAt: () => state.joinedAt,
+    saveIdentity: (identity) => {
+      const validated = ProfileIdentity.parse(identity);
+      commit((current) => ({
+        ...current,
+        identity: validated,
+        joinedAt: current.joinedAt ?? firstActivity(current.events) ?? Date.now(),
+      }));
+    },
     resetAccount: (demo) => commit(() => account(demo)),
     record: (event) => commit((current) => {
       const valid = ProgressEvent.parse(typeof event === "function" ? event(current.events) : event);

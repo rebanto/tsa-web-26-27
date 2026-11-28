@@ -1,22 +1,33 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { glossary, lessons, sources } from "../../core/content";
-import { buildKnowledgeGraph, KNOWLEDGE_GROUPS, KNOWLEDGE_KINDS } from "../../core/knowledge-graph";
+import { buildKnowledgeGraph, KNOWLEDGE_GROUPS, KNOWLEDGE_KINDS, layoutKnowledgeGraph } from "../../core/knowledge-graph";
 import { buttonVariants } from "../../components/ui/button";
 import "../../styles/knowledge-graph.css";
 
-const { nodes, edges } = buildKnowledgeGraph(lessons(), glossary(), sources());
+const all = lessons();
+const graph = buildKnowledgeGraph(all, glossary(), sources());
+const { nodes, edges } = graph;
+const angles = layoutKnowledgeGraph(graph, all);
 const board = { width: 840, height: 620, cx: 420, cy: 310 };
 const groups = KNOWLEDGE_KINDS.map((kind) => ({
   kind, ...KNOWLEDGE_GROUPS[kind], nodes: nodes.filter((node) => node.kind === kind),
 }));
 const idToIndex = new Map(nodes.map(({ id }, index) => [id, index]));
-const points = new Map(groups.flatMap(({ radius, nodes }) => nodes.map(({ id }, index) => {
-  const angle = index * 2 * Math.PI / nodes.length - Math.PI / 2;
+const radiusOf = new Map(groups.map(({ kind, radius }) => [kind, radius]));
+const points = new Map(nodes.map(({ id, kind }, index) => {
+  const angle = angles.get(id)! - Math.PI / 2;
+  const count = groups.find((group) => group.kind === kind)!.nodes.length;
   // Stagger the two tracks on a packed ring so neighboring points stay distinct.
-  const distance = radius + (nodes.length > 80 ? (index % 2 ? 11 : -11) : 0);
+  const distance = radiusOf.get(kind)! + (count > 80 ? (index % 2 ? 11 : -11) : 0);
   return [id, [Math.round(board.cx + Math.cos(angle) * distance * 1.16), Math.round(board.cy + Math.sin(angle) * distance * 0.85)]] as const;
-})));
+}));
+/** Links bow toward the center, so busy nodes read as bundles instead of a web. */
+const curve = (from: readonly [number, number], to: readonly [number, number]) => {
+  const cx = board.cx + ((from[0] + to[0]) / 2 - board.cx) * 0.45;
+  const cy = board.cy + ((from[1] + to[1]) / 2 - board.cy) * 0.45;
+  return `M ${from[0]} ${from[1]} Q ${Math.round(cx)} ${Math.round(cy)} ${to[0]} ${to[1]}`;
+};
 const link = "font-semibold text-primary underline-offset-4 hover:underline";
 const outline = buttonVariants({ variant: "outline" });
 ---
@@ -33,20 +44,26 @@ const outline = buttonVariants({ variant: "outline" });
         <p class="text-sm tabular-nums text-muted-foreground">{nodes.length} nodes · {edges.length} links</p>
       </div>
       <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.45fr)]">
-        <figure class="brain-stage grid min-w-0 overflow-hidden rounded-xl bg-muted shadow-card">
+        <figure class="brain-stage relative grid min-w-0 overflow-hidden rounded-xl bg-muted shadow-card">
+          <div data-brain-zoom hidden class="brain-zoom">
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+            <button type="button" data-zoom="fit">Fit</button>
+          </div>
           <svg data-brain-map viewBox={`0 0 ${board.width} ${board.height}`} class="block w-full" role="img" aria-labelledby="brain-svg-title">
             <title id="brain-svg-title">Four rings connect mechanisms, lessons, glossary terms and sources. Use search or the directory to explore the nodes.</title>
             {groups.map(({ radius }) => <ellipse class="brain-guide" cx={board.cx} cy={board.cy} rx={radius * 1.16} ry={radius * 0.85} />)}
             {edges.map(({ a, b, fromA, fromB }) => {
               const from = points.get(a)!;
               const to = points.get(b)!;
-              return <line data-brain-edge data-a={idToIndex.get(a)} data-b={idToIndex.get(b)} data-from-a={fromA} data-from-b={fromB}
-                x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} class="brain-edge" />;
+              return <path data-brain-edge data-a={idToIndex.get(a)} data-b={idToIndex.get(b)} data-from-a={fromA} data-from-b={fromB}
+                d={curve(from, to)} data-kind={nodes[idToIndex.get(b)!]!.kind} class="brain-edge" />;
             })}
             {nodes.map(({ id, kind, title }, index) => {
               const [x, y] = points.get(id)!;
-              return <circle data-brain-dot={index} data-kind={kind} cx={x} cy={y} r={kind === "source" ? 3.2 : 5} class="brain-dot"><title>{title}</title></circle>;
+              return <circle data-brain-dot={index} data-kind={kind} cx={x} cy={y} r={kind === "source" ? 3 : kind === "mechanism" ? 6 : 4.5} class="brain-dot"><title>{title}</title></circle>;
             })}
+            <g data-brain-label class="brain-label" display="none"><rect rx="6" /><text></text></g>
           </svg>
           <figcaption class="grid grid-cols-2 gap-3 border-t border-border bg-card px-4 py-4 text-sm text-muted-foreground sm:flex sm:flex-wrap sm:justify-center">
             {groups.map(({ kind, plural, nodes }) => (

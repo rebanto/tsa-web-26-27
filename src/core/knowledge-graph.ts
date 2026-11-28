@@ -88,3 +88,45 @@ export function buildKnowledgeGraph(lessons: readonly Lesson[], glossary: readon
   }
   return { nodes, edges: [...edges.values()] };
 }
+
+type Graph = ReturnType<typeof buildKnowledgeGraph>;
+const SECTION_ORDER = ["fundamentals", "tools", "ethics"];
+
+/**
+ * Rings by kind, lessons in course order around the middle ring. Every other
+ * node sits at the average angle of the lessons it links to, so most links
+ * run outward instead of across the map.
+ */
+export function layoutKnowledgeGraph({ nodes, edges }: Graph, lessons: readonly Lesson[]) {
+  const lessonRank = new Map([...lessons]
+    .sort((a, b) => SECTION_ORDER.indexOf(a.data.section) - SECTION_ORDER.indexOf(b.data.section) || a.data.order - b.data.order)
+    .map(({ data }, index) => [`lesson:${data.id}`, index]));
+  const neighbors = new Map(nodes.map(({ id }) => [id, [] as string[]]));
+  for (const { a, b } of edges) {
+    neighbors.get(a)!.push(b);
+    neighbors.get(b)!.push(a);
+  }
+  const angle = new Map<string, number>();
+  const ring = (kind: Kind) => nodes.filter((node) => node.kind === kind);
+  const spread = (list: readonly Node[]) => list.forEach(({ id }, index) => angle.set(id, (index / list.length) * 2 * Math.PI));
+  spread([...ring("lesson")].sort((a, b) => (lessonRank.get(a.id) ?? 0) - (lessonRank.get(b.id) ?? 0)));
+  const meanAngle = (id: string) => {
+    const known = neighbors.get(id)!.flatMap((other) => angle.has(other) ? [angle.get(other)!] : []);
+    if (!known.length) return undefined;
+    const x = known.reduce((sum, value) => sum + Math.cos(value), 0);
+    const y = known.reduce((sum, value) => sum + Math.sin(value), 0);
+    return (Math.atan2(y, x) + 2 * Math.PI) % (2 * Math.PI);
+  };
+  for (const kind of ["mechanism", "term", "source"] as const) {
+    const list = ring(kind);
+    // Two passes: terms linked only to other terms follow them.
+    const target = new Map(list.map(({ id }) => [id, meanAngle(id)]));
+    for (const { id } of list) {
+      if (target.get(id) !== undefined) continue;
+      const near = neighbors.get(id)!.flatMap((other) => target.get(other) ?? []);
+      target.set(id, near.length ? near.reduce((sum, value) => sum + value, 0) / near.length : 0);
+    }
+    spread([...list].sort((a, b) => target.get(a.id)! - target.get(b.id)!));
+  }
+  return angle;
+}
