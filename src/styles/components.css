@@ -91,9 +91,8 @@
 .check-card__kicker {
   display: block;
   margin: 0 0 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--section-ink);
 }
 .check-card__prompt {
@@ -186,9 +185,9 @@
   border-radius: var(--radius-1);
   background: var(--paper);
   color: var(--ink-muted);
-  font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   transition:
     background-color var(--duration-1) var(--ease),
@@ -913,9 +912,9 @@ html:has(.sheet[open]) {
   border-radius: var(--radius-1);
   background: var(--accent-wash);
   color: var(--accent);
-  font-family: var(--font-mono);
   font-size: 0.75em;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1.4;
   vertical-align: super;
   cursor: pointer;
@@ -964,8 +963,8 @@ html:has(.sheet[open]) {
 }
 
 .source-note__n {
-  font-family: var(--font-mono);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
 

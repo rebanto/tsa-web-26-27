@@ -1,6 +1,5 @@
 ---
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import { figureLabel } from "../../core/lesson-numbers";
 import { PredictChoice } from "../lesson/PredictChoice";
 import LessonOutro from "../lesson/LessonOutro.astro";
 import { lessonSteps } from "./lesson-parts";
@@ -55,7 +54,7 @@ const caption = `${lesson.id}-figure`;
       </div>
     )}
     <figure class:list={["mx-auto my-0 grid w-full min-w-0 grid-cols-1 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption}>
-      <figcaption id={caption} class="text-sm text-muted-foreground" data-ui>{figureLabel(lesson.figure)} · {lesson.figure.title}</figcaption>
+      <figcaption id={caption} class="text-sm text-muted-foreground" data-ui>{lesson.figure.title}</figcaption>
       <slot name="figure" />
     </figure>
     {(steps[figureStep]?.after || after.length > 0 || Astro.slots.has("after")) && (
