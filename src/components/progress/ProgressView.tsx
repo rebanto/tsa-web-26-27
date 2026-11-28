@@ -361,7 +361,7 @@ function Notebook({ entries, showBench }: { entries: { id: string; title: string
   const teach = useBenchRecord(BENCH_KEYS.teach);
   const teachOff = useBenchRecord(BENCH_KEYS.teachOff);
   const bench = showBench ? [
-    teach && { href: "/bench/teach/", title: "Teach the Model", line: `First test ${teach.first} of ${teach.total}, best ${teach.best} of ${teach.total}` },
+    teach && { href: "/bench/teach/", title: "Teach Bob", line: `First test ${teach.first} of ${teach.total}, best ${teach.best} of ${teach.total}` },
     teachOff && { href: "/bench/teach-off/", title: "Teach-off", line: `Best model ${teachOff.best} of ${teachOff.total}` },
   ].filter((x): x is { href: string; title: string; line: string } => Boolean(x)) : [];
   return (
@@ -381,7 +381,7 @@ function Notebook({ entries, showBench }: { entries: { id: string; title: string
           <h3 className="font-semibold">On the Bench</h3>
           {bench.length ? (
             <ul className="flex flex-col gap-1">{bench.map((b) => <li key={b.href} className="text-sm"><a className={link} href={b.href}>{b.title}</a> <span className="text-muted-foreground">{b.line}</span></li>)}</ul>
-          ) : <p className={meta}>Try <a className={link} href="/bench/teach/">Teach the Model</a> to save a result here.</p>}
+          ) : <p className={meta}>Try <a className={link} href="/bench/teach/">Teach Bob</a> to save a result here.</p>}
         </div>
       )}
     </div>
