@@ -270,7 +270,7 @@
   .board__btn { height: 2.5rem; }
 }
 
-/* ---------- The sentence track (shared with the older hero) ---------- */
+/* ---------- The sentence track ---------- */
 .nw-line__track {
   position: absolute;
   inset: 0;
@@ -338,29 +338,6 @@
     opacity: 1;
     transform: none;
   }
-}
-
-/* Part cards: a pool of the part's color in the top corner. */
-.part-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-.part-card::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(ellipse 70% 55% at 100% 0%, color-mix(in srgb, var(--section) 16%, transparent), transparent 70%);
-  pointer-events: none;
-}
-.part-card::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--section);
-  opacity: 0.9;
 }
 
 /* ================= The worked lesson (a proof on graph paper) ================= */
