@@ -10,7 +10,7 @@ import { factualRevealSummary, type FactualRevealSummary } from "../../core/sele
 import { getClientStore } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "../checks/CheckBar";
 import { RulesButton, RulesList } from "../ui/game-rules";
-import { warmupRules } from "../../core/game-rules";
+import { warmupRules } from "../../core/warmup-rules";
 
 import { WARMUP_CARDS, WARMUP_CHOICES, WARMUP_QUESTION, type WarmupPick } from "./warmup-cards";
 

@@ -9,7 +9,6 @@
  */
 import type { CSSProperties } from "react";
 import { ArrowRight, Award, Lock, Zap } from "lucide-react";
-import { levelFor } from "../../core/levels";
 import { useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { needsLearningSetup, nextLesson } from "../../core/onboarding";
 import { completedLessons, completion, totalXp } from "../../core/selectors";
@@ -188,7 +187,6 @@ export function RewardsPreview({ lessons }: { lessons: { id: string; section: Se
             {xp.toLocaleString("en-US")}
             <span className="text-lg font-semibold tracking-normal text-muted-foreground">XP</span>
           </p>
-          <p className="text-sm font-semibold text-reward-ink">Level {levelFor(xp).level.n} · {levelFor(xp).level.name}</p>
         </div>
         <a className="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/profile/">
           My profile
