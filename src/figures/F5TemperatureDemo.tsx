@@ -5,23 +5,18 @@
  * recorded number, including the remainder for all other tokens.
  */
 import { useId, useSyncExternalStore } from "react";
-import { usePrediction } from "../components/lesson/PredictChoice";
 import { showTemperature, temperatureStore, type TemperatureView } from "./f5-temperature";
 import { percent, showToken } from "./NextTokenFanFormat";
 
-export interface F5TemperatureDemoProps extends TemperatureView {
-  lessonId: string;
-}
+export type F5TemperatureDemoProps = TemperatureView;
 
-export function F5TemperatureDemo({ candidates, rows, lessonId }: F5TemperatureDemoProps) {
+export function F5TemperatureDemo({ candidates, rows }: F5TemperatureDemoProps) {
   const id = useId();
-  const prediction = usePrediction(lessonId);
   const index = useSyncExternalStore(temperatureStore.subscribe, temperatureStore.get, () => 0);
   const row = rows[Math.min(index, rows.length - 1)]!;
-  const locked = prediction === null;
 
   return (
-    <div className="temp" data-locked={locked || undefined}>
+    <div className="temp">
       <div className="temp__control">
         <label className="temp__label" htmlFor={`${id}-t`}>
           Temperature <span className="temp__value mono">{showTemperature(row.temperature)}</span>
@@ -34,7 +29,6 @@ export function F5TemperatureDemo({ candidates, rows, lessonId }: F5TemperatureD
           max={rows.length - 1}
           step={1}
           value={index}
-          disabled={locked}
           aria-valuetext={`Temperature ${showTemperature(row.temperature)}`}
           onChange={(e) => temperatureStore.set(Number(e.target.value))}
         />
@@ -43,7 +37,6 @@ export function F5TemperatureDemo({ candidates, rows, lessonId }: F5TemperatureD
             <li key={r.temperature} data-current={i === index || undefined}>{showTemperature(r.temperature)}</li>
           ))}
         </ol>
-        {locked && <a className="button temp__predict" href="#step-predict-title">Make a prediction to unlock the slider</a>}
       </div>
 
       <p className="temp__status" aria-live="polite">

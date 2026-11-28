@@ -7,7 +7,6 @@
  * The lesson prose for each part arrives as the named slots `tune` and `steps`.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useValidPrediction } from "../components/lesson/PredictChoice";
 import {
   BIAS_MAX, DEFAULT_RATE, RATES, START, TOY_POINTS, WEIGHT_MAX,
   correctCount, inRange, loss, output, predicted, step, weightedSum,
@@ -16,8 +15,6 @@ import {
 import { ChartKey, Landscape, LossCurve, NeuronDiagram, PointsChart, fmt, labelName, pointName, signed } from "./F7NeuronParts";
 
 export interface F7NeuronDemoProps {
-  lessonId: string;
-  choices: { label: string; reply: string }[];
   tune?: ReactNode;
   steps?: ReactNode;
 }
@@ -41,9 +38,8 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 const paren = (v: number) => (Number(v.toFixed(1)) < 0 ? `(${fmt(v)})` : fmt(v));
 const rateText = (r: number) => (r < 1 ? String(r) : r.toFixed(0));
 
-export function F7NeuronDemo({ lessonId, choices, tune, steps }: F7NeuronDemoProps) {
+export function F7NeuronDemo({ tune, steps }: F7NeuronDemoProps) {
   const id = useId();
-  const prediction = useValidPrediction(lessonId, choices.length);
   // `shown` is what's drawn (it glides during a step); `history` holds the real positions.
   const [shown, setShown] = useState<Params>(START);
   const [history, setHistory] = useState<Position[]>([{ params: START, step: 0 }]);
@@ -60,7 +56,6 @@ export function F7NeuronDemo({ lessonId, choices, tune, steps }: F7NeuronDemoPro
   const last = history.at(-1)!;
   const current = last.params;
   const rate = RATES[rateIndex]!;
-  const locked = prediction === null;
   const selected = POINTS.find((p) => p.id === selectedId) ?? POINTS[0]!;
   const currentLoss = loss(current, POINTS);
   const right = correctCount(current, POINTS);
@@ -252,7 +247,7 @@ export function F7NeuronDemo({ lessonId, choices, tune, steps }: F7NeuronDemoPro
               : `Step ${last.step} at learning rate ${rateText(last.rate)}: loss ${fmt(losses.at(-2)!, 2)} → ${fmt(currentLoss, 2)}.`)}
           </p>
 
-          <div className="nw-slider nw-slider--rate" data-locked={locked || undefined}>
+          <div className="nw-slider nw-slider--rate">
             <label htmlFor={`${id}-rate`}>
               Learning rate <span className="mono nw-slider__value">{rateText(rate)}</span>
             </label>
@@ -263,14 +258,12 @@ export function F7NeuronDemo({ lessonId, choices, tune, steps }: F7NeuronDemoPro
               max={RATES.length - 1}
               step={1}
               value={rateIndex}
-              disabled={locked}
               aria-valuetext={`Learning rate ${rateText(rate)}`}
               onChange={(e) => { stopRun(); setNotice(null); setRateIndex(Number(e.target.value)); }}
             />
             <ol className="nw-slider__ticks mono" aria-hidden="true">
               {RATES.map((r, i) => <li key={r} data-current={i === rateIndex || undefined}>{rateText(r)}</li>)}
             </ol>
-            {locked && <a className="nw__unlock" href="#step-predict-title">Make a prediction to set the learning rate</a>}
           </div>
 
           <LossCurve

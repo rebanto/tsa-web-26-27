@@ -2,8 +2,6 @@
 import type { ComponentProps } from "astro/types";
 import LessonStep from "../lesson/LessonStep.astro";
 import LessonSteps from "../lesson/LessonSteps.astro";
-import { PredictChoice } from "../lesson/PredictChoice";
-import { StepTry, type StepTryProps } from "../lesson/StepTry";
 import WorkedExample from "../lesson/WorkedExample.astro";
 import { lessonSteps } from "./lesson-parts";
 import "../../styles/short-lesson.css";
@@ -22,15 +20,12 @@ interface Props extends Pick<ComponentProps<typeof LessonSteps>, "lesson" | "all
   hook: string;
   panels?: Panel[];
   wideFigure?: boolean;
-  predictionStep?: string;
-  /** A solved example on the worked step: Given → steps → So. */
+  /** A solved example on the worked step: Example → steps → Result. */
   worked?: ComponentProps<typeof WorkedExample>;
-  /** One practice question with feedback per option, after the worked example. */
-  practice?: StepTryProps;
 }
 // Slots: `teach-visual` (a diagram on the first step), `visual` (on the worked step).
 
-const { lesson, all, url, previous, next, goal, hook, panels, wideFigure = false, predictionStep = "try", worked, practice } = Astro.props;
+const { lesson, all, url, previous, next, goal, hook, panels, wideFigure = false, worked } = Astro.props;
 const prose = panels ? [] : lessonSteps((await Astro.slots.render("default")) ?? "", lesson);
 const steps = panels ?? prose.map((step, index) => ({
   id: ["teach", "worked", "try"][index]!,
@@ -41,7 +36,6 @@ const steps = panels ?? prose.map((step, index) => ({
 if (!steps.every(({ id, title }) => id && title) || steps.filter(({ slot }) => slot === "figure").length !== 1) {
   throw new Error(`${lesson.id}: a guided lesson needs titled teaching panels and one main practice figure.`);
 }
-const choiceCount = lesson.predictChoices?.length;
 const caption = `${lesson.id}-figure`;
 const kinds = ["learn", "example", "try", "try"] as const;
 ---
@@ -51,37 +45,21 @@ const kinds = ["learn", "example", "try", "try"] as const;
   {await Promise.all(steps.map(async ({ id, title, slot, extra }, index) => {
     const rendered = slot && Astro.slots.has(slot) ? await Astro.slots.render(slot) : "";
     const extension = extra && Astro.slots.has(extra) ? await Astro.slots.render(extra) : "";
-    const hasPrediction = id === predictionStep && Boolean(lesson.predict);
-    const choiceGate = hasPrediction && choiceCount;
     return (
-      <LessonStep id={`step-${id}`} {title} kind={kinds[index]} gate={Boolean(choiceGate)}
+      <LessonStep id={`step-${id}`} {title} kind={kinds[index]}
         html={prose[index]?.before || ((slot === "intro" || slot === "worked") ? rendered : undefined)} after={prose[index]?.after}>
-        {hasPrediction && lesson.predict && (
-          <section class="mx-auto grid w-full max-w-[42rem] gap-3" id="step-predict" aria-labelledby="step-predict-title">
-            <h3 id="step-predict-title" class="text-lg font-semibold">Make a prediction</h3>
-            {lesson.predictChoices ? (
-              <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} confirmChoice appearance="lesson" />
-            ) : <p>{lesson.predict}</p>}
-          </section>
-        )}
         {slot === "figure" ? (
-          <figure class:list={["mx-auto my-0 grid w-full min-w-0 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption} data-guided-figure={choiceGate ? lesson.id : undefined} data-choice-count={choiceGate || undefined}>
+          <figure class:list={["mx-auto my-0 grid w-full min-w-0 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption}>
             <figcaption id={caption} class="text-sm text-muted-foreground" data-ui>{lesson.figure.title}</figcaption>
             <div class="grid min-w-0 gap-4" set:html={rendered} />
           </figure>
         ) : slot === "practice-2" && (
-          <div class="mx-auto grid w-full min-w-0 gap-4" data-guided-figure={choiceGate ? lesson.id : undefined} data-choice-count={choiceGate || undefined} set:html={rendered} />
+          <div class="mx-auto grid w-full min-w-0 gap-4" set:html={rendered} />
         )}
         {id === "teach" && Astro.slots.has("teach-visual") && <div class="mx-auto w-full max-w-[42rem]"><slot name="teach-visual" /></div>}
         {id === "worked" && Astro.slots.has("visual") && <div class="mx-auto w-full max-w-[42rem]"><slot name="visual" /></div>}
         {id === "worked" && worked && <div class="mx-auto w-full max-w-[42rem]"><WorkedExample {...worked} /></div>}
         {extension && <div class="mx-auto grid w-full min-w-0 gap-4" set:html={extension} />}
-        {id === "worked" && practice && (
-          <section class="mx-auto grid w-full max-w-[42rem] gap-3" aria-labelledby={`${lesson.id}-your-turn`}>
-            <h3 id={`${lesson.id}-your-turn`} class="text-lg font-semibold">Your turn</h3>
-            <StepTry client:visible {...practice} />
-          </section>
-        )}
         {id === "teach" && (
           <noscript><p class="mx-auto w-full max-w-[42rem] text-sm text-muted-foreground">Turn on JavaScript to try the figures and answer the checks.</p></noscript>
         )}
@@ -91,10 +69,6 @@ const kinds = ["learn", "example", "try", "try"] as const;
 </LessonSteps>
 
 <style is:global>
-  @media (scripting: enabled) {
-    [data-guided-figure]:not([data-predicted]) { display: none; }
-  }
-
   [data-lsteps-sequential][data-lsteps-enhanced] .check-card[data-check-visible="false"] { display: none; }
   [data-lsteps-sequential] :is(.check-card__kicker, .takeaway dt, .up-next .font-mono) { font-family: var(--font-sans); }
   [data-lsteps-sequential] .check-card__kicker { letter-spacing: normal; }
@@ -131,21 +105,3 @@ const kinds = ["learn", "example", "try", "try"] as const;
     [data-lsteps-sequential] .source-note__toggle:checked ~ .source-note__body { display: block; }
   }
 </style>
-
-<script>
-  import { readPrediction } from "../lesson/PredictChoice";
-
-  function revealFigures() {
-    for (const figure of document.querySelectorAll<HTMLElement>("[data-guided-figure]:not([data-predicted])")) {
-      const choice = readPrediction(figure.dataset.guidedFigure!);
-      if (choice !== null && Number.isInteger(choice) && choice >= 0 && choice < Number(figure.dataset.choiceCount)) {
-        figure.setAttribute("data-predicted", "");
-        figure.dispatchEvent(new CustomEvent("syw:step-done", { bubbles: true }));
-      }
-    }
-  }
-
-  revealFigures();
-  document.addEventListener("astro:page-load", revealFigures);
-  document.addEventListener("syw:predicted", revealFigures);
-</script>

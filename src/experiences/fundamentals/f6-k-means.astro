@@ -14,17 +14,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "Move the center to (3, 2). The next assignment uses that new position.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "Two made-up points, (2, 7) and (6, 1), are assigned to one center. Where does it move?",
-  options: [
-    { label: "(4, 3)", feedback: "The horizontal average is 4. For the vertical average, divide 7 + 1 by 2." },
-    { label: "(4, 4)", feedback: "Average each coordinate on its own: (2 + 6) ÷ 2 = 4 and (7 + 1) ÷ 2 = 4.", correct: true },
-    { label: "(8, 8)", feedback: "Those are the coordinate totals. Divide each one by the number of points." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="move a cluster center and explain what the finished groups mean" hook="Can bill and flipper lengths tell you which penguins belong together?">
+<GuidedFundamentals {...Astro.props} {worked} goal="move a cluster center and explain what the finished groups mean" hook="Can bill and flipper lengths tell you which penguins belong together?">
   <StepDiagram slot="teach-visual" label="Choose the nearer center" viewBox="0 0 340 118"
     desc="A point sits 2 units from center A and 5 units from center B, so it joins A."
     captions={["Made-up points on a line. The dot joins A because 2 units is closer than 5."]}>

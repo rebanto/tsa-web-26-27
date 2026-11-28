@@ -138,9 +138,9 @@ describe("lesson contract", () => {
     expect(lessonFile.toLowerCase()).not.toMatch(/confiden|how sure/);
   });
 
-  it("renders every station on the server without a prediction", () => {
-    const sort = renderToStaticMarkup(createElement(F11Sort, { lessonId: lesson.id }));
-    expect(sort).toContain("Make a prediction to start sorting");
+  it("renders every station on the server, with no prediction gate", () => {
+    const sort = renderToStaticMarkup(createElement(F11Sort));
+    expect(sort).not.toContain("Make a prediction");
     expect(sort).toContain("Headline 1 of 56");
     expect(renderToStaticMarkup(createElement(F11Cutoff))).toContain("All 56 scores as a table");
     expect(renderToStaticMarkup(createElement(F11Feed))).toContain("Always say normal");

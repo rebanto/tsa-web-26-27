@@ -17,17 +17,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "The slope for the weight from input 1 into A is the signal at A times its input: −2 × 3 = −6.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "In another made-up pass, the output signal is 2 and the weight from A to the output is −1, but A’s ReLU is off. What signal reaches A?",
-  options: [
-    { label: "0", feedback: "The off ReLU multiplies the backward signal by 0: 2 × (−1) × 0 = 0.", correct: true },
-    { label: "−2", feedback: "That is the signal before the ReLU is accounted for. An off ReLU multiplies it by 0." },
-    { label: "2", feedback: "That signal is at the output. On the way to A it passes through the weight and the off ReLU." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="trace a loss signal backward and use it to find a weight’s slope" hook="A model got an answer wrong. Which weights contributed to the error?" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="trace a loss signal backward and use it to find a weight’s slope" hook="A model got an answer wrong. Which weights contributed to the error?" wideFigure>
   <WorkedFlow slot="visual" labels={["Output signal", "Hidden signal", "Earlier slopes"]} caption="The output signal is calculated first. Earlier weights reuse signals computed on the way back." />
   <slot />
   <F20Backprop slot="figure" client:visible />

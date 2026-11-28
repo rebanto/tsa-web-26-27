@@ -14,17 +14,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "Adventure wins 2 to 1. The book at 150 pages is outside this vote.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "A new made-up book has 100 pages. Its neighbors are Mystery at 103 and 110 pages and Adventure at 99 pages. What changes going from 1 neighbor to 3?",
-  options: [
-    { label: "Mystery wins both times", feedback: "The closest is 99 pages, just 1 page away, and votes Adventure." },
-    { label: "Adventure wins both times", feedback: "With three neighbors the two Mystery votes outnumber the closest book’s vote." },
-    { label: "Adventure wins with 1; Mystery wins with 3", feedback: "The nearest book votes Adventure alone. All three together give Mystery a 2-to-1 win.", correct: true },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="measure which examples are nearest and count their votes" hook="If all you knew about a new book was its length, which examples would you use?">
+<GuidedFundamentals {...Astro.props} {worked} goal="measure which examples are nearest and count their votes" hook="If all you knew about a new book was its length, which examples would you use?">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
+  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} />
 </GuidedFundamentals>

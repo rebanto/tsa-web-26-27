@@ -23,17 +23,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "Accuracy stays at 1 out of 2, even though the kind of error changes.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "At cutoff 60, a made-up normal headline scores exactly 60 and a clickbait headline scores 59. What are the errors?",
-  options: [
-    { label: "Just one miss", feedback: "The clickbait was missed. The normal headline also gets flagged because a score equal to the cutoff counts." },
-    { label: "One false alarm and one miss", feedback: "The normal headline gets flagged at 60. The clickbait headline is just below the cutoff at 59.", correct: true },
-    { label: "Just one false alarm", feedback: "The normal headline is flagged by mistake. The clickbait also slips through because its score is below 60." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="spot false alarms, misses, and a test that reuses training data" hook="What can a test score hide about the mistakes a filter made?" {panels} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="spot false alarms, misses, and a test that reuses training data" hook="What can a test score hide about the mistakes a filter made?" {panels} wideFigure>
   <WorkedFlow slot="teach-visual" labels={["Fresh headlines", "Flag by score", "Compare labels"]} caption="Run the filter on fresh headlines, then compare its calls with the known labels." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="worked" set:html={stepHtml(steps, "Compare two mistakes")} />
@@ -41,7 +33,7 @@ const practice: Props["practice"] = {
     <section id="finding-sort" class="grid min-w-0 gap-3">
       <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Sort the mistakes</h3>
       <div class="prose" set:html={stepHtml(steps, "Sort the mistakes")} />
-      <F11Sort client:visible lessonId={Astro.props.lesson.id} />
+      <F11Sort client:visible />
     </section>
     <section id="finding-cutoff" class="grid min-w-0 gap-3 border-t border-border pt-5">
       <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Move the cutoff</h3>

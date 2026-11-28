@@ -69,7 +69,9 @@ sources: [cs231n-neural-networks-1, cs231n-optimization-1, goodfellow-bengio-cou
 terms: [Neuron, Weight, Gradient descent, Learning rate, Log loss]
 ---
 
-A neuron multiplies inputs by weights and adds the results and a bias, an extra number. An activation changes that sum. Here, sigmoid keeps the output between 0 and 1. [@cs231n-neural-networks-1]
+A neuron is the smallest working part of a neural network, and it is just arithmetic. It multiplies each input by a **weight**, adds the results and adds one more number, the **bias**. Then an **activation** reshapes that sum. Here it is sigmoid, which squeezes any sum into a number between 0 and 1. [@cs231n-neural-networks-1]
+
+The weights are what the neuron knows. A large positive weight means “this input pushes the answer up a lot.” A negative weight pushes it down. A weight near 0 means “ignore this input.” Learning means finding good weights. [@cs231n-neural-networks-1]
 
 <!-- step: Multiply before you add -->
 
@@ -79,13 +81,13 @@ Take a made-up input of −2. With weight 1, its part of the sum is −2. With w
 
 <!-- step: Tune it by hand -->
 
-Our neuron reads a point’s coordinates and calls it filled at 0.5 or higher. The line marks where the weighted sum is zero.
+Our neuron reads a point’s two coordinates and calls the point filled when its output is 0.5 or higher. Sigmoid gives exactly 0.5 when the sum is 0, so the line on the plot is every point where the weighted sum is 0. Points on one side get a positive sum and are called filled; points on the other side are not. Changing the weights turns the line, and changing the bias slides it. [@cs231n-neural-networks-1]
 
-Zero weights make one guess everywhere. Lesson 2 used the same calculation. [@cs231n-neural-networks-1]
+With every weight at 0, the sum is the same everywhere, so the neuron makes one guess for every point. Lesson 2’s filter used the same calculation. [@cs231n-neural-networks-1]
 
 <!-- step: Let gradient descent take steps -->
 
-Loss scores mistakes. Gradient descent uses slopes to move weights and bias downhill on the loss curve. The learning rate scales each move. [@goodfellow-bengio-courville-2016] [@cs231n-optimization-1]
+Tuning by hand works for two weights. Real networks have far too many, so training does it automatically. A **loss** scores how wrong the neuron is on the training points. For each weight, gradient descent finds the slope, which says which way to move that weight to lower the loss, and moves it a small step that way. The **learning rate** sets the size of the step. Repeat, and the line settles where it separates the points. [@goodfellow-bengio-courville-2016] [@cs231n-optimization-1]
 
 <!-- step: One line isn't enough -->
 

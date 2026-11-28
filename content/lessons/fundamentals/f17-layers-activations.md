@@ -66,9 +66,14 @@ terms: [Activation function]
 
 <!-- step: Pass numbers through layers -->
 
-A network stacks neurons in **layers**. The outputs of one layer become the inputs of the next. [@jurafsky-martin-slp]
+One neuron can only draw a straight border. To draw anything more interesting, a network stacks neurons in **layers**: each layer reads the outputs of the layer before it and passes its own outputs on to the next. [@jurafsky-martin-slp]
 
-An [activation function](/cheat-sheet/#term-activation-function) changes a neuron’s weighted sum. ReLU keeps positive numbers and replaces negative ones with 0. Sigmoid returns a number between 0 and 1. [@google-mlcc-activation-functions]
+Every neuron does two things. First it takes a weighted sum: multiply each input by a weight, add them up and add a bias. Then it passes that sum through an [activation function](/cheat-sheet/#term-activation-function). Two common ones: [@jurafsky-martin-slp] [@google-mlcc-activation-functions]
+
+- **ReLU** keeps a positive sum as it is and turns a negative sum into 0.
+- **Sigmoid** squeezes any sum into a number between 0 and 1.
+
+The activation is the part that matters. Without one, each layer only multiplies and adds, and multiplying and adding twice is still just multiplying and adding. Ten layers like that can do no more than one, and their border stays a straight line. The bend in the activation is what lets each extra layer add something new. [@jurafsky-martin-slp] [@goodfellow-bengio-courville-2016]
 
 <!-- step: Pass two sums through ReLU -->
 
@@ -76,12 +81,12 @@ Try made-up sums of −3 and 4. ReLU passes 0 and 4 to the next layer. With no a
 
 <!-- step: Change the activation -->
 
-The first layer adds and subtracts the coordinates, then applies your chosen activation. The output neuron says yes when the 2 results add up to more than 1.2. We picked the weights by hand.
+The first layer adds and subtracts the point’s two coordinates, then applies your chosen activation. The output neuron says yes when the two results add up to more than 1.2. We picked the weights by hand.
 
-Move the circled point. With ReLU, a negative sum becomes 0, moving the point onto an axis in the hidden layer. Compare the straight dashed line there with the shaded edge in the input.
+Move the circled point. With ReLU, a negative sum becomes 0, which moves the point onto an axis in the hidden layer. Compare the straight dashed line there with the shaded edge in the input.
 
 <!-- figure -->
 
-With the activation off, the layers only multiply and add. They work like one layer and the border stays straight. [@jurafsky-martin-slp]
+Turn the activation off and the shaded edge goes straight: the layers are back to multiplying and adding. [@jurafsky-martin-slp]
 
-Activations can make that border bend. That is how the [XOR example](/fundamentals/f7-neurons-weights/) caught 2 opposite corners. [@goodfellow-bengio-courville-2016]
+With it on, the border can bend. That is how a network handles the [XOR example](/fundamentals/f7-neurons-weights/), where no single line works. [@goodfellow-bengio-courville-2016]

@@ -68,20 +68,28 @@ terms: [Backpropagation]
 
 <!-- step: Find a slope for each weight -->
 
-Gradient descent needs the slope of the loss for every weight. [Backpropagation](/cheat-sheet/#term-backpropagation) starts at the output and works backward to find those slopes. The chain rule says to multiply slopes along the path. [@jurafsky-martin-slp] [@goodfellow-bengio-courville-2016]
+Training a network means nudging every weight so the loss, the number that scores how wrong the output is, goes down. [Gradient descent](/fundamentals/f18-loss-gradient-descent/) can do that, but it needs one number per weight first: the **slope**, which says how much the loss changes when that weight grows a little. [@goodfellow-bengio-courville-2016]
 
-For a weight, multiply the signal coming back into the neuron by the input that weight scales. For the weight from A to the output, use A’s output and the final neuron’s signal. A ReLU that is off passes back 0. [@jurafsky-martin-slp]
+You could find each slope by brute force: change one weight slightly, run the whole network again and see how far the loss moved. That costs a fresh run for every weight. [Backpropagation](/cheat-sheet/#term-backpropagation) gets all the slopes from one pass forward and one pass backward. [@goodfellow-bengio-courville-2016] [@jurafsky-martin-slp]
+
+The trick is the **chain rule** from calculus. The loss depends on the output, the output depends on a hidden neuron, and that neuron depends on a weight. The slope for the weight is the slopes along that chain multiplied together. [@jurafsky-martin-slp]
 
 <!-- step: Multiply along a path -->
 
-Say a hidden neuron sends 3 to the output and the output sends back a signal of −2. The slope for the connecting weight is 3 × (−2) = −6. That same output signal can be reused for other incoming weights. [@jurafsky-martin-slp]
+Backpropagation does that multiplication in three moves. [@jurafsky-martin-slp]
+
+1. **Start at the output.** With our loss, half the squared error, the output’s error signal is just *output − target*. If the output is 4 and the target is 2, the signal is 2: the output is 2 too high.
+2. **Pass the signal back.** A hidden neuron’s signal is the signal ahead of it × the weight connecting them × the slope of its activation. A ReLU that is on has slope 1. A ReLU that is off has slope 0, so nothing gets through.
+3. **Read off each weight’s slope.** A weight’s slope is the signal of the neuron it feeds × the value it carries in.
+
+Each signal is worked out once and then reused for every weight that feeds that neuron. That reuse is why going backward is fast. [@goodfellow-bengio-courville-2016] The worked example follows the three moves with real numbers.
 
 <!-- step: Follow the backward signal -->
 
-Our network has 2 inputs, 2 ReLU neurons, and one output. The answer is 2. The loss is half the squared difference between the output and 2.
+Our network has 2 inputs, 2 ReLU neurons (A and B) and one output. The target answer is 2, and the loss is half the squared difference between the output and 2.
 
-Turn on **Backward** and follow the signal that tells each neuron how the error changes. Move an input until B turns on. Try the **nudge test**, then take one step and watch the loss fall.
+With the starting input, B’s sum is below 0, so its ReLU is off. Turn on **Backward** and look at the edges into B: their slopes are exactly 0, because no signal gets past an off ReLU. Move an input until B turns on and watch those slopes appear. Then try the **nudge test** on one weight, and take a step to watch the loss fall.
 
 <!-- figure -->
 
-The nudge test estimates one slope from 2 runs. Backpropagation finds them all in one backward pass by reusing signals. [@goodfellow-bengio-courville-2016] Gradient descent uses them to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation]
+The nudge test estimates one slope from 2 runs of the network. Backpropagation found all nine at once by reusing signals. [@goodfellow-bengio-courville-2016] Gradient descent then uses them to move every weight a little downhill. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation]

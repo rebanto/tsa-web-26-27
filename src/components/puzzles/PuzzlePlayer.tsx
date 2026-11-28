@@ -17,7 +17,7 @@ import { puzzleRules } from "../../core/game-rules";
 import { textClass } from "./fields";
 import { cn } from "@/lib/utils";
 import { saveAttempt } from "../../core/puzzles/save-attempt";
-import { Context, Evidence, isReady, nextPicked, PuzzleBoard } from "./PuzzleBoard";
+import { Context, Evidence, HowTo, isReady, nextPicked, PuzzleBoard } from "./PuzzleBoard";
 
 const PuzzleReview = lazy(() => import("./PuzzleReview").then((mod) => ({ default: mod.PuzzleReview })));
 
@@ -155,6 +155,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
         ) : (
           <form className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
             <h2 id={`${group}-prompt`} className="text-xl font-semibold leading-snug text-balance text-foreground">{puzzle.prompt}</h2>
+            <HowTo puzzle={puzzle} />
             {puzzle.context && <Context label={interaction.kind === "order" && puzzle.type === "prompt-surgery" ? "Prompt so far" : "Case notes"} text={puzzle.context} />}
             <Evidence puzzle={puzzle} />
             {evidence && <div className="prose max-w-none">{evidence}</div>}
@@ -190,7 +191,6 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
             </div>
           ))}
         </dl>
-        <p className="text-sm text-muted-foreground">{PUZZLE_LABELS[puzzle.type].action}</p>
         <div className="flex flex-col gap-1 text-sm">
           <a className={textClass.link} href={puzzle.lesson}>{lessonTitle}</a>
           {!!requestedId && <a className={textClass.link} href="/puzzles/stats/#match-archive">Match archive</a>}

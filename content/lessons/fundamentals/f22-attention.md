@@ -66,17 +66,25 @@ terms: [Attention]
 
 <!-- step: Ask a question with a vector -->
 
-In [attention](/cheat-sheet/#term-attention), a **query** asks a question. A **key** helps score a match. A **value** holds what the word passes on. [@jurafsky-martin-slp] [@sanderson-2024-attention]
+What a word means depends on the words around it. In “the keys to the cabinet are,” the word *are* has to agree with *keys*, not with the nearer *cabinet*. [Attention](/cheat-sheet/#term-attention) is how a Transformer lets each word pull in information from the other words it can see. [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
-To compare a query and key, multiply their matching numbers and add the products. That’s a dot product.
+Each word gets three lists of numbers, called vectors: [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
-This toy divides it by √2. Softmax raises e to each score and divides by the sum, so the weights add to 1. [@vaswani-2017]
+- a **query**: what this word is looking for,
+- a **key**: what this word offers to be matched against,
+- a **value**: what this word passes on if it gets picked.
 
-Multiply each value by its weight and add the results. Here a word can see itself and earlier words. [@vaswani-2017]
+Then attention runs in three steps. [@vaswani-2017]
+
+1. **Score.** Compare the word’s query with each key using a dot product: multiply the matching numbers and add the products. A bigger score means a better match. The Transformer divides each score by the square root of the vector length, so this toy, with 2 numbers per vector, divides by √2.
+2. **Turn scores into weights.** Softmax raises e to each score and divides by the total. Every weight comes out positive, and they add up to 1.
+3. **Mix.** Multiply each value by its weight and add them up. The sum is what the word carries forward.
+
+In a model that writes text, a word can look only at itself and earlier words, never at words that come later. [@vaswani-2017]
 
 <!-- step: Share weight, then mix -->
 
-Suppose two scores tie. The softmax weights are 0.5 each. With values +4 and −2, they contribute +2 and −1, giving a total of +1. A score supplies a weight. The value supplies what gets mixed. [@vaswani-2017]
+Suppose two scores tie. The softmax weights are 0.5 each. With values +4 and −2, they contribute +2 and −1, giving a total of +1. The score decides how much weight a word gets. The value decides what gets mixed in. [@vaswani-2017]
 
 <!-- step: Change the attention weights -->
 
@@ -88,4 +96,4 @@ Change “keys” to “key” and watch the sum flip sign.
 
 <!-- figure -->
 
-Transformers can run several attention heads side by side. Each head has its own queries, keys, and values. [@vaswani-2017]
+Transformers can run several attention heads side by side. Each head has its own queries, keys and values, so each can look for a different kind of match. [@vaswani-2017]

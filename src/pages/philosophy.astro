@@ -1,14 +1,11 @@
 ---
 /**
  * Philosophy: why the site teaches the way it does, and who made it (the old
- * About page folded in). Three short beats: the claim, a small interactive
- * proof (tap a familiar AI behavior to see its cause), and how every lesson
- * works, colored by the three parts. Then the team, names only.
- *
- * The behavior cards are native <details> (no script). Each mechanism line
- * restates what the linked lesson already shows; no new claims or numbers.
+ * About page folded in). The claim, a short paragraph on how we want people
+ * to learn, how every lesson works (colored by the three parts), then the
+ * team, names only.
  */
-import { ArrowRight, Dices, Filter, History, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config/site";
 import { SCHOOL, TEAM } from "../config/team";
@@ -17,20 +14,7 @@ import { buttonVariants } from "../components/ui/button";
 import { typeClass } from "../components/ui/type";
 import { cn } from "@/lib/utils";
 
-const byId = new Map(lessons().map((l) => [l.data.id, l]));
-const link = (id: string) => {
-  const l = byId.get(id);
-  return l ? { href: l.url, title: l.data.title } : undefined;
-};
 const challenge = source("tsa-webmaster-challenge");
-
-/** What you see an AI do, and the mechanism behind it. */
-const behaviors = [
-  { icon: Sparkles, see: "It sounds sure, and it’s wrong.", why: "It writes one likely next word at a time. Nothing in that step checks whether the sentence is true.", lesson: link("f3-tokens-next-word") },
-  { icon: Dices, see: "Same question, different answer.", why: "It draws each word from a spread of likely words. Temperature sets how wide that spread is.", lesson: link("f5-temperature") },
-  { icon: History, see: "It forgets the start of a long chat.", why: "It reads only a fixed number of tokens at once. The oldest fall out of its window.", lesson: link("f4-context-window") },
-  { icon: Filter, see: "A filter flags the wrong thing.", why: "It learned its weights from labeled examples. Change the examples and it learns something else.", lesson: link("f2-train-and-break") },
-];
 
 /** How every lesson works, one beat per part color. */
 const beats = [
@@ -54,25 +38,14 @@ const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
       </p>
     </header>
 
-    <section aria-labelledby="see-title" class="flex flex-col gap-6">
-      <h2 id="see-title" class={typeClass.heading}>Tap one. See why.</h2>
-      <ul class="grid gap-3 sm:grid-cols-2">
-        {behaviors.map(({ icon: Icon, see, why, lesson }) => (
-          <li>
-            <details class="ph-card group h-full rounded-2xl bg-card shadow-card transition-colors duration-200 open:bg-primary-wash">
-              <summary class="flex min-h-28 cursor-pointer list-none items-center gap-4 rounded-2xl p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-wash text-primary transition-colors duration-200 group-open:bg-primary group-open:text-primary-foreground" aria-hidden="true"><Icon className="size-5" strokeWidth={1.75} /></span>
-                <span class="flex-1 font-display text-xl leading-tight font-bold tracking-[-0.02em] text-balance">{see}</span>
-                <ArrowRight className="size-5 shrink-0 text-primary transition-transform duration-200 group-open:rotate-90" aria-hidden="true" />
-              </summary>
-              <div class="flex flex-col gap-2 px-5 pb-5 sm:pl-20">
-                <p class="leading-relaxed text-foreground">{why}</p>
-                {lesson && <a class="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-primary no-underline hover:underline" href={lesson.href}>{lesson.title} <ArrowRight className="size-4" aria-hidden="true" /></a>}
-              </div>
-            </details>
-          </li>
-        ))}
-      </ul>
+    <section aria-labelledby="how-title" class="flex max-w-[42rem] flex-col gap-5">
+      <h2 id="how-title" class={typeClass.heading}>How we want you to learn</h2>
+      <p class="text-lg leading-relaxed text-foreground">
+        Most people meet AI as a chat box that answers anything. We wanted the opposite: small models you can open up and poke. Each lesson takes one idea, like a token, a weight or a loss, and puts it in front of you working, so you can change it and watch what happens.
+      </p>
+      <p class="text-lg leading-relaxed text-muted-foreground">
+        We would rather you guess, get it wrong and see why than memorize a definition. The point isn’t to make you an engineer. It’s to give you a clear enough picture of what’s inside that, the next time an AI sounds sure of itself, <span class="font-semibold text-primary">you know which questions to ask.</span>
+      </p>
     </section>
 
     <section aria-labelledby="beats-title" class="flex flex-col gap-8">
@@ -103,7 +76,6 @@ const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
           </li>
         ))}
       </ul>
-      <p class="max-w-[42rem] leading-relaxed text-muted-foreground">We set the direction; AI agents helped draft, code and check. We haven’t tested the site with a class yet.</p>
       <a class={cn(buttonVariants({ size: "lg" }), "w-full sm:w-fit")} href={firstLesson}>Start lesson 1 <ArrowRight aria-hidden="true" /></a>
     </section>
   </div>

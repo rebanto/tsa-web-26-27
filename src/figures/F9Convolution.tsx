@@ -13,7 +13,6 @@
  * Every number is computed here by src/figures/f9-convolution.ts. No model, no photo.
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { usePrediction } from "../components/lesson/PredictChoice";
 import {
   COPY_KERNEL, DRAWINGS, FILTERS, K, OUT, PENS, SIZE, STEPS, WEIGHT_MAX, WEIGHT_MIN,
   at, blank, convolve, describeMap, drawingById, filterById, kernelScale, parseWeight, showNumber, showSigned,
@@ -21,7 +20,6 @@ import {
 } from "./f9-convolution";
 
 export interface F9ConvolutionProps {
-  lessonId: string;
   /** Lesson prose for each part (server-rendered slots). */
   slide?: ReactNode;
   compare?: ReactNode;
@@ -54,10 +52,8 @@ function reducedMotion(): boolean {
   }
 }
 
-export function F9Convolution({ lessonId, slide, compare }: F9ConvolutionProps) {
+export function F9Convolution({ slide, compare }: F9ConvolutionProps) {
   const id = useId();
-  const prediction = usePrediction(lessonId);
-  const locked = prediction === null;
 
   const [picture, setPicture] = useState<number[]>(() => [...drawingById(START_DRAWING).picture]);
   const [drawingName, setDrawingName] = useState<string>(drawingById(START_DRAWING).name);
@@ -109,7 +105,6 @@ export function F9Convolution({ lessonId, slide, compare }: F9ConvolutionProps) 
         <Slider
           picture={picture}
           drawingName={drawingName}
-          locked={locked}
           step={step}
           setStep={setStep}
           running={running}
@@ -121,7 +116,7 @@ export function F9Convolution({ lessonId, slide, compare }: F9ConvolutionProps) 
       <section className="conv-part" aria-labelledby={`${id}-compare`}>
         <h2 id={`${id}-compare`}>Compare filters</h2>
         {compare}
-        <Compare picture={picture} drawingName={drawingName} locked={locked} onPreset={loadDrawing} />
+        <Compare picture={picture} drawingName={drawingName} onPreset={loadDrawing} />
       </section>
     </div>
   );
@@ -296,10 +291,9 @@ function DrawingPicker({ label, onPreset, withBlank = false, disabled = false }:
 
 /* ---------------------------------------------------------------- Part 2 */
 
-function Slider({ picture, drawingName, locked, step, setStep, running, setRunning, onPreset }: {
+function Slider({ picture, drawingName, step, setStep, running, setRunning, onPreset }: {
   picture: number[];
   drawingName: string;
-  locked: boolean;
   step: number;
   setStep: (fn: (s: number) => number) => void;
   running: boolean;
@@ -312,7 +306,7 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
   const { row, col } = stepPosition(step);
   const win = windowAt(picture, SLIDE.kernel, row, col);
   const last = step === STEPS - 1;
-  const showLineResult = !locked && !running && drawingName === LINE.name && step >= LINE_COLUMN;
+  const showLineResult = !running && drawingName === LINE.name && step >= LINE_COLUMN;
 
   useEffect(() => {
     if (!running) return;
@@ -341,8 +335,8 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
       : "Zero: the left and right columns have equal totals.";
 
   return (
-    <div className="conv-slide" data-locked={locked || undefined}>
-      <DrawingPicker label="Drawing" onPreset={onPreset} disabled={locked} />
+    <div className="conv-slide">
+      <DrawingPicker label="Drawing" onPreset={onPreset} />
 
       <div className="conv-slide__views">
         <figure className="conv-view">
@@ -408,12 +402,11 @@ function Slider({ picture, drawingName, locked, step, setStep, running, setRunni
       </div>
 
       <div className="conv-controls">
-        <button type="button" className="button" disabled={locked || running || step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>Back</button>
-        <button type="button" className="button" data-variant="primary" disabled={locked || running || last} onClick={() => setStep((s) => Math.min(STEPS - 1, s + 1))}>Next step</button>
-        <button type="button" className="button" disabled={locked || (last && !running)} onClick={runRest}>{running ? "Stop" : "Run the rest"}</button>
-        <button type="button" className="button" disabled={locked || running || step === 0} onClick={() => setStep(() => 0)}>Start over</button>
+        <button type="button" className="button" disabled={running || step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}>Back</button>
+        <button type="button" className="button" data-variant="primary" disabled={running || last} onClick={() => setStep((s) => Math.min(STEPS - 1, s + 1))}>Next step</button>
+        <button type="button" className="button" disabled={(last && !running)} onClick={runRest}>{running ? "Stop" : "Run the rest"}</button>
+        <button type="button" className="button" disabled={running || step === 0} onClick={() => setStep(() => 0)}>Start over</button>
       </div>
-      {locked && <a className="button conv-unlock" href="#step-predict-title">Make a prediction to unlock the filter</a>}
 
       <p className="conv-legend"><span className="conv-key" data-sign="pos" aria-hidden="true" /> positive <span className="conv-key" data-sign="neg" aria-hidden="true" /> negative <span className="conv-key" data-sign="zero" aria-hidden="true" /> 0 <span className="conv-key" data-sign="empty" aria-hidden="true" /> not computed yet</p>
 
@@ -495,10 +488,9 @@ function MapView({ name, map, scale, kernel }: { name: string; map: number[]; sc
   );
 }
 
-function Compare({ picture, drawingName, locked, onPreset }: {
+function Compare({ picture, drawingName, onPreset }: {
   picture: Picture;
   drawingName: string;
-  locked: boolean;
   onPreset: (id: string | null) => void;
 }) {
   const id = useId();
@@ -522,15 +514,6 @@ function Compare({ picture, drawingName, locked, onPreset }: {
   function load(kernel: Kernel) {
     setRaw(kernel.map(String));
     setMine([...kernel]);
-  }
-
-  if (locked) {
-    return (
-      <div className="conv-compare" data-locked>
-        <p className="conv-compare__locked">The four maps appear after your prediction.</p>
-        <a className="button conv-unlock" href="#step-predict-title">Make a prediction to unlock the filters</a>
-      </div>
-    );
   }
 
   return (

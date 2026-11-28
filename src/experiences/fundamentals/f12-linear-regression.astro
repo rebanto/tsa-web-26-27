@@ -14,17 +14,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "B has the lower total, even though A hits one dot exactly.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "Two made-up measurements give gaps of +2 cm and −2 cm from a line. What total squared error does the line pay?",
-  options: [
-    { label: "0 cm²", feedback: "Adding signed gaps first makes them cancel. Square each gap before adding." },
-    { label: "4 cm²", feedback: "That is the squared error for one gap. The other gap adds another 4 cm²." },
-    { label: "8 cm²", feedback: "Each gap adds 4 cm², so the total is 8 cm².", correct: true },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="read a fitted line and explain how squared error picks it" hook="Your seedling grew between visits. Can a line estimate how much?">
+<GuidedFundamentals {...Astro.props} {worked} goal="read a fitted line and explain how squared error picks it" hook="Your seedling grew between visits. Can a line estimate how much?">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
+  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} />
 </GuidedFundamentals>

@@ -8,5 +8,5 @@ type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 
 <GuidedShortLesson {...Astro.props} goal="Read a branch height and predict which groups a cut keeps">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <F39HierarchicalClustering slot="figure" client:load lessonId={Astro.props.lesson.id} />
+  <F39HierarchicalClustering slot="figure" client:load />
 </GuidedShortLesson>
