@@ -325,10 +325,10 @@ export function MoralMachine() {
               {domains.map((d) => <li key={d}><KindChip icon={DOMAIN_ICON[d]}>{DOMAIN_NAME[d]}</KindChip></li>)}
             </ul>
             <p className="text-sm text-muted-foreground">No right answers and no score. At the end you get your profile, next to what a 2018 study of millions of decisions found.</p>
-            <Button size="lg" className="w-full sm:w-fit" onClick={() => setPhase("play")}>Start <ArrowRight aria-hidden="true" /></Button>
           </div>
         </div>
         <HowToPlay rules={RULES} />
+        <Button size="lg" className="w-full sm:w-fit" onClick={() => setPhase("play")}>Start <ArrowRight aria-hidden="true" /></Button>
       </div>
     );
   }

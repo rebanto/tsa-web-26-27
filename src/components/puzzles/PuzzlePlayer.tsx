@@ -12,7 +12,7 @@ import { ArrowRight, Lightbulb } from "lucide-react";
 import { Button, buttonVariants } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { cardClass } from "../ui/card";
-import { RulesButton } from "../ui/game-rules";
+import { gameShortcutBlocked, RulesButton } from "../ui/game-rules";
 import { puzzleRules } from "../../core/game-rules";
 import { textClass } from "./fields";
 import { cn } from "@/lib/utils";
@@ -89,7 +89,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
 
   useEffect(() => {
     function handle(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat || event.isComposing || (requestedId && !attempt)) return;
+      if (event.defaultPrevented || event.repeat || event.isComposing || (requestedId && !attempt) || gameShortcutBlocked()) return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target?.closest("dialog, [role='dialog'], header.site-header, footer, nav")) return;
       const action = answerKey(event.key, {

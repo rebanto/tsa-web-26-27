@@ -41,6 +41,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
   }
 
   return <div data-ui className="flex flex-col gap-12 sm:gap-16">
+    <HowToPlay rules={RULES} className="max-w-[42rem]" />
     <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-label="Play a puzzle">
       <div className={cn(cardClass.root, "gap-5")}>
         <div className="flex flex-col gap-2">
@@ -71,7 +72,6 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
         </div>
       </div>
     </section>
-    <HowToPlay rules={RULES} className="max-w-[42rem]" />
     <section className="flex flex-col gap-4" aria-labelledby="pz-library-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="pz-library-heading" className={textClass.block}>All puzzles</h2>

@@ -4,6 +4,7 @@ import { CARDS } from "../src/core/arena/moral";
 import { DUEL_PICKS, DUEL_POOL, DUEL_QUIZ, QUIZ_DECK, TEACH_DECK } from "../src/core/bench/teach-decks";
 import { chapters } from "../src/core/quest";
 import { ROUND_SIZE } from "../src/core/play/round";
+import { MIN_VOTES } from "../src/core/play/crowd";
 import { WARMUP_CARDS } from "../src/components/home/warmup-cards";
 import { duelRules, humanOrAiRules, MAX_STEP_WORDS, moralMachineRules, promptGolfRules, puzzleRules, questRules, teachBobRules, teachOffRules, warmupRules } from "../src/core/game-rules";
 
@@ -13,7 +14,7 @@ const all = {
   moral: moralMachineRules(CARDS.length),
   teach: teachBobRules({ taught: TEACH_DECK.length, tests: QUIZ_DECK.length }),
   teachOff: teachOffRules({ picks: DUEL_PICKS, pool: DUEL_POOL.length, quiz: DUEL_QUIZ.length }),
-  human: humanOrAiRules(ROUND_SIZE),
+  human: humanOrAiRules(ROUND_SIZE, MIN_VOTES),
   puzzles: puzzleRules(),
   quest: questRules(chapters.length),
   golf: promptGolfRules(2),
@@ -30,7 +31,8 @@ describe("game rules", () => {
   }
 
   it("Judge vs. Judge tells the judges when to pass the phone", () => {
-    expect(all.duo.steps.join(" ")).toMatch(/passes the phone/);
+    expect(all.duo.steps[0]).toContain("answers in secret, then passes it over");
+    expect(all.duo.note).toContain("Take turns going first");
     expect(all.duo.steps.join(" ")).toContain(String(GAME_SHAPE.length));
   });
 });
