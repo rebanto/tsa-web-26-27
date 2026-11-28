@@ -6,10 +6,11 @@
  */
 import type { RecordedOutput } from "../../core/contracts/registry";
 import type { TemperatureScan } from "../../core/contracts/temperature-scan";
+import type { TransformerTrace } from "../../core/contracts/transformer-trace";
 
 interface Props {
-  /** A recorded output, or an F5 temperature scan (its `output` is the greedy reply). */
-  output: RecordedOutput | TemperatureScan;
+  /** The recording, including its model and date. */
+  output: RecordedOutput | TemperatureScan | TransformerTrace;
   /** Hide the transcript when the recording is presented as a figure. */
   hideOutput?: boolean;
   /** Keep the complete prompt visible when its wording is part of the example. */
@@ -21,6 +22,7 @@ interface Props {
 }
 const { output, hideOutput = false, showPrompt = false, previewWords, annotations = [] } = Astro.props;
 const scan = "scan" in output ? output : undefined;
+const trace = "trace" in output ? output : undefined;
 const list = (values: readonly number[]) => values.length < 2 ? values.join("") : `${values.slice(0, -1).join(", ")} and ${values.at(-1)}`;
 const words = output.output.split(/\s+/);
 const excerpt = previewWords && words.length > previewWords
@@ -54,8 +56,18 @@ const annotated = annotations.map(({ id, text }) => {
         {"system" in output && output.system && <><dt>System prompt</dt><dd class="mono prov__system">{output.system}</dd></>}
         {!showPrompt && <><dt>Prompt</dt><dd class="mono">{output.prompt}</dd></>}
         <dt>Our edits</dt>
-        <dd>{output.edits.length ? output.edits.join(" ") : "None. This is the output exactly as recorded."}</dd>
-        {output.provenance && (
+        <dd>{output.edits.length ? output.edits.join(" ") : trace ? "None. The figure displays selected parts of the recording." : "None. This is the output exactly as recorded."}</dd>
+        {trace && <>
+          <dt>Model weights (commit)</dt>
+          <dd class="mono">{trace.capture.revision}</dd>
+          <dt>Ran on</dt>
+          <dd>Our own computer, offline: {trace.capture.runtime}.</dd>
+          <dt>Captured at</dt>
+          <dd><time datetime={trace.capture.capturedAt}>{trace.capture.capturedAt}</time></dd>
+          <dt>Vocabulary data SHA-256</dt>
+          <dd class="mono">{trace.capture.sha256}</dd>
+        </>}
+        {"provenance" in output && output.provenance && (
           <>
             <dt>Provider and response</dt>
             <dd class="mono">{output.provenance.provider} · {output.provenance.responseId}</dd>

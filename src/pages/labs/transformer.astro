@@ -1,0 +1,110 @@
+---
+// cspell:ignore vaswani
+import LabPage from "../../components/labs/LabPage.astro";
+import TransformerDiagram from "../../components/labs/TransformerDiagram.astro";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import { buttonVariants } from "../../components/ui/button";
+import { recordedTransformerTrace } from "../../core/recorded";
+import { percentage, tokenLabel } from "../../labs/transformer-math";
+import { stages } from "../../labs/transformer-scene";
+
+const recording = recordedTransformerTrace("gpt2-cabinet");
+const { trace } = recording;
+const last = trace.tokens.length - 1;
+const firstHead = trace.attention[0]!;
+const initialWeights = firstHead.weights[last]!;
+const other = 1 - trace.candidates.reduce((sum, candidate) => sum + candidate.probability, 0);
+---
+
+<LabPage title="Transformer Explorer" description="Follow a real prompt through GPT-2, from token IDs to the next-token draw.">
+  <div class="lab-workbench" data-transformer data-ai-example>
+    <figure class="lab-viewport">
+      <div class="lab-figure-head">
+        <strong class="lab-number">{recording.prompt}</strong>
+        <span class="lab-copy">{recording.model} · {trace.layers} layers</span>
+      </div>
+      <TransformerDiagram weights={initialWeights} count={trace.tokens.length} position={last} />
+      <figcaption class="trace-nav" aria-label="Transformer stages">
+        {stages.map(({ id, label }) => (
+          <button type="button" class="trace-stage" data-stage={id} aria-controls={`trace-panel-${id}`} aria-pressed={id === "attention"} disabled>{label}</button>
+        ))}
+      </figcaption>
+    </figure>
+
+    <section class="lab-controls" aria-label="Inspect the recording">
+      <fieldset disabled data-controls class="lab-form border-0 p-0 m-0" aria-label="Recording details">
+        <div data-position-control>
+          <label for="token-position">Inspect token</label>
+          <select id="token-position" data-position>
+            {trace.tokens.map((token, index) => <option selected={index === last} value={index}>{index + 1}. {tokenLabel(token.text)}</option>)}
+          </select>
+        </div>
+        {stages.map(({ id, label, description, lesson, lessonLabel }) => (
+          <section id={`trace-panel-${id}`} class="trace-panel" data-panel={id} hidden={id !== "attention"}>
+            <h2>{label}</h2>
+            <p class="lab-copy text-sm">{description}</p>
+            {id === "tokens" && <dl class="trace-list lab-number">
+              {trace.tokens.map((token) => <div><dt>{tokenLabel(token.text)}</dt><dd>{token.id}</dd></div>)}
+            </dl>}
+            {(id === "embeddings" || id === "mlp") && <>
+              <p class="lab-copy text-sm">{id === "embeddings" ? "Token embedding" : "Layer 1 MLP output"} · first 8 of {trace.vectorWidth} values</p>
+              <ul class="trace-vector lab-number" aria-label="Vector values">
+                {(id === "embeddings" ? trace.embeddings : trace.mlp)[last]!.map((value) => <li>{value.toFixed(3)}</li>)}
+              </ul>
+            </>}
+            {id === "attention" && <>
+              <div>
+                <label for="attention-head">Attention head</label>
+                <select id="attention-head" data-head>
+                  {trace.attention.map(({ layer, head }, index) => <option value={index}>Layer {layer}, head {head}</option>)}
+                </select>
+              </div>
+              <ul class="trace-weights" aria-label="Attention weights">
+                {trace.tokens.map((token, index) => <li data-weight={index}>
+                  <div><span class="lab-number">{tokenLabel(token.text)}</span><span class="lab-number" data-value>{percentage(initialWeights[index]!)}</span></div>
+                  <span class="trace-track" aria-hidden="true"><span data-bar style={`--amount:${initialWeights[index]! * 100}%`}></span></span>
+                </li>)}
+              </ul>
+            </>}
+            {id === "logits" && <dl class="trace-list lab-number">
+              {trace.candidates.map((candidate) => <div><dt>{tokenLabel(candidate.text)}</dt><dd>{candidate.logit.toFixed(3)}</dd></div>)}
+            </dl>}
+            {id === "probabilities" && <>
+              <div>
+                <label class="lab-field-label" for="temperature">Temperature <span class="lab-number" data-temperature-value>1.00</span></label>
+                <input id="temperature" data-temperature disabled type="range" min="0.2" max="2" step="0.05" value="1" />
+              </div>
+              <ul class="trace-weights" aria-label="Next-token chances">
+                {[...trace.candidates, { id: -1, text: "All others", probability: other }].map((candidate) => <li data-candidate={candidate.id}>
+                  <div><span class={candidate.id < 0 ? undefined : "lab-number"}>{candidate.id < 0 ? candidate.text : tokenLabel(candidate.text)}</span><span class="lab-number" data-value>{percentage(candidate.probability)}</span></div>
+                  <span class="trace-track" aria-hidden="true"><span data-bar style={`--amount:${candidate.probability * 100}%`}></span></span>
+                </li>)}
+              </ul>
+              <button type="button" class={buttonVariants({})} data-draw disabled>Draw next token</button>
+              <p role="status" data-draw-status class="lab-copy text-sm">Loading vocabulary…</p>
+            </>}
+            <a class="lab-lesson text-sm" href={`/fundamentals/${lesson}/`}>{lessonLabel}</a>
+          </section>
+        ))}
+      </fieldset>
+      <p data-status role="status" class="lab-copy text-sm"></p>
+      <noscript><p>Enable JavaScript to select stages, change the attention head, or draw a token.</p></noscript>
+    </section>
+    <script is:inline type="application/json" data-trace set:html={JSON.stringify(trace).replace(/</g, "\\u003c")} />
+  </div>
+
+  <ProvenanceCard output={recording} hideOutput />
+
+  <details class="lab-notes">
+    <summary>How this works</summary>
+    <p>The diagram shows the order of operations. The attention lines show one recorded head at a time.</p>
+    <p>The slider divides all {trace.vocabularySize.toLocaleString("en-US")} recorded scores by temperature. The browser uses softmax and draws from that full distribution.</p>
+    <p><code>␣</code> marks a space within a token. Each draw starts from the same prompt.</p>
+    <p><a href="/references/#gpt2-small">GPT-2 model card</a> · <a href="/references/#vaswani-2017">Attention paper</a></p>
+  </details>
+</LabPage>
+
+<script>
+  import { mountLab } from "../../labs/mount";
+  mountLab("[data-transformer]", () => import("../../labs/transformer-client"));
+</script>
