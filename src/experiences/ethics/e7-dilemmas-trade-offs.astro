@@ -28,6 +28,9 @@ interface Props {
 }
 const { lesson } = Astro.props;
 const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const { figure } = lesson;
+if (figure.composition === "custom") throw new Error("E7 expects a case-fold composition.");
+const composition = figure.composition;
 const [disagree, costs] = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
 
 const filterCaptions = [
@@ -62,7 +65,7 @@ const hiringCaptions = [
 >
   <LessonStep title="A car dilemma, and what people chose" kind="try" id="e7-car" short="Try: the car dilemma" html={disagree?.html}>
     <Stage label={lesson.figure.title}>
-      <CompositionView client:visible composition={lesson.figure.composition} config={lesson.figure.config} />
+      <CompositionView client:visible composition={composition} config={figure.config} />
     </Stage>
   </LessonStep>
 
