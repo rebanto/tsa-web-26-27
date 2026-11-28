@@ -1,16 +1,63 @@
 ---
 /** f21-transformers: the shared short-lesson layout with the toy Transformer pipeline (src/figures/F21Pipeline.tsx). */
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F21Pipeline } from "../../figures/F21Pipeline";
 
-type Props = ComponentProps<typeof ShortLesson>;
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
+
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const { all } = Astro.props;
 const teacher = (mechanism: string) => all.find((l) => l.mechanisms?.some((m) => m === mechanism))?.url;
 const links = { tokens: teacher("tokens"), embeddings: teacher("embeddings"), temperature: teacher("temperature") };
+const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
+  "label": "Worked example: where the verb clue comes from",
+  "rows": [
+    {
+      "label": "Given",
+      "html": "The made-up phrase “the lights by the desk”. The next word should be a verb."
+    },
+    {
+      "label": "Last word alone",
+      "html": "The last position holds <em>desk</em>, a singular noun. Going by <em>desk</em> alone points to <em>is</em>."
+    },
+    {
+      "label": "Attention",
+      "html": "The last position takes in information from earlier positions, including <em>lights</em>, the plural subject."
+    },
+    {
+      "label": "Score",
+      "html": "Now the scores can favor <em>are</em>, which agrees with <em>lights</em>."
+    },
+    {
+      "label": "So",
+      "so": true,
+      "html": "Attention is how one position uses earlier words. The MLP works on each position alone."
+    }
+  ]
+};
+const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
+  "prompt": "In the made-up phrase “the dogs near the gate”, which earlier word should the last position use to choose between bark and barks?",
+  "options": [
+    {
+      "label": "gate",
+      "feedback": "gate is the closest noun, but it isn’t the subject. Going by gate alone gives barks, the slip the toy makes with attention off."
+    },
+    {
+      "label": "dogs",
+      "correct": true,
+      "feedback": "dogs is the plural subject, so the verb is bark. Attention lets the last position reach it."
+    },
+    {
+      "label": "near",
+      "feedback": "near tells where the dogs are, not how many. The verb agrees with the subject, dogs."
+    }
+  ]
+};
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="trace a Transformer’s next-token prediction and explain where earlier words enter it" hook="In “the keys to the cabinet,” what helps the model choose a verb that agrees with “keys”?" wideFigure>
+  <WorkedFlow slot="visual" labels={["Earlier: lights", "Last: desk", "Verb: are"]} caption="Attention lets the last position use the earlier subject before the toy scores the verb." />
   <slot />
   <F21Pipeline slot="figure" client:visible links={links} />
-</ShortLesson>
+</GuidedFundamentals>

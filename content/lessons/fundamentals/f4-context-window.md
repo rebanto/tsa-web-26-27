@@ -65,15 +65,21 @@ sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, gpt-tokenizer]
 terms: [Context window, Token]
 ---
 
+<!-- step: See what fits -->
+
 A [context window](/cheat-sheet/#term-context-window) is the most tokens a model can use at once. Tokens are small pieces of text. In a chat, the window holds pieces of both your messages and its replies. [@jurafsky-martin-slp]
 
 Qwen has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample window holds 45 tokens.
 
+<!-- step: Move the window -->
+
+In a made-up window that holds four tokens, `give | hints | only | now` fills it. Adding `please` drops `give` in this demo’s oldest-first setup. The chat can still display that word. The model receives `hints | only | now | please`.
+
+<!-- step: Send the chat and restore the rule -->
+
 Send the remaining messages one at a time and watch message 1. The whole sample fits at 90 tokens, though a longer chat can fill that window too.
 
 <!-- figure -->
-
-<!-- step: Bring the rule back -->
 
 Our demo drops the oldest tokens first. Crossed-out words stay on your screen after they leave the model’s input.
 

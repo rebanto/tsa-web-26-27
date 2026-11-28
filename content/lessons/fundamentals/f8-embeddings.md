@@ -62,11 +62,19 @@ sources: [jurafsky-martin-slp, mcgillivray-2022-embeddings, qwen25-1-5b-embeddin
 terms: [Embedding, Cosine similarity]
 ---
 
+<!-- step: Turn nearby words into counts -->
+
 Linguist J. R. Firth wrote, “You shall know a word by the company it keeps.” The **distributional hypothesis** says words used in similar places tend to have related meanings. [@mcgillivray-2022-embeddings] [@jurafsky-martin-slp]
 
 The demo counts words that appear near each word. A vector is a list of those counts.
 
 Cosine similarity compares the directions of 2 vectors. A score of 1 means they point the same way. [@jurafsky-martin-slp]
+
+<!-- step: Count the words nearby -->
+
+In our made-up text, “A robin can fly” and “A finch can fly” give both birds the same nearby words. Their count vectors match, so the cosine score is 1. New sentences can change a count row and which row matches it best. [@jurafsky-martin-slp]
+
+<!-- step: Compare word vectors -->
 
 <!-- figure -->
 

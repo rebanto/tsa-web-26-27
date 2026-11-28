@@ -66,14 +66,22 @@ sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016, google-mlcc-bac
 terms: [Backpropagation]
 ---
 
+<!-- step: Find a slope for each weight -->
+
 Gradient descent needs the slope of the loss for every weight. [Backpropagation](/cheat-sheet/#term-backpropagation) starts at the output and works backward to find those slopes. The chain rule says to multiply slopes along the path. [@jurafsky-martin-slp] [@goodfellow-bengio-courville-2016]
 
-<!-- figure -->
+For a weight, multiply the signal coming back into the neuron by the input that weight scales. For the weight from A to the output, use A’s output and the final neuron’s signal. A ReLU that is off passes back 0. [@jurafsky-martin-slp]
+
+<!-- step: Multiply along a path -->
+
+Say a hidden neuron sends 3 to the output and the output sends back a signal of −2. The slope for the connecting weight is 3 × (−2) = −6. That same output signal can be reused for other incoming weights. [@jurafsky-martin-slp]
+
+<!-- step: Follow the backward signal -->
 
 Our network has 2 inputs, 2 ReLU neurons, and one output. The answer is 2. The loss is half the squared difference between the output and 2.
 
 Turn on **Backward** and follow the signal that tells each neuron how the error changes. Move an input until B turns on. Try the **nudge test**, then take one step and watch the loss fall.
 
-For a weight, multiply the signal coming back into the neuron by the input that weight scales. For the weight from A to the output, use A’s output and the final neuron’s signal. A ReLU that is off passes back 0. [@jurafsky-martin-slp]
+<!-- figure -->
 
 The nudge test estimates one slope from 2 runs. Backpropagation finds them all in one backward pass by reusing signals. [@goodfellow-bengio-courville-2016] Gradient descent uses them to move the weights. [@goodfellow-bengio-courville-2016] [@google-mlcc-backpropagation]

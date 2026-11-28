@@ -69,15 +69,23 @@ sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning", Classifier, Log loss]
 ---
 
+<!-- step: Measure a headline -->
+
 Each dot is a sample headline we wrote. The filter never reads the words.
 
 It measures the share of words in ALL CAPS and counts “!” marks. It calls headlines on one side of its line clickbait.
 
 Machine learning uses examples to adjust a model. Here, weights set how much each measurement counts. They start at zero and change in small steps to give the training labels higher chances. [@jurafsky-martin-slp]
 
-<!-- figure -->
+<!-- step: Work a headline through the filter -->
+
+Take our made-up headline “HUGE news!” One of its two words is all caps, and it has one exclamation point. The filter plots it using those two numbers. Flipping a training label leaves the dot where it is and changes what the model is asked to predict for it.
+
+<!-- step: Change what the model learns -->
 
 Flip a dot’s label and watch the line move. Then pick a way to break the training data and run it 20 times. Type a headline to see where it lands.
+
+<!-- figure -->
 
 Test on headlines the model has never seen. It can score well on training headlines and still miss new ones.
 

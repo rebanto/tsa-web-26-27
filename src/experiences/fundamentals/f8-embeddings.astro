@@ -1,13 +1,53 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F8Embeddings } from "../../figures/F8Embeddings";
 import "../../styles/fx-embeddings.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
+  "label": "Worked example: count vectors for three words",
+  "rows": [
+    {
+      "label": "Given",
+      "html": "A made-up text: “A robin can fly. A finch can fly. A fish can swim.”"
+    },
+    {
+      "label": "Count",
+      "html": "For each word, count the words up to two places away in its sentence. <em>robin</em>: a 1, can 1, fly 1. <em>finch</em>: a 1, can 1, fly 1. <em>fish</em>: a 1, can 1, swim 1."
+    },
+    {
+      "label": "Compare",
+      "html": "<em>robin</em> and <em>finch</em> have the same counts, so their cosine is 1. <em>robin</em> and <em>fish</em> share 2 of 3 words: 2 ÷ (√3 × √3) ≈ 0.67."
+    },
+    {
+      "label": "So",
+      "so": true,
+      "html": "Words that appear around the same words get vectors that point the same way."
+    }
+  ]
+};
+const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
+  "prompt": "Add the sentence “A finch can swim.” Does robin still match finch exactly?",
+  "options": [
+    {
+      "label": "Yes, because finch is spelled the same",
+      "feedback": "Spelling never enters the math. Only the counts of nearby words do."
+    },
+    {
+      "label": "No, finch now has a count for swim that robin lacks",
+      "correct": true,
+      "feedback": "finch’s row becomes a 2, can 2, fly 1, swim 1. The directions differ, so the cosine drops to about 0.91."
+    },
+    {
+      "label": "No, finch now matches fish exactly",
+      "feedback": "finch still has fly in its row, and fish doesn’t. They’re closer, but not a match."
+    }
+  ]
+};
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="use nearby words to explain why two vector representations are similar" hook="How could a computer tell that two words have something in common?">
   <Fragment set:html={await Astro.slots.render("default")} />
   <F8Embeddings slot="figure" client:load lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedFundamentals>

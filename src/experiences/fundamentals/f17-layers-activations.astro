@@ -1,13 +1,53 @@
 ---
 /** f17-layers-activations: the shared short-lesson layout with its one figure (src/figures/F17Layers.tsx). */
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F17Layers } from "../../figures/F17Layers";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
+  "label": "Worked example: two sums, with and without ReLU",
+  "rows": [
+    {
+      "label": "Given",
+      "html": "Two made-up neurons in the first layer have sums of −3 and 4."
+    },
+    {
+      "label": "With ReLU",
+      "html": "Negative numbers become 0 and positive ones stay: the next layer gets 0 and 4."
+    },
+    {
+      "label": "No activation",
+      "html": "The next layer gets −3 and 4 as they are."
+    },
+    {
+      "label": "So",
+      "so": true,
+      "html": "The activation changes what the next layer sees. Without one, stacked layers only multiply and add."
+    }
+  ]
+};
+const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
+  "prompt": "A ReLU neuron’s weighted sum is −0.5. What does it pass to the next layer?",
+  "options": [
+    {
+      "label": "−0.5",
+      "feedback": "That’s the sum with no activation. ReLU replaces negative numbers with 0."
+    },
+    {
+      "label": "0.5",
+      "feedback": "ReLU doesn’t flip the sign. It replaces negative numbers with 0."
+    },
+    {
+      "label": "0",
+      "correct": true,
+      "feedback": "ReLU replaces any negative sum with 0."
+    }
+  ]
+};
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="trace numbers through layers and explain how activations can bend a boundary" hook="Watch what happens when one layer passes a negative number to the next." wideFigure>
   <slot />
   <F17Layers slot="figure" client:visible />
-</ShortLesson>
+</GuidedFundamentals>

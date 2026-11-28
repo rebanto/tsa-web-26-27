@@ -80,15 +80,23 @@ sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, qwen25-1-5b-generation-conf
 terms: [Temperature, Token, Hallucination]
 ---
 
+<!-- step: Learn what temperature changes -->
+
+The model scores every possible next token. Temperature divides each score. Softmax then converts the scores into chances. [@jurafsky-martin-slp]
+
+Below 1, score gaps grow. Above 1, gaps shrink and rare tokens gain chance. The order stays the same.
+
+<!-- step: Compare the score gaps -->
+
+Take two made-up scores, 4 and 2. At temperature 2 they become 2 and 1, so the gap drops from 2 to 1. The leader stays ahead. Softmax turns those closer scores into closer chances. [@jurafsky-martin-slp]
+
+<!-- step: Compare recorded token chances -->
+
 Temperature changes how much a model favors its top choice. Move the dial from 0.2 to 1.5. Watch the top bar and “All other tokens.”
 
 Switch to the France prompt and compare. Open the recorded draws to see replies at 0.2 and 1.
 
 <!-- figure -->
-
-The model scores every possible next token. Temperature divides each score. Softmax then converts the scores into chances. [@jurafsky-martin-slp]
-
-Below 1, score gaps grow. Above 1, gaps shrink and rare tokens gain chance. The order stays the same.
 
 At 1.5, “are” still leads with 18%, while all the other tokens together get 72%. A strong favorite like “Paris” stays well ahead.
 

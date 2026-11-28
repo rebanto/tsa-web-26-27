@@ -57,6 +57,8 @@ interface Props {
   checks?: boolean;
   checkTitle?: string;
   checkIntro?: string;
+  /** Require teaching steps in order and answers before the recap. */
+  sequential?: boolean;
   /** "What you learned" lines on the Recap step. Defaults to the goals. */
   recap?: string[];
   takeawayHeading?: string;
@@ -73,6 +75,7 @@ const {
   checks = true,
   checkTitle = "Check what you learned",
   checkIntro,
+  sequential = false,
   recap,
   takeawayHeading,
   title = lesson.title,
@@ -87,6 +90,8 @@ const rootId = `lsteps-${lesson.id}`;
   class="lesson lsteps ui-isolate mx-auto flex w-full max-w-[64rem] flex-col gap-8"
   id={rootId}
   data-lsteps={lesson.id}
+  data-lsteps-sequential={sequential || undefined}
+  data-guided={sequential ? "single" : undefined}
   data-section={lesson.section}
   data-lesson={lesson.id}
   data-check-ids={lesson.checks.map((check) => check.id).join(" ")}
@@ -129,7 +134,7 @@ const rootId = `lsteps-${lesson.id}`;
           <p class="text-sm text-muted-foreground">{checkIntro ?? `${n} ${n === 1 ? "question" : "questions"} on what you just practiced. Right on the first try earns XP. A wrong answer shows why, then you can try again.`}</p>
         </div>
         {Astro.slots.has("before-check") && <div class="prose mx-auto w-full max-w-[42rem]"><slot name="before-check" /></div>}
-        <LessonOutro lesson={lesson} all={all} url={url} previous={previous} next={next} part="checks" />
+        <LessonOutro lesson={lesson} all={all} url={url} previous={previous} next={next} part="checks" guided={sequential} />
       </section>
     )}
 
@@ -149,8 +154,12 @@ const rootId = `lsteps-${lesson.id}`;
 
   <div class="lsteps__nav mx-auto w-full max-w-[42rem]" data-lsteps-nav hidden data-ui>
     <p class="lsteps__gate text-sm text-muted-foreground" data-lsteps-gate hidden>
-      Try it above to continue.
-      <button type="button" class="font-semibold text-primary underline-offset-4 hover:underline" data-lsteps-skip>Skip for now</button>
+      {sequential ? "Save your prediction to open the demo." : (
+        <>
+          Try it above to continue.
+          <button type="button" class="font-semibold text-primary underline-offset-4 hover:underline" data-lsteps-skip>Skip for now</button>
+        </>
+      )}
     </p>
     <p class="text-sm text-muted-foreground" data-lsteps-diagram-note hidden>Use “Show next” in the diagram to continue.</p>
     <div class="flex items-center justify-between gap-3">

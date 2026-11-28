@@ -63,13 +63,21 @@ sources: [palmer-penguins-data, palmer-penguins-release, gorman-penguin-study, s
 terms: [Cluster, Unsupervised learning]
 ---
 
+<!-- step: Group by distance -->
+
 Each dot shows bill and flipper length for one Palmer Penguins bird. [@palmer-penguins-data] We scale both measurements so a step on either axis shows the same amount of spread. [@scikit-learn-standard-scaler]
 
 K-means groups points around a number of centers you choose. Here, k means 3 centers. Each point joins the nearest center. [@scikit-learn-k-means]
 
-<!-- figure -->
+<!-- step: Update one center -->
+
+Say a center at 2 has three made-up points assigned to it: 2, 4 and 9. Their average is (2 + 4 + 9) ÷ 3 = 5. The update moves the center to 5. The next assignment step measures distances from the new center. [@scikit-learn-k-means]
+
+<!-- step: Group penguins by their measurements -->
 
 Pick a starting spot for each center, or keep the defaults. Assign the points, then update each center to the average of its group. Repeat until no penguins switch groups. [@scikit-learn-k-means]
+
+<!-- figure -->
 
 Try a different start and compare the squared distance totals. The demo squares each distance to a center and adds the results. Smaller totals mean tighter groups.
 

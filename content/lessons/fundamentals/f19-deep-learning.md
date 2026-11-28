@@ -61,13 +61,21 @@ sources: [goodfellow-bengio-courville-2016, montufar-2014, telgarsky-2016]
 terms: [Deep learning]
 ---
 
+<!-- step: Build a fold from two neurons -->
+
 [Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] What can a stack of layers do that one layer needs more neurons to do?
 
 Each layer uses 2 ReLU neurons. Together they make a triangle: 0 goes to 0, 0.5 goes to 1, and 1 goes to 0. The next layer folds the result in the same way. [@telgarsky-2016]
 
-<!-- figure -->
+<!-- step: Fold both sides of a triangle -->
+
+The first fold makes one rising line and one falling line. Each crosses the midpoint in height. The next fold bends each of those two lines separately at that point, giving four pieces. [@telgarsky-2016]
+
+<!-- step: Stack more folds -->
 
 Pick 1 to 5 layers and count the straight pieces. Move the slider to follow one input through the layers.
+
+<!-- figure -->
 
 Each fold doubles the pieces. 5 layers with 10 neurons make 32 pieces.
 

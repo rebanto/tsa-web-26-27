@@ -1,14 +1,14 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import F2WebisChart from "../../figures/F2WebisChart.astro";
 import "../../styles/classifier.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="explain how examples shape a classifier and test it on fresh data" hook="What can a filter learn about clickbait from only two measurements?" wideFigure>
   <Fragment set:html={await Astro.slots.render("default")} />
   <Fragment slot="figure">
     <F2ClassifierDemo client:visible />
@@ -17,4 +17,4 @@ type Props = ComponentProps<typeof ShortLesson>;
       <F2WebisChart />
     </details>
   </Fragment>
-</ShortLesson>
+</GuidedFundamentals>
