@@ -4,6 +4,7 @@ import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals
 import { recordedOutput } from "../../core/recorded";
 import { NextTokenFan } from "../../figures/NextTokenFan";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
 import { F1EraTimeline } from "../../components/fundamentals/F1EraTimeline";
 import { F1SwapTest, F1WarmupSort } from "../../components/fundamentals/F1SwapTest";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
@@ -27,10 +28,83 @@ const panels = [
   { id: "worked", title: "Follow three kinds of reply", slot: "worked" },
   { id: "try", title: "Edit a rule and change the examples", slot: "figure" },
 ];
+const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
+  "label": "Worked example: spot a written rule",
+  "rows": [
+    {
+      "label": "Given",
+      "html": "You type “I feel tired.” The reply is “Why do you feel tired?”"
+    },
+    {
+      "label": "Clue",
+      "html": "Your words were copied into a fixed frame: “Why do you feel ___?” Type “I feel happy” and the same frame comes back with <em>happy</em> in the blank."
+    },
+    {
+      "label": "Test",
+      "html": "Edit the frame in the demo and the reply changes at once. No new examples needed."
+    },
+    {
+      "label": "So",
+      "so": true,
+      "html": "A frame that only changes when a person edits it is a written rule. If replies change when the example text changes, they were counted or learned."
+    }
+  ]
+};
+const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
+  "prompt": "Made-up example: a spelling checker flags “teh” because a programmer typed in a list of common typos and their fixes. Which kind is it?",
+  "options": [
+    {
+      "label": "A written rule",
+      "correct": true,
+      "feedback": "A person wrote the list. To change what it flags, someone edits the list."
+    },
+    {
+      "label": "Counted word pairs",
+      "feedback": "It doesn’t count which word follows which. It checks words against a list someone wrote."
+    },
+    {
+      "label": "Numbers learned from examples",
+      "feedback": "Nothing was trained. Its behavior comes from a list a person typed, not from example text."
+    }
+  ]
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="trace a reply to a written rule, a word count, or learned numbers" hook="What clues tell you where a reply came from?" {panels} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="trace a reply to a written rule, a word count, or learned numbers" hook="What clues tell you where a reply came from?" {panels} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
+  <StepDiagram slot="teach-visual" label="One message, three kinds of program" viewBox="0 0 340 256"
+    desc="The message I am cold goes to three programs: a rule someone wrote, counts of word pairs, and numbers learned in training."
+    captions={[
+      "One message, “I am cold.” Three kinds of program could answer it.",
+      "<strong>A rule someone wrote</strong> spots “I am” and copies the rest into a fill-in-the-blank reply. Change the rule and the reply changes.",
+      "<strong>Counts of word pairs</strong> look only at the last word and pick a word that followed it in the example text. Change the examples and the counts change.",
+      "<strong>Numbers learned in training</strong> let a model use the whole message to score every possible next token. Nobody wrote a rule for “cold.”",
+    ]}>
+    <rect class="dg-box dg-box--card" x="100" y="6" width="140" height="36" rx="8" />
+    <text class="dg-label" x="170" y="29" text-anchor="middle">I am cold</text>
+    <path class="dg-line" d="M170 42v8H12v170M12 84h8M12 152h8M12 220h8" />
+    <rect class="dg-box" x="20" y="56" width="312" height="56" rx="8" />
+    <text class="dg-label" x="32" y="78">A rule someone wrote</text>
+    <g data-frame-from="1">
+      <rect class="dg-box dg-box--part" x="20" y="56" width="312" height="56" rx="8" />
+      <text class="dg-label dg-ink-part" x="32" y="78">A rule someone wrote</text>
+      <text class="dg-small" x="32" y="100">Reply: “How long have you been cold?”</text>
+    </g>
+    <rect class="dg-box" x="20" y="124" width="312" height="56" rx="8" />
+    <text class="dg-label" x="32" y="146">Counts of word pairs</text>
+    <g data-frame-from="2">
+      <rect class="dg-box dg-box--part" x="20" y="124" width="312" height="56" rx="8" />
+      <text class="dg-label dg-ink-part" x="32" y="146">Counts of word pairs</text>
+      <text class="dg-small" x="32" y="168">Next: a word that followed “cold” before</text>
+    </g>
+    <rect class="dg-box" x="20" y="192" width="312" height="56" rx="8" />
+    <text class="dg-label" x="32" y="214">Numbers learned in training</text>
+    <g data-frame-from="3">
+      <rect class="dg-box dg-box--part" x="20" y="192" width="312" height="56" rx="8" />
+      <text class="dg-label dg-ink-part" x="32" y="214">Numbers learned in training</text>
+      <text class="dg-small" x="32" y="236">Scores every possible next token</text>
+    </g>
+  </StepDiagram>
   <Fragment slot="worked" set:html={stepHtml(steps, "Follow three kinds of reply")} />
   <Fragment slot="figure">
     <F1EraTimeline client:load corpusText={corpus} corpusLabel={cfg.corpusLabel ?? "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)"}>

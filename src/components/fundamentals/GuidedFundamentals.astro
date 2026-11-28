@@ -3,6 +3,8 @@ import type { ComponentProps } from "astro/types";
 import LessonStep from "../lesson/LessonStep.astro";
 import LessonSteps from "../lesson/LessonSteps.astro";
 import { PredictChoice } from "../lesson/PredictChoice";
+import { StepTry, type StepTryProps } from "../lesson/StepTry";
+import WorkedExample from "../lesson/WorkedExample.astro";
 import { lessonSteps } from "./lesson-parts";
 import "../../styles/short-lesson.css";
 import "../../styles/short-experiment.css";
@@ -21,9 +23,14 @@ interface Props extends Pick<ComponentProps<typeof LessonSteps>, "lesson" | "all
   panels?: Panel[];
   wideFigure?: boolean;
   predictionStep?: string;
+  /** A solved example on the worked step: Given → steps → So. */
+  worked?: ComponentProps<typeof WorkedExample>;
+  /** One practice question with feedback per option, after the worked example. */
+  practice?: StepTryProps;
 }
+// Slots: `teach-visual` (a diagram on the first step), `visual` (on the worked step).
 
-const { lesson, all, url, previous, next, goal, hook, panels, wideFigure = false, predictionStep = "try" } = Astro.props;
+const { lesson, all, url, previous, next, goal, hook, panels, wideFigure = false, predictionStep = "try", worked, practice } = Astro.props;
 const prose = panels ? [] : lessonSteps((await Astro.slots.render("default")) ?? "", lesson);
 const steps = panels ?? prose.map((step, index) => ({
   id: ["teach", "worked", "try"][index]!,
@@ -65,8 +72,16 @@ const kinds = ["learn", "example", "try", "try"] as const;
         ) : slot === "practice-2" && (
           <div class="mx-auto grid w-full min-w-0 gap-4" data-guided-figure={choiceGate ? lesson.id : undefined} data-choice-count={choiceGate || undefined} set:html={rendered} />
         )}
+        {id === "teach" && Astro.slots.has("teach-visual") && <div class="mx-auto w-full max-w-[42rem]"><slot name="teach-visual" /></div>}
         {id === "worked" && Astro.slots.has("visual") && <div class="mx-auto w-full max-w-[42rem]"><slot name="visual" /></div>}
+        {id === "worked" && worked && <div class="mx-auto w-full max-w-[42rem]"><WorkedExample {...worked} /></div>}
         {extension && <div class="mx-auto grid w-full min-w-0 gap-4" set:html={extension} />}
+        {id === "worked" && practice && (
+          <section class="mx-auto grid w-full max-w-[42rem] gap-3" aria-labelledby={`${lesson.id}-your-turn`}>
+            <h3 id={`${lesson.id}-your-turn`} class="text-lg font-semibold">Your turn</h3>
+            <StepTry client:visible {...practice} />
+          </section>
+        )}
         {id === "teach" && (
           <noscript><p class="mx-auto w-full max-w-[42rem] text-sm text-muted-foreground">Turn on JavaScript to try the figures and answer the checks.</p></noscript>
         )}

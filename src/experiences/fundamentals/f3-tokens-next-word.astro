@@ -37,9 +37,57 @@ const panels = [
   { id: "try", title: "Compare languages", slot: "figure" },
   { id: "try-more", title: "Score and check a reply", slot: "practice-2" },
 ];
+const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
+  "label": "Worked example: one word through the loop",
+  "rows": [
+    {
+      "label": "Given",
+      "html": "The word “unfair” in a prompt."
+    },
+    {
+      "label": "Split",
+      "html": "A tokenizer might cut it into two pieces: <em>un</em> and <em>fair</em>."
+    },
+    {
+      "label": "Number",
+      "html": "Each piece gets an ID number from the tokenizer’s list. The model works with the numbers, not the letters."
+    },
+    {
+      "label": "Predict",
+      "html": "The model scores every possible next piece, and one is picked."
+    },
+    {
+      "label": "Repeat",
+      "html": "The picked piece is added to the input. Then the model scores the next piece again."
+    },
+    {
+      "label": "So",
+      "so": true,
+      "html": "A reply is built one piece at a time, and each new piece becomes part of the input."
+    }
+  ]
+};
+const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
+  "prompt": "Made-up example: a model has written “The cat sat on the” and picks “ mat”. What does it score next?",
+  "options": [
+    {
+      "label": "The same piece again, since the input didn’t change",
+      "feedback": "The input did change: “ mat” was added to it. Each pick feeds back in."
+    },
+    {
+      "label": "Nothing. A model picks a whole reply at once",
+      "feedback": "Models write one piece at a time. After each pick, they score the next piece."
+    },
+    {
+      "label": "The piece after “The cat sat on the mat”",
+      "correct": true,
+      "feedback": "The picked piece joins the input, so the next scores use all of the text so far."
+    }
+  ]
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="follow how a model splits text and writes a reply one piece at a time" hook="Zoom in on the pieces a model uses to write a sentence." {panels} predictionStep="try-more" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="follow how a model splits text and writes a reply one piece at a time" hook="Zoom in on the pieces a model uses to write a sentence." {panels} predictionStep="try-more" wideFigure>
   <WorkedFlow slot="visual" labels={["Split text", "Assign IDs", "Predict"]} caption="Token pieces become IDs. A predicted piece joins the input for the next prediction." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="worked" set:html={stepHtml(steps, "Follow one piece of text")} />

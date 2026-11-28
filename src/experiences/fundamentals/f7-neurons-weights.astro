@@ -17,9 +17,49 @@ const panels = [
   { id: "try", title: "Tune a neuron", slot: "figure" },
   { id: "try-more", title: "See where one line falls short", slot: "practice-2" },
 ];
+const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
+  "label": "Worked example: one input, two weights",
+  "rows": [
+    {
+      "label": "Given",
+      "html": "A made-up neuron with one input, x = −2, and a bias of 0."
+    },
+    {
+      "label": "Weight 1",
+      "html": "Sum: −2 × 1 = −2. Sigmoid turns −2 into about 0.12."
+    },
+    {
+      "label": "Weight 3",
+      "html": "Sum: −2 × 3 = −6. Sigmoid turns −6 into about 0.002."
+    },
+    {
+      "label": "So",
+      "so": true,
+      "html": "With a negative input, a bigger weight makes the sum more negative, so the output drops toward 0."
+    }
+  ]
+};
+const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
+  "prompt": "Made-up neuron: input 2, weight 0.5, bias −1. What is the sum before sigmoid?",
+  "options": [
+    {
+      "label": "1",
+      "feedback": "That’s input × weight. Add the bias too: 1 + (−1) = 0."
+    },
+    {
+      "label": "0",
+      "correct": true,
+      "feedback": "2 × 0.5 = 1, then 1 + (−1) = 0. Sigmoid turns 0 into 0.5, right on the line."
+    },
+    {
+      "label": "1.5",
+      "feedback": "Multiply the input by the weight (2 × 0.5 = 1) instead of adding them. Then add the bias."
+    }
+  ]
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="predict how a weight changes a neuron’s output and how a learning rate changes its steps" hook="Start with one point and see what a single weight can change." {panels} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="predict how a weight changes a neuron’s output and how a learning rate changes its steps" hook="Start with one point and see what a single weight can change." {panels} wideFigure>
   <WorkedFlow slot="visual" labels={["Input × weight", "Add the bias", "Apply sigmoid"]} caption="Multiply each input by its own weight, add those products and the bias, then apply sigmoid." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="worked" set:html={stepHtml(steps, "Multiply before you add")} />
