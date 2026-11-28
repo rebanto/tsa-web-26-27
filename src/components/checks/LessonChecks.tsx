@@ -133,7 +133,11 @@ export function LessonChecks({ lessonId, section, checks, sources = {}, guided =
       return;
     }
     if (guided && article) article.dispatchEvent(new Event("syw:show-recap"));
-    else document.getElementById(`takeaway-${lessonId}`)?.focus();
+    else {
+      // Inside LessonSteps the takeaway sits on the Recap step: open it first.
+      document.dispatchEvent(new CustomEvent("syw:reveal", { detail: { id: `takeaway-${lessonId}` } }));
+      document.getElementById(`takeaway-${lessonId}`)?.focus();
+    }
   };
 
   return (

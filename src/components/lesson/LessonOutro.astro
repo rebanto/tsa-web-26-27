@@ -41,9 +41,16 @@ interface Props {
   checks?: boolean;
   /** Heading for the takeaway card. */
   takeawayHeading?: string;
+  /**
+   * Which part to render. "all" (default): checks → takeaway → up next.
+   * LessonSteps renders "checks" in its Check step and "end" in its Recap step.
+   */
+  part?: "all" | "checks" | "end";
 }
-const { lesson, all, url, previous, next, heading = "Check yourself", intro, checks = true, takeawayHeading } = Astro.props;
-const showChecks = checks && lesson.checks.length > 0;
+const { lesson, all, url, previous, next, heading = "Check yourself", intro, checks = true, takeawayHeading, part = "all" } = Astro.props;
+const showChecks = checks && lesson.checks.length > 0 && part !== "end";
+const showEnd = part !== "checks";
+const showHeading = part === "all";
 const n = lesson.checks.length;
 const headingId = `${lesson.id}-end-title`;
 const sectionName = SECTION_INFO[lesson.section].name;
@@ -51,21 +58,23 @@ const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName}
 const questLesson = chapters.some(({ lessonId }) => lessonId === lesson.id);
 ---
 
-<section class="lesson-outro ui-isolate mx-auto mt-16 flex w-full max-w-[42rem] flex-col gap-10 sm:mt-20" aria-label="End of lesson" id="lesson-checks">
+<section class:list={["lesson-outro ui-isolate mx-auto flex w-full max-w-[42rem] flex-col gap-10", part === "all" && "mt-16 sm:mt-20"]} aria-label={part === "checks" ? "Checks" : "End of lesson"} id={part === "end" ? `lesson-end-${lesson.id}` : "lesson-checks"}>
   {showChecks && (
     <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-1" data-ui>
+      {showHeading && <div class="flex flex-col gap-1" data-ui>
         <h2 id={headingId} class="font-display text-3xl font-bold tracking-[-0.03em] text-foreground">{heading}</h2>
         <p class="text-sm text-muted-foreground">
           {intro ?? `${n} quick ${n === 1 ? "question" : "questions"}. Right on the first try earns XP.`}
         </p>
-      </div>
+      </div>}
       {Astro.slots.has("default") && <div class="prose"><slot /></div>}
       <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSourcesFor(lesson)} />
     </div>
   )}
 
-  <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={showChecks || undefined} tabindex="-1">
+  {showEnd && (
+  <>
+  <div class="lesson__takeaway lesson-step" id={`takeaway-${lesson.id}`} data-upcoming={(checks && lesson.checks.length > 0) || undefined} tabindex="-1">
     <TakeawayCard takeaway={lesson.takeaway} heading={takeawayHeading} />
   </div>
 
@@ -116,6 +125,8 @@ const questLesson = chapters.some(({ lessonId }) => lessonId === lesson.id);
       </a>
     </p>
   </div>
+  </>
+  )}
 </section>
 
 <script>

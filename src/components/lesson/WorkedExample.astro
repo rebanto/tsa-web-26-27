@@ -1,0 +1,29 @@
+---
+/**
+ * WorkedExample: a solved example before practice (Given → Work → So).
+ * Rows are { label, html }; mark the conclusion with `so: true`.
+ *
+ *   <WorkedExample label="Worked example: checking a citation" rows={[
+ *     { label: "Given", html: "…" }, { label: "Step 1", html: "…" }, { label: "So", html: "…", so: true },
+ *   ]} />
+ */
+interface Row {
+  label: string;
+  html: string;
+  so?: boolean;
+}
+interface Props {
+  label: string;
+  rows: Row[];
+}
+const { label, rows } = Astro.props;
+---
+
+<section class="worked lstep__col" aria-label={label} data-ui>
+  {rows.map((row) => (
+    <div class:list={["worked__row", { "worked__row--so": row.so }]}>
+      <p class="worked__label">{row.label}</p>
+      <p class="worked__body" set:html={row.html} />
+    </div>
+  ))}
+</section>

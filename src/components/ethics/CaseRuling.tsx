@@ -47,6 +47,8 @@ export function CaseRuling({ lessonId, section, checks, allCheckIds, sources = {
   const goNext = (index: number) => {
     const cards = root.current?.querySelectorAll<HTMLElement>(".case-ruling");
     const following = cards?.[index + 1];
+    // Inside LessonSteps the target may sit on a later step: open it first.
+    if (!following && nextTarget) document.dispatchEvent(new CustomEvent("syw:reveal", { detail: { id: nextTarget } }));
     const target = following ?? (nextTarget ? document.getElementById(nextTarget) : null);
     if (!target) return;
     target.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

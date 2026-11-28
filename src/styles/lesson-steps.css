@@ -1,0 +1,492 @@
+/* LessonSteps shell (src/components/lesson/LessonSteps.astro). Tokens only. */
+/* Same layer order as Tailwind, in case this file loads before global.css. */
+@layer theme, base, components, utilities;
+
+/* In the components layer so `.ui-isolate [data-ui]` (components.css) rolls back to these. */
+@layer components {
+
+/* Before the script runs (inline flag set during parse), show only the first
+ * step so the page doesn't collapse after load. */
+[data-lsteps-js]:not([data-lsteps-enhanced]) [data-lsteps-steps] > [data-lstep] ~ [data-lstep] {
+  display: none;
+}
+[data-lstep][hidden] {
+  display: none !important;
+}
+
+.lstep {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  scroll-margin-top: 6rem;
+}
+[data-lsteps-enhanced] .lstep[data-lstep-current] {
+  animation: lstep-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes lstep-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.lstep__title:focus {
+  outline: none;
+}
+.lstep__title:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* A prose or figure column inside a step's slot. */
+.lstep__col {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 42rem;
+}
+
+.lsteps__goal-item {
+  position: relative;
+  padding-left: 1.25rem;
+}
+.lsteps__goal-item::before {
+  content: "";
+  position: absolute;
+  left: 0.1rem;
+  top: 0.55em;
+  width: 0.55rem;
+  height: 0.3rem;
+  border-left: 2px solid var(--section);
+  border-bottom: 2px solid var(--section);
+  transform: rotate(-45deg);
+}
+
+/* Progress: "Step N of M", a thin part-colored bar, and the step list. */
+.lsteps__bar {
+  position: sticky;
+  top: var(--header-h, 3.75rem);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(12px);
+}
+.lsteps__bar-title {
+  overflow-wrap: anywhere;
+}
+.lsteps__track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.lsteps__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.lsteps__menu {
+  position: relative;
+  flex-shrink: 0;
+}
+.lsteps__menu > summary {
+  list-style: none;
+}
+.lsteps__menu > summary::-webkit-details-marker {
+  display: none;
+}
+.lsteps__menu > summary::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: 0.25rem;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.lsteps__menu[open] > summary::after {
+  transform: translateY(1px) rotate(225deg);
+}
+.lsteps__menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: min(18rem, calc(100vw - 2rem));
+  padding: 0.375rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+  counter-reset: lstep;
+}
+.lsteps__menu-list li {
+  counter-increment: lstep;
+}
+.lsteps__menu-item {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.5rem;
+  text-align: left;
+  font-size: 0.875rem;
+  color: var(--foreground);
+}
+.lsteps__menu-item::before {
+  content: counter(lstep) ".";
+  min-width: 1.25rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.lsteps__menu-item:hover:not(:disabled) {
+  background: var(--subtle);
+}
+.lsteps__menu-item[aria-current="step"] {
+  background: var(--section-wash);
+  font-weight: 600;
+}
+.lsteps__menu-item:disabled {
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+}
+.lsteps__menu-item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.lsteps__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.lsteps__nav[hidden],
+.lsteps__bar[hidden] {
+  display: none;
+}
+.lsteps__next[data-quiet] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.lsteps__next[data-quiet]:hover {
+  background: var(--subtle);
+}
+.lsteps__next[hidden] {
+  display: none;
+}
+.lsteps__gate[hidden] {
+  display: none;
+}
+
+/* The checks and the end, inside their steps: no extra top margin. */
+.lstep .lesson-outro {
+  margin-top: 0;
+}
+
+/* ---------- StepTry: practice with instant, re-teaching feedback ---------- */
+.step-try {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.step-try__prompt {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+.step-try__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.step-try__option {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.625rem;
+  text-align: left;
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  transition: background-color 120ms, box-shadow 120ms, scale 120ms;
+}
+.step-try__option:hover:not(:disabled) {
+  background: var(--subtle);
+}
+.step-try__option:active:not(:disabled) {
+  scale: 0.99;
+}
+.step-try__option:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.step-try__option[data-result="right"] {
+  background: var(--ok-wash);
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+.step-try__option[data-result="wrong"] {
+  background: var(--bad-wash);
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+.step-try__mark {
+  flex-shrink: 0;
+  width: 1.25rem;
+  font-weight: 700;
+}
+.step-try__option[data-result="right"] .step-try__mark {
+  color: var(--ok);
+}
+.step-try__option[data-result="wrong"] .step-try__mark {
+  color: var(--bad);
+}
+.step-try__feedback {
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.step-try__feedback[data-result="right"] {
+  background: var(--ok-wash);
+}
+.step-try__feedback[data-result="wrong"] {
+  background: var(--muted);
+}
+.step-try__feedback strong {
+  font-weight: 700;
+}
+.step-try__hint {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+/* ---------- StepDiagram: a hand-made SVG that steps through frames ---------- */
+.step-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.875rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 640px) {
+  .step-diagram {
+    padding: 1.25rem 1.5rem;
+  }
+}
+.step-diagram > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.step-diagram > svg text {
+  font-family: var(--font-text);
+  fill: var(--foreground);
+}
+.step-diagram [data-frame-from] {
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-frames-enhanced] [data-frame-off] {
+  opacity: 0;
+  visibility: hidden;
+}
+.step-diagram__caption {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--foreground);
+  min-height: 3em;
+}
+.step-diagram__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.step-diagram__controls[hidden] {
+  display: none;
+}
+.step-diagram__count {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+/* Without the script, every caption shows (a numbered list). */
+.step-diagram:not([data-frames-enhanced]) [data-frame-caption][hidden] {
+  display: block;
+}
+
+/* Diagram drawing helpers: use these classes inside the SVG. */
+.dg-box {
+  fill: var(--muted);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.dg-box--part {
+  fill: var(--section-wash);
+  stroke: var(--section);
+  stroke-width: 1.5;
+}
+.dg-box--card {
+  fill: var(--card);
+  stroke: var(--border-strong);
+}
+.dg-box--bad {
+  fill: var(--bad-wash);
+  stroke: var(--bad);
+  stroke-width: 1.5;
+}
+.dg-box--ok {
+  fill: var(--ok-wash);
+  stroke: var(--ok);
+  stroke-width: 1.5;
+}
+.dg-line {
+  fill: none;
+  stroke: var(--muted-foreground);
+  stroke-width: 1.5;
+}
+.dg-line--part {
+  fill: none;
+  stroke: var(--section);
+  stroke-width: 2;
+}
+.dg-line--bad {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 2;
+}
+.dg-fill-part {
+  fill: var(--section);
+}
+.dg-fill-muted {
+  fill: var(--muted-foreground);
+}
+.dg-fill-bad {
+  fill: var(--bad);
+}
+.dg-fill-ok {
+  fill: var(--ok);
+}
+.step-diagram svg .dg-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.step-diagram svg .dg-small {
+  font-size: 13px;
+  fill: var(--muted-foreground);
+}
+.step-diagram svg .dg-ink-part {
+  fill: var(--section-ink);
+}
+.step-diagram svg .dg-ink-bad {
+  fill: var(--bad);
+}
+.step-diagram svg .dg-ink-ok {
+  fill: var(--ok);
+}
+.step-diagram svg .dg-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* ---------- WorkedExample ---------- */
+.worked {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.worked__row {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+.worked__row:first-child {
+  border-top: 0;
+}
+@media (min-width: 640px) {
+  .worked__row {
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+  }
+}
+.worked__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--section-ink);
+}
+.worked__body {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+.worked__row--so {
+  background: var(--section-wash);
+}
+.worked__row--so .worked__body {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lsteps-enhanced] .lstep[data-lstep-current] {
+    animation: none;
+  }
+  .lsteps__fill,
+  .step-diagram [data-frame-from] {
+    transition: none;
+  }
+}
+
+}
+
+/* Source notes inside step cards (diagram captions, worked examples, StepTry)
+ * stay tap-to-open at every width: a card has no margin for the note to sit in.
+ * Outside the layer and specific on purpose, to beat components.css and .ui-isolate. */
+@media (min-width: 1100px) {
+  :is(.step-diagram.step-diagram.step-diagram, .worked.worked.worked) .source-note__toggle {
+    display: inline-block;
+  }
+  :is(.step-diagram.step-diagram.step-diagram, .worked.worked.worked) .source-note__marker {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  :is(.step-diagram.step-diagram.step-diagram, .worked.worked.worked) .source-note__marker::after {
+    content: "";
+  }
+  :is(.step-diagram.step-diagram.step-diagram, .worked.worked.worked) .source-note__body {
+    display: none;
+    float: none;
+    width: auto;
+    margin: var(--space-2) 0;
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--accent);
+    background: var(--paper-raised);
+  }
+  :is(.step-diagram.step-diagram.step-diagram, .worked.worked.worked) .source-note__toggle:checked ~ .source-note__body {
+    display: block;
+  }
+}
