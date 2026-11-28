@@ -1,11 +1,84 @@
 ---
-/** Placeholder until the Labs pull request replaces this page. */
+// cspell:ignore plddt
+/**
+ * Labs index. Each card is listed only when its page is on this build, so
+ * labs built on other branches can add themselves to `LABS` without breaking
+ * links. The small pictures are real data, drawn at build time.
+ */
+import { ArrowRight, Box, Mountain, Network } from "lucide-react";
 import Base from "../../layouts/Base.astro";
----
+import { MODELS, top } from "../../labs/models/data";
+import { CAREERS } from "../../labs/careers/careers";
+import { band } from "../../labs/ai-x/ProteinExplorer";
+import snapshot from "../../labs/ai-x/alphafold-snapshot.json";
+import { textClass } from "../../components/puzzles/fields";
+import "../../labs/labs.css";
 
-<Base title="Labs">
-  <header data-ui class="flex flex-col gap-3 py-6">
-    <h1 class="text-5xl leading-none font-bold tracking-[-0.04em] sm:text-7xl">Labs</h1>
-    <p class="text-lg text-muted-foreground">Explore how lessons and concepts connect in <a href="/labs/brain/" class="text-primary underline underline-offset-4">Second brain</a>.</p>
-  </header>
+const pages = Object.keys(import.meta.glob("/src/pages/labs/**/*.astro"));
+const exists = (path: string) => {
+  const base = `/src/pages${path.replace(/\/$/, "")}`;
+  return pages.includes(`${base}.astro`) || pages.includes(`${base}/index.astro`);
+};
+
+const LABS = [
+  { path: "/labs/models/", title: "Model Explorer", text: `${MODELS.length} current AI models on score, price, speed and context. Pick one for your task.`, art: "models" },
+  { path: "/labs/ai-x/", title: "AI + X", text: "AI in other fields, led by a life sciences deep dive with real AlphaFold proteins.", art: "proteins" },
+  { path: "/labs/careers/", title: "Careers", text: `${CAREERS.length} jobs AI is changing, with BLS pay, outlook and how to start.`, art: "careers" },
+  { path: "/labs/transformer/", title: "Transformer Explorer", text: "Follow a real prompt from tokens through attention to the next word.", art: "icon-box" },
+  { path: "/labs/gradient/", title: "Gradient landscape", text: "Roll down a 3D loss surface and change how a model learns.", art: "icon-mountain" },
+  { path: "/labs/brain/", title: "Second brain", text: "Explore the links between lessons, concepts and sources.", art: "icon-network" },
+].filter((l) => exists(l.path));
+
+// Mini scatter: price (log) vs score, the same data as the Model Explorer.
+const lx = (v: number) => 8 + ((Math.log10(v) - Math.log10(0.08)) / (Math.log10(10) - Math.log10(0.08))) * 224;
+const ly = (v: number) => 92 - (v / 70) * 84;
+const p53 = snapshot.find((p) => p.accession === "P04637")!;
+const growth = CAREERS.toSorted((a, b) => b.growth - a.growth);
+---
+<Base title="Labs" description="Interactive labs: compare AI models, explore AI in the life sciences and other fields, and see careers AI is changing."
+  runningHead={{ full: "Labs · Interactive explorers", short: "Labs" }}>
+  <div data-ui class="flex flex-col gap-10 sm:gap-14">
+    <header class="flex flex-col gap-3">
+      <h1 class={textClass.pageTitle}>Labs</h1>
+      <p class={textClass.lead}>Bigger explorers built on real data. Every number is dated and links to its source.</p>
+    </header>
+
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {LABS.map((l) => (
+        <li class="group relative flex flex-col overflow-hidden rounded-2xl bg-card shadow-card transition-shadow duration-[120ms] hover:shadow-[0_0_0_1px_var(--border-strong)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring">
+          <div class="labs-viz flex h-36 items-center justify-center bg-muted px-5" aria-hidden="true">
+            {l.art === "models" && (
+              <svg viewBox="0 0 240 100" class="h-full w-full">
+                {[20, 40, 60].map((t) => <line x1="8" x2="232" y1={ly(t)} y2={ly(t)} class="stroke-border" stroke-width="1" />)}
+                {MODELS.map((m) => m.open
+                  ? <rect x={lx(m.input) - 4} y={ly(top(m).index) - 4} width="8" height="8" transform={`rotate(45 ${lx(m.input)} ${ly(top(m).index)})`} class="labs-viz__b labs-viz__mark" />
+                  : <circle cx={lx(m.input)} cy={ly(top(m).index)} r="4.5" class="labs-viz__a labs-viz__mark" />)}
+              </svg>
+            )}
+            {l.art === "proteins" && (
+              <svg viewBox={`0 0 ${p53.plddt.length} 60`} preserveAspectRatio="none" class="af-trace h-16 w-full rounded-md">
+                {p53.plddt.map((v, i) => <rect x={i} y={60 - (v / 100) * 60} width="1.05" height={(v / 100) * 60} class={`af-${band(v).key}`} />)}
+              </svg>
+            )}
+            {l.art === "careers" && (
+              <svg viewBox={`0 0 ${growth.length * 14} 100`} class="h-full w-full">
+                <line x1="0" x2={growth.length * 14} y1="70" y2="70" class="stroke-border" stroke-width="1" />
+                {growth.map((c, i) => (
+                  <rect x={i * 14 + 3} width="8" rx="2" y={c.growth >= 0 ? 70 - c.growth * 1.7 : 70} height={Math.max(Math.abs(c.growth) * 1.7, 1.5)} class={`labs-viz__bar ${c.growth >= 0 ? "labs-viz__a" : "labs-viz__b"}`} />
+                ))}
+              </svg>
+            )}
+            {l.art === "icon-box" && <Box className="size-12 text-muted-foreground" strokeWidth={1.5} />}
+            {l.art === "icon-mountain" && <Mountain className="size-12 text-muted-foreground" strokeWidth={1.5} />}
+            {l.art === "icon-network" && <Network className="size-12 text-muted-foreground" strokeWidth={1.5} />}
+          </div>
+          <div class="flex flex-1 flex-col gap-2 p-5">
+            <h2 class="text-lg font-semibold text-foreground"><a href={l.path} class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']">{l.title}</a></h2>
+            <p class="text-sm leading-relaxed text-muted-foreground">{l.text}</p>
+            <ArrowRight className="mt-auto size-4 self-end text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
 </Base>

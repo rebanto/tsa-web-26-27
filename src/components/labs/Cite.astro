@@ -1,0 +1,8 @@
+---
+/** A numbered link to this page's source list: put it straight after the claim. */
+import type { PageRefs } from "../../labs/refs";
+interface Props { refs: PageRefs; id: string }
+const { refs, id } = Astro.props;
+const n = refs.n(id);
+---
+<sup class="ml-0.5"><a href={`#ref-${id}`} class="font-semibold text-primary no-underline hover:underline" aria-label={`Source ${n}`}>[{n}]</a></sup>
