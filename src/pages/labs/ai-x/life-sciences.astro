@@ -1,0 +1,105 @@
+---
+// cspell:ignore interactives kyte Kyte
+/**
+ * AI + Life sciences (CS + Bio): proteins, DNA, medicines and screening, each
+ * cited, with two real-data interactives: the AlphaFold protein explorer and
+ * the screening math.
+ */
+import { Dna, FlaskConical, ScanEye, Shapes } from "lucide-react";
+import Base from "../../../layouts/Base.astro";
+import { field } from "../../../labs/ai-x/fields";
+import { CAREERS, blsSource } from "../../../labs/careers/careers";
+import { citedIds } from "../../../labs/cited";
+import { pageRefs } from "../../../labs/refs";
+import CitedText from "../../../components/labs/CitedText.astro";
+import Cite from "../../../components/labs/Cite.astro";
+import LabSources from "../../../components/labs/LabSources.astro";
+import Related from "../../../components/labs/Related.astro";
+import ProteinExplorer from "../../../labs/ai-x/ProteinExplorer";
+import ScreeningMath from "../../../labs/ai-x/ScreeningMath";
+import { textClass } from "../../../components/puzzles/fields";
+
+const f = field("life-sciences")!;
+const careers = f.careers.map((id) => CAREERS.find((c) => c.id === id)!);
+const refs = pageRefs([
+  ...citedIds(f.sections.flatMap((s) => s.paras)),
+  "kyte-doolittle-scale",
+  ...citedIds(f.checks),
+  ...careers.map(blsSource),
+]);
+const icons = [Shapes, Dna, FlaskConical, ScanEye];
+const ids = ["fx-protein", "fx-dna", "fx-drugs", "fx-screen"];
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const pct = (n: number) => (n > 0 ? `+${n}%` : n < 0 ? `−${Math.abs(n)}%` : "0%");
+---
+<Base title="AI + Life sciences" description={f.lead} runningHead={{ full: "Labs · AI + Life sciences", short: "Life sciences" }}>
+  <div data-ui class="flex flex-col gap-14 sm:gap-20">
+    <header class="flex flex-col gap-5">
+      <nav aria-label="Breadcrumb" class="flex gap-2 text-sm font-semibold text-muted-foreground">
+        <a href="/labs/" class="no-underline hover:text-foreground">Labs</a><span aria-hidden="true">/</span><a href="/labs/ai-x/" class="no-underline hover:text-foreground">AI + X</a>
+      </nav>
+      <h1 class={textClass.pageTitle}>AI + Life sciences</h1>
+      <p class={textClass.lead}>{f.lead}</p>
+      <ol class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {f.sections.map((s, i) => {
+          const Icon = icons[i]!;
+          return (
+            <li>
+              <a href={`#${ids[i]}`} class="flex h-full min-h-14 items-center gap-3 rounded-xl bg-card px-4 py-3 text-sm font-semibold text-foreground no-underline shadow-card transition-shadow duration-[120ms] hover:shadow-[0_0_0_1px_var(--border-strong)]">
+                <Icon className="size-5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />{s.heading}
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </header>
+
+    {f.sections.map((s, k) => (
+      <section id={ids[k]} class="flex scroll-mt-24 flex-col gap-5" aria-labelledby={`${ids[k]}-title`}>
+        <div class="flex max-w-[42rem] flex-col gap-3">
+          <p class="text-sm font-semibold tabular-nums text-muted-foreground">{k + 1} of {f.sections.length}</p>
+          <h2 id={`${ids[k]}-title`} class="text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl">{s.heading}</h2>
+          {s.paras.map((p) => <p class="text-base leading-relaxed text-foreground"><CitedText refs={refs} text={p} /></p>)}
+        </div>
+        {s.widget === "protein" && (
+          <div class="flex flex-col gap-2">
+            <ProteinExplorer client:visible />
+            <noscript><p class={textClass.meta}>The static view shows p53. Enable JavaScript to turn it or explore another protein.</p></noscript>
+            <p class={textClass.meta}>Each point averages the Kyte–Doolittle score of up to 9 neighboring building blocks.<Cite refs={refs} id="kyte-doolittle-scale" /> Above the line means water-avoiding. Snapshot downloaded from the AlphaFold database on Nov 27, 2026.</p>
+          </div>
+        )}
+        {s.widget === "screening" && <ScreeningMath client:visible />}
+      </section>
+    ))}
+
+    <section class="flex max-w-[42rem] flex-col gap-3" aria-labelledby="fx-check-title">
+      <h2 id="fx-check-title" class={textClass.block}>What people still check</h2>
+      <ul class="flex flex-col gap-2">
+        {f.checks.map((c) => (
+          <li class="flex gap-3 rounded-lg bg-muted p-4 text-base text-foreground">
+            <span class="font-bold text-muted-foreground" aria-hidden="true">✓</span><span><CitedText refs={refs} text={c} /></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-4" aria-labelledby="fx-path-title">
+      <h2 id="fx-path-title" class={textClass.block}>Your path into it</h2>
+      <ul class="flex flex-wrap gap-2" aria-label="Skills to learn">
+        {f.skills.map((s) => <li class="rounded-full bg-muted px-4 py-2 text-sm font-semibold text-foreground">{s}</li>)}
+      </ul>
+      <ul class="grid gap-3 sm:grid-cols-3">
+        {careers.map((c) => (
+          <li class="relative flex flex-col gap-1 rounded-xl bg-card p-5 shadow-card">
+            <a href={`/labs/careers/#cr-${c.id}`} class="font-semibold text-foreground no-underline after:absolute after:inset-0 after:content-['']">{c.name}</a>
+            <span class="text-sm tabular-nums text-muted-foreground">{usd(c.pay)} median · {pct(c.growth)} jobs by 2035</span>
+            <span class="relative z-10 text-xs text-muted-foreground">BLS<Cite refs={refs} id={blsSource(c)} /></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <Related ids={f.lessons} />
+    <LabSources refs={refs} />
+  </div>
+</Base>

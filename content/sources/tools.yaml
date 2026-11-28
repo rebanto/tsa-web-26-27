@@ -475,7 +475,7 @@
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8371605/
   accessed: "2026-11-27"
   checkedOn: "2026-11-27"
-  usedIn: [t6-ai-in-your-field]
+  usedIn: [t6-ai-in-your-field, labs-ai-x, labs-careers]
   verified: true
   note: "The abstract and Main describe prediction of 3D protein structure from sequence, training from Protein Data Bank data and evaluation against structures solved experimentally. Independent re-check by Claude (reviewer agent, did not draft T6–T8 or E7), 2026-11-27: matched “based solely on its amino acid sequence”, “train to high accuracy using only supervised learning on PDB data” and the Fig. 1 comparison “with the true (experimental) structure”."
 
@@ -489,7 +489,7 @@
   url: https://www.accessdata.fda.gov/cdrh_docs/reviews/DEN180001.pdf
   accessed: "2026-11-27"
   checkedOn: "2026-11-27"
-  usedIn: [t6-ai-in-your-field]
+  usedIn: [t6-ai-in-your-field, labs-ai-x]
   verified: true
   note: "Indications for Use and Limitations describe which adults the retinal image screen applies to and say a positive screen calls for referral to an eye-care provider. Independent re-check by Claude (reviewer agent, did not draft T6–T8 or E7), 2026-11-27: matched Indications for Use (“adults diagnosed with diabetes who have not been previously diagnosed with diabetic retinopathy”) and the warning that patients whose output indicates retinopathy “should be immediately referred to an eye-care provider”."
 
@@ -516,7 +516,7 @@
   url: https://thebarexaminer.ncbex.org/article/fall-2024/generative-artificial-intelligence-tools/
   accessed: "2026-11-27"
   checkedOn: "2026-11-27"
-  usedIn: [t6-ai-in-your-field]
+  usedIn: [t6-ai-in-your-field, labs-careers]
   verified: true
   note: "Opened and checked by Claude (independent reviewer agent), 2026-11-27. Replaces a citation to the ABA's own PDF of Formal Opinion 512, which returned HTTP 403 to every fetch, so its wording could not be checked. The article quotes the opinion: GAI tools “may assist lawyers in tasks such as legal research, contract review, due diligence, document review, regulatory compliance, and drafting”; it summarizes that “a document review requires more independent review than work using the tool to generate ideas” and that “GAI tools cannot solely substitute for a lawyer’s competent legal work.”"
 
@@ -530,7 +530,7 @@
   url: https://www.ap.org/the-definitive-source/announcements/ap-updates-newsroom-standards-for-artificial-intelligence/
   accessed: "2026-11-27"
   checkedOn: "2026-11-27"
-  usedIn: [t6-ai-in-your-field]
+  usedIn: [t6-ai-in-your-field, labs-careers]
   verified: true
   note: "AP allows AI to assist with transcription and translation and says journalists verify, edit and review output before publication. Independent re-check by Claude (reviewer agent, did not draft T6–T8 or E7), 2026-11-27: page dated 2026-07-23; matched “Supporting transcription and translation” and “In every case, AI-generated output is reviewed and edited by AP journalists before publication.”"
 
@@ -569,7 +569,7 @@
   url: https://academic.oup.com/qje/article/140/2/889/7990658
   accessed: "2026-11-27"
   checkedOn: "2026-11-27"
-  usedIn: [t6-ai-in-your-field]
+  usedIn: [t6-ai-in-your-field, labs-ai-x, labs-careers]
   verified: true
   note: "The introduction and section II describe suggestions and documentation links in a software firm's customer-support chats. Agents remained responsible and could edit or ignore suggestions. Independent re-check by Claude (reviewer agent, did not draft T6–T8 or E7), 2026-11-27: read the arXiv version (2304.11771): the tool “monitors customer chats and provides agents with realtime suggestions for how to respond” and links to internal documentation; agents “remain responsible for the conversation and are free to ignore or edit the AI’s suggestions.”"
 
@@ -596,7 +596,7 @@
   url: https://artificialanalysis.ai/methodology/performance-benchmarking/
   accessed: "2026-11-27"
   checkedOn: "2026-11-27"
-  usedIn: [t7-compare-models]
+  usedIn: [t7-compare-models, labs-models]
   verified: true
   note: "Defines time to first answer token as the wait until the answer starts, including time spent reasoning. Outlines how different requests, workloads and endpoints are combined. Independent re-check by Claude (reviewer agent, did not draft T6–T8 or E7), 2026-11-27: matched: time to first answer token “includes the time spent reasoning”, and headline figures average the workloads equally."
 
