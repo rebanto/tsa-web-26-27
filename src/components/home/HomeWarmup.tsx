@@ -145,7 +145,7 @@ export function HomeWarmup() {
             <a className="button" data-variant="primary" href="/fundamentals/">
               Go to Fundamentals
             </a>
-            <a className="button" href="/progress/">
+            <a className="button" href="/profile/">
               See your progress
             </a>
             <button
@@ -172,7 +172,7 @@ export function SampleProfileLink() {
   return (
     <a
       className="button button--quiet sample-link"
-      href="/progress/?profile=sample"
+      href="/profile/?profile=sample"
     >
       See sample progress
     </a>

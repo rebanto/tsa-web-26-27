@@ -1,0 +1,129 @@
+---
+import Base from "../../layouts/Base.astro";
+import { glossary, lessons, sources } from "../../core/content";
+import { buildKnowledgeGraph, KNOWLEDGE_GROUPS, KNOWLEDGE_KINDS, layoutKnowledgeGraph } from "../../core/knowledge-graph";
+import { buttonVariants } from "../../components/ui/button";
+import "../../styles/knowledge-graph.css";
+
+const all = lessons();
+const graph = buildKnowledgeGraph(all, glossary(), sources());
+const { nodes, edges } = graph;
+const angles = layoutKnowledgeGraph(graph, all);
+const board = { width: 840, height: 620, cx: 420, cy: 310 };
+const groups = KNOWLEDGE_KINDS.map((kind) => ({
+  kind, ...KNOWLEDGE_GROUPS[kind], nodes: nodes.filter((node) => node.kind === kind),
+}));
+const idToIndex = new Map(nodes.map(({ id }, index) => [id, index]));
+const radiusOf = new Map(groups.map(({ kind, radius }) => [kind, radius]));
+const points = new Map(nodes.map(({ id, kind }, index) => {
+  const angle = angles.get(id)! - Math.PI / 2;
+  const count = groups.find((group) => group.kind === kind)!.nodes.length;
+  // Stagger the two tracks on a packed ring so neighboring points stay distinct.
+  const distance = radiusOf.get(kind)! + (count > 80 ? (index % 2 ? 11 : -11) : 0);
+  return [id, [Math.round(board.cx + Math.cos(angle) * distance * 1.16), Math.round(board.cy + Math.sin(angle) * distance * 0.85)]] as const;
+}));
+/** Links bow toward the center, so busy nodes read as bundles instead of a web. */
+const curve = (from: readonly [number, number], to: readonly [number, number]) => {
+  const cx = board.cx + ((from[0] + to[0]) / 2 - board.cx) * 0.45;
+  const cy = board.cy + ((from[1] + to[1]) / 2 - board.cy) * 0.45;
+  return `M ${from[0]} ${from[1]} Q ${Math.round(cx)} ${Math.round(cy)} ${to[0]} ${to[1]}`;
+};
+const link = "font-semibold text-primary underline-offset-4 hover:underline";
+const outline = buttonVariants({ variant: "outline" });
+---
+
+<Base title="Second brain" description="Explore how the site’s lessons, concepts and sources connect.">
+  <div data-ui data-brain class="grid min-w-0 gap-8 sm:gap-10">
+    <header class="grid max-w-2xl gap-2">
+      <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Second brain</h1>
+      <p class="text-lg text-muted-foreground">Follow an idea from the lesson that teaches it to the places it shows up.</p>
+    </header>
+    <section aria-labelledby="brain-map-title" class="grid gap-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+        <h2 id="brain-map-title" class="text-xl font-bold tracking-[-0.015em]">Knowledge map</h2>
+        <p class="text-sm tabular-nums text-muted-foreground">{nodes.length} nodes · {edges.length} links</p>
+      </div>
+      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.45fr)]">
+        <figure class="brain-stage relative grid min-w-0 overflow-hidden rounded-xl bg-muted shadow-card">
+          <div data-brain-zoom hidden class="brain-zoom">
+            <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+            <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+            <button type="button" data-zoom="fit">Fit</button>
+          </div>
+          <svg data-brain-map viewBox={`0 0 ${board.width} ${board.height}`} class="block w-full" role="img" aria-labelledby="brain-svg-title">
+            <title id="brain-svg-title">Four rings connect mechanisms, lessons, glossary terms and sources. Use search or the directory to explore the nodes.</title>
+            {groups.map(({ radius }) => <ellipse class="brain-guide" cx={board.cx} cy={board.cy} rx={radius * 1.16} ry={radius * 0.85} />)}
+            {edges.map(({ a, b, fromA, fromB }) => {
+              const from = points.get(a)!;
+              const to = points.get(b)!;
+              return <path data-brain-edge data-a={idToIndex.get(a)} data-b={idToIndex.get(b)} data-from-a={fromA} data-from-b={fromB}
+                d={curve(from, to)} data-kind={nodes[idToIndex.get(b)!]!.kind} class="brain-edge" />;
+            })}
+            {nodes.map(({ id, kind, title }, index) => {
+              const [x, y] = points.get(id)!;
+              return <circle data-brain-dot={index} data-kind={kind} cx={x} cy={y} r={kind === "source" ? 3 : kind === "mechanism" ? 6 : 4.5} class="brain-dot"><title>{title}</title></circle>;
+            })}
+            <g data-brain-label class="brain-label" display="none"><rect rx="6" /><text></text></g>
+          </svg>
+          <figcaption class="grid grid-cols-2 gap-3 border-t border-border bg-card px-4 py-4 text-sm text-muted-foreground sm:flex sm:flex-wrap sm:justify-center">
+            {groups.map(({ kind, plural, nodes }) => (
+              <span class="inline-flex items-center gap-2">
+                <span class="brain-legend-dot size-2 shrink-0 rounded-full" data-kind={kind} aria-hidden="true"></span>
+                {plural} <span class="tabular-nums">{nodes.length}</span>
+              </span>
+            ))}
+          </figcaption>
+        </figure>
+        <div data-brain-controls hidden class="min-w-0 rounded-xl bg-card p-4 shadow-card sm:p-5">
+          <label for="brain-search" class="block text-sm font-semibold">Search the map</label>
+          <input id="brain-search" type="search" placeholder="Try tokens or attention" autocomplete="off" aria-controls="brain-results"
+            class="mt-2 min-h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
+          <p class="mt-3 text-sm text-muted-foreground" data-brain-results-status role="status"></p>
+          <ul id="brain-results" data-brain-results class="mt-2 grid max-h-52 gap-1 overflow-y-auto p-1" aria-label="Matching nodes"></ul>
+          <div class="mt-4 grid gap-3 border-t border-border pt-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <h3 class="text-lg font-semibold" tabindex="-1" data-brain-focus>Explore a node</h3>
+              <button type="button" data-brain-reset hidden class={outline}>Show full map</button>
+            </div>
+            <p class="text-sm text-muted-foreground" data-brain-description>Pick a dot or search for an idea to see its connections.</p>
+            <a data-brain-open hidden href="#brain-directory-title" class={`${link} min-h-11 w-fit items-center text-sm`}>Browse directory</a>
+            <p class="text-sm font-semibold" data-brain-neighbor-label hidden></p>
+            <ul data-brain-neighbors hidden class="grid max-h-64 gap-1 overflow-y-auto p-1" aria-label="Connected nodes"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="brain-directory-title" class="grid gap-4">
+      <h2 id="brain-directory-title" class="text-xl font-bold tracking-[-0.015em]">Node directory</h2>
+      <div class="rounded-xl bg-card px-4 shadow-card sm:px-5">
+        {groups.map(({ plural, label, nodes }, index) => (
+          <details class:list={["group", index > 0 && "border-t border-border"]}>
+            <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{plural} · {nodes.length}</summary>
+            <ul class="divide-y divide-border pb-3">
+              {nodes.map((node) => (
+                <li data-brain-item={idToIndex.get(node.id)} data-kind={node.kind} data-kind-label={label} class="grid gap-1 py-3 text-sm">
+                  {node.href ? <a href={node.href} class={link} data-title>{node.title}</a> : <span class="font-semibold" data-title>{node.title}</span>}
+                  {node.description && <p class="text-muted-foreground" data-description>{node.description}</p>}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const brain = document.querySelector<HTMLElement>("[data-brain]");
+  if (brain) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      void import("../../scripts/knowledge-graph").then(({ mountKnowledgeGraph }) => mountKnowledgeGraph(brain)).catch(() => {
+        // The full directory and link map are already in the page.
+      });
+    }, { rootMargin: "160px" });
+    observer.observe(brain);
+  }
+</script>

@@ -14,9 +14,9 @@ const tabs = [
   { href: "/#courses", label: "Learn", active: isLearnPath(currentPath), Icon: BookOpen },
   { href: "/bench/", label: "Bench", active: isActivePlace({ href: "/bench/", label: "", also: ["/play/"] }, currentPath), Icon: FlaskConical },
   { href: "/puzzles/", label: "Puzzles", active: isActivePlace({ href: "/puzzles/", label: "", also: ["/practice/"] }, currentPath), Icon: Puzzle },
-  { href: "/progress/", label: "Progress", active: currentPath.startsWith("/progress/"), Icon: ChartNoAxesColumn },
+  { href: "/profile/", label: "Progress", active: currentPath.startsWith("/profile/"), Icon: ChartNoAxesColumn },
 ];
-const more = MORE_PLACES.filter((place) => place.href !== "/progress/");
+const more = MORE_PLACES.filter((place) => place.href !== "/profile/");
 const inMore = more.some((place) => currentPath.startsWith(place.href));
 const item =
   "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[0.75rem] font-semibold leading-4 no-underline transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-[22px]";
