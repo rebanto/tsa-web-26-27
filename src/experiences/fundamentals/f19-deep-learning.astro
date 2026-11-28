@@ -2,12 +2,42 @@
 /** f19-deep-learning: the shared short-lesson layout with its one figure (src/figures/F19Depth.tsx). */
 import type { ComponentProps } from "astro/types";
 import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
 import { F19Depth } from "../../figures/F19Depth";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: Props["worked"] = {
+  label: "Worked example: trace one input through two folds",
+  rows: [
+    { label: "Given", html: "Try the made-up input 1/8. Each fold is <code>2 × ReLU(x) − 4 × ReLU(x − 0.5)</code>. ReLU outputs zero for negative inputs." },
+    { label: "First fold", html: "At 1/8, the second ReLU is off. The first contributes 2 × 1/8 = 1/4." },
+    { label: "Second fold", html: "Feed 1/4 into the same rule. The second ReLU is still off. The first contributes 2 × 1/4 = 1/2." },
+    { label: "So", html: "Two folds give 1/2. Each layer uses the previous layer’s output.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "Start at the made-up input 3/4. The first fold gives 1/2. What is the output after the second fold?",
+  options: [
+    { label: "1/2", feedback: "That is what goes into the second fold. Apply the rule again to that value." },
+    { label: "0", feedback: "The second ReLU outputs 0, but the first contributes 2 × 1/2 = 1." },
+    { label: "1", feedback: "At x = 1/2 the fold gives 2 × 1/2 − 4 × 0 = 1.", correct: true },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="explain how stacking layers can draw more bends with the same number of neurons" hook="Fold a line twice and watch the number of pieces grow.">
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain how stacking layers can draw more bends with the same number of neurons" hook="Fold a line twice and watch the number of pieces grow.">
+  <StepDiagram slot="teach-visual" label="One fold and two folds" viewBox="0 0 340 126"
+    desc="The first graph rises from zero to one and falls to zero. The second has two peaks of height one with a zero in between."
+    captions={["One fold gives two straight pieces.", "The second fold makes a peak on each side of the first. Now count four straight pieces."]}>
+    <text class="dg-label" x="80" y="23" text-anchor="middle">One fold</text>
+    <path class="dg-line" d="M12 105h136" />
+    <path class="dg-line--part" d="M12 105l68-62 68 62" />
+    <g data-frame-from="1">
+      <text class="dg-label" x="260" y="23" text-anchor="middle">Two folds</text>
+      <path class="dg-line" d="M192 105h136" />
+      <path class="dg-line--part" d="M192 105l34-62 34 62 34-62 34 62" />
+    </g>
+  </StepDiagram>
   <slot />
   <F19Depth slot="figure" client:visible />
 </GuidedFundamentals>

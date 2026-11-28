@@ -5,9 +5,26 @@ import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals
 import { F18Loss } from "../../figures/F18Loss";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: Props["worked"] = {
+  label: "Worked example: compute a slope and take one downhill step",
+  rows: [
+    { label: "Given", html: "A made-up line <code>y = w × x</code> has weight 1. Use one point, x = 2 and y = 6, and a learning rate of 0.01." },
+    { label: "Measure", html: "The prediction is 1 × 2 = 2. The difference is 2 − 6 = −4, so the squared error is 16." },
+    { label: "Find the slope", html: "Average <code>2 × x × gap</code> across the points, using prediction minus answer for the gap. Here the only term is 2 × 2 × (−4) = −16." },
+    { label: "So", html: "Subtract 0.01 × (−16) from 1. The new weight is 1.16.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "Use the same made-up point (2, 6) with weight 3 and rate 0.01. Where does the next update put the weight?",
+  options: [
+    { label: "Above 3", feedback: "The prediction already equals 6. A zero gap gives a slope of zero." },
+    { label: "At 3", feedback: "The slope is 2 × 2 × (6 − 6) = 0, so the update subtracts zero.", correct: true },
+    { label: "Below 3", feedback: "The update subtracts the slope times the rate. The slope here is zero." },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="work out one downhill step and explain why it can stop in a higher valley" hook="Imagine walking downhill with only the ground at your feet to guide you.">
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="work out one downhill step and explain why it can stop in a higher valley" hook="Imagine walking downhill with only the ground at your feet to guide you.">
   <slot />
   <F18Loss slot="figure" client:visible />
 </GuidedFundamentals>
