@@ -796,12 +796,12 @@ export function FactualReveal({
         </>
       ) : (
         <>
-          <p>
+          <div>
             <span className="status" data-status={correct ? "ok" : "bad"}>
               {correct ? (retried ? "✓ Right on the second try" : "✓ Right") : "✗ Not quite"}
             </span>{" "}
             <strong>Answer:</strong> {answer}
-          </p>
+          </div>
           <p>
             <strong>Why:</strong> {check.explanation}
           </p>

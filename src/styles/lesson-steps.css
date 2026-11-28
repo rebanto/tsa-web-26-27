@@ -536,8 +536,10 @@
 }
 .lsteps__hook .predict__choice input {
   flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  min-width: 24px;
+  min-height: 24px;
   margin: 0;
   accent-color: var(--primary);
   scroll-margin-block-start: 1rem;

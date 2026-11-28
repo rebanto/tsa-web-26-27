@@ -89,7 +89,6 @@ const captionId = `${lesson.id}-figure`;
   .guided-short [data-lsteps-bar] {
     background: var(--background);
   }
-  .guided-short .lstep__head { scroll-margin-top: 4.5rem; }
   .guided-short .predict__choice input[type="radio"] { inline-size: 1.5rem; block-size: 1.5rem; }
   .guided-short .short-demo .button:disabled { color: var(--muted-foreground); }
 
@@ -141,17 +140,4 @@ const captionId = `${lesson.id}-figure`;
   revealFigures();
   document.addEventListener("astro:page-load", revealFigures);
   document.addEventListener("syw:predicted", revealFigures);
-
-  for (const lesson of document.querySelectorAll(".guided-short [data-lsteps]")) {
-    lesson.addEventListener("syw:step-change", () => {
-      const heading = lesson.querySelector<HTMLElement>("[data-lstep-current] .lstep__head");
-      const bar = lesson.querySelector("[data-lsteps-bar]");
-      if (heading?.contains(document.activeElement) && bar) {
-        const top = heading.getBoundingClientRect().top;
-        if (top < bar.getBoundingClientRect().bottom || top > innerHeight * 0.6) {
-          heading.scrollIntoView({ block: "start" });
-        }
-      }
-    });
-  }
 </script>
