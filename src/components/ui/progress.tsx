@@ -7,7 +7,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const progressClass = {
-  track: "relative block h-2 w-full overflow-hidden rounded-full bg-muted",
+  track: "relative block h-2 w-full overflow-hidden rounded-full bg-border",
   fill: "block h-full rounded-full transition-[width] duration-200 ease-out motion-reduce:transition-none",
 };
 

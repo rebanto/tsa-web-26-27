@@ -698,9 +698,9 @@
 .lesson-step {
   position: relative;
 }
-/* The current check: a 2px ring in the brand color. */
+/* The current check: a hairline in the accent ink inside a solid highlighter band. */
 .check-card.lesson-step[data-step="current"] {
-  box-shadow: 0 0 0 2px var(--primary);
+  box-shadow: 0 0 0 1px var(--primary), 0 0 0 4px var(--primary-wash);
 }
 .lesson-step[data-step="upcoming"],
 .lesson-step[data-upcoming] {
