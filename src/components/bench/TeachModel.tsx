@@ -5,7 +5,7 @@
  * then fix it with counterexamples or reviews of your own.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { correctCount, LABEL_NAME, quiz, ready, strongestShortcut, train, type Example, type Label } from "../../core/bench/teach";
+import { clues, correctCount, LABEL_NAME, quiz, ready, strongestShortcut, train, type Example, type Label, type Model } from "../../core/bench/teach";
 import { FIX_DECK, QUIZ_DECK, SHORTCUT_WORDS, TEACH_DECK } from "../../core/bench/teach-decks";
 import { ChevronDown, RotateCcw, Undo2 } from "lucide-react";
 import { BENCH_KEYS, ClueChart, JudgedReview, LABEL_MARK, LabelTag, saveScore } from "./parts";
@@ -41,6 +41,39 @@ function LabelButtons({ onLabel }: { onLabel: (label: Label) => void }) {
       ))}
     </div>
   );
+}
+
+/** Bob: the friendly face on the model. Every line is read from the model's real state. */
+function BobFace() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-12 shrink-0" aria-hidden="true">
+      <circle cx="24" cy="26" r="19" fill="var(--primary-wash)" stroke="var(--foreground)" strokeWidth="2" />
+      <path d="M9 17 L24 9 L39 17 L24 24 Z" fill="var(--foreground)" />
+      <path d="M36 17 V24" stroke="var(--foreground)" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="18" cy="27" r="2.4" fill="var(--foreground)" />
+      <circle cx="30" cy="27" r="2.4" fill="var(--foreground)" />
+      <path d="M17 34 Q24 39 31 34" fill="none" stroke="var(--foreground)" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function bobLine({ taught, model, canTest, stage, score, total, tests, changed, shortcut }: {
+  taught: number; model: Model; canTest: boolean; stage: "teach" | "test" | "fix"; score: number | null; total: number;
+  tests: number; changed: boolean; shortcut?: { word: string; pos: number; neg: number };
+}): string {
+  if (taught === 0) return "Hi, I'm Bob. I don't know any words yet. Label a review and I'll start counting them.";
+  if (changed) return "You taught me something new. Test me again?";
+  if (score !== null) {
+    if (score === total) return tests > 1 ? `${score} of ${total}! The food words don't fool me now.` : `${score} of ${total}. I got every one.`;
+    if (shortcut) return `I got ${score} of ${total}. I thought “${shortcut.word}” meant ${shortcut.pos > shortcut.neg ? "Positive" : "Negative"}. Can you show me I'm wrong?`;
+    return `I got ${score} of ${total}. Teach me a few more?`;
+  }
+  if (stage === "test") return `I've read all of them. Test me on reviews I haven't seen.`;
+  if (!canTest) return "Got it. Show me the other label too, so I can compare.";
+  const top = clues(model)[0];
+  return top && Math.abs(top.weight) > 1e-9
+    ? `So far, “${top.word}” sounds ${top.weight > 0 ? "Positive" : "Negative"} to me.`
+    : "I'm counting words. Nothing stands out yet.";
 }
 
 export function TeachModel({ referencesHref = "/references/" }: { referencesHref?: string }) {
@@ -80,14 +113,15 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
     setTestedAt(taught.length);
     setTests((list) => [...list, score]);
     saveScore(BENCH_KEYS.teach, score, QUIZ_DECK.length);
-    setAnnounce(`The model got ${score} of ${QUIZ_DECK.length} new reviews right.`);
+    setAnnounce(`Bob got ${score} of ${QUIZ_DECK.length} new reviews right.`);
     focusScore.current = true;
   }, [nextTeach, canTest, model, taught.length]);
 
   useEffect(() => {
     if (focusScore.current) {
       focusScore.current = false;
-      scoreRef.current?.focus();
+      scoreRef.current?.focus({ preventScroll: true });
+      scoreRef.current?.scrollIntoView({ block: "nearest" });
     }
   }, [tests.length]);
 
@@ -118,7 +152,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
     setTests([]);
     setTestedAt(null);
     setOwn("");
-    setAnnounce("Started over with an untrained model.");
+    setAnnounce("Started over. Bob forgot everything.");
   };
 
   const score = results ? correctCount(results) : null;
@@ -132,8 +166,16 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
     { id: "fix", name: "Fix", done: false },
   ] as const;
 
+  const says = bobLine({ taught: taught.length, model, canTest, stage, score, total: QUIZ_DECK.length, tests: tests.length, changed: changedSinceTest, shortcut });
+
   return (
     <div data-ui className="flex flex-col gap-6">
+      <div className="flex items-start gap-3">
+        <BobFace />
+        <p key={says} className="animate-fade-up relative rounded-xl rounded-tl-sm bg-card px-4 py-3 text-[0.9375rem] text-foreground shadow-card">
+          <span className="sr-only">Bob says: </span>{says}
+        </p>
+      </div>
       <ol className="flex items-center gap-2 text-sm font-semibold" aria-label="Steps">
         {steps.map((step, i) => (
           <li key={step.id} aria-current={stage === step.id ? "step" : undefined}
@@ -151,7 +193,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={cardClass.root} aria-labelledby="bn-examples-title">
-          <h2 id="bn-examples-title" className={cardClass.title}>Your examples</h2>
+          <h2 id="bn-examples-title" className={cardClass.title}>Teach Bob</h2>
           {current ? (
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 rounded-lg bg-muted p-4">
@@ -175,8 +217,8 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
 
           {stage === "fix" && (
             <form className="flex flex-col gap-2" onSubmit={(event) => event.preventDefault()}>
-              <label htmlFor="bn-own-input" className={fieldClass.label}>Or write your own review</label>
-              <input id="bn-own-input" className={fieldClass.input} type="text" maxLength={MAX_OWN} value={own}
+              <label htmlFor="bn-own-input" className={`${fieldClass.label} flex min-h-6 items-center`}>Or write your own review</label>
+              <input id="bn-own-input" className={`${fieldClass.input} min-h-11`} type="text" maxLength={MAX_OWN} value={own}
                 placeholder="The salad was fresh" onChange={(e) => setOwn(e.target.value)} autoComplete="off" />
               <div className="grid grid-cols-2 gap-2" role="group" aria-label="Add your review as">
                 {(["pos", "neg"] as const).map((chosen) => (
@@ -215,21 +257,21 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
         </section>
 
         <section className={cardClass.root} aria-labelledby="bn-model-title">
-          <h2 id="bn-model-title" className={cardClass.title}>What it learned</h2>
+          <h2 id="bn-model-title" className={cardClass.title}>What Bob learned</h2>
           {canTest ? (
             <ClueChart model={model} caption={`Strongest clues from your ${taught.length} examples.`}
               highlight={results && score !== null && score < QUIZ_DECK.length ? [...SHORTCUT_WORDS] : []} />
           ) : (
             <p className="rounded-lg bg-muted p-4 text-sm text-muted-foreground">
               {taught.length === 0
-                ? "No clues yet. Label a review to teach it."
+                ? "No clues yet. Label a review to teach Bob."
                 : `Label a ${model.docs.pos === 0 ? "Positive" : "Negative"} review too. It needs one of each.`}
             </p>
           )}
 
           <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
             <button type="button" className={buttonVariants({ variant: stage === "teach" ? "outline" : "default" })} ref={testRef} disabled={Boolean(nextTeach) || !canTest || (testedAt !== null && !changedSinceTest)} onClick={runTest}>
-              {tests.length === 0 ? `Test on ${QUIZ_DECK.length} new reviews` : "Test again"}
+              {tests.length === 0 ? `Test Bob on ${QUIZ_DECK.length} new reviews` : "Test Bob again"}
             </button>
             {nextTeach && <p className="text-sm text-muted-foreground">Label all {TEACH_DECK.length} reviews to unlock the test.</p>}
             {!nextTeach && !canTest && <p className="text-sm text-muted-foreground">It needs one review of each label. Undo your last label to change it.</p>}
@@ -253,7 +295,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
 
           {shortcut && score < QUIZ_DECK.length && (
             <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
-              <h3 className="font-semibold text-foreground">It learned a shortcut</h3>
+              <h3 className="font-semibold text-foreground">Bob learned a shortcut</h3>
               <p className="text-foreground">
                 A strong clue is <strong className="font-mono">{shortcut.word}</strong>. That's a food, not an opinion.
                 It was in {shortcut.pos} Positive and {shortcut.neg} Negative {shortcut.pos + shortcut.neg === 1 ? "review" : "reviews"}.{" "}

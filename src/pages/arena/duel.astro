@@ -1,0 +1,55 @@
+---
+import Base from "../../layouts/Base.astro";
+import BenchPage from "../../components/bench/BenchPage.astro";
+import Accordion from "../../components/bench/Accordion.astro";
+import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
+import { ArenaDuel } from "../../components/arena/ArenaDuel";
+import { howSureRounds, humanOrAiRounds, nextTokenRounds, spotMistakeRounds, whichPromptRounds, SURE_TOLERANCE, type DuelPool } from "../../core/arena/duel";
+import { buildCatalog } from "../../core/play/catalog";
+import { playSpec } from "../../core/play/spec";
+import { recordedOutput, recordedTemperatureScan } from "../../core/recorded";
+import { sources } from "../../core/content";
+import "../../styles/arena.css";
+
+const get = (id: string) => (id.startsWith("f5-temperature-") ? recordedTemperatureScan(id) : recordedOutput(id));
+const spec = playSpec();
+const catalog = buildCatalog(spec, sources(), [...new Set(spec.items.flatMap((i) => (i.kind === "ai" ? [i.recording] : [])))].map(recordedOutput));
+const pool: DuelPool = {
+  "next-token": nextTokenRounds(get),
+  "how-sure": howSureRounds(get),
+  "which-prompt": whichPromptRounds(recordedOutput),
+  "spot-mistake": spotMistakeRounds(recordedOutput),
+  "human-or-ai": humanOrAiRounds(catalog),
+};
+const recIds = [...new Set(Object.values(pool).flat().flatMap((round) => [
+  round.rec?.id,
+  ...("options" in round ? round.options.map((o) => o.rec?.id) : []),
+]).filter((id): id is string => Boolean(id)))].sort();
+const recordings = recIds.map(get);
+const counts = Object.fromEntries(Object.entries(pool).map(([kind, rounds]) => [kind, rounds.length]));
+---
+<Base title="Judge vs. Judge" description="A two-minute pass-and-play game for two people on one phone: predict what a real recorded AI model did. Or play solo against the odds."
+  runningHead={{ full: "Arena · Judge vs. Judge", short: "Judge vs. Judge" }}>
+  <BenchPage title="Judge vs. Judge" lead="Two players, one phone, about two minutes. Guess what a real AI model did, then see the recording."
+    back={{ href: "/arena/", label: "Arena" }}>
+    <ArenaDuel client:load pool={pool} />
+    <noscript><p>Turn on JavaScript to play. Every recording used in the game is listed below.</p></noscript>
+
+    <Fragment slot="details">
+      <Accordion title="Where the rounds come from">
+        <p>Every round is built from something real. Token rounds use the probabilities our recorder saved for each next token. Reply rounds use replies we recorded once from open models on our own computer. Human or AI? texts come from the <a href="/play/">Human or AI?</a> game.</p>
+        <p>Each game picks 6 rounds from {counts["next-token"]} token questions, {counts["how-sure"]} "How sure?" questions, {counts["which-prompt"]} prompt questions, {counts["spot-mistake"]} mistake questions and {counts["human-or-ai"]} texts. Nothing is generated while you play.</p>
+      </Accordion>
+      <Accordion title="Scoring and the odds">
+        <p>Each round is worth 1 point. On "How sure?" rounds, a guess within {SURE_TOLERANCE} percentage points of the recorded probability scores.</p>
+        <p>Solo mode compares you with random guessing. On each round, the guesser picks independently and gives every option the same chance. On "How sure?" the options are the whole numbers from 0 to 100. We combine the chances of getting each round right to find how often a guesser would tie or beat your score.</p>
+        <p>The games give no XP. Solo keeps your best score on this device only.</p>
+      </Accordion>
+      <Accordion title="Every recording in the game">
+        <div class="flex flex-col gap-4">
+          {recordings.map((output) => <div id={`rec-${output.id}`} class="scroll-mt-24"><ProvenanceCard output={output} /></div>)}
+        </div>
+      </Accordion>
+    </Fragment>
+  </BenchPage>
+</Base>

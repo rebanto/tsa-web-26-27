@@ -1,0 +1,42 @@
+---
+import Base from "../../layouts/Base.astro";
+import BenchPage from "../../components/bench/BenchPage.astro";
+import Accordion from "../../components/bench/Accordion.astro";
+import { MoralMachine } from "../../components/arena/MoralMachine";
+import { CARDS } from "../../core/arena/moral";
+import { source } from "../../core/content";
+import "../../styles/arena.css";
+
+const ids = ["awad-2018-moral-machine", "meta-content-review-2020", "doj-ai-hiring-2022"];
+const refs = ids.map((id) => {
+  const s = source(id);
+  if (!s) throw new Error(`Moral Machine: missing source ${id}.`);
+  return s;
+});
+const cars = CARDS.filter((c) => c.domain === "car").length;
+---
+<Base title="Moral Machine" description="Ten made-up trade-offs an AI system forces someone to decide ahead of time: self-driving cars, post filters, hiring and a clinic inbox. See your profile beside a 2018 study."
+  runningHead={{ full: "Arena · Moral Machine", short: "Moral Machine" }}>
+  <BenchPage title="Moral Machine" lead="Someone has to write these rules before the AI runs. Write yours, then see how they compare."
+    back={{ href: "/arena/", label: "Arena" }}>
+    <MoralMachine client:load />
+    <noscript><p>Turn on JavaScript to play. The sources are listed below.</p></noscript>
+
+    <Fragment slot="details">
+      <Accordion title="Where the comparisons come from">
+        <p>The {cars} car cards explore factors such as age and the number of people at risk. The profile compares who you spared with the overall preferences reported by Awad and colleagues (Nature, 2018).</p>
+        <p>The profile also summarizes sources about moderation and hiring.</p>
+        <p>Every case is made up. The idea comes from MIT's Moral Machine site. The cards, art and wording are ours.</p>
+      </Accordion>
+      <Accordion title="Why it isn't scored">
+        <p>These are judgments. Agreeing with a survey doesn't make a rule right. The study's own authors warn against treating their data as the final word.</p>
+        <p><a href="/ethics/e7-dilemmas-trade-offs/">Dilemmas &amp; trade-offs</a> and <a href="/ethics/e5-bias-data/">Bias in the data</a> go further. Nothing you pick here is saved.</p>
+      </Accordion>
+      <Accordion title="Sources">
+        <ul>
+          {refs.map((s) => <li><a href={`/references/#${s.id}`}>{s.authors[0]}{s.authors.length > 2 ? " et al." : ""}, <cite>{s.title}</cite>{s.year ? ` (${s.year})` : ""}</a></li>)}
+        </ul>
+      </Accordion>
+    </Fragment>
+  </BenchPage>
+</Base>
