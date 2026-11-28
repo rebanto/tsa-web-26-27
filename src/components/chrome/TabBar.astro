@@ -1,19 +1,23 @@
 ---
 /**
- * Phone navigation (below 900px): Learn, Labs, Arena, Profile, More, fixed
- * to the bottom, safe-area aware. Learn opens a sheet with the three parts in
- * their colors; More opens a sheet with the rest. Both are native <dialog>
- * sheets (no React). The current tab's icon sits in a pill tinted with the
- * page's part color.
+ * Phone navigation (below 900px): Courses, Labs, Arena, Profile, More, fixed
+ * to the bottom, safe-area aware. Courses opens a sheet listing the three
+ * parts (the same rows as the header's Courses menu); More opens a sheet with
+ * the secondary pages. Both are native <dialog> sheets (no React).
+ *
+ * The current tab is marked the way the header marks it: ink text and a
+ * short rule on the bar's edge (the part's color inside a part). No pills.
  */
 import { BookOpen, ChevronRight, CircleUserRound, Ellipsis, FlaskConical, Gamepad2 } from "lucide-react";
 import type { Section } from "../../core/contracts/vocab";
-import { LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE, isActivePlace, isLearnPath } from "./nav";
+import { COURSES_LABEL, LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE, isActivePlace, isLearnPath } from "./nav";
 import { SECTION_ICON, sectionClass } from "../ui/section";
+import { lessonNoun } from "../../core/lesson-numbers";
+import { cn } from "@/lib/utils";
 
 interface Props {
   currentPath: string;
-  /** Lessons per part on this build, for the Learn sheet. */
+  /** Lessons per part on this build, for the Courses sheet. */
   lessonCounts: Record<Section, number>;
 }
 const { currentPath, lessonCounts } = Astro.props;
@@ -23,17 +27,18 @@ const links = [
   { href: arena.href, label: arena.label, active: isActivePlace(arena, currentPath), Icon: Gamepad2 },
   { href: PROFILE_PLACE.href, label: PROFILE_PLACE.label, active: isActivePlace(PROFILE_PLACE, currentPath), Icon: CircleUserRound },
 ];
-const learnActive = isLearnPath(currentPath);
+const coursesActive = isLearnPath(currentPath);
 const moreActive = MORE_PLACES.some((place) => currentPath.startsWith(place.href));
+const current = (href: string) => (currentPath === href ? "page" : currentPath.startsWith(href) ? "true" : undefined);
+
 const item =
-  "group flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.6875rem] font-semibold leading-4 no-underline transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-ring";
-const pill =
-  "grid h-7 w-12 place-items-center rounded-full transition-[background-color,scale] duration-200 ease-out group-active:scale-95 [&_svg]:size-[1.3rem]";
-const on = "text-foreground";
+  "group relative flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-[0.6875rem] leading-4 font-medium no-underline transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+const icon = "size-[1.375rem] transition-transform duration-[120ms] ease-out group-active:scale-[0.92]";
 const off = "text-muted-foreground";
-const pillOn = "bg-section-wash text-section-ink";
+// Ink, and a 2px rule on the bar's top edge.
+const on = "text-foreground before:absolute before:-top-1.5 before:h-0.5 before:w-7 before:rounded-full before:content-['']";
 const row =
-  "group flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent aria-[current=page]:bg-accent";
+  "grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl px-3 py-2.5 text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent active:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&[aria-current]]:bg-accent";
 ---
 
 <nav
@@ -42,42 +47,60 @@ const row =
   data-ui
 >
   <div class="flex h-16 items-stretch gap-0.5 px-1.5 py-1.5">
-    <button type="button" class:list={[item, learnActive ? on : off]} aria-haspopup="dialog" aria-controls="learn-sheet" aria-expanded="false" data-sheet-open="learn-sheet">
-      <span class:list={[pill, learnActive && pillOn]}><BookOpen aria-hidden="true" strokeWidth={learnActive ? 2.25 : 1.75} /></span>
-      Learn
+    <button
+      type="button"
+      class={cn(item, coursesActive ? [on, "before:bg-section"] : off)}
+      aria-haspopup="dialog"
+      aria-controls="courses-sheet"
+      aria-expanded="false"
+      aria-current={coursesActive ? "true" : undefined}
+      data-sheet-open="courses-sheet"
+    >
+      <BookOpen className={icon} aria-hidden="true" strokeWidth={1.75} />
+      {COURSES_LABEL}
     </button>
     {links.map(({ href, label, active, Icon }) => (
-      <a href={href} aria-current={active ? "page" : undefined} class:list={[item, active ? on : off]}>
-        <span class:list={[pill, active && pillOn]}><Icon aria-hidden="true" strokeWidth={active ? 2.25 : 1.75} /></span>
+      <a href={href} aria-current={active ? current(href) ?? "true" : undefined} class={cn(item, active ? [on, "before:bg-foreground"] : off)}>
+        <Icon className={icon} aria-hidden="true" strokeWidth={1.75} />
         {label}
       </a>
     ))}
-    <button type="button" class:list={[item, moreActive ? on : off]} aria-haspopup="dialog" aria-controls="more-sheet" aria-expanded="false" data-sheet-open="more-sheet">
-      <span class:list={[pill, moreActive && pillOn]}><Ellipsis aria-hidden="true" strokeWidth={moreActive ? 2.25 : 1.75} /></span>
+    <button
+      type="button"
+      class={cn(item, moreActive ? [on, "before:bg-foreground"] : off)}
+      aria-haspopup="dialog"
+      aria-controls="more-sheet"
+      aria-expanded="false"
+      aria-current={moreActive ? "true" : undefined}
+      data-sheet-open="more-sheet"
+    >
+      <Ellipsis className={icon} aria-hidden="true" strokeWidth={1.75} />
       More
     </button>
   </div>
 </nav>
 
-<dialog class="sheet" id="learn-sheet" aria-labelledby="learn-sheet-title" data-ui>
+<dialog class="sheet" id="courses-sheet" aria-labelledby="courses-sheet-title" data-ui>
   <div class="sheet__panel">
     <div class="sheet__head">
-      <h2 id="learn-sheet-title" class="sheet__title">Learn</h2>
+      <h2 id="courses-sheet-title" class="sheet__title">{COURSES_LABEL}</h2>
       <button type="button" class="button" data-sheet-close>Close</button>
     </div>
-    <ul class="grid gap-1">
-      {LEARN_PLACES.map((place, i) => {
+    <ul class="grid gap-0.5">
+      {LEARN_PLACES.map((place) => {
         const section = place.section!;
         const Icon = SECTION_ICON[section];
+        const n = lessonCounts[section];
+        const noun = lessonNoun(section).toLowerCase();
         return (
           <li data-section={section}>
-            <a href={place.href} aria-current={currentPath.startsWith(place.href) ? "page" : undefined} class={row}>
-              <span class:list={[sectionClass.tile, "size-11"]}><Icon className="size-5" aria-hidden="true" strokeWidth={1.75} /></span>
-              <span class="flex min-w-0 flex-1 flex-col">
+            <a href={place.href} aria-current={current(place.href)} class={row}>
+              <span class={cn(sectionClass.tile, "size-10")}><Icon className="size-5" aria-hidden="true" strokeWidth={1.75} /></span>
+              <span class="flex min-w-0 flex-col">
                 <span class="text-base font-semibold">{place.label}</span>
-                <span class="text-sm text-muted-foreground">Part {i + 1} · {lessonCounts[section]} lessons · {place.line}</span>
+                <span class="text-sm text-muted-foreground">{place.line}</span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span class="self-start pt-0.5 text-sm tabular-nums text-muted-foreground">{n} {noun}{n === 1 ? "" : "s"}</span>
             </a>
           </li>
         );
@@ -92,15 +115,15 @@ const row =
       <h2 id="more-sheet-title" class="sheet__title">More</h2>
       <button type="button" class="button" data-sheet-close>Close</button>
     </div>
-    <ul class="grid gap-1">
-      {MORE_PLACES.map(({ href, label }) => (
+    <ul class="grid gap-0.5">
+      {MORE_PLACES.map(({ href, label, line }) => (
         <li>
-          <a
-            href={href}
-            aria-current={currentPath.startsWith(href) ? "page" : undefined}
-            class="flex min-h-12 items-center rounded-xl px-3 text-base font-semibold text-foreground no-underline hover:bg-accent aria-[current=page]:bg-accent"
-          >
-            {label}
+          <a href={href} aria-current={current(href)} class={row}>
+            <span class="col-span-2 flex min-w-0 flex-col">
+              <span class="text-base font-semibold">{label}</span>
+              {line && <span class="text-sm text-muted-foreground">{line}</span>}
+            </span>
+            <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
           </a>
         </li>
       ))}
