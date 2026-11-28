@@ -5,11 +5,11 @@ section: fundamentals
 order: 23
 title: "Hallucinations: likely isn’t true"
 status: shipped
-predict: "The same model gave two replies: “Paris.” (true) and “Yuri Gagarin” as the first person to walk on Mars (false). Which reply’s tokens have a higher product under its own prompt?"
+predict: "The same model answered both prompts. Under its own prompt, which reply has the higher product of token chances?"
 predictChoices:
-  - label: "“Paris.”"
+  - label: "The reply about France"
     reply: "Multiply both replies’ tokens and compare the totals."
-  - label: "“Yuri Gagarin”"
+  - label: "The reply about Mars"
     reply: "Multiply both replies’ tokens. Is the gap big or small?"
   - label: "About the same"
     reply: "Multiply both replies’ tokens and compare the two bars."
@@ -65,6 +65,8 @@ sources: [jurafsky-martin-slp, ji-2023-hallucination, qwen25-1-5b-instruct, nasa
 terms: [Hallucination]
 ---
 
+<!-- step: Score a whole reply -->
+
 A model writes each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written.
 
 Multiply the chances to get the chance of the sequence. This is the chain rule of probability. [@jurafsky-martin-slp]
@@ -72,6 +74,12 @@ Multiply the chances to get the chance of the sequence. This is the chain rule o
 The same model finished both prompts. [@qwen25-1-5b-instruct] One asks for the capital of France. The other asks who first walked on Mars.
 
 No one has, so that question has no true answer. NASA describes astronaut visits as a future goal. [@nasa-mars-exploration]
+
+<!-- step: Multiply chances, then check facts -->
+
+Imagine a two-token reply with a first-token chance of 0.8 and a second-token chance of 0.5 after the first. Its sequence chance is 0.8 × 0.5 = 0.4. To check a claim in the reply, look for outside evidence. [@jurafsky-martin-slp] [@ji-2023-hallucination]
+
+<!-- step: Score and verify the recordings -->
 
 <!-- figure -->
 

@@ -26,6 +26,10 @@ With JavaScript, one step shows at a time with "Step N of M", a part-colored pro
 
 Steps are sequential: a URL hash, `hashchange` or in-page link opens a step only once the learner has reached it (by Next, or on an earlier visit saved in `localStorage`). `syw:reveal` is the one exception, for the check engine.
 
+`GuidedFundamentals` (F1–F23) wraps the shell for Fundamentals. Its `worked` prop puts a `WorkedExample` on the worked step and `practice` adds a "Your turn" `StepTry` after it; the `teach-visual` slot puts a diagram (e.g. a `StepDiagram`) on the first step.
+
+Fundamentals sets `sequential` to require a prediction on gated experiment steps and to wait for every check answer before opening the recap. Checks appear one at a time and explain a wrong choice before the learner tries again. In this mode, a reveal can open the next unseen step only when it targets the finished takeaway.
+
 ## Rules
 
 - One idea per step. Explain in a few short sentences → show it (diagram, worked example) → let the student try it → only then the Check step.

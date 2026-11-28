@@ -1,13 +1,13 @@
 ---
 /** f19-deep-learning: the shared short-lesson layout with its one figure (src/figures/F19Depth.tsx). */
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F19Depth } from "../../figures/F19Depth";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedFundamentals {...Astro.props} goal="explain how stacking layers can draw more bends with the same number of neurons" hook="Fold a line twice and watch the number of pieces grow.">
   <slot />
   <F19Depth slot="figure" client:visible />
-</ShortLesson>
+</GuidedFundamentals>

@@ -49,12 +49,18 @@ checks:
 sources: [scikit-learn-neighbors-vote]
 ---
 
-<!-- step: Change who gets a vote -->
+<!-- step: Measure the distance -->
 
 Say you want to guess a book's genre from its length. Use five made-up books that already have labels. Here distance means the gap in pages. A 90-page book and a 110-page book are each 10 pages away from a 100-page book.
 
-<!-- figure -->
-
 In k-nearest neighbors, k is how many of the closest examples get to vote. This version gives each of those books one vote. The label with the most votes becomes the prediction. Picking a different k can change which label wins even when all the books stay the same. [@scikit-learn-neighbors-vote]
 
+<!-- step: Count one vote per neighbor -->
+
+Imagine the three closest books vote Adventure, Mystery, Adventure in that order. With one neighbor, the closest casts the only vote. With all three, Adventure wins two votes to one. [@scikit-learn-neighbors-vote]
+
+<!-- step: Change who gets a vote -->
+
 Try **3 neighbors** and then **5 neighbors**. Read down the table to see which books join the vote. Think about what the vote would miss if two books have the same length and very different stories.
+
+<!-- figure -->

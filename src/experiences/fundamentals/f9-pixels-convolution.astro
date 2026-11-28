@@ -1,22 +1,32 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F9Convolution } from "../../figures/F9Convolution";
 import { CHECK_BAR, SIZE } from "../../figures/f9-convolution";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import "../../styles/convolution.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
+
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
+const panels = [
+  { id: "teach", title: "Read a pixel as a number", slot: "intro" },
+  { id: "worked", title: "Subtract two columns", slot: "worked" },
+  { id: "try", title: "Slide a filter", slot: "figure" },
+  { id: "try-more", title: "See what later layers use", slot: "practice-2" },
+];
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="read pixels as numbers and explain what a sliding filter picks out" hook="What numbers would tell you where a white line meets a black background?" {panels} wideFigure>
+  <WorkedFlow slot="visual" labels={["Left total: 0", "Right total: 3", "Difference: 3"]} caption="The vertical filter subtracts the left total from the right total." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="worked" set:html={stepHtml(steps, "Subtract two columns")} />
   <F9Convolution slot="figure" client:visible lessonId={Astro.props.lesson.id}>
     <div slot="slide" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Slide one filter")} />
     <div slot="compare" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Compare filters")} />
   </F9Convolution>
-  <Fragment slot="after" set:html={stepHtml(steps, "Why this matters")} />
+  <div slot="practice-2" class="prose mx-auto w-full max-w-[42rem]" set:html={stepHtml(steps, "Why this matters")} />
   <figure slot="check-example" class="m-0 flex items-center gap-3">
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} width="96" height="96" role="img" aria-label="A white horizontal bar, 8 pixels long and 2 pixels tall, on a black 16 by 16 grid.">
       <rect width={SIZE} height={SIZE} fill="#000" />
@@ -24,4 +34,4 @@ const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesso
     </svg>
     <figcaption>Question 1’s drawing: a horizontal bar.</figcaption>
   </figure>
-</ShortLesson>
+</GuidedFundamentals>

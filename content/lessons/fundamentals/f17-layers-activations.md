@@ -64,15 +64,23 @@ sources: [jurafsky-martin-slp, google-mlcc-activation-functions, goodfellow-beng
 terms: [Activation function]
 ---
 
+<!-- step: Pass numbers through layers -->
+
 A network stacks neurons in **layers**. The outputs of one layer become the inputs of the next. [@jurafsky-martin-slp]
 
 An [activation function](/cheat-sheet/#term-activation-function) changes a neuron’s weighted sum. ReLU keeps positive numbers and replaces negative ones with 0. Sigmoid returns a number between 0 and 1. [@google-mlcc-activation-functions]
 
-<!-- figure -->
+<!-- step: Pass two sums through ReLU -->
+
+Try made-up sums of −3 and 4. ReLU passes 0 and 4 to the next layer. With no activation, the next layer receives −3 and 4 as they are. [@google-mlcc-activation-functions]
+
+<!-- step: Change the activation -->
 
 The first layer adds and subtracts the coordinates, then applies your chosen activation. The output neuron says yes when the 2 results add up to more than 1.2. We picked the weights by hand.
 
 Move the circled point. With ReLU, a negative sum becomes 0, moving the point onto an axis in the hidden layer. Compare the straight dashed line there with the shaded edge in the input.
+
+<!-- figure -->
 
 With the activation off, the layers only multiply and add. They work like one layer and the border stays straight. [@jurafsky-martin-slp]
 

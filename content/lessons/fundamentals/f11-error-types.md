@@ -70,6 +70,10 @@ terms: [Classifier, False positive, False negative, Data leakage]
 
 Lesson 2’s clickbait filter flags headlines with scores of 50 or more. It got 22 of 24 training headlines right. Test it on 56 new ones.
 
+<!-- step: Compare two mistakes -->
+
+Imagine a filter that hides ordinary homework advice and lets a misleading ad through. Hiding the advice is a false alarm. Letting the ad through is a miss. Which costs more depends on how readers use the filter. [@google-mlcc-thresholds]
+
 <!-- figure -->
 
 <!-- step: Sort the mistakes -->

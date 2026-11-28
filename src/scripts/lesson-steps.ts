@@ -44,6 +44,7 @@ export function initLessonSteps(root: HTMLElement) {
   if (root.hasAttribute("data-lsteps-ready")) return;
   root.dataset.lstepsReady = "";
   const key = root.dataset.lsteps ?? "lesson";
+  const sequential = root.hasAttribute("data-lsteps-sequential");
   const container = root.querySelector<HTMLElement>("[data-lsteps-steps]");
   if (!container) return;
   const steps = [...container.querySelectorAll<HTMLElement>("[data-lstep]")].filter((step) => !step.parentElement?.closest("[data-lstep]"));
@@ -69,7 +70,7 @@ export function initLessonSteps(root: HTMLElement) {
 
   // Steps that are already done (a gate passed) stay open.
   steps.forEach((step, i) => {
-    if (!step.hasAttribute("data-lstep-gate") || (i < reached && step.hasAttribute("data-lstep-diagram"))) opened.add(i);
+    if (!step.hasAttribute("data-lstep-gate") || step.querySelector("[data-guided-figure][data-predicted]") || (i < reached && step.hasAttribute("data-lstep-diagram"))) opened.add(i);
     step.addEventListener("syw:step-done", () => {
       opened.add(i);
       if (i === active) render(false);
@@ -93,6 +94,9 @@ export function initLessonSteps(root: HTMLElement) {
     return button;
   });
 
+  const waitingForCheck = () => sequential && steps[active]?.dataset.lstepKind === "check"
+    && takeaway?.hasAttribute("data-upcoming") === true;
+
   function render(focus: boolean) {
     steps.forEach((step, i) => {
       step.hidden = i !== active;
@@ -105,13 +109,13 @@ export function initLessonSteps(root: HTMLElement) {
     if (fill) fill.style.transform = `scaleX(${(active + 1) / steps.length})`;
     if (back) back.disabled = active === 0;
     if (next) {
-      next.hidden = isLast;
+      next.hidden = isLast || waitingForCheck();
       next.disabled = gated;
       // On the check step, the check's own button is the filled one.
       const checkStep = steps[active]?.dataset.lstepKind === "check";
       next.toggleAttribute("data-quiet", checkStep && takeaway?.hasAttribute("data-upcoming") === true);
     }
-    if (nextLabel) nextLabel.textContent = isLast ? "" : `Next: ${titles[active + 1]}`;
+    if (nextLabel) nextLabel.textContent = isLast ? "" : sequential ? "Next" : `Next: ${titles[active + 1]}`;
     const diagramGate = steps[active]?.hasAttribute("data-lstep-diagram") === true;
     if (gateNote) gateNote.hidden = !gated || diagramGate;
     if (diagramNote) diagramNote.hidden = !gated || !diagramGate;
@@ -133,7 +137,8 @@ export function initLessonSteps(root: HTMLElement) {
     root.dispatchEvent(new CustomEvent("syw:step-change", { detail: { index: active, id: steps[active]?.id } }));
   }
 
-  function go(i: number, focus = true) {
+  function go(i: number, focus = true, advancing = false) {
+    if (sequential && i > reached && !(advancing && i === active + 1 && opened.has(active) && !waitingForCheck())) return;
     active = Math.max(0, Math.min(steps.length - 1, i));
     reached = Math.max(reached, active);
     save(key, { reached });
@@ -153,7 +158,7 @@ export function initLessonSteps(root: HTMLElement) {
   });
 
   back?.addEventListener("click", () => go(active - 1));
-  next?.addEventListener("click", () => go(active + 1));
+  next?.addEventListener("click", () => go(active + 1, true, true));
   skip?.addEventListener("click", () => {
     opened.add(active);
     go(active + 1);
@@ -176,7 +181,7 @@ export function initLessonSteps(root: HTMLElement) {
   document.addEventListener("syw:reveal", (event) => {
     const id = (event as CustomEvent<{ id: string }>).detail?.id;
     const index = stepOf(id ? document.getElementById(id) : null);
-    if (index >= 0 && index !== active) go(index, false);
+    if (index >= 0 && index !== active) go(index, false, id === takeaway?.id);
   });
   window.addEventListener("hashchange", () => {
     const index = stepOf(document.getElementById(decodeURIComponent(location.hash.slice(1))));
