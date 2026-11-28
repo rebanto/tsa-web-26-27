@@ -6,10 +6,10 @@
  */
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, Award, Check, ChevronDown, Flame, Zap } from "lucide-react";
-import { LENS_LABELS, SECTIONS, type Section } from "../../core/contracts/vocab";
+import { LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
 import { completedLessons, completion, correctStreak, ethicsProfile, xpBreakdown } from "../../core/selectors";
-import { getClientStore, useCanSaveProgress, useDemoAccount, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
+import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 import { badges as computeBadges, type BadgeStatus } from "../../core/badges";
@@ -31,6 +31,8 @@ import { badgeVariants } from "../ui/badge";
 import { cardClass } from "../ui/card";
 import { Progress } from "../ui/progress";
 import { cn } from "@/lib/utils";
+import { firstActivity } from "../../core/store";
+import { ProfileHeader } from "./ProfileHeader";
 
 export interface ProgressLesson {
   id: string;
@@ -51,6 +53,7 @@ interface ProgressViewProps {
   practice: RoutePuzzle[];
   /** What the page shows before the browser's own progress loads (the demo account). */
   initialEvents: ProgressEvent[];
+  children?: ReactNode;
 }
 
 type Panel = "overview" | "badges" | "puzzles";
@@ -118,14 +121,25 @@ function Disclosure({ id, title, open, children }: { id?: string; title: string;
   );
 }
 
-export function ProgressView({ lessons, catalog, practice, initialEvents }: ProgressViewProps) {
+const XP_PER_LEVEL = 5 * FACTUAL_CORRECT_XP;
+// The reader's own time zone, so dates render only in the browser.
+const activityDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+const activityLabels: Record<ProgressEvent["type"], string> = {
+  "check.answered": "Answered a check",
+  "ethics.ruling": "Made a ruling",
+  "lesson.completed": "Finished a lesson",
+  "practice.answered": "Practiced a check",
+  "badge.earned": "Earned a badge",
+  "puzzle.attempted": "Played a puzzle",
+};
+
+export function ProgressView({ lessons, catalog, practice, initialEvents, children }: ProgressViewProps) {
   const live = useProgressEvents(initialEvents);
   // Switching profiles replaces most of this page; deferring lets the tap's
   // own feedback (header, sample ribbon) paint first.
   const events = useDeferredValue(live.events);
   const isSample = useDeferredValue(live.activeProfile) === "sample";
   const canSave = useCanSaveProgress();
-  const demo = useDemoAccount();
   const plan = useLearningPlan();
   const start = isSample ? "beginning" : plan?.start ?? "beginning";
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview" as Panel);
@@ -140,6 +154,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
     const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
     const done = completedLessons(events);
     return {
+      counts,
       lessonsDone: SECTIONS.reduce((sum, section) => sum + counts[section].done, 0),
       checks: availableChecks.size,
       answered: new Set(events.flatMap((event) =>
@@ -160,20 +175,16 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const isEmpty = events.length === 0 && !isSample;
+  const level = 1 + Math.floor(xp.total / XP_PER_LEVEL);
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const recent = useMemo(() => events.filter(({ at }) => at <= 8.64e15).sort((a, b) => b.at - a.at).slice(0, 6), [events]);
 
   return (
     <div className="flex min-w-0 flex-col gap-10 sm:gap-12" data-ui>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Progress</h1>
-        <p className="text-lg text-muted-foreground" data-account-line>
-          {isSample ? "A sample student’s progress. Yours is kept separately."
-            : demo ? "You’re in a demo account. It’s saved in this browser only."
-            : "Your progress is saved in this browser."}
-        </p>
-        {!isSample && !canSave && (
-          <p className={meta}>This browser can’t save progress. <a className={link} href="#backup">Make a backup code</a> before you leave.</p>
-        )}
-      </header>
+      <ProfileHeader store={live.store} sample={isSample} firstAt={firstActivity(events)} />
+      {!isSample && !canSave && (
+        <p className={meta}>This browser can’t save progress. <a className={link} href="#backup">Make a backup code</a> before you leave.</p>
+      )}
 
       <nav className="-mt-4 flex flex-wrap items-center gap-1 border-b border-border pb-2" aria-label="Progress views">
         {PANELS.map(({ id, name }) => (
@@ -189,7 +200,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
         <section aria-label="Totals" className="flex flex-col gap-3">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label={isSample ? "Sample XP" : "Total XP"} icon={<Zap aria-hidden="true" className="size-4" />} earned={xp.total > 0}
-              value={<>{xp.total.toLocaleString("en-US")}<span className="ml-1 text-base font-semibold">XP</span></>} />
+              value={<>{xp.total.toLocaleString("en-US")}<span className="ml-1 text-base font-semibold">XP</span></>} note={`Level ${level}`} />
             <Stat label="Right in a row" icon={<Flame aria-hidden="true" className="size-4" />} earned={streak.current > 0}
               value={streak.current} note={`Best ${streak.best}`} />
             <Stat label="Lessons done" icon={<Check aria-hidden="true" className="size-4" />} earned={lessonsDone > 0}
@@ -205,9 +216,30 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
             <div className="flex max-w-[42rem] flex-col gap-1 text-muted-foreground">
               <p className="tabular-nums">{plural(xp.factualRight, "right first answer")} × {FACTUAL_CORRECT_XP} + {plural(xp.rulings, "ruling")} × {ETHICS_STEP_XP} = {xp.total} XP.</p>
               <p>Only your first answer to a check can earn XP. Every Ethics ruling earns XP, whatever you decide.</p>
+              <p>Each {XP_PER_LEVEL} XP adds a level. Level {level + 1} starts at {level * XP_PER_LEVEL} XP.</p>
             </div>
           </details>
         </section>
+
+        <section className="grid gap-4" aria-labelledby="pv-parts-title">
+          <h2 id="pv-parts-title" className={blockTitle}>Lessons by section</h2>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {SECTIONS.map((section) => {
+              const { done, total } = summary.counts[section];
+              return (
+                <li key={section} data-section={section} className="grid gap-2 rounded-xl bg-card p-4 shadow-card">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <a className="font-semibold text-section-ink underline-offset-4 hover:underline" href={`/${section}/`}>{SECTION_INFO[section].name}</a>
+                    <span className={cn(meta, "tabular-nums")}>{done} / {total}</span>
+                  </div>
+                  {total > 0 && <Progress label={`${SECTION_INFO[section].name} lessons done`} value={done} max={total} tone="section" />}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {children}
 
         <section className={cn(cardClass.root, "flex-row flex-wrap items-center justify-between gap-4")} aria-labelledby="pv-next-title">
           <div className="flex min-w-0 flex-col gap-1">
@@ -266,6 +298,30 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
           </section>
         </div>
 
+        <section className="grid gap-4" aria-labelledby="pv-activity-title">
+          <h2 id="pv-activity-title" className={blockTitle}>Recent activity</h2>
+          {recent.length === 0 ? <p className={meta}>Answer a check or finish a lesson to start your activity.</p> : (
+            <ol className="divide-y divide-border rounded-xl bg-card px-4 shadow-card sm:px-5">
+              {recent.map((event, index) => {
+                const lesson = "lessonId" in event ? lessons.find(({ id }) => id === event.lessonId) : undefined;
+                const puzzle = event.type === "puzzle.attempted" ? catalog.find(({ id }) => id === event.puzzleId) : undefined;
+                const badge = event.type === "badge.earned" ? badges.find(({ id }) => id === event.badgeId) : undefined;
+                return (
+                  <li key={`${event.type}-${event.at}-${index}`} className="flex min-w-0 items-start justify-between gap-3 py-3 text-sm">
+                    <div className="grid gap-1">
+                      <span className="font-semibold">{activityLabels[event.type]}</span>
+                      {lesson && <a href={lesson.url} className={link}>{lesson.title}</a>}
+                      {puzzle && <a href={`/puzzles/${puzzle.id}/`} className={link}>{puzzle.title}</a>}
+                      {badge && <span className={meta}>{badge.name}</span>}
+                    </div>
+                    {mounted && <time className={cn(meta, "shrink-0 tabular-nums")} dateTime={new Date(event.at).toISOString()}>{activityDate.format(event.at)}</time>}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+
         <section className="flex scroll-mt-20 flex-col gap-6" id="modules" aria-labelledby="pv-route-title">
           <div className="flex flex-col gap-1">
             <h2 id="pv-route-title" className={blockTitle}>Your route</h2>
@@ -296,7 +352,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-semibold">{badge.name}</h3>
-                  {badge.earned && <span className={badgeVariants({ variant: "reward" })}>Earned</span>}
+                  <span className={badgeVariants({ variant: badge.earned ? "reward" : "outline" })}>{badge.earned ? "Earned" : "Locked"}</span>
                 </div>
                 <p className={meta}>{badge.criteria}</p>
                 {!badge.earned && <div className="flex items-center gap-3">

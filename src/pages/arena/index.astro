@@ -3,4 +3,9 @@
 import Base from "../../layouts/Base.astro";
 ---
 
-<Base title="Arena"><div data-ui class="flex flex-col gap-3 py-6"><h1 class="font-display text-5xl font-bold tracking-[-0.04em]">Arena</h1><p class="text-lg text-muted-foreground">The Arena is on the way. Until then, try the <a class="font-semibold text-primary underline-offset-4 hover:underline" href="/puzzles/">puzzles</a>.</p></div></Base>
+<Base title="Arena">
+  <header data-ui class="flex flex-col gap-3 py-6">
+    <h1 class="text-5xl leading-none font-bold tracking-[-0.04em] sm:text-7xl">Arena</h1>
+    <p class="text-lg text-muted-foreground">Try the <a href="/puzzles/" class="text-primary underline underline-offset-4">Puzzles</a> or explore the experiments on the <a href="/bench/" class="text-primary underline underline-offset-4">Bench</a>.</p>
+  </header>
+</Base>

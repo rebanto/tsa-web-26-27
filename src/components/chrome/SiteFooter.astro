@@ -10,7 +10,7 @@ import Logo from "./Logo.astro";
 
 const columns = [
   { title: "Learn", places: LEARN_PLACES },
-  { title: "Play", places: [...PLAY_PLACES, { href: "/puzzles/", label: "Puzzles" }, { href: "/bench/", label: "Bench" }, { ...PROFILE_PLACE, label: "My profile" }] },
+  { title: "Play", places: [...PLAY_PLACES, { href: "/puzzles/", label: "Puzzles" }, { href: "/bench/", label: "Bench" }, PROFILE_PLACE] },
   { title: "Site", places: MORE_PLACES },
 ];
 const link = "inline-flex items-center gap-2 text-sm text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground";

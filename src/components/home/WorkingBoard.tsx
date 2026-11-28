@@ -35,9 +35,9 @@ const KEPT_WORDS = 14;
 /** How long a drawn word travels its line before it joins the sentence. */
 const LAND_MS = 560;
 /** Auto-play: wait this long after load, then draw this many words this far apart. */
-const AUTO_DELAY_MS = 1400;
+const AUTO_DELAY_MS = 1000;
 const AUTO_WORDS = 5;
-const AUTO_GAP_MS = 1100;
+const AUTO_GAP_MS = 800;
 /** After any change, the lines keep flowing this long, then rest. */
 const FLOW_MS = 2200;
 
@@ -132,7 +132,6 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
       visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.5);
       if (visible && !started && !touched.current) {
         started = true;
-        pulse(AUTO_DELAY_MS + 400);
         later(() => {
           if (touched.current || !visible || document.hidden) return setMode("yours");
           setMode("auto");
@@ -145,7 +144,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
             left -= 1;
             const chosen = weightedDraw(opts);
             setLanding(chosen);
-            pulse(AUTO_GAP_MS + 600);
+            pulse(AUTO_GAP_MS);
             later(() => {
               if (touched.current) return;
               setLanding(null);
@@ -172,6 +171,8 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
     touched.current = true;
     clearTimers();
     setLanding(null);
+    window.clearTimeout(flowTimer.current);
+    setFlowing(false);
     setMode("yours");
   }
 
@@ -253,7 +254,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
                   <span
                     key={`${offset + i}-${word}`}
                     className={cn("board__token", last && "board__token--last", offset + i >= START.length && "nw-word--new")}
-                    style={last ? undefined : { opacity: Math.max(0.38, 1 - age * 0.12) }}
+                    style={last ? undefined : { opacity: Math.max(0.62, 1 - age * 0.12) }}
                   >
                     {word}
                   </span>

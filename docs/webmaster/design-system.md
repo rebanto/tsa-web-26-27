@@ -162,9 +162,9 @@ Older classes (`.button`, `.chip`, `.option`, `.check-card`, `.sheet`, `.stage`,
 
 Places live in one list, `chrome/nav.ts`:
 
-- **Header** (static, translucent): the logo; from 900px the **Learn** cluster (exactly Fundamentals · Tools · Ethics, each with its color dot; the active one is a white pill in its ink), then **Labs**, **Arena**; at the right the account area (`AccountArea` island): XP (links to My profile) and the avatar, ringed in green by lessons done. The avatar menu: name, lessons and XP, **My profile**, **Reset demo**, **Start fresh** (both confirm).
+- **Header** (translucent): the logo; from 900px the **Learn** cluster (exactly Fundamentals · Tools · Ethics, each with its color dot; the active one is a card-colored pill in its part ink), then **Labs**, **Arena**; at the right the account area (`AccountArea` island), where XP links to `/profile/` and a green ring around the avatar shows lessons done. The avatar menu shows the name, lessons and XP, **Profile**, **Reset demo** and **Start fresh** (both reset actions confirm).
 - **Phone tab bar** (below 900px): **Learn** (opens a sheet with the three parts in their colors), **Labs**, **Arena**, **Profile**, **More** (sheet). The current tab's icon sits in a pill tinted with the page's part color.
-- **More sheet and footer** hold the secondary pages: About, Philosophy, TSA forms, References, Cheat sheet. The footer also lists Learn (with color dots) and Play (Labs, Arena, Puzzles, Bench, My profile).
+- **More sheet and footer** hold the secondary pages: About, Philosophy, TSA forms, References, Cheat sheet. The footer also lists Learn (with color dots) and Play (Labs, Arena, Puzzles, Bench, Profile).
 - **Lesson bar** (lessons only): the part's wash, a 2px rule in its color, the part icon and name, "Lesson 3 of 11", and the one **Details** button.
 - `[data-ui]` marks markup styled only by utilities; `.ui-isolate` protects new markup inside older pages.
 

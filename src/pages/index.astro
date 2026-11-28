@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import { lessons, sources } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
+import { demoProgress } from "../core/demo-progress";
 import { visiblePuzzles } from "../core/puzzles/catalog";
 import { ATLAS_ROOT, courseChildren, courseDescendants } from "../core/course-atlas";
 import { ArrowRight, FlaskConical, Gamepad2 } from "lucide-react";
@@ -31,6 +32,7 @@ import "../components/home/home-warmup.css";
 import "../components/home/home.css";
 
 const all = lessons();
+const demoEvents = demoProgress(all.map(({ data }) => data));
 const path = coursePath(all.map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
 const siteLessons = all.map(({ data }) => ({ id: data.id, section: data.section }));
 const DOES: Record<Section, string> = {
@@ -75,8 +77,8 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
 <Base>
   <div data-ui class="flex flex-col gap-24 sm:gap-36">
     <!-- Hero: masthead, headline, the live figure -->
-    <section class="home-hero flex flex-col gap-10 pt-4 sm:gap-14 sm:pt-10 lg:pt-14" aria-labelledby="home-title">
-      <div class="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end">
+    <section class="home-hero flex flex-col gap-6 pt-1 sm:gap-10 sm:pt-6" aria-labelledby="home-title">
+      <div class="grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-end">
         <h1
           id="home-title"
           class="home-in font-display text-[3rem] leading-[0.94] font-bold tracking-[-0.05em] text-foreground min-[400px]:text-[3.5rem] sm:text-[5.5rem] lg:col-span-8 lg:text-[6.5rem] xl:text-[7.25rem]"
@@ -84,11 +86,11 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
         >
           Make AI <span class="whitespace-nowrap">show its work<span class="sr-only">.</span><svg class="home-therefore" viewBox="0 0 20 18" aria-hidden="true"><circle cx="10" cy="4" r="3.6" fill="var(--fundamentals)" /><circle cx="3.8" cy="14" r="3.6" fill="var(--tools)" /><circle cx="16.2" cy="14" r="3.6" fill="var(--ethics)" /></svg></span>
         </h1>
-        <div class="home-in flex flex-col gap-6 lg:col-span-4 lg:pb-2" style="--i: 2">
+        <div class="home-in flex flex-col gap-4 lg:col-span-4 lg:pb-2" style="--i: 2">
           <p class={lead}>
-            A hands-on course in how AI works, how to use it, and what it changes. Run real models, catch their mistakes, and decide when to trust them.
+            Run real models, catch their mistakes, and decide when to trust them. A hands-on AI course for high school.
           </p>
-          <StartButton client:load path={path} withSample align="start" />
+          <StartButton client:load path={path} initialEvents={demoEvents} withSample align="start" />
         </div>
       </div>
       <figure class="home-in--board flex flex-col gap-3">
@@ -150,7 +152,7 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
             <polyline points="120,52 170,86 214,114 252,136 282,151 304,160 320,165 328,167" fill="none" stroke="#22bdf0" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" />
             {[[120, 52], [170, 86], [214, 114], [252, 136], [282, 151], [304, 160], [320, 165]].map(([x, y], i) => <circle cx={x} cy={y} r={4.2 - i * 0.35} fill="#22bdf0" fill-opacity={0.4 + i * 0.09} />)}
             <circle cx="330" cy="168" r="5.5" fill="#fff" />
-            <text x="342" y="196" font-family="var(--font-mono)" font-size="11" fill="#a9acd0">loss = 0.03</text>
+            <text x="342" y="196" font-family="var(--font-mono)" font-size="11" fill="#a9acd0">lower loss</text>
             <text x="108" y="40" font-family="var(--font-mono)" font-size="11" fill="#a9acd0">start</text>
           </svg>
           <span class="inline-flex size-11 items-center justify-center rounded-xl bg-white/10 text-[#7ad8f7]" aria-hidden="true"><FlaskConical className="size-5" strokeWidth={1.75} /></span>

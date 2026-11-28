@@ -7,7 +7,7 @@ describe("mobile performance targets", () => {
     expect(local.ci.collect.staticDistDir).toBe("./dist");
     const preview = lighthouseConfig("https://project-build.vercel.app");
     expect(preview.ci.collect).not.toHaveProperty("staticDistDir");
-    expect(preview.ci.collect.url).toContain("https://project-build.vercel.app/progress/");
+    expect(preview.ci.collect.url).toContain("https://project-build.vercel.app/profile/");
     expect(preview.ci.collect.settings.screenEmulation.width).toBe(360);
   });
 

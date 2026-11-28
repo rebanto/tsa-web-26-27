@@ -69,8 +69,8 @@ const Icon = SECTION_ICON[section];
   data-course-path={JSON.stringify(path.map(({ id, section }) => ({ id, section })))}
   data-noun={noun}
 >
-  <header class="relative grid gap-8 md:grid-cols-12 md:items-end md:gap-8">
-    <div class="flex flex-col gap-4 md:col-span-7 lg:col-span-8">
+  <header class="relative grid gap-8 lg:grid-cols-12 lg:items-end">
+    <div class="flex flex-col gap-4 lg:col-span-8">
       <p class="flex items-center gap-2.5 text-sm font-semibold text-section-ink">
         <span class={cn(sectionClass.tile, "size-8 rounded-lg")} aria-hidden="true"><Icon className="size-4" strokeWidth={2} /></span>
         Part {part} of {SECTIONS.length}
@@ -80,7 +80,7 @@ const Icon = SECTION_ICON[section];
         <span class="font-display text-xl font-semibold tracking-[-0.015em] text-section-ink">{info.question}</span> {intro}
       </p>
     </div>
-    <div class={cn(cardClass.root, "gap-4 md:col-span-5 lg:col-span-4")} aria-label={`Your progress in ${info.name}`} role="group">
+    <div class={cn(cardClass.root, "w-full max-w-md gap-4 lg:col-span-4")} aria-label={`Your progress in ${info.name}`} role="group">
       <div class="flex items-baseline justify-between gap-3">
         <p class="text-sm font-semibold text-foreground">
           <span data-index-done>0</span> of {cards.length} {noun}s done
@@ -101,6 +101,8 @@ const Icon = SECTION_ICON[section];
       <p class="text-xs font-semibold text-primary" data-index-sample hidden>Showing the sample student</p>
     </div>
   </header>
+
+  <slot name="atlas" />
 
   {grouped && (
     <nav aria-label={`${info.name} topics`} class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -169,7 +171,7 @@ const Icon = SECTION_ICON[section];
                   </span>
                   <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <h3 class="text-[0.9375rem] font-semibold leading-snug text-foreground">
-                      <a class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={lesson.url} aria-current={isFirst ? "step" : undefined} data-row-link>
+                      <a class="inline-block min-h-6 text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={lesson.url} aria-current={isFirst ? "step" : undefined} data-row-link>
                         <span class="sr-only">{Noun} {n}: </span>{lesson.data.title}
                       </a>
                     </h3>

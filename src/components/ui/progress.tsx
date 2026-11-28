@@ -1,7 +1,7 @@
 /**
  * Progress bar (shadcn/ui look, without Radix: it adds JS and nothing we need).
- * `tone="reward"` is for earned progress (lessons done, XP); `primary` for
- * position in a flow. In .astro use `progressClass` and set the fill width inline.
+ * Reward is for earned progress and primary is for position in a flow.
+ * Section uses the part's color. In .astro use `progressClass` and set the fill width inline.
  */
 import * as React from "react";
 import { cn } from "@/lib/utils";
@@ -15,8 +15,10 @@ export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
   value: number;
   max?: number;
   label: string;
-  tone?: "reward" | "primary";
+  tone?: "reward" | "primary" | "section";
 }
+
+const fillColor = { reward: "bg-reward", primary: "bg-primary", section: "bg-section" };
 
 export function Progress({ value, max = 100, label, tone = "reward", className, ...props }: ProgressProps) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
@@ -31,7 +33,7 @@ export function Progress({ value, max = 100, label, tone = "reward", className, 
       className={cn(progressClass.track, className)}
       {...props}
     >
-      <span className={cn(progressClass.fill, tone === "reward" ? "bg-reward" : "bg-primary")} style={{ width: `${pct}%` }} />
+      <span className={cn(progressClass.fill, fillColor[tone])} style={{ width: `${pct}%` }} />
     </div>
   );
 }

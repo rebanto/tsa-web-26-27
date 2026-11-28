@@ -14,15 +14,16 @@ import { needsLearningSetup, nextLesson } from "../../core/onboarding";
 import { completedLessons, completion, totalXp } from "../../core/selectors";
 import { badges as computeBadges } from "../../core/badges";
 import { SECTIONS, type Section } from "../../core/contracts/vocab";
+import type { ProgressEvent } from "../../core/contracts/events";
 import { useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
 import { buttonVariants } from "../ui/button";
 import { cardClass } from "../ui/card";
 import { SECTION_ICON, SECTION_SHORT } from "../ui/section";
 import { cn } from "@/lib/utils";
 
-export function StartButton({ path, withSample = false, align = "center" }: { path: ResumeEntry[]; withSample?: boolean; align?: "center" | "start" }) {
+export function StartButton({ path, initialEvents, withSample = false, align = "center" }: { path: ResumeEntry[]; initialEvents?: readonly ProgressEvent[]; withSample?: boolean; align?: "center" | "start" }) {
   const plan = useLearningPlan();
-  const events = useMineProgressEvents();
+  const events = useMineProgressEvents(initialEvents);
   const next = nextLesson(path, events, plan);
   const setup = needsLearningSetup(events, plan);
   const href = setup ? "/start/" : next?.url ?? "/profile/";
@@ -36,8 +37,8 @@ export function StartButton({ path, withSample = false, align = "center" }: { pa
           <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
         </a>
         {withSample && (
-          <a className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "px-4 text-muted-foreground hover:text-foreground")} href="/progress/?profile=sample">
-            See a sample student
+          <a className={cn(buttonVariants({ variant: "ghost" }), "px-2 text-muted-foreground hover:text-foreground")} href="/profile/?profile=sample" aria-label="View sample student">
+            View sample
           </a>
         )}
       </div>
@@ -86,7 +87,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
             style={{ "--i": i } as CSSProperties}
           >
             <div className="flex items-start gap-4 lg:col-span-6 lg:gap-6">
-              <span className="w-14 shrink-0 font-display text-5xl leading-[0.85] font-bold tracking-[-0.05em] text-section tabular-nums sm:w-20 sm:text-7xl" aria-hidden="true">
+              <span className="w-14 shrink-0 font-display text-5xl leading-[0.85] font-bold tracking-[-0.05em] text-section-ink tabular-nums sm:w-20 sm:text-7xl" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div className="flex min-w-0 flex-col gap-2">
@@ -136,7 +137,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               </div>
             </div>
             <span
-              className="absolute top-8 right-0 hidden size-11 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,color,box-shadow] duration-200 ease-out group-hover:bg-section group-hover:text-white group-hover:shadow-none sm:top-10 sm:flex lg:static lg:col-span-1 lg:justify-self-end dark:group-hover:text-black"
+              className="absolute top-8 right-0 hidden size-11 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,color,box-shadow] duration-200 ease-out group-hover:bg-section group-hover:text-board group-hover:shadow-none sm:top-10 sm:flex lg:static lg:col-span-1 lg:justify-self-end"
               aria-hidden="true"
             >
               <ArrowRight className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
@@ -219,7 +220,7 @@ export function RewardsPreview({ lessons }: { lessons: { id: string; section: Se
       {xp === 0 && activeProfile !== "sample" && (
         <p className="text-sm text-muted-foreground">
           Nothing yet. Answer a check right the first time to earn XP, or{" "}
-          <a className="font-semibold text-primary underline-offset-4 hover:underline" href="/progress/?profile=sample">
+          <a className="font-semibold text-primary underline-offset-4 hover:underline" href="/profile/?profile=sample">
             see a sample student
           </a>
           .

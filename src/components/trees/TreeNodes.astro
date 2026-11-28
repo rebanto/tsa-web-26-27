@@ -1,0 +1,44 @@
+---
+/** One level of a branch's course tree. Cards are placed by trees.css from each node's depth, row and line. */
+import { Check } from "lucide-react";
+import type { PlacedCourse } from "./tree-data";
+
+interface Props {
+  nodes: PlacedCourse[];
+  parentId?: string;
+  numbers: ReadonlyMap<string, number>;
+}
+const { nodes, parentId, numbers } = Astro.props;
+const level = nodes.filter((node) => node.parentId === parentId);
+---
+
+<ul class="ct-list">
+  {level.map((node) => {
+    const lesson = node.lessons[0];
+    const style = `--d:${node.depth};--r:${node.row};--l:${node.line}`;
+    const kind = node.depth === 0 ? "root" : lesson ? "lesson" : node.hasChildren ? "group" : "planned";
+    const count = node.subtreeLessons.length;
+    const meta = kind === "root" || kind === "group"
+      ? `${count} ${count === 1 ? "lesson" : "lessons"}`
+      : kind === "planned" ? "Planned" : node.lessons.length > 1 ? `${node.lessons.length} lessons` : `Lesson ${numbers.get(lesson!.id)}`;
+    return (
+      <li>
+        {lesson ? (
+          <a href={lesson.url} class="ct-node" data-kind={kind} data-ct-node={node.id} data-ct-parent={node.parentId}
+            data-ct-lessons={node.subtreeLessons.join(" ")} data-ct-own={node.lessons.map(({ id }) => id).join(" ")} style={style}>
+            <span class="ct-title">{node.title}</span>
+            <span class="ct-meta"><span data-ct-meta>{meta}</span><span class="ct-done"><Check className="size-3.5" aria-hidden="true" /> Done</span></span>
+            <span class="sr-only">, {lesson.title}</span>
+          </a>
+        ) : (
+          <div class="ct-node" data-kind={kind} data-ct-node={node.id} data-ct-parent={node.parentId}
+            data-ct-lessons={node.subtreeLessons.join(" ")} style={style}>
+            <span class="ct-title">{node.title}</span>
+            <span class="ct-meta"><span data-ct-meta>{meta}</span></span>
+          </div>
+        )}
+        {node.hasChildren && <Astro.self nodes={nodes} parentId={node.id} numbers={numbers} />}
+      </li>
+    );
+  })}
+</ul>

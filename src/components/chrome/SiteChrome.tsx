@@ -7,7 +7,7 @@
  * - SampleRibbon: shown only while the sample student is on view.
  * - SiteFooterControls: the "Outline AI-written examples" switch.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Zap } from "lucide-react";
 import type { Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
@@ -20,6 +20,10 @@ export interface SiteLessonRef {
   id: string;
   section: Section;
 }
+
+const subscribeStore = (onChange: () => void) => getClientStore().subscribe(onChange);
+const readIdentity = () => getClientStore().identity();
+const noIdentity = () => undefined;
 
 /**
  * The account area in the header: running XP (links to My profile) and the
@@ -46,8 +50,9 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
 
   const demo = useDemoAccount();
   const sample = activeProfile === "sample";
-  const name = sample ? "Sample student" : demo ? "Demo Student" : "Guest";
-  const initials = sample ? "SS" : demo ? "DS" : "G";
+  const identity = useSyncExternalStore(subscribeStore, readIdentity, noIdentity);
+  const name = sample ? "Sample student" : identity?.name ?? (demo ? "Demo Student" : "Guest");
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toLocaleUpperCase();
   const [confirm, setConfirm] = useState<"demo" | "guest" | null>(null);
   const [message, setMessage] = useState("");
   const menu = useRef<HTMLDetailsElement>(null);
@@ -101,11 +106,11 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
         <Zap className={cn("size-4 shrink-0", xp > 0 ? "fill-reward text-reward" : "text-muted-foreground")} aria-hidden="true" />
         <span key={bumped} aria-hidden="true" className={cn("tabular-nums", bumped > 0 && "animate-pop")}>
           {xp.toLocaleString("en-US")}
-          <span className="hidden min-[400px]:inline"> XP</span>
+          <span className="hidden min-[360px]:inline"> XP</span>
         </span>
         <span className="sr-only">
           {sample ? "Sample student: " : ""}
-          {xp} XP, {done} of {total} lessons done. Open My profile
+          {xp} XP, {done} of {total} lessons done. Open Profile
         </span>
       </a>
       <details
@@ -118,11 +123,11 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
           ref={trigger}
           className="relative flex size-11 cursor-pointer list-none items-center justify-center rounded-full transition-[background-color,scale] duration-[120ms] hover:bg-accent active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
         >
-          <svg viewBox="0 0 40 40" width="40" height="40" className="absolute top-0.5 left-0.5 size-10 -rotate-90" aria-hidden="true" focusable="false">
+          <svg viewBox="0 0 40 40" width="40" height="40" className="pointer-events-none absolute top-0.5 left-0.5 size-10 -rotate-90" aria-hidden="true" focusable="false">
             <circle cx="20" cy="20" r={r} fill="none" stroke="var(--border-strong)" strokeWidth="2.5" />
             <circle
               cx="20" cy="20" r={r} fill="none" stroke="var(--reward)" strokeWidth="2.5" strokeLinecap="round"
-              strokeDasharray={`${arc} ${c}`}
+              strokeDasharray={`${arc} ${c}`} opacity={arc > 0 ? 1 : 0}
               className="transition-[stroke-dasharray] duration-200 ease-out"
             />
           </svg>
@@ -133,7 +138,7 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
           <div className="flex items-center gap-3 px-3 py-2">
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-sm font-bold text-background">{initials}</span>
             <span className="flex min-w-0 flex-col">
-              <span className="font-semibold text-foreground">{name}</span>
+              <span className="font-semibold wrap-anywhere text-foreground">{name}</span>
               <span className="text-muted-foreground">{sample ? "A sample, to look around" : demo ? "Demo account in this browser" : "Saved in this browser"}</span>
             </span>
           </div>
@@ -153,7 +158,7 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
             <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
             <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
           </div> : <>
-            <a className={cn(item, "font-semibold")} href="/profile/">My profile</a>
+            <a className={cn(item, "font-semibold")} href="/profile/">Profile</a>
             <button type="button" className={item} onClick={() => setConfirm("demo")}>Reset demo</button>
             <button type="button" className={item} onClick={() => setConfirm("guest")}>Start fresh</button>
           </>}
@@ -182,7 +187,7 @@ export function SampleRibbon() {
             document.getElementById("main")?.focus();
           }}
         >
-          Back to my progress
+          Back to my profile
         </button>
       </div>
     </div>

@@ -10,7 +10,7 @@ import Base from "../layouts/Base.astro";
 import { lessons } from "../core/content";
 import { SECTION_INFO } from "../core/contracts/vocab";
 import { buttonVariants } from "../components/ui/button";
-import { cardClass } from "../components/ui/card";
+import { SECTION_ICON, sectionClass } from "../components/ui/section";
 import { cn } from "@/lib/utils";
 
 const byId = new Map(lessons().map((l) => [l.data.id, l]));
@@ -26,7 +26,6 @@ const chain = (["fundamentals", "tools", "ethics"] as const).map((section) => ({
   section,
   ...SECTION_INFO[section],
   href: `/${section}/`,
-  verb: { fundamentals: "How it works", tools: "How to use it", ethics: "What it changes" }[section],
 }));
 
 /** The spine: one idea followed across all three parts. */
@@ -78,7 +77,7 @@ const entries: { icon: typeof Eye; title: string; text: string; example: Example
     icon: Trophy,
     title: "Reward learning",
     text: "A correct first answer on a factual check earns XP. You can finish a lesson even if you miss a check. Each badge shows how to earn it.",
-    example: { href: "/progress/", label: "Progress", line: "Your XP, lessons done and badges, all saved in your browser." },
+    example: { href: "/profile/", label: "Profile", line: "Your XP, lessons done and badges, all saved in your browser." },
   },
 ];
 const principles = entries.map((p) => {
@@ -94,10 +93,10 @@ const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scrol
   <div data-ui class="flex flex-col gap-16 sm:gap-24">
     <header class="flex flex-col gap-6">
       <div class="flex max-w-[44rem] flex-col gap-4">
-        <h1 class="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Our philosophy</h1>
+        <h1 class="text-5xl leading-[0.95] font-bold tracking-[-0.045em] text-balance sm:text-7xl">Our philosophy</h1>
       </div>
-      <p class="max-w-[52rem] rounded-2xl bg-muted p-6 text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-balance sm:p-10 sm:text-5xl">
-        Every behavior has a mechanism <span class="text-primary">you can see.</span>
+      <p class="max-w-[52rem] border-l-2 border-foreground/85 pl-4 font-display text-3xl leading-[1.1] font-bold tracking-[-0.03em] text-balance sm:pl-6 sm:text-5xl">
+        Every behavior has a mechanism <span class="text-muted-foreground">you can see.</span>
       </p>
       <p class="max-w-[42rem] text-lg">
         Learn how AI works well enough to predict what it will do, even when it’s wrong. Then it stops being magic.
@@ -109,17 +108,22 @@ const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scrol
         <h2 id="chain" class={h2}>Three parts, one chain</h2>
         <p class="text-muted-foreground">Understanding comes first. Using AI well and judging what it changes build on it.</p>
       </div>
-      <ol class="grid gap-3 md:grid-cols-3">
-        {chain.map((part, i) => (
-          <li class={cn(cardClass.link, "h-full")}>
-            <p class="text-sm font-semibold tabular-nums text-muted-foreground" aria-hidden="true">{i + 1}</p>
-            <h3 class={cardClass.title}><a class={cardClass.stretched} href={part.href}>{part.name}</a></h3>
-            <p class={cardClass.description}>{part.question}</p>
-            <p class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-              {part.verb} <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
-            </p>
-          </li>
-        ))}
+      <ol class="max-w-[52rem] divide-y divide-border border-y border-border">
+        {chain.map((part) => {
+          const Icon = SECTION_ICON[part.section];
+          return (
+            <li data-section={part.section}>
+              <a class="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-3 text-foreground no-underline hover:bg-section-wash/35 sm:gap-5" href={part.href}>
+                <span class={cn(sectionClass.tile, "size-10")} aria-hidden="true"><Icon className="size-5" strokeWidth={1.75} /></span>
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-display text-lg font-bold">{part.name}</span>
+                  <span class="text-sm text-muted-foreground">{part.question}</span>
+                </span>
+                <ArrowRight className="size-5 text-section-ink transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+              </a>
+            </li>
+          );
+        })}
       </ol>
       <div class="flex flex-col gap-4 rounded-xl bg-muted p-5 sm:p-6">
         <h3 class="text-lg font-semibold">Follow one idea through all three</h3>
@@ -145,7 +149,7 @@ const h2 = "text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl scrol
         {principles.map(({ icon: Icon, title, text, example, link }, i) => (
           <li class="grid gap-4 border-t border-border py-8 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:gap-12 lg:grid-cols-[minmax(0,1fr)_26rem]">
             <div class="flex gap-4">
-              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-wash text-primary"><Icon className="size-5" aria-hidden="true" /></span>
+              <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-muted text-foreground"><Icon className="size-5" aria-hidden="true" /></span>
               <div class="flex flex-col gap-2">
                 <h3 class="text-xl font-bold tracking-[-0.015em]"><span class="mr-2 tabular-nums text-muted-foreground">{i + 1}.</span>{title}</h3>
                 <p class="max-w-[34rem] leading-relaxed text-muted-foreground">{text}</p>

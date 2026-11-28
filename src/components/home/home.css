@@ -1,8 +1,7 @@
 /*
  * Home only (src/pages/index.astro, WorkingBoard.tsx). Home is the one page
  * allowed ambient motion (design-system.md, "Home motion"): a staggered
- * entrance, a highlighter stroke that draws itself under the headline, the
- * board's lines flowing while the model works, and sections that rise in
+ * entrance, the board's lines flowing while the model works, and sections that rise in
  * once as they scroll into view. Transform, opacity and stroke offsets only;
  * nothing loops forever; all of it is off under prefers-reduced-motion.
  */
