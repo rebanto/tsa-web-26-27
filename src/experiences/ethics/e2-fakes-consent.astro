@@ -1,19 +1,21 @@
 ---
 /**
- * Ethics case 2: what the student agreed to, a forwarded clip, and the New
- * Hampshire calls, one stage at a time (all three without JavaScript). Then
- * where the voice came from, and your rulings.
+ * Ethics case 2 as guided steps: how a voice gets copied (diagram) → what the
+ * student agreed to (the permission slip) → a familiar voice is a clue (route
+ * + try) → the New Hampshire calls → rulings → recap.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import { ChoiceReply } from "../../components/ethics/ChoiceReply";
-import CaseClose from "../../components/ethics/CaseClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
 import CaseFile from "../../components/experience/CaseFile.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
 import Stage from "../../components/experience/Stage.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import { pageCiter } from "../../core/step-cite";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import { source as findSource } from "../../core/content";
 import { shortCitation } from "../../core/source-notes";
@@ -28,9 +30,11 @@ interface Props {
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
 }
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = caseSteps(await Astro.slots.render("default"), lesson);
-const [intro, howTo, trace, scope] = steps;
+const { lesson } = Astro.props;
+const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const steps = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
+// The second prose step held the old in-figure instructions; each step now explains itself.
+const [intro, , trace, scope] = steps;
 type Fact = { heading: string; fact: string; source?: string; decision?: { prompt: string; choices: { label: string; reply: string }[] } };
 const facts = (lesson.figure.config as { steps: Fact[] }).steps;
 const [club, clip, primary, fcc] = facts;
@@ -38,7 +42,11 @@ const cite = (id?: string) => {
   const found = id ? findSource(id) : undefined;
   return found && id ? { id, text: shortCitation(found) } : undefined;
 };
-const stages = ["The permission", "The forwarded clip", "New Hampshire, 2024"];
+const voiceCaptions = [
+  "A voice generator learns patterns from many examples of speech.",
+  "Some systems pick up a speaker’s traits from a short recording.[@jia-2018-speech]",
+  "Then they can say new words in that voice: words the person never said. A message can sound familiar and still be fake.[@nist-genai-profile-2024]",
+].map(citeHtml);
 const slip = [
   { field: "The words", agreed: "One announcement the student recorded", asked: "New reminders generated from that file" },
   { field: "When it plays", agreed: "Tomorrow's meeting", asked: "The rest of the year" },
@@ -47,102 +55,132 @@ const slip = [
 ];
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
-  <LessonHead title={lesson.title} intro={intro?.html}>
-    <CaseFile slot="case" rows={[
-      { label: "Setting", value: "A made-up school club" },
-      { label: "Real case", value: "New Hampshire primary calls, January 2024", href: "/references/#fcc-lingo-2024" },
-      { label: "Your role", value: "Decide what to reuse, and what to check" },
-    ]} />
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  checks={false}
+  goals={[
+    "Explain how a short recording can be turned into new speech",
+    "Tell what a person’s permission covers, and when to ask again",
+    "Check a surprising voice message through a channel you trust",
+  ]}
+  hook={intro?.html}
+  recap={[
+    "A voice can be copied from a recording and made to say anything.",
+    "Permission covers certain words, a time and an audience. New uses need a new yes and a way to stop.",
+    "A familiar voice or caller ID is a clue. Check through a source you reach yourself.",
+  ]}
+  takeawayHeading="Before you reuse a voice, or trust one"
+>
+  <CaseFile slot="hook" rows={[
+    { label: "Setting", value: "A made-up school club" },
+    { label: "Real case", value: "New Hampshire primary calls, January 2024", href: "/references/#fcc-lingo-2024" },
+    { label: "Your role", value: "Decide what to reuse, and what to check" },
+  ]} />
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="e2-flow-intro" title={lesson.figure.title} html={howTo?.html} />
-  <Stage label={lesson.figure.title}>
-    <div class="xp-flow" data-stages>
-      <nav class="xp-steps" aria-label="Stages of the case">
-        <ol>
-          {stages.map((title, i) => (
-            <li><a href={`#e2-stage-${i}`} data-stage-go={i}><span class="xp-steps__n">{i + 1}</span><span class="xp-steps__label">{title}</span></a></li>
-          ))}
-        </ol>
-      </nav>
+  <LessonStep title="How a voice gets copied" kind="learn" id="e2-voice" short="How a voice gets copied" after={trace?.html}>
+    <StepDiagram label="From a recording to new speech" viewBox="0 0 340 230" captions={voiceCaptions} desc="Many speech examples train a voice generator. A short recording of one person gives it their voice traits. It then produces new words in that voice that the person never said.">
+      <rect class="dg-box" x="8" y="8" width="150" height="56" rx="10" />
+      <text class="dg-label" x="83" y="32" text-anchor="middle">Many speech</text>
+      <text class="dg-label" x="83" y="52" text-anchor="middle">examples</text>
+      <path class="dg-line" d="M158 36 L 182 36" />
+      <rect class="dg-box--part" x="182" y="8" width="150" height="56" rx="10" />
+      <text class="dg-label" x="257" y="32" text-anchor="middle">Voice</text>
+      <text class="dg-label" x="257" y="52" text-anchor="middle">generator</text>
+      <g data-frame-from="1">
+        <rect class="dg-box--card" x="8" y="92" width="150" height="48" rx="10" />
+        <text class="dg-small" x="83" y="112" text-anchor="middle">a short recording</text>
+        <text class="dg-small" x="83" y="129" text-anchor="middle">of one person</text>
+        <path class="dg-line" d="M158 116 C 200 116, 220 96, 220 64" />
+      </g>
+      <g data-frame-from="2">
+        <path class="dg-line--part" d="M290 64 L 290 166" />
+        <rect class="dg-box--bad" x="8" y="166" width="324" height="56" rx="10" />
+        <text class="dg-label" x="22" y="190">“The meeting moved to Friday.”</text>
+        <text class="dg-small" x="22" y="210">New words, familiar voice, never said</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-      <section class="xp-flow__stage" id="e2-stage-0" data-stage aria-labelledby="e2-s0">
-        <h3 id="e2-s0" data-stage-focus tabindex="-1">What did the student agree to?</h3>
-        <p>{club?.fact}</p>
-        <div class="e2-slip" role="table" aria-label="What was agreed compared with what the club wants">
-          <div class="e2-slip__row e2-slip__row--head" role="row">
-            <span role="columnheader"><span class="visually-hidden">Question</span></span>
-            <span role="columnheader">Agreed</span>
-            <span role="columnheader">The club now wants</span>
-          </div>
-          {slip.map((row) => (
-            <div class="e2-slip__row" role="row" data-gap={row.agreed !== row.asked || undefined}>
-              <span role="rowheader" class="e2-slip__field">{row.field}</span>
-              <span role="cell" class="e2-slip__agreed">{row.agreed}</span>
-              <span role="cell" class="e2-slip__asked">{row.asked}<span class="e2-slip__flag">Ask first</span></span>
-            </div>
-          ))}
+  <LessonStep title="What did the student agree to?" kind="try" id="e2-permission" short="Try: scope the permission" html={scope?.html}>
+    <Stage label="What the student agreed to, compared with what the club wants">
+      <p>{club?.fact}</p>
+      <div class="e2-slip" role="table" aria-label="What was agreed compared with what the club wants">
+        <div class="e2-slip__row e2-slip__row--head" role="row">
+          <span role="columnheader"><span class="visually-hidden">Question</span></span>
+          <span role="columnheader">Agreed</span>
+          <span role="columnheader">The club now wants</span>
         </div>
-        {club?.decision && <ChoiceReply client:visible prompt={club.decision.prompt} choices={club.decision.choices} />}
-        <button type="button" class="button xp-flow__next" data-stage-next hidden>Next: a clip arrives</button>
-      </section>
-
-      <section class="xp-flow__stage" id="e2-stage-1" data-stage aria-labelledby="e2-s1">
-        <h3 id="e2-s1" data-stage-focus tabindex="-1">A familiar voice says the meeting moved</h3>
-        <p>{clip?.fact}</p>
-        <figure class="e2-route">
-          <figcaption class="visually-hidden">Two ways to check a forwarded clip</figcaption>
-          <div class="e2-route__node e2-route__node--clip">
-            <strong>Forwarded clip</strong>
-            <span>A familiar voice</span>
-            <span class="e2-route__note">A clue, not proof</span>
+        {slip.map((row) => (
+          <div class="e2-slip__row" role="row" data-gap={row.agreed !== row.asked || undefined}>
+            <span role="rowheader" class="e2-slip__field">{row.field}</span>
+            <span role="cell" class="e2-slip__agreed">{row.agreed}</span>
+            <span role="cell" class="e2-slip__asked">{row.asked}<span class="e2-slip__flag">Ask first</span></span>
           </div>
-          <div class="e2-route__arrow" aria-hidden="true"></div>
-          <div class="e2-route__checks">
-            <div class="e2-route__node"><strong>Check</strong><span>The club's official calendar</span></div>
-            <div class="e2-route__node"><strong>Check</strong><span>Ask the organizer through a channel you already use</span></div>
-          </div>
-        </figure>
-        <button type="button" class="button xp-flow__next" data-stage-next hidden>Next: a real case</button>
-      </section>
+        ))}
+      </div>
+      {club?.decision && <ChoiceReply client:visible prompt={club.decision.prompt} choices={club.decision.choices} />}
+    </Stage>
+  </LessonStep>
 
-      <section class="xp-flow__stage" id="e2-stage-2" data-stage aria-labelledby="e2-s2">
-        <h3 id="e2-s2" data-stage-focus tabindex="-1">The New Hampshire primary calls</h3>
-        <ol class="e2-timeline">
-          {[primary, fcc].map((fact) => {
-            const c = cite(fact?.source);
-            return fact && (
-              <li>
-                <h4>{fact.heading}</h4>
-                <p>{fact.fact}</p>
-                {c && <p class="e2-timeline__cite">Source: <a href={`/references/#${c.id}`}>{c.text}</a></p>}
-              </li>
-            );
-          })}
-        </ol>
-        <dl class="e2-caller-id">
-          <div><dt>Caller ID attestation is about</dt><dd>The calling number</dd></div>
-          <div><dt>It does not show</dt><dd>Who spoke, or whether the message was true</dd></div>
-        </dl>
-      </section>
+  <LessonStep title="A familiar voice is a clue, not proof" kind="learn" id="e2-clip" short="A voice is a clue">
+    <Stage label="Two ways to check a forwarded clip">
+      <p>{clip?.fact}</p>
+      <figure class="e2-route">
+        <figcaption class="visually-hidden">Two ways to check a forwarded clip</figcaption>
+        <div class="e2-route__node e2-route__node--clip">
+          <strong>Forwarded clip</strong>
+          <span>A familiar voice</span>
+          <span class="e2-route__note">A clue, not proof</span>
+        </div>
+        <div class="e2-route__arrow" aria-hidden="true"></div>
+        <div class="e2-route__checks">
+          <div class="e2-route__node"><strong>Check</strong><span>The club's official calendar</span></div>
+          <div class="e2-route__node"><strong>Check</strong><span>Ask the organizer through a channel you already use</span></div>
+        </div>
+      </figure>
+    </Stage>
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="A voice message that sounds like your coach says tomorrow’s game moved to another field. What do you do first?"
+        options={[
+          { label: "Reply to the same message to ask if it’s real.", feedback: "If the message is fake, a reply on the same channel may reach the faker. Use a channel you find yourself." },
+          { label: "Check the team’s official schedule or call the coach on the number you already have.", feedback: "Both are sources you reach on your own, so a faked voice can’t answer for them.", correct: true },
+          { label: "Forward it to the team so nobody misses it.", feedback: "Forwarding spreads it before anyone has checked. Verify first, then share." },
+        ]}
+      />
     </div>
-  </Stage>
+  </LessonStep>
 
-  <ProseBlock id="e2-trace" title={trace?.title} html={trace?.html} />
+  <LessonStep title="A real case: New Hampshire, 2024" kind="show" id="e2-nh" short="The New Hampshire calls">
+    <Stage label="The New Hampshire primary calls">
+      <ol class="e2-timeline">
+        {[primary, fcc].map((fact) => {
+          const c = cite(fact?.source);
+          return fact && (
+            <li>
+              <h3>{fact.heading}</h3>
+              <p>{fact.fact}</p>
+              {c && <p class="e2-timeline__cite">Source: <a href={`/references/#${c.id}`}>{c.text}</a></p>}
+            </li>
+          );
+        })}
+      </ol>
+      <dl class="e2-caller-id">
+        <div><dt>Caller ID attestation is about</dt><dd>The calling number</dd></div>
+        <div><dt>It does not show</dt><dd>Who spoke, or whether the message was true</dd></div>
+      </dl>
+    </Stage>
+  </LessonStep>
 
-  <ProseBlock id="e2-ruling" title={scope?.title} html={scope?.html}>
-    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
-      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["Permission", "Verification"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </ProseBlock>
-
-  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before you reuse a voice, or trust one" />
-</article>
-
-<script>
-  import "../../components/ethics/stages";
-</script>
+  <LessonStep title="Make your rulings" kind="check" label="Your ruling" id="e2-ruling" short="Your rulings">
+    <div class="lstep__col">
+      <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+        labels={["Permission", "Verification"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+    </div>
+  </LessonStep>
+</LessonSteps>
