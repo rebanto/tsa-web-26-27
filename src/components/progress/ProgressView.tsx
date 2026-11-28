@@ -6,6 +6,8 @@
  */
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, Award, Check, ChevronDown, Flame, Zap } from "lucide-react";
+import { levelFor } from "../../core/levels";
+import { BadgeMedal } from "./BadgeMedal";
 import { LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
 import { completedLessons, completion, correctStreak, ethicsProfile, xpBreakdown } from "../../core/selectors";
@@ -121,7 +123,6 @@ function Disclosure({ id, title, open, children }: { id?: string; title: string;
   );
 }
 
-const XP_PER_LEVEL = 5 * FACTUAL_CORRECT_XP;
 // The reader's own time zone, so dates render only in the browser.
 const activityDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 const activityLabels: Record<ProgressEvent["type"], string> = {
@@ -175,7 +176,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const isEmpty = events.length === 0 && !isSample;
-  const level = 1 + Math.floor(xp.total / XP_PER_LEVEL);
+  const level = levelFor(xp.total);
   const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
   const recent = useMemo(() => events.filter(({ at }) => at <= 8.64e15).sort((a, b) => b.at - a.at).slice(0, 6), [events]);
 
@@ -200,7 +201,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
         <section aria-label="Totals" className="flex flex-col gap-3">
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label={isSample ? "Sample XP" : "Total XP"} icon={<Zap aria-hidden="true" className="size-4" />} earned={xp.total > 0}
-              value={<>{xp.total.toLocaleString("en-US")}<span className="ml-1 text-base font-semibold">XP</span></>} note={`Level ${level}`} />
+              value={<>{xp.total.toLocaleString("en-US")}<span className="ml-1 text-base font-semibold">XP</span></>} note={`Level ${level.level.n} · ${level.level.name}`} />
             <Stat label="Right in a row" icon={<Flame aria-hidden="true" className="size-4" />} earned={streak.current > 0}
               value={streak.current} note={`Best ${streak.best}`} />
             <Stat label="Lessons done" icon={<Check aria-hidden="true" className="size-4" />} earned={lessonsDone > 0}
@@ -209,6 +210,16 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
             <Stat label="Badges" icon={<Award aria-hidden="true" className="size-4" />} earned={earned.length > 0}
               value={<>{earned.length}<span className="ml-1 text-base font-semibold text-muted-foreground">/ {badges.length}</span></>} />
           </dl>
+          <div className="flex flex-col gap-2 rounded-xl bg-card p-4 shadow-card sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+            <p className="flex shrink-0 items-baseline gap-2">
+              <span className="font-display text-2xl font-bold tracking-[-0.02em] tabular-nums">Level {level.level.n}</span>
+              <span className="font-semibold text-reward-ink">{level.level.name}</span>
+            </p>
+            {level.next ? <>
+              <Progress className="flex-1" label={`XP toward level ${level.next.n}`} value={level.into} max={level.span} tone="reward" />
+              <span className={cn(meta, "shrink-0 tabular-nums")}>{(level.span - level.into).toLocaleString("en-US")} XP to {level.next.name}</span>
+            </> : <span className={meta}>Top level. Nice work.</span>}
+          </div>
           <details className="group text-sm">
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
               How XP counts <ChevronDown aria-hidden="true" className="size-4 transition-transform duration-200 ease-out group-open:rotate-180" />
@@ -216,7 +227,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
             <div className="flex max-w-[42rem] flex-col gap-1 text-muted-foreground">
               <p className="tabular-nums">{plural(xp.factualRight, "right first answer")} × {FACTUAL_CORRECT_XP} + {plural(xp.rulings, "ruling")} × {ETHICS_STEP_XP} = {xp.total} XP.</p>
               <p>Only your first answer to a check can earn XP. Every Ethics ruling earns XP, whatever you decide.</p>
-              <p>Each {XP_PER_LEVEL} XP adds a level. Level {level + 1} starts at {level * XP_PER_LEVEL} XP.</p>
+              <p>{level.next ? `Each level needs a bit more XP than the last. Level ${level.next.n}, ${level.next.name}, starts at ${level.next.from.toLocaleString("en-US")} XP.` : "You’ve reached the top level."}</p>
             </div>
           </details>
         </section>
@@ -267,8 +278,8 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
             {earned.length ? (
               <ul className="flex flex-wrap gap-2">
                 {earned.map(({ id, name }) => (
-                  <li key={id} className={cn("inline-flex min-h-9 items-center gap-2 rounded-full bg-reward-wash px-3 text-sm font-semibold text-reward-ink", fresh.has(id) && "animate-pop")}>
-                    <Award aria-hidden="true" className="size-4" />{name}
+                  <li key={id} className={cn("inline-flex min-h-11 items-center gap-2 rounded-full bg-card py-1 pr-3.5 pl-1 text-sm font-semibold shadow-card", fresh.has(id) && "animate-pop")}>
+                    <BadgeMedal badge={badges.find((b) => b.id === id)!} earned size="sm" />{name}
                     {fresh.has(id) && <span className="text-xs">New</span>}
                   </li>
                 ))}
@@ -346,9 +357,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
         <ul className="grid gap-3 sm:grid-cols-2">
           {badges.map((badge) => (
             <li key={badge.id} className={cn(cardClass.root, "flex-row items-start gap-4 p-4 sm:p-5", fresh.has(badge.id) && "animate-pop")}>
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-full", badge.earned ? "bg-reward-wash text-reward-ink" : "bg-muted text-muted-foreground")}>
-                {badge.earned ? <Check className="size-5" strokeWidth={2.5} aria-hidden="true" /> : <Award className="size-5" aria-hidden="true" />}
-              </span>
+              <BadgeMedal badge={badge} earned={badge.earned} />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-semibold">{badge.name}</h3>
@@ -417,8 +426,8 @@ function Notebook({ entries, showBench }: { entries: { id: string; title: string
   const teach = useBenchRecord(BENCH_KEYS.teach);
   const teachOff = useBenchRecord(BENCH_KEYS.teachOff);
   const bench = showBench ? [
-    teach && { href: "/bench/teach/", title: "Teach Bob", line: `First test ${teach.first} of ${teach.total}, best ${teach.best} of ${teach.total}` },
-    teachOff && { href: "/bench/teach-off/", title: "Teach-off", line: `Best model ${teachOff.best} of ${teachOff.total}` },
+    teach && { href: "/arena/teach/", title: "Teach Bob", line: `First test ${teach.first} of ${teach.total}, best ${teach.best} of ${teach.total}` },
+    teachOff && { href: "/arena/teach-off/", title: "Teach-off", line: `Best model ${teachOff.best} of ${teachOff.total}` },
   ].filter((x): x is { href: string; title: string; line: string } => Boolean(x)) : [];
   return (
     <div className="flex flex-col gap-4">
@@ -434,10 +443,10 @@ function Notebook({ entries, showBench }: { entries: { id: string; title: string
       )}
       {showBench && (
         <div className="flex flex-col gap-1">
-          <h3 className="font-semibold">On the Bench</h3>
+          <h3 className="font-semibold">In the Arena</h3>
           {bench.length ? (
             <ul className="flex flex-col gap-1">{bench.map((b) => <li key={b.href} className="text-sm"><a className={link} href={b.href}>{b.title}</a> <span className="text-muted-foreground">{b.line}</span></li>)}</ul>
-          ) : <p className={meta}>Try <a className={link} href="/bench/teach/">Teach Bob</a> to save a result here.</p>}
+          ) : <p className={meta}>Try <a className={link} href="/arena/teach/">Teach Bob</a> to save a result here.</p>}
         </div>
       )}
     </div>

@@ -13,8 +13,8 @@
  *
  * Server-rendered in its worked state ("… by her" and its next words), at its
  * final size, so nothing moves when it hydrates. A moment after it loads, and
- * only if the visitor hasn't touched it, hasn't asked for reduced motion and
- * can see it, the model writes a few words on its own (each one a real
+ * on every load unless the visitor touches it (with reduced motion, words just appear),
+ * the model writes a few words on its own (each one a real
  * weighted draw, shown traveling down its line), then hands over. The flow
  * along the lines runs only while something is happening, then stops.
  */
@@ -35,7 +35,7 @@ const KEPT_WORDS = 14;
 /** How long a drawn word travels its line before it joins the sentence. */
 const LAND_MS = 560;
 /** Auto-play: wait this long after load, then draw this many words this far apart. */
-const AUTO_DELAY_MS = 1000;
+const AUTO_DELAY_MS = 600;
 const AUTO_WORDS = 5;
 const AUTO_GAP_MS = 800;
 /** After any change, the lines keep flowing this long, then rest. */
@@ -122,45 +122,35 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
     flowTimer.current = window.setTimeout(() => setFlowing(false), ms);
   };
 
-  // Auto-play once, as a hint of what the board does. Any touch hands it over for good.
+  // Auto-play on every load, as a hint of what the board does. It sits at the
+  // top of Home, so it starts whether or not it's scrolled into view; a hidden
+  // tab waits until it's shown. Any touch hands it over for good.
+  // Under reduced motion it still writes, word by word, but nothing travels.
   useEffect(() => {
-    const el = root.current;
-    if (!el || prefersStill() || !("IntersectionObserver" in window)) return;
-    let visible = false;
-    let started = false;
-    const io = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.5);
-      if (visible && !started && !touched.current) {
-        started = true;
-        later(() => {
-          if (touched.current || !visible || document.hidden) return setMode("yours");
-          setMode("auto");
-          let left = AUTO_WORDS;
-          const step = () => {
-            if (touched.current) return;
-            if (!visible || document.hidden || prefersStill()) return setMode("yours");
-            const opts = model.table[wordsRef.current.at(-1)!] ?? [];
-            if (!opts.length || left <= 0) return setMode("yours");
-            left -= 1;
-            const chosen = weightedDraw(opts);
-            setLanding(chosen);
-            pulse(AUTO_GAP_MS);
-            later(() => {
-              if (touched.current) return;
-              setLanding(null);
-              if (!visible || document.hidden || prefersStill()) return setMode("yours");
-              setWords((list) => [...list, chosen]);
-              if (left > 0) later(step, AUTO_GAP_MS - LAND_MS);
-              else setMode("yours");
-            }, LAND_MS);
-          };
-          step();
-        }, AUTO_DELAY_MS);
-      }
-    }, { threshold: [0, 0.5, 1] });
-    io.observe(el);
+    let left = AUTO_WORDS;
+    const step = () => {
+      if (touched.current) return;
+      if (document.hidden) return later(step, AUTO_GAP_MS);
+      const opts = model.table[wordsRef.current.at(-1)!] ?? [];
+      if (!opts.length || left <= 0) return setMode("yours");
+      left -= 1;
+      const chosen = weightedDraw(opts);
+      setLanding(chosen);
+      pulse(AUTO_GAP_MS);
+      later(() => {
+        if (touched.current) return;
+        setLanding(null);
+        setWords((list) => [...list, chosen]);
+        if (left > 0) later(step, AUTO_GAP_MS - LAND_MS);
+        else setMode("yours");
+      }, LAND_MS);
+    };
+    later(() => {
+      if (touched.current) return;
+      setMode("auto");
+      step();
+    }, AUTO_DELAY_MS);
     return () => {
-      io.disconnect();
       clearTimers();
       window.clearTimeout(flowTimer.current);
     };

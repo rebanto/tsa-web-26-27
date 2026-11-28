@@ -1,7 +1,8 @@
 ---
 /**
- * The top bar (design-system.md, "Shell"): the logo; from 900px three plain
- * places, Courses · Labs · Arena; then XP and the avatar (AccountArea).
+ * The top bar (design-system.md, "Shell"): the logo; from 900px the places,
+ * Courses · Labs · Arena · Cheat sheet, then Philosophy · TSA set apart at
+ * the right; then XP and the avatar (AccountArea).
  *
  * Courses is a disclosure: a button that opens a small panel listing the
  * three parts, each with its question and lesson count. It opens on click,
@@ -17,7 +18,7 @@ import { ChevronDown } from "lucide-react";
 import { SITE } from "../../config/site";
 import { AccountArea, type SiteLessonRef } from "./SiteChrome";
 import type { ProgressEvent } from "../../core/contracts/events";
-import { COURSES_LABEL, LEARN_PLACES, PLAY_PLACES, isActivePlace, isLearnPath } from "./nav";
+import { COURSES_LABEL, LEARN_PLACES, PLAY_PLACES, SITE_PLACES, STUDY_PLACE, isActivePlace, isLearnPath } from "./nav";
 import { SECTION_ICON, sectionClass } from "../ui/section";
 import { lessonNoun } from "../../core/lesson-numbers";
 import { cn } from "@/lib/utils";
@@ -102,7 +103,7 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
               </div>
             </div>
           </li>
-          {PLAY_PLACES.map((place) => {
+          {[...PLAY_PLACES, STUDY_PLACE].map((place) => {
             const active = isActivePlace(place, currentPath);
             return (
               <li>
@@ -115,7 +116,24 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
         </ul>
       </div>
     </nav>
-    <div class="ml-auto flex items-center">
+    <nav class="ml-auto hidden min-[900px]:block" aria-label="About this site" data-site-nav>
+      <div class="relative" data-glide-root>
+        <span data-glide aria-hidden="true"></span>
+        <ul class="flex items-center gap-1">
+          {SITE_PLACES.map((place) => {
+            const active = isActivePlace(place, currentPath);
+            return (
+              <li>
+                <a href={place.href} aria-current={active ? current(place.href) ?? "true" : undefined} class={cn(item, active && here, active && "after:bg-foreground")} data-glide-item>
+                  {place.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </nav>
+    <div class="ml-auto flex items-center min-[900px]:ml-0">
       <AccountArea client:load siteLessons={siteLessons} initialEvents={demoEvents} />
     </div>
   </div>
@@ -124,12 +142,12 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
 <script>
   import { wireGlide } from "../../scripts/glide";
 
-  const nav = document.querySelector<HTMLElement>("[data-site-nav]");
-  const holder = nav?.querySelector<HTMLElement>("[data-courses]");
+  const navBars = document.querySelectorAll<HTMLElement>("[data-site-nav]");
+  const holder = document.querySelector<HTMLElement>("[data-courses]");
   const trigger = holder?.querySelector<HTMLButtonElement>("[data-courses-trigger]");
   const panel = trigger ? document.getElementById(trigger.getAttribute("aria-controls") ?? "") : null;
 
-  if (nav) for (const root of nav.querySelectorAll<HTMLElement>("[data-glide-root]")) wireGlide(root);
+  for (const nav of navBars) for (const root of nav.querySelectorAll<HTMLElement>("[data-glide-root]")) wireGlide(root);
 
   if (holder && trigger && panel) {
     let timer = 0;

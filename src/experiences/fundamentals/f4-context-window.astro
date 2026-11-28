@@ -12,10 +12,10 @@ const { turns, restated } = chatTokens();
 const worked: Props["worked"] = {
   label: "Worked example: count which tokens stay in view",
   rows: [
-    { label: "Given", html: "A made-up window holds 5 tokens. The chat so far is <code>keep | replies | short | thanks</code>." },
+    { label: "Example", html: "A made-up window holds 5 tokens. The chat so far is <code>keep | replies | short | thanks</code>." },
     { label: "Add", html: "Append two tokens: <code>new | topic</code>. There are now 4 + 2 = 6 tokens." },
     { label: "Trim", html: "Six tokens need six places. Drop the oldest 6 − 5 = 1 token, <code>keep</code>." },
-    { label: "So", html: "The input is <code>replies | short | thanks | new | topic</code>. The chat can still show all six.", so: true },
+    { label: "Result", html: "The input is <code>replies | short | thanks | new | topic</code>. The chat can still show all six.", so: true },
   ],
 };
 const practice: Props["practice"] = {

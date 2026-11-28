@@ -7,15 +7,15 @@ import { TeachOff } from "../../components/bench/TeachOff";
 import { DUEL_PICKS, DUEL_POOL, DUEL_QUIZ } from "../../core/bench/teach-decks";
 ---
 <Base title="Teach-off" description="Two players each pick four reviews to teach their own model. Both models take the same hidden test. Higher score wins."
-  runningHead={{ full: "Bench · Teach-off", short: "Teach-off" }}>
+  runningHead={{ full: "Arena · Teach-off", short: "Teach-off" }}>
   <BenchPage title="Teach-off" lead={`Two models, one test. Pick ${DUEL_PICKS} of ${DUEL_POOL.length} reviews to teach yours. Higher score wins.`}
-    back={{ href: "/bench/", label: "Bench" }}>
+    back={{ href: "/arena/", label: "Arena" }}>
     <TeachOff client:load />
     <noscript><p>Turn on JavaScript to play Teach-off.</p></noscript>
 
     <Fragment slot="details">
       <Accordion title="The model">
-        <p>It's the same word-counting classifier as <a href="/bench/teach/">Teach Bob</a>. Each one learns only from its player's {DUEL_PICKS} picks.</p>
+        <p>It's the same word-counting classifier as <a href="/arena/teach/">Teach Bob</a>. Each one learns only from its player's {DUEL_PICKS} picks.</p>
         <p>The {DUEL_QUIZ.length} test reviews are the same for everyone. They are never in the pool.</p>
       </Accordion>
       <Accordion title="How picks change the score">

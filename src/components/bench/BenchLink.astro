@@ -1,6 +1,6 @@
 ---
 /**
- * "On the Bench" at the end of a lesson: the stand-alone experiment that pushes
+ * "In the Arena" at the end of a lesson: the stand-alone experiment that pushes
  * this lesson's idea further. Renders nothing for lessons without one.
  */
 import { FlaskConical } from "lucide-react";
@@ -12,8 +12,8 @@ interface Props {
 const items = benchFor(Astro.props.lessonId);
 ---
 {items.length > 0 && (
-  <section class="bn-lesson-link flex flex-col gap-1" aria-label="On the Bench" data-ui>
-    <p class="text-sm font-semibold text-muted-foreground">Take it further on the Bench</p>
+  <section class="bn-lesson-link flex flex-col gap-1" aria-label="In the Arena" data-ui>
+    <p class="text-sm font-semibold text-muted-foreground">Take it further in the Arena</p>
     {items.map((item) => (
       <a href={item.href} class="group flex min-h-11 items-start gap-3 border-t border-border py-2.5 no-underline">
         <FlaskConical className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

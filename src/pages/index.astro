@@ -4,7 +4,7 @@
  * live figure with a plain caption, then five sections, each opened by a
  * plain heading and one line (no rules, indexes or labels):
  * Contents: the three parts, each in its color, every lesson a dot.
- * Method: every lesson is a worked problem (given, work, check, so).
+ * Method: every lesson runs learn, try, check, remember.
  * Labs and Arena.
  * Progress: XP, each part's ring, badges, and a warm-up to try.
  * Proof: sources, no live AI, made by students, as one statement.
@@ -64,10 +64,10 @@ const firstLessonUrl = all.find(({ data }) => data.id === "f1-rules-learned-eras
 const puzzleCount = visiblePuzzles(path.map(({ url }) => url)).length;
 const checkedSources = sources().filter((s) => s.verified).length;
 
-// One lesson, written out like a worked problem.
+// How one lesson runs.
 const proofLines = [
-  { n: "1", term: "Given", body: "A short setup. A few plain sentences, never a wall of text." },
-  { n: "2", term: "Work", body: "Drag, type and test a real mechanism in the figure." },
+  { n: "1", term: "Learn", body: "One idea at a time, with a picture or a worked example." },
+  { n: "2", term: "Try", body: "Drag, type and test a real mechanism in the figure." },
   { n: "3", term: "Check", body: "One to three quick questions. Right the first time earns XP." },
 ];
 const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
@@ -94,12 +94,9 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
           <StartButton client:load path={path} initialEvents={demoEvents} withSample align="start" />
         </div>
       </div>
-      <figure class="home-in--board flex flex-col gap-3">
+      <div class="home-in--board">
         <WorkingBoard client:load lessonUrl={firstLessonUrl} />
-        <figcaption class={typeClass.caption}>
-          A next-word model, live in your browser. It knows only which word followed which in two paragraphs of a book. Tap a word, or let it pick.
-        </figcaption>
-      </figure>
+      </div>
     </section>
 
     <!-- Contents -->
@@ -115,7 +112,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="steps-title" data-reveal>
       <header class={opener} data-reveal-item>
         <h2 id="steps-title" class={typeClass.heading}>Every lesson shows its work</h2>
-        <p class={typeClass.lead}>Short on reading, long on doing. Each lesson runs like a worked problem and ends with one line worth keeping.</p>
+        <p class={typeClass.lead}>Short on reading, long on doing. Each lesson ends with one line worth keeping.</p>
       </header>
       <div class="flex flex-col gap-6">
         <ol class="proof-sheet overflow-hidden rounded-2xl shadow-card" data-reveal-item style="--i: 1" aria-label="The four steps of a lesson">
@@ -130,7 +127,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
             <span class="flex justify-center" aria-hidden="true">
               <svg viewBox="0 0 20 18" width="20" height="18" class="size-5"><circle cx="10" cy="4" r="3.4" fill="var(--fundamentals)" /><circle cx="3.8" cy="14" r="3.4" fill="var(--tools)" /><circle cx="16.2" cy="14" r="3.4" fill="var(--ethics)" /></svg>
             </span>
-            <span class="pl-4 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-6 sm:text-2xl"><span class="sr-only">4. Therefore: </span>So</span>
+            <span class="pl-4 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-6 sm:text-2xl"><span class="sr-only">4. </span>Remember</span>
             <span class="col-start-2 pt-1 pl-4 font-display text-lg leading-snug font-semibold tracking-[-0.015em] text-foreground sm:col-start-3 sm:pt-0 sm:pl-0 sm:text-2xl">One line to remember. Then the next lesson.</span>
           </li>
         </ol>
@@ -215,8 +212,8 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
       <div class="grid gap-8 lg:grid-cols-12">
         <p class="font-display text-[clamp(1.75rem,2.2vw_+_1.2rem,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-foreground lg:col-span-11" data-reveal-item style="--i: 1">
           <a class="proof-num" href="/references/" data-section="fundamentals"><span class="tabular-nums">{checkedSources}</span> sources</a>, each opened and checked.{" "}
-          <a class="proof-num" href="/about/" data-section="tools"><span class="tabular-nums">0</span> live AI calls</a>: demos run real math in your browser.{" "}
-          <a class="proof-num" href="/about/" data-section="ethics"><span class="tabular-nums">{lessonTotal}</span> lessons</a> written by students, with an AI tool editing the wording.
+          <a class="proof-num" href="/philosophy/" data-section="tools"><span class="tabular-nums">0</span> live AI calls</a>: demos run real math in your browser.{" "}
+          <a class="proof-num" href="/philosophy/" data-section="ethics"><span class="tabular-nums">{lessonTotal}</span> lessons</a> written by students, with an AI tool editing the wording.
         </p>
       </div>
     </section>
