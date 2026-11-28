@@ -68,7 +68,7 @@ function Round({ puzzle, today }: { puzzle: Puzzle; today: string }) {
   return (
     <section className="daily-card flex h-full flex-col gap-4 rounded-xl bg-muted p-5 sm:p-6" aria-label="Today's puzzle" data-ui>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <a className="font-semibold text-foreground no-underline underline-offset-4 hover:underline" href={puzzleUrl(puzzle.id)}>Today's puzzle</a>
+        <a className="inline-flex min-h-11 items-center font-semibold text-foreground no-underline underline-offset-4 hover:underline pointer-fine:min-h-0" href={puzzleUrl(puzzle.id)}>Today's puzzle</a>
         <span className="text-muted-foreground">Starter · {PUZZLE_LABELS[puzzle.type].name}</span>
       </div>
       <h3 className="text-lg font-semibold leading-snug text-foreground">{keepHyphens(puzzle.prompt)}</h3>

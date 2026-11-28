@@ -151,7 +151,7 @@ export function RewardsPreview({ lessons }: { lessons: { id: string; section: Se
     <div className={cn(cardClass.root, "h-full")}>
       <div className="flex items-center justify-between gap-3">
         <h3 className={cardClass.title}>{activeProfile === "sample" ? "Sample student" : "Your progress"}</h3>
-        <a className="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/progress/">
+        <a className="inline-flex min-h-11 items-center text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline pointer-fine:min-h-0" href="/progress/">
           Open Progress
         </a>
       </div>
