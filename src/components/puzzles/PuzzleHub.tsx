@@ -12,8 +12,12 @@ import { ArrowRight, Check, Flame } from "lucide-react";
 import { Button, buttonVariants } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { cardClass } from "../ui/card";
+import { HowToPlay } from "../ui/game-rules";
+import { puzzleRules } from "../../core/game-rules";
 import { fieldClass, textClass } from "./fields";
 import { cn } from "@/lib/utils";
+
+const RULES = puzzleRules();
 
 export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; previews: Record<string, string> }) {
   const { events } = useProgressEvents();
@@ -67,6 +71,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
         </div>
       </div>
     </section>
+    <HowToPlay rules={RULES} className="max-w-[42rem]" />
     <section className="flex flex-col gap-4" aria-labelledby="pz-library-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 id="pz-library-heading" className={textClass.block}>All puzzles</h2>
