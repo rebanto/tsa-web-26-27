@@ -29,7 +29,7 @@ The three registers are **roles**, not looks:
 
 **Type: the same everywhere.** One text face for headings and body on every page, in every section. Mono is used only where the content calls for it (code, recorded model outputs, token IDs, data labels), and it means the same thing in every section. Fonts follow the kind of content, never the section. Switching faces by section (for example a serif heading in Ethics and a sans heading elsewhere) would make it read as three sites stitched together, even within one superfamily.
 
-**Color: one main accent plus clear status colors,** on a warm paper-and-ink base (never cold, sterile monochrome), with right/wrong/unsupported always paired with shapes (`✓`, `✗`, `~`) and no gradients. Different sections never switch accent colors—structure tells them apart.
+**Color: one main accent plus clear status colors,** on a paper-and-ink base warmed by one highlighter yellow (never cold, sterile monochrome; palette since 2026-11-27: Studio White & Highlighter / Pitch Black & Canary, see the last section), with right/wrong/unsupported always paired with shapes (`✓`, `✗`, `~`) and no gradients. Different sections never switch accent colors—structure tells them apart.
 
 **Distinct by structure:** the index page shape and numbering in the table above. Each section index owns its native layout completely (Manual figures, Workbench table, Casebook docket)—no identical isometric trail pasted across all three.
 
@@ -176,7 +176,7 @@ On 2026-11-18 / finalized 2026-11-19:
 
 - **11 tight P0 lessons (3 · 4 · 4)**, 1 focused interactive each, ~250 words max, plus a 1-page Glossary/Cheat Sheet and 4 clean widgets on Progress.
 - Home uses the foldout syllabus + 15-second 4-card warm-up; each section index owns its native register cleanly.
-- Warm paper-and-ink base, one main accent + clear `✓`/`✗`/`~` status colors, one typeface family + mono for code/AI outputs.
+- Paper-and-ink base, one main accent (highlighter yellow since 2026-11-27) + clear `✓`/`✗`/`~` status colors, one typeface family + mono for code/AI outputs.
 - **A teammate can draw.** Hand-drawn badges and optional mascot (subject to the 5-stranger quality test).
 
 ## Next steps (start Milestone 1)
@@ -230,3 +230,7 @@ The page shell uses light and dark linework. Waves mark Home, a branching networ
 ## 2026-11-26 · Learning route
 
 At the team lead's request, the Fundamentals learning path and the Progress module map became one winding route with a practice stop after each lesson that has puzzles. Hairline nodes sit on paper, with ✓ for done and a second ring in the accent color for the next stop. The connector is solid up to the current stop and dashed after it. On phones the nodes weave in a narrow lane with labels in one column. On wide screens the Fundamentals rows read left to right, and the connector returns between rows. [Fundamentals atlas](fundamentals-atlas.md#winding-route--2026-11-26)
+
+## 2026-11-27 · Retheme: Studio White & Highlighter / Pitch Black & Canary
+
+The site now takes the palette of the team's Jarvis app, so it reads calm rather than like an "AI product". Light is white paper, slate ink (`#0F172A`) and highlighter yellow (`#FDE047`). Dark is pitch black (`#050505`) with pure canary (`#FFE135`). Yellow fills always carry dark ink. Accent text and lines use `#785A00` in light so they pass WCAG AA. Chart series get their own quiet ink blue so figures don't all turn yellow. The Home graph-paper lattice, radial glow, traveling tokens and decorative status dots are gone: flat surfaces, hairlines and quiet shadows only. The site backgrounds described on 2026-11-24 are no longer in the code. Fonts are unchanged (Atkinson Hyperlegible). Tokens and rules: [design-system.md](design-system.md#color).
