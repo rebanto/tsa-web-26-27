@@ -122,7 +122,7 @@ const titleLink = "font-semibold text-foreground underline decoration-border-str
 
       <div class="flex min-w-0 flex-col gap-12">
         <div class="flex flex-col gap-3 print:hidden" data-rf-filters hidden>
-          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Show sources used in">
+          <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center" role="group" aria-label="Show sources used in">
             <button type="button" aria-pressed="true" data-filter="all" class={cn(buttonVariants({ variant: "outline", size: "sm" }), "pointer-coarse:h-11 aria-pressed:border-primary aria-pressed:bg-primary-wash aria-pressed:text-primary")}>All</button>
             {SECTIONS.map((sec) => (
               <button type="button" aria-pressed="false" data-filter={sec} disabled={counts[sec] === 0} class={cn(buttonVariants({ variant: "outline", size: "sm" }), "pointer-coarse:h-11 aria-pressed:border-primary aria-pressed:bg-primary-wash aria-pressed:text-primary")}>{SECTION_INFO[sec].name}</button>

@@ -3,7 +3,7 @@
  * Small pieces shared by the F17–F23 figures: a labeled chart frame, a radio
  * row, probability bars and number formatting. Styles: src/styles/short-lesson.css.
  */
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export const fmt = (n: number, places = 2) => {
   const v = Number(n.toFixed(places));
@@ -103,10 +103,38 @@ export function Bars({ rows, label }: { rows: readonly { label: string; p: numbe
   );
 }
 
-/** A wide table that scrolls sideways on phones. Focusable so keyboard users can scroll it. */
+/**
+ * A wide table that scrolls sideways on phones. Focusable so keyboard users can
+ * scroll it. When the table is wider than its box, the cut edge fades and a
+ * line under it says so, so a clipped column reads as "more this way" rather
+ * than as a broken layout.
+ */
 export function ScrollRegion({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      setWide(el.scrollWidth > el.clientWidth + 1);
+      setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 1);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    el.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, []);
   return (
-    // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables.
-    <div className="slf__scroll" role="region" aria-label={label} tabIndex={0}>{children}</div>
+    <div className="slf__scroll-wrap" data-wide={wide || undefined} data-at-end={atEnd || undefined}>
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll wide tables. */}
+      <div ref={ref} className="slf__scroll" role="region" aria-label={label} tabIndex={0}>{children}</div>
+      {wide && <p className="slf__scroll-hint" aria-hidden="true">Scroll sideways for more →</p>}
+    </div>
   );
 }

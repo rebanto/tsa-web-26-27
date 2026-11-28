@@ -97,7 +97,11 @@
     font-family: var(--font-text);
     font-size: var(--step-0);
     line-height: var(--leading-body);
-    overflow-wrap: anywhere;
+    /* break-word, not anywhere: a too-long word or URL still breaks instead of
+       overflowing, but layout sizing no longer treats every letter as a break
+       point (that squeezed buttons and table headings to one-letter columns).
+       Components holding URLs, code or recorded output scope "anywhere" themselves. */
+    overflow-wrap: break-word;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

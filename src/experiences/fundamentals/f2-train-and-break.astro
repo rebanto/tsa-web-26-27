@@ -12,8 +12,8 @@ type Props = ComponentProps<typeof ShortLesson>;
   <Fragment set:html={await Astro.slots.render("default")} />
   <Fragment slot="figure">
     <F2ClassifierDemo client:visible />
-    <details class="border-t border-border pt-3">
-      <summary class="min-h-11 cursor-pointer font-semibold">Compare real headlines</summary>
+    <details class="disclosure border-t border-border pt-3">
+      <summary>Compare real headlines</summary>
       <F2WebisChart />
     </details>
   </Fragment>

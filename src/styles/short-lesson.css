@@ -13,6 +13,13 @@
 .slf__readout strong { font-weight: 650; }
 .slf__scroll { overflow-x: auto; max-width: 100%; }
 .slf__scroll:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+/* A table wider than its box: fade the cut edge until it's scrolled to the end. */
+.slf__scroll-wrap { min-width: 0; }
+.slf__scroll-wrap[data-wide]:not([data-at-end]) .slf__scroll {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.slf__scroll-hint { margin: var(--space-1) 0 0; font-size: var(--step--1); color: var(--ink-muted); text-align: right; }
 .slf .table { font-size: var(--step--1); }
 /* Values stay on one line; long column headings wrap (between words only) so a
    phone-width table isn't pushed past its scroll box by its headings. */
