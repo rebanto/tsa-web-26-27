@@ -22,11 +22,14 @@ import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from "re
 import { Dices, RotateCcw } from "lucide-react";
 import { buildMarkovModel, F1_SWAP_PARAGRAPHS, type MarkovTransition } from "../../figures/f1-demos";
 import { cn } from "@/lib/utils";
+import { ALICE_MORE } from "./alice-more";
 
-const CORPUS = F1_SWAP_PARAGRAPHS.map((p) => p.text).join(" ");
+const CORPUS = [...F1_SWAP_PARAGRAPHS.map((p) => p.text), ...ALICE_MORE].join(" ");
+/** Top-k sampling: the model only ever chooses among its k most common next words. */
+const TOP_K = 3;
 const START = ["sitting", "by", "her"];
 /** Rows shown at once. The list always has this many slots, so the board never jumps. */
-const ROWS = 4;
+const ROWS = TOP_K;
 const ROW_H = 44;
 const ROW_GAP = 8;
 const LIST_H = ROWS * ROW_H + (ROWS - 1) * ROW_GAP;
@@ -81,10 +84,11 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
   }, [words]);
 
   const current = words.at(-1)!;
-  const options: MarkovTransition[] = model.table[current] ?? [];
+  const all: MarkovTransition[] = model.table[current] ?? [];
+  const options = all.slice(0, TOP_K);
   const total = options.reduce((sum, o) => sum + o.count, 0);
-  const shown = options.slice(0, ROWS);
-  const hidden = options.length - shown.length;
+  const shown = options;
+  const hidden = all.length - options.length;
   const kept = words.slice(-KEPT_WORDS);
   const offset = words.length - kept.length;
   const working = options.find((o) => o.nextWord === (landing ?? focus)) ?? options[0];
@@ -131,7 +135,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
     const step = () => {
       if (touched.current) return;
       if (document.hidden) return later(step, AUTO_GAP_MS);
-      const opts = model.table[wordsRef.current.at(-1)!] ?? [];
+      const opts = (model.table[wordsRef.current.at(-1)!] ?? []).slice(0, TOP_K);
       if (!opts.length || left <= 0) return setMode("yours");
       left -= 1;
       const chosen = weightedDraw(opts);
@@ -173,7 +177,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
     moveFocus.current = restoreFocus;
     setWords((list) => [...list, word]);
     pulse();
-    const next = model.table[word];
+    const next = model.table[word]?.slice(0, TOP_K);
     setAnnounce(next?.length ? `Added “${word}”. ${next.length} possible next ${next.length === 1 ? "word" : "words"}.` : `Added “${word}”. The model never saw a word after it.`);
   }
 
@@ -322,7 +326,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
             })}
           </ul>
           <p className="mt-2 h-4 text-xs tabular-nums text-board-muted" id={`${id}-after`}>
-            {options.length ? <>Every word that followed “{current}”{hidden > 0 ? `, ${hidden} more not shown` : ""}</> : <>Nothing ever followed “{current}”</>}
+            {options.length ? (hidden > 0 ? <>The {TOP_K} words that most often followed “{current}”</> : <>Every word that followed “{current}”</>) : <>Nothing ever followed “{current}”</>}
           </p>
         </div>
       </div>
@@ -357,7 +361,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
       </div>
 
       <p className="border-t border-[var(--board-line)] px-4 py-3 text-xs leading-relaxed text-board-muted sm:px-6">
-        It learned from {model.tokens.length} words of <cite>Alice&apos;s Adventures in Wonderland</cite>, nothing else.{" "}
+        It learned from {model.tokens.length} words of <cite>Alice&apos;s Adventures in Wonderland</cite>, nothing else, and picks only from its top {TOP_K}.{" "}
         {lessonUrl && (
           <a className="whitespace-nowrap font-semibold text-board-primary underline-offset-4 hover:underline" href={lessonUrl}>
             See how it works

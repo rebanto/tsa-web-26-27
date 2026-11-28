@@ -1,15 +1,15 @@
 ---
 /**
- * The TSA hub's two tabs, shared by /tsa/ (Overview) and /references/
+ * The TSA hub's two tabs, shared by /tsa/ (Forms) and /references/
  * (References), so the event paperwork and the sources read as one place.
  * Plain links styled as tabs; the current one is marked with aria-current.
  */
 interface Props {
-  current: "overview" | "references";
+  current: "forms" | "references";
 }
 const { current } = Astro.props;
 const tabs = [
-  { id: "overview", href: "/tsa/", label: "Overview" },
+  { id: "forms", href: "/tsa/", label: "Forms" },
   { id: "references", href: "/references/", label: "References" },
 ] as const;
 ---

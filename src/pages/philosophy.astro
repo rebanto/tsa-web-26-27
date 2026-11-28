@@ -1,16 +1,14 @@
 ---
 /**
- * Philosophy: why the site teaches the way it does, and who made it (the
- * About page folded in). Short on purpose: one claim, a small interactive
- * proof of it, four habits, the team, and what we haven't proven.
+ * Philosophy: why the site teaches the way it does, and who made it (the old
+ * About page folded in). Three short beats: the claim, a small interactive
+ * proof (tap a familiar AI behavior to see its cause), and how every lesson
+ * works, colored by the three parts. Then the team, names only.
  *
- * The "tap a behavior" cards are native <details> (no script): each one
- * opens to show the mechanism behind a familiar AI behavior and links to
- * the lesson that teaches it. Every mechanism line restates what that lesson
- * already shows; no new claims, no numbers. Facts about the team and the
- * build come from src/config/team.ts and docs/webmaster (as About did).
+ * The behavior cards are native <details> (no script). Each mechanism line
+ * restates what the linked lesson already shows; no new claims or numbers.
  */
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Dices, Filter, History, Sparkles } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config/site";
 import { SCHOOL, TEAM } from "../config/team";
@@ -26,90 +24,64 @@ const link = (id: string) => {
 };
 const challenge = source("tsa-webmaster-challenge");
 
-/** What you see an AI do, and the mechanism that does it. */
+/** What you see an AI do, and the mechanism behind it. */
 const behaviors = [
-  {
-    see: "It answers with total confidence, and it’s wrong.",
-    why: "It writes one likely next word at a time. Nothing in that step checks whether the sentence is true.",
-    lesson: link("f3-tokens-next-word"),
-  },
-  {
-    see: "Ask the same thing twice, get two different replies.",
-    why: "It draws each word from a spread of likely words. Temperature sets how wide that spread is.",
-    lesson: link("f5-temperature"),
-  },
-  {
-    see: "In a long chat, it forgets what you said first.",
-    why: "It only reads a fixed number of tokens at once. The oldest ones fall out of its window.",
-    lesson: link("f4-context-window"),
-  },
-  {
-    see: "A filter flags a headline for the wrong reason.",
-    why: "It learned its weights from labeled examples. Change the examples and it learns something else.",
-    lesson: link("f2-train-and-break"),
-  },
+  { icon: Sparkles, see: "It sounds sure, and it’s wrong.", why: "It writes one likely next word at a time. Nothing in that step checks whether the sentence is true.", lesson: link("f3-tokens-next-word") },
+  { icon: Dices, see: "Same question, different answer.", why: "It draws each word from a spread of likely words. Temperature sets how wide that spread is.", lesson: link("f5-temperature") },
+  { icon: History, see: "It forgets the start of a long chat.", why: "It reads only a fixed number of tokens at once. The oldest fall out of its window.", lesson: link("f4-context-window") },
+  { icon: Filter, see: "A filter flags the wrong thing.", why: "It learned its weights from labeled examples. Change the examples and it learns something else.", lesson: link("f2-train-and-break") },
 ];
 
-/** How every lesson is built. One line each. */
-const habits = [
-  { title: "Guess, then look", text: "Where a surprise is the lesson, you commit to a guess before the answer shows." },
-  { title: "Real mechanisms only", text: "Demos run real math in your browser. Model replies are saved recordings with their model, date and prompt. Nothing calls a live AI." },
-  { title: "Teach, then test", text: "Every question checks something the lesson showed you first. A right first answer earns XP." },
-  { title: "Ethics is judgment", text: "A mechanism shows what happened. It can’t say what’s right. That part is yours." },
-];
+/** How every lesson works, one beat per part color. */
+const beats = [
+  { section: "fundamentals", word: "See it.", text: "A real mechanism runs in your browser. Model replies are saved recordings, never a live AI." },
+  { section: "tools", word: "Try it.", text: "Guess first, then poke the demo. Every question checks something the lesson just showed you." },
+  { section: "ethics", word: "Judge it.", text: "A mechanism shows what happened. Whether it was right is your call." },
+] as const;
 
 const initials = (name: string) => name.split(" ").map((part) => part[0]).join("");
 const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
-const h2 = cn(typeClass.heading, "scroll-mt-24");
 ---
 
 <Base title="Philosophy" description={`Why ${SITE.name} teaches AI the way it does, and who made it.`} runningHead={{ full: `Philosophy · ${SITE.name}`, short: "Philosophy" }}>
   <div data-ui class="flex flex-col gap-20 sm:gap-28">
-    <header class="flex max-w-[48rem] flex-col gap-6">
-      <h1 class={typeClass.title}>AI isn’t magic. It has parts.</h1>
-      <p class="max-w-[38rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
-        Every strange thing an AI does has a cause you can see. Once you’ve seen it, you can predict the next mistake before it happens. That’s the whole course.
+    <header class="flex max-w-[52rem] flex-col gap-6">
+      <h1 class={typeClass.title}>
+        AI isn’t magic.<br /><span class="text-primary">It has parts.</span>
+      </h1>
+      <p class="max-w-[36rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
+        Every odd thing a chatbot does has a cause you can see. See the cause, and you can predict the next mistake.
       </p>
     </header>
 
     <section aria-labelledby="see-title" class="flex flex-col gap-6">
-      <div class="flex max-w-[42rem] flex-col gap-2">
-        <h2 id="see-title" class={h2}>Pick a behavior. See the cause.</h2>
-        <p class={typeClass.lead}>Things you’ve probably seen a chatbot do. Tap one.</p>
-      </div>
+      <h2 id="see-title" class={typeClass.heading}>Tap one. See why.</h2>
       <ul class="grid gap-3 sm:grid-cols-2">
-        {behaviors.map((b) => (
+        {behaviors.map(({ icon: Icon, see, why, lesson }) => (
           <li>
-           <details class="ph-card">
-            <summary class="ph-card__face">
-              <span class="ph-card__label">What you see</span>
-              <span class="ph-card__see">{b.see}</span>
-              <span class="ph-card__hint" aria-hidden="true">Why? <ArrowRight className="size-4" /></span>
-            </summary>
-            <div class="ph-card__why">
-              <span class="ph-card__label ph-card__label--why">What’s happening</span>
-              <p class="ph-card__mech">{b.why}</p>
-              {b.lesson && (
-                <a class="ph-card__link" href={b.lesson.href}>See it in “{b.lesson.title}” <ArrowRight className="size-4 shrink-0" aria-hidden="true" /></a>
-              )}
-            </div>
-           </details>
+            <details class="ph-card group h-full rounded-2xl bg-card shadow-card transition-colors duration-200 open:bg-primary-wash">
+              <summary class="flex min-h-28 cursor-pointer list-none items-center gap-4 rounded-2xl p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-wash text-primary transition-colors duration-200 group-open:bg-primary group-open:text-primary-foreground" aria-hidden="true"><Icon className="size-5" strokeWidth={1.75} /></span>
+                <span class="flex-1 font-display text-xl leading-tight font-bold tracking-[-0.02em] text-balance">{see}</span>
+                <ArrowRight className="size-5 shrink-0 text-primary transition-transform duration-200 group-open:rotate-90" aria-hidden="true" />
+              </summary>
+              <div class="flex flex-col gap-2 px-5 pb-5 sm:pl-20">
+                <p class="leading-relaxed text-foreground">{why}</p>
+                {lesson && <a class="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-semibold text-primary no-underline hover:underline" href={lesson.href}>{lesson.title} <ArrowRight className="size-4" aria-hidden="true" /></a>}
+              </div>
+            </details>
           </li>
         ))}
       </ul>
     </section>
 
-    <section aria-labelledby="habits-title" class="grid gap-8 lg:grid-cols-12 lg:gap-12">
-      <div class="flex flex-col gap-2 lg:col-span-4">
-        <h2 id="habits-title" class={h2}>How every lesson works</h2>
-        <p class={typeClass.lead}>Four habits, the same in all {lessons().length} lessons.</p>
-      </div>
-      <ol class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
-        {habits.map((h, i) => (
-          <li class="flex flex-col gap-2">
-            <span class="font-display text-3xl font-bold tabular-nums text-muted-foreground/60" aria-hidden="true">{i + 1}</span>
-            <h3 class="text-lg font-semibold text-foreground">{h.title}</h3>
-            <p class="leading-relaxed text-muted-foreground">{h.text}</p>
+    <section aria-labelledby="beats-title" class="flex flex-col gap-8">
+      <h2 id="beats-title" class={typeClass.heading}>Every lesson, three beats</h2>
+      <ol class="grid gap-8 md:grid-cols-3 md:gap-10">
+        {beats.map((b) => (
+          <li data-section={b.section} class="flex flex-col gap-3 border-t-4 border-section pt-5">
+            <span class="font-display text-[clamp(2rem,1.6vw_+_1.6rem,2.75rem)] leading-none font-bold tracking-[-0.04em] text-section-ink">{b.word}</span>
+            <p class="leading-relaxed text-muted-foreground">{b.text}</p>
           </li>
         ))}
       </ol>
@@ -117,102 +89,22 @@ const h2 = cn(typeClass.heading, "scroll-mt-24");
 
     <section aria-labelledby="team-title" class="flex flex-col gap-6">
       <div class="flex max-w-[42rem] flex-col gap-2">
-        <h2 id="team-title" class={h2}>Who made it</h2>
+        <h2 id="team-title" class={typeClass.heading}>Who made it</h2>
         <p class={typeClass.lead}>
           {TEAM.length} students at {SCHOOL}, for the{" "}
           {challenge?.url ? <a class="link" href={challenge.url}>TSA High School Webmaster event</a> : "TSA High School Webmaster event"}.
         </p>
       </div>
-      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {TEAM.map((person) => (
-          <li class="flex flex-col gap-3 rounded-2xl bg-card p-5 shadow-card">
-            <div class="flex items-center gap-3">
-              <span class="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-sm font-bold text-background" aria-hidden="true">{initials(person.name)}</span>
-              <div class="flex flex-col">
-                <h3 class="font-semibold">{person.name}</h3>
-                <p class="text-sm text-muted-foreground">{person.role}</p>
-              </div>
-            </div>
-            <p class="text-sm leading-relaxed text-muted-foreground">{person.did}</p>
+          <li class="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card">
+            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-sm font-bold text-background" aria-hidden="true">{initials(person.name)}</span>
+            <span class="font-semibold">{person.name}</span>
           </li>
         ))}
       </ul>
-      <p class="max-w-[46rem] leading-relaxed text-muted-foreground">
-        Astro builds the pages; React runs only the activities. We recorded model replies once with open-weights Qwen2.5 models on our own computer. We set the direction, and AI agents (Claude and Codex) helped draft, code and check. The details are in our <a class="link" href="/tsa/#reflection">AI reflection</a>.
-      </p>
-    </section>
-
-    <section aria-labelledby="limits-title" class="flex flex-col gap-6 rounded-3xl bg-muted p-6 sm:p-10">
-      <div class="flex max-w-[42rem] flex-col gap-3">
-        <h2 id="limits-title" class="font-display text-2xl font-bold tracking-[-0.025em]">What we haven’t proven</h2>
-        <p class="text-lg leading-relaxed">
-          We haven’t tested the site with a class yet, so we make no claims about learning results. The XP amounts are our own settings.
-        </p>
-      </div>
-      <a class={cn(buttonVariants({ size: "lg" }), "w-full sm:w-fit")} href={firstLesson}>Start with lesson 1 <ArrowRight aria-hidden="true" /></a>
+      <p class="max-w-[42rem] leading-relaxed text-muted-foreground">We set the direction; AI agents helped draft, code and check. We haven’t tested the site with a class yet.</p>
+      <a class={cn(buttonVariants({ size: "lg" }), "w-full sm:w-fit")} href={firstLesson}>Start lesson 1 <ArrowRight aria-hidden="true" /></a>
     </section>
   </div>
 </Base>
-
-<style>
-  .ph-card {
-    position: relative;
-    display: grid;
-    border-radius: 1rem;
-    background: var(--card);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-    transition: background-color 200ms var(--ease-out);
-  }
-  .ph-card__face {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    min-height: 9.5rem;
-    padding: 1.25rem 1.25rem 1rem;
-    text-align: left;
-    cursor: pointer;
-    border-radius: inherit;
-  }
-  .ph-card__face:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
-  .ph-card__label { font-size: 0.8125rem; font-weight: 600; color: var(--muted-foreground); }
-  .ph-card__label--why { color: var(--primary); }
-  .ph-card__see {
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 0.6vw + 1.1rem, 1.5rem);
-    line-height: 1.2;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--foreground);
-    text-wrap: balance;
-  }
-  .ph-card__hint {
-    margin-top: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--primary);
-  }
-  .ph-card__hint :global(svg) { transition: transform 200ms var(--ease-out); }
-  .ph-card__face:hover .ph-card__hint :global(svg) { transform: translateX(2px); }
-  .ph-card[open] .ph-card__hint :global(svg) { transform: rotate(90deg); }
-  .ph-card__face { list-style: none; }
-  .ph-card__face::-webkit-details-marker { display: none; }
-  .ph-card__why { display: grid; gap: 0.5rem; padding: 0.25rem 1.25rem 1.25rem; }
-  .ph-card[open] { background: var(--primary-wash); }
-  .ph-card__mech { font-size: 1rem; line-height: 1.55; color: var(--foreground); }
-  .ph-card__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    min-height: 2.75rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--primary);
-    text-decoration: none;
-  }
-  .ph-card__link:hover { text-decoration: underline; text-underline-offset: 4px; }
-</style>
-
