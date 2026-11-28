@@ -203,7 +203,7 @@ export function SampleRibbon() {
 export function SiteFooterControls() {
   const [highlightAi, setHighlight] = useHighlightAi();
   return (
-    <label className="ai-switch inline-flex cursor-pointer items-center gap-3 text-sm">
+    <label className="ai-switch inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm pointer-fine:min-h-9">
       <input
         type="checkbox"
         role="switch"

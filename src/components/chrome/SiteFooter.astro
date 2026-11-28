@@ -6,7 +6,8 @@ import { MORE_PLACES } from "./nav";
 
 const learn = SECTIONS.map((section) => ({ href: `/${section}/`, label: SECTION_INFO[section].name }));
 const site = [{ href: "/bench/", label: "Bench" }, { href: "/puzzles/", label: "Puzzles" }, ...MORE_PLACES];
-const link = "text-sm text-muted-foreground no-underline hover:text-foreground hover:underline underline-offset-4";
+// 44px rows on touch screens (the accessibility target size); the compact list stays for a mouse.
+const link = "inline-flex min-h-11 items-center pointer-fine:min-h-0 text-sm text-muted-foreground no-underline hover:text-foreground hover:underline underline-offset-4";
 ---
 
 <footer class="site-footer mt-16 border-t border-border pb-[var(--tab-bar-h)] min-[900px]:mt-24" data-ui>
@@ -22,11 +23,11 @@ const link = "text-sm text-muted-foreground no-underline hover:text-foreground h
     <nav class="grid grid-cols-2 gap-8 sm:gap-16" aria-label="Footer">
       <div class="flex flex-col gap-3">
         <p class="text-sm font-semibold text-foreground">Learn</p>
-        <ul class="flex flex-col gap-2">{learn.map(({ href, label }) => <li><a class={link} href={href}>{label}</a></li>)}</ul>
+        <ul class="flex flex-col pointer-fine:gap-2">{learn.map(({ href, label }) => <li><a class={link} href={href}>{label}</a></li>)}</ul>
       </div>
       <div class="flex flex-col gap-3">
         <p class="text-sm font-semibold text-foreground">Site</p>
-        <ul class="flex flex-col gap-2">{site.map(({ href, label }) => <li><a class={link} href={href}>{label}</a></li>)}</ul>
+        <ul class="flex flex-col pointer-fine:gap-2">{site.map(({ href, label }) => <li><a class={link} href={href}>{label}</a></li>)}</ul>
       </div>
     </nav>
   </div>
