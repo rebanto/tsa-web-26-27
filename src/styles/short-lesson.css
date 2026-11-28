@@ -122,6 +122,15 @@
   text-align: left;
 }
 
+/* Label buttons keep one width, so flipping Keep and Return doesn't shift the column. */
+.short-demo td:last-child:has(> .short-demo__label) {
+  text-align: left;
+}
+
+.short-demo .short-demo__label {
+  min-width: 6.5rem;
+}
+
 .short-demo td:last-child {
   text-align: right;
   font-variant-numeric: tabular-nums;

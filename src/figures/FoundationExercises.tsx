@@ -5,6 +5,9 @@ import {
   tallyLabels, teachPerceptron, type Bit, type Clue, type Lights,
 } from "./foundations-models";
 
+/** Show negative numbers with a true minus sign, like the lesson text. */
+const signed = (value: number) => value < 0 ? `−${-value}` : String(value);
+
 const LIGHT_INPUTS: { name: string; bits: Lights }[] = [
   { name: "Left only", bits: [1, 0] },
   { name: "Right only", bits: [0, 1] },
@@ -27,8 +30,9 @@ export function PerceptronExercise({ lessonId }: { lessonId: string }) {
         </select>
       </label>
       <div className="short-demo__readout" aria-live="polite">
-        <p>Bias {weights[0]}, left weight {weights[1]}, right weight {weights[2]}</p>
-        <p>Score {perceptronScore(weights, bits)}. Perceptron says <strong>{perceptronOutput(weights, bits) ? "Yes" : "No"}</strong>.</p>
+        <p>Bias {signed(weights[0])}, left weight {signed(weights[1])}, right weight {signed(weights[2])}</p>
+        <p>Score {signed(weights[0])} + {signed(weights[1])} × {bits[0]} + {signed(weights[2])} × {bits[1]} = {signed(perceptronScore(weights, bits))}</p>
+        <p>Perceptron says <strong>{perceptronOutput(weights, bits) ? "Yes" : "No"}</strong>.</p>
       </div>
       {prediction === null && <p>Make a prediction to train.</p>}
       <div className="short-demo__actions">
@@ -60,7 +64,7 @@ export function LabelsExercise({ lessonId }: { lessonId: string }) {
               <th scope="row">{index + 1}</th>
               <td>{color}</td>
               <td>
-                <button type="button" className="button" disabled={prediction === null}
+                <button type="button" className="button short-demo__label" disabled={prediction === null}
                   aria-label={`Flip ticket ${index + 1} from ${labelName(label)} to ${labelName(!label)}`}
                   onClick={() => setExamples((current) => current.map((row, i) => i === index ? { ...row, label: row.label === 1 ? 0 : 1 } : row))}
                 >
@@ -77,7 +81,10 @@ export function LabelsExercise({ lessonId }: { lessonId: string }) {
           <option>Blue</option><option>Orange</option>
         </select>
       </label>
-      <p aria-live="polite">{result.yes} of {result.total} {color.toLowerCase()} examples say Return. Prediction <strong>{labelName(result.predictsYes)}</strong>.</p>
+      <div className="short-demo__readout" aria-live="polite">
+        <p>{result.yes} of {result.total} {color.toLowerCase()} tickets say Return.</p>
+        <p>New {color.toLowerCase()} ticket gets <strong>{labelName(result.predictsYes)}</strong>.</p>
+      </div>
       <button className="button" type="button" disabled={examples === SAMPLE_LABELS} onClick={() => setExamples(SAMPLE_LABELS)}>Reset labels</button>
     </div>
   );
