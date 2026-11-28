@@ -1,8 +1,9 @@
 /**
  * Progress: everything here is derived from the selected profile's saved
  * events (the demo or guest account, or the labeled sample student).
- * Overview first (XP, streak, lessons, badges, what's next), then the route,
- * the notebook and the backup code. Badges and Puzzles are hash views.
+ * Overview: XP and level, lessons by part, the skill tree, what's next,
+ * badges and the Ethics Profile, then the backup code. Badges and Puzzles are
+ * hash views.
  */
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, Award, Check, ChevronDown, Flame, Zap } from "lucide-react";
@@ -10,7 +11,7 @@ import { levelFor } from "../../core/levels";
 import { BadgeMedal } from "./BadgeMedal";
 import { LENS_LABELS, SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { ETHICS_STEP_XP, FACTUAL_CORRECT_XP } from "../../core/scoring";
-import { completedLessons, completion, correctStreak, ethicsProfile, xpBreakdown } from "../../core/selectors";
+import { completion, correctStreak, ethicsProfile, xpBreakdown } from "../../core/selectors";
 import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
@@ -24,10 +25,7 @@ import { RatingChip } from "../puzzles/RatingChip";
 import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
 import { PuzzleStats } from "../puzzles/PuzzleStats";
 import { MatchArchive } from "../puzzles/MatchArchive";
-import { learningRoute, routeSections, type RoutePuzzle } from "../../core/learning-route";
-import { JumpToCurrent } from "../path/LearningRoute";
-import { RouteSections } from "./RouteSections";
-import { BENCH_KEYS, readRecord, type BenchRecord } from "../bench/parts";
+import { learningRoute, type RoutePuzzle } from "../../core/learning-route";
 import { Button, buttonVariants } from "../ui/button";
 import { badgeVariants } from "../ui/badge";
 import { cardClass } from "../ui/card";
@@ -123,17 +121,6 @@ function Disclosure({ id, title, open, children }: { id?: string; title: string;
   );
 }
 
-// The reader's own time zone, so dates render only in the browser.
-const activityDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-const activityLabels: Record<ProgressEvent["type"], string> = {
-  "check.answered": "Answered a check",
-  "ethics.ruling": "Made a ruling",
-  "lesson.completed": "Finished a lesson",
-  "practice.answered": "Practiced a check",
-  "badge.earned": "Earned a badge",
-  "puzzle.attempted": "Played a puzzle",
-};
-
 export function ProgressView({ lessons, catalog, practice, initialEvents, children }: ProgressViewProps) {
   const live = useProgressEvents(initialEvents);
   // Switching profiles replaces most of this page; deferring lets the tap's
@@ -147,13 +134,10 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
 
   const planned = useMemo(() => planPath(lessons, start), [lessons, start]);
   const route = useMemo(() => learningRoute(planned, practice, events), [planned, practice, events]);
-  const parts = useMemo(() => routeSections(route, (lesson) => lesson.section)
-    .sort((a, b) => SECTIONS.indexOf(a.part) - SECTIONS.indexOf(b.part)), [route]);
   const here = route.current;
   const summary = useMemo(() => {
     const counts = completion(events, lessons);
     const availableChecks = new Set([...WARMUP_CARDS.map((card) => card.id), ...lessons.flatMap((lesson) => lesson.checkIds)]);
-    const done = completedLessons(events);
     return {
       counts,
       lessonsDone: SECTIONS.reduce((sum, section) => sum + counts[section].done, 0),
@@ -165,20 +149,15 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
       streak: correctStreak(events),
       badges: computeBadges(events, { lessonIds: lessons.map((lesson) => lesson.id) }),
       profile: ethicsProfile(events),
-      notebook: lessons.flatMap((lesson) => done.has(lesson.id) && lesson.finding
-        ? [{ id: lesson.id, title: lesson.title, url: lesson.url, finding: lesson.finding }]
-        : []),
     };
   }, [events, lessons]);
-  const { lessonsDone, xp, streak, badges, profile, notebook } = summary;
+  const { lessonsDone, xp, streak, badges, profile } = summary;
   const earned = badges.filter((badge) => badge.earned);
   const fresh = useNewBadges(earned.map((badge) => badge.id), !isSample);
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const isEmpty = events.length === 0 && !isSample;
   const level = levelFor(xp.total);
-  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const recent = useMemo(() => events.filter(({ at }) => at <= 8.64e15).sort((a, b) => b.at - a.at).slice(0, 6), [events]);
 
   return (
     <div className="flex min-w-0 flex-col gap-10 sm:gap-12" data-ui>
@@ -262,7 +241,6 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
             {isEmpty && <p className={meta}>Finish a lesson to mark your first stop.</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {here && <span className="text-sm font-semibold [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1 [&_a]:text-primary [&_a]:no-underline [&_a:hover]:underline"><JumpToCurrent target={here.key}>See it on the route</JumpToCurrent></span>}
             <a className={buttonVariants()} href={here?.href ?? "/puzzles/"}>
               {here?.kind === "lesson" ? (here.started ? "Continue lesson" : "Start lesson") : here ? "Start practice" : "Play a puzzle"} <ArrowRight aria-hidden="true" />
             </a>
@@ -309,42 +287,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
           </section>
         </div>
 
-        <section className="grid gap-4" aria-labelledby="pv-activity-title">
-          <h2 id="pv-activity-title" className={blockTitle}>Recent activity</h2>
-          {recent.length === 0 ? <p className={meta}>Answer a check or finish a lesson to start your activity.</p> : (
-            <ol className="divide-y divide-border rounded-xl bg-card px-4 shadow-card sm:px-5">
-              {recent.map((event, index) => {
-                const lesson = "lessonId" in event ? lessons.find(({ id }) => id === event.lessonId) : undefined;
-                const puzzle = event.type === "puzzle.attempted" ? catalog.find(({ id }) => id === event.puzzleId) : undefined;
-                const badge = event.type === "badge.earned" ? badges.find(({ id }) => id === event.badgeId) : undefined;
-                return (
-                  <li key={`${event.type}-${event.at}-${index}`} className="flex min-w-0 items-start justify-between gap-3 py-3 text-sm">
-                    <div className="grid gap-1">
-                      <span className="font-semibold">{activityLabels[event.type]}</span>
-                      {lesson && <a href={lesson.url} className={link}>{lesson.title}</a>}
-                      {puzzle && <a href={`/puzzles/${puzzle.id}/`} className={link}>{puzzle.title}</a>}
-                      {badge && <span className={meta}>{badge.name}</span>}
-                    </div>
-                    {mounted && <time className={cn(meta, "shrink-0 tabular-nums")} dateTime={new Date(event.at).toISOString()}>{activityDate.format(event.at)}</time>}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </section>
-
-        <section className="flex scroll-mt-20 flex-col gap-6" id="modules" aria-labelledby="pv-route-title">
-          <div className="flex flex-col gap-1">
-            <h2 id="pv-route-title" className={blockTitle}>Your route</h2>
-            <p className={meta}>Open a part to see each lesson. The puzzle count is that lesson's optional practice.</p>
-          </div>
-          <RouteSections parts={parts} />
-        </section>
-
         <div className="flex flex-col">
-          <Disclosure title={`Notebook · ${plural(notebook.length, "finding")}`}>
-            <Notebook entries={notebook} showBench={!isSample} />
-          </Disclosure>
           <Backup open={!isSample && !canSave} />
         </div>
       </>}
@@ -412,46 +355,6 @@ function NextBadge({ badges }: { badges: BadgeStatus[] }) {
   );
 }
 
-/** A Bench result saved on this device. The snapshot is a string so React sees a stable value. */
-function useBenchRecord(key: string): BenchRecord | null {
-  const raw = useSyncExternalStore(noSubscribe, () => {
-    const value = readRecord(key);
-    return value ? JSON.stringify(value) : "";
-  }, () => "");
-  return raw ? (JSON.parse(raw) as BenchRecord) : null;
-}
-
-/** What you found in each finished lesson (its takeaway), and your Bench results on this device. */
-function Notebook({ entries, showBench }: { entries: { id: string; title: string; url: string; finding: string }[]; showBench: boolean }) {
-  const teach = useBenchRecord(BENCH_KEYS.teach);
-  const teachOff = useBenchRecord(BENCH_KEYS.teachOff);
-  const bench = showBench ? [
-    teach && { href: "/arena/teach/", title: "Teach Bob", line: `First test ${teach.first} of ${teach.total}, best ${teach.best} of ${teach.total}` },
-    teachOff && { href: "/arena/teach-off/", title: "Teach-off", line: `Best model ${teachOff.best} of ${teachOff.total}` },
-  ].filter((x): x is { href: string; title: string; line: string } => Boolean(x)) : [];
-  return (
-    <div className="flex flex-col gap-4">
-      {entries.length === 0 ? <p className={meta}>Nothing yet. Each lesson ends with a finding. Finish one and it’s written here.</p> : (
-        <ol className="divide-y divide-border">
-          {entries.map((entry) => (
-            <li key={entry.id} className="flex flex-col gap-1 py-3">
-              <a className={link} href={entry.url}>{entry.title}</a>
-              <p className={cn(meta, "max-w-[42rem]")}>{entry.finding}</p>
-            </li>
-          ))}
-        </ol>
-      )}
-      {showBench && (
-        <div className="flex flex-col gap-1">
-          <h3 className="font-semibold">In the Arena</h3>
-          {bench.length ? (
-            <ul className="flex flex-col gap-1">{bench.map((b) => <li key={b.href} className="text-sm"><a className={link} href={b.href}>{b.title}</a> <span className="text-muted-foreground">{b.line}</span></li>)}</ul>
-          ) : <p className={meta}>Try <a className={link} href="/arena/teach/">Teach Bob</a> to save a result here.</p>}
-        </div>
-      )}
-    </div>
-  );
-}
 
 /* ---------- Backup and restore ---------- */
 

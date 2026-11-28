@@ -33,7 +33,7 @@ let onlineAccess;
 export default defineConfig({
   output: "static",
   // Production address, for absolute link-preview URLs (og:image needs one).
-  site: "https://tsa-web-26-27.vercel.app",
+  site: "https://show-your-work-tsa.vercel.app",
   integrations: [react()],
   build: {
     format: "directory",

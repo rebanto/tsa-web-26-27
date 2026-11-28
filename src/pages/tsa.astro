@@ -1,178 +1,67 @@
 ---
 /**
- * TSA: everything the High School Webmaster event asks for, in one place.
- * Overview (this page): the event, our documents and their status, the AI
- * reflection draft, the work log and where each rating line shows. The
- * References tab (/references/) holds every source. Nothing here claims a
- * signature, permission or approval we don't have; waiting items say what
- * they wait for. Facts come from the official guide (tsa-webmaster-guide),
- * docs/webmaster/rules-review.md, ai-reflection-draft.md and the log itself.
+ * TSA: the Webmaster event's forms, one row each, with where it stands and
+ * how to open it. The References tab (/references/) holds every source.
+ * Nothing here claims a signature, permission or approval we don't have.
  */
-import { ArrowRight, Check, CircleDashed, Download, FileClock, PencilLine } from "lucide-react";
+import { Check, CircleDashed, Download, FileClock, PencilLine } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import TsaTabs from "../components/tsa/TsaTabs.astro";
 import log from "../../docs/webmaster/plan-of-work-log.md?raw";
-import { lessons, source } from "../core/content";
-import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
-import { SCHOOL, TEAM } from "../config/team";
 import { badgeVariants } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import { typeClass } from "../components/ui/type";
 import { cn } from "@/lib/utils";
 
-const challenge = source("tsa-webmaster-challenge");
-const dates = [...log.matchAll(/^\| (\d{4}-\d{2}-\d{2}) \|/gm)].map((m) => m[1]!).sort();
-const lastEntry = dates.at(-1);
-const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-const parts = SECTIONS.map((section) => ({ section, ...SECTION_INFO[section], count: lessons(section).length, href: `/${section}/` }));
+const entries = [...log.matchAll(/^\| \d{4}-\d{2}-\d{2} \|/gm)].length;
 
 type Status = "live" | "progress" | "draft" | "waiting";
 const STATUS: Record<Status, { label: string; variant: "default" | "secondary" | "outline"; icon: typeof Check }> = {
   live: { label: "Live", variant: "default", icon: Check },
   progress: { label: "In progress", variant: "secondary", icon: FileClock },
   draft: { label: "Draft", variant: "secondary", icon: PencilLine },
-  waiting: { label: "Needs signature", variant: "outline", icon: CircleDashed },
+  waiting: { label: "Waiting on advisor", variant: "outline", icon: CircleDashed },
 };
 
-const docs: { title: string; status: Status; href: string }[] = [
-  { title: "Reference page", status: "live", href: "/references/" },
-  { title: "Frameworks and software", status: "live", href: "/references/#rf-tooling" },
-  { title: "Plan of Work Log", status: "progress", href: "#log" },
-  { title: "Resources and AI Reflection", status: "draft", href: "#reflection" },
-  { title: "Student Copyright Checklist", status: "waiting", href: "#open" },
-  { title: "Written permissions", status: "waiting", href: "#open" },
+const forms: { title: string; status: Status; note: string; action?: { label: string; href: string; download?: boolean } }[] = [
+  { title: "Reference page", status: "live", note: "Every source and credit.", action: { label: "Open References", href: "/references/" } },
+  { title: "Plan of Work Log", status: "progress", note: `${entries} entries so far.`, action: { label: "Download", href: "/plan-of-work-log.md", download: true } },
+  { title: "Resources and AI Reflection", status: "draft", note: "Being rewritten in our own words. Four pages max." },
+  { title: "Student Copyright Checklist", status: "waiting", note: "Posted here once signed. One page max." },
+  { title: "Written permissions", status: "waiting", note: "Posted here if the rights review needs any." },
 ];
-
-/** The official rating form's lines and where each shows. Points are the form's maximums. */
-const rating: { line: string; max: string; where: { label: string; href: string }[] }[] = [
-  { line: "Working URL", max: "Go/No Go", where: [{ label: "Home", href: "/" }] },
-  { line: "Theme", max: "20", where: [{ label: "Home", href: "/" }, { label: "Philosophy", href: "/philosophy/" }] },
-  { line: "Theme Challenges", max: "30", where: [...parts.map((p) => ({ label: p.name, href: p.href })), { label: "Profile", href: "/profile/" }] },
-  { line: "Content", max: "20", where: [{ label: "F3", href: "/fundamentals/f3-tokens-next-word/" }, { label: "T3", href: "/tools/t3-hallucination-autopsy/" }, { label: "E3", href: "/ethics/e3-air-canada/" }] },
-  { line: "Layout and Navigation", max: "20", where: [{ label: "Home", href: "/" }, { label: "Fundamentals", href: "/fundamentals/" }] },
-  { line: "Graphics and Color Scheme", max: "20", where: [{ label: "Labs", href: "/labs/" }, { label: "F2", href: "/fundamentals/f2-train-and-break/" }] },
-  { line: "Function and Compatibility", max: "10", where: [{ label: "Still to confirm", href: "#open" }] },
-  { line: "Spelling and Grammar", max: "10", where: [{ label: "Home", href: "/" }] },
-  { line: "Reference Page", max: "10", where: [{ label: "References", href: "/references/" }] },
-  { line: "Resources and AI Reflection", max: "10", where: [{ label: "Draft", href: "#reflection" }] },
-];
-
-/** From rules-review.md, "Remaining WP1 verification". */
-const open = [
-  "Sign the Student Copyright Checklist with our advisor and post the PDF on References.",
-  "Post any required written permissions on References.",
-  "Rewrite the AI reflection in our own words and post the final form.",
-  "Confirm the guide edition and Georgia submission rules with our advisor.",
-  "Check the site on real phones, Chromebooks and a screen reader.",
-];
-
-const h2 = cn(typeClass.subheading, "scroll-mt-24");
 ---
 
-<Base title="TSA" description="Our TSA High School Webmaster entry: the event, our paperwork, references and work log." runningHead={{ full: "TSA · Show Your Work", short: "TSA" }}>
-  <div data-ui class="flex flex-col gap-14 sm:gap-20" id="top">
+<Base title="TSA" description="Our TSA High School Webmaster forms and references." runningHead={{ full: "TSA · Show Your Work", short: "TSA" }}>
+  <div data-ui class="flex flex-col gap-8">
     <header class="flex flex-col gap-6">
       <div class="flex max-w-[44rem] flex-col gap-3">
         <h1 class={typeClass.title}>TSA Webmaster</h1>
-        <p class={typeClass.lead}>Our entry, our paperwork and our sources, in one place.</p>
+        <p class={typeClass.lead}>Our forms for the 2026–27 High School Webmaster event.</p>
       </div>
-      <TsaTabs current="overview" />
+      <TsaTabs current="forms" />
     </header>
 
-    <section aria-labelledby="event" class="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-      <h2 id="event" class="sr-only">The event</h2>
-      <div class="flex flex-col gap-1">
-        <p class={typeClass.meta}>Event</p>
-        <p class="font-semibold">High School Webmaster, 2026–27</p>
-      </div>
-      <div class="flex flex-col gap-1">
-        <p class={typeClass.meta}>Theme</p>
-        <p class="font-semibold">
-          {challenge?.url ? <a class="link" href={challenge.url}>AI learning portal</a> : "AI learning portal"}, grades 9–12
-        </p>
-      </div>
-      <div class="flex flex-col gap-1">
-        <p class={typeClass.meta}>Chapter</p>
-        <p class="font-semibold">{SCHOOL}</p>
-      </div>
-      <div class="flex flex-col gap-1">
-        <p class={typeClass.meta}>Team</p>
-        <p class="font-semibold">{TEAM.map((p) => p.name.split(" ")[0]).join(", ")}</p>
-        <a class="link text-sm" href="/philosophy/#team-title">Who did what</a>
-      </div>
-    </section>
-
-    <section aria-labelledby="docs" class="flex flex-col gap-4">
-      <h2 id="docs" class={h2}>Documents</h2>
-      <ul class="grid gap-2 sm:grid-cols-2">
-        {docs.map(({ title, status, href }) => {
-          const s = STATUS[status];
-          return (
-            <li>
-              <a href={href} class="group flex min-h-16 items-center justify-between gap-4 rounded-xl bg-card px-4 py-3 text-foreground no-underline shadow-card transition-[background-color] duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-5">
-                <span class="flex flex-col gap-1">
-                  <span class="font-semibold">{title}</span>
-                  <span class={cn(badgeVariants({ variant: s.variant }), "w-fit")}><s.icon aria-hidden="true" />{s.label}</span>
-                </span>
-                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+    <ul class="overflow-hidden rounded-2xl bg-card shadow-card">
+      {forms.map(({ title, status, note, action }) => {
+        const s = STATUS[status];
+        return (
+          <li class="flex flex-col gap-3 border-t border-border px-5 py-5 first:border-t-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+            <div class="flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <h2 class="text-base font-semibold">{title}</h2>
+                <span class={badgeVariants({ variant: s.variant })}><s.icon aria-hidden="true" />{s.label}</span>
+              </div>
+              <p class="text-sm text-muted-foreground">{note}</p>
+            </div>
+            {action && (
+              <a class={cn(buttonVariants({ variant: "outline" }), "w-fit shrink-0")} href={action.href} download={action.download || undefined}>
+                {action.download && <Download aria-hidden="true" />}{action.label}
               </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-
-    <div class="grid gap-14 lg:grid-cols-2 lg:gap-12">
-      <section aria-labelledby="reflection" class="flex flex-col gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 id="reflection" class={h2}>AI reflection</h2>
-          <span class={badgeVariants({ variant: "secondary" })}><PencilLine aria-hidden="true" />Draft</span>
-        </div>
-        <ul class="flex flex-col gap-3 leading-relaxed">
-          <li><span class="font-semibold">AI agents.</span> We set the direction. Codex and Claude drafted lessons, built activities, checked sources and reviewed each other.</li>
-          <li><span class="font-semibold">Recorded models.</span> Open-weights Qwen2.5 models on our own computer made the saved replies. Each shows its model, date and prompt.</li>
-          <li><span class="font-semibold">Other tools.</span> Astro builds the site. Playwright, axe and Lighthouse check it.</li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="log" class="flex flex-col gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <h2 id="log" class={h2}>Plan of Work Log</h2>
-          <span class={badgeVariants({ variant: "secondary" })}><FileClock aria-hidden="true" />In progress</span>
-        </div>
-        <p class="leading-relaxed">
-          One line per work session: date, task and who did it. Agent work is labeled.
-          {lastEntry ? ` ${dates.length} entries, latest ${formatDate(lastEntry)}.` : ""}
-        </p>
-        <a class={cn(buttonVariants({ variant: "outline" }), "w-fit")} href="/plan-of-work-log.md" download><Download aria-hidden="true" /> Download the log</a>
-      </section>
-    </div>
-
-    <section aria-labelledby="rating" class="flex flex-col gap-4">
-      <div class="flex max-w-[42rem] flex-col gap-1">
-        <h2 id="rating" class={h2}>Where each rating line shows</h2>
-        <p class={typeClass.meta}>From the 2027–2028 preliminary rating form, 150 points. Guide pages 399–400.</p>
-      </div>
-      <ul class="grid gap-x-10 sm:grid-cols-2">
-        {rating.map((r) => (
-          <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border py-3">
-            <span class="font-semibold">{r.line} <span class="text-sm font-normal tabular-nums text-muted-foreground">{r.max === "Go/No Go" ? r.max : `${r.max} pts`}</span></span>
-            <span class="flex flex-wrap gap-x-3">
-              {r.where.map((w) => <a class="link inline-flex min-h-11 items-center text-sm font-semibold sm:min-h-8" href={w.href}>{w.label}</a>)}
-            </span>
+            )}
           </li>
-        ))}
-      </ul>
-    </section>
-
-    <section aria-labelledby="open" class="flex max-w-[46rem] flex-col gap-4">
-      <h2 id="open" class={h2}>Still to do</h2>
-      <ul class="flex flex-col gap-3">
-        {open.map((text) => (
-          <li class="flex gap-3"><CircleDashed className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span>{text}</span></li>
-        ))}
-      </ul>
-    </section>
+        );
+      })}
+    </ul>
   </div>
 </Base>

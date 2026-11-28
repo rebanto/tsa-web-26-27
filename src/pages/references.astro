@@ -8,7 +8,6 @@
  * count; without it, everything shows. Verification status shows on preview
  * builds only.
  */
-import { ArrowRight } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import TsaTabs from "../components/tsa/TsaTabs.astro";
 import { SHOW_DRAFTS } from "../config/build";
@@ -51,7 +50,6 @@ const FOLD = 6;
 const LETTER: Record<Section, string> = { fundamentals: "F", tools: "T", ethics: "E" };
 const contents = [
   ...groups.map((g) => ({ id: g.id, label: g.title, count: g.items.length })),
-  { id: "rf-paperwork", label: "TSA paperwork", count: 0 },
   { id: "rf-credits", label: "Design and build credits", count: credits.length },
 ];
 
@@ -112,13 +110,13 @@ const titleLink = "font-semibold text-foreground underline decoration-border-str
       <TsaTabs current="references" />
     </header>
 
-    <div class="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+    <div class="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
       <nav class="lg:sticky lg:top-20 lg:self-start print:hidden" aria-label="On this page">
         <ul class="flex flex-wrap gap-x-4 lg:flex-col lg:gap-0 lg:border-l lg:border-border">
           {contents.map(({ id, label, count: n }) => (
             <li>
-              <a class="flex min-h-11 items-center justify-between gap-2 text-sm font-semibold text-muted-foreground no-underline hover:text-foreground lg:min-h-9 lg:pl-3" href={`#${id}`}>
-                <span>{label}</span>{n > 0 && <span class="hidden tabular-nums lg:inline">{n}</span>}
+              <a class="flex min-h-11 items-center justify-between gap-3 text-sm font-semibold text-muted-foreground no-underline hover:text-foreground lg:min-h-9 lg:py-1.5 lg:pl-3" href={`#${id}`}>
+                <span class="min-w-0">{label}</span>{n > 0 && <span class="hidden shrink-0 whitespace-nowrap font-normal tabular-nums lg:inline">{n}</span>}
               </a>
             </li>
           ))}
@@ -181,11 +179,6 @@ const titleLink = "font-semibold text-foreground underline decoration-border-str
           </section>
         ))}
 
-        <section class="flex flex-col gap-3" aria-labelledby="rf-paperwork">
-          <h2 id="rf-paperwork" class={h2}>TSA paperwork</h2>
-          <p class={note}>The completed Copyright Checklist, AI reflection and any required permissions will go here. See the paperwork page for their status and the work log.</p>
-          <a class={cn(buttonVariants({ variant: "outline" }), "w-fit")} href="/tsa/">See the TSA overview <ArrowRight aria-hidden="true" /></a>
-        </section>
 
         <section class="flex flex-col gap-3" aria-labelledby="rf-credits">
           <h2 id="rf-credits" class={h2}>Design and build credits <span class={count}>{credits.length}</span></h2>
