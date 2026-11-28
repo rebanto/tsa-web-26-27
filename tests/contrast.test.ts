@@ -66,6 +66,20 @@ describe.each(Object.entries(themes))("%s token contrast", (_, tokens) => {
     expect(contrast(color("primary-foreground"), color("primary"))).toBeGreaterThanOrEqual(4.5);
   });
 
+  // The highlighter fill (the one filled button) always carries its own ink.
+  for (const fill of ["highlight", "highlight-strong"]) {
+    it(`--highlight-foreground on --${fill} is at least 4.5:1`, () => {
+      expect(contrast(color("highlight-foreground"), color(fill))).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+
+  // Chart series: lines and marks on every surface a figure sits on, and on its own wash.
+  for (const bg of [...backgrounds, "viz-wash"]) {
+    it(`--viz on --${bg} is at least 3:1 (non-text)`, () => {
+      expect(contrast(color("viz"), color(bg))).toBeGreaterThanOrEqual(3);
+    });
+  }
+
   it("--background on --foreground is at least 4.5:1 (tooltips, the active tab)", () => {
     expect(contrast(color("background"), color("foreground"))).toBeGreaterThanOrEqual(4.5);
   });

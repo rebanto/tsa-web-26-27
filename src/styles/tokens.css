@@ -9,7 +9,9 @@
  *    Tailwind reads them through `@theme inline` in global.css, so
  *    `bg-background`, `text-muted-foreground`, `border-border` etc. work.
  *    Note: shadcn's `bg-accent` maps to --subtle (the hover surface). In this
- *    repo --accent is the brand blue, kept for older CSS.
+ *    repo --accent is the brand accent ink (= --primary), kept for older CSS.
+ *    --primary is the accent *ink* (text, lines, focus); --highlight is the
+ *    yellow *fill* (the one filled button). --viz is for chart series.
  * 2. Legacy aliases (--paper, --ink, --accent, --rule, --step-*, --space-* …)
  *    so pages not yet migrated pick up the new palette. New code uses
  *    Tailwind utilities, not these names.
@@ -24,55 +26,70 @@
 :root {
   color-scheme: light;
 
+  /* "Studio White & Highlighter": white paper, slate ink, one highlighter yellow. */
+
   /* ---- Surfaces ---- */
   --background: #ffffff;
   --card: #ffffff;
   --popover: #ffffff;
   /* Sunk surface: figure stages, inline code, table heads. */
-  --muted: #f4f4f5;
+  --muted: #f6f7f9;
   /* Hover and pressed backgrounds for quiet controls (shadcn's "accent"). */
-  --subtle: #f4f4f5;
+  --subtle: #f1f3f6;
 
   /* ---- Text ---- */
-  --foreground: #18181b;
-  --card-foreground: #18181b;
-  --popover-foreground: #18181b;
-  --muted-foreground: #5b5b65;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --subtle-foreground: #18181b;
+  --foreground: #0f172a;
+  --card-foreground: #0f172a;
+  --popover-foreground: #0f172a;
+  /* Slate, one step darker than #64748b so it stays 4.5:1 on --muted and --subtle. */
+  --muted-foreground: #5e6a7e;
+  --secondary: #f6f7f9;
+  --secondary-foreground: #0f172a;
+  --subtle-foreground: #0f172a;
   /* Disabled text: clearly off, still legible. Never for running text. */
-  --disabled-foreground: #8d8d96;
+  --disabled-foreground: #8792a2;
 
   /* ---- Lines ---- */
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
   /* Borders that alone identify a control: inputs, radios, switches (≥ 3:1). */
-  --input: #8a8a94;
+  --input: #7c8799;
 
-  /* ---- Brand: one blue, spent on action, selection and focus ---- */
-  --primary: #2952d9;
-  --primary-strong: #1f40b0;
+  /* ---- Brand: one highlighter, spent on action, selection and focus ---- */
+  /* Accent ink: links, accent text, strokes, selected borders, focus (≥ 4.5:1). */
+  --primary: #785a00;
+  --primary-strong: #5c4500;
+  /* Text on a solid --primary mark (small filled keys, dots with numbers). */
   --primary-foreground: #ffffff;
-  /* Selected rows and chips. Never a nav highlight. */
-  --primary-wash: #eef2fe;
-  --ring: #2952d9;
+  /* Selected rows and chips, ::selection. Never a nav highlight. */
+  --primary-wash: #fef9c3;
+  --ring: #785a00;
+  /* The highlighter: the one filled button per view, and the word that matters.
+     Always with --highlight-foreground on top. Never as text or a thin line. */
+  --highlight: #fde047;
+  --highlight-strong: #dfc53e;
+  --highlight-foreground: #0f172a;
+
+  /* ---- Data: chart series and the thing a figure measures ---- */
+  /* A quiet ink blue, so charts don't all turn yellow. */
+  --viz: #2f5da8;
+  --viz-wash: #eaf0fa;
 
   /* ---- Reward: earned progress only (XP, completion, badges, streaks) ---- */
   /* Fills and marks (non-text, ≥ 3:1). */
-  --reward: #149a43;
+  --reward: #3f7a53;
   /* Reward text (≥ 4.5:1 on background and on --reward-wash). */
-  --reward-ink: #14743a;
-  --reward-wash: #e7f6ec;
+  --reward-ink: #36694a;
+  --reward-wash: #e5f1e9;
 
   /* ---- Answer status (always with ✓ ✗ ~) ---- */
-  --ok: #14743a;
-  --bad: #c0261c;
-  --unsure: #975a00;
-  --ok-wash: #e7f6ec;
-  --bad-wash: #fdecea;
+  --ok: #36694a;
+  --bad: #b23a2b;
+  --unsure: #9c4a00;
+  --ok-wash: #e5f1e9;
+  --bad-wash: #fbe6e3;
   --unsure-wash: #fbf0dc;
-  --destructive: #c0261c;
+  --destructive: #b23a2b;
   --destructive-foreground: #ffffff;
 
   /* ---- Type ---- */
@@ -85,13 +102,13 @@
   --radius: 0.625rem;
 
   /* ---- Elevation: two levels ---- */
-  /* Cards at rest: a hairline ring and a breath of shadow. */
-  --shadow-card: 0 0 0 1px rgb(24 24 27 / 0.06), 0 1px 2px -1px rgb(24 24 27 / 0.08), 0 2px 4px 0 rgb(24 24 27 / 0.04);
+  /* Cards at rest: a hairline ring and a quiet, low shadow. No glows. */
+  --shadow-card: 0 0 0 1px rgb(15 23 42 / 0.07), 0 1px 3px rgb(15 23 42 / 0.06), 0 10px 28px -16px rgb(15 23 42 / 0.14);
   /* Floating things only: sheets, popovers, the sticky check bar, toasts. */
-  --shadow-float: 0 1px 2px rgb(24 24 27 / 0.06), 0 12px 32px -12px rgb(24 24 27 / 0.28);
+  --shadow-float: 0 0 0 1px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.06), 0 16px 36px -14px rgb(15 23 42 / 0.22);
 
   /* ---- Motion: explain or confirm, nothing else ---- */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   /* Hover, press, color. */
@@ -215,41 +232,48 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* "Pitch Black & Pure Canary". Washes are the canary/green/red at 14% over
+       the page, written out as hex so tests/contrast.test.ts can check them. */
     color-scheme: dark;
-    --background: #0e0e10;
-    --card: #17171a;
-    --popover: #17171a;
-    --muted: #1c1c20;
-    --subtle: #232328;
-    --foreground: #f4f4f5;
-    --card-foreground: #f4f4f5;
-    --popover-foreground: #f4f4f5;
-    --muted-foreground: #a1a1aa;
-    --secondary: #232328;
-    --secondary-foreground: #f4f4f5;
-    --subtle-foreground: #f4f4f5;
-    --disabled-foreground: #8a8a94;
-    --border: #2a2a30;
-    --border-strong: #3a3a42;
-    --input: #7a7a85;
-    --primary: #93a8ff;
-    --primary-strong: #b7c4ff;
-    --primary-foreground: #0c1433;
-    --primary-wash: #1d2442;
-    --ring: #93a8ff;
-    --reward: #4ade80;
-    --reward-ink: #86efac;
-    --reward-wash: #10291b;
-    --ok: #86efac;
-    --bad: #fca5a5;
-    --unsure: #fcd34d;
-    --ok-wash: #10291b;
-    --bad-wash: #3a1616;
-    --unsure-wash: #33280c;
-    --destructive: #fca5a5;
-    --destructive-foreground: #2a0a0a;
-    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.07);
-    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    --background: #050505;
+    --card: #101010;
+    --popover: #191919;
+    --muted: #191919;
+    --subtle: #222222;
+    --foreground: #ffffff;
+    --card-foreground: #ffffff;
+    --popover-foreground: #ffffff;
+    --muted-foreground: #999999;
+    --secondary: #191919;
+    --secondary-foreground: #ffffff;
+    --subtle-foreground: #ffffff;
+    --disabled-foreground: #7a7a7a;
+    --border: #292929;
+    --border-strong: #3a3a3a;
+    --input: #808080;
+    --primary: #ffe135;
+    --primary-strong: #ffe85c;
+    --primary-foreground: #050505;
+    --primary-wash: #28240c;
+    --ring: #ffe135;
+    --highlight: #ffe135;
+    --highlight-strong: #ffe85c;
+    --highlight-foreground: #050505;
+    --viz: #8fb0f0;
+    --viz-wash: #151c2b;
+    --reward: #6ec28b;
+    --reward-ink: #6ec28b;
+    --reward-wash: #14201a;
+    --ok: #6ec28b;
+    --bad: #f28b7d;
+    --unsure: #f5a35c;
+    --ok-wash: #14201a;
+    --bad-wash: #291917;
+    --unsure-wash: #2a1d0e;
+    --destructive: #f28b7d;
+    --destructive-foreground: #050505;
+    --shadow-card: 0 0 0 1px #292929;
+    --shadow-float: 0 0 0 1px #292929, 0 12px 32px -14px rgb(0 0 0 / 0.72), 0 1px 4px rgb(0 0 0 / 0.48);
   }
 }
 
