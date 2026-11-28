@@ -1,7 +1,8 @@
 ---
 /**
  * Title, one lead line and the sub-navigation shared by the Puzzles pages
- * (Play, Human or AI?, Stats, Leaderboards).
+ * (Play, Stats, Leaderboards). Human or AI? lives on the Bench, so it has no
+ * tab here: a tab that leaves the tab set would lose the learner.
  */
 import { textClass } from "./fields";
 
@@ -12,7 +13,6 @@ interface Props {
 const { title, lead } = Astro.props;
 const links = [
   { href: "/puzzles/", name: "Play" },
-  { href: "/play/", name: "Human or AI?" },
   { href: "/puzzles/stats/", name: "Stats" },
   { href: "/puzzles/leaderboards/", name: "Leaderboards" },
 ];
