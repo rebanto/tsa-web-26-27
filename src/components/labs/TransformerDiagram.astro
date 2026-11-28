@@ -17,12 +17,20 @@ const positions = Array.from({ length: count }, (_, index) => index);
       <path d="M 17 0 L 0 0 0 17" class="trace-grid" fill="none" />
     </pattern>
     <linearGradient id="trace-wire" x1="0%" x2="100%">
-      <stop offset="0%" stop-color="var(--primary)" stop-opacity=".46" />
+      <stop offset="0%" stop-color="var(--primary)" stop-opacity=".74" />
       <stop offset="100%" stop-color="var(--primary)" />
     </linearGradient>
+    <linearGradient id="trace-face" x2="0%" y2="100%">
+      <stop stop-color="var(--background)" stop-opacity=".76" />
+      <stop offset="100%" stop-color="var(--muted)" stop-opacity=".28" />
+    </linearGradient>
+    <pattern id="trace-floor-grid" width="17" height="13" patternUnits="userSpaceOnUse" patternTransform="matrix(1 0 -0.65 1 0 0)">
+      <path d="M 17 0 H 0 V 13" class="trace-grid" fill="none" />
+    </pattern>
   </defs>
   <rect x="0" y="0" width="680" height="304" fill="url(#trace-grid)" />
   <path class="trace-floor" d="M 17 259 H 624 L 663 224 H 56 Z" />
+  <path class="trace-plane-grid" d="M 17 259 H 624 L 663 224 H 56 Z" fill="url(#trace-floor-grid)" />
   {positions.map((index) => (
     <path d={`M 63 ${tokenY(index)} H 410 C 460 ${tokenY(index)}, 465 160, 519 160 H 620`} class="trace-lane" />
   ))}

@@ -1,6 +1,7 @@
 ---
 // cspell:ignore mlcc
 import LabPage from "../../components/labs/LabPage.astro";
+import LabViewport from "../../components/labs/LabViewport.astro";
 import { buttonVariants } from "../../components/ui/button";
 import { LINE_POINTS } from "../../figures/f18-loss";
 import { landscapes, startingPoint } from "../../labs/gradient-math";
@@ -19,10 +20,12 @@ const control = buttonVariants({ variant: "outline" });
         <strong data-surface-title>{surface.label}</strong>
         <span class="lab-copy">Height = loss</span>
       </div>
-      <svg viewBox="0 0 600 335" aria-hidden="true">
-        <g data-mesh set:html={scene.mesh} />
-        <g data-trail set:html={scene.trail([initial])} />
-      </svg>
+      <LabViewport>
+        <svg viewBox="0 0 600 335" aria-hidden="true">
+          <g data-mesh set:html={scene.mesh} />
+          <g data-trail set:html={scene.trail([initial])} />
+        </svg>
+      </LabViewport>
       <figcaption class="lab-figure-foot">
         <span>Step <code data-step>0</code></span>
         <span>Loss <code data-loss>{initial.loss.toFixed(3)}</code></span>
@@ -60,7 +63,7 @@ const control = buttonVariants({ variant: "outline" });
           <button type="button" class={control} data-one-step>Step</button>
           <button type="button" class={control} data-reset>Reset</button>
         </div>
-        <div class="lab-actions" aria-label="Rotate surface">
+        <div class="lab-actions" data-svg-camera aria-label="Rotate surface">
           <button type="button" class={control} data-rotate="-1">← Rotate</button>
           <button type="button" class={control} data-rotate="1">Rotate →</button>
         </div>

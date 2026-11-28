@@ -1,5 +1,7 @@
 import { descentStep, isOutside, landscapes, startingPoint, type Landscape, type LandscapeId, type Pair } from "./gradient-math";
 import { defaultAngle, landscapeScene } from "./gradient-scene";
+import { attachWebGL } from "./lazy-view";
+import type { gradientWebGL } from "./gradient-webgl";
 
 export function mount(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -19,6 +21,7 @@ export function mount(root: HTMLElement) {
   let points = [startingPoint(surface, surface.start)];
   let stopped = false;
   let timer: number | undefined;
+  let webgl: ReturnType<typeof gradientWebGL> | undefined;
 
   function draw() {
     const last = points.at(-1)!;
@@ -26,6 +29,7 @@ export function mount(root: HTMLElement) {
     find("[data-loss]").textContent = last.loss.toFixed(3);
     find("[data-position]").textContent = last.position.map((value) => value.toFixed(2)).join(", ");
     find("[data-trail]").innerHTML = scene.trail(points);
+    webgl?.update(surface, points);
   }
 
   function stop() {
@@ -132,4 +136,21 @@ export function mount(root: HTMLElement) {
     redrawSurface();
   }));
   controls.disabled = false;
+
+  attachWebGL(root, async (host, lost) => {
+    const { gradientWebGL } = await import("./gradient-webgl");
+    const view = gradientWebGL(host, lost);
+    try {
+      view.update(surface, points);
+      view.render();
+    } catch (error) {
+      view.dispose();
+      throw error;
+    }
+    webgl = view;
+    return { dispose() {
+      if (webgl === view) webgl = undefined;
+      view.dispose();
+    } };
+  });
 }

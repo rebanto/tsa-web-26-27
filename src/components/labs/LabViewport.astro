@@ -1,0 +1,32 @@
+---
+/**
+ * A lab figure that starts as SVG and upgrades to a WebGL view once one frame
+ * renders (lazy-view.ts). The camera bar only appears with the WebGL view.
+ */
+import { Minus, Plus, RotateCcw, RotateCw, Scan } from "lucide-react";
+
+const groups = [
+  [{ action: "left", label: "Turn left", Icon: RotateCcw }, { action: "right", label: "Turn right", Icon: RotateCw }],
+  [{ action: "out", label: "Zoom out", Icon: Minus }, { action: "in", label: "Zoom in", Icon: Plus }],
+  [{ action: "reset", label: "Reset view", Icon: Scan }],
+] as const;
+---
+
+<div class="lab-scene" data-scene>
+  <div data-svg-view><slot /></div>
+  <div class="lab-webgl" data-webgl aria-hidden="true" hidden></div>
+</div>
+<div class="lab-camera" data-camera hidden>
+  <span class="lab-camera-hint">Drag to turn</span>
+  <div class="lab-camera-group" role="group" aria-label="3D view">
+    {groups.map((group) => (
+      <span>
+        {group.map(({ action, label, Icon }) => (
+          <button type="button" data-camera-action={action} aria-label={label} title={label}>
+            <Icon className="size-4" aria-hidden="true" />
+          </button>
+        ))}
+      </span>
+    ))}
+  </div>
+</div>

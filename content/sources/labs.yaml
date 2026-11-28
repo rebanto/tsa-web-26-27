@@ -9,3 +9,16 @@
   usedIn: [site]
   verified: true
   note: "The model card describes GPT-2 Small, the English text completion model used by Transformer Explorer."
+
+- id: three-js
+  kind: software
+  title: three.js
+  authors: [three.js contributors]
+  organizationAuthors: [three.js contributors]
+  container: Official project site
+  url: https://threejs.org/docs/
+  license: MIT
+  accessed: "2026-11-27"
+  usedIn: [site]
+  verified: true
+  note: "Gradient landscape draws its 3D surface with the three.js renderer and orbit controls, pinned to 0.187.0. Transformer Explorer stays SVG."

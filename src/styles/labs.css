@@ -36,7 +36,64 @@
   background: radial-gradient(ellipse at 50% 0%, var(--primary-wash), transparent 76%), var(--muted);
   overflow: hidden;
 }
-.lab-viewport svg { display: block; width: 100%; height: auto; }
+.lab-viewport > svg, [data-svg-view] > svg { display: block; width: 100%; height: auto; }
+.lab-scene {
+  position: relative;
+  height: clamp(17rem, 56vw, 22rem);
+  overflow: hidden;
+}
+.lab-scene [data-svg-view] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.lab-scene [data-svg-view] svg { max-height: 100%; }
+.lab-webgl, .lab-webgl canvas, .lab-scene-labels { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lab-webgl canvas { display: block; cursor: grab; }
+.lab-webgl canvas:active { cursor: grabbing; }
+.lab-scene-labels { pointer-events: none; }
+.lab-scene-label {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font: 600 0.75rem/1.25 var(--font-text);
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.lab-camera:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
+}
+.lab-camera-hint { font-size: 0.8125rem; color: var(--muted-foreground); }
+.lab-camera-group {
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--background);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+.lab-camera-group button {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+.lab-camera-group button:hover { background: var(--subtle); color: var(--foreground); }
+.lab-camera-group button:active { background: var(--primary-wash); color: var(--primary); }
+.lab-camera-group button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.lab-camera-group > span { display: flex; }
+.lab-camera-group > span + span { margin-left: 3px; padding-left: 3px; border-left: 1px solid var(--border); }
+[data-webgl-ready] [data-svg-camera] { display: none; }
 .lab-figure-head, .lab-figure-foot {
   display: flex;
   flex-wrap: wrap;
@@ -105,11 +162,12 @@
 .landscape-ball { fill: var(--primary); stroke: var(--background); stroke-width: 2; }
 .landscape-glint { fill: var(--background); }
 
-.trace-grid { stroke: var(--input); stroke-width: 0.6; opacity: 0.25; }
+.trace-grid { stroke: var(--input); stroke-width: 0.6; opacity: 0.22; }
+.trace-plane-grid { opacity: 0.72; }
 .trace-floor { fill: var(--muted); stroke: var(--border); }
 .trace-lane { fill: none; stroke: var(--input); stroke-dasharray: 3 4; opacity: 0.7; }
 .trace-bevel { fill: var(--border); stroke: var(--input); }
-.trace-block { fill: var(--background); fill-opacity: 0.48; stroke: var(--input); }
+.trace-block { fill: url(#trace-face); stroke: var(--input); }
 .trace-selected :is(.trace-block, .trace-bevel) { stroke: var(--primary); stroke-width: 1.6; fill: var(--primary-wash); }
 .trace-caption { fill: var(--muted-foreground); font-size: 17px; font-weight: 600; }
 .trace-selected text { fill: var(--primary); }
@@ -152,8 +210,16 @@
 .trace-track > span { display: block; width: var(--amount); height: 100%; border-radius: inherit; background: var(--primary); }
 .trace-panel [data-draw] { justify-self: start; }
 
+@media (max-width: 26rem) {
+  /* At phone width the six captions shrink below 9px; the stage buttons name them, so label only the selected one. */
+  .trace-plate:not(.trace-selected) .trace-caption { display: none; }
+  .trace-selected .trace-caption { font-size: 26px; }
+  .lab-camera-hint { display: none; }
+  .lab-camera:not([hidden]) { justify-content: center; }
+}
+
 @media (min-width: 54rem) {
   .lab-workbench { grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem); }
-  .lab-viewport svg { max-height: 46vh; }
+  .transformer-diagram { max-height: 46vh; }
   .trace-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
