@@ -77,7 +77,19 @@
   accessed: "2026-11-26"
   usedIn: [site]
   verified: true
-  note: Text face for headings and body.
+  note: Text face for body copy and controls.
+
+- id: bricolage-grotesque
+  kind: font
+  title: Bricolage Grotesque
+  authors: [Mathieu Triay]
+  container: "Official project repository"
+  url: https://github.com/ateliertriay/bricolage
+  license: SIL Open Font License 1.1
+  accessed: "2026-11-27"
+  usedIn: [site]
+  verified: true
+  note: Display face for headings and large numbers.
 
 - id: atkinson-hyperlegible-mono
   kind: font
@@ -103,7 +115,7 @@
   accessed: "2026-11-26"
   usedIn: [site]
   verified: true
-  note: Self-hosted font packages for the two Atkinson Hyperlegible faces.
+  note: Self-hosted font packages for Atkinson Hyperlegible and Bricolage Grotesque.
 
 - id: lighthouse-ci
   kind: software

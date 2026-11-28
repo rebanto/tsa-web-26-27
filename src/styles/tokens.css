@@ -1,18 +1,28 @@
 /*
- * Design tokens: the one source for color, type, space, radius and motion.
+ * Design tokens v2: the one source for color, type, space, radius and motion.
  * Rules for using them: docs/webmaster/design-system.md.
  *
- * Two layers live here:
+ * Identity ("the working, shown"): ink on graph paper, one ultramarine pen
+ * for action, and three process colors, one per part of the course:
+ * cyan = Fundamentals, amber = Tools & Techniques, magenta = Ethics. The
+ * logo's three dots (the "therefore" sign) are those three colors.
+ *
+ * Layers:
  * 1. System tokens (shadcn/ui names): --background, --foreground, --card,
  *    --muted, --primary, --border, --ring … plus --reward (earned progress
  *    only) and --ok / --bad / --unsure (answer status, always with ✓ ✗ ~).
- *    Tailwind reads them through `@theme inline` in global.css, so
- *    `bg-background`, `text-muted-foreground`, `border-border` etc. work.
+ *    Tailwind reads them through `@theme inline` in global.css.
  *    Note: shadcn's `bg-accent` maps to --subtle (the hover surface). In this
  *    repo --accent is the brand blue, kept for older CSS.
- * 2. Legacy aliases (--paper, --ink, --accent, --rule, --step-*, --space-* …)
- *    so pages not yet migrated pick up the new palette. New code uses
- *    Tailwind utilities, not these names.
+ * 2. Section tokens: --fundamentals / --tools / --ethics (fills and marks,
+ *    at least 3:1), their -ink (text, at least 4.5:1) and -wash (tinted
+ *    surfaces). Components read the current part through --section,
+ *    --section-ink and --section-wash, set by [data-section] (Base.astro puts
+ *    it on <body>; a card can set its own).
+ * 3. The board: the always-dark "working board" (Home hero, closing call)
+ *    with its own text and grid colors, the same in both themes.
+ * 4. Legacy aliases (--paper, --ink, --accent, --rule, --step-*, --space-* …)
+ *    so pages not yet migrated pick up the palette. New code uses utilities.
  *
  * Contrast is checked by tests/contrast.test.ts (hex values only, so keep
  * system colors as #rrggbb). If you change a color here, run `npm test`.
@@ -24,44 +34,55 @@
 :root {
   color-scheme: light;
 
-  /* ---- Surfaces ---- */
-  --background: #ffffff;
+  /* ---- Surfaces: a cool paper page, white cards that sit on it ---- */
+  --background: #f8f8fa;
   --card: #ffffff;
   --popover: #ffffff;
   /* Sunk surface: figure stages, inline code, table heads. */
-  --muted: #f4f4f5;
+  --muted: #f1f1f5;
   /* Hover and pressed backgrounds for quiet controls (shadcn's "accent"). */
-  --subtle: #f4f4f5;
+  --subtle: #ebebf0;
 
-  /* ---- Text ---- */
-  --foreground: #18181b;
-  --card-foreground: #18181b;
-  --popover-foreground: #18181b;
-  --muted-foreground: #5b5b65;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --subtle-foreground: #18181b;
+  /* ---- Text: blue-black ink ---- */
+  --foreground: #0f1020;
+  --card-foreground: #0f1020;
+  --popover-foreground: #0f1020;
+  --muted-foreground: #565970;
+  --secondary: #f1f1f5;
+  --secondary-foreground: #0f1020;
+  --subtle-foreground: #0f1020;
   /* Disabled text: clearly off, still legible. Never for running text. */
-  --disabled-foreground: #8d8d96;
+  --disabled-foreground: #8b8da0;
 
   /* ---- Lines ---- */
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  /* Borders that alone identify a control: inputs, radios, switches (≥ 3:1). */
-  --input: #8a8a94;
+  --border: #e3e3ea;
+  --border-strong: #d0d1db;
+  /* Borders that alone identify a control: inputs, radios, switches (at least 3:1). */
+  --input: #858799;
 
-  /* ---- Brand: one blue, spent on action, selection and focus ---- */
-  --primary: #2952d9;
-  --primary-strong: #1f40b0;
+  /* ---- Brand: the ultramarine pen, spent on action, selection and focus ---- */
+  --primary: #3b3ff0;
+  --primary-strong: #2a2dc4;
   --primary-foreground: #ffffff;
-  /* Selected rows and chips. Never a nav highlight. */
-  --primary-wash: #eef2fe;
-  --ring: #2952d9;
+  /* Selected rows and chips. */
+  --primary-wash: #ececff;
+  --ring: #3b3ff0;
+
+  /* ---- The three parts (process colors). Fill at least 3:1, ink at least 4.5:1 ---- */
+  --fundamentals: #0092c0;
+  --fundamentals-ink: #0a6c92;
+  --fundamentals-wash: #e3f4fb;
+  --tools: #d66f00;
+  --tools-ink: #a04f00;
+  --tools-wash: #fff1dc;
+  --ethics: #e0368c;
+  --ethics-ink: #b3186a;
+  --ethics-wash: #fde7f1;
 
   /* ---- Reward: earned progress only (XP, completion, badges, streaks) ---- */
-  /* Fills and marks (non-text, ≥ 3:1). */
+  /* Fills and marks (non-text, at least 3:1). */
   --reward: #149a43;
-  /* Reward text (≥ 4.5:1 on background and on --reward-wash). */
+  /* Reward text (at least 4.5:1 on background and on --reward-wash). */
   --reward-ink: #14743a;
   --reward-wash: #e7f6ec;
 
@@ -75,8 +96,19 @@
   --destructive: #c0261c;
   --destructive-foreground: #ffffff;
 
+  /* ---- The board: always dark, in both themes ---- */
+  --board: #0b0c16;
+  --board-raised: #15162b;
+  --board-foreground: #f1f2ff;
+  --board-muted: #a9acd0;
+  --board-primary: #a3a6ff;
+  --board-line: rgb(255 255 255 / 0.06);
+  --board-line-strong: rgb(255 255 255 / 0.12);
+
   /* ---- Type ---- */
-  /* "Text Zero" supplies only a plain digit zero (fonts.css). */
+  /* Display: Bricolage Grotesque, for headings and the numbers that matter.
+     Text: Atkinson Hyperlegible Next. "Text Zero" supplies only a plain zero. */
+  --font-display: "Bricolage Grotesque Variable", "Text Zero", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-text: "Text Zero", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
 
@@ -84,27 +116,45 @@
   /* Base radius. Buttons and inputs: --radius-md (8px). Cards: --radius-xl (14px). */
   --radius: 0.625rem;
 
-  /* ---- Elevation: two levels ---- */
+  /* ---- Texture and light (sparingly: hero, board, section headers) ---- */
+  /* Graph paper, the brand texture. Size it with `background-size: var(--cell) var(--cell)`. */
+  --cell: 28px;
+  --grid-line: rgb(15 16 32 / 0.055);
+  --paper-grid:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  /* The three parts in one line: thin highlights and the logo's light. Never behind text. */
+  --spectrum: linear-gradient(90deg, var(--fundamentals), var(--primary) 45%, var(--ethics) 75%, var(--tools));
+
+  /* ---- Elevation: two levels, plus one glow ---- */
   /* Cards at rest: a hairline ring and a breath of shadow. */
-  --shadow-card: 0 0 0 1px rgb(24 24 27 / 0.06), 0 1px 2px -1px rgb(24 24 27 / 0.08), 0 2px 4px 0 rgb(24 24 27 / 0.04);
+  --shadow-card: 0 0 0 1px rgb(15 16 32 / 0.07), 0 1px 2px -1px rgb(15 16 32 / 0.08), 0 4px 12px -6px rgb(15 16 32 / 0.08);
+  /* Link cards on hover: the ring darkens and the card lifts a little. */
+  --shadow-card-hover: 0 0 0 1px rgb(15 16 32 / 0.13), 0 2px 4px -2px rgb(15 16 32 / 0.1), 0 14px 30px -12px rgb(15 16 32 / 0.2);
   /* Floating things only: sheets, popovers, the sticky check bar, toasts. */
-  --shadow-float: 0 1px 2px rgb(24 24 27 / 0.06), 0 12px 32px -12px rgb(24 24 27 / 0.28);
+  --shadow-float: 0 1px 2px rgb(15 16 32 / 0.06), 0 16px 40px -14px rgb(15 16 32 / 0.32);
+  /* The one filled button: a lit top edge and colored light below. */
+  --shadow-glow: inset 0 1px 0 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(15 16 32 / 0.12), 0 8px 22px -8px color-mix(in srgb, var(--primary) 70%, transparent);
 
   /* ---- Motion: explain or confirm, nothing else ---- */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A small overshoot, for rewards and things that land. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   /* Hover, press, color. */
   --duration-1: 120ms;
   /* Popovers, tabs, progress fills, small moves. */
   --duration-2: 200ms;
   /* Sheets entering. Exits use --duration-2. */
   --duration-3: 300ms;
+  /* Home entrances only. */
+  --duration-4: 640ms;
 
   /* ---- Layout ---- */
-  --header-h: 3.5rem;
+  --header-h: 3.75rem;
   /* The phone bottom tab bar (content and sticky bars sit above it). */
-  --tab-bar-h: calc(3.75rem + env(safe-area-inset-bottom));
+  --tab-bar-h: calc(4rem + env(safe-area-inset-bottom));
   --tap: 44px;
   --tap-gap: 8px;
   /* Control height: 44px for touch, 40px with a fine pointer. */
@@ -140,13 +190,13 @@
   --step-5: 2.25rem; /* 36px display */
   --section-title: clamp(1.875rem, 4vw, 2.5rem);
   --step-display: var(--step-5);
-  --tracking-display: -0.03em;
-  --tracking-heading: -0.015em;
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.02em;
   --tracking-label: 0.02em;
   --leading-tight: 1.25;
-  --leading-heading: 1.15;
+  --leading-heading: 1.12;
   --leading-body: 1.6;
-  --weight-heading: 650;
+  --weight-heading: 700;
   --weight-strong: 650;
 
   --measure: 40rem;
@@ -181,6 +231,29 @@
   --ease: var(--ease-out);
 }
 
+/* The part a page or card belongs to. Default: the brand. */
+:root,
+[data-section] {
+  --section: var(--primary);
+  --section-ink: var(--primary);
+  --section-wash: var(--primary-wash);
+}
+[data-section="fundamentals"] {
+  --section: var(--fundamentals);
+  --section-ink: var(--fundamentals-ink);
+  --section-wash: var(--fundamentals-wash);
+}
+[data-section="tools"] {
+  --section: var(--tools);
+  --section-ink: var(--tools-ink);
+  --section-wash: var(--tools-wash);
+}
+[data-section="ethics"] {
+  --section: var(--ethics);
+  --section-ink: var(--ethics-ink);
+  --section-wash: var(--ethics-wash);
+}
+
 @media (pointer: fine) {
   :root {
     --control-h: 40px;
@@ -202,7 +275,7 @@
     --step-1: 1.25rem; /* 20px */
     --step-2: 1.375rem; /* 22px */
     --step-3: 1.75rem; /* 28px */
-    --step-4: 2.25rem; /* 36px */
+    --step-4: 2.375rem; /* 38px */
     --step-5: 3rem; /* 48px */
   }
 }
@@ -216,27 +289,36 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --background: #0e0e10;
-    --card: #17171a;
-    --popover: #17171a;
-    --muted: #1c1c20;
-    --subtle: #232328;
-    --foreground: #f4f4f5;
-    --card-foreground: #f4f4f5;
-    --popover-foreground: #f4f4f5;
-    --muted-foreground: #a1a1aa;
-    --secondary: #232328;
-    --secondary-foreground: #f4f4f5;
-    --subtle-foreground: #f4f4f5;
-    --disabled-foreground: #8a8a94;
-    --border: #2a2a30;
-    --border-strong: #3a3a42;
-    --input: #7a7a85;
-    --primary: #93a8ff;
-    --primary-strong: #b7c4ff;
-    --primary-foreground: #0c1433;
-    --primary-wash: #1d2442;
-    --ring: #93a8ff;
+    --background: #0a0b11;
+    --card: #12131b;
+    --popover: #15161f;
+    --muted: #181923;
+    --subtle: #1f202c;
+    --foreground: #f1f1f6;
+    --card-foreground: #f1f1f6;
+    --popover-foreground: #f1f1f6;
+    --muted-foreground: #a4a6ba;
+    --secondary: #1f202c;
+    --secondary-foreground: #f1f1f6;
+    --subtle-foreground: #f1f1f6;
+    --disabled-foreground: #85879c;
+    --border: #252634;
+    --border-strong: #343647;
+    --input: #777a90;
+    --primary: #9599ff;
+    --primary-strong: #b9bbff;
+    --primary-foreground: #0b0c2a;
+    --primary-wash: #1c1e45;
+    --ring: #9599ff;
+    --fundamentals: #22bdf0;
+    --fundamentals-ink: #6fd6f6;
+    --fundamentals-wash: #0c2632;
+    --tools: #ffb020;
+    --tools-ink: #ffc75a;
+    --tools-wash: #2e2210;
+    --ethics: #ff5aa5;
+    --ethics-ink: #ff98c8;
+    --ethics-wash: #35152a;
     --reward: #4ade80;
     --reward-ink: #86efac;
     --reward-wash: #10291b;
@@ -248,8 +330,13 @@
     --unsure-wash: #33280c;
     --destructive: #fca5a5;
     --destructive-foreground: #2a0a0a;
-    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.07);
-    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    --board: #0d0e1a;
+    --board-raised: #17182e;
+    --grid-line: rgb(255 255 255 / 0.05);
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 8px 20px -12px rgb(0 0 0 / 0.6);
+    --shadow-card-hover: 0 0 0 1px rgb(255 255 255 / 0.14), 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 16px 32px -14px rgb(0 0 0 / 0.8);
+    --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.09), 0 16px 40px -12px rgb(0 0 0 / 0.75);
+    --shadow-glow: inset 0 1px 0 0 rgb(255 255 255 / 0.35), 0 8px 26px -8px color-mix(in srgb, var(--primary) 60%, transparent);
   }
 }
 
@@ -258,5 +345,6 @@
     --duration-1: 0ms;
     --duration-2: 0ms;
     --duration-3: 0ms;
+    --duration-4: 0ms;
   }
 }

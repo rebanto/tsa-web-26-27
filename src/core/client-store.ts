@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import { browserStorage, createStore, STORAGE_KEY, type ProgressStore, type ProfileId } from "./store";
 import type { ProgressEvent } from "./contracts/events";
 import { sampleStudentEvents } from "../fixtures/sample-progress";
+import { writeQuestChoices } from "./quest-storage";
 
 let browserStore: ProgressStore | null = null;
 let canSaveProgress = false;
@@ -41,7 +42,11 @@ export function getClientStore(): ProgressStore {
       ...store, active: () => profile, setActive,
       events: () => profile === "sample" ? sampleStudentEvents : store.mineEvents(),
       importCode(code) { store.importCode(code); setActive("mine"); },
-      resetAccount(demo) { store.resetAccount(demo); setActive("mine"); },
+      resetAccount(demo) {
+        writeQuestChoices(null);
+        store.resetAccount(demo);
+        setActive("mine");
+      },
       subscribe(notify) {
         listeners.add(notify);
         const unsubscribe = store.subscribe(notify);
@@ -54,8 +59,8 @@ export function getClientStore(): ProgressStore {
 
 const subscribeToStore = (notify: () => void) => getClientStore().subscribe(notify);
 
-export function useMineProgressEvents(): readonly ProgressEvent[] {
-  return useSyncExternalStore(subscribeToStore, () => getClientStore().mineEvents(), () => memoryStore.mineEvents());
+export function useMineProgressEvents(initialEvents = memoryStore.mineEvents()): readonly ProgressEvent[] {
+  return useSyncExternalStore(subscribeToStore, () => getClientStore().mineEvents(), () => initialEvents);
 }
 
 export function useCanSaveProgress(): boolean {

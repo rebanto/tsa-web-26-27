@@ -1,52 +1,90 @@
 ---
 /**
- * Phone navigation (below 900px): four places and More, fixed to the bottom,
- * safe-area aware. More opens a native <dialog> sheet (no React).
+ * Phone navigation (below 900px): Learn, Labs, Arena, Profile, More, fixed
+ * to the bottom, safe-area aware. Learn opens a sheet with the three parts in
+ * their colors; More opens a sheet with the rest. Both are native <dialog>
+ * sheets (no React). The current tab's icon sits in a pill tinted with the
+ * page's part color.
  */
-import { BookOpen, ChartNoAxesColumn, Ellipsis, FlaskConical, Puzzle } from "lucide-react";
-import { MORE_PLACES, isActivePlace, isLearnPath } from "./nav";
+import { BookOpen, ChevronRight, CircleUserRound, Ellipsis, FlaskConical, Gamepad2 } from "lucide-react";
+import type { Section } from "../../core/contracts/vocab";
+import { LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE, isActivePlace, isLearnPath } from "./nav";
+import { SECTION_ICON, sectionClass } from "../ui/section";
 
 interface Props {
   currentPath: string;
+  /** Lessons per part on this build, for the Learn sheet. */
+  lessonCounts: Record<Section, number>;
 }
-const { currentPath } = Astro.props;
-const tabs = [
-  { href: "/#courses", label: "Learn", active: isLearnPath(currentPath), Icon: BookOpen },
-  { href: "/bench/", label: "Bench", active: isActivePlace({ href: "/bench/", label: "", also: ["/play/"] }, currentPath), Icon: FlaskConical },
-  { href: "/puzzles/", label: "Puzzles", active: isActivePlace({ href: "/puzzles/", label: "", also: ["/practice/"] }, currentPath), Icon: Puzzle },
-  { href: "/profile/", label: "Progress", active: currentPath.startsWith("/profile/"), Icon: ChartNoAxesColumn },
+const { currentPath, lessonCounts } = Astro.props;
+const [labs, arena] = PLAY_PLACES as [(typeof PLAY_PLACES)[number], (typeof PLAY_PLACES)[number]];
+const links = [
+  { href: labs.href, label: labs.label, active: isActivePlace(labs, currentPath), Icon: FlaskConical },
+  { href: arena.href, label: arena.label, active: isActivePlace(arena, currentPath), Icon: Gamepad2 },
+  { href: PROFILE_PLACE.href, label: PROFILE_PLACE.label, active: isActivePlace(PROFILE_PLACE, currentPath), Icon: CircleUserRound },
 ];
-const more = MORE_PLACES.filter((place) => place.href !== "/profile/");
-const inMore = more.some((place) => currentPath.startsWith(place.href));
+const learnActive = isLearnPath(currentPath);
+const moreActive = MORE_PLACES.some((place) => currentPath.startsWith(place.href));
 const item =
-  "flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-[0.75rem] font-semibold leading-4 no-underline transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-[22px]";
+  "group flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.6875rem] font-semibold leading-4 no-underline transition-colors duration-[120ms] focus-visible:outline-2 focus-visible:outline-ring";
+const pill =
+  "grid h-7 w-12 place-items-center rounded-full transition-[background-color,scale] duration-200 ease-out group-active:scale-95 [&_svg]:size-[1.3rem]";
+const on = "text-foreground";
+const off = "text-muted-foreground";
+const pillOn = "bg-section-wash text-section-ink";
+const row =
+  "group flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent aria-[current=page]:bg-accent";
 ---
 
 <nav
-  class="tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
+  class="tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 min-[900px]:hidden"
   aria-label="Phone navigation"
   data-ui
 >
-  <div class="flex h-[3.75rem] items-stretch gap-1 px-2 py-1.5">
-    {tabs.map(({ href, label, active, Icon }) => (
-      <a href={href} aria-current={active ? "page" : undefined} class:list={[item, active ? "text-primary" : "text-muted-foreground"]}>
-        <Icon aria-hidden="true" strokeWidth={active ? 2.25 : 1.75} />
+  <div class="flex h-16 items-stretch gap-0.5 px-1.5 py-1.5">
+    <button type="button" class:list={[item, learnActive ? on : off]} aria-haspopup="dialog" aria-controls="learn-sheet" aria-expanded="false" data-sheet-open="learn-sheet">
+      <span class:list={[pill, learnActive && pillOn]}><BookOpen aria-hidden="true" strokeWidth={learnActive ? 2.25 : 1.75} /></span>
+      Learn
+    </button>
+    {links.map(({ href, label, active, Icon }) => (
+      <a href={href} aria-current={active ? "page" : undefined} class:list={[item, active ? on : off]}>
+        <span class:list={[pill, active && pillOn]}><Icon aria-hidden="true" strokeWidth={active ? 2.25 : 1.75} /></span>
         {label}
       </a>
     ))}
-    <button
-      type="button"
-      class:list={[item, inMore ? "text-primary" : "text-muted-foreground"]}
-      aria-haspopup="dialog"
-      aria-controls="more-sheet"
-      aria-expanded="false"
-      data-more-open
-    >
-      <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+    <button type="button" class:list={[item, moreActive ? on : off]} aria-haspopup="dialog" aria-controls="more-sheet" aria-expanded="false" data-sheet-open="more-sheet">
+      <span class:list={[pill, moreActive && pillOn]}><Ellipsis aria-hidden="true" strokeWidth={moreActive ? 2.25 : 1.75} /></span>
       More
     </button>
   </div>
 </nav>
+
+<dialog class="sheet" id="learn-sheet" aria-labelledby="learn-sheet-title" data-ui>
+  <div class="sheet__panel">
+    <div class="sheet__head">
+      <h2 id="learn-sheet-title" class="sheet__title">Learn</h2>
+      <button type="button" class="button" data-sheet-close>Close</button>
+    </div>
+    <ul class="grid gap-1">
+      {LEARN_PLACES.map((place, i) => {
+        const section = place.section!;
+        const Icon = SECTION_ICON[section];
+        return (
+          <li data-section={section}>
+            <a href={place.href} aria-current={currentPath.startsWith(place.href) ? "page" : undefined} class={row}>
+              <span class:list={[sectionClass.tile, "size-11"]}><Icon className="size-5" aria-hidden="true" strokeWidth={1.75} /></span>
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="text-base font-semibold">{place.label}</span>
+                <span class="text-sm text-muted-foreground">Part {i + 1} · {lessonCounts[section]} lessons · {place.line}</span>
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</dialog>
 
 <dialog class="sheet" id="more-sheet" aria-labelledby="more-sheet-title" data-ui>
   <div class="sheet__panel">
@@ -55,12 +93,12 @@ const item =
       <button type="button" class="button" data-sheet-close>Close</button>
     </div>
     <ul class="grid gap-1">
-      {more.map(({ href, label }) => (
+      {MORE_PLACES.map(({ href, label }) => (
         <li>
           <a
             href={href}
             aria-current={currentPath.startsWith(href) ? "page" : undefined}
-            class="flex min-h-12 items-center rounded-lg px-3 text-base font-semibold text-foreground no-underline hover:bg-accent aria-[current=page]:bg-accent"
+            class="flex min-h-12 items-center rounded-xl px-3 text-base font-semibold text-foreground no-underline hover:bg-accent aria-[current=page]:bg-accent"
           >
             {label}
           </a>
@@ -72,9 +110,9 @@ const item =
 
 <script>
   import { wireSheet } from "../../scripts/sheet";
-  const dialog = document.getElementById("more-sheet");
-  const opener = document.querySelector<HTMLElement>("[data-more-open]");
-  if (dialog instanceof HTMLDialogElement && opener) {
+  for (const opener of document.querySelectorAll<HTMLElement>("[data-sheet-open]")) {
+    const dialog = document.getElementById(opener.dataset.sheetOpen ?? "");
+    if (!(dialog instanceof HTMLDialogElement)) continue;
     wireSheet(dialog);
     opener.addEventListener("click", () => {
       opener.setAttribute("aria-expanded", "true");
