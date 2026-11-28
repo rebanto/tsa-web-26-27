@@ -1,6 +1,6 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { recordedOutput } from "../../core/recorded";
 import { NextTokenFan } from "../../figures/NextTokenFan";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
@@ -10,7 +10,7 @@ import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-part
 import "../../styles/next-token.css";
 import "../../styles/fx-eras.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const lesson = Astro.props.lesson;
 const cfg = lesson.figure.config as { corpusText?: string; corpusLabel?: string; recording?: string };
 const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
@@ -22,10 +22,16 @@ const fan = recording?.logprobs && {
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 const corpus = cfg.corpusText ??
   "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, and what is the use of a book, thought Alice, without pictures or conversations?";
+const panels = [
+  { id: "teach", title: "See what writes the reply", slot: "intro" },
+  { id: "worked", title: "Follow three kinds of reply", slot: "worked" },
+  { id: "try", title: "Edit a rule and change the examples", slot: "figure" },
+];
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="trace a reply to a written rule, a word count, or learned numbers" hook="What clues tell you where a reply came from?" {panels} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="worked" set:html={stepHtml(steps, "Follow three kinds of reply")} />
   <Fragment slot="figure">
     <F1EraTimeline client:load corpusText={corpus} corpusLabel={cfg.corpusLabel ?? "Alice's Adventures in Wonderland (Lewis Carroll, 1865, Public Domain)"}>
       <div slot="rules" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Written rules")} />
@@ -38,7 +44,7 @@ const corpus = cfg.corpusText ??
       )}
     </F1EraTimeline>
     <section id="f1-swap" class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Swap the examples</h2>
+      <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Swap the examples</h3>
       <div class="prose" set:html={stepHtml(steps, "Swap the examples")} />
       <F1SwapTest client:visible />
     </section>
@@ -47,4 +53,4 @@ const corpus = cfg.corpusText ??
       <F1WarmupSort client:visible />
     </details>
   </Fragment>
-</ShortLesson>
+</GuidedFundamentals>

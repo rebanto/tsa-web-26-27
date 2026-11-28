@@ -1,0 +1,20 @@
+---
+interface Props {
+  labels: [string, string, string];
+  caption: string;
+}
+const { labels, caption } = Astro.props;
+---
+
+<figure class="m-0 grid max-w-[27rem] gap-2">
+  <svg class="block h-auto w-full" viewBox="0 0 330 52" aria-hidden="true">
+    {labels.map((label, index) => (
+      <g transform={`translate(${index * 115} 0)`}>
+        <rect x="1" y="1" width="98" height="50" rx="8" class="fill-section-wash stroke-section" />
+        <text x="50" y="27" dominant-baseline="middle" text-anchor="middle" class="fill-section-ink text-[13px] font-semibold">{label}</text>
+      </g>
+    ))}
+    <path d="M101 26h12m-5-5 5 5-5 5M216 26h12m-5-5 5 5-5 5" fill="none" class="stroke-section" />
+  </svg>
+  <figcaption class="text-sm text-muted-foreground">{caption}</figcaption>
+</figure>

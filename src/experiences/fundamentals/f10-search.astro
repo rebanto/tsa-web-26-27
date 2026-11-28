@@ -1,13 +1,13 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F10Search } from "../../figures/F10Search";
 import "../../styles/search-maze.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="explain which maze squares a search tries first and when it finds a shortest route" hook="Two searches start in the same maze. Which squares will each try first?" wideFigure>
   <Fragment set:html={await Astro.slots.render("default")} />
   <F10Search slot="figure" client:visible lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedFundamentals>

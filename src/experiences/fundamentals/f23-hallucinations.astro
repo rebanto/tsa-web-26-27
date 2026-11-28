@@ -1,17 +1,17 @@
 ---
 // cspell:ignore Ville ville
 /**
- * f23-hallucinations: the shared short-lesson layout with two recorded replies
+ * f23-hallucinations: the guided layout with two recorded replies
  * from Lesson 3. Each sits in its own ProvenanceCard (model, date, prompt), and
  * its island multiplies the recorded token probabilities (src/figures/F23ReplyScore.tsx).
  */
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import { recordedOutput } from "../../core/recorded";
 import { F23ReplyScore, type ReplyScoreProps } from "../../figures/F23ReplyScore";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 
 const replies: { id: string; verdict: ReplyScoreProps["verdict"] }[] = [
   {
@@ -35,7 +35,7 @@ const cards = replies.map(({ id, verdict }) => {
 });
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="calculate a recorded reply’s probability and verify its claim separately" hook="What would you need to tell whether a likely reply is true?" wideFigure>
   <slot />
   <div slot="figure" class="slf__panels">
     {cards.map(({ output, tokens, verdict }) => (
@@ -46,4 +46,4 @@ const cards = replies.map(({ id, verdict }) => {
       </section>
     ))}
   </div>
-</ShortLesson>
+</GuidedFundamentals>

@@ -1,28 +1,37 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F7NeuronDemo } from "../../figures/F7NeuronDemo";
 import { F7XorDemo } from "../../figures/F7XorDemo";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import "../../styles/neuron.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
+
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const { lesson } = Astro.props;
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
+const panels = [
+  { id: "teach", title: "Build a neuron’s sum", slot: "intro" },
+  { id: "worked", title: "Multiply before you add", slot: "worked" },
+  { id: "try", title: "Tune a neuron", slot: "figure" },
+  { id: "try-more", title: "See where one line falls short", slot: "practice-2" },
+];
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="predict how a weight changes a neuron’s output and how a learning rate changes its steps" hook="Start with one point and see what a single weight can change." {panels} wideFigure>
+  <WorkedFlow slot="visual" labels={["Input × weight", "Add the bias", "Apply sigmoid"]} caption="Multiply each input by its own weight, add those products and the bias, then apply sigmoid." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="worked" set:html={stepHtml(steps, "Multiply before you add")} />
   <Fragment slot="figure">
     <F7NeuronDemo client:visible lessonId={lesson.id} choices={lesson.predictChoices ?? []}>
       <div slot="tune" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Tune it by hand")} />
       <div slot="steps" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Let gradient descent take steps")} />
     </F7NeuronDemo>
-    <section class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>When one line falls short</h2>
-      <div class="prose" set:html={stepHtml(steps, "One line isn't enough")} />
-      <F7XorDemo client:visible />
-    </section>
   </Fragment>
-  <Fragment slot="after" set:html={stepHtml(steps, "Why networks add layers")} />
-</ShortLesson>
+  <Fragment slot="practice-2">
+    <div class="prose mx-auto w-full max-w-[42rem]" set:html={stepHtml(steps, "One line isn't enough")} />
+    <F7XorDemo client:visible />
+    <div class="prose mx-auto w-full max-w-[42rem]" set:html={stepHtml(steps, "Why networks add layers")} />
+  </Fragment>
+</GuidedFundamentals>

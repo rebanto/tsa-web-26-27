@@ -77,6 +77,10 @@ A grayscale pixel has one brightness value. RGB pixels have 3 values: red, green
 
 Our grid uses 0 for black, 0.5 for gray, and 1 for white.
 
+<!-- step: Subtract two columns -->
+
+Imagine a patch where the left column has total 0 and the right column has total 3. The demo’s vertical-edge filter gives 3 − 0 = 3. If both columns total 3, it gives 0. A difference from left to right marks the edge. [@cs231n-convnets]
+
 <!-- figure -->
 
 <!-- step: Slide one filter -->

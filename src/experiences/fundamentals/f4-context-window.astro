@@ -1,15 +1,18 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { ForgettingChat } from "../../components/fundamentals/ForgettingChat";
 import { chatTokens } from "../../figures/context-window-tokens";
 import "../../styles/fx-chat.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
+
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const { turns, restated } = chatTokens();
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="tell when a chat instruction falls out of the model’s input and bring it back" hook="When does a message you can still see stop reaching the model?" wideFigure>
+  <WorkedFlow slot="visual" labels={["Oldest leaves", "3 pieces stay", "Newest enters"]} caption="With four places filled, one piece leaves when a new piece enters." />
   <Fragment set:html={await Astro.slots.render("default")} />
   <ForgettingChat slot="figure" client:load {turns} {restated} />
-</ShortLesson>
+</GuidedFundamentals>

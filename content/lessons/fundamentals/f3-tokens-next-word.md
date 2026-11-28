@@ -88,6 +88,10 @@ terms: [Token, Hallucination]
 
 A [token](/cheat-sheet/#term-token) is a word, word part, or even part of a character. A tokenizer gives each piece a number. The merge trace shows how small pieces join. ([Words and Tokens](https://web.stanford.edu/~jurafsky/slp3/2.pdf), [tiktoken](https://github.com/openai/tiktoken))
 
+<!-- step: Follow one piece of text -->
+
+Imagine a tokenizer splitting “unfair” into *un* and *fair*. Each piece gets its own number. If a model adds one of those pieces to a reply, that piece goes back into the input for the next prediction. [@jurafsky-martin-slp]
+
 <!-- figure -->
 
 <!-- step: Compare -->

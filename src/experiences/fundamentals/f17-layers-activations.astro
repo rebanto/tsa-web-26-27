@@ -1,13 +1,13 @@
 ---
 /** f17-layers-activations: the shared short-lesson layout with its one figure (src/figures/F17Layers.tsx). */
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F17Layers } from "../../figures/F17Layers";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="trace numbers through layers and explain how activations can bend a boundary" hook="Watch what happens when one layer passes a negative number to the next." wideFigure>
   <slot />
   <F17Layers slot="figure" client:visible />
-</ShortLesson>
+</GuidedFundamentals>

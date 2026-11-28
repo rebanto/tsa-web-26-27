@@ -81,7 +81,7 @@ export function LessonChecks({ lessonId, section, checks, sources = {}, guided =
   );
   const allDone = checks.length > 0 && answered.size === checks.length;
   const unanswered = states.indexOf("current");
-  const shown = activeCheck ?? (unanswered < 0 ? checks.length - 1 : unanswered);
+  const shown = activeCheck ?? (unanswered < 0 ? 0 : unanswered);
 
   useEffect(() => {
     const alreadyCompleted = events.some((e) => e.type === "lesson.completed" && e.lessonId === lessonId);
@@ -105,7 +105,7 @@ export function LessonChecks({ lessonId, section, checks, sources = {}, guided =
       const { lesson, target } = (event as CustomEvent<{ lesson: string; target: string }>).detail;
       if (lesson === lessonId) showTarget(target);
     };
-    showTarget(window.location.hash.slice(1));
+    if (!sectionRef.current?.closest("[data-lsteps-sequential]")) showTarget(window.location.hash.slice(1));
     document.addEventListener("syw:show-check", requestedCheck);
     return () => document.removeEventListener("syw:show-check", requestedCheck);
   }, [checks, guided, lessonId]);
@@ -132,7 +132,7 @@ export function LessonChecks({ lessonId, section, checks, sources = {}, guided =
       (next.querySelector<HTMLElement>(FOCUSABLE) ?? next).focus();
       return;
     }
-    if (guided && article) article.dispatchEvent(new Event("syw:show-recap"));
+    if (guided && article && !article.hasAttribute("data-lsteps-sequential")) article.dispatchEvent(new Event("syw:show-recap"));
     else {
       // Inside LessonSteps the takeaway sits on the Recap step: open it first.
       document.dispatchEvent(new CustomEvent("syw:reveal", { detail: { id: `takeaway-${lessonId}` } }));
@@ -152,6 +152,7 @@ export function LessonChecks({ lessonId, section, checks, sources = {}, guided =
           check={check}
           lessonId={lessonId}
           sources={check.sources.flatMap((id) => (sources[id] ? [sources[id]] : []))}
+          reteachOnWrong={guided}
           onDone={() => markDone(check.id, idx)}
           onNext={() => goToStep(idx)}
           nextLabel={idx + 1 < checks.length ? `Next: check ${idx + 2}` : "See the recap"}
@@ -196,6 +197,7 @@ export interface SingleCheckProps {
   onDone: () => void;
   onNext: () => void;
   nextLabel: string;
+  reteachOnWrong?: boolean;
   /** The card element, for one-key answers. */
   cardRef: RefObject<HTMLDivElement | null>;
 }
@@ -295,7 +297,7 @@ function SubmitBar({
   );
 }
 
-function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRef }: SingleCheckProps) {
+function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLabel, cardRef, reteachOnWrong }: SingleCheckProps) {
   const record = useRecordFactual();
   const payload = check.payload as { options: string[]; answer: number };
   const [choice, setChoice] = useState<number | null>(null);
@@ -359,6 +361,7 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
           onRetry={correct || gaveUp ? undefined : retry}
           onShowAnswer={full ? undefined : () => setGaveUp(true)}
           retried={tries > 0}
+          reteachOnWrong={reteachOnWrong}
         />
       )}
     </div>
@@ -760,6 +763,7 @@ export function FactualReveal({
   onRetry,
   onShowAnswer,
   retried = false,
+  reteachOnWrong = false,
 }: {
   /** Offered after a wrong answer: answer again without XP. */
   onRetry?: () => void;
@@ -767,6 +771,7 @@ export function FactualReveal({
   onShowAnswer?: () => void;
   /** This reveal follows a second try. */
   retried?: boolean;
+  reteachOnWrong?: boolean;
   check: Check;
   correct: boolean;
   /** The right answer, shown whether or not the learner got it. */
@@ -784,9 +789,11 @@ export function FactualReveal({
   return (
     <div className="check-reveal" role="status" tabIndex={-1} ref={ref}>
       {onShowAnswer ? (
-        <p>
-          <span className="status" data-status="bad">✗ Not quite</span> Try again, or see the answer and why.
-        </p>
+        <>
+          <p><span className="status" data-status="bad">✗ Not quite</span> {reteachOnWrong ? "Try again, or see the answer." : "Try again, or see the answer and why."}</p>
+          {reteachOnWrong && <p><strong>Why:</strong> {check.explanation}</p>}
+          {reteachOnWrong && <SourceLine sources={sources} />}
+        </>
       ) : (
         <>
           <p>

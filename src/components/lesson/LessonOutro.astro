@@ -46,8 +46,10 @@ interface Props {
    * LessonSteps renders "checks" in its Check step and "end" in its Recap step.
    */
   part?: "all" | "checks" | "end";
+  /** Show one question at a time in a sequential lesson. */
+  guided?: boolean;
 }
-const { lesson, all, url, previous, next, heading = "Check yourself", intro, checks = true, takeawayHeading, part = "all" } = Astro.props;
+const { lesson, all, url, previous, next, heading = "Check yourself", intro, checks = true, takeawayHeading, part = "all", guided = false } = Astro.props;
 const showChecks = checks && lesson.checks.length > 0 && part !== "end";
 const showEnd = part !== "checks";
 const showHeading = part === "all";
@@ -58,7 +60,7 @@ const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName}
 const questLesson = chapters.some(({ lessonId }) => lessonId === lesson.id);
 ---
 
-<section class:list={["lesson-outro ui-isolate mx-auto flex w-full max-w-[42rem] flex-col gap-10", part === "all" && "mt-16 sm:mt-20"]} aria-label={part === "checks" ? "Checks" : "End of lesson"} id={part === "end" ? `lesson-end-${lesson.id}` : "lesson-checks"}>
+<section class:list={["lesson-outro ui-isolate mx-auto flex w-full max-w-[42rem] flex-col gap-10", part === "all" && "mt-16 sm:mt-20"]} aria-label={part === "checks" ? "Lesson questions" : "End of lesson"} id={part === "end" ? `lesson-end-${lesson.id}` : "lesson-checks"}>
   {showChecks && (
     <div class="flex flex-col gap-4">
       {showHeading && <div class="flex flex-col gap-1" data-ui>
@@ -68,7 +70,7 @@ const questLesson = chapters.some(({ lessonId }) => lessonId === lesson.id);
         </p>
       </div>}
       {Astro.slots.has("default") && <div class="prose"><slot /></div>}
-      <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSourcesFor(lesson)} />
+      <LessonChecks client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks} sources={checkSourcesFor(lesson)} {guided} />
     </div>
   )}
 

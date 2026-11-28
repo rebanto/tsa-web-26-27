@@ -1,13 +1,13 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { SupervisedDemo } from "../../figures/SupervisedDemo";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const { lesson } = Astro.props;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedFundamentals {...Astro.props} goal="explain how a slope penalty changes the line a model fits" hook="What happens if a steep line has to pay extra to fit the data?">
   <Fragment set:html={await Astro.slots.render("default")} />
   <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
-</ShortLesson>
+</GuidedFundamentals>

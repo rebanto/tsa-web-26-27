@@ -77,6 +77,10 @@ terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 
 Compare 3 ways a computer can write a reply. Try written rules, counted word pairs, and a model trained on text.
 
+<!-- step: Follow three kinds of reply -->
+
+In a sample “I am cold,” a written template copies *cold* into its reply. A word-pair counter only looks up what followed the last word in its examples. A trained language model uses learned numbers to score the next piece of text. [@weizenbaum-1966] [@jurafsky-martin-slp]
+
 <!-- figure -->
 
 <!-- step: Written rules -->

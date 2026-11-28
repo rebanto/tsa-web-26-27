@@ -71,6 +71,10 @@ terms: [Neuron, Weight, Gradient descent, Learning rate, Log loss]
 
 A neuron multiplies inputs by weights and adds the results and a bias, an extra number. An activation changes that sum. Here, sigmoid keeps the output between 0 and 1. [@cs231n-neural-networks-1]
 
+<!-- step: Multiply before you add -->
+
+Take a made-up input of −2. With weight 1, its part of the sum is −2. With weight 3, it is −6. If the other inputs stay fixed, sigmoid turns the lower sum into a lower output. [@cs231n-neural-networks-1]
+
 <!-- figure -->
 
 <!-- step: Tune it by hand -->

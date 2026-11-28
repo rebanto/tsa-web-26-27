@@ -1,36 +1,45 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F11Cutoff, F11Feed, F11Leak, F11Sort } from "../../figures/F11ErrorTypes";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import "../../styles/fx-audit.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
+const panels = [
+  { id: "teach", title: "Test on fresh examples", slot: "intro" },
+  { id: "worked", title: "Compare two mistakes", slot: "worked" },
+  { id: "try", title: "Sort mistakes and move the cutoff", slot: "figure" },
+  { id: "try-more", title: "Test a rare label and spot a leak", slot: "practice-2" },
+];
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="spot false alarms, misses, and a test that reuses training data" hook="What can a test score hide about the mistakes a filter made?" {panels} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="worked" set:html={stepHtml(steps, "Compare two mistakes")} />
   <Fragment slot="figure">
     <section id="finding-sort" class="grid min-w-0 gap-3">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Sort the mistakes</h2>
+      <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Sort the mistakes</h3>
       <div class="prose" set:html={stepHtml(steps, "Sort the mistakes")} />
       <F11Sort client:visible lessonId={Astro.props.lesson.id} />
     </section>
     <section id="finding-cutoff" class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Move the cutoff</h2>
+      <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Move the cutoff</h3>
       <div class="prose" set:html={stepHtml(steps, "Move the cutoff")} />
       <F11Cutoff client:visible />
     </section>
+  </Fragment>
+  <Fragment slot="practice-2">
     <section id="finding-rare" class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Rare clickbait</h2>
+      <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Rare clickbait</h3>
       <div class="prose" set:html={stepHtml(steps, "Rare clickbait")} />
       <F11Feed client:visible />
     </section>
     <section id="finding-leak" class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Spot the leak</h2>
+      <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Spot the leak</h3>
       <div class="prose" set:html={stepHtml(steps, "Spot the leak")} />
       <F11Leak client:visible />
     </section>
   </Fragment>
-</ShortLesson>
+</GuidedFundamentals>

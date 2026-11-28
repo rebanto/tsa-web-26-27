@@ -64,6 +64,8 @@ sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-transformers, linzen
 terms: [Transformer]
 ---
 
+<!-- step: Trace the next-token stages -->
+
 Many chatbots use a [Transformer](/cheat-sheet/#term-transformer). A Transformer that writes text works out the chances of the next token in stages. [@jurafsky-martin-slp] [@sanderson-2024-transformers]
 
 1. Split text into tokens, or small pieces.
@@ -72,10 +74,16 @@ Many chatbots use a [Transformer](/cheat-sheet/#term-transformer). A Transformer
 4. Run a small network, called an MLP, on each position by itself.
 5. Use the final position to score possible tokens. Softmax turns scores into chances.
 
-<!-- figure -->
+<!-- step: Follow information between positions -->
+
+In the made-up phrase “the lights by the desk,” the final position has *desk*. The verb agrees with *lights*. Attention gives the final position a way to use that earlier word before scoring the next token. [@linzen-2016] [@jurafsky-martin-slp]
+
+<!-- step: Switch attention on and off -->
 
 We picked weights by hand for 6 input words and 4 possible next tokens. In “the keys to the cabinet,” the verb should match *keys*. The matching word is *are*. [@linzen-2016]
 
 Change the subject and last noun. Then turn attention off and compare the scores.
+
+<!-- figure -->
 
 Attention is the only stage that lets positions share information. The MLP works on each position separately. [@jurafsky-martin-slp] [@vaswani-2017] With attention off, the last position only uses *cabinet*, so the toy picks *is*.

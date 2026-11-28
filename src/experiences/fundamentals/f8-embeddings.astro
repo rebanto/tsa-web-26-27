@@ -1,13 +1,13 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F8Embeddings } from "../../figures/F8Embeddings";
 import "../../styles/fx-embeddings.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedFundamentals {...Astro.props} goal="use nearby words to explain why two vector representations are similar" hook="How could a computer tell that two words have something in common?">
   <Fragment set:html={await Astro.slots.render("default")} />
   <F8Embeddings slot="figure" client:load lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedFundamentals>

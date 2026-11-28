@@ -1,13 +1,13 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import F5Temperature from "../../figures/F5Temperature.astro";
 import "../../styles/next-token.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedFundamentals {...Astro.props} goal="explain how temperature changes token chances and what those chances can tell you" hook="When you turn the temperature dial, what happens to the model’s favorite?">
   <Fragment set:html={await Astro.slots.render("default")} />
   <F5Temperature slot="figure" lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedFundamentals>

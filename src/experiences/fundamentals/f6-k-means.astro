@@ -1,12 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { F6KMeans } from "../../figures/F6KMeans";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = ComponentProps<typeof GuidedFundamentals>;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedFundamentals {...Astro.props} goal="move a cluster center and explain what the finished groups mean" hook="Can bill and flipper lengths tell you which penguins belong together?">
   <Fragment set:html={await Astro.slots.render("default")} />
   <F6KMeans slot="figure" client:load lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedFundamentals>

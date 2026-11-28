@@ -64,15 +64,23 @@ sources: [google-mlcc-linear-regression-loss, google-mlcc-gradient-descent, good
 terms: [Gradient descent, Learning rate, Local minimum]
 ---
 
+<!-- step: Measure prediction error -->
+
 A **loss** scores how far predictions are from answers. Our line, y = w × x, fits 5 made-up points.
 
 Square the 5 differences between predictions and answers, then average them. This is the mean squared error. [@google-mlcc-linear-regression-loss]
 
-<!-- figure -->
-
 Each w has a loss. [Gradient descent](/cheat-sheet/#term-gradient-descent) measures the slope at the current w. Then it subtracts the slope times the learning rate, the number that scales each move. [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
 
+<!-- step: Take one step on paper -->
+
+Say the weight is 3, the slope is +2 and the learning rate is 0.5. Subtract 0.5 × 2 to get a new weight of 2. If the slope were −2, subtracting that negative amount would move the weight to 4. [@google-mlcc-gradient-descent]
+
+<!-- step: Walk downhill -->
+
 Take a few steps. A positive slope moves w left, and a negative one moves it right.
+
+<!-- figure -->
 
 A flatter slope gives smaller moves. At slope 0, the moves stop. [@goodfellow-bengio-courville-2016]
 

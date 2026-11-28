@@ -64,9 +64,9 @@ sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-attention]
 terms: [Attention]
 ---
 
-In [attention](/cheat-sheet/#term-attention), a **query** asks a question. A **key** helps score a match. A **value** holds what the word passes on. [@jurafsky-martin-slp] [@sanderson-2024-attention]
+<!-- step: Ask a question with a vector -->
 
-<!-- figure -->
+In [attention](/cheat-sheet/#term-attention), a **query** asks a question. A **key** helps score a match. A **value** holds what the word passes on. [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
 To compare a query and key, multiply their matching numbers and add the products. That’s a dot product.
 
@@ -74,10 +74,18 @@ This toy divides it by √2. Softmax raises e to each score and divides by the s
 
 Multiply each value by its weight and add the results. Here a word can see itself and earlier words. [@vaswani-2017]
 
+<!-- step: Share weight, then mix -->
+
+Suppose two scores tie. The softmax weights are 0.5 each. With values +4 and −2, they contribute +2 and −1, giving a total of +1. A score supplies a weight. The value supplies what gets mixed. [@vaswani-2017]
+
+<!-- step: Change the attention weights -->
+
 The toy’s query favors early nouns. The key carries noun and position information, and the value carries whether the word is plural.
 
 Select “cabinet,” then set **query length** to 0 and to 2. A zero query ties the scores and shares the weight evenly. A longer query favors the best match.
 
 Change “keys” to “key” and watch the sum flip sign.
+
+<!-- figure -->
 
 Transformers can run several attention heads side by side. Each head has its own queries, keys, and values. [@vaswani-2017]

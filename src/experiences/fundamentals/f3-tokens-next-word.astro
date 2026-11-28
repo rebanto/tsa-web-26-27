@@ -1,6 +1,6 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
 import { recordedOutput } from "../../core/recorded";
 import { F3TokensDemo } from "../../figures/F3TokensDemo";
 import { NextTokenFan } from "../../figures/NextTokenFan";
@@ -11,7 +11,9 @@ import "../../styles/tokenizer.css";
 import "../../styles/next-token.css";
 import "../../styles/token-loop.css";
 
-type Props = ComponentProps<typeof ShortLesson>;
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
+
+type Props = ComponentProps<typeof GuidedFundamentals>;
 const lesson = Astro.props.lesson;
 const cfg = lesson.figure.config as { recording?: string; comparisonRecording?: string };
 const recording = cfg.recording ? recordedOutput(cfg.recording) : undefined;
@@ -29,22 +31,30 @@ const loop = comparison?.logprobs && {
   modelName: comparison.model.split("/").at(-1) ?? comparison.model,
   positions: comparison.logprobs.map((p) => ({ token: p.token, top: p.top.map(({ token, p }) => ({ token, p })) })),
 };
+const panels = [
+  { id: "teach", title: "Split text into tokens", slot: "intro" },
+  { id: "worked", title: "Follow one piece of text", slot: "worked", extra: "split" },
+  { id: "try", title: "Compare languages", slot: "figure" },
+  { id: "try-more", title: "Score and check a reply", slot: "practice-2" },
+];
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
+<GuidedFundamentals {...Astro.props} goal="follow how a model splits text and writes a reply one piece at a time" hook="Zoom in on the pieces a model uses to write a sentence." {panels} predictionStep="try-more" wideFigure>
+  <WorkedFlow slot="visual" labels={["Split text", "Assign IDs", "Predict"]} caption="Token pieces become IDs. A predicted piece joins the input for the next prediction." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
+  <Fragment slot="worked" set:html={stepHtml(steps, "Follow one piece of text")} />
+  <div slot="split" id="station-split" class="min-w-0">
+    <F3TokensDemo client:visible={{ rootMargin: "160px" }} only="split" />
+  </div>
   <Fragment slot="figure">
-    <section class="grid min-w-0 gap-3" id="station-split">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Split text</h2>
-      <F3TokensDemo client:visible={{ rootMargin: "160px" }} only="split" />
-    </section>
     <section id="station-compare" class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Compare languages</h2>
       <div class="prose" set:html={stepHtml(steps, "Compare")} />
       <F3TokensDemo client:visible only="compare" />
     </section>
+  </Fragment>
+  <Fragment slot="practice-2">
     <section id="station-predict" class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Predict a token</h2>
+      <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Predict a token</h3>
       <div class="prose" set:html={stepHtml(steps, "Predict")} />
       {fan && recording && (
         <ProvenanceCard output={recording} hideOutput>
@@ -56,7 +66,8 @@ const loop = comparison?.logprobs && {
       )}
     </section>
     <section id="station-check" class="grid min-w-0 gap-3 border-t border-border pt-5">
-      <h2 class="text-xl font-bold tracking-[-0.015em]" data-ui>Check the fact</h2>
+      <h3 class="text-xl font-bold tracking-[-0.015em]" data-ui>Check the fact</h3>
+      <div class="prose" set:html={stepHtml(steps, "Check")} />
       {loop && comparison && (
         <ProvenanceCard output={comparison} hideOutput>
           <TokenLoop client:visible {...loop} vocabularySize={QWEN_VOCABULARY}>
@@ -64,7 +75,6 @@ const loop = comparison?.logprobs && {
           </TokenLoop>
         </ProvenanceCard>
       )}
-      <div class="prose" set:html={stepHtml(steps, "Check")} />
     </section>
   </Fragment>
-</ShortLesson>
+</GuidedFundamentals>
