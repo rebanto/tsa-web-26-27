@@ -49,10 +49,29 @@ sources: [sutton-barto-rl-introduction]
 terms: []
 ---
 
-A **reward** is a number the agent gets after a move. A **policy** tells it which move to make at each square. In this made-up grid, a robot pays one point for entering any square that isn't an exit. At an exit it gets the posted reward and stops. [@sutton-barto-rl-introduction]
+The biggest prize can lose if it takes too many moves to reach it.
 
-The robot can plan because it knows where every move leads. **Value iteration** keeps updating each square's estimate of how many points it can collect from there. Each move gets a score for its immediate reward plus 90% of the next square's estimated value. The policy picks the largest score. [@sutton-barto-rl-introduction]
+<!-- step: Put a price on each move -->
+
+A **reward** is a number the agent gets after a move. A **policy** tells it what move to make at each square. On this made-up grid, a robot pays one point per move except when it enters an exit, where it gets the posted reward and stops. [@sutton-barto-rl-introduction]
+
+<!-- step: Count later rewards less -->
+
+The robot knows where every move leads. **Value iteration** updates the estimated total at each square, scoring each move as its immediate reward plus 90% of the next square's estimated total. The policy picks the largest score. [@sutton-barto-rl-introduction]
+
+| Illustrative route | Value from the start |
+| --- | --- |
+| Go straight to a +4 exit | 4 points |
+| Pay 1, then move to a +6 exit | −1 + 0.9 × 6 = 4.4 points |
+
+<!-- step: Raise the far prize -->
+
+Change the far exit reward to +12 and press **Replan route**. Follow the highlighted path from Start. Try +8 too.
 
 <!-- figure -->
 
-Change the far exit reward and press **Replan route**. Follow the highlighted path from Start. Try +8 too. Each move of delay applies another factor of 0.9, so the sticker on the exit gives you only part of the story. For example, one move costing a point followed by a +6 exit gives −1 + 0.9 × 6 = 4.4 points. [@sutton-barto-rl-introduction]
+Each extra move of delay applies another factor of 0.9 to the exit reward. Compare the total after discounting with the prize printed on the exit. [@sutton-barto-rl-introduction]
+
+<!-- step: Hints -->
+
+Keep the first move’s reward as it is. Multiply the reward on the following move by 0.9. Compare routes by the total.

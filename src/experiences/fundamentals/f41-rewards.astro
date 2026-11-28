@@ -1,12 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedShortLesson from "../../components/fundamentals/GuidedShortLesson.astro";
 import { F41Rewards } from "../../figures/F41Rewards";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedShortLesson {...Astro.props} goal="Compare routes by counting the reward from each move and how long it takes to get it">
   <Fragment set:html={await Astro.slots.render("default")} />
   <F41Rewards slot="figure" client:load lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedShortLesson>

@@ -52,16 +52,33 @@ sources: [pishro-nik-bayes]
 terms: []
 ---
 
-Suppose you mix two tiny decks and draw one card. Every card has the same chance of being drawn.
+A guitar on a card can change your guess about which deck it came from.
 
-The Music deck has one guitar and one drum. The Mixed deck has one guitar and five drums. These decks were made up for the lesson.
+<!-- step: Count before the clue -->
 
-Before you look at the card, the chance of drawing from the Music deck is 2 out of 8. Now someone tells you that the card shows a guitar. You still do not know which deck it came from, but you have fewer cards to consider.
+Mix these two made-up decks. Each card is equally likely to be drawn.
+
+| Deck | Guitars | Drums |
+| --- | --- | --- |
+| Music | 1 | 1 |
+| Mixed | 1 | 5 |
+
+Before looking, 2 of the 8 possible cards are from Music.
+
+<!-- step: Keep only matching cards -->
+
+Suppose you see a guitar. Cross out both decks' drums. Two cards remain: one guitar from Music and one from Mixed. The chance of Music is now 1 out of 2.
+
+This is **conditional probability**, the chance of something given a clue. Bayes’ rule gives the same answer using the chance of seeing the clue from each deck. [@pishro-nik-bayes]
+
+<!-- step: Compare two clues -->
+
+Choose Guitar and find the matching cards in each deck. Then choose Drum and count again.
 
 <!-- figure -->
 
-Choose Guitar to keep just the cards with a guitar. Both decks contribute one, so the chance of the Music deck is now 1 out of 2.
+Drum leaves more possibilities, mostly from Mixed. A clue can change the chance without telling you for sure which deck the card came from.
 
-This is a conditional probability, the chance of something given a clue. Bayes’ rule gives the same answer when you start with the chance of seeing the clue from each deck. [@pishro-nik-bayes]
+<!-- step: Hints -->
 
-Try Drum. The clue leaves more possibilities, but most came from the Mixed deck. One clue can change your best guess without settling the answer.
+Cross out every card that doesn't match the clue. Count what's left in both decks, then count how many of those cards came from Music.

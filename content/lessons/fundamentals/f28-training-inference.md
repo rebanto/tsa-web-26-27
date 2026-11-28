@@ -51,12 +51,30 @@ sources: [google-supervised-learning]
 terms: ["Machine learning"]
 ---
 
-Imagine you want to predict how long you will wait at one bus stop. You write down two past waits, 4 and 8 minutes. Those numbers are made up for this lesson. Our model uses their average, 6 minutes, as its only setting.
+At a bus stop, the latest prediction can stay on screen even after the model changes.
 
-A [machine learning](/cheat-sheet/#term-machine-learning) model has numbers set during training. Ours learns by taking the average of all the waits you give it. Inference means using the trained model to make a prediction. This one gives its current average every time you ask. [@google-supervised-learning]
+<!-- step: Learn one setting -->
+
+Imagine two made-up past waits, 4 and 8 minutes. Our [machine learning](/cheat-sheet/#term-machine-learning) model stores one setting, their average. **Training** sets the model's numbers. **Inference** uses those numbers to make a prediction. [@google-supervised-learning]
+
+<!-- step: Follow a prediction -->
+
+| Action | Model | Last prediction |
+| --- | --- | --- |
+| Train on 4 and 8 | (4 + 8) ÷ 2 = 6 min | None yet |
+| Ask for a prediction | 6 min | 6 min |
+| Ask again | 6 min | 6 min |
+
+Asking for a prediction reads the average. Training recomputes it.
+
+<!-- step: Add a new wait -->
+
+Train with the 12-minute wait. Compare the model average, which now includes three waits, with the last prediction. Then choose **Predict next wait** twice.
 
 <!-- figure -->
 
-Train with one more wait of 12 minutes. The model average now includes all three examples. The last prediction still shows the result of the previous request. Choose Predict next wait and see how the new model is used.
+The last prediction stays put until you ask again. Reusing the model leaves its average alone. The prediction is a guess and can differ from your actual wait.
 
-Try predicting twice in a row. You can use the same trained model again without changing it. The average is a guess for a future wait, so it can differ from the time you actually spend at the stop.
+<!-- step: Hints -->
+
+Track the list of waits. Recomputing their average changes the model. Reading the current average uses it.

@@ -1,12 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedShortLesson from "../../components/fundamentals/GuidedShortLesson.astro";
 import { LabelsExercise } from "../../figures/FoundationExercises";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 ---
 
-<ShortLesson {...Astro.props}>
-  <slot />
+<GuidedShortLesson {...Astro.props} goal="Tell a feature from a label and predict what happens when a training label changes">
+  <Fragment set:html={await Astro.slots.render("default")} />
   <LabelsExercise slot="figure" client:visible lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedShortLesson>

@@ -1,12 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedShortLesson from "../../components/fundamentals/GuidedShortLesson.astro";
 import { F42Exploration } from "../../figures/F42Exploration";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedShortLesson {...Astro.props} goal="Tell when an agent uses its best guess and when it tries a random option">
   <Fragment set:html={await Astro.slots.render("default")} />
   <F42Exploration slot="figure" client:load lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedShortLesson>

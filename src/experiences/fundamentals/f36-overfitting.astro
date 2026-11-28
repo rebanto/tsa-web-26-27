@@ -1,19 +1,12 @@
 ---
-import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import type { ComponentProps } from "astro/types";
+import GuidedShortLesson from "../../components/fundamentals/GuidedShortLesson.astro";
 import { F36Overfitting } from "../../figures/F36Overfitting";
 
-type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
-interface Props {
-  lesson: LessonFrontmatter;
-  all: Ref[];
-  url: string;
-  previous?: { url: string; title: string };
-  next?: { url: string; title: string };
-}
+type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 ---
 
-<ShortLesson {...Astro.props} wideFigure>
-  <slot />
+<GuidedShortLesson {...Astro.props} goal="Spot overfitting by comparing errors on training and validation examples" wideFigure>
+  <Fragment set:html={await Astro.slots.render("default")} />
   <F36Overfitting slot="figure" client:visible />
-</ShortLesson>
+</GuidedShortLesson>

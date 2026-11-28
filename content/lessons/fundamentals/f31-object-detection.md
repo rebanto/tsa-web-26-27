@@ -53,12 +53,34 @@ sources: [liu-ssd, torchvision-box-iou]
 terms: ["Classifier"]
 ---
 
-An [image classifier](/cheat-sheet/#term-classifier) can give a picture the label Package. An object detector can say which part of the image contains a package by giving it a label and a bounding box, a rectangle around the object. [@liu-ssd]
+A detector may know it sees a package and still put the box in the wrong spot.
 
-The solid box in this drawing shows the location someone marked as correct. Move the dashed box to see how a guess would score. Both boxes say Package. The figure checks the location on a grid we made up.
+<!-- step: Find the object and its location -->
+
+An [image classifier](/cheat-sheet/#term-classifier) can label a whole picture Package. An object detector can label the package and draw a **bounding box**, a rectangle around it. [@liu-ssd]
+
+<!-- step: Count shared and covered squares -->
+
+The **intersection** is the area inside both boxes. The **union** is the area covered by either box, with shared squares counted just once. Divide intersection by union to get **intersection over union**, or IoU. [@torchvision-box-iou]
+
+<figure class="guided-example">
+<svg viewBox="0 0 192 68" role="img" aria-label="A solid box covers the left and middle squares, and a dashed box covers the middle and right squares. Only the middle square is shared.">
+<rect x="24" y="12" width="144" height="44" rx="3" fill="var(--section-wash)"/>
+<rect x="72" y="12" width="48" height="44" fill="var(--section)"/>
+<rect x="24" y="12" width="96" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+<rect x="72" y="12" width="96" height="44" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/>
+</svg>
+<figcaption>One square belongs to both boxes. Three belong to either box. The overlap score is 1 out of 3.</figcaption>
+</figure>
+
+<!-- step: Move the predicted box -->
+
+In the made-up Package grid, line the dashed guess up with the solid marked box, then slide it away. Compare the shared squares and the score.
 
 <!-- figure -->
 
-Count the squares inside both boxes. That is the intersection. Next count the squares inside either box, counting shared squares once. That is the union. Divide the first count by the second. This score is called intersection over union, or IoU. [@torchvision-box-iou]
+Both boxes have the label Package. The location passes here only at 50% overlap or more.
 
-Try lining the boxes up exactly, then slide the dashed box away. In this example a location passes at 50% or more. A correct label still needs a close enough box.
+<!-- step: Hints -->
+
+Count the shared area once in the numerator and once as part of all the covered area. The label stays separate from that calculation.
