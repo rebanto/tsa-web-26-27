@@ -69,6 +69,19 @@ export function sources(): Source[] {
   return content.sources;
 }
 
+/**
+ * A source used only by the site itself (software, fonts, design references),
+ * not by any lesson. References lists these apart as credits.
+ */
+export function isSiteCredit(s: Source): boolean {
+  return s.usedIn.includes("site") && s.usedIn.every((id) => id === "site");
+}
+
+/** The sources behind the lessons: what References counts and lists first. */
+export function lessonSources(): Source[] {
+  return content.sources.filter((s) => !isSiteCredit(s));
+}
+
 export function source(id: string): Source | undefined {
   return content.sources.find((s) => s.id === id);
 }

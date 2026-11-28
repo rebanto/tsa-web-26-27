@@ -11,7 +11,7 @@
 import { ArrowRight } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import { SHOW_DRAFTS } from "../config/build";
-import { lessons, sources } from "../core/content";
+import { isSiteCredit, lessons, sources } from "../core/content";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import type { Source } from "../core/contracts/registry";
 import { buttonVariants } from "../components/ui/button";
@@ -25,7 +25,6 @@ const sectionOf = (id: string): Section | undefined =>
   onBuild.get(id)?.data.section ?? PREFIX[/^([fte])\d/.exec(id)?.[1] ?? ""];
 
 const isTooling = (s: Source) => s.kind === "software" || s.kind === "font";
-const isSiteCredit = (s: Source) => s.usedIn.includes("site") && s.usedIn.every((id) => id === "site");
 const sortKey = (s: Source) => s.title.replace(/^The\s+/, "").toLowerCase();
 const sourcePriority: Partial<Record<Source["kind"], number>> = { paper: 0, dataset: 1, book: 1 };
 const citations = all.filter((s) => !isSiteCredit(s))

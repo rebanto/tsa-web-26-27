@@ -17,7 +17,7 @@ import { cardClass } from "../components/ui/card";
 import { buttonVariants } from "../components/ui/button";
 import { cn } from "@/lib/utils";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
-import { lessons, sources } from "../core/content";
+import { lessonSources, lessons } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
 import { visiblePuzzles } from "../core/puzzles/catalog";
 import { ATLAS_ROOT, courseChildren, courseDescendants } from "../core/course-atlas";
@@ -61,7 +61,9 @@ const puzzles = visiblePuzzles(path.map(({ url }) => url));
 const puzzleCount = puzzles.length;
 const candidates = dailyCandidates(puzzles);
 const buildDay = Date.now();
-const checkedSources = sources().filter((s) => s.verified).length;
+// The same set References counts as "sources behind the lessons", limited to
+// the ones a teammate has opened and checked (site build credits are excluded).
+const checkedSources = lessonSources().filter((s) => s.verified).length;
 
 const stats = [
   { value: lessonTotal, label: "lessons" },
