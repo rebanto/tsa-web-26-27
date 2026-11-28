@@ -10,6 +10,10 @@ import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
 
+export function gameShortcutBlocked() {
+  return Boolean(document.querySelector("dialog[open], [data-slot='sheet-content'][data-state='open']"));
+}
+
 export function RulesList({ rules, className }: { rules: GameRules; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-3", className)}>
@@ -43,7 +47,7 @@ export function RulesButton({ rules, className }: { rules: GameRules; className?
       <SheetContent>
         <SheetHeader>
           <SheetTitle className="font-display text-xl font-bold tracking-[-0.02em]">How to play</SheetTitle>
-          <SheetDescription>{rules.game}. Close this to go back to your game.</SheetDescription>
+          <SheetDescription>{rules.game}</SheetDescription>
         </SheetHeader>
         <RulesList rules={rules} />
       </SheetContent>

@@ -10,7 +10,7 @@ import { buildGame, GAME_SHAPE, guessChance, isRight, KIND_NAME, pct, SURE_TOLER
 import { ARENA_KEYS, chanceAtLeast, expectedScore, readJson, writeJson } from "../../core/arena/shared";
 import type { Section } from "../../core/contracts/vocab";
 import { Button } from "../ui/button";
-import { HowToPlay, RulesButton } from "../ui/game-rules";
+import { gameShortcutBlocked, HowToPlay, RulesButton } from "../ui/game-rules";
 import { duelRules } from "../../core/game-rules";
 import { cn } from "@/lib/utils";
 import { KindChip, ModelText, PlayerMark, RecordedTag, SourceLink } from "./parts";
@@ -320,7 +320,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
   useEffect(() => {
     if (phase !== "turn" || !round || round.kind === "how-sure") return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || gameShortcutBlocked()) return;
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
       if (target?.closest("[role='dialog']")) return;
@@ -458,7 +458,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
   return (
     <div data-ui ref={top} className="flex flex-col gap-5">
       <div className="-mb-2 flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{mode === "duo" ? "Pass the phone after each answer." : "Solo: you against the odds."}</p>
+        <p className="text-sm text-muted-foreground">{mode === "duo" ? "Pass the phone after the first answer each round." : "Solo: you against the odds."}</p>
         <RulesButton rules={rules} />
       </div>
       <Scoreboard names={shown} scores={scores} active={phase === "turn" || phase === "pass" ? (phase === "pass" ? other : current) : null} mode={mode} bump={bump} />

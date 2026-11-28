@@ -1,8 +1,7 @@
 ---
 /**
  * "How to play" for games on static Astro pages: the numbered rules in the page, plus a small
- * "Rules" button that reopens them in a native <dialog class="sheet"> (the browser traps
- * focus, closes on Esc and returns focus to the button). Same text as the React
+ * "Rules" button that reopens them in a native <dialog class="sheet">. Same text as the React
  * `HowToPlay` / `RulesButton` (src/components/ui/game-rules.tsx).
  */
 import { BookOpen } from "lucide-react";
@@ -19,7 +18,7 @@ const { rules, id } = Astro.props;
 <div data-ui class="ui-isolate mb-6 flex flex-col gap-3">
   <div class="flex items-center justify-between gap-3">
     <h3 class="font-display text-xl font-bold tracking-[-0.02em] text-foreground">How to play</h3>
-    <button type="button" hidden data-rules-open={id} aria-haspopup="dialog" class:list={[buttonVariants({ variant: "ghost" }), "-mr-3 text-muted-foreground hover:text-foreground"]}>
+    <button type="button" hidden data-rules-open={id} aria-haspopup="dialog" aria-controls={id} class:list={[buttonVariants({ variant: "ghost" }), "-mr-3 text-muted-foreground hover:text-foreground"]}>
       <BookOpen aria-hidden="true" />Rules<span class="sr-only">: how to play {rules.game}</span>
     </button>
   </div>
@@ -29,13 +28,13 @@ const { rules, id } = Astro.props;
   {rules.note && <p class="text-sm text-muted-foreground">{rules.note}</p>}
 </div>
 
-<dialog class="sheet" id={id} aria-labelledby={`${id}-title`} data-ui>
+<dialog class="sheet" id={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-game`} data-ui>
   <div class="sheet__panel">
     <div class="sheet__head">
       <h2 id={`${id}-title`} class="sheet__title">How to play</h2>
       <button type="button" class="button" data-sheet-close>Close</button>
     </div>
-    <p class="mb-3 text-sm text-muted-foreground">{rules.game}. Close this to go back to your game.</p>
+    <p id={`${id}-game`} class="mb-3 text-sm text-muted-foreground">{rules.game}</p>
     <ol class="flex list-decimal flex-col gap-2 pl-5 text-[0.9375rem] leading-relaxed text-foreground marker:font-semibold marker:text-muted-foreground">
       {rules.steps.map((step) => <li class="pl-1">{step}</li>)}
     </ol>
@@ -48,8 +47,16 @@ const { rules, id } = Astro.props;
   for (const opener of document.querySelectorAll<HTMLElement>("[data-rules-open]")) {
     const dialog = document.getElementById(opener.dataset.rulesOpen ?? "");
     if (!(dialog instanceof HTMLDialogElement)) continue;
+    const close = dialog.querySelector<HTMLButtonElement>("[data-sheet-close]");
     wireSheet(dialog);
     opener.hidden = false;
     opener.addEventListener("click", () => dialog.showModal());
+    dialog.addEventListener("close", () => opener.focus({ preventScroll: true }));
+    dialog.addEventListener("keydown", (event) => {
+      // Close is the only tab stop. Keep Tab from moving into Chrome's toolbar.
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      close?.focus();
+    });
   }
 </script>
