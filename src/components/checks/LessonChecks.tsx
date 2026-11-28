@@ -742,7 +742,7 @@ function NextButton({ onNext, label }: { onNext: () => void; label: string }) {
 }
 
 function XpAward({ amount }: { amount: number }) {
-  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time. See why below.";
+  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time: only a right first answer earns XP.";
 }
 
 export function FactualReveal({
