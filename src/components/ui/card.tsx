@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 export const cardClass = {
   root: "flex flex-col gap-4 rounded-xl bg-card p-5 text-card-foreground shadow-card sm:p-6",
   /** A whole card that is one link (stretch the link with `after:absolute after:inset-0`). */
-  link: "group relative flex flex-col gap-3 rounded-xl bg-card p-5 text-card-foreground shadow-card transition-shadow duration-[120ms] hover:shadow-[0_0_0_1px_var(--border-strong)] has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:p-6",
+  link: "group relative flex flex-col gap-3 rounded-xl bg-card p-5 text-card-foreground shadow-card transition-[box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-card-hover has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:p-6",
   /** The stretched link inside a link card. */
   stretched: "text-foreground no-underline outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']",
-  title: "text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground",
+  title: "font-display text-lg font-bold leading-snug tracking-[-0.015em] text-foreground",
   description: "text-sm leading-relaxed text-muted-foreground",
 };
 

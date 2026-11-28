@@ -227,12 +227,12 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
             {SECTIONS.map((section) => {
               const { done, total } = summary.counts[section];
               return (
-                <li key={section} className="grid gap-2 rounded-xl bg-card p-4 shadow-card">
+                <li key={section} data-section={section} className="grid gap-2 rounded-xl bg-card p-4 shadow-card">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <a className={link} href={`/${section}/`}>{SECTION_INFO[section].name}</a>
+                    <a className="font-semibold text-section-ink underline-offset-4 hover:underline" href={`/${section}/`}>{SECTION_INFO[section].name}</a>
                     <span className={cn(meta, "tabular-nums")}>{done} / {total}</span>
                   </div>
-                  {total > 0 && <Progress label={`${SECTION_INFO[section].name} lessons done`} value={done} max={total} />}
+                  {total > 0 && <Progress label={`${SECTION_INFO[section].name} lessons done`} value={done} max={total} tone="section" />}
                 </li>
               );
             })}
