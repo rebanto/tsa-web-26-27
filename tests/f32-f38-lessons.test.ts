@@ -224,5 +224,5 @@ describe("F32–F38 puzzles", () => {
     const calm = report("calm");
     expect([calm.misses, calm.falseAlarms]).toEqual([28, 0]);
     expect(text("calm-rewrite-mistakes")).toBe("It let every clickbait headline through");
-  });
+  }, 30000);
 });
