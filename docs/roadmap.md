@@ -1,6 +1,6 @@
 # Project scope and roadmap
 
-Reconciled 2026-11-21 against the full feature plan supplied by the user and the implementation on `wp2-walking-skeleton`. This page governs **release boundaries**. The [Webmaster spec](webmaster/spec.md) describes the first release; [learning rules](webmaster/learning-rules.md) govern its shared behavior. A roadmap item is a plan, not evidence that it exists.
+Reconciled 2026-11-21 against the full feature plan supplied by the user and the implementation on `wp2-walking-skeleton`. Current evidence and the next target were updated 2026-11-27. This page governs **release boundaries**. The [Webmaster spec](webmaster/spec.md) describes the first release; [learning rules](webmaster/learning-rules.md) govern its shared behavior. A roadmap item is a plan, not evidence that it exists.
 
 ## What we are building
 
@@ -25,19 +25,29 @@ Skill badges remain the next enhancement in the current spec. They are not a rea
 
 ## Current evidence
 
-- `main` contains the earlier planning documents. WP1/WP2 implementation exists on other branches and still needs review/integration.
-- The code includes the site shell, check engine, local event store, progress views and ELIZA/Markov demonstrations.
-- F1, T1, E3 and a tokenizer-only F3 exist as **drafts**. There are no shipped lessons and no recorded model-output files. F3 does not yet teach the next-token mechanism E3 needs.
-- The F1 Transformer probability display is unfinished. There is no team-trained browser Transformer yet.
-- Hosting is recorded as not connected. Production availability has not been verified.
-- The sample dashboard still uses development fixtures; the Ethics Profile, real badges and model comparison overlay are not complete.
-- The [Software Development roadmap](https://github.com/sreyassabbani/tsa-sd-26-27/blob/main/docs/roadmap.md#software-development-is-a-separate-decision) tracks that entry’s concept decision.
+Checked 2026-11-27 against `main` at `8a066d2` (after PR #98). The [completeness ledger (2026-11-27)](webmaster/completeness-2026-11-27.md) has the item-by-item evidence.
 
-## Next completion target and its dependency
+- **Lessons.** `npm run validate` reports 56 lessons, all `status: shipped`: 41 Fundamentals (F1–F42 without F24, which PR #86 left unused when it placed F1 in the Rules & learned behavior course), 8 Tools (T1–T8) and 7 Ethics (E1–E7). The eleven-lesson baseline above is complete, and so are the P1 lessons F4, F5, T5, E5 and E6.
+- **Shared content.** 212 registry sources, 37 glossary terms and 36 recorded model items. The recordings come from pinned local models, with no live model calls on the site.
+- **Puzzles.** The catalog has 107 puzzles of 10 types. `/puzzles/` adds a daily puzzle, lesson review (Mixed Practice; the old `/practice/` address redirects to `/puzzles/`), stats and leaderboards.
+- **Other pages.** Home with the warm-up, the three section indexes, Bench (Teach the Model and Teach-off), Play (Human or AI?), Progress (completion, XP, Ethics Profile, badges, a sample profile, backup and restore, and the browser-local Demo Student), Cheat Sheet, About, References, Get started, Our philosophy (`/philosophy/`), TSA paperwork (`/tsa/`) and 404.
+- **Retired or superseded.** Calibration and confidence reports were retired on 2026-11-25. The foldout syllabus and the old timed warm-up were superseded by the Workbench Home.
+- **Checks.** Agents ran the content lock on 2026-11-26, covering 22 lessons and 73 puzzles. The 34 lessons and 34 puzzles added on 2026-11-27 each had an independent agent philosophy check, but the two-reader spelling pass and the source audit predate them. PRs #95 and #96 then shortened the prose of every lesson. Device checks are Chrome emulation only (team lead decision 2026-11-26). No teammate has read the prose, and no playtest or blind judging has been run (not planned, 2026-11-23).
+- **Hosting.** Vercel Hobby, at https://tsa-web-26-27.vercel.app. **GitHub Actions has not run on this repo since about 2026-11-26 01:12 UTC.** Every job fails before starting: "recent account payments have failed or your spending limit needs to be increased". So CI, Deploy to Vercel and Uptime are not running. The last deploy by Actions was `34dad2d` (2026-11-25), and the last successful Uptime run was 2026-11-25 23:25 UTC. Production was updated outside Actions at about 21:59 UTC on 2026-11-27 and matches `main` up to #95 (`22bb3d4`). It doesn't have #98: `/philosophy/` and `/tsa/` return 404 on production.
+- **Local CI.** `npm run ci` on `8a066d2` with Node 24 exits 0: 690 tests pass, and the build has 184 pages within the link, JS-budget and secret checks.
+- **Open PRs.** #99 Labs, #100 My profile, #101 UI layout polish, #102 Retheme. All four are mergeable, but none has CI.
+- The [Software Development roadmap](https://github.com/sreyassabbani/tsa-sd-26-27/blob/main/docs/roadmap.md#software-development-is-a-separate-decision) tracks that entry's concept decision.
 
-WP2's target is a visitor finishing one lesson in each section and seeing progress update. It currently names F1, T1 and E3, but **E3 references F3's `next-token-probability` mechanism**. The validator correctly prevents E3 from shipping before F3 does.
+## Next completion target
 
-Start the F3 work from WP3 early enough to ship before E3. Do not weaken validation or tag an unrelated mechanism to close WP2. This makes the first complete path F1 → T1 → F3 → E3, with other Fundamentals work proceeding alongside it. WP2 is still open until its actual exit test passes.
+The next target is a **frozen release candidate (WP8.1 and WP8.3, planned for Mon Nov 30)**. That means production serving a recorded `main` commit that passes `npm run ci`, with the paperwork in place. The order:
+
+1. **Get deploys running again without spending money.** The repo owner picks one of the free options in the [ledger](webmaster/completeness-2026-11-27.md#actions-are-not-running). Until then, anything merged to `main` is not live, and no PR gets a preview or CI result.
+2. **Run `npm run ci` locally before every merge** while Actions is down. The team lead decides which of #99–#102 go in before the freeze. Merge #102, the retheme, last or alone, because it touches the shared tokens the others use.
+3. **Re-run the content lock on what changed after 2026-11-26:** two spelling and grammar readers and a source spot-check over all 56 lessons and 107 puzzles.
+4. **Freeze.** Record the production URL and commit hash, tag the release candidate, write down `VERCEL_TOKEN`'s expiry date, and finish the paperwork: the Copyright Checklist with the advisor, and the team's version of the AI Reflection.
+
+Submission in `myGATSA` (deadline Fri Feb 12, 2027, 9:00 PM) follows the freeze.
 
 ## Full concept after the baseline
 
