@@ -12,7 +12,7 @@ export const fieldClass = {
 };
 
 export const textClass = {
-  pageTitle: "text-5xl leading-[0.95] font-bold tracking-[-0.045em] text-balance text-foreground sm:text-7xl",
+  pageTitle: "font-display text-[clamp(2.75rem,2.9vw_+_2.1rem,4.5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance text-foreground",
   lead: "max-w-[36rem] text-lg leading-relaxed text-muted-foreground",
   block: "text-xl font-bold tracking-[-0.015em] text-balance text-foreground",
   meta: "text-sm text-muted-foreground",

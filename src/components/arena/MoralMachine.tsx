@@ -185,7 +185,7 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
   const leans = CARDS.map((c) => c.axis.poles[c.options[picks[c.id] ?? 0]!.pole]);
   return (
     <div className="flex flex-col gap-8">
-      <section className="arena-enter border-t border-foreground/85 py-5 sm:py-7" aria-labelledby="mm-profile">
+      <section className="arena-enter py-5 sm:py-7" aria-labelledby="mm-profile">
         <div className="flex flex-col gap-4">
           <h2 id="mm-profile" ref={heading} tabIndex={-1} className="text-3xl font-bold tracking-[-0.025em] text-foreground outline-none">Your profile</h2>
           <p className="max-w-[36rem] text-lg text-muted-foreground">
