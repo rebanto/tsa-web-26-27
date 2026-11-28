@@ -114,7 +114,7 @@ const titleLink = "font-semibold text-foreground underline decoration-border-str
           {contents.map(({ id, label, count: n }) => (
             <li>
               <a class="flex min-h-11 items-center justify-between gap-2 text-sm font-semibold text-muted-foreground no-underline hover:text-foreground lg:min-h-9 lg:pl-3" href={`#${id}`}>
-                <span>{label}</span>{n > 0 && <span class="hidden tabular-nums lg:inline">{n}</span>}
+                <span>{label}</span>{n > 0 && <span class="hidden shrink-0 tabular-nums lg:inline">{n}</span>}
               </a>
             </li>
           ))}
