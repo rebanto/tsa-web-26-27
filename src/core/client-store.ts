@@ -25,7 +25,7 @@ export function getClientStore(): ProgressStore {
     window.addEventListener("storage", (event) => {
       if (event.key === STORAGE_KEY || event.key === null) store.refresh();
     });
-    const progressPage = window.location.pathname.replace(/\/$/, "") === "/progress";
+    const progressPage = window.location.pathname.replace(/\/$/, "") === "/profile";
     let profile: ProfileId = progressPage && new URLSearchParams(location.search).get("profile") === "sample" ? "sample" : "mine";
     const listeners = new Set<() => void>();
     const setActive = (next: ProfileId) => {

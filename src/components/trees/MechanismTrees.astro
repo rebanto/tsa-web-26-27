@@ -1,0 +1,164 @@
+---
+/**
+ * How this section's lessons connect back to Fundamentals: the lessons that
+ * teach an idea (lesson `mechanisms`), the idea, and the lessons here that
+ * rely on it (lesson `because`). Wide screens draw it as a three-column flow;
+ * phones get one card per idea. Every lesson is a link.
+ */
+import { ArrowRight } from "lucide-react";
+import { MECHANISM_LABELS } from "../../core/mechanisms";
+import { buildLessonGraph, mechanismConnections, type GraphLesson } from "../../core/lesson-graph";
+import type { Lesson } from "../../core/content";
+import { SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import "./trees.css";
+
+interface Props {
+  lessons: readonly Lesson[];
+  section: Exclude<Section, "fundamentals">;
+}
+const { lessons, section } = Astro.props;
+const name = section === "tools" ? "Tools" : SECTION_INFO[section].name;
+const graph = buildLessonGraph(lessons.map(({ data, url }) => ({ ...data, url })));
+const groups = mechanismConnections(graph).flatMap(({ mechanism, teachers, downstream }) => {
+  const used = downstream.filter((lesson) => lesson.section === section);
+  return used.length && teachers.length ? [{ mechanism, label: MECHANISM_LABELS[mechanism], teachers, used }] : [];
+});
+
+// Right column in lesson order; ideas and teachers sorted by where they connect, to keep lines short.
+const order = new Map(lessons.map(({ data }) => [data.id, data.order]));
+const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+const right = [...new Map(groups.flatMap(({ used }) => used.map((lesson) => [lesson.id, lesson] as const))).values()]
+  .sort((a, b) => order.get(a.id)! - order.get(b.id)!);
+const rightIndex = new Map(right.map(({ id }, index) => [id, index]));
+const middle = [...groups].sort((a, b) => mean(a.used.map(({ id }) => rightIndex.get(id)!)) - mean(b.used.map(({ id }) => rightIndex.get(id)!)));
+const middleIndex = new Map(middle.map(({ mechanism }, index) => [mechanism, index]));
+const teacherIdeas = new Map<string, { lesson: GraphLesson; ideas: number[] }>();
+for (const { mechanism, teachers } of middle) {
+  for (const lesson of teachers) {
+    const entry = teacherIdeas.get(lesson.id) ?? { lesson, ideas: [] };
+    entry.ideas.push(middleIndex.get(mechanism)!);
+    teacherIdeas.set(lesson.id, entry);
+  }
+}
+const left = [...teacherIdeas.values()].sort((a, b) => mean(a.ideas) - mean(b.ideas) || order.get(a.lesson.id)! - order.get(b.lesson.id)!).map(({ lesson }) => lesson);
+const rows = Math.max(left.length, middle.length, right.length);
+const place = (index: number, count: number) => (index + 0.5) * rows / count;
+const y = new Map<string, number>([
+  ...left.map(({ id }, index) => [`lesson:${id}`, place(index, left.length)] as const),
+  ...middle.map(({ mechanism }, index) => [`idea:${mechanism}`, place(index, middle.length)] as const),
+  ...right.map(({ id }, index) => [`lesson:${id}`, place(index, right.length)] as const),
+]);
+// Columns are 1 unit wide; cards cover 0.8 of theirs (the idea column's card is centered).
+const edges = [
+  ...middle.flatMap(({ mechanism, teachers }) => teachers.map((lesson) => ({ a: `lesson:${lesson.id}`, b: `idea:${mechanism}`, x1: 0.8, x2: 1.1 }))),
+  ...middle.flatMap(({ mechanism, used }) => used.map((lesson) => ({ a: `idea:${mechanism}`, b: `lesson:${lesson.id}`, x1: 1.9, x2: 2.2 }))),
+];
+const curve = ({ a, b, x1, x2 }: (typeof edges)[number]) => {
+  const y1 = y.get(a)!;
+  const y2 = y.get(b)!;
+  const mid = (x1 + x2) / 2;
+  return `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`;
+};
+const lessonNode = (lesson: GraphLesson, column: number) => ({
+  id: `lesson:${lesson.id}`, lessonId: lesson.id, title: lesson.title, href: lesson.url, column,
+});
+const nodes = [
+  ...left.map((lesson) => lessonNode(lesson, 0)),
+  ...middle.map(({ mechanism, label }) => ({ id: `idea:${mechanism}`, lessonId: undefined, title: label, href: undefined, column: 1 })),
+  ...right.map((lesson) => lessonNode(lesson, 2)),
+];
+const chip = "inline-flex min-h-11 items-center rounded-md bg-card px-3 py-2 text-sm font-semibold text-foreground no-underline shadow-card hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+---
+
+{groups.length > 0 && (
+  <section class="grid min-w-0 gap-4" aria-labelledby={`${section}-flow-title`} data-ui>
+    <div class="grid gap-1">
+      <h2 id={`${section}-flow-title`} class="text-xl font-bold tracking-[-0.015em]">How lessons connect</h2>
+      <p class="text-sm text-muted-foreground">Each idea is taught in Fundamentals and put to work in {name}. Point at a lesson to trace its links.</p>
+    </div>
+    <lesson-flow class="lf block min-w-0">
+      <div class="lf-stage">
+        <div class="lf-wide" style={`--rows:${rows}`}>
+          <div class="lf-heads" aria-hidden="true">
+            <span>Taught in Fundamentals</span><span>Idea</span><span>Used in {name}</span>
+          </div>
+          <div class="lf-canvas">
+            <svg class="lf-links" viewBox={`0 0 3 ${rows}`} preserveAspectRatio="none" aria-hidden="true">
+              {edges.map((edge) => <path data-a={edge.a} data-b={edge.b} vector-effect="non-scaling-stroke" d={curve(edge)} />)}
+            </svg>
+            <ul class="lf-list">
+              {nodes.map((node) => (
+                <li>
+                  {node.href ? (
+                    <a href={node.href} class="lf-node" data-lf-node={node.id} data-lesson={node.lessonId} data-column={node.column} style={`--y:${y.get(node.id)}`}>
+                      <span class="sr-only">{node.column === 0 ? "Fundamentals lesson: " : `${name} lesson: `}</span>{node.title}
+                    </a>
+                  ) : (
+                    <span class="lf-node" data-lf-node={node.id} data-column={node.column} style={`--y:${y.get(node.id)}`}>
+                      <span class="sr-only">Idea: </span>{node.title}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <ul class="lf-cards">
+          {middle.map(({ label, teachers, used }) => (
+            <li class="lf-card">
+              <h3 class="font-semibold">{label}</h3>
+              <p class="text-xs font-semibold text-muted-foreground">Taught in</p>
+              <div class="flex flex-wrap gap-2">{teachers.map((lesson) => <a class={chip} href={lesson.url}>{lesson.title}</a>)}</div>
+              <p class="flex items-center gap-1 text-xs font-semibold text-muted-foreground"><ArrowRight className="size-3.5" aria-hidden="true" /> Used in</p>
+              <div class="flex flex-wrap gap-2">{used.map((lesson) => <a class={chip} href={lesson.url}>{lesson.title}</a>)}</div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </lesson-flow>
+  </section>
+)}
+
+<script>
+  class LessonFlowElement extends HTMLElement {
+    private listeners = new AbortController();
+
+    connectedCallback() {
+      const { signal } = this.listeners;
+      const paths = [...this.querySelectorAll<SVGPathElement>(".lf-links path")];
+      const nodes = [...this.querySelectorAll<HTMLElement>("[data-lf-node]")];
+      const trace = (event: Event) => {
+        const node = event.type === "pointerleave" || event.type === "focusout" || !(event.target instanceof Element) ? null : event.target.closest<HTMLElement>("[data-lf-node]");
+        const id = node?.dataset.lfNode;
+        // A lesson lights its ideas and, through them, the lessons on the other side.
+        const touches = (path: SVGPathElement, item?: string) => path.dataset.a === item || path.dataset.b === item;
+        const ideas = new Set(id?.startsWith("idea:") ? [id] : paths.filter((path) => touches(path, id)).map((path) => path.dataset.a === id ? path.dataset.b! : path.dataset.a!));
+        const hot = paths.filter((path) => [...ideas].some((idea) => touches(path, idea)));
+        const near = new Set(hot.flatMap((path) => [path.dataset.a!, path.dataset.b!]));
+        this.toggleAttribute("data-tracing", !!id);
+        for (const path of paths) path.toggleAttribute("data-hot", hot.includes(path));
+        for (const item of nodes) item.toggleAttribute("data-hot", near.has(item.dataset.lfNode!));
+      };
+      this.addEventListener("pointerover", trace, { signal });
+      this.addEventListener("pointerleave", trace, { signal });
+      this.addEventListener("focusin", trace, { signal });
+      this.addEventListener("focusout", trace, { signal });
+      void import("../../core/client-store").then(async ({ getClientStore }) => {
+        const { completedLessons } = await import("../../core/selectors");
+        const store = getClientStore();
+        const render = () => {
+          const done = completedLessons(store.events());
+          for (const node of nodes) node.toggleAttribute("data-done", !!node.dataset.lesson && done.has(node.dataset.lesson));
+        };
+        signal.addEventListener("abort", store.subscribe(render));
+        render();
+      });
+    }
+
+    disconnectedCallback() {
+      this.listeners.abort();
+      this.listeners = new AbortController();
+    }
+  }
+  if (!customElements.get("lesson-flow")) customElements.define("lesson-flow", LessonFlowElement);
+</script>

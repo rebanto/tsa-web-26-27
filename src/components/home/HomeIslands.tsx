@@ -23,7 +23,7 @@ export function StartButton({ path, withSample = false }: { path: ResumeEntry[];
   const events = useMineProgressEvents();
   const next = nextLesson(path, events, plan);
   const setup = needsLearningSetup(events, plan);
-  const href = setup ? "/start/" : next?.url ?? "/progress/";
+  const href = setup ? "/start/" : next?.url ?? "/profile/";
   const label = setup ? "Start learning" : next ? "Continue learning" : "See your progress";
   return (
     <div className={cn("grid gap-x-4 gap-y-1", withSample ? "justify-items-start sm:grid-cols-[auto_1fr]" : "justify-items-center")}>
@@ -37,7 +37,7 @@ export function StartButton({ path, withSample = false }: { path: ResumeEntry[];
       {withSample && (
         <a
           className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-muted-foreground no-underline underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:col-start-2 sm:row-start-1 sm:min-h-12"
-          href="/progress/?profile=sample"
+          href="/profile/?profile=sample"
         >
           See a sample student
         </a>
@@ -151,7 +151,7 @@ export function RewardsPreview({ lessons }: { lessons: { id: string; section: Se
     <div className={cn(cardClass.root, "h-full")}>
       <div className="flex items-center justify-between gap-3">
         <h3 className={cardClass.title}>{activeProfile === "sample" ? "Sample student" : "Your progress"}</h3>
-        <a className="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/progress/">
+        <a className="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/profile/">
           Open Progress
         </a>
       </div>
@@ -182,7 +182,7 @@ export function RewardsPreview({ lessons }: { lessons: { id: string; section: Se
       {xp === 0 && activeProfile !== "sample" && (
         <p className="text-sm text-muted-foreground">
           Nothing yet. Answer a check right the first time to earn XP, or{" "}
-          <a className="font-semibold text-primary underline-offset-4 hover:underline" href="/progress/?profile=sample">
+          <a className="font-semibold text-primary underline-offset-4 hover:underline" href="/profile/?profile=sample">
             see a sample student
           </a>
           .

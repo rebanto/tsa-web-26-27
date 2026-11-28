@@ -252,7 +252,7 @@ function RoundSummary({
         {fixed > 0 && <Badge variant="reward" className="animate-pop text-sm">{fixed} missed in a lesson, right now</Badge>}
         <div className="flex flex-col gap-2 sm:flex-row">
           {anyAgain && <Button onClick={onAgain}>Another round</Button>}
-          <a className={buttonVariants({ variant: anyAgain ? "outline" : "default" })} href="/progress/">Back to Progress</a>
+          <a className={buttonVariants({ variant: anyAgain ? "outline" : "default" })} href="/profile/">Back to My profile</a>
         </div>
       </div>
 

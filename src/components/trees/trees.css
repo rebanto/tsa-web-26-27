@@ -1,0 +1,587 @@
+/* Course atlas and lesson-connection trees. Built from tokens only, so both themes follow. */
+.ct [hidden],
+.lf [hidden] {
+  display: none !important;
+}
+
+/* Before the script runs, show only the default branch (no flash of all seven). */
+.ct[data-js]:not([data-ready]) .ct-panel:not([data-ct-default]) {
+  display: none;
+}
+
+@layer components {
+  .ct {
+    --ct-row: 4rem;
+    --ct-line: 3.5rem;
+    --ct-indent: 1.5rem;
+    --ct-link: color-mix(in srgb, var(--input) 70%, transparent);
+  }
+
+  .ct-stage,
+  .lf-stage {
+    display: grid;
+    gap: 1rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--muted);
+    background-image: radial-gradient(color-mix(in srgb, var(--input) 45%, transparent) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    padding: 1rem 0.75rem;
+  }
+
+  .ct-root {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.625rem;
+    justify-self: center;
+    border-radius: 999px;
+    background: var(--foreground);
+    color: var(--background);
+    padding: 0.5rem 1rem 0.5rem 0.5rem;
+    box-shadow: var(--shadow-float);
+    text-align: center;
+  }
+
+  .ct-root-meta {
+    color: color-mix(in srgb, var(--background) 82%, var(--foreground));
+  }
+
+  .ct-root-icon {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .ct-fan {
+    display: none;
+    width: 100%;
+    height: 2.5rem;
+    margin-block: -1rem -1rem;
+    overflow: visible;
+  }
+
+  .ct-fan path,
+  .ct-links path,
+  .lf-links path {
+    fill: none;
+    stroke: var(--ct-link, color-mix(in srgb, var(--input) 70%, transparent));
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke var(--duration-2) var(--ease-out), stroke-width var(--duration-2) var(--ease-out);
+  }
+
+  .ct-fan path[data-lit],
+  .ct-links path[data-lit] {
+    stroke: var(--reward);
+    stroke-width: 2.5;
+  }
+
+  .ct-fan path[data-open],
+  .ct-links path[data-hot] {
+    stroke: var(--primary);
+    stroke-width: 2.5;
+  }
+
+  .ct-branches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ct-branches li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .ct-branch {
+    display: grid;
+    gap: 0.25rem;
+    height: 100%;
+    min-height: 2.75rem;
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    padding: 0.625rem 0.75rem;
+    color: var(--foreground);
+    text-decoration: none;
+    transition: box-shadow var(--duration-1) var(--ease-out), background var(--duration-1) var(--ease-out), transform var(--duration-1) var(--ease-out);
+  }
+
+  .ct-branch:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-float);
+  }
+
+  .ct-branch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .ct-branch[aria-current] {
+    background: var(--primary-wash);
+    box-shadow: 0 0 0 2px var(--primary), var(--shadow-card);
+  }
+
+  .ct-branch-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .ct-branch-meta {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+
+  .ct-branch[data-lit] .ct-branch-meta {
+    color: var(--reward-ink);
+    font-weight: 600;
+  }
+
+  .ct-meter {
+    display: block;
+    height: 4px;
+    margin-top: auto;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--border);
+  }
+
+  .ct-meter > span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--reward);
+    transition: width var(--duration-3) var(--ease-out);
+  }
+
+  .ct-panel {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    outline: none;
+  }
+
+  .ct-panel-head {
+    display: grid;
+    gap: 0.125rem;
+    padding-inline: 0.25rem;
+  }
+
+  .ct-canvas {
+    position: relative;
+    height: calc(var(--lines) * var(--ct-line));
+  }
+
+  .ct-links {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    overflow: visible;
+  }
+
+  .ct-wide {
+    display: none;
+  }
+
+  .ct-outline {
+    width: calc(var(--depth) * var(--ct-indent));
+    height: 100%;
+  }
+
+  .ct-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ct-node {
+    position: absolute;
+    inset-inline: calc(var(--d) * var(--ct-indent)) 0;
+    top: calc((var(--l) + 0.5) * var(--ct-line));
+    transform: translateY(-50%);
+    display: grid;
+    align-content: center;
+    gap: 0.125rem;
+    min-height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    padding: 0.375rem 0.75rem 0.375rem 1.75rem;
+    color: var(--foreground);
+    text-decoration: none;
+    animation: ct-in 420ms var(--ease-out) both;
+    animation-delay: calc(var(--d) * 70ms);
+  }
+
+  .ct-node::before {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.25rem;
+    border: 2px solid var(--primary);
+    border-radius: 999px;
+    background: var(--card);
+    content: "";
+  }
+
+  .ct-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .ct-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-done {
+    display: none;
+    align-items: center;
+    gap: 0.125rem;
+    font-weight: 700;
+    color: var(--reward-ink);
+  }
+
+  a.ct-node:hover,
+  .ct-node[data-hot] {
+    border-color: var(--primary);
+  }
+
+  a.ct-node:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .ct-node[data-done] {
+    border-color: color-mix(in srgb, var(--reward) 55%, transparent);
+    background: var(--reward-wash);
+  }
+
+  .ct-node[data-done]::before {
+    border-color: var(--reward);
+    background: var(--reward);
+  }
+
+  .ct-node[data-done] .ct-done {
+    display: inline-flex;
+  }
+
+  .ct-node[data-kind="root"] {
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: var(--shadow-float);
+  }
+
+  .ct-node[data-kind="root"] .ct-meta {
+    color: color-mix(in srgb, var(--background) 72%, transparent);
+  }
+
+  .ct-node[data-kind="root"]::before {
+    border-color: var(--background);
+    background: var(--primary);
+  }
+
+  .ct-node[data-kind="group"] {
+    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--card) 70%, transparent);
+    box-shadow: none;
+  }
+
+  .ct-node[data-kind="group"]::before {
+    border-color: var(--input);
+    border-radius: 2px;
+  }
+
+  .ct-node:is([data-kind="root"], [data-kind="group"])[data-lit] .ct-meta {
+    font-weight: 600;
+  }
+
+  .ct-node[data-kind="group"][data-lit] .ct-meta {
+    color: var(--reward-ink);
+  }
+
+  .ct-node[data-kind="planned"] {
+    border: 1px dashed var(--input);
+    background: transparent;
+    box-shadow: none;
+    color: var(--muted-foreground);
+  }
+
+  .ct-node[data-kind="planned"]::before {
+    border-style: dashed;
+    border-color: var(--input);
+  }
+
+  .ct-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .ct-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .ct-key {
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid var(--primary);
+    border-radius: 999px;
+  }
+
+  .ct-key[data-kind="done"] {
+    border-color: var(--reward);
+    background: var(--reward);
+  }
+
+  .ct-key[data-kind="group"] {
+    border-color: var(--input);
+    border-radius: 2px;
+  }
+
+  @media (min-width: 48rem) {
+    .ct-stage {
+      gap: 1.25rem;
+      padding: 1.5rem;
+    }
+
+    .ct-fan {
+      display: block;
+    }
+
+    .ct-branches {
+      grid-template-columns: repeat(var(--branches, 7), minmax(0, 1fr));
+    }
+
+    .ct-branches li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+
+    .ct-canvas {
+      width: min(100%, calc(var(--cols) * 19rem));
+      height: calc(var(--rows) * var(--ct-row));
+      margin-inline: auto;
+    }
+
+    .ct-wide {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ct-outline {
+      display: none;
+    }
+
+    .ct-node {
+      inset-inline: calc(var(--d) * 100% / var(--cols)) auto;
+      top: calc((var(--r) + 0.5) * var(--ct-row));
+      width: calc(100% / var(--cols) * 0.8);
+    }
+
+    .ct-panel-head {
+      justify-items: center;
+      text-align: center;
+    }
+  }
+
+  @keyframes ct-in {
+    from {
+      opacity: 0;
+      transform: translate(-0.5rem, -50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-node {
+      animation: none;
+    }
+
+    .ct-branch {
+      transition: none;
+    }
+  }
+}
+
+/* Lesson flow (Tools and Ethics). */
+@layer components {
+  .lf {
+    --lf-row: 3.5rem;
+  }
+
+  .lf-wide {
+    display: none;
+  }
+
+  .lf-cards {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lf-card {
+    display: grid;
+    gap: 0.5rem;
+    border-inline-start: 3px solid var(--primary);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--card) 65%, transparent);
+    padding: 0.75rem 0.875rem;
+  }
+
+  .lf-heads {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  .lf-heads > :nth-child(1) {
+    width: 80%;
+  }
+
+  .lf-heads > :nth-child(2) {
+    text-align: center;
+  }
+
+  .lf-heads > :nth-child(3) {
+    padding-inline-start: 20%;
+  }
+
+  .lf-canvas {
+    position: relative;
+    height: calc(var(--rows) * var(--lf-row));
+  }
+
+  .lf-links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .lf-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lf-node {
+    position: absolute;
+    top: calc(var(--y) * var(--lf-row));
+    left: 0;
+    width: calc(100% / 3 * 0.8);
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--foreground);
+    text-decoration: none;
+    transition: opacity var(--duration-2) var(--ease-out), border-color var(--duration-1) var(--ease-out);
+  }
+
+  .lf-node[data-column="1"] {
+    left: calc(100% / 3 * 1.1);
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    text-align: center;
+  }
+
+  .lf-node[data-column="2"] {
+    left: calc(100% / 3 * 2.2);
+  }
+
+  a.lf-node:hover,
+  .lf-node[data-hot]:not([data-column="1"]) {
+    border-color: var(--primary);
+  }
+
+  a.lf-node:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .lf-node[data-done] {
+    border-color: color-mix(in srgb, var(--reward) 55%, transparent);
+    background: var(--reward-wash);
+  }
+
+  .lf-node[data-done]::after {
+    margin-inline-start: auto;
+    padding-inline-start: 0.5rem;
+    color: var(--reward-ink);
+    content: "✓" / "Done";
+  }
+
+  .lf[data-tracing] .lf-node:not([data-hot]) {
+    opacity: 0.4;
+  }
+
+  .lf[data-tracing] .lf-links path:not([data-hot]) {
+    opacity: 0.25;
+  }
+
+  .lf-links path[data-hot] {
+    stroke: var(--primary);
+    stroke-width: 2.5;
+  }
+
+  @media (min-width: 48rem) {
+    .lf-stage {
+      padding: 1.5rem;
+    }
+
+    .lf-wide {
+      display: block;
+    }
+
+    .lf-cards {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lf-node {
+      transition: none;
+    }
+  }
+}
