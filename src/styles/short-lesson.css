@@ -84,6 +84,7 @@
 }
 
 .short-demo__control select {
+  min-width: 8rem;
   font: inherit;
   color: var(--ink);
   background-color: var(--paper);
@@ -120,6 +121,19 @@
 .short-demo :is(th, td) {
   padding: 4px 8px;
   text-align: left;
+}
+
+/* Label buttons keep one width, so flipping Keep and Return doesn't shift the column. */
+.short-demo td:last-child:has(> .short-demo__label) {
+  text-align: left;
+}
+
+.short-demo .short-demo__label {
+  min-width: 6.5rem;
+}
+
+.short-demo__total > * {
+  border-top: 1px solid var(--rule-strong);
 }
 
 .short-demo td:last-child {
