@@ -211,7 +211,8 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
           {car.map((card) => {
             if (card.compare.kind !== "study") return null;
             const mine = card.options[picks[card.id] ?? 0]!;
-            const crowd = card.options.find((o) => o.side === card.compare.dilemma.crowd)!;
+            const { dilemma } = card.compare;
+            const crowd = card.options.find((o) => o.side === dilemma.crowd)!;
             const same = mine === crowd;
             return (
               <li key={card.id} className="flex flex-col gap-3 rounded-xl bg-card p-5 shadow-card">

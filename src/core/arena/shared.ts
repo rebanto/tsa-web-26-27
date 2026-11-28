@@ -2,7 +2,7 @@
  * Shared pieces of the Arena games (/arena/): the label every recorded reply carries,
  * exact odds for "how well would random guessing do", and safe local storage.
  *
- * These files never read content/recorded/ themselves. Each Arena page loads the
+ * These files never load recordings themselves. Each Arena page loads the
  * recordings with src/core/recorded.ts, lists them through ProvenanceCard, and passes
  * plain data to its island.
  */

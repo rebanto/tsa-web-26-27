@@ -143,7 +143,11 @@ describe("Moral Machine cards", () => {
   });
 
   it("agreement counts only car cards, against the paper's side", () => {
-    const crowdPicks = Object.fromEntries(CARDS.flatMap((c) => (c.compare.kind === "study" ? [[c.id, c.options.findIndex((o) => o.side === (c.compare.kind === "study" ? c.compare.dilemma.crowd : ""))]] : [[c.id, 0]])));
+    const crowdPicks: Record<string, 0 | 1> = {};
+    for (const c of CARDS) {
+      const crowd = c.compare.kind === "study" ? c.compare.dilemma.crowd : undefined;
+      crowdPicks[c.id] = crowd && c.options[1].side === crowd ? 1 : 0;
+    }
     expect(studyAgreement(crowdPicks)).toEqual({ agree: DILEMMAS.length, answered: DILEMMAS.length });
   });
 

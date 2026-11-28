@@ -80,6 +80,7 @@ function Subject({ round, revealed }: { round: ChoiceRound; revealed: boolean })
   return (
     <div className="flex flex-col gap-2 rounded-2xl bg-muted px-5 py-5 sm:px-6">
       <p className="text-sm text-muted-foreground">{subject.label}</p>
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- Keyboard users need to scroll long replies. */}
       <div tabIndex={0} role="region" aria-label="Reply text" className="max-h-64 overflow-y-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><ModelText>{subject.text}</ModelText></div>
       {round.rec && <RecordedTag rec={round.rec} />}
     </div>
