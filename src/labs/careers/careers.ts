@@ -48,7 +48,7 @@ export const fieldHref = (slug: string) => (slug === "life-sciences" ? "/labs/ai
 
 export const CAREERS: Career[] = [
   {
-    id: "software-developers", name: "Software developer or tester", pay: 134040, growth: 10, outlook: "Much faster than average", education: "Bachelor's degree", jobs: 1905400,
+    id: "software-developers", name: "Software developer", pay: 135980, growth: 10, outlook: "Much faster than average", education: "Bachelor's degree", jobs: 1717800,
     interests: ["code"],
     ai: { text: "Developers use AI to write, test and document code. BLS expects demand to stay strong, partly because AI products need building.", sources: ["bls-mlr-ai-projections-2025", "bls-ooh-software-developers"] },
     skills: ["Read and test code you didn't write", "Break a big problem into small steps", "Explain your choices to a team"],

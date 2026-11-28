@@ -32,7 +32,7 @@ const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
       <a href="/labs/" class="text-sm font-semibold text-muted-foreground no-underline hover:text-foreground">Labs</a>
       <h1 class={textClass.pageTitle}>Model Explorer</h1>
       <p class={textClass.lead}>Which AI model should you use? Compare {MODELS.length} current models on score, price, speed and context. Then pick for your task.</p>
-      <p class={textClass.meta}>Snapshot from Artificial Analysis, checked <time datetime={CHECKED_ON}>Nov 27, 2026</time>. These numbers change every few weeks.</p>
+      <p class={textClass.meta}>Artificial Analysis snapshot from <time datetime={CHECKED_ON}>Nov 27, 2026</time>. The linked pages show live measurements, which can differ from this snapshot.</p>
     </header>
 
     <section aria-label="At a glance">
@@ -122,7 +122,7 @@ const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
       <h2 id="mx-read-title" class={textClass.block}>Read it like a scientist</h2>
       <ul class="flex list-disc flex-col gap-2 pl-5 text-base text-foreground">
         <li>The top open-weights model, {bestOpen.name}, scores {top(bestOpen).index}. The top closed model scores {top(best).index}.</li>
-        <li>“Minutes per task” is the time to finish one test task. “First token” is the wait before the answer starts, including thinking time.<Cite refs={refs} id="aa-api-performance" /></li>
+        <li>“Minutes per task” is estimated from output length and speed across the tests. “First token” is the wait before the answer starts, including thinking time.<Cite refs={refs} id="aa-api-performance" /></li>
         <li>Artificial Analysis says the index may not apply directly to every use case.<Cite refs={refs} id="aa-intelligence-methodology" /> Test your pick on three examples of your own work.</li>
       </ul>
     </section>

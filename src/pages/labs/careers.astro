@@ -49,7 +49,7 @@ const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
             const w = (Math.abs(c.growth) / (maxAbs + Math.abs(minGrowth))) * 100;
             return (
               <li class="grid grid-cols-[minmax(0,9rem)_1fr_3rem] items-center gap-2 text-xs sm:grid-cols-[14rem_1fr_3.5rem] sm:text-sm">
-                <a href={`#cr-${c.id}`} class="truncate font-semibold text-foreground no-underline hover:underline">{c.name}</a>
+                <a href={`#cr-${c.id}`} class="font-semibold text-foreground no-underline hover:underline">{c.name}</a>
                 <span class="relative h-3" aria-hidden="true">
                   <span class="absolute inset-y-[-4px] w-px bg-border" style={`left:${zero}%`}></span>
                   {c.growth !== 0 && (
@@ -64,7 +64,7 @@ const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
           })}
         </ul>
       </figure>
-      <p class={textClass.meta}>For scale: BLS expected all jobs to grow 4.0% over 2023–33.<Cite refs={refs} id="bls-mlr-ai-projections-2025" /> Each job’s number links to its own BLS page below.</p>
+      <p class={textClass.meta}>BLS projects 3% growth across all U.S. occupations over the same period.<Cite refs={refs} id="bls-ooh-software-developers" /> Select a job to see its profile.</p>
     </section>
 
     <section class="flex flex-col gap-5" aria-labelledby="cr-list-title">
@@ -98,7 +98,7 @@ const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
             <dl class="grid grid-cols-3 gap-2">
               <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Median pay</dt><dd class="text-base font-bold tabular-nums text-foreground sm:text-lg">{usd(c.pay)}</dd></div>
               <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Jobs, 2025–35</dt><dd class="text-base font-bold tabular-nums text-foreground sm:text-lg">{pct(c.growth)}</dd></div>
-              <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Start with</dt><dd class="text-sm font-semibold text-foreground">{c.education.replace(" or equivalent", "").replace("Doctoral or professional degree", "Doctoral degree")}</dd></div>
+              <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-2 [overflow-wrap:anywhere] sm:p-3"><dt class="text-xs text-muted-foreground">Typical education</dt><dd class="text-sm font-semibold text-foreground">{c.education}</dd></div>
             </dl>
             <p class="text-xs text-muted-foreground">{c.outlook} · {c.jobs.toLocaleString("en-US")} jobs in 2025 · BLS<Cite refs={refs} id={blsSource(c)} /></p>
             <div class="flex flex-col gap-1">
@@ -166,6 +166,11 @@ const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
       });
     }
     sort.addEventListener("change", render);
+    document.querySelectorAll<HTMLAnchorElement>("figure.labs-viz a[href^='#cr-']").forEach((link) => {
+      link.addEventListener("click", () => {
+        if (document.getElementById(link.hash.slice(1))?.hidden) chips[0]?.click();
+      });
+    });
     render();
   }
 </script>

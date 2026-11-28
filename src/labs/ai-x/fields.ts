@@ -84,7 +84,7 @@ export const FIELDS: Field[] = [
         heading: "What AI does here",
         paras: [
           "At one software company, an AI tool suggested replies to support agents during live chats. Agents could edit or ignore each suggestion and stayed responsible for the conversation.[@brynjolfsson-ai-at-work-2025]",
-          "In an experiment with 758 Boston Consulting Group consultants, people using GPT-4 finished 12.2% more tasks, 25.1% faster, on tasks inside the AI’s abilities. On one task chosen to be outside them, they were 19% less likely to get it right.[@dellacqua-jagged-frontier-2023]",
+          "In an experiment with 758 Boston Consulting Group consultants, people using GPT-4 finished 12.2% more tasks, 25.1% faster, on tasks inside the AI’s abilities. On one task chosen to be outside them, the share who got it right fell by 19 percentage points.[@dellacqua-jagged-frontier-2023]",
         ],
         widget: "frontier",
       },

@@ -5,7 +5,7 @@
  * labs built on other branches can add themselves to `LABS` without breaking
  * links. The small pictures are real data, drawn at build time.
  */
-import { ArrowRight, Box, Mountain } from "lucide-react";
+import { ArrowRight, Box, Mountain, Network } from "lucide-react";
 import Base from "../../layouts/Base.astro";
 import { MODELS, top } from "../../labs/models/data";
 import { CAREERS } from "../../labs/careers/careers";
@@ -26,6 +26,7 @@ const LABS = [
   { path: "/labs/careers/", title: "Careers", text: `${CAREERS.length} jobs AI is changing, with BLS pay, outlook and how to start.`, art: "careers" },
   { path: "/labs/transformer/", title: "Transformer Explorer", text: "Follow a real prompt from tokens through attention to the next word.", art: "icon-box" },
   { path: "/labs/gradient/", title: "Gradient landscape", text: "Roll down a 3D loss surface and change how a model learns.", art: "icon-mountain" },
+  { path: "/labs/brain/", title: "Second brain", text: "Explore the links between lessons, concepts and sources.", art: "icon-network" },
 ].filter((l) => exists(l.path));
 
 // Mini scatter: price (log) vs score, the same data as the Model Explorer.
@@ -69,6 +70,7 @@ const growth = CAREERS.toSorted((a, b) => b.growth - a.growth);
             )}
             {l.art === "icon-box" && <Box className="size-12 text-muted-foreground" strokeWidth={1.5} />}
             {l.art === "icon-mountain" && <Mountain className="size-12 text-muted-foreground" strokeWidth={1.5} />}
+            {l.art === "icon-network" && <Network className="size-12 text-muted-foreground" strokeWidth={1.5} />}
           </div>
           <div class="flex flex-1 flex-col gap-2 p-5">
             <h2 class="text-lg font-semibold text-foreground"><a href={l.path} class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']">{l.title}</a></h2>

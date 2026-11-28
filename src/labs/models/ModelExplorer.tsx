@@ -31,12 +31,22 @@ export default function ModelExplorer() {
   const [weights, setWeights] = useState<Weights>("all");
   const [selected, setSelected] = useState<string>("gpt-6-2-sol");
   const [efforts, setEfforts] = useState(false);
-  const shown = MODELS.filter((m) => weights === "all" || (weights === "open") === m.open);
+  const [selectedEffort, setSelectedEffort] = useState<string | null>(null);
+  const modelsFor = (filter: Weights) => MODELS.filter((m) => filter === "all" || (filter === "open") === m.open);
+  const shown = modelsFor(weights);
   const pick = MODELS.find((m) => m.id === selected)!;
+  function selectModel(id: string) {
+    setSelected(id);
+    setSelectedEffort(null);
+  }
+  function filterModels(filter: Weights) {
+    setWeights(filter);
+    const models = modelsFor(filter);
+    if (!models.some((m) => m.id === selected)) selectModel(models[0]!.id);
+  }
   const best = shown.toSorted((a, b) => top(b).index - top(a).index)[0];
   const cheapest = shown.toSorted((a, b) => a.input - b.input)[0];
   const fastest = shown.toSorted((a, b) => top(a).minutes - top(b).minutes)[0];
-  const labelled = new Set([best?.id, cheapest?.id, fastest?.id]);
 
   // Best-value frontier: each model that beats every cheaper model's score.
   const frontier: Model[] = [];
@@ -44,8 +54,9 @@ export default function ModelExplorer() {
     if (!frontier.length || top(m).index > top(frontier.at(-1)!).index) frontier.push(m);
   }
 
-  const point = (m: Model, x: number, y: number): Point => ({
-    id: m.id, x, y, kind: m.open ? "b" : "a", label: m.name, describe: describe(m), labelled: labelled.has(m.id),
+  const point = (m: Model, x: number, y: number, e: Effort = top(m)): Point => ({
+    id: e === top(m) ? m.id : `${m.id}:${e.level}`,
+    x, y, kind: m.open ? "b" : "a", describe: describe(m, e), secondary: e !== top(m),
   });
 
   return (
@@ -53,7 +64,7 @@ export default function ModelExplorer() {
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show models">
           {(["all", "closed", "open"] as const).map((w) => (
-            <button key={w} type="button" className={chip} aria-pressed={weights === w} onClick={() => setWeights(w)}>
+            <button key={w} type="button" className={chip} aria-pressed={weights === w} onClick={() => filterModels(w)}>
               {w === "all" ? `All ${MODELS.length}` : w === "closed" ? `Closed ${MODELS.filter((m) => !m.open).length}` : `Open weights ${MODELS.filter((m) => m.open).length}`}
             </button>
           ))}
@@ -67,31 +78,31 @@ export default function ModelExplorer() {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
       <div className="flex min-w-0 flex-col gap-4 rounded-2xl bg-card p-4 shadow-card sm:p-6">
       <Tabs defaultValue="price">
-        <TabsList aria-label="Charts">
-          <TabsTrigger value="price">Score vs price</TabsTrigger>
-          <TabsTrigger value="speed">Score vs speed</TabsTrigger>
-          <TabsTrigger value="time">Over time</TabsTrigger>
-          <TabsTrigger value="context">Context</TabsTrigger>
+        <TabsList aria-label="Charts" className="mx-0 grid grid-cols-2 overflow-visible px-0 sm:flex">
+          <TabsTrigger value="price" className="justify-center px-2 sm:px-4">Score vs price</TabsTrigger>
+          <TabsTrigger value="speed" className="justify-center px-2 sm:px-4">Score vs speed</TabsTrigger>
+          <TabsTrigger value="time" className="justify-center px-2 sm:px-4">Over time</TabsTrigger>
+          <TabsTrigger value="context" className="justify-center px-2 sm:px-4">Context</TabsTrigger>
         </TabsList>
 
         <TabsContent value="price" className="flex flex-col gap-3">
           <Plot
             title="Intelligence Index vs input price"
-            summary={`Higher is smarter, left is cheaper. ${best?.name} scores highest; ${cheapest?.name} costs least.`}
+            summary={`Higher means a higher benchmark score. ${best?.name} scores highest; ${cheapest?.name} ties for or has the lowest input price.`}
             points={shown.map((m) => point(m, m.input, top(m).index))}
             x={(w) => log([0.08, 10], [PLOT_MARGIN.left, w - PLOT_MARGIN.right], [0.1, 0.3, 1, 3, 10], (v) => `$${v}`)}
             y={(h) => linear([0, 70], [h - PLOT_MARGIN.bottom, PLOT_MARGIN.top], [0, 20, 40, 60], String)}
-            xLabel="US$ per 1M input tokens (log scale)" yLabel="Index score" selected={selected} onSelect={setSelected}
+            xLabel="US$ per 1M input tokens (log scale)" yLabel="Index score" selected={selected} onSelect={selectModel}
             under={(sx, sy) => (
               <polyline fill="none" strokeWidth={1.5} strokeDasharray="5 4" strokeLinejoin="round" className="stroke-muted-foreground"
                 points={frontier.flatMap((m, i) => {
                   const next = frontier[i + 1];
                   const here = `${sx(m.input)},${sy(top(m).index)}`;
-                  return next ? [here, `${sx(next.input)},${sy(top(m).index)}`] : [here];
+                  return [here, `${sx(next?.input ?? 10)},${sy(top(m).index)}`];
                 }).join(" ")} />
             )}
           />
-          <p className={textClass.meta}>The dashed line is the best value: no cheaper model scores higher. On it: {frontier.map((m) => m.name).join(", ")}. Each step right on the axis is about 3 times the price.</p>
+          <p className={textClass.meta}>The dashed line shows the highest score available at each input price. It steps up at {frontier.map((m) => m.name).join(", ")}.</p>
         </TabsContent>
 
         <TabsContent value="speed" className="flex flex-col gap-3">
@@ -102,10 +113,14 @@ export default function ModelExplorer() {
           <Plot
             title="Intelligence Index vs minutes per task"
             summary={efforts ? "Lines join each model's effort levels: more effort usually means a higher score and a longer wait." : `Left is faster. ${fastest?.name} finishes fastest at its top setting.`}
-            points={shown.map((m) => point(m, top(m).minutes, top(m).index))}
+            points={shown.flatMap((m) => (efforts ? m.efforts : [top(m)]).map((e) => point(m, e.minutes, e.index, e)))}
             x={(w) => linear([0, 42], [PLOT_MARGIN.left, w - PLOT_MARGIN.right], [0, 10, 20, 30, 40], String)}
             y={(h) => linear([0, 70], [h - PLOT_MARGIN.bottom, PLOT_MARGIN.top], [0, 20, 40, 60], String)}
-            xLabel="Minutes per test task (lower is faster)" yLabel="Index score" selected={selected} onSelect={setSelected}
+            xLabel="Minutes per test task" yLabel="Index score" selected={efforts ? selectedEffort ?? selected : selected}
+            onSelect={(id) => {
+              setSelected(id.split(":")[0]!);
+              setSelectedEffort(id);
+            }}
             under={efforts ? (sx, sy) => shown.filter((m) => m.efforts.length > 1).map((m) => (
               <polyline key={m.id} fill="none" strokeWidth={m.id === selected ? 2 : 1} strokeLinejoin="round"
                 className={cn(m.open ? "labs-viz__line-b" : "labs-viz__line-a", m.id !== selected && "opacity-40")}
@@ -114,23 +129,23 @@ export default function ModelExplorer() {
           />
           <p className={textClass.meta}>
             {efforts
-              ? `${MODELS.filter((m) => m.efforts.length > 1).length} of these ${MODELS.length} models let you choose an effort level. Lower effort finishes faster and usually scores lower.`
-              : "Speed here is the average time the model took to finish one task in the test, at its top setting."}
+              ? `Artificial Analysis tested more than one effort level for ${shown.filter((m) => m.efforts.length > 1).length} of the ${shown.length} models shown.`
+              : "Time per task is an estimate based on output length and speed, weighted across the tests."}
           </p>
         </TabsContent>
 
         <TabsContent value="time" className="flex flex-col gap-3">
-          <Timeline shown={shown} selected={selected} onSelect={setSelected} point={point} />
-          <p className={textClass.meta}>Every model here came out in 2026, scored on today’s version of the test. The line is the best score released so far.</p>
+          <Timeline shown={shown} selected={selected} onSelect={selectModel} point={point} />
+          <p className={textClass.meta}>Models are placed by release date and scored on the same version of the test. The line shows the highest score among the models shown up to each date.</p>
         </TabsContent>
 
         <TabsContent value="context" className="flex flex-col gap-3">
-          <ContextBars shown={shown} selected={selected} onSelect={setSelected} />
+          <ContextBars shown={shown} selected={selected} onSelect={selectModel} />
           <p className={textClass.meta}>The context window is how many tokens a model can read at once. It tells you what fits, not how well the model reads it.</p>
         </TabsContent>
       </Tabs>
       </div>
-      <ModelCard m={pick} onSelect={setSelected} />
+      <ModelCard m={pick} models={shown} onSelect={selectModel} />
       </div>
       <Picker />
     </div>
@@ -151,13 +166,13 @@ function Timeline({ shown, selected, onSelect, point }: { shown: Model[]; select
   }
   const start = day("2026-08-01");
   const end = day("2026-12-01");
-  if (steps.length) steps.push([end, best]);
+  if (steps.length) steps.push([day(CHECKED_ON), best]);
   const months = ["2026-08-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"];
   return (
     <Plot
       title="Intelligence Index by release date"
       summary={`From ${sorted[0] ? monthDay(sorted[0].released) : ""} to ${sorted.at(-1) ? monthDay(sorted.at(-1)!.released) : ""} 2026, the best score rose to ${best}.`}
-      points={shown.map((m) => point(m, day(m.released), top(m).index))}
+      points={shown.map((m) => ({ ...point(m, day(m.released), top(m).index), describe: `${monthDay(m.released)}, 2026. ${describe(m)}` }))}
       x={(w) => linear([start, end], [PLOT_MARGIN.left, w - PLOT_MARGIN.right], months.map(day), (v) => new Date(v * 86_400_000).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }))}
       y={(h) => linear([0, 70], [h - PLOT_MARGIN.bottom, PLOT_MARGIN.top], [0, 20, 40, 60], String)}
       xLabel="Release date (2026)" yLabel="Index score" selected={selected} onSelect={onSelect}
@@ -179,9 +194,8 @@ function ContextBars({ shown, selected, onSelect }: { shown: Model[]; selected: 
           {rows.map((m) => (
             <li key={m.id}>
               <button type="button" onClick={() => onSelect(m.id)} aria-pressed={m.id === selected}
-                aria-label={`${m.name}: ${tokens(m.context)} tokens`}
-                className="group flex w-full flex-col gap-1 rounded-md px-1 py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-accent">
-                <span className="flex justify-between gap-3 text-xs"><span className="font-semibold text-foreground">{m.name}</span><span className="tabular-nums text-muted-foreground">{tokens(m.context)}</span></span>
+                className="flex min-h-11 w-full flex-col justify-center gap-1 rounded-md px-1 py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-accent pointer-fine:min-h-8">
+                <span className="flex justify-between gap-3 text-xs"><span className="font-semibold text-foreground">{m.name}</span>{" "}<span className="tabular-nums text-muted-foreground">{tokens(m.context)} tokens</span></span>
                 <svg width={bar} height="8" aria-hidden="true" className={m.open ? "labs-viz__b" : "labs-viz__a"}>
                   <rect x="0" y="0" width={(bar * m.context) / max} height="8" rx="4" className="labs-viz__bar" />
                 </svg>
@@ -194,7 +208,7 @@ function ContextBars({ shown, selected, onSelect }: { shown: Model[]; selected: 
   );
 }
 
-function ModelCard({ m, onSelect }: { m: Model; onSelect: (id: string) => void }) {
+function ModelCard({ m, models, onSelect }: { m: Model; models: Model[]; onSelect: (id: string) => void }) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card lg:sticky lg:top-20" aria-labelledby="mx-card-title" aria-live="polite">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -205,7 +219,7 @@ function ModelCard({ m, onSelect }: { m: Model; onSelect: (id: string) => void }
         <label className="flex flex-col gap-1">
           <span className={fieldClass.label}>Model</span>
           <select className={fieldClass.select} value={m.id} onChange={(e) => onSelect(e.target.value)}>
-            {MODELS.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            {models.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
           </select>
         </label>
       </div>

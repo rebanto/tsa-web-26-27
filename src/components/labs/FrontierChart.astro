@@ -1,29 +1,23 @@
 ---
 // cspell:ignore dellacqua
-/**
- * The "jagged frontier" result as three bars (dellacqua-jagged-frontier-2023):
- * change for consultants using GPT-4 vs. not. One measure per bar, labelled.
- */
 import "../../labs/labs.css";
 const bars = [
-  { label: "More tasks finished (inside AI’s abilities)", value: 12.2 },
-  { label: "Faster (inside AI’s abilities)", value: 25.1 },
-  { label: "Correct answers (outside AI’s abilities)", value: -19 },
+  { label: "More tasks finished", value: 12.2 },
+  { label: "Faster completion", value: 25.1 },
 ];
 const max = 30;
 ---
 <figure class="labs-viz flex flex-col gap-3 rounded-xl bg-muted p-4 sm:p-5">
-  <figcaption class="text-sm font-semibold text-foreground">With GPT-4 vs. without, 758 consultants</figcaption>
+  <figcaption class="text-sm font-semibold text-foreground">Using GPT-4 on tasks within its abilities</figcaption>
   <ul class="flex flex-col gap-3">
     {bars.map((b) => (
       <li class="flex flex-col gap-1">
-        <span class="flex justify-between gap-3 text-sm"><span class="text-foreground">{b.label}</span><b class="tabular-nums text-foreground">{b.value > 0 ? "+" : "−"}{Math.abs(b.value)}%</b></span>
-        <span class="relative h-3" aria-hidden="true">
-          <span class="absolute inset-y-[-3px] left-1/2 w-px bg-border"></span>
-          <svg class={`absolute h-3 ${b.value > 0 ? "labs-viz__a" : "labs-viz__b"}`} style={b.value > 0 ? `left:50%;width:${(b.value / max) * 50}%` : `left:${50 - (Math.abs(b.value) / max) * 50}%;width:${(Math.abs(b.value) / max) * 50}%`} viewBox="0 0 10 10" preserveAspectRatio="none"><rect width="10" height="10" class="labs-viz__bar" /></svg>
+        <span class="flex justify-between gap-3 text-sm"><span class="text-foreground">{b.label}</span><b class="tabular-nums text-foreground">+{b.value}%</b></span>
+        <span class="h-3" aria-hidden="true">
+          <svg class="labs-viz__a h-3" style={`width:${(b.value / max) * 100}%`} viewBox="0 0 10 10" preserveAspectRatio="none"><rect width="10" height="10" class="labs-viz__bar" /></svg>
         </span>
       </li>
     ))}
   </ul>
-  <p class="text-xs text-muted-foreground">Right of the line helps, left of it hurts. “Correct answers” is how much less likely people using AI were to get the outside task right.</p>
+  <p class="border-t border-border pt-3 text-sm text-foreground">On the task outside its abilities, the share of correct answers dropped <b>19 percentage points</b>.</p>
 </figure>
