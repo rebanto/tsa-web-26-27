@@ -1,0 +1,133 @@
+---
+/**
+ * Model Explorer: a dated snapshot of 16 current models from Artificial
+ * Analysis, charted in the browser. The table below the island is the
+ * no-JavaScript and screen-reader view of the same numbers.
+ */
+// cspell:ignore xhigh
+import Base from "../../layouts/Base.astro";
+import ModelExplorer from "../../labs/models/ModelExplorer";
+import { BENCHMARKS, CHECKED_ON, INDEX_VERSION, MODELS, sourceId, top } from "../../labs/models/data";
+import { pageRefs } from "../../labs/refs";
+import Cite from "../../components/labs/Cite.astro";
+import LabSources from "../../components/labs/LabSources.astro";
+import Related from "../../components/labs/Related.astro";
+import { textClass } from "../../components/puzzles/fields";
+
+const refs = pageRefs(["aa-intelligence-methodology", "aa-api-performance", ...MODELS.map(sourceId)]);
+const money = (n: number) => `$${n.toFixed(2)}`;
+const tokens = (n: number) => (n >= 1_000_000 ? `${n / 1_000_000}M` : `${n / 1000}k`);
+const open = MODELS.filter((m) => m.open).length;
+const best = MODELS.toSorted((a, b) => top(b).index - top(a).index)[0]!;
+const bestOpen = MODELS.filter((m) => m.open).toSorted((a, b) => top(b).index - top(a).index)[0]!;
+const cheapest = Math.min(...MODELS.map((m) => m.input));
+const priciest = Math.max(...MODELS.map((m) => m.input));
+const groups = [...new Set(BENCHMARKS.map((b) => b.group))];
+const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
+---
+<Base title="Model Explorer" description="Compare 16 current AI models on test score, price, speed and context, from a dated Artificial Analysis snapshot."
+  runningHead={{ full: "Labs · Model Explorer", short: "Model Explorer" }}>
+  <div data-ui class="flex flex-col gap-12 sm:gap-16">
+    <header class="flex flex-col gap-4">
+      <a href="/labs/" class="text-sm font-semibold text-muted-foreground no-underline hover:text-foreground">Labs</a>
+      <h1 class={textClass.pageTitle}>Model Explorer</h1>
+      <p class={textClass.lead}>Which AI model should you use? Compare {MODELS.length} current models on score, price, speed and context. Then pick for your task.</p>
+      <p class={textClass.meta}>Artificial Analysis snapshot from <time datetime={CHECKED_ON}>Nov 27, 2026</time>. The linked pages show live measurements, which can differ from this snapshot.</p>
+    </header>
+
+    <section aria-label="At a glance">
+      <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class={tile}><dt class={textClass.statLabel}>Models</dt><dd class={textClass.stat}>{MODELS.length}</dd></div>
+        <div class={tile}><dt class={textClass.statLabel}>Open weights</dt><dd class={textClass.stat}>{open}</dd></div>
+        <div class={tile}><dt class={textClass.statLabel}>Top score · {best.name}</dt><dd class={textClass.stat}>{top(best).index}</dd></div>
+        <div class={tile}><dt class={textClass.statLabel}>Input price range</dt><dd class={textClass.stat}>{money(cheapest)}–{money(priciest)}</dd></div>
+      </dl>
+    </section>
+
+    <section class="flex flex-col gap-4" aria-labelledby="mx-charts-title">
+      <div class="flex flex-col gap-1">
+        <h2 id="mx-charts-title" class={textClass.block}>See the trade-offs</h2>
+        <p class={textClass.meta}>Tap a point to see its details. On a keyboard, Tab to a chart, then use the arrow keys.</p>
+      </div>
+      <ModelExplorer client:load />
+    </section>
+
+    <section class="flex flex-col gap-4" aria-labelledby="mx-score-title">
+      <div class="flex max-w-[42rem] flex-col gap-2">
+        <h2 id="mx-score-title" class={textClass.block}>What the score measures</h2>
+        <p class="text-base text-foreground">
+          The score is the Artificial Analysis Intelligence Index {INDEX_VERSION}. It averages nine tests in four equal groups. It is mostly text and English. Images, speech and other languages are tested separately.<Cite refs={refs} id="aa-intelligence-methodology" />
+        </p>
+        <p class="text-base text-foreground">A test is a fixed set of tasks. It tells you how a model did on those tasks, not on yours.</p>
+      </div>
+      <div class="flex flex-col gap-6">
+        {groups.map((g) => (
+          <div class="flex flex-col gap-2">
+            <h3 class="text-base font-semibold text-foreground">{g} <span class="font-normal text-muted-foreground">· 25%</span></h3>
+            <ul class="flex flex-col border-t border-border">
+              {BENCHMARKS.filter((b) => b.group === g).map((b) => (
+                <li class="grid gap-1 border-b border-border py-3 text-sm sm:grid-cols-[12rem_1fr_1fr] sm:gap-4">
+                  <span class="font-semibold text-foreground">{b.name} <span class="font-normal tabular-nums text-muted-foreground">{b.weight}%</span></span>
+                  <span class="text-foreground"><span class="text-muted-foreground">Measures: </span>{b.does}</span>
+                  <span class="text-foreground"><span class="text-muted-foreground">Doesn’t show: </span>{b.not}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-4" aria-labelledby="mx-table-title">
+      <div class="flex flex-col gap-1">
+        <h2 id="mx-table-title" class={textClass.block}>All the numbers</h2>
+        <p class={textClass.meta}>Each model at its highest-scoring setting. Prices are US dollars per 1M tokens on the maker’s own API; other providers can charge differently.</p>
+      </div>
+      <div class="overflow-x-auto rounded-xl bg-card shadow-card">
+        <table class="w-full text-xs sm:text-sm">
+          <caption class="sr-only">Model snapshot, checked {CHECKED_ON}</caption>
+          <thead>
+            <tr class="border-b border-border text-left text-muted-foreground">
+              <th scope="col" class="px-3 py-3 font-semibold sm:px-4">Model</th>
+              <th scope="col" class="hidden px-2 py-3 font-semibold sm:table-cell">Weights</th>
+              <th scope="col" class="hidden px-2 py-3 font-semibold sm:table-cell">Released</th>
+              <th scope="col" class="px-2 py-3 text-right font-semibold">Score</th>
+              <th scope="col" class="px-2 py-3 text-right font-semibold">Input</th>
+              <th scope="col" class="hidden px-2 py-3 text-right font-semibold sm:table-cell">Output</th>
+              <th scope="col" class="px-2 py-3 text-right font-semibold">Min/task</th>
+              <th scope="col" class="px-2 py-3 text-right font-semibold">Context</th>
+              <th scope="col" class="px-4 py-3 text-right font-semibold">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MODELS.map((m) => (
+              <tr class="border-b border-border last:border-0">
+                <th scope="row" class="px-3 py-3 text-left font-semibold text-foreground sm:px-4">{m.name}<span class="block text-xs font-normal text-muted-foreground">{m.maker}{top(m).level !== "default" && ` · ${top(m).level} effort`}</span></th>
+                <td class="hidden px-2 py-3 sm:table-cell">{m.open ? "Open" : "Closed"}</td>
+                <td class="hidden px-2 py-3 tabular-nums sm:table-cell">{m.released}</td>
+                <td class="px-2 py-3 text-right tabular-nums">{top(m).index}</td>
+                <td class="px-2 py-3 text-right tabular-nums">{money(m.input)}</td>
+                <td class="hidden px-2 py-3 text-right tabular-nums sm:table-cell">{money(m.output)}</td>
+                <td class="px-2 py-3 text-right tabular-nums">{top(m).minutes}</td>
+                <td class="px-2 py-3 text-right tabular-nums">{tokens(m.context)}</td>
+                <td class="px-4 py-3 text-right"><Cite refs={refs} id={sourceId(m)} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="flex max-w-[42rem] flex-col gap-3" aria-labelledby="mx-read-title">
+      <h2 id="mx-read-title" class={textClass.block}>Read it like a scientist</h2>
+      <ul class="flex list-disc flex-col gap-2 pl-5 text-base text-foreground">
+        <li>The top open-weights model, {bestOpen.name}, scores {top(bestOpen).index}. The top closed model scores {top(best).index}.</li>
+        <li>“Minutes per task” is estimated from output length and speed across the tests. “First token” is the wait before the answer starts, including thinking time.<Cite refs={refs} id="aa-api-performance" /></li>
+        <li>Artificial Analysis says the index may not apply directly to every use case.<Cite refs={refs} id="aa-intelligence-methodology" /> Test your pick on three examples of your own work.</li>
+      </ul>
+    </section>
+
+    <Related ids={["t7-compare-models", "f4-context-window", "t1-tool-guide", "f11-error-types"]} />
+    <LabSources refs={refs} />
+  </div>
+</Base>
