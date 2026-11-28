@@ -2,7 +2,6 @@
 import type { ComponentProps } from "astro/types";
 import LessonStep from "../lesson/LessonStep.astro";
 import LessonSteps from "../lesson/LessonSteps.astro";
-import { PredictChoice } from "../lesson/PredictChoice";
 import { lessonSteps } from "./lesson-parts";
 import "../../styles/short-lesson.css";
 import "../../styles/short-experiment.css";
@@ -19,8 +18,6 @@ const [hook, learn, example, practice, hints] = lessonSteps((await Astro.slots.r
 if (!hook || !learn || !example || !practice?.figure || !hints) {
   throw new Error(`${lesson.id} needs a hook, lesson, worked example, experiment and check hints.`);
 }
-const choices = lesson.predictChoices;
-const prediction = lesson.predict;
 const captionId = `${lesson.id}-figure`;
 ---
 
@@ -29,19 +26,8 @@ const captionId = `${lesson.id}-figure`;
     <LessonStep title={learn.title!} kind="learn" short="Learn" html={learn.before} />
     <LessonStep title={example.title!} kind="example" short="See an example" html={example.before} />
     <LessonStep title={practice.title!} kind="try" short="Try the demo">
-      {prediction && (
-        <div class="mx-auto grid w-full max-w-[42rem] gap-4" data-ui>
-          {choices?.length ? (
-            <PredictChoice client:visible lessonId={lesson.id} question={prediction} {choices} confirmChoice appearance="lesson" />
-          ) : <p class="font-semibold">{prediction}</p>}
-        </div>
-      )}
       <div class="prose mx-auto w-full max-w-[42rem]" set:html={practice.before} />
-      <div
-        class="grid min-w-0 gap-5"
-        data-guided-figure={prediction && choices?.length ? lesson.id : undefined}
-        data-choice-count={prediction ? choices?.length : undefined}
-      >
+      <div class="grid min-w-0 gap-5">
         <figure
           class:list={["mx-auto my-0 grid w-full min-w-0 grid-cols-1 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]}
           aria-labelledby={captionId}
@@ -61,10 +47,6 @@ const captionId = `${lesson.id}-figure`;
 </div>
 
 <style is:global>
-  @media (scripting: enabled) {
-    [data-guided-figure]:not([data-predicted]) { display: none; }
-  }
-
   body:has(.guided-short) .running-head nav { padding-block: 0; }
   body:has(.guided-short) .running-head nav a { min-height: var(--tap); }
 
@@ -89,7 +71,6 @@ const captionId = `${lesson.id}-figure`;
   .guided-short [data-lsteps-bar] {
     background: var(--background);
   }
-  .guided-short .predict__choice input[type="radio"] { inline-size: 1.5rem; block-size: 1.5rem; }
   .guided-short .short-demo .button:disabled { color: var(--muted-foreground); }
 
   .guided-short .prose table {
@@ -124,20 +105,3 @@ const captionId = `${lesson.id}-figure`;
     .guided-short .source-note__toggle:checked ~ .source-note__body { display: block; }
   }
 </style>
-
-<script>
-  import { readPrediction } from "../lesson/PredictChoice";
-
-  function revealFigures() {
-    for (const figure of document.querySelectorAll<HTMLElement>("[data-guided-figure]:not([data-predicted])")) {
-      const choice = readPrediction(figure.dataset.guidedFigure!);
-      if (choice !== null && Number.isInteger(choice) && choice >= 0 && choice < Number(figure.dataset.choiceCount)) {
-        figure.setAttribute("data-predicted", "");
-      }
-    }
-  }
-
-  revealFigures();
-  document.addEventListener("astro:page-load", revealFigures);
-  document.addEventListener("syw:predicted", revealFigures);
-</script>

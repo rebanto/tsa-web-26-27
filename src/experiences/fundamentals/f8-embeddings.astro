@@ -27,27 +27,9 @@ const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
     }
   ]
 };
-const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
-  "prompt": "Add the sentence “A finch can swim.” Does robin still match finch exactly?",
-  "options": [
-    {
-      "label": "Yes, because finch is spelled the same",
-      "feedback": "Spelling never enters the math. Only the counts of nearby words do."
-    },
-    {
-      "label": "No, finch now has a count for swim that robin lacks",
-      "correct": true,
-      "feedback": "finch’s row becomes a 2, can 2, fly 1, swim 1. The directions differ, so the cosine drops to about 0.91."
-    },
-    {
-      "label": "No, finch now matches fish exactly",
-      "feedback": "finch still has fly in its row, and fish doesn’t. They’re closer, but not a match."
-    }
-  ]
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="use nearby words to explain why two vector representations are similar" hook="How could a computer tell that two words have something in common?">
+<GuidedFundamentals {...Astro.props} {worked} goal="use nearby words to explain why two vector representations are similar" hook="How could a computer tell that two words have something in common?">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <F8Embeddings slot="figure" client:load lessonId={Astro.props.lesson.id} />
+  <F8Embeddings slot="figure" client:load />
 </GuidedFundamentals>

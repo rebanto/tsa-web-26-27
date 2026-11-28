@@ -37,27 +37,9 @@ const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
     }
   ]
 };
-const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
-  "prompt": "Two words get weights 0.5 and 0.5. Their values are +6 and −2. What does attention mix in?",
-  "options": [
-    {
-      "label": "+4",
-      "feedback": "That adds the values without their weights. Multiply each by 0.5 first, then add."
-    },
-    {
-      "label": "+2",
-      "correct": true,
-      "feedback": "0.5 × 6 = 3 and 0.5 × (−2) = −1. Add them: 3 − 1 = 2."
-    },
-    {
-      "label": "+3",
-      "feedback": "That’s only the first word’s share. Add the second word’s share too: 0.5 × (−2) = −1."
-    }
-  ]
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="turn attention scores into weights and use them to mix values" hook="Follow what happens between a word looking for information and the information it receives." wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="turn attention scores into weights and use them to mix values" hook="Follow what happens between a word looking for information and the information it receives." wideFigure>
   <WorkedFlow slot="visual" labels={["Score a match", "Share weight", "Mix values"]} caption="The query and key set the score. Softmax turns scores into weights for the values." />
   <slot />
   <F22Attention slot="figure" client:visible />

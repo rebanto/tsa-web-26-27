@@ -67,27 +67,9 @@ const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
     }
   ]
 };
-const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
-  "prompt": "Made-up example: a model has written “The cat sat on the” and picks “ mat”. What does it score next?",
-  "options": [
-    {
-      "label": "The same piece again, since the input didn’t change",
-      "feedback": "The input did change: “ mat” was added to it. Each pick feeds back in."
-    },
-    {
-      "label": "Nothing. A model picks a whole reply at once",
-      "feedback": "Models write one piece at a time. After each pick, they score the next piece."
-    },
-    {
-      "label": "The piece after “The cat sat on the mat”",
-      "correct": true,
-      "feedback": "The picked piece joins the input, so the next scores use all of the text so far."
-    }
-  ]
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="follow how a model splits text and writes a reply one piece at a time" hook="Zoom in on the pieces a model uses to write a sentence." {panels} predictionStep="try-more" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="follow how a model splits text and writes a reply one piece at a time" hook="Zoom in on the pieces a model uses to write a sentence." {panels} wideFigure>
   <WorkedFlow slot="visual" labels={["Split text", "Assign IDs", "Predict"]} caption="Token pieces become IDs. A predicted piece joins the input for the next prediction." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="worked" set:html={stepHtml(steps, "Follow one piece of text")} />

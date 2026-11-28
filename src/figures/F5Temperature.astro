@@ -13,10 +13,6 @@ import { F5_PROMPTS, showTemperature, temperatureView } from "./f5-temperature";
 import { percent, showToken } from "./NextTokenFanFormat";
 import "../styles/temperature.css";
 
-interface Props {
-  lessonId: string;
-}
-const { lessonId } = Astro.props;
 const panels = F5_PROMPTS.map(({ id, label }) => {
   const scan = recordedTemperatureScan(id);
   const sampleTemperatures = [...new Set(scan.samples.map((s) => s.temperature))];
@@ -38,7 +34,7 @@ const panels = F5_PROMPTS.map(({ id, label }) => {
   {panels.map(({ id, scan, view, sampleTemperatures }) => (
     <section class="temp-fig__panel" data-panel={id} aria-label={`Recording: ${scan.prompt}`}>
       <ProvenanceCard output={scan} showPrompt hideOutput>
-        <F5TemperatureDemo client:visible lessonId={lessonId} {...view} />
+        <F5TemperatureDemo client:visible {...view} />
 
         <details class="disclosure temp-fig__more">
           <summary>All recorded numbers as a table</summary>

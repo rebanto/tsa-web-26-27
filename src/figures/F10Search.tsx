@@ -1,5 +1,4 @@
 import { useState, type KeyboardEvent } from "react";
-import { usePrediction } from "../components/lesson/PredictChoice";
 import {
   ALGORITHMS, GREEDY_TRAP, MAZE_COLUMNS, MAZE_ROWS, STARTER_MAZE,
   coordinates, finishSearch, raceSearches, startSearch, stepSearch,
@@ -50,9 +49,7 @@ function RaceTable({ race }: { race: Record<Algorithm, SearchState> }) {
   );
 }
 
-export function F10Search({ lessonId }: { lessonId: string }) {
-  const prediction = usePrediction(lessonId);
-  const locked = !ALGORITHMS.some((_, index) => prediction === index);
+export function F10Search() {
   const [maze, setMaze] = useState(STARTER_MAZE);
   const [algorithm, setAlgorithm] = useState<Algorithm>("bfs");
   const [search, setSearch] = useState(() => startSearch(STARTER_MAZE));
@@ -82,7 +79,7 @@ export function F10Search({ lessonId }: { lessonId: string }) {
   }
 
   function edit(cell: number) {
-    if (locked || !racedStarter) return;
+    if (!racedStarter) return;
     if (cell === maze.start || cell === maze.goal) {
       setEditMessage("Pick a square away from the start and goal.");
       return;
@@ -150,7 +147,7 @@ export function F10Search({ lessonId }: { lessonId: string }) {
                 data-state={state}
                 data-next={next?.cell === cell || undefined}
                 aria-label={`${square(cell)}, ${label}${state === label ? "" : `, ${state}`}`}
-                aria-disabled={locked || !racedStarter}
+                aria-disabled={!racedStarter}
                 tabIndex={focusedCell === cell ? 0 : -1}
                 onFocus={() => setFocusedCell(cell)}
                 onKeyDown={(event) => moveFocus(event, cell)}
@@ -185,23 +182,23 @@ export function F10Search({ lessonId }: { lessonId: string }) {
         <div className="search-controls">
           <label className="search-select">
             <span>Search strategy</span>
-            <select value={algorithm} disabled={locked} onChange={(event) => select(event.target.value as Algorithm)}>
+            <select value={algorithm} onChange={(event) => select(event.target.value as Algorithm)}>
               {ALGORITHMS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>
           <p>{strategy.rule}</p>
           <div className="search-actions">
-            <button className="button" type="button" aria-disabled={locked || finished} onClick={() => {
-              if (locked || finished) return;
+            <button className="button" type="button" aria-disabled={finished} onClick={() => {
+              if (finished) return;
               setEditMessage("");
               setSearch(stepSearch(maze, algorithm, search));
             }}>Step</button>
-            <button className="button" type="button" aria-disabled={locked || finished} onClick={() => {
-              if (locked || finished) return;
+            <button className="button" type="button" aria-disabled={finished} onClick={() => {
+              if (finished) return;
               setEditMessage("");
               setSearch(finishSearch(maze, algorithm, search));
             }}>Run to goal</button>
-            <button className="button" type="button" disabled={locked} onClick={() => reset(maze)}>Reset search</button>
+            <button className="button" type="button" onClick={() => reset(maze)}>Reset search</button>
           </div>
           <div className="search-readout" role="status">
             <p><strong>Explored {search.explored.size}</strong> · Frontier {search.frontier.length}
@@ -209,14 +206,14 @@ export function F10Search({ lessonId }: { lessonId: string }) {
               {search.status === "blocked" && <> · No path to goal</>}
             </p>
             {editMessage && <p>{editMessage}</p>}
-            {next && !locked && (
+            {next && (
               <p>Next is {square(next.cell)}.
                 {algorithm !== "greedy" && <> {next.steps} moves from start.</>}
                 {(algorithm === "greedy" || algorithm === "astar") && <> Estimated {next.estimate} moves left.</>}
               </p>
             )}
           </div>
-          {next && !locked && search.status === "searching" && (
+          {next && search.status === "searching" && (
             <details className="disclosure">
               <summary>Frontier order</summary>
               <ol className="search-frontier">
@@ -228,7 +225,7 @@ export function F10Search({ lessonId }: { lessonId: string }) {
               </ol>
             </details>
           )}
-          <button className="button" data-variant="primary" type="button" disabled={locked} onClick={compare}>Compare all four</button>
+          <button className="button" data-variant="primary" type="button" onClick={compare}>Compare all four</button>
         </div>
       </div>
 

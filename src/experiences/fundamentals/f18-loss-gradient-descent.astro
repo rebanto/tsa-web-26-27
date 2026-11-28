@@ -14,17 +14,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "Subtract 0.01 × (−16) from 1. The new weight is 1.16.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "Use the same made-up point (2, 6) with weight 3 and rate 0.01. Where does the next update put the weight?",
-  options: [
-    { label: "Above 3", feedback: "The prediction already equals 6. A zero gap gives a slope of zero." },
-    { label: "At 3", feedback: "The slope is 2 × 2 × (6 − 6) = 0, so the update subtracts zero.", correct: true },
-    { label: "Below 3", feedback: "The update subtracts the slope times the rate. The slope here is zero." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="work out one downhill step and explain why it can stop in a higher valley" hook="Imagine walking downhill with only the ground at your feet to guide you.">
+<GuidedFundamentals {...Astro.props} {worked} goal="work out one downhill step and explain why it can stop in a higher valley" hook="Imagine walking downhill with only the ground at your feet to guide you.">
   <slot />
   <F18Loss slot="figure" client:visible />
 </GuidedFundamentals>

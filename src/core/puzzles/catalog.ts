@@ -865,7 +865,7 @@ const entries: Puzzle[] = [
   {
     id: "follow-two-branches", type: "trace-steps", title: "Follow two branches", rating: 1000, par: 50,
     prompt: "What does this decision tree predict at 12:00?",
-    context: "Made-up tree. At or before hour 10.5, the final group has 3 Quiet and 0 Busy records. After hour 10.5, ask one more question. At or before hour 12.5, the final group has 1 Quiet and 2 Busy. After hour 12.5, the final group has 2 Quiet and 0 Busy.",
+    context: "A made-up tree that labels an hour Quiet or Busy. Start at Q1 and follow the arrows.\n\nQ1: is the hour ≤ 10.5?\n  Yes → 3 Quiet, 0 Busy\n  No  → Q2: is the hour ≤ 12.5?\n        Yes → 1 Quiet, 2 Busy\n        No  → 2 Quiet, 0 Busy\n\nEach arrow ends in a final group. The tree predicts whichever label has more votes in the group you land in.",
     interaction: choose("Quiet, by a vote of 3 to 0", "Busy, by a vote of 2 to 1", "Quiet, by a vote of 2 to 0", "Quiet, by a vote of 6 to 2"),
     solution: pick(1),
     explanation: "Hour 12 exceeds 10.5 but is at or below 12.5. Only the votes in that final group count.",

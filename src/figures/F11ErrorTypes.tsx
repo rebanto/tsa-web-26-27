@@ -13,7 +13,6 @@
  * alternative for the score strip.
  */
 import { useId, useMemo, useState, type ReactNode } from "react";
-import { usePrediction } from "../components/lesson/PredictChoice";
 import {
   DEFAULT_CUTOFF, FEED_SIZES, HELD_BACK, HELD_BACK_CASES, HONEST_REPORT, JOBS, SORT_ORDER, TRAINING,
   TRAINING_REPORT, alwaysNormal, cellOf, cutoffsMeeting, feed, leakReport, pct, right, table, total,
@@ -138,9 +137,7 @@ function Headline({ c, children }: { c: Case; children?: ReactNode }) {
 // ---------------------------------------------------------------------------
 
 
-export function F11Sort({ lessonId }: { lessonId: string }) {
-  const prediction = usePrediction(lessonId);
-  const locked = prediction === null;
+export function F11Sort() {
   const [sorted, setSorted] = useState(0);
   const [miss, setMiss] = useState<Cell | null>(null);
   const [lit, setLit] = useState<Cell | null>(null);
@@ -165,7 +162,7 @@ export function F11Sort({ lessonId }: { lessonId: string }) {
   const mistakes = SORT_ORDER.filter((c) => isMistake(cellOf(c, DEFAULT_CUTOFF)));
 
   return (
-    <div className="f11-sort" data-locked={locked || undefined}>
+    <div className="f11-sort">
       <p className="f11-note">{SAMPLE_NOTE}</p>
       <div className="f11-sort__layout">
         <div className="f11-sort__card">
@@ -198,14 +195,12 @@ export function F11Sort({ lessonId }: { lessonId: string }) {
             counts={done ? HONEST_REPORT : counts}
             caption={`Held-back headlines sorted so far: ${sorted} of ${SORT_ORDER.length}`}
             onPick={done ? undefined : pick}
-            disabled={locked}
             named={done ? undefined : named}
             lit={done ? null : lit}
           />
         </div>
       </div>
-      {locked && <a className="button f11-unlock" href="#step-predict-title">Make a prediction to start sorting</a>}
-      {!locked && !done && (
+      {!done && (
         <div className="f11-actions">
           {sorted >= 4 && (
             <button type="button" className="button" onClick={() => { setSorted(SORT_ORDER.length); setMiss(null); }}>

@@ -27,27 +27,9 @@ const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
     }
   ]
 };
-const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
-  "prompt": "A ReLU neuron’s weighted sum is −0.5. What does it pass to the next layer?",
-  "options": [
-    {
-      "label": "−0.5",
-      "feedback": "That’s the sum with no activation. ReLU replaces negative numbers with 0."
-    },
-    {
-      "label": "0.5",
-      "feedback": "ReLU doesn’t flip the sign. It replaces negative numbers with 0."
-    },
-    {
-      "label": "0",
-      "correct": true,
-      "feedback": "ReLU replaces any negative sum with 0."
-    }
-  ]
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="trace numbers through layers and explain how activations can bend a boundary" hook="Watch what happens when one layer passes a negative number to the next." wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="trace numbers through layers and explain how activations can bend a boundary" hook="Watch what happens when one layer passes a negative number to the next." wideFigure>
   <slot />
   <F17Layers slot="figure" client:visible />
 </GuidedFundamentals>

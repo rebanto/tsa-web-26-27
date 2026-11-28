@@ -1,16 +1,14 @@
 import { useState, type ComponentType } from "react";
-import { useValidPrediction } from "../components/lesson/PredictChoice";
 import {
   BOOKS, BOOTH_HOURS, SEEDLINGS, fitLine, growTree, logisticPrediction, nearestVote, treePath,
   type Point, type Tree,
 } from "./supervised-learning";
 
-type DemoProps = { locked: boolean };
 const format = (value: number) => Number(value.toFixed(2)).toString();
 const genre = ["Mystery", "Adventure"];
 const crowd = ["Quiet", "Busy"];
 
-function LogisticDemo({ locked }: DemoProps) {
+function LogisticDemo() {
   const [minutes, setMinutes] = useState(2);
   const { score, probability, label } = logisticPrediction(minutes);
   const rise = minutes > 0 ? 100 * (probability - logisticPrediction(minutes - 1).probability) : null;
@@ -19,7 +17,7 @@ function LogisticDemo({ locked }: DemoProps) {
       <p>Made-up model of whether a visitor stays for a booth demo.</p>
       <label className="slider">
         Minutes already spent at the booth
-        <input type="range" min={0} max={6} value={minutes} disabled={locked}
+        <input type="range" min={0} max={6} value={minutes}
           aria-valuetext={`${minutes} minutes`} onChange={(event) => setMinutes(event.currentTarget.valueAsNumber)} />
       </label>
       <p role="status">
@@ -43,7 +41,7 @@ function TreeBranch({ tree }: { tree: Tree }) {
   );
 }
 
-function TreeDemo({ locked }: DemoProps) {
+function TreeDemo() {
   const [depth, setDepth] = useState(1);
   const tree = growTree(BOOTH_HOURS, depth);
   const query = 15;
@@ -51,7 +49,7 @@ function TreeDemo({ locked }: DemoProps) {
   return (
     <>
       <p>Made-up booth records in 24-hour time. Quiet at 9, 10, 11 and 14. Busy at 12 and 13.</p>
-      <button className="button" type="button" disabled={locked} onClick={() => setDepth(depth === 1 ? 2 : 1)}>
+      <button className="button" type="button" onClick={() => setDepth(depth === 1 ? 2 : 1)}>
         {depth === 1 ? "Allow a second split" : "Return to one split"}
       </button>
       <TreeBranch tree={tree} />
@@ -63,7 +61,7 @@ function TreeDemo({ locked }: DemoProps) {
   );
 }
 
-function NeighborsDemo({ locked }: DemoProps) {
+function NeighborsDemo() {
   const [k, setK] = useState(1);
   const { ranked, positive, negative, label } = nearestVote(BOOKS, 100, k);
   return (
@@ -71,7 +69,7 @@ function NeighborsDemo({ locked }: DemoProps) {
       <p>Classify a 100-page book by length. These five examples are made up.</p>
       <label className="field">
         <span className="field__label">Number of neighbors</span>
-        <select disabled={locked} value={k} onChange={(event) => setK(Number(event.currentTarget.value))}>
+        <select value={k} onChange={(event) => setK(Number(event.currentTarget.value))}>
           <option value={1}>1 neighbor</option>
           <option value={3}>3 neighbors</option>
           <option value={5}>5 neighbors</option>
@@ -137,7 +135,7 @@ function LinePlot({ points, line }: { points: readonly Point[]; line: ReturnType
   );
 }
 
-function LinearDemo({ locked }: DemoProps) {
+function LinearDemo() {
   const [lastHeight, setLastHeight] = useState(8);
   const points = SEEDLINGS.map((point) => point.x === 6 ? { ...point, y: lastHeight } : point);
   const line = fitLine(points);
@@ -146,7 +144,7 @@ function LinearDemo({ locked }: DemoProps) {
       <p>Four made-up measurements of one seedling.</p>
       <label className="slider">
         Day 6 height
-        <input type="range" min={4} max={12} value={lastHeight} disabled={locked}
+        <input type="range" min={4} max={12} value={lastHeight}
           aria-valuetext={`${lastHeight} cm`} onChange={(event) => setLastHeight(event.currentTarget.valueAsNumber)} />
       </label>
       <p role="status">Day 6 height {lastHeight} cm · <strong>Line rises {format(line.slope)} cm per day</strong>
@@ -156,7 +154,7 @@ function LinearDemo({ locked }: DemoProps) {
   );
 }
 
-function RidgeDemo({ locked }: DemoProps) {
+function RidgeDemo() {
   const [penalty, setPenalty] = useState(0);
   const line = fitLine(SEEDLINGS, penalty);
   return (
@@ -164,7 +162,7 @@ function RidgeDemo({ locked }: DemoProps) {
       <p>The same four made-up seedling measurements.</p>
       <label className="slider">
         Penalty strength
-        <input type="range" min={0} max={40} step={5} value={penalty} disabled={locked}
+        <input type="range" min={0} max={40} step={5} value={penalty}
           onChange={(event) => setPenalty(event.currentTarget.valueAsNumber)} />
       </label>
       <p role="status">Strength {penalty} · <strong>Line rises {format(line.slope)} cm per day</strong>
@@ -174,7 +172,7 @@ function RidgeDemo({ locked }: DemoProps) {
   );
 }
 
-const demos: Record<string, ComponentType<DemoProps>> = {
+const demos: Record<string, ComponentType> = {
   "f12-linear-regression": LinearDemo,
   "f13-logistic-regression": LogisticDemo,
   "f14-decision-trees": TreeDemo,
@@ -182,14 +180,12 @@ const demos: Record<string, ComponentType<DemoProps>> = {
   "f16-regularization": RidgeDemo,
 };
 
-export function SupervisedDemo({ lessonId, choiceCount }: { lessonId: string; choiceCount: number }) {
-  const locked = useValidPrediction(lessonId, choiceCount) === null;
+export function SupervisedDemo({ lessonId }: { lessonId: string }) {
   const Demo = demos[lessonId];
   if (!Demo) throw new Error(`No supervised demo for ${lessonId}`);
   return (
     <>
-      {locked && <p><a href="#step-predict">Make a prediction</a> to change the example.</p>}
-      <Demo locked={locked} />
+      <Demo />
     </>
   );
 }

@@ -5,14 +5,13 @@
  * - AccountArea: XP (links to My profile) and the avatar, ringed by lessons
  *   done, which opens the account menu.
  * - SampleRibbon: shown only while the sample student is on view.
- * - SiteFooterControls: the "Outline AI-written examples" switch (in the account menu).
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Zap } from "lucide-react";
 import type { Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
 import { levelFor } from "../../core/levels";
-import { getClientStore, useDemoAccount, useHighlightAi, useProgressEvents } from "../../core/client-store";
+import { getClientStore, useDemoAccount, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { Button, buttonVariants } from "../ui/button";
 import { cn } from "@/lib/utils";
@@ -159,7 +158,6 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
               <dd className="font-display text-lg font-bold tabular-nums text-foreground" title={level.name}>{level.n}</dd>
             </div>
           </dl>
-          <div className="px-3 py-2"><SiteFooterControls /></div>
           <div className="mx-1 my-1 h-px bg-border" />
           {confirm ? <div className="flex flex-col gap-2 p-2">
             <p className="text-muted-foreground">{confirm === "demo" ? "This replaces your progress with the demo’s." : "This clears all progress in this browser."}</p>
@@ -199,25 +197,5 @@ export function SampleRibbon() {
         </button>
       </div>
     </div>
-  );
-}
-
-export function SiteFooterControls() {
-  const [highlightAi, setHighlight] = useHighlightAi();
-  return (
-    <label className="ai-switch inline-flex cursor-pointer items-center gap-3 text-sm">
-      <input
-        type="checkbox"
-        role="switch"
-        className="peer sr-only"
-        checked={highlightAi}
-        onChange={(e) => setHighlight(e.target.checked)}
-      />
-      <span
-        aria-hidden="true"
-        className="relative h-6 w-10 shrink-0 rounded-full bg-input transition-colors duration-[120ms] peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform after:duration-200 after:ease-out after:content-[''] peer-checked:after:translate-x-4"
-      />
-      <span>Outline AI-written examples</span>
-    </label>
   );
 }

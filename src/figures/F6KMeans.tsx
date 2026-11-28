@@ -1,5 +1,4 @@
 import { useId, useRef, useState } from "react";
-import { usePrediction } from "../components/lesson/PredictChoice";
 import { useMineProgressEvents } from "../core/client-store";
 import { groupName, PenguinPlot, PLOT_LIMIT, SpeciesLegend } from "./F6KMeansPlot";
 import { assign, millimeters, PENGUIN_POINTS, speciesCounts, squaredDistanceTotal, STARTS, update, type Point } from "./f6-k-means";
@@ -48,7 +47,6 @@ function Agreement({ groups, k, start }: { groups: readonly number[]; k: number;
 
 export function F6KMeans({ lessonId }: { lessonId: string }) {
   const id = useId();
-  const predicted = usePrediction(lessonId) !== null;
   const events = useMineProgressEvents();
   const [start, setStart] = useState(0);
   const [centers, setCenters] = useState(STARTS[0]!);
@@ -63,7 +61,7 @@ export function F6KMeans({ lessonId }: { lessonId: string }) {
   const [practiced, setPracticed] = useState(false);
   const billSlider = useRef<HTMLInputElement>(null);
 
-  const canPlace = predicted && phase === "place";
+  const canPlace = phase === "place";
   const result = groups && measureResult(groups, centers);
   const empty = result?.sizes.flatMap((size, i) => size === 0 ? [groupName(i)] : []) ?? [];
   const mayReveal = phase === "settled" && runs[0] !== undefined && runs[1] !== undefined;
@@ -145,12 +143,10 @@ export function F6KMeans({ lessonId }: { lessonId: string }) {
       )}
 
       <div className="k-means__actions">
-        {!predicted ? <a className="button" href="#step-predict-title">Make a prediction to begin</a> : (
-          <button className="button" data-variant="primary" type="button" onClick={phase === "settled" ? () => startRun(1 - start) : step}>
-            {phase === "settled" ? "Try another start" : phase === "update" ? "Update centers" : "Assign points"}
-          </button>
-        )}
-        {predicted && phase !== "settled" && <button className="button" type="button" onClick={() => startRun(start)}>Reset this start</button>}
+        <button className="button" data-variant="primary" type="button" onClick={phase === "settled" ? () => startRun(1 - start) : step}>
+          {phase === "settled" ? "Try another start" : phase === "update" ? "Update centers" : "Assign points"}
+        </button>
+        {phase !== "settled" && <button className="button" type="button" onClick={() => startRun(start)}>Reset this start</button>}
         {mayReveal && (
           <button className="button" type="button" aria-pressed={revealed} onClick={() => {
             setRevealed(!revealed);
@@ -160,7 +156,7 @@ export function F6KMeans({ lessonId }: { lessonId: string }) {
       </div>
 
       <p className="k-means__status" role="status">
-        {phase === "place" && (predicted ? "Move the starting centers or assign points as they are." : "Species names are hidden.")}
+        {phase === "place" && "Move the starting centers or assign points as they are."}
         {phase === "update" && (changed.size > 0 ? `${changed.size} ${changed.size === 1 ? "penguin" : "penguins"} switched groups (ringed on the plot).` : "Each penguin went to its nearest center.")}
         {phase === "assign" && "Each group with points now has its average as its center. The next Assign checks who switches."}
         {phase === "settled" && "0 penguins switched. The groups and centers have settled."}

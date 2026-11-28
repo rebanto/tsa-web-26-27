@@ -14,17 +14,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "The chance is below 50%, so the model predicts No.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "A made-up model starts at −4 and adds 2 per minute. At minute 3, which label does it predict with a 50% cutoff?",
-  options: [
-    { label: "Yes", feedback: "The score is −4 + 2 × 3 = +2. A positive score gives a chance above 50%.", correct: true },
-    { label: "No", feedback: "The starting score is negative, but three minutes add 6 before sigmoid." },
-    { label: "The label cannot be decided without the exact percentage", feedback: "A score above zero already tells you sigmoid returns more than 50%." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="turn a score into a chance and explain why equal score changes can move it differently" hook="When does an extra minute change the prediction most?">
+<GuidedFundamentals {...Astro.props} {worked} goal="turn a score into a chance and explain why equal score changes can move it differently" hook="When does an extra minute change the prediction most?">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
+  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} />
 </GuidedFundamentals>

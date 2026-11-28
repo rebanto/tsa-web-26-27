@@ -8,5 +8,5 @@ type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 
 <GuidedShortLesson {...Astro.props} goal="Apply a cutoff and distinguish a false alarm from a missed fault">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <F40Anomalies slot="figure" client:load lessonId={Astro.props.lesson.id} />
+  <F40Anomalies slot="figure" client:load />
 </GuidedShortLesson>

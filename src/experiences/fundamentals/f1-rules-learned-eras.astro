@@ -50,27 +50,9 @@ const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
     }
   ]
 };
-const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
-  "prompt": "Made-up example: a spelling checker flags “teh” because a programmer typed in a list of common typos and their fixes. Which kind is it?",
-  "options": [
-    {
-      "label": "A written rule",
-      "correct": true,
-      "feedback": "A person wrote the list. To change what it flags, someone edits the list."
-    },
-    {
-      "label": "Counted word pairs",
-      "feedback": "It doesn’t count which word follows which. It checks words against a list someone wrote."
-    },
-    {
-      "label": "Numbers learned from examples",
-      "feedback": "Nothing was trained. Its behavior comes from a list a person typed, not from example text."
-    }
-  ]
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="trace a reply to a written rule, a word count, or learned numbers" hook="What clues tell you where a reply came from?" {panels} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="trace a reply to a written rule, a word count, or learned numbers" hook="What clues tell you where a reply came from?" {panels} wideFigure>
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <StepDiagram slot="teach-visual" label="One message, three kinds of program" viewBox="0 0 340 256"
     desc="The message I am cold goes to three programs: a rule someone wrote, counts of word pairs, and numbers learned in training."

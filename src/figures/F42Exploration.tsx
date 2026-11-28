@@ -1,16 +1,14 @@
 import { useState } from "react";
-import { useValidPrediction } from "../components/lesson/PredictChoice";
 import { MACHINES, playBandit, PULLS } from "./f42-exploration";
 
-export function F42Exploration({ lessonId }: { lessonId: string }) {
-  const unlocked = useValidPrediction(lessonId, 2) !== null;
+export function F42Exploration() {
   const [choice, setChoice] = useState(0);
   const [rate, setRate] = useState<number | null>(null);
   const { machines, explorations, newWins } = playBandit((rate ?? 0) / 100, rate === null ? 0 : PULLS);
 
   return (
     <>
-      <fieldset className="experiment__controls" disabled={!unlocked} aria-label="Set the chance of exploring">
+      <fieldset className="experiment__controls" aria-label="Set the chance of exploring">
         <label>Exploration chance
           <select value={choice} onChange={(event) => setChoice(Number(event.target.value))}>
             {[0, 10, 30, 60, 100].map((value) => <option key={value} value={value}>{value}%</option>)}

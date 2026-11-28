@@ -155,13 +155,13 @@ const proseSteps = splitProse(prose);
                   ) : figure.component === "F4ContextWindow" ? (
                     <F4ContextWindow />
                   ) : figure.component === "F5Temperature" ? (
-                    <F5Temperature lessonId={lesson.id} />
+                    <F5Temperature />
                   ) : figure.component === "F10Search" ? (
-                    <F10Search client:visible lessonId={lesson.id} />
+                    <F10Search client:visible />
                   ) : figure.component === "F6KMeans" ? (
                     <F6KMeans client:load lessonId={lesson.id} />
                   ) : isSupervised ? (
-                    <SupervisedDemo client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
+                    <SupervisedDemo client:visible lessonId={lesson.id} />
                   ) : figure.component === "E5BiasCases" ? (
                     <E5BiasCases tokenLessonUrl={all.find((l) => l.mechanisms?.includes("tokens"))?.url} />
                   ) : figure.component === "E6Receipt" ? (
