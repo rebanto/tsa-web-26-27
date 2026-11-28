@@ -1,0 +1,23 @@
+---
+// cspell:ignore dellacqua
+import "../../labs/labs.css";
+const bars = [
+  { label: "More tasks finished", value: 12.2 },
+  { label: "Faster completion", value: 25.1 },
+];
+const max = 30;
+---
+<figure class="labs-viz flex flex-col gap-3 rounded-xl bg-muted p-4 sm:p-5">
+  <figcaption class="text-sm font-semibold text-foreground">Using GPT-4 on tasks within its abilities</figcaption>
+  <ul class="flex flex-col gap-3">
+    {bars.map((b) => (
+      <li class="flex flex-col gap-1">
+        <span class="flex justify-between gap-3 text-sm"><span class="text-foreground">{b.label}</span><b class="tabular-nums text-foreground">+{b.value}%</b></span>
+        <span class="h-3" aria-hidden="true">
+          <svg class="labs-viz__a h-3" style={`width:${(b.value / max) * 100}%`} viewBox="0 0 10 10" preserveAspectRatio="none"><rect width="10" height="10" class="labs-viz__bar" /></svg>
+        </span>
+      </li>
+    ))}
+  </ul>
+  <p class="border-t border-border pt-3 text-sm text-foreground">On the task outside its abilities, the share of correct answers dropped <b>19 percentage points</b>.</p>
+</figure>

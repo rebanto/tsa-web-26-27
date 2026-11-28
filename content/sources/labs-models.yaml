@@ -1,0 +1,225 @@
+# cspell:ignore Kimi xhigh SpaceXAI
+# Model Explorer (/labs/models/): one Artificial Analysis model page per model,
+# opened 2026-11-27 and read from the page's own summary. Values change; the
+# page shows the checked date next to every number.
+
+- id: aa-intelligence-methodology
+  kind: web
+  title: "Artificial Analysis Intelligence Benchmarking Methodology"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/methodology/intelligence-benchmarking
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27 (Intelligence Index v5.0.2). The index is a weighted average of four categories at 25% each: Knowledge Work (AA-Briefcase 15%, AutomationBench-AA 5%, GDP.pdf 5%), Coding (FrontierCode-AA 2.0 15%, Terminal-Bench 4.1 10%), Science (Terminal-Bench-Science 15%, CritPt v2 Hard Subset 10%) and General (AA-Omniscience 15%, HLE-Diamond 10%). The page calls it primarily text-based and English-language, says visual reasoning, speech and multilingual skill are benchmarked separately, and says it may not apply directly to every use case. Each evaluation description used on the page was read here."
+
+- id: aa-claude-fable-5-2
+  kind: web
+  title: "Claude Fable 5.2 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/claude-fable-5-2
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-11-09. Intelligence Index 65 (max) in 40.5 min per task, 62 (xhigh) in 24 min per task, 62 (high) in 14.6 min per task, 56 (medium) in 6.6 min per task, 54 (low) in 5.4 min per task. $8.00 input and $40.00 output per 1M tokens (based on Anthropic's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-gpt-6-2-astra
+  kind: web
+  title: "GPT-6.2 Astra model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gpt-6-2-astra
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-11-17. Intelligence Index 62 (max) in 16.2 min per task, 62 (xhigh) in 9 min per task, 60 (high) in 6.9 min per task, 57 (medium) in 5.3 min per task, 46 (low) in 2.2 min per task. $8.00 input and $40.00 output per 1M tokens (based on OpenAI's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-gemini-4-neon
+  kind: web
+  title: "Gemini 4 Neon model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gemini-4-neon
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-11-18. Intelligence Index 62 (xhigh) in 27.1 min per task, 60 (high) in 14.9 min per task, 55 (medium) in 8.8 min per task, 44 (low) in 3.8 min per task. $3.00 input and $15.00 output per 1M tokens (based on Google's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-claude-opus-5-5
+  kind: web
+  title: "Claude Opus 5.5 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/claude-opus-5-5
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-09-22. Intelligence Index 59 (max) in 24.8 min per task, 58 (xhigh) in 15.5 min per task, 52 (high) in 9.1 min per task, 48 (medium) in 6.8 min per task, 35 (low) in 2.9 min per task. $4.00 input and $20.00 output per 1M tokens (based on Anthropic's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-gpt-6-2-sol
+  kind: web
+  title: "GPT-6.2 Sol model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gpt-6-2-sol
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-11-17. Intelligence Index 57 (max) in 11.5 min per task, 56 (xhigh) in 7.2 min per task, 55 (high) in 6 min per task, 52 (medium) in 4 min per task, 41 (low) in 1.8 min per task. $2.00 input and $10.00 output per 1M tokens (based on OpenAI's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-claude-sonnet-5-5
+  kind: web
+  title: "Claude Sonnet 5.5 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/claude-sonnet-5-5
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-09-28. Intelligence Index 55 (max) in 31.1 min per task, 50 (xhigh) in 13.8 min per task, 41 (high) in 6.9 min per task, 31 (medium) in 3.7 min per task, 26 (low) in 2.6 min per task. $2.00 input and $10.00 output per 1M tokens (based on Anthropic's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-gemini-4-hydrogen
+  kind: web
+  title: "Gemini 4 Hydrogen model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gemini-4-hydrogen
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-11-12. Intelligence Index 54 (xhigh) in 14.7 min per task, 51 (high) in 7.8 min per task, 41 (medium) in 3.9 min per task, 27 (low) in 1.6 min per task. $1.50 input and $7.50 output per 1M tokens (based on Google's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-muse-wonder
+  kind: web
+  title: "Muse Wonder model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/muse-wonder
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-10-12. Intelligence Index 44 (max) in 19.5 min per task, 41 (high) in 13.6 min per task. $4.00 input and $20.00 output per 1M tokens (based on Meta's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-claude-haiku-5-5
+  kind: web
+  title: "Claude Haiku 5.5 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/claude-haiku-5-5
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-10-07. Intelligence Index 37 (max) in 15.3 min per task, 35 (xhigh) in 9.7 min per task, 30 (high) in 6.4 min per task, 25 (medium) in 4 min per task, 19 (low) in 2.1 min per task. $0.10 input and $0.50 output per 1M tokens (based on Anthropic's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-gpt-6-luna
+  kind: web
+  title: "GPT-6 Luna model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/gpt-6-luna
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-09-22. Intelligence Index 28 (max) in 9.7 min per task, 23 (xhigh) in 6 min per task, 21 (high) in 4.4 min per task, 18 (medium) in 2.9 min per task, 10 (low) in 0.5 min per task, 9 (non-reasoning) in 1.6 min per task. $0.10 input and $0.50 output per 1M tokens (based on OpenAI's API). Context window 1M tokens. Proprietary (weights not public)."
+
+- id: aa-grok-4-7
+  kind: web
+  title: "Grok 4.7 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/grok-4-7
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-09-21. Intelligence Index 35 (xhigh) in 22.9 min per task, 35 (high) in 19.4 min per task, 31 (low) in 9.6 min per task. $2.00 input and $6.00 output per 1M tokens (based on SpaceXAI's API). Context window 500k tokens. Proprietary (weights not public)."
+
+- id: aa-kimi-k3-1-pro
+  kind: web
+  title: "Kimi K3.1 Pro model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/kimi-k3-1-pro
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-10-23. Intelligence Index 47 (default) in 32.9 min per task. $2.00 input and $10.00 output per 1M tokens (based on Kimi's API). Context window 1M tokens. Open weights."
+
+- id: aa-tencent-hy4
+  kind: web
+  title: "Tencent Hy4 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/tencent-hy4
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-11-03. Intelligence Index 35 (default) in 13.3 min per task. $0.83 input and $2.50 output per 1M tokens (based on Tencent's API). Context window 1M tokens. Open weights."
+
+- id: aa-deepseek-v4-1-flash-1017
+  kind: web
+  title: "DeepSeek V4.1 Flash 1017 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-10-17. Intelligence Index 32 (max) in 13.2 min per task, 29 (high) in 10.2 min per task, 19 (non-reasoning) in 6.6 min per task. $0.30 input and $1.20 output per 1M tokens (based on DeepSeek's API). Context window 1M tokens. Open weights."
+
+- id: aa-glm-5-3
+  kind: web
+  title: "GLM-5.3 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/glm-5-3
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-08-18. Intelligence Index 32 (max) in 25.7 min per task, 23 (low) in 12 min per task. $1.40 input and $4.40 output per 1M tokens (based on Z AI's API). Context window 1M tokens. Open weights."
+
+- id: aa-mistral-large-4
+  kind: web
+  title: "Mistral Large 4 model page"
+  authors: ["Artificial Analysis"]
+  organizationAuthors: ["Artificial Analysis"]
+  container: "Artificial Analysis"
+  url: https://artificialanalysis.ai/models/mistral-large-4
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-models]
+  verified: true
+  note: "Opened 2026-11-27. Released 2026-10-29. Intelligence Index 26 (high) in 15.5 min per task, 23 (medium) in 11.4 min per task. $0.70 input and $2.10 output per 1M tokens (based on Mistral's API). Context window 1M tokens. Open weights."
