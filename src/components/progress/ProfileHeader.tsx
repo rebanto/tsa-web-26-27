@@ -1,7 +1,9 @@
 import { useState, useSyncExternalStore, type SubmitEvent } from "react";
+import { BookOpen, Leaf, Rocket, Star, type LucideIcon } from "lucide-react";
 import { useCanSaveProgress, useDemoAccount } from "../../core/client-store";
 import { PROFILE_AVATARS, PROFILE_COLORS, type ProfileIdentity, type ProgressStore } from "../../core/store";
 import { Button } from "../ui/button";
+import { typeClass } from "../ui/type";
 import { cn } from "@/lib/utils";
 
 // The reader's own time zone, so it renders only in the browser.
@@ -15,8 +17,9 @@ const avatarColors: Record<ProfileIdentity["color"], string> = {
   Ink: "bg-foreground text-background",
 };
 // Avatar colors are personal choices, independent of lesson status colors.
-const emoji: Record<ProfileIdentity["avatar"], string> = {
-  Initials: "", Star: "🌟", Book: "📘", Leaf: "🌿", Rocket: "🚀",
+// Icons, not emoji (design-system.md, "Avoid").
+const avatarIcon: Record<ProfileIdentity["avatar"], LucideIcon | null> = {
+  Initials: null, Star, Book: BookOpen, Leaf, Rocket,
 };
 const field = "min-h-11 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -55,11 +58,14 @@ export function ProfileHeader({ store, sample, firstAt }: { store: ProgressStore
 
   return (
     <header className="grid gap-4">
-      <h1 className="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">My profile</h1>
+      <h1 className={typeClass.title}>My profile</h1>
       <div className="grid min-w-0 gap-4 rounded-xl bg-card p-5 shadow-card sm:p-6">
         <div className="flex min-w-0 items-center gap-4">
           <span data-profile-avatar aria-hidden="true" className={cn("grid size-16 shrink-0 place-items-center overflow-hidden rounded-full text-xl font-bold", avatarColors[profile.color])}>
-            {emoji[profile.avatar] || initials}
+            {(() => {
+              const Icon = avatarIcon[profile.avatar];
+              return Icon ? <Icon className="size-7" strokeWidth={1.75} aria-hidden="true" /> : initials;
+            })()}
           </span>
           <div className="grid min-w-0 gap-1">
             <p className="text-xl font-bold break-words" data-profile-name>{profile.name}</p>
@@ -86,7 +92,7 @@ export function ProfileHeader({ store, sample, firstAt }: { store: ProgressStore
               <label className="grid flex-1 gap-1 text-sm font-semibold sm:flex-none">
                 Avatar
                 <select name="avatar" className={field} defaultValue={profile.avatar}>
-                  {PROFILE_AVATARS.map((avatar) => <option key={avatar} value={avatar}>{emoji[avatar]} {avatar}</option>)}
+                  {PROFILE_AVATARS.map((avatar) => <option key={avatar} value={avatar}>{avatar}</option>)}
                 </select>
               </label>
               <Button variant="outline" type="submit">Save profile</Button>

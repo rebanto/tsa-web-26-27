@@ -354,7 +354,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="mr-1 font-mono text-xs text-board-muted" aria-hidden="true">{status}</span>
+          <span className="mr-1 text-sm text-board-muted" aria-hidden="true">{status}</span>
           <button type="button" onClick={draw} disabled={!options.length} className="board__btn">
             <Dices className="size-4" aria-hidden="true" />
             Let it pick
