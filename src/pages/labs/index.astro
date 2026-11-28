@@ -5,13 +5,14 @@
  * labs built on other branches can add themselves to `LABS` without breaking
  * links. The small pictures are real data, drawn at build time.
  */
-import { ArrowRight, Box, Mountain, Network } from "lucide-react";
+import { ArrowRight, Box, Network } from "lucide-react";
 import Base from "../../layouts/Base.astro";
 import { MODELS, top } from "../../labs/models/data";
 import { CAREERS } from "../../labs/careers/careers";
 import { band } from "../../labs/ai-x/ProteinExplorer";
 import snapshot from "../../labs/ai-x/alphafold-snapshot.json";
 import { textClass } from "../../components/puzzles/fields";
+import { descentStep, landscapes, startingPoint } from "../../labs/gradient-math";
 import "../../labs/labs.css";
 
 const pages = Object.keys(import.meta.glob("/src/pages/labs/**/*.astro"));
@@ -33,6 +34,12 @@ const LABS = [
 const lx = (v: number) => 8 + ((Math.log10(v) - Math.log10(0.08)) / (Math.log10(10) - Math.log10(0.08))) * 224;
 const ly = (v: number) => 92 - (v / 70) * 84;
 const p53 = snapshot.find((p) => p.accession === "P04637")!;
+// Gradient card: loss over 60 real descent steps.
+const fit = landscapes.line;
+const descent = [startingPoint(fit, fit.start)];
+for (let i = 0; i < 60; i += 1) descent.push(descentStep(fit, descent.at(-1)!, fit.rate, 0));
+const dx = (i: number) => 8 + (i / 60) * 224;
+const dy = (v: number) => 92 - (v / descent[0]!.loss) * 84;
 const growth = CAREERS.toSorted((a, b) => b.growth - a.growth);
 ---
 <Base title="Labs" description="Interactive labs: compare AI models, explore AI in the life sciences and other fields, and see careers AI is changing."
@@ -69,7 +76,12 @@ const growth = CAREERS.toSorted((a, b) => b.growth - a.growth);
               </svg>
             )}
             {l.art === "icon-box" && <Box className="size-12 text-muted-foreground" strokeWidth={1.5} />}
-            {l.art === "icon-mountain" && <Mountain className="size-12 text-muted-foreground" strokeWidth={1.5} />}
+            {l.art === "icon-mountain" && (
+              <svg viewBox="0 0 240 100" class="h-full w-full">
+                <line x1="8" x2="232" y1="92" y2="92" class="stroke-border" stroke-width="1" />
+                <polyline points={descent.map((d, i) => `${dx(i).toFixed(1)},${dy(d.loss).toFixed(1)}`).join(" ")} fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="labs-viz__line-a" />
+              </svg>
+            )}
             {l.art === "icon-network" && <Network className="size-12 text-muted-foreground" strokeWidth={1.5} />}
           </div>
           <div class="flex flex-1 flex-col gap-2 p-5">
