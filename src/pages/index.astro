@@ -29,7 +29,7 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero__copy">
       <h1 id="home-title">Learn how AI<br />works</h1>
-      <p>Train a classifier. Predict the next word in a reply and check what the model gets wrong.</p>
+      <p>An interactive AI course for high school students (grades 9–12). Inspect how models work, compare practical school tools, and weigh real ethics cases.</p>
       <div class="home-hero__actions">
         <CourseResume client:load path={path} home />
         <SampleProfileLink client:load />
@@ -68,9 +68,6 @@ const entries: HomeSectionEntry[] = SECTIONS.map((section) => ({
   <HumanOrAiTeaser />
 
   <div class="home-starter">
-    <header class="home-section-head">
-      <h2>Does it use rules or learn from examples?</h2>
-    </header>
     <HomeWarmup client:idle />
   </div>
 </Base>

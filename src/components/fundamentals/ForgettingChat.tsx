@@ -101,6 +101,28 @@ export function ForgettingChat({ lessonId, turns, restated, predict, explain, re
       </ol>
 
 
+      <div className="forget__composer">
+        <p className="forget__status" role="status">
+          <span className="mono">Message {shown} of {turns.length}</span> · {result.total} tokens so far · the window holds the last {size}
+          {result.outside > 0 ? <>, so <strong>{result.outside} {result.outside === 1 ? "is" : "are"} outside</strong></> : null}. {ruleLine}
+          {atEnd && restate && " The restated rule in the last message is inside."}
+        </p>
+        <div className="forget__send">
+          <button type="button" className="button" data-variant="primary" disabled={!ready || atEnd} onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>
+            {!ready ? "Predict first, then send" : atEnd ? "End of the sample chat" : shown === 0 ? "Send message 1" : `Send message ${shown + 1}`}
+          </button>
+          {shown > 0 && (
+            <button type="button" className="button" onClick={() => { setShown(0); setRestate(false); }}>Start over</button>
+          )}
+        </div>
+        {atEnd && (
+          <label className="toggle forget__restate">
+            <input type="checkbox" checked={restate} onChange={(event) => setRestate(event.target.checked)} />
+            Restate the rule in the last message
+          </label>
+        )}
+      </div>
+
       <section className="forget__window" aria-labelledby={`${id}-window`}>
         <header className="forget__window-head">
           <h2 id={`${id}-window`}>What the model reads</h2>
@@ -152,27 +174,6 @@ export function ForgettingChat({ lessonId, turns, restated, predict, explain, re
           <div className="fx-prose forget__restate-note" hidden={!ruleStarted && !atEnd}>{restateNote}</div>
         </div>
       </section>
-      <div className="forget__composer">
-        <p className="forget__status" role="status">
-          <span className="mono">Message {shown} of {turns.length}</span> · {result.total} tokens so far · the window holds the last {size}
-          {result.outside > 0 ? <>, so <strong>{result.outside} {result.outside === 1 ? "is" : "are"} outside</strong></> : null}. {ruleLine}
-          {atEnd && restate && " The restated rule in the last message is inside."}
-        </p>
-        <div className="forget__send">
-          <button type="button" className="button" data-variant="primary" disabled={!ready || atEnd} onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>
-            {!ready ? "Predict first, then send" : atEnd ? "End of the sample chat" : shown === 0 ? "Send message 1" : `Send message ${shown + 1}`}
-          </button>
-          {shown > 0 && (
-            <button type="button" className="button" onClick={() => { setShown(0); setRestate(false); }}>Start over</button>
-          )}
-        </div>
-        {atEnd && (
-          <label className="toggle forget__restate">
-            <input type="checkbox" checked={restate} onChange={(event) => setRestate(event.target.checked)} />
-            Restate the rule in the last message
-          </label>
-        )}
-      </div>
     </div>
   );
 }

@@ -71,7 +71,7 @@ try {
   await capture(desktop, "desktop-full", { fullPage: true });
 
   await desktop.getByText("Explore the full map").click();
-  assert.match(await desktop.locator(".atlas__explore > summary").textContent(), /4 lessons available · 50 planned topics/);
+  assert.match(await desktop.locator(".atlas__explore > summary").textContent(), /4 lessons · 7 branches/);
   const available = desktop.getByRole("group", { name: "Published courses" });
   const foundations = available.getByRole("button", { name: "AI Foundations Lesson available" });
   assert.equal(await available.locator(".atlas__node-label").count(), 4);

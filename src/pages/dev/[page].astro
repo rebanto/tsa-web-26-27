@@ -21,7 +21,7 @@ import type { RecordedOutput } from "../../core/contracts/registry";
 
 export const getStaticPaths = (() => (SHOW_DRAFTS ? [{ params: { page: "components" } }] : [])) satisfies GetStaticPaths;
 
-const swatches = [
+const swatches: readonly [string, string, "border"?][] = [
   ["paper", "ink"],
   ["paper-raised", "ink"],
   ["paper-sunk", "ink"],
@@ -32,9 +32,9 @@ const swatches = [
   ["ok-wash", "ok"],
   ["bad-wash", "bad"],
   ["unsure-wash", "unsure"],
-  ["control", "paper"],
+  ["control", "paper", "border"],
   ["rule", "ink"],
-] as const;
+];
 
 const sampleOutput: RecordedOutput = {
   id: "sample-output",
@@ -54,10 +54,16 @@ const all = sampleLessons.map((l) => ({ ...l, url: `/dev/components/#${l.id}` })
   <h2>Color tokens</h2>
   <ul class="swatches">
     {
-      swatches.map(([bg, fg]) => (
-        <li style={`background: var(--${bg}); color: var(--${fg})`}>
+      swatches.map(([bg, fg, role]) => (
+        <li
+          style={
+            role === "border"
+              ? `background: var(--paper); color: var(--ink); border: 2px solid var(--${bg})`
+              : `background: var(--${bg}); color: var(--${fg})`
+          }
+        >
           <span class="mono">--{bg}</span>
-          <span class="mono">text: --{fg}</span>
+          <span class="mono">{role === "border" ? "border on --paper" : `text: --${fg}`}</span>
         </li>
       ))
     }

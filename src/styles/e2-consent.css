@@ -3,9 +3,9 @@
 .e2-head h1 {
   margin: 0 0 var(--space-4);
   font-family: var(--case-serif);
-  font-size: var(--step-5);
-  font-weight: 600;
-  line-height: 1.05;
+  font-size: var(--step-4);
+  font-weight: 700;
+  line-height: var(--leading-heading);
   letter-spacing: var(--tracking-display);
 }
 .e2-head__intro { color: var(--ink-muted); }

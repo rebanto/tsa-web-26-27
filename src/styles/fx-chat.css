@@ -80,18 +80,14 @@
   text-transform: uppercase;
 }
 
-/* The composer floats at the bottom of the screen on phones, so you can keep sending while you watch the window. */
+/* The composer sits right below the chat log so it never floats over the window switch. */
 .forget__composer {
-  position: sticky;
-  bottom: calc(var(--tab-bar-h) + var(--space-2));
-  z-index: 2;
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-3);
   background: var(--paper-raised);
-  box-shadow: var(--shadow-float);
 }
 .forget__status { margin: 0; font-size: var(--step--1); }
 .forget__send { display: flex; flex-wrap: wrap; gap: var(--tap-gap); }
@@ -102,8 +98,8 @@
 .forget__window { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
 .forget__window-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .forget__window-head h2 { margin: 0; font-size: var(--step-1); }
-.forget__sizes { margin: 0; }
-.forget__sizes label { flex: 0 1 auto; min-width: 6.5rem; }
+.forget__sizes { margin: 0; flex-wrap: nowrap; }
+.segmented.forget__sizes > label { flex: 0 0 auto; min-width: 6.5rem; white-space: nowrap; }
 
 .forget__tiles { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .forget__tile {

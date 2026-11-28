@@ -40,10 +40,9 @@ function excerpt(text: string, words = 9) {
 }
 
 function CrowdLine({ stat, status }: { stat: CrowdStat | undefined; status: CrowdStatus }) {
+  if (status === "offline" || stat?.kind === "offline") return null;
   if (!stat) {
-    return status === "offline"
-      ? <p className="hoa-crowd" data-kind="offline">Crowd stats are unavailable for this round.</p>
-      : <p className="hoa-crowd" data-kind="loading">Checking how other players did…</p>;
+    return <p className="hoa-crowd" data-kind="loading">Checking how other players did…</p>;
   }
   if (stat.kind === "live") {
     return (
@@ -53,10 +52,7 @@ function CrowdLine({ stat, status }: { stat: CrowdStat | undefined; status: Crow
       </p>
     );
   }
-  if (stat.kind === "pending") {
-    return <p className="hoa-crowd" data-kind="pending">Crowd stats for this text appear after 5 people answer.</p>;
-  }
-  return <p className="hoa-crowd" data-kind="offline">Crowd stats are unavailable for this round.</p>;
+  return <p className="hoa-crowd" data-kind="pending">Crowd stats for this text appear after 5 people answer.</p>;
 }
 
 function Origin({ item }: { item: PlayItem }) {
@@ -244,7 +240,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
         <section className="hoa-intro" aria-labelledby="hoa-intro-title">
           <h2 id="hoa-intro-title" className="hoa-intro__title">Who wrote each text?</h2>
           <p className="hoa-intro__lede">
-            Guess who wrote each of the ten texts. Some came from published writers. We recorded the rest from an AI model. Compare your answers with other players' answers when crowd stats are available.
+            Guess who wrote each of the ten texts. Some came from published writers; we recorded the rest from an open AI model. Inspect the clues and source behind every answer.
           </p>
           <ul className="hoa-keys" aria-label="Keyboard shortcuts">
             <li><kbd>H</kbd> Human</li>
@@ -283,12 +279,14 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
                 <dt>Time</dt>
                 <dd className="hoa-stat__value mono" aria-live="off">{formatTime(elapsed)}</dd>
               </div>
-              <div className="hoa-stat hoa-stat--crowd">
-                <dt>Crowd</dt>
-                <dd className="hoa-live" data-status={crowdStatus}>
-                  {crowdStatus === "online" ? "Live" : crowdStatus === "offline" ? "Solo" : "…"}
-                </dd>
-              </div>
+              {crowdStatus !== "offline" && (
+                <div className="hoa-stat hoa-stat--crowd">
+                  <dt>Crowd</dt>
+                  <dd className="hoa-live" data-status={crowdStatus}>
+                    {crowdStatus === "online" ? "Live" : "…"}
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
 
@@ -365,15 +363,24 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
                   : `You matched the crowd at ${summary.crowdPercent}%.`
               : crowdStatus === "online"
                 ? "A text needs 5 answers before it counts toward the crowd average. None has 5 yet."
-                : "Crowd stats are unavailable for this round."}
+                : "Review each passage's source and writing clues below."}
           </p>
 
           <dl className="hoa-end__stats">
             <div><dt>Best streak</dt><dd>{summary.bestStreak}</dd></div>
             <div><dt>Time deciding</dt><dd className="mono">{formatTime(summary.ms)}</dd></div>
             <div>
-              <dt>Players' average</dt>
-              <dd>{summary.crowdPercent !== null ? `${summary.crowdPercent}%` : "Not yet"}</dd>
+              {crowdStatus === "online" ? (
+                <>
+                  <dt>Players' average</dt>
+                  <dd>{summary.crowdPercent !== null ? `${summary.crowdPercent}%` : "Not yet"}</dd>
+                </>
+              ) : (
+                <>
+                  <dt>Accuracy</dt>
+                  <dd>{summary.percent}%</dd>
+                </>
+              )}
             </div>
           </dl>
           {summary.hardest && (

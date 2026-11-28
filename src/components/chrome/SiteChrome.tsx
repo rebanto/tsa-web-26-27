@@ -281,14 +281,13 @@ export function MobileTabBar({ currentPath }: { currentPath: string }) {
     currentPath.startsWith("/tools/") ||
     currentPath.startsWith("/ethics/") || currentPath.startsWith("/practice/");
   const moreLinks = [
-    { href: "/play/", label: "Human or AI?" },
     { href: "/cheat-sheet/", label: "Cheat sheet" },
     { href: "/references/", label: "References" },
     { href: "/about/", label: "About" },
   ];
   const tabs = [
     { href: "/#sections", label: "Learn", active: isLearn, icon: "M12 6v14m0-14C9 4 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-2-1-6-1-9 1Z" },
-    { href: "/puzzles/", label: "Puzzles", active: currentPath.startsWith("/puzzles/"), icon: "M4 4h5a3 3 0 0 1 6 0h5v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6Z" },
+    { href: "/puzzles/", label: "Puzzles", active: currentPath.startsWith("/puzzles/") || currentPath.startsWith("/play/"), icon: "M4 4h5a3 3 0 0 1 6 0h5v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6Z" },
     { href: "/progress/", label: "Progress", active: currentPath.startsWith("/progress/"), icon: "M4 4v16h16M8 15l4-5 4 2 4-6" },
   ];
 

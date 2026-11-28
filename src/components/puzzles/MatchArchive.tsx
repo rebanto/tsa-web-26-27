@@ -20,7 +20,7 @@ export function MatchArchive({ attempts, catalog, compact = false }: {
         <div>{titles.has(a.puzzleId)
           ? <a href={reviewUrl(a)}>{titles.get(a.puzzleId)}</a>
           : <strong>{a.puzzleId} · unavailable on this build</strong>}
-          <small><span data-outcome={a.correct ? "ok" : "miss"}>{a.correct ? "✓ Solved" : "✗ Missed"}</span> · {new Date(a.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</small>
+          <small><span data-outcome={a.correct ? "ok" : "miss"}>{a.correct ? "✓ Solved" : "✗ Missed"}</span> · {new Date(a.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</small>
         </div><span>{formatTime(a.ms)}</span><strong>{a.rated ? formatDelta(a.ratingBefore, a.ratingAfter) : "Replay"}</strong>
       </li>)}</ul>
       {compact && attempts.length > rows.length && <a className="pz-link" href="/puzzles/stats/#match-archive">View full archive →</a>}

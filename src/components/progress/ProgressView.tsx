@@ -8,6 +8,8 @@ import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressE
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 import { badges as computeBadges } from "../../core/badges";
+import { BadgeArt } from "./BadgeArt";
+import { bestKey } from "../../core/play/score";
 import { useLearningPlan } from "../lesson/CourseResume";
 import { nextLesson } from "../../core/onboarding";
 import type { PuzzleSummary } from "../../core/puzzles/schema";
@@ -39,6 +41,15 @@ function subscribePanel(notify: () => void) {
 }
 function currentPanel() {
   return location.hash === "#badges" || location.hash === "#puzzles" ? location.hash.slice(1) : "overview";
+}
+const noSubscribe = () => () => {};
+function readHumanOrAiBest(): number | null {
+  try {
+    const value = Number(window.localStorage.getItem(bestKey("hoa-v1")));
+    return Number.isInteger(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
 }
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -88,6 +99,11 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
   }, [events, lessons, plan, isSample]);
   const { counts, done, next, profile, xp, rightFirst, rulings, availableChecks, checksAnswered, lessonsDone, lessonsTotal } = summary;
   const lessonIds = useMemo(() => lessons.map((l) => l.id), [lessons]);
+  const earnedBadges = useMemo(() => {
+    const list = computeBadges(events, { lessonIds }).filter((b) => b.id !== "calibrated-thinker" || b.earned);
+    return { earned: list.filter((b) => b.earned).length, total: list.length };
+  }, [events, lessonIds]);
+  const hoaBest = useSyncExternalStore(noSubscribe, readHumanOrAiBest, () => null);
   const attempts = useMemo(() => puzzleAttempts(events), [events]);
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   const [lessonNames, setLessonNames] = useState(true);
@@ -117,7 +133,7 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
         <div className="pv-stat pv-stat--xp">
           <p className="pv-stat__label">{isSample ? "Sample student's XP" : "Total XP"}</p>
           <p className="pv-stat__value">
-            {xp}
+            {xp.toLocaleString("en-US")}
             <span className="pv-stat__unit"> XP</span>
           </p>
         </div>
@@ -165,6 +181,9 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
       <div className="pv-map-rating">
         <section className="pv-module-map" id="modules">
           <div className="pz-section-head"><h2>Module map</h2><span>{lessonsDone} of {lessonsTotal} finished</span></div>
+          <div className="pv-meter" role="img" aria-label={`${lessonsDone} of ${lessonsTotal} lessons finished`}>
+            {lessons.map((l) => <span key={l.id} className="pv-meter__seg" data-done={done.has(l.id) ? "" : undefined} />)}
+          </div>
           <ul className="pv-module-rows" data-names={lessonNames || undefined}>{SECTIONS.map((section) => <li key={section}>
             <div><a className="pv-sec__name" href={`/${section}/`}>{SECTION_INFO[section].name}</a>
               <small>{counts[section].done} of {counts[section].total}</small></div>
@@ -173,15 +192,36 @@ export function ProgressView({ lessons, catalog }: ProgressViewProps) {
               return <li key={l.id}><a href={l.url} title={l.title} data-state={state}
                 aria-label={lessonNames ? undefined : `${String(i + 1).padStart(2, "0")} ${l.title}. ${state}.`}>
                 <span>{String(i + 1).padStart(2, "0")}</span>{lessonNames && <span>{l.title}</span>}
-                <small>{lessonNames ? (state === "Finished" ? "✓ Done" : state === "Next" ? "Next →" : "Not started") : (state === "Finished" ? "✓" : state === "Next" ? "→" : "")}</small>
+                <small>{lessonNames ? (state === "Finished" ? "✓ Done" : state === "Next" ? "Up next" : "Not started") : (state === "Finished" ? "✓" : state === "Next" ? "→" : "")}</small>
               </a></li>;
             })}</ol>
           </li>)}</ul>
-          <div className="pv-map-key"><span>✓ Finished · → Next lesson</span>
+          <div className="pv-map-key"><span>✓ Done · → Up next</span>
             <button type="button" aria-pressed={lessonNames} onClick={() => setLessonNames(!lessonNames)}>{lessonNames ? "Hide lesson titles" : "Show lesson titles"}</button></div>
         </section>
       </div>
-      {!attempts.length && <p>Puzzle stats unlock after your first puzzle. <a href="/puzzles/">Try one →</a></p>}
+      <section className="pv-section" aria-labelledby="pv-practice-title">
+        <h2 id="pv-practice-title" className="pv-h2">Practice, badges &amp; play</h2>
+        <div className="pv-activity-strip">
+          <a className="pv-activity-card" href="#badges">
+            <span className="pv-stat__label">Skill badges</span>
+            <strong>{earnedBadges.earned} of {earnedBadges.total} earned</strong>
+            <small>View all badges →</small>
+          </a>
+          <a className="pv-activity-card" href={attempts.length > 0 ? "#puzzles" : "/puzzles/"}>
+            <span className="pv-stat__label">AI puzzles</span>
+            <strong>{attempts.length > 0 ? `${stats.rating.toLocaleString("en-US")} rating · ${stats.solved} solved` : "Not started"}</strong>
+            <small>{attempts.length > 0 ? "View puzzle record →" : "Try a puzzle →"}</small>
+          </a>
+          {!isSample && (
+            <a className="pv-activity-card" href="/play/">
+              <span className="pv-stat__label">Human or AI?</span>
+              <strong>{hoaBest !== null ? `Best round: ${hoaBest}/10` : "Not played yet"}</strong>
+              <small>Play a 10-text round →</small>
+            </a>
+          )}
+        </div>
+      </section>
       </>}
       {panel === "puzzles" && <>
       <section className="pv-puzzles"><div className="pz-section-head"><h2>Puzzle record</h2><a className="pz-link" href="/puzzles/stats/">Full stats →</a></div>
@@ -219,16 +259,17 @@ const Badges = memo(function Badges({ events, lessonIds }: { events: readonly Pr
       <p className="muted">
         {earned} of {list.length} earned. Each row shows what earns the badge and how close you are.
       </p>
-      <ul className="badge-list">
+      <ul className="badge-grid">
         {list.map((b) => (
-          <li key={b.id} className="badge-row" data-earned={b.earned ? "" : undefined}>
+          <li key={b.id} className="badge" data-earned={b.earned ? "" : undefined}>
+            <BadgeArt id={b.id} />
             <div className="badge__text">
               <p className="badge__name">
                 {b.name}
                 <span className="badge__state">{b.earned ? <><span aria-hidden="true">✓ </span>Earned</> : "Not yet"}</span>
               </p>
               <p className="badge__criteria">{b.criteria}</p>
-              <progress aria-label={`${b.name} progress`} value={b.progress} max={b.target} />
+              <progress className="badge__meter" aria-label={`${b.name} progress`} value={b.progress} max={b.target} />
             </div>
           </li>
         ))}

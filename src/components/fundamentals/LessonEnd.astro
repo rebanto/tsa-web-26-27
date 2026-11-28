@@ -51,9 +51,9 @@ const headingId = `${lesson.id}-end-title`;
           <strong>{next.title}</strong>
         </a>
       ) : (
-        <a class="button fx-end__next" data-variant="primary" href="/practice/">
+        <a class="button fx-end__next" data-variant="primary" href="/puzzles/lesson-review/">
           <span>Keep going</span>
-          <strong>Mixed practice</strong>
+          <strong>Review lesson checks</strong>
         </a>
       )}
       {previous && <a class="fx-end__previous" href={previous.url} rel="prev">Previous: {previous.title}</a>}

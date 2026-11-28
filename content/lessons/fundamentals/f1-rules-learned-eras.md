@@ -60,7 +60,7 @@ checks:
         - "Hand-written rules"
         - "Learned from examples"
       items:
-        - label: "Scientific calculator multiplying 24 x 17"
+        - label: "Scientific calculator multiplying 24 × 17"
           bin: 0
         - label: "Spam filter trained on labeled emails"
           bin: 1

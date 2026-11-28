@@ -18,7 +18,7 @@ const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default")
 
 <article class="tk t1" data-lesson={lesson.id}>
   <header class="t1__head">
-    <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>01 · Matchmaker</span></p>
+    <p class="tk-tag">Matchmaker</p>
     <h1>{lesson.title}</h1>
     <div class="t1__lede tk-prose" set:html={prose.get("Pick what to check")} />
   </header>

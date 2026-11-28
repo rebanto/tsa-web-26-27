@@ -1,9 +1,10 @@
 ---
+import { ONLINE_BOARDS } from "../../core/puzzles/leaderboard";
 const links = [
   { href: "/puzzles/", name: "Play" },
   { href: "/play/", name: "Human or AI?" },
   { href: "/puzzles/stats/", name: "Stats & archive" },
-  { href: "/puzzles/leaderboards/", name: "Leaderboards" },
+  { href: "/puzzles/leaderboards/", name: ONLINE_BOARDS ? "Leaderboards" : "Best times" },
 ];
 const active = links.slice(1).find(({ href }) => Astro.url.pathname.startsWith(href))?.href ?? links[0]?.href;
 ---

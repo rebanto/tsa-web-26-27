@@ -22,7 +22,7 @@ if (root) {
       entry.dataset.state = done ? "done" : started ? "started" : "todo";
       entry.toggleAttribute("data-next", next);
       const status = entry.querySelector<HTMLElement>("[data-entry-status]");
-      if (status) status.textContent = done ? "✓ Closed" : started ? "In progress" : next ? "Next up" : "Not started";
+      if (status) status.textContent = done ? "✓ Closed" : started ? "In progress" : next ? "Up next" : "Not started";
     }
     const set = (selector: string, text: string) => {
       const el = find(selector);

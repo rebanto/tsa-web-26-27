@@ -16,7 +16,7 @@ const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default")
 
 <article class="tk t5r" data-lesson={lesson.id}>
   <header class="t5r__band">
-    <p class="tk-tag tk-crumb"><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span>05 · Red-team review</span></p>
+    <p class="tk-tag">Red-team review</p>
     <h1>{lesson.title}</h1>
     <div class="t5r__scope">
       <div class="t5r__brief tk-prose" set:html={prose.get("Attack the helper")} />

@@ -4,10 +4,10 @@
 }
 .t3x__head h1 {
   margin: 0 0 var(--space-5);
-  max-width: 20ch;
-  font-size: clamp(2rem, 6vw, 3.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  max-width: 24ch;
+  font-size: var(--step-4);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
 }
 .t3x__sheet {
   display: grid;
@@ -237,8 +237,11 @@
 }
 .ax-lookup li {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-columns: 4.25rem minmax(0, 1fr);
   gap: var(--space-2);
+}
+.ax-lookup .mono {
+  white-space: nowrap;
 }
 .ax-link {
   display: flex;

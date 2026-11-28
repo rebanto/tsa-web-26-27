@@ -7,9 +7,9 @@
 .e4-head h1 {
   margin: 0;
   font-family: var(--case-serif);
-  font-size: var(--step-5);
-  font-weight: 600;
-  line-height: 1.05;
+  font-size: var(--step-4);
+  font-weight: 700;
+  line-height: var(--leading-heading);
   letter-spacing: var(--tracking-display);
 }
 .e4-brief {
@@ -28,7 +28,7 @@
   color: var(--ink);
 }
 @media (min-width: 900px) {
-  .e4-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; column-gap: var(--space-7); }
+  .e4-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--space-7); }
 }
 .e4-predict { max-width: var(--column); margin-bottom: var(--space-6); }
 

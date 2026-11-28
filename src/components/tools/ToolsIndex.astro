@@ -15,6 +15,7 @@ interface Props {
 }
 const { list, path } = Astro.props;
 const info = SECTION_INFO.tools;
+const first = list[0];
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
@@ -24,6 +25,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
       <p class="tk-tag">Field guide · Section 2</p>
       <h1>{info.name}</h1>
       <p class="tki__lede">{info.question} Each lesson gives you a task to try and recorded results to check.</p>
+      {first && (
+        <a class="button button--primary tki__start" href={first.url} data-route-start>
+          <span data-route-start-label>Start lesson 1: {first.data.title}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
     </div>
     <aside class="tki__kit" aria-label="Your progress in Tools">
       <p class="tk-tag">Lessons completed</p>
@@ -55,7 +62,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                 </span>
                 <span class="tki__side">
                   {station.specimen && <span class="tki__specimen">{station.specimen}</span>}
-                  <span class="tki__state"><b data-next-label hidden>Up next · </b><span data-tile-status>Not started</span></span>
+                  <span class="tki__state"><b data-next-label hidden>Up next</b><span data-tile-status>Not started</span></span>
                 </span>
               </a>
             </li>
@@ -79,12 +86,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
       id: tile.dataset.tile!,
       order: Number(tile.dataset.order),
       status: tile.dataset.publication === "draft" ? ("draft" as const) : ("shipped" as const),
+      link: tile.querySelector<HTMLAnchorElement>(":scope > a")!,
+      title: tile.querySelector<HTMLElement>(".tki__lesson")?.textContent ?? "",
       label: tile.querySelector<HTMLElement>("[data-tile-status]")!,
       nextLabel: tile.querySelector<HTMLElement>("[data-next-label]")!,
       pip: route.querySelector<HTMLElement>(`[data-pip="${tile.dataset.tile}"]`),
     }));
     const count = route.querySelector<HTMLElement>("[data-route-done]");
     const sample = route.querySelector<HTMLElement>("[data-route-sample]");
+    const start = route.querySelector<HTMLAnchorElement>("[data-route-start]");
+    const startLabel = route.querySelector<HTMLElement>("[data-route-start-label]");
     const path = JSON.parse(route.dataset.coursePath!) as { id: string; section: Section }[];
     const store = getClientStore();
     const render = () => {
@@ -94,11 +105,33 @@ const pad = (n: number) => String(n).padStart(2, "0");
       for (const { tile, id, label, nextLabel, pip } of rows) {
         const done = state.completedIds.has(id);
         const started = state.startedIds.has(id);
+        const isNext = id === nextId;
         tile.dataset.state = done ? "done" : started ? "started" : "todo";
-        tile.toggleAttribute("data-next", id === nextId);
-        nextLabel.hidden = id !== nextId;
-        label.textContent = done ? "✓ Done" : started ? "In progress" : "Not started";
+        tile.toggleAttribute("data-next", isNext);
+        nextLabel.hidden = !isNext;
+        label.textContent = done
+          ? "✓ Done"
+          : isNext
+            ? started
+              ? " · In progress"
+              : ""
+            : started
+              ? "In progress"
+              : "Not started";
         if (pip) pip.dataset.state = tile.dataset.state;
+      }
+      if (start && startLabel) {
+        const nextRow = rows.find((row) => row.id === nextId);
+        start.hidden = !nextRow;
+        if (nextRow) {
+          start.href = nextRow.link.href;
+          const verb = state.startedIds.has(nextRow.id)
+            ? "Resume"
+            : state.done > 0
+              ? "Next lesson"
+              : `Start lesson ${nextRow.order}`;
+          startLabel.textContent = `${verb}: ${nextRow.title}`;
+        }
       }
       if (count) count.textContent = String(state.done);
       if (sample) sample.hidden = store.active() !== "sample";

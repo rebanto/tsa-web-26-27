@@ -4,10 +4,10 @@
 }
 .t1__head h1 {
   margin: 0 0 var(--space-4);
-  max-width: 18ch;
-  font-size: clamp(2.2rem, 7vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  max-width: 22ch;
+  font-size: var(--step-4);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
 }
 .t1__lede {
   font-size: var(--step-1);
@@ -238,16 +238,17 @@
 .t1__verify-list.tk-prose {
   max-width: none;
 }
-.t1__verify-list ul {
+.tk .t1__verify-list.tk-prose ul {
   display: grid;
   gap: var(--space-3);
+  max-width: none;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: t1-check;
 }
-.t1__verify-list li,
-.t1__verify-list li + li {
+.tk .t1__verify-list.tk-prose li,
+.tk .t1__verify-list.tk-prose li + li {
   margin: 0;
   padding: var(--space-5) var(--space-4) var(--space-4);
   border-top: 2px solid var(--ink);

@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import PuzzleNav from "../../components/puzzles/PuzzleNav.astro";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import { HumanOrAi } from "../../components/play/HumanOrAi";
 import { buildCatalog } from "../../core/play/catalog";
@@ -7,6 +8,7 @@ import { playSpec } from "../../core/play/spec";
 import { MIN_VOTES } from "../../core/play/crowd";
 import { recordedOutput } from "../../core/recorded";
 import { sources } from "../../core/content";
+import "../../styles/puzzles.css";
 import "../../styles/play.css";
 
 const spec = playSpec();
@@ -17,10 +19,10 @@ const humanSources = [...new Map(catalog.flatMap((item) => (item.origin.kind ===
 const lessonHref = "/ethics/e1-false-accusations/";
 const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
 ---
-<Base title="Human or AI?" description="Guess whether a person or an AI model wrote each text. Compare your score with other players' scores."
-  runningHead={{ full: "Play · Human or AI?", short: "Human or AI?" }}>
-  <header class="hoa-mast">
+<Base title="Human or AI?" description="Guess whether a published writer or a recorded open AI model wrote each of ten texts, then inspect the writing clues and sources.">
+  <header class="pz-mast">
     <h1>Human or AI?</h1>
+    <PuzzleNav />
   </header>
 
   <HumanOrAi client:load roundId={spec.round} catalog={catalog} lessonHref={lessonHref} shareUrl={shareUrl} />
@@ -37,9 +39,9 @@ const shareUrl = new URL("/play/", Astro.site ?? Astro.url).href;
         </p>
       </div>
       <div>
-        <h3>Crowd stats</h3>
+        <h3>Solo &amp; optional crowd stats</h3>
         <p>
-          Online play saves one answer per text per anonymous player. The percentage uses actual answers and appears after {MIN_VOTES} players answer the text. Play is solo when online play is off.
+          Rounds work completely offline in your browser and save your best score locally. When hosted with optional anonymous stats enabled, percentages appear once {MIN_VOTES} players answer a text.
         </p>
       </div>
       <div>

@@ -30,7 +30,7 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
 
       <div className="mm__bar">
         <p className="mm__status" role="status">
-          <strong>{fits.length} of {specs.length}</strong> {fits.length === 1 ? "tool is" : "tools are"} built for "{jobLabel}".
+          <strong>{fits.length} of {specs.length}</strong> {specs.length === 1 ? "tool" : "tools"} {fits.length === 1 ? "is" : "are"} built for "{jobLabel}".
         </p>
         <button type="button" className="button mm__toggle" aria-expanded={finePrint} aria-controls={`${group}-grid`} onClick={() => setFinePrint((open) => !open)}>
           {finePrint ? "Hide access, privacy and sources" : "Show access, privacy and sources"}

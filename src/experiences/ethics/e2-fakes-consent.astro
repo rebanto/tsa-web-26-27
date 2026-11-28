@@ -34,8 +34,6 @@ const cite = (id?: string) => {
   const found = id ? findSource(id) : undefined;
   return found && id ? { id, text: shortCitation(found) } : undefined;
 };
-const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
-const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 const stages = ["The permission", "The forwarded clip", "New Hampshire, 2024", "Your ruling"];
 const slip = [
   { field: "The words", agreed: "One announcement the student recorded", asked: "New reminders generated from that file" },
@@ -47,7 +45,6 @@ const slip = [
 
 <article class="case-page e2" data-case={lesson.id}>
   <header class="e2-head">
-    <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
     <h1>{lesson.title}</h1>
     {intro && <div class="case-page-prose e2-head__intro" set:html={intro.html} />}
   </header>
@@ -91,7 +88,7 @@ const slip = [
       <p class="case-page-kicker">Stage 2 · {clip?.heading}</p>
       <h2 id="e2-s1" data-stage-focus tabindex="-1">A familiar voice says the meeting moved</h2>
       {lesson.predict && lesson.predictChoices && (
-        <div class="e2-predict"><PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} /></div>
+        <div class="e2-predict"><PredictChoice client:idle lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} /></div>
       )}
       <p class="case-page-prose">{clip?.fact}</p>
       <figure class="e2-route">
@@ -149,7 +146,7 @@ const slip = [
       <h2 id="e2-s3" data-stage-focus tabindex="-1">{scope?.title ?? "Check the scope of consent"}</h2>
       {scope && <div class="case-page-prose" set:html={scope.html} />}
       <div class="e2-rulings">
-        <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        <CaseRuling client:idle lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
           allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
           labels={["Ruling 1 · Permission", "Ruling 2 · Verification"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
       </div>

@@ -8,7 +8,7 @@ import { lessons } from "../core/content";
 const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
 ---
 
-<Base title="About" runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
+<Base title="About" description="How Show Your Work is built: browser-run demos, recorded model outputs, AI tool disclosure, and local progress storage." runningHead={{ full: `About · ${SITE.name}`, short: "About" }}>
   <article class="ab">
     <header class="ab-head">
       <h1>About</h1>
@@ -37,7 +37,7 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>No live AI</dt>
         <dd>
-          Nothing on the site calls a language model. We recorded each model output once. Everyone sees the same text with the model name, date and prompt.
+          Nothing on the site calls a language model. We recorded each model output once. Everyone sees the same text with the model name, date and prompt.{" "}
           <a href="https://github.com/rebanto/tsa-web-26-27/blob/main/docs/webmaster/recording-pipeline.md">
             Read how we recorded the examples
           </a>.
@@ -46,7 +46,9 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>Who wrote what</dt>
         <dd>
-          Students wrote the lessons. An AI tool edited the wording. The <em>Outline AI-written examples</em> switch
+          Our TSA team designed the course, chose the cases and demos, and used AI coding and writing tools to draft,
+          edit, and verify code and lesson text against primary sources. Every contributor and AI role is recorded on{" "}
+          <a href="/references/#rf-paperwork">References</a>. The <em>Outline AI-written examples</em> switch
           in the footer outlines the labeled model recordings on the page.
         </dd>
       </div>
@@ -60,8 +62,9 @@ const classifier = lessons().find((l) => l.data.id === "f2-train-and-break");
       <div>
         <dt>Where we save progress</dt>
         <dd>
-          XP and completion stay in your browser when local storage is available. To move to
-          another device, use the backup code on <a href="/progress/">Progress</a>.
+          No account or login is required. XP, completion, puzzle ratings, and game bests stay in your browser's local
+          storage. To move to another device, use the backup code on <a href="/progress/">Progress</a>. If optional
+          online stats are enabled on a hosted build, anonymous votes are stored separately without personal data.
         </dd>
       </div>
     </dl>

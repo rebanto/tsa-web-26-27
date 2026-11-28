@@ -24,9 +24,14 @@ const sectionOf = (id: string): Section | undefined =>
 
 const isTooling = (s: Source) => s.kind === "software" || s.kind === "font";
 const isSiteCredit = (s: Source) => s.usedIn.includes("site") && s.usedIn.every((id) => id === "site");
+const isPublishedCitation = (s: Source) => {
+  if (SHOW_DRAFTS) return true;
+  const ids = s.usedIn.filter((id) => id !== "site");
+  return ids.length === 0 || ids.some((id) => id === "play-human-or-ai" || onBuild.has(id));
+};
 const sortKey = (s: Source) => s.title.replace(/^The\s+/, "").toLowerCase();
 const sourcePriority: Partial<Record<Source["kind"], number>> = { paper: 0, dataset: 1, book: 1 };
-const citations = all.filter((s) => !isSiteCredit(s))
+const citations = all.filter((s) => !isSiteCredit(s) && isPublishedCitation(s))
   .sort((a, b) => (sourcePriority[a.kind] ?? 2) - (sourcePriority[b.kind] ?? 2) || sortKey(a).localeCompare(sortKey(b)));
 const credits = all.filter(isSiteCredit).sort((a, b) => a.title.localeCompare(b.title));
 const tooling = credits.filter(isTooling);
@@ -47,9 +52,10 @@ const groups = [
 const FOLD = 6;
 const LETTER: Record<Section, string> = { fundamentals: "F", tools: "T", ethics: "E" };
 const contents = [
-  ...groups.map((g) => ({ id: g.id, label: g.title, count: g.items.length })),
   { id: "rf-paperwork", label: "TSA documentation", count: 0 },
-  { id: "rf-credits", label: "Design and build credits", count: credits.length },
+  { id: "rf-tooling", label: "Frameworks, libraries & fonts", count: tooling.length },
+  ...groups.map((g) => ({ id: g.id, label: g.title, count: g.items.length })),
+  { id: "rf-credits", label: "Design & research credits", count: otherCredits.length },
 ];
 
 const KIND: Record<string, string> = {
@@ -76,26 +82,30 @@ const authorList = (authors: string[]) =>
   authors.length <= 2 ? authors.join(" and ") : `${authors.slice(0, -1).join(", ")}, and ${authors.at(-1)}`;
 
 function usage(s: Source) {
-  const lessonIds = s.usedIn.filter((id) => id !== "site");
+  const hasPlay = s.usedIn.includes("play-human-or-ai");
+  const lessonIds = s.usedIn.filter((id) => id !== "site" && id !== "play-human-or-ai");
   const shown = lessonIds.map((id) => onBuild.get(id)).filter((l) => l !== undefined);
   const pendingBySection = new Map<Section, number>();
-  for (const id of lessonIds) {
-    if (onBuild.has(id)) continue;
-    const sec = sectionOf(id);
-    if (sec) pendingBySection.set(sec, (pendingBySection.get(sec) ?? 0) + 1);
+  if (SHOW_DRAFTS) {
+    for (const id of lessonIds) {
+      if (onBuild.has(id)) continue;
+      const sec = sectionOf(id);
+      if (sec) pendingBySection.set(sec, (pendingBySection.get(sec) ?? 0) + 1);
+    }
   }
-  const sections = new Set<Section>(lessonIds.map(sectionOf).filter((x) => x !== undefined));
-  return { shown, pending: [...pendingBySection], sections: [...sections] };
+  const sectionIds = SHOW_DRAFTS ? lessonIds : shown.map((l) => l.data.id);
+  const sections = new Set<Section>(sectionIds.map(sectionOf).filter((x) => x !== undefined));
+  return { shown, hasPlay, pending: [...pendingBySection], sections: [...sections] };
 }
 const counts = Object.fromEntries(
   SECTIONS.map((sec) => [sec, citations.filter((s) => usage(s).sections.includes(sec)).length]),
 ) as Record<Section, number>;
 ---
 
-<Base title="References" runningHead={{ full: "References · Sources and credits", short: "References" }}>
+<Base title="References" description="TSA Webmaster documentation, documented frameworks and fonts, and every cited source behind Show Your Work." runningHead={{ full: "References · Sources and credits", short: "References" }}>
   <header class="reference-mast">
     <h1>References</h1>
-    <p class="lede">The {citations.length} sources behind this site's lessons, with links to the lessons that use them.</p>
+    <p class="lede">TSA documentation, documented frameworks and fonts, and the {citations.length} cited sources behind this site's lessons.</p>
   </header>
 
   <div class="rf-layout">
@@ -105,6 +115,53 @@ const counts = Object.fromEntries(
   </nav>
 
   <div class="rf-main">
+    <section class="rf-block" aria-labelledby="rf-paperwork">
+      <h2 id="rf-paperwork" class="rf-h2">TSA documentation</h2>
+      <dl class="rf-docs">
+        <div>
+          <dt>Student Copyright Checklist (PDF)</dt>
+          <dd>Pending advisor signature before submission freeze. Any required written permissions will be posted after rights review.</dd>
+        </div>
+        <div>
+          <dt>Resources and AI Reflection (PDF)</dt>
+          <dd>Pending final team sign-off and PDF export (four-page maximum) before submission freeze.</dd>
+        </div>
+        <div>
+          <dt>Frameworks &amp; build stack</dt>
+          <dd>Custom static site built with <a href="#astro">Astro</a>, <a href="#react">React</a>, <a href="#vite">Vite</a>, TypeScript, and <a href="#atkinson-hyperlegible-next">Atkinson Hyperlegible</a> fonts, hosted on <a href="#vercel">Vercel</a> (no CMS or site builder). <a href="#rf-tooling">See full software &amp; font table</a>.</dd>
+        </div>
+        <div>
+          <dt>Plan of Work Log</dt>
+          <dd><a href="/plan-of-work-log.md" download>Download the development record</a></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="rf-block" aria-labelledby="rf-tooling">
+      <h2 id="rf-tooling" class="rf-h2">Frameworks, libraries &amp; fonts <span class="rf-count">{tooling.length}</span></h2>
+      <p class="rf-note">Every web framework, runtime library, build tool, font, and recording tool documented for TSA compliance.</p>
+      <table class="table rf-tooling">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">By</th>
+            <th scope="col">License</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            tooling.map((s) => (
+              <tr id={s.id}>
+                <th scope="row">{s.url ? <a href={s.url}>{s.title}</a> : s.title}</th>
+                <td>{s.authors.join(", ") || "Not listed"}</td>
+                <td>{s.license ?? "Not listed"}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
     <div class="rf-filters" id="rf-filters" data-rf-filters hidden>
       <div class="segment-group" role="group" aria-label="Show sources used in">
         <button type="button" aria-pressed="true" data-filter="all">All</button>
@@ -143,9 +200,10 @@ const counts = Object.fromEntries(
                       SHOW_DRAFTS && s.verified && "✓ Verified",
                     ].filter(Boolean).join(" · ")}
                   </p>
-                  {(u.shown.length > 0 || u.pending.length > 0) && (
+                  {(u.shown.length > 0 || u.hasPlay || u.pending.length > 0) && (
                     <ul class="rf-used" aria-label="Used in">
                       {u.shown.map((l) => <li><a href={l.url}><b>{LETTER[l.data.section]}{l.data.order}</b> {l.data.title}</a></li>)}
+                      {u.hasPlay && <li><a href="/play/"><b>Play</b> Human or AI?</a></li>}
                       {u.pending.map(([sec, n]) => <li><span>{n === 1 ? "A" : n} {SECTION_INFO[sec].name} {n === 1 ? "lesson" : "lessons"} still being written</span></li>)}
                     </ul>
                   )}
@@ -159,30 +217,11 @@ const counts = Object.fromEntries(
       </section>
     ))}
 
-  <section class="rf-block" aria-labelledby="rf-paperwork">
-    <h2 id="rf-paperwork" class="rf-h2">TSA documentation</h2>
-    <dl class="rf-docs">
-      <div>
-        <dt>Student Copyright Checklist</dt>
-        <dd>Pending advisor signature. Any required written permissions will be posted after rights review.</dd>
-      </div>
-      <div>
-        <dt>Resources and AI Reflection</dt>
-        <dd>Pending team review and sign-off.</dd>
-      </div>
-      <div>
-        <dt>Plan of Work Log</dt>
-        <dd><a href="/plan-of-work-log.md" download>Download the development record</a></dd>
-      </div>
-    </dl>
-  </section>
-
   <section class="rf-block" aria-labelledby="rf-credits">
-    <h2 id="rf-credits" class="rf-h2">Design and build credits <span class="rf-count">{credits.length}</span></h2>
-    <p class="rf-note">What we read, and the software and fonts we used, to build the site. No lesson cites these.</p>
+    <h2 id="rf-credits" class="rf-h2">Design &amp; research credits <span class="rf-count">{otherCredits.length}</span></h2>
+    <p class="rf-note">Background design research and project guidance consulted while building the site. No lesson cites these.</p>
     <details class="disclosure" data-rf-credits>
-    <summary>Show all {credits.length} credits</summary>
-    <h3 class="rf-credit-heading">Design research &amp; project guidance</h3>
+    <summary>Show all {otherCredits.length} credits</summary>
     <ul class="rf-list">
       {otherCredits.map((s) => (
         <li class="rf-entry" id={s.id}>
@@ -196,27 +235,6 @@ const counts = Object.fromEntries(
         </li>
       ))}
     </ul>
-    <h3 class="rf-credit-heading" id="rf-tooling">Software and fonts</h3>
-    <table class="table rf-tooling">
-      <thead>
-        <tr>
-          <th scope="col">Name</th>
-          <th scope="col">By</th>
-          <th scope="col">License</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          tooling.map((s) => (
-            <tr id={s.id}>
-              <th scope="row">{s.url ? <a href={s.url}>{s.title}</a> : s.title}</th>
-              <td>{s.authors.join(", ") || "Not listed"}</td>
-              <td>{s.license ?? "Not listed"}</td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
     </details>
   </section>
   </div>

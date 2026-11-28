@@ -7,13 +7,13 @@
 .e1-head h1 {
   margin: 0;
   font-family: var(--case-serif);
-  font-size: var(--step-5);
-  font-weight: 600;
-  line-height: 1.05;
+  font-size: var(--step-4);
+  font-weight: 700;
+  line-height: var(--leading-heading);
   letter-spacing: var(--tracking-display);
 }
 .e1-notice {
-  align-self: end;
+  align-self: start;
   padding: var(--space-4);
   border: 2px solid var(--ink);
   border-radius: var(--radius-2);
@@ -42,7 +42,7 @@
 }
 .e1-notice__body { font-size: var(--step-1); line-height: 1.45; }
 @media (min-width: 900px) {
-  .e1-head { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; column-gap: var(--space-7); }
+  .e1-head { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; column-gap: var(--space-7); }
 }
 
 /* ---- Layout: moves rail + main column ---- */

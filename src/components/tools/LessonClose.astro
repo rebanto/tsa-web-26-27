@@ -28,7 +28,7 @@ const checkSources = Object.fromEntries(
   }),
 );
 const checked = sources().filter((ref) => ref.usedIn.includes(lesson.id)).flatMap((ref) => ref.checkedOn ?? []).sort().at(-1);
-const checkedLabel = checked && new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${checked}T00:00:00Z`));
+const checkedLabel = checked && new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${checked}T00:00:00Z`));
 ---
 
 <section class={`tk-close tk-close--${tone}`} aria-labelledby={`${lesson.id}-checkpoint`}>
@@ -66,5 +66,5 @@ const checkedLabel = checked && new Intl.DateTimeFormat("en-US", { month: "long"
   {previous ? <a class="tk-nav__prev" href={previous.url} rel="prev"><small>Previous</small><span>{previous.title}</span></a> : <span />}
   {next
     ? <a class="tk-nav__next" href={next.url} rel="next"><small>Next lesson</small><span>{next.title}</span></a>
-    : <a class="tk-nav__next" href="/practice/"><small>Finished the course</small><span>Mixed practice</span></a>}
+    : <a class="tk-nav__next" href="/puzzles/lesson-review/"><small>Finished the course</small><span>Review lesson checks</span></a>}
 </nav>

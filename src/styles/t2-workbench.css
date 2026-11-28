@@ -8,9 +8,9 @@
 }
 .t2w__head h1 {
   margin: 0 0 var(--space-4);
-  font-size: clamp(2rem, 6vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: var(--step-4);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
 }
 .t2w__fixed {
   align-self: start;
@@ -48,7 +48,7 @@
   .t2w__head {
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
     gap: var(--space-7);
-    align-items: end;
+    align-items: start;
   }
 }
 

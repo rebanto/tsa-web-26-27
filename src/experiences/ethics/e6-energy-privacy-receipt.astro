@@ -26,14 +26,11 @@ interface Props {
 const { lesson, all, url, previous, next } = Astro.props;
 const steps = caseSteps(await Astro.slots.render("default"), lesson);
 const [costs, read, video, chats] = steps;
-const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
-const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 ---
 
 <article class="case-page e6" data-case={lesson.id}>
   <div class="e6-layout">
     <div class="e6-side">
-      <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
       <h1>{lesson.title}</h1>
       {costs && <div class="case-page-prose e6-side__lede" set:html={costs.html} />}
       {lesson.predict && lesson.predictChoices && (

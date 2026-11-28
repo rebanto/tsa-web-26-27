@@ -27,8 +27,6 @@ interface Props {
 const { lesson, all, url, previous, next } = Astro.props;
 const steps = caseSteps(await Astro.slots.render("default"), lesson);
 const [flag, guess, studies, review] = steps;
-const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
-const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 const liang = findSource("liang-2023");
 const TOEFL_ESSAYS = 91;
 const FLAGGED_BY_ALL = 18;
@@ -43,7 +41,6 @@ const moves = [
 <article class="case-page e1" data-case={lesson.id}>
   <header class="e1-head">
     <div class="e1-head__title">
-      <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
       <h1>{lesson.title}</h1>
     </div>
     <div class="e1-notice" role="note" aria-label="The flag">

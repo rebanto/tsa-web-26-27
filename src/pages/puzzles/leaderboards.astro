@@ -2,12 +2,14 @@
 import Base from "../../layouts/Base.astro";
 import PuzzleNav from "../../components/puzzles/PuzzleNav.astro";
 import { Leaderboards } from "../../components/puzzles/Leaderboards";
+import { ONLINE_BOARDS } from "../../core/puzzles/leaderboard";
 import { visiblePuzzles, puzzleSummaries } from "../../core/puzzles/catalog";
 import { lessons } from "../../core/content";
 import "../../styles/puzzles.css";
 const catalog = puzzleSummaries(visiblePuzzles(lessons().map(({ url }) => url)));
+const heading = ONLINE_BOARDS ? "Leaderboards" : "Best times";
 ---
-<Base title="Puzzle leaderboards">
-  <header class="pz-mast"><h1>Leaderboards</h1><PuzzleNav /></header>
+<Base title={ONLINE_BOARDS ? "Puzzle leaderboards" : "Best puzzle times"} description="Your fastest unassisted puzzle solve times recorded on this device.">
+  <header class="pz-mast"><h1>{heading}</h1><PuzzleNav /></header>
   <Leaderboards client:load catalog={catalog} />
 </Base>

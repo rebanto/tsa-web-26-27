@@ -17,6 +17,10 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
   const [skill, setSkill] = useState<PuzzleType | "all">("all");
   const [band, setBand] = useState("All levels");
   const [expanded, setExpanded] = useState(false);
+  const availableTypes = useMemo(() => {
+    const present = new Set(catalog.map((p) => p.type));
+    return PUZZLE_TYPES.filter((type) => present.has(type));
+  }, [catalog]);
   const listed = catalog.filter((p) => (skill === "all" || p.type === skill) && (band === "All levels" || band === difficulty(p.rating)))
     .sort((a, b) => a.rating - b.rating);
   const last = new Map(attempts.map((a) => [a.puzzleId, a]));
@@ -56,7 +60,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
       <div className="pz-library-filters">
         <select className="pz-skill-select" aria-label="Skill" value={skill} onChange={(event) => filterSkill(event.target.value as typeof skill)}>
           <option value="all">All skills</option>
-          {PUZZLE_TYPES.map((type) => <option key={type} value={type}>{PUZZLE_LABELS[type].name}</option>)}
+          {availableTypes.map((type) => <option key={type} value={type}>{PUZZLE_LABELS[type].name}</option>)}
         </select>
         <select aria-label="Difficulty" value={band} onChange={(event) => { setBand(event.target.value); setExpanded(false); }}>
           {["All levels", "Starter", "Intermediate", "Advanced"].map((level) => <option key={level}>{level}</option>)}
@@ -65,7 +69,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
       </div>
       <div className="segment-group pz-skill-filter" role="group" aria-label="Filter by skill">
         <button type="button" aria-pressed={skill === "all"} onClick={() => filterSkill("all")}>All skills</button>
-        {PUZZLE_TYPES.map((type) => <button type="button" key={type} aria-pressed={skill === type} onClick={() => filterSkill(type)}>{PUZZLE_LABELS[type].name}</button>)}
+        {availableTypes.map((type) => <button type="button" key={type} aria-pressed={skill === type} onClick={() => filterSkill(type)}>{PUZZLE_LABELS[type].name}</button>)}
       </div>
       <ul className="pz-library-list" id="pz-library-list" data-expanded={expanded}>
         {listed.map((p) => <li key={p.id} data-extra={!collapsedIds.has(p.id) || undefined}><a href={puzzleUrl(p.id)}>

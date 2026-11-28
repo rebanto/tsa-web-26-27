@@ -24,12 +24,13 @@ const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
     <title>Get started · {SITE.name}</title>
   </head>
   <body class="setup-page">
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="setup-header">
       <div class="page">
         <a class="site-name" href="/" aria-label="Show Your Work home"><Wordmark /></a>
       </div>
     </header>
-    <main class="page setup-main">
+    <main id="main" class="page setup-main">
       <Onboarding client:load path={path} />
       <noscript>
         <style is:inline>.setup { display: none; }</style>

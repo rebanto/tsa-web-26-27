@@ -34,7 +34,7 @@ export function LearningPath({ path, sample }: { path: Path; sample: boolean }) 
                 <div className="atlas__step-copy">
                   <p className="atlas__step-state">
                     <span className="atlas__marker">Lab {index + 1}</span>
-                    {state === "done" ? "✓ Complete" : state === "next" ? "Up next" : "Available"}
+                    {state === "done" ? "✓ Complete" : state === "next" ? "Up next" : "Not started"}
                   </p>
                   {course && <small>{course.title}</small>}
                   <h3>{state === "next" ? title : <a href={lesson.url}>{title}</a>}</h3>

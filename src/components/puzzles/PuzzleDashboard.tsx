@@ -13,7 +13,7 @@ export function PuzzleDashboard({ catalog }: { catalog: PuzzleSummary[] }) {
   const stats = useMemo(() => summarizePuzzles(attempts), [attempts]);
   return <div className="pz-dashboard">
     <PuzzleStats stats={stats} showRating />
-    <div className="pz-dashboard-grid"><RatingHistoryChart attempts={attempts} /><SkillBreakdown stats={stats} /></div>
+    <div className="pz-dashboard-grid"><RatingHistoryChart attempts={attempts} /><SkillBreakdown stats={stats} catalog={catalog} /></div>
     <MatchArchive attempts={attempts} catalog={catalog} />
     {!attempts.length && <a className="button button--primary" href="/puzzles/">Choose a puzzle →</a>}
   </div>;

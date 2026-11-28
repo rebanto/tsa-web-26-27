@@ -34,8 +34,6 @@ const split = conflict?.fact.indexOf(". ") ?? -1;
 const chatbotSaid = conflict && split > 0 ? conflict.fact.slice(0, split + 1) : conflict?.fact;
 const pageSaid = conflict && split > 0 ? conflict.fact.slice(split + 2) : undefined;
 const decision = findSource("moffatt-v-air-canada-2024");
-const cases = all.filter((l) => l.section === "ethics").sort((a, b) => a.order - b.order);
-const position = cases.findIndex((l) => l.id === lesson.id) + 1;
 const docket = [
   { mark: "A", title: asked?.heading ?? "The question" },
   { mark: "B", title: conflict?.heading ?? "Two answers" },
@@ -47,13 +45,12 @@ const docket = [
 
 <article class="case-page e3" data-case={lesson.id}>
   <header class="e3-caption">
-    <p class="case-page-kicker">Ethics · Case {position} of {cases.length}</p>
+    <h1>{lesson.title}</h1>
     <div class="e3-caption__court">
       <p class="e3-caption__body">{decision?.container}</p>
       <p class="e3-caption__style">Moffatt <span>v.</span> Air Canada</p>
       <p class="e3-caption__cite"><a href="/references/#moffatt-v-air-canada-2024">2024 BCCRT 149</a></p>
     </div>
-    <h1>{lesson.title}</h1>
   </header>
 
   <section class="e3-opening" aria-labelledby="e3-opening-title">
@@ -100,7 +97,7 @@ const docket = [
         <p class="e3-exhibit__src">Both summaries come from the decision. It doesn't say how the chatbot produced the reply.</p>
         {conflict?.decision && (
           <div class="e3-choice">
-            <ChoiceReply client:visible kicker="Before you pay" prompt={conflict.decision.prompt} choices={conflict.decision.choices} />
+            <ChoiceReply client:idle kicker="Before you pay" prompt={conflict.decision.prompt} choices={conflict.decision.choices} />
           </div>
         )}
         <button type="button" class="button" data-variant="primary" data-stage-next hidden>Enter exhibit C</button>
@@ -125,7 +122,7 @@ const docket = [
         <p class="e3-label">The bench</p>
         <h2 id="e3-x4" data-stage-focus tabindex="-1">{deliberate?.title ?? "Decide who should answer for it"}</h2>
         {deliberate && <div class="case-page-prose" set:html={deliberate.html} />}
-        <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        <CaseRuling client:idle lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
           allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
           labels={["Ruling 1 · Liability", "Ruling 2 · Safeguards"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
       </section>

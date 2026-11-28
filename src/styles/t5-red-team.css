@@ -307,10 +307,10 @@
 .t5r__band h1 {
   color: var(--tk-ink-band-text);
   margin: var(--space-2) 0 var(--space-5);
-  max-width: 18ch;
-  font-size: clamp(2rem, 6vw, 3.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  max-width: 22ch;
+  font-size: var(--step-4);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-display);
 }
 .t5r__scope {
   display: grid;

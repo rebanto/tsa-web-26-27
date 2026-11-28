@@ -104,7 +104,7 @@
     column-gap: var(--space-7);
   }
   .eras__exhibit { grid-column: 1; grid-row: 1 / span 2; }
-  .eras__placard { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header-h, 3.5rem) + var(--space-4)); align-self: start; }
+  .eras__placard { grid-column: 2; grid-row: 1; align-self: start; }
   .eras__step { grid-column: 2; grid-row: 2; align-self: start; }
   .eras__stop { padding-top: 2rem; }
   .eras__name { font-size: var(--step-0); }

@@ -35,7 +35,6 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
   const completed = selectedCourse ? atlasProgress(selectedCourse.id, lessons, events, false, true).done : 0;
   const children = courseChildren(selected);
   const available = [...new Set(path.flatMap(({ course }) => course ?? []))];
-  const plannedCount = FUNDAMENTALS_COURSES.length - available.length;
   const matches = searchCourses(query).filter((course) => showPlanned || isPublished(course))
     .sort((left, right) => Number(isPublished(right)) - Number(isPublished(left)));
 
@@ -149,7 +148,7 @@ export function CourseAtlas({ lessons, coursePath }: { lessons: AtlasLesson[]; c
       >
         <summary>
           <span>Explore the full map</span>
-          <small>{path.length} {path.length === 1 ? "lesson" : "lessons"} available · {plannedCount} planned topics</small>
+          <small>{path.length} {path.length === 1 ? "lesson" : "lessons"} · {BRANCH_COUNT} branches</small>
         </summary>
         <div className="atlas__explore-body">
           <div className="atlas__toolbar">

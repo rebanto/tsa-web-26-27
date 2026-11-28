@@ -1,3 +1,4 @@
+import type { PuzzleSummary } from "../../core/puzzles/schema";
 import type { PuzzleStatistics } from "../../core/puzzles/stats";
 import { formatTime, PUZZLE_LABELS } from "../../core/puzzles/labels";
 
@@ -16,11 +17,13 @@ export function PuzzleStats({ stats, showRating = false }: { stats: PuzzleStatis
   </dl>;
 }
 
-export function SkillBreakdown({ stats }: { stats: PuzzleStatistics }) {
+export function SkillBreakdown({ stats, catalog }: { stats: PuzzleStatistics; catalog?: readonly PuzzleSummary[] }) {
+  const present = catalog ? new Set(catalog.map((p) => p.type)) : null;
+  const rows = present ? stats.byType.filter(({ type, attempts }) => present.has(type) || attempts > 0) : stats.byType;
   return <section className="pz-skills">
     <h2>Skills breakdown</h2>
     <p className="pz-note">Correct answers out of attempts in each skill.</p>
-    <ul>{stats.byType.map(({ type, accuracy, correct, attempts }) => <li key={type}>
+    <ul>{rows.map(({ type, accuracy, correct, attempts }) => <li key={type}>
       <div><strong>{PUZZLE_LABELS[type].name}</strong>
         {stats.strongest.includes(type) && <small>Strongest so far</small>}
         {stats.practiceNext.includes(type) && <small>Worth practicing</small>}

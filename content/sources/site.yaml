@@ -1,7 +1,7 @@
 # Site-wide sources: frameworks, libraries and fonts (the References page must list
 # every framework/library used). `verified: false` until a teammate has checked
 # every field against the source itself.
-# cspell:words Safetensors Vitest
+# cspell:words Safetensors Vitest Supabase Vercel
 
 - id: gpt-tokenizer
   kind: software
@@ -26,12 +26,42 @@
 - id: react
   kind: software
   title: React, React DOM and the React Hooks ESLint plugin
-  authors: [Meta Platforms, Inc. and affiliates]
+  authors: ["Meta Platforms, Inc. and affiliates"]
   url: https://react.dev
   license: MIT
   usedIn: [site]
   verified: false
   note: Interactive figures (islands).
+
+- id: vite
+  kind: software
+  title: Vite
+  authors: [Evan You and Vite contributors]
+  url: https://vite.dev
+  license: MIT
+  usedIn: [site]
+  verified: false
+  note: Build bundler used by Astro to compile static pages and client islands.
+
+- id: supabase-js
+  kind: software
+  title: "@supabase/supabase-js"
+  authors: [Supabase Inc. and contributors]
+  url: https://github.com/supabase/supabase-js
+  license: MIT
+  usedIn: [site]
+  verified: false
+  note: Optional client library for anonymous crowd stats and hosted leaderboards when configured; returns offline/solo mode on static builds without credentials.
+
+- id: vercel
+  kind: software
+  title: Vercel
+  authors: [Vercel Inc.]
+  url: https://vercel.com
+  license: Hosted platform
+  usedIn: [site]
+  verified: false
+  note: Static hosting platform serving the production site 24/7.
 
 - id: zod
   kind: software

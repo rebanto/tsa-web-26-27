@@ -81,7 +81,7 @@ function OnlineResults({ tab, scope }: { tab: "Friends" | "Global"; scope: strin
   return <>
     {data.friendCode && <AddFriend friendCode={data.friendCode} onAdded={() => setRetry((current) => current + 1)} />}
     {data.rows.length ? <ol className="pz-board-rows">{data.rows.map((row, i) => <li key={row.player}>
-      <span>{i + 1}</span><span>{row.player}</span><strong>{data.metric === "rating" ? row.value : formatTime(row.value)}</strong>
+      <span>{i + 1}</span><span>{row.player}</span><strong>{data.metric === "rating" ? row.value.toLocaleString("en-US") : formatTime(row.value)}</strong>
     </li>)}</ol> : <p>No scores on this board yet.</p>}
   </>;
 }
@@ -94,6 +94,12 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
   const id = useId();
   const titles = useMemo(() => new Map(catalog.map((p) => [p.id, p.title])), [catalog]);
   const local = useMemo(() => localLeaderboard(scope ? attempts.filter((a) => a.puzzleId === scope) : attempts), [scope, attempts]);
+  const fastestDiffers = useMemo(
+    () =>
+      local.fastest.length !== local.personalBests.length ||
+      local.fastest.some((row, i) => row.attemptId !== local.personalBests[i]?.attemptId),
+    [local],
+  );
   return <div className="pz-boards">
     <div className="pz-board-tools">
       {ONLINE_BOARDS ? <div role="tablist" aria-label="Leaderboard audience" className="segment-group pz-tabs">
@@ -115,8 +121,10 @@ export function Leaderboards({ catalog }: { catalog: PuzzleSummary[] }) {
       {tab !== "Local" ? <OnlineResults key={tab + scope} tab={tab} scope={scope} /> :
         local.fastest.length ? <>
           <p className="pz-note">Correct solves without a hint, ranked by time on this device. Replays count.</p>
-          <div className="pz-dashboard-grid"><section><h2>Personal bests</h2><Records rows={local.personalBests} titles={titles} /></section>
-          <section><h2>Fastest solves</h2><Records rows={local.fastest} titles={titles} /></section></div>
+          <div className={fastestDiffers ? "pz-dashboard-grid" : undefined}>
+            <section><h2>Personal bests</h2><Records rows={local.personalBests} titles={titles} /></section>
+            {fastestDiffers && <section><h2>Fastest solves</h2><Records rows={local.fastest} titles={titles} /></section>}
+          </div>
         </> : <div className="pz-board-empty"><h2>{scope ? "No record for this puzzle yet" : "Set your first personal best"}</h2>
           <p>Solve a puzzle without a hint to place your time on this device's board.</p>
           <a className="button button--primary" href={scope ? "/puzzles/" + scope + "/" : "/puzzles/"}>Play a puzzle →</a></div>}

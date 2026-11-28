@@ -10,6 +10,7 @@ import Base from "../layouts/Base.astro";
 import "../styles/reference-pages.css";
 import { LessonGraph } from "../components/reference/LessonGraph";
 import "../styles/lesson-graph.css";
+import { SHOW_DRAFTS } from "../config/build";
 import { glossary, lessons } from "../core/content";
 import { SECTIONS, SECTION_INFO } from "../core/contracts/vocab";
 
@@ -22,18 +23,26 @@ const bySection = SECTIONS.map((section) => ({
   section,
   list: all.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order),
 })).filter((g) => g.list.length > 0);
-const terms = [...glossary()].sort((a, b) => a.term.localeCompare(b.term));
+const lessonById = new Map(all.map((l) => [l.data.id, l]));
+const terms = [...glossary()]
+  .filter((item) => {
+    if (SHOW_DRAFTS) return true;
+    const hasShippedLesson = item.lessons.some((id) => lessonById.has(id));
+    const usedInShipped = all.some((l) => l.data.terms.includes(item.term));
+    return hasShippedLesson || usedInShipped;
+  })
+  .sort((a, b) => a.term.localeCompare(b.term));
+const visibleTermNames = new Set(terms.map((t) => t.term));
 const slug = (t: string) =>
   t
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const lessonById = new Map(all.map((l) => [l.data.id, l]));
 /** A–Z: each letter that starts a term links to its first term. */
 const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${slug(t.term)}`])).entries()];
 ---
 
-<Base title="Cheat sheet" runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
+<Base title="Cheat sheet" description="Lesson takeaways in course order, key AI terms, and a map of how mechanisms connect across Show Your Work." runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
   <header class="reference-mast cs-head">
     <h1>Cheat sheet</h1>
     <p class="lede">Find lesson takeaways in course order. Look up terms below.</p>
@@ -140,10 +149,10 @@ const letters = [...new Map(terms.map((t) => [t.term[0]!.toUpperCase(), `term-${
                         ))}
                       </span>
                     )}
-                    {item.seeAlso.length > 0 && (
+                    {item.seeAlso.filter((t) => visibleTermNames.has(t)).length > 0 && (
                       <span>
                         See also{" "}
-                        {item.seeAlso.map((t, i) => (
+                        {item.seeAlso.filter((t) => visibleTermNames.has(t)).map((t, i) => (
                           <>
                             {i > 0 && ", "}
                             <a href={`#term-${slug(t)}`}>{t}</a>

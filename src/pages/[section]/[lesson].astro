@@ -45,9 +45,10 @@ const { Content } = lesson;
 // at src/experiences/<section>/<lesson-id>.astro. It receives the same props as LessonView.
 const experiences = import.meta.glob<{ default: typeof LessonView }>("../../experiences/*/*.astro", { eager: true });
 const Experience = experiences[`../../experiences/${lesson.data.section}/${lesson.data.id}.astro`]?.default ?? LessonView;
+const lessonDesc = `${secInfo.name}: ${lesson.data.takeaway.howItWorks}`;
 ---
 
-<Base title={lesson.data.title} runningHead={runningHead} noindex={draft}>
+<Base title={lesson.data.title} description={lessonDesc} runningHead={runningHead} noindex={draft}>
   <Experience lesson={lesson.data} all={all} url={lesson.url} previous={previous} next={next}>
     <Content />
   </Experience>
@@ -58,11 +59,8 @@ const Experience = experiences[`../../experiences/${lesson.data.section}/${lesso
     max-width: calc(var(--lesson-width) + 2 * var(--gutter));
   }
   /* Line the breadcrumb up with the lesson's own title. */
-  :global(body:has(.lesson.fx) .running-head .page) {
+  :global(body:has(.lesson.fx, .lesson.case-page, .case-page) .running-head .page) {
     max-width: calc(var(--page) + 2 * var(--gutter));
-  }
-  :global(body:has(.lesson.case-page, .case-page) .running-head .page) {
-    max-width: calc(var(--wide) + 2 * var(--gutter));
   }
   :global(#main:has(> .lesson)) {
     padding-top: var(--space-4);

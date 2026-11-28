@@ -7,7 +7,7 @@ import { lessons } from "../../core/content";
 import "../../styles/puzzles.css";
 const catalog = puzzleSummaries(visiblePuzzles(lessons().map(({ url }) => url)));
 ---
-<Base title="Puzzle stats">
+<Base title="Puzzle stats" description="Track your puzzle rating history, solve streak, accuracy by AI skill, and match archive.">
   <header class="pz-mast"><h1>Puzzle stats</h1><PuzzleNav /></header>
   <PuzzleDashboard client:load catalog={catalog} />
 </Base>
