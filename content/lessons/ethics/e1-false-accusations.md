@@ -4,6 +4,7 @@ section: ethics
 order: 1
 title: "False accusations: Human or AI?"
 status: shipped
+# cspell:ignore mlcc
 predict: "Before you look at the excerpts, what do you think will help you tell who wrote them?"
 predictChoices:
   - label: "The word choices"
@@ -69,7 +70,7 @@ checks:
     outcome: "The 2023 study measured how often tools mislabeled known human writing. Its outcomes show why a text score alone cannot answer a classroom authorship question. This follow-up is a classroom scenario."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
     counterArgument: "A live explanation gives the teacher direct evidence, but speaking under pressure may test fluency or confidence as much as the writing skill."
-sources: [liang-2023, al-ali-2026, keller-story-of-my-life, washington-up-from-slavery, franklin-autobiography-library]
+sources: [liang-2023, al-ali-2026, google-mlcc-thresholds, keller-story-of-my-life, washington-up-from-slavery, franklin-autobiography-library]
 terms: ["Five Ethical Lenses", Classifier, False positive, "Perplexity (text measure)"]
 ---
 

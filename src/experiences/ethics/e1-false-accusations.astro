@@ -1,7 +1,9 @@
 ---
+// cspell:ignore mlcc
 /**
- * Ethics case 1: a detector flagged your essay. Test your own eye, read the
- * studies, sort the evidence for a fair review, then rule as the teacher.
+ * Ethics case 1 as guided steps: how a detector decides (diagram) → move the
+ * threshold (real counting on made-up scores) → test your own eye → what the
+ * studies found → sort the evidence → rule as the teacher → recap.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
@@ -9,14 +11,16 @@ import E1Authorship from "../../figures/E1Authorship.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import { E1Locker } from "../../components/ethics/E1Locker";
-import CaseClose from "../../components/ethics/CaseClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
+import { DetectorThreshold } from "../../components/ethics/DetectorThreshold";
 import CaseFile from "../../components/experience/CaseFile.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
 import Stage from "../../components/experience/Stage.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import { source as findSource } from "../../core/content";
 import { shortCitation } from "../../core/source-notes";
+import { pageCiter } from "../../core/step-cite";
 import "../../styles/lesson-experience.css";
 import "../../styles/ethics.css";
 import "../../styles/e1-flag.css";
@@ -29,8 +33,9 @@ interface Props {
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
 }
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const { lesson } = Astro.props;
+const cite = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const steps = caseSteps(cite(await Astro.slots.render("default")), lesson);
 const [flag, guess, studies, review, rulings] = steps;
 const liang = findSource("liang-2023");
 const lockerCites = Object.fromEntries(["liang-2023", "al-ali-2026"].flatMap((sid) => {
@@ -39,52 +44,116 @@ const lockerCites = Object.fromEntries(["liang-2023", "al-ali-2026"].flatMap((si
 }));
 const TOEFL_ESSAYS = 91;
 const FLAGGED_BY_ALL = 18;
+
+const detectorCaptions = [
+  "A detector is a classifier: it reads a text and gives it a score for how likely it is to be AI-written.",
+  "Some detectors score how predictable the text is to a language model, a measure called perplexity.[@liang-2023] Others learn their own clues from labeled examples.[@al-ali-2026]",
+  "Someone picks a cutoff. Every text scoring above it gets flagged “likely AI”.[@google-mlcc-thresholds]",
+  "Human and AI writing can land on the same scores. Then any cutoff flags some people who wrote every word. That mistake is a false positive.[@liang-2023]",
+].map(cite);
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
-  <LessonHead title={lesson.title} intro={flag?.html}>
-    <CaseFile slot="case" rows={[
-      { label: "Detector result", value: "Likely AI" },
-      { label: "Who wrote it", value: "You did, every sentence" },
-      { label: "Your job", value: "Make the case for a fair review" },
-    ]} />
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  checks={false}
+  goals={[
+    "Explain how a detector turns text into a score and a flag",
+    "Say why a flag can be wrong, and who pays for that mistake",
+    "Choose evidence for a fair review of a student’s work",
+  ]}
+  hook={flag?.html}
+  recap={[
+    "A detector scores text and flags everything above a cutoff someone chose.",
+    "When human and AI writing overlap, any cutoff wrongly flags some people.",
+    "A flag should start a fair review that asks how the student worked.",
+  ]}
+  takeawayHeading="What to remember when a detector flags someone"
+>
+  <CaseFile slot="hook" rows={[
+    { label: "Detector result", value: "Likely AI" },
+    { label: "Who wrote it", value: "You did, every sentence" },
+    { label: "Your job", value: "Make the case for a fair review" },
+  ]} />
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="e1-eye" title={guess?.title} html={guess?.before} />
-  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
-    <E1Authorship lessonId={lesson.id} config={lesson.figure.config} />
-  </Stage>
-  {guess?.after && <ProseBlock html={guess.after} />}
+  <LessonStep title="How a detector decides" kind="learn" id="e1-how" short="How a detector decides">
+    <StepDiagram label="From text to a flag" viewBox="0 0 340 270" captions={detectorCaptions} desc="An essay goes into a detector, which gives it a score. A cutoff line splits the scores; texts above it are flagged likely AI. Human and AI scores overlap, so some human essays fall above the cutoff and are wrongly flagged.">
+      <rect class="dg-box--card" x="8" y="8" width="96" height="44" rx="10" />
+      <text class="dg-label" x="56" y="35" text-anchor="middle">Essay</text>
+      <path class="dg-line" d="M104 30 L 122 30" />
+      <rect class="dg-box" x="122" y="8" width="96" height="44" rx="10" />
+      <text class="dg-label" x="170" y="35" text-anchor="middle">Detector</text>
+      <path class="dg-line" d="M218 30 L 236 30" />
+      <rect class="dg-box--part" x="236" y="8" width="96" height="44" rx="10" />
+      <text class="dg-label" x="284" y="35" text-anchor="middle">Score</text>
+      <g data-frame-from="1">
+        <text class="dg-small" x="8" y="80">Clues: how predictable the words are,</text>
+        <text class="dg-small" x="8" y="97">or patterns learned from examples</text>
+      </g>
+      <g data-frame-from="2">
+        <line class="dg-line" x1="8" y1="160" x2="332" y2="160" />
+        <text class="dg-small" x="8" y="202">lower score</text>
+        <text class="dg-small" x="332" y="202" text-anchor="end">higher score</text>
+        <line class="dg-line--part" x1="200" y1="118" x2="200" y2="186" />
+        <text class="dg-small dg-ink-part" x="200" y="112" text-anchor="middle">cutoff</text>
+        <text class="dg-label dg-ink-part" x="332" y="221" text-anchor="end">flagged →</text>
+      </g>
+      <g data-frame-from="3">
+        <circle class="dg-box--card" cx="60" cy="148" r="9" /><circle class="dg-box--card" cx="104" cy="148" r="9" /><circle class="dg-box--card" cx="152" cy="148" r="9" />
+        <circle class="dg-box--bad" cx="226" cy="148" r="9" />
+        <circle class="dg-box--part" cx="182" cy="172" r="9" /><circle class="dg-box--part" cx="250" cy="172" r="9" /><circle class="dg-box--part" cx="300" cy="172" r="9" />
+        <circle class="dg-box--card" cx="16" cy="250" r="7" /><text class="dg-small" x="30" y="255">written by a person</text>
+        <circle class="dg-box--part" cx="190" cy="250" r="7" /><text class="dg-small" x="204" y="255">by a model</text>
+        <text class="dg-small dg-ink-bad" x="240" y="134">wrongly flagged</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <ProseBlock id="e1-studies" title={studies?.title} html={studies?.html} />
-  <Stage label="Essays flagged in the English study">
-    <figure class="e1-units">
-      <figcaption>
-        <span class="e1-units__big">{FLAGGED_BY_ALL} of {TOEFL_ESSAYS}</span>
-        human-written TOEFL essays were flagged by all seven detectors in the English study.
-      </figcaption>
-      <ol class="e1-units__grid" aria-hidden="true">
-        {Array.from({ length: TOEFL_ESSAYS }, (_, i) => <li data-flagged={i < FLAGGED_BY_ALL || undefined} />)}
-      </ol>
-      <p class="e1-units__key"><span class="e1-units__swatch" data-flagged></span> Flagged by all seven <span class="e1-units__swatch"></span> Not flagged by all seven</p>
-      {liang && <p class="e1-units__credit">Each square is one essay. <a href="/references/#liang-2023">{shortCitation(liang)}</a></p>}
-    </figure>
-  </Stage>
+  <LessonStep title="Move the cutoff yourself" kind="try" id="e1-threshold" gate short="Try: move the cutoff">
+    <div class="lstep__col">
+      <DetectorThreshold client:visible />
+    </div>
+    <div class="prose lstep__col">
+      <p>A higher cutoff accuses fewer people but misses more model text. A lower one catches more model text and accuses more people. Someone has to choose which mistake matters more.</p>
+    </div>
+  </LessonStep>
 
-  <ProseBlock id="e1-review" title={review?.title} html={review?.html} />
-  <Stage label="Evidence locker, not scored">
-    <E1Locker client:visible cites={lockerCites} />
-  </Stage>
+  <LessonStep title={guess?.title ?? "Guess who wrote it"} kind="try" id="e1-eye" short="Try: guess who wrote it" html={guess?.before} after={guess?.after}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <E1Authorship lessonId={lesson.id} config={lesson.figure.config} />
+    </Stage>
+  </LessonStep>
 
-  <ProseBlock id="e1-hearing" title={rulings?.title} html={rulings?.html}>
-    <p class="text-sm text-muted-foreground" data-ui>Every ruling earns the same XP, whatever you decide.</p>
-    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
-      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["The flag", "The evidence"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </ProseBlock>
+  <LessonStep title="What the detector studies found" kind="show" id="e1-studies" short="What the studies found" html={studies?.html}>
+    <Stage label="Essays flagged in the English study">
+      <figure class="e1-units">
+        <figcaption>
+          <span class="e1-units__big">{FLAGGED_BY_ALL} of {TOEFL_ESSAYS}</span>
+          human-written TOEFL essays were flagged by all seven detectors in the English study.
+        </figcaption>
+        <ol class="e1-units__grid" aria-hidden="true">
+          {Array.from({ length: TOEFL_ESSAYS }, (_, i) => <li data-flagged={i < FLAGGED_BY_ALL || undefined} />)}
+        </ol>
+        <p class="e1-units__key"><span class="e1-units__swatch" data-flagged></span> Flagged by all seven <span class="e1-units__swatch"></span> Not flagged by all seven</p>
+        {liang && <p class="e1-units__credit">Each square is one essay. <a href="/references/#liang-2023">{shortCitation(liang)}</a></p>}
+      </figure>
+    </Stage>
+  </LessonStep>
 
-  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="What to remember when a detector flags someone" />
-</article>
+  <LessonStep title={review?.title ?? "Choose evidence for a fair review"} kind="try" id="e1-review" short="Try: sort the evidence" html={review?.html}>
+    <Stage label="Evidence locker, not scored">
+      <E1Locker client:visible cites={lockerCites} />
+    </Stage>
+  </LessonStep>
+
+  <LessonStep title={rulings?.title ?? "Make your rulings"} kind="check" label="Your ruling" id="e1-hearing" short="Your rulings" html={rulings?.html}>
+    <div class="lstep__col flex flex-col gap-4">
+      <p class="text-sm text-muted-foreground" data-ui>Every ruling earns the same XP, whatever you decide.</p>
+      <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+        labels={["The flag", "The evidence"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+    </div>
+  </LessonStep>
+</LessonSteps>

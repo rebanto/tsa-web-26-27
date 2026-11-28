@@ -1,8 +1,8 @@
 ---
 /**
- * Ethics case 3: enter three exhibits into the record (the question, the two
- * conflicting answers, the refund request), read the note on cause, replay the
- * question through four support-desk designs, then rule.
+ * Ethics case 3 as guided steps: enter the record (three exhibits) → the
+ * responsibility chain (diagram) → apply the tribunal's reasoning (try) →
+ * replay the question through four support-desk designs → rulings → recap.
  */
 import "../../checks";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
@@ -10,11 +10,13 @@ import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
 import { ChoiceReply } from "../../components/ethics/ChoiceReply";
 import { E3Replay } from "../../components/ethics/E3Replay";
-import CaseClose from "../../components/ethics/CaseClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
 import CaseFile from "../../components/experience/CaseFile.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
 import Stage from "../../components/experience/Stage.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import { pageCiter } from "../../core/step-cite";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import { source as findSource } from "../../core/content";
 import "../../styles/lesson-experience.css";
@@ -28,8 +30,9 @@ interface Props {
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
 }
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const { lesson } = Astro.props;
+const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const steps = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
 const [opening, record, cause, replay, deliberate] = steps;
 type Fact = { heading: string; fact: string; source?: string; decision?: { prompt: string; choices: { label: string; reply: string }[] } };
 const facts = (lesson.figure.config as { steps: Fact[] }).steps;
@@ -41,21 +44,41 @@ const pageSaid = conflict && split > 0 ? conflict.fact.slice(split + 2) : undefi
 const decision = findSource("moffatt-v-air-canada-2024");
 const SOURCE = "/references/#moffatt-v-air-canada-2024";
 const exhibits = ["A. The question", "B. Two answers", "C. The request"];
+const chainCaptions = [
+  "Moffatt asked the chatbot on Air Canada’s website about bereavement fares.[@moffatt-v-air-canada-2024]",
+  "The chatbot gave wrong instructions. The policy page it linked to said something else.[@moffatt-v-air-canada-2024]",
+  "Moffatt relied on the chatbot, booked and applied. The refund request wasn’t resolved.[@moffatt-v-air-canada-2024]",
+  "The tribunal held Air Canada responsible for all the information on its website, whether on a static page or from a chatbot. It ordered Air Canada to pay $812.02.[@moffatt-v-air-canada-2024]",
+].map(citeHtml);
+const reasonNote = citeHtml("<p>The tribunal also said Air Canada gave no reason why customers should double-check one part of its website against another.[@moffatt-v-air-canada-2024]</p>");
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
-  <LessonHead title={lesson.title} intro={opening?.html}>
-    <CaseFile slot="case" rows={[
-      { label: "Case", value: "Moffatt v. Air Canada, 2024 BCCRT 149", href: SOURCE },
-      ...(decision?.container ? [{ label: "Decided by", value: decision.container }] : []),
-      { label: "The question", value: "Who answers for a support bot's wrong answer?" },
-    ]} />
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  checks={false}
+  goals={[
+    "Follow how a chatbot’s wrong answer led to a real loss",
+    "Explain why the company answered for its chatbot",
+    "Compare safeguards by what changes when the bot is wrong",
+  ]}
+  hook={opening?.html}
+  recap={[
+    "A wrong chatbot answer can cost a customer real money.",
+    "The tribunal held the company responsible for everything on its site, chatbot included.",
+    "A safeguard matters if it changes what the customer sees or who answers before they rely on it.",
+  ]}
+  takeawayHeading="If you run a support bot"
+>
+  <CaseFile slot="hook" rows={[
+    { label: "Case", value: "Moffatt v. Air Canada, 2024 BCCRT 149", href: SOURCE },
+    ...(decision?.container ? [{ label: "Decided by", value: decision.container }] : []),
+    { label: "The question", value: "Who answers for a support bot's wrong answer?" },
+  ]} />
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="e3-record-intro" title="Enter the record" html={record?.html} />
+  <LessonStep title="Enter the record" kind="show" id="e3-record" short="Enter the record" html={record?.html}>
   <Stage label={lesson.figure.title}>
     <div class="xp-flow" data-stages data-stages-mode="accumulate">
       <nav class="xp-steps" aria-label="Exhibits">
@@ -99,21 +122,64 @@ const exhibits = ["A. The question", "B. Two answers", "C. The request"];
     </div>
   </Stage>
 
-  <ProseBlock id="e3-cause" title={cause?.title} html={cause?.html} />
+  </LessonStep>
 
-  <ProseBlock id="e3-replay" title={replay?.title} html={replay?.html} />
-  <Stage label="Replay the question through four support-desk designs">
-    <E3Replay client:visible sourceHref={SOURCE} />
-  </Stage>
+  <LessonStep title="From a wrong answer to a ruling" kind="learn" id="e3-chain" short="The responsibility chain" after={cause?.html}>
+    <StepDiagram label="The chain from question to ruling" viewBox="0 0 340 300" captions={chainCaptions} desc="Four linked boxes: the passenger asks the chatbot on Air Canada's site; the chatbot gives wrong instructions that conflict with the policy page; the passenger relies on them and the refund isn't resolved; the tribunal holds Air Canada responsible for all information on its website and orders it to pay.">
+      <rect class="dg-box--card" x="8" y="8" width="324" height="52" rx="10" />
+      <text class="dg-small" x="22" y="28">Passenger</text>
+      <text class="dg-label" x="22" y="49">Asks the airline’s chatbot</text>
+      <g data-frame-from="1">
+        <path class="dg-line" d="M170 60 L 170 76" />
+        <rect class="dg-box--bad" x="8" y="76" width="324" height="52" rx="10" />
+        <text class="dg-small" x="22" y="96">Chatbot, on Air Canada’s site</text>
+        <text class="dg-label" x="22" y="117">Gives wrong instructions</text>
+      </g>
+      <g data-frame-from="2">
+        <path class="dg-line" d="M170 128 L 170 144" />
+        <rect class="dg-box--card" x="8" y="144" width="324" height="52" rx="10" />
+        <text class="dg-small" x="22" y="164">Passenger</text>
+        <text class="dg-label" x="22" y="185">Relies on them, books, loses out</text>
+      </g>
+      <g data-frame-from="3">
+        <path class="dg-line--part" d="M170 196 L 170 212" />
+        <rect class="dg-box--part" x="8" y="212" width="324" height="80" rx="10" />
+        <text class="dg-small" x="22" y="232">Tribunal</text>
+        <text class="dg-label" x="22" y="254">Air Canada is responsible for</text>
+        <text class="dg-label" x="22" y="274">its whole site, chatbot included</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <ProseBlock id="e3-ruling" title={deliberate?.title} html={deliberate?.html}>
-    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
-      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["Liability", "Safeguards"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </ProseBlock>
+  <LessonStep title="Your turn: apply the tribunal’s reasoning" kind="try" id="e3-try" gate short="Try: apply the reasoning">
+    <div class="prose lstep__col" set:html={reasonNote} />
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="A school’s website chatbot gives a wrong application deadline. The right one is on another page of the same site. Using the tribunal’s reasoning, who answers for the wrong deadline?"
+        options={[
+          { label: "The student, for not checking the other page", feedback: "The tribunal saw no reason a customer should double-check one part of a site against another." },
+          { label: "The school, which runs the website and its chatbot", feedback: "The tribunal held the company responsible for all information on its website, static page or chatbot.", correct: true },
+          { label: "Nobody, because a chatbot wrote it", feedback: "The tribunal didn’t treat the chatbot as separate from the company. Its words were the company’s information." },
+        ]}
+      />
+    </div>
+  </LessonStep>
 
-  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="If you run a support bot" />
-</article>
+  <LessonStep title={replay?.title ?? "Replay the question"} kind="try" id="e3-replay" short="Try: replay the question" html={replay?.html}>
+    <Stage label="Replay the question through four support-desk designs">
+      <E3Replay client:visible sourceHref={SOURCE} />
+    </Stage>
+  </LessonStep>
+
+  <LessonStep title={deliberate?.title ?? "Decide who should answer for it"} kind="check" label="Your ruling" id="e3-ruling" short="Your rulings" html={deliberate?.html}>
+    <div class="lstep__col">
+      <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+        labels={["Liability", "Safeguards"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+    </div>
+  </LessonStep>
+</LessonSteps>
 
 <script>
   import "../../components/ethics/stages";

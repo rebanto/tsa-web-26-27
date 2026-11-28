@@ -1,4 +1,5 @@
 ---
+// cspell:ignore luccioni delavande denoising
 /**
  * Ethics case 6: the energy and privacy receipt. Every energy estimate and
  * every account rule is a sourced, dated line. Then why the costs differ, and
@@ -9,11 +10,14 @@ import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { E6Receipt } from "../../figures/E6Receipt";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
-import CaseClose from "../../components/ethics/CaseClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
 import CaseFile from "../../components/experience/CaseFile.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
 import Stage from "../../components/experience/Stage.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import { source as findSource } from "../../core/content";
+import { pageCiter } from "../../core/step-cite";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import "../../styles/lesson-experience.css";
 import "../../styles/receipt.css";
@@ -26,37 +30,140 @@ interface Props {
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
 }
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const { lesson } = Astro.props;
+const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const steps = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
 const [costs, read, video, chats] = steps;
+
+const energyCaptions = [
+  "Your prompt travels to a data center, where the model runs.[@luccioni-2024-power-hungry] The work happens there, not on your phone.",
+  "Text: the model writes one token per pass, feeding everything so far back in. A longer answer means more passes.[@luccioni-2024-power-hungry]",
+  "Video: the model refines the whole clip over many denoising steps. Each step cleans up every frame a little more.[@delavande-2025-video-energy]",
+  "In one study, doubling a clip’s frames roughly quadrupled the computing, and each extra step added a fixed amount.[@delavande-2025-video-energy] Bigger outputs cost more.",
+].map(citeHtml);
+
+const chatCaptions = [
+  "What happens to a chat depends on the account you use and its settings.",
+  "<strong>Personal Gemini account:</strong> even with Gemini History off, Google says future chats are kept for about two months.[@gemini-apps-privacy-hub]",
+  "<strong>School Gemini account:</strong> Google says Gemini for Education data isn’t reviewed by people or used to train AI models.[@gemini-for-education] Your school’s admins set more of the rules.",
+  "If a company does train on chats, they become examples a model learns from. Whether that happens depends on the account and its settings.[@openai-data-controls]",
+].map(citeHtml);
+const energyNote = citeHtml("<p>Google reports 0.24 watt-hours for its median Gemini Apps <em>text</em> prompt, and says no independent third party has verified it.[@google-gemini-energy-blog-2025]</p>");
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
-  <LessonHead title={lesson.title} intro={costs?.html}>
-    <CaseFile slot="case" rows={[
-      { label: "Cost 1", value: "Electricity for each answer" },
-      { label: "Cost 2", value: "What happens to your chats" },
-      { label: "Your job", value: "Decide before you generate, and before you paste" },
-    ]} />
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  checks={false}
+  goals={[
+    "Explain why longer answers, pictures and video use more energy",
+    "Read an energy number: who measured it, and what it covers",
+    "Tell who can keep your chats, and for how long, by account",
+  ]}
+  hook={costs?.html}
+  recap={[
+    "Every token or denoising step is more computing in a data center. Bigger outputs cost more.",
+    "An energy figure covers only what was measured. A text number says nothing about pictures.",
+    "Your account and its settings decide who keeps your chats and whether they’re used for training.",
+  ]}
+  takeawayHeading="Before you generate, and before you paste"
+>
+  <CaseFile slot="hook" rows={[
+    { label: "Cost 1", value: "Electricity for each answer" },
+    { label: "Cost 2", value: "What happens to your chats" },
+    { label: "Your job", value: "Decide before you generate, and before you paste" },
+  ]} />
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="e6-read" title={read?.title} html={read?.before} />
-  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
-    <E6Receipt client:visible />
-  </Stage>
-  {read?.after && <ProseBlock html={read.after} />}
+  <LessonStep title="Where the energy goes" kind="learn" id="e6-energy" short="Where the energy goes" after={video?.html}>
+    <StepDiagram label="Why bigger outputs use more energy" viewBox="0 0 340 290" captions={energyCaptions} desc="A prompt goes to a data center. Text is written one token per pass, so longer answers need more passes. Video is refined over many denoising steps across every frame, so more frames and more steps need much more computing.">
+      <rect class="dg-box--card" x="8" y="8" width="110" height="48" rx="10" />
+      <text class="dg-label" x="63" y="37" text-anchor="middle">Your prompt</text>
+      <path class="dg-line--part" d="M118 32 L 212 32" />
+      <path class="dg-line--part" d="M204 26 L 214 32 L 204 38" />
+      <rect class="dg-box" x="216" y="8" width="116" height="48" rx="10" />
+      <text class="dg-label" x="274" y="37" text-anchor="middle">Data center</text>
+      <g data-frame-from="1">
+        <text class="dg-label" x="8" y="92">Text</text>
+        <rect class="dg-box--part" x="60" y="76" width="30" height="24" rx="4" />
+        <rect class="dg-box--part" x="96" y="76" width="30" height="24" rx="4" />
+        <rect class="dg-box--part" x="132" y="76" width="30" height="24" rx="4" />
+        <rect class="dg-box--part" x="168" y="76" width="30" height="24" rx="4" />
+        <text class="dg-small" x="208" y="93">one pass per token</text>
+      </g>
+      <g data-frame-from="2">
+        <text class="dg-label" x="8" y="140">Video</text>
+        <g>
+          <rect class="dg-box--part" x="60" y="124" width="30" height="24" rx="4" /><rect class="dg-box--part" x="96" y="124" width="30" height="24" rx="4" /><rect class="dg-box--part" x="132" y="124" width="30" height="24" rx="4" /><rect class="dg-box--part" x="168" y="124" width="30" height="24" rx="4" />
+          <rect class="dg-box--part" x="60" y="154" width="30" height="24" rx="4" /><rect class="dg-box--part" x="96" y="154" width="30" height="24" rx="4" /><rect class="dg-box--part" x="132" y="154" width="30" height="24" rx="4" /><rect class="dg-box--part" x="168" y="154" width="30" height="24" rx="4" />
+          <rect class="dg-box--part" x="60" y="184" width="30" height="24" rx="4" /><rect class="dg-box--part" x="96" y="184" width="30" height="24" rx="4" /><rect class="dg-box--part" x="132" y="184" width="30" height="24" rx="4" /><rect class="dg-box--part" x="168" y="184" width="30" height="24" rx="4" />
+        </g>
+        <text class="dg-small" x="208" y="141">frames →</text>
+        <text class="dg-small" x="208" y="171">× steps ↓</text>
+        <text class="dg-small" x="208" y="201">every frame,</text>
+        <text class="dg-small" x="208" y="218">every step</text>
+      </g>
+      <g data-frame-from="3">
+        <rect class="dg-box--bad" x="8" y="236" width="324" height="46" rx="10" />
+        <text class="dg-small" x="22" y="256">Double the frames → about 4× the computing</text>
+        <text class="dg-small" x="22" y="273">More steps → more computing, step by step</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <ProseBlock id="e6-video" title={video?.title} html={video?.html} />
-  <ProseBlock id="e6-chats" title={chats?.title} html={chats?.html} />
+  <LessonStep title="Your turn: what does this number cover?" kind="try" id="e6-try" gate short="Try: read an energy number">
+    <div class="prose lstep__col" set:html={energyNote} />
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="Your club plans to generate pictures with Gemini. What does Google’s 0.24 Wh figure tell you about one picture?"
+        options={[
+          { label: "One picture uses about 0.24 Wh.", feedback: "The figure is for a median text prompt. A picture is a different task with its own cost." },
+          { label: "Nothing directly: it covers text prompts, not pictures.", feedback: "A number only covers what was measured. For pictures you need a measurement of pictures.", correct: true },
+          { label: "Pictures must use less, since 0.24 Wh is small.", feedback: "Text and pictures are made differently. Small for text says nothing about pictures." },
+        ]}
+      />
+    </div>
+  </LessonStep>
 
-  <ProseBlock id="e6-sign" title="Two choices before you generate or paste">
-    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
-      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["Slide pictures", "Your personal essay"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </ProseBlock>
+  <LessonStep title={read?.title ?? "Read the receipt"} kind="try" id="e6-read" short="Try: read the receipt" html={read?.before} after={read?.after}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <E6Receipt client:visible />
+    </Stage>
+  </LessonStep>
 
-  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before you generate, and before you paste" />
-</article>
+  <LessonStep title={chats?.title ?? "Where your chats go"} kind="learn" id="e6-chats" short="Where your chats go">
+    <StepDiagram label="Where a chat goes, by account" viewBox="0 0 340 230" captions={chatCaptions} desc="A chat goes either to a personal account, where Gemini keeps future chats about two months even with history off, or to a school account, where Google says Gemini for Education data isn't human reviewed or used for training and admins set more rules.">
+      <rect class="dg-box--card" x="110" y="8" width="120" height="44" rx="10" />
+      <text class="dg-label" x="170" y="35" text-anchor="middle">Your chat</text>
+      <g data-frame-from="1">
+        <path class="dg-line" d="M150 52 C 150 70, 86 66, 86 84" />
+        <rect class="dg-box" x="8" y="84" width="156" height="96" rx="10" />
+        <text class="dg-label" x="22" y="108">Personal</text>
+        <text class="dg-small" x="22" y="130">kept about 2 months,</text>
+        <text class="dg-small" x="22" y="147">even with History off</text>
+      </g>
+      <g data-frame-from="2">
+        <path class="dg-line" d="M190 52 C 190 70, 254 66, 254 84" />
+        <rect class="dg-box--part" x="176" y="84" width="156" height="96" rx="10" />
+        <text class="dg-label" x="190" y="108">School</text>
+        <text class="dg-small" x="190" y="130">not reviewed by people</text>
+        <text class="dg-small" x="190" y="147">or used for training;</text>
+        <text class="dg-small" x="190" y="164">admins set rules</text>
+      </g>
+      <g data-frame-from="3">
+        <text class="dg-small" x="170" y="212" text-anchor="middle">Same chat, different rules. Check the account first.</text>
+      </g>
+    </StepDiagram>
+    <div class="prose lstep__col" set:html={chats?.html} />
+  </LessonStep>
+
+  <LessonStep title="Two choices before you generate or paste" kind="check" label="Your ruling" id="e6-sign" short="Your rulings">
+    <div class="lstep__col">
+      <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+        labels={["Slide pictures", "Your personal essay"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+    </div>
+  </LessonStep>
+</LessonSteps>
