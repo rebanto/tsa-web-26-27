@@ -62,7 +62,9 @@
 .loop__stage--model .loop__model {
   margin: 0;
   padding: var(--space-3);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
   border-radius: var(--radius-2);
   font-size: var(--step--1);
 }
