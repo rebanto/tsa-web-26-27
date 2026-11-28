@@ -27,8 +27,8 @@ const prose = proseByTitle(cite(await Astro.slots.render("default")));
 const tokenCaptions = [
   "A language model writes one token (a word or piece of a word) at a time. Each time, it gives every possible next token a probability.[@jurafsky-martin-slp]",
   "After “Voyager 2 discovered”, many words fit. Each one sounds like a science fact. (A made-up illustration: we don’t show real probabilities here.)",
-  "The model picks one and moves on. Our recording ran with no web lookup, so nothing compared the number with a source.[@qwen25-7b-instruct]",
-  "The recorded reply said “discovered 10 new moons”. The Voyager imaging team reported six.[@voyager-neptune-imaging] The sentence fits the pattern and is still wrong. That is a <strong>hallucination</strong>.",
+  "In this illustration, the model picks a number and moves on. Predicting a token is a different job from checking a source.[@jurafsky-martin-slp]",
+  "Suppose it picked nine. The Voyager imaging team reported six new moons.[@voyager-neptune-imaging] Nine fits the sentence but is wrong. A made-up detail presented as a fact is a <strong>hallucination</strong>.",
 ].map(cite);
 
 const ladderCaption = cite(
@@ -62,12 +62,12 @@ const worked = [
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="Why a wrong claim sounds right" kind="learn" id="t3-why" short="Why it sounds right">
+  <LessonStep title="Why a wrong claim sounds right" kind="learn" requireDiagram id="t3-why" short="Why it sounds right">
     <StepDiagram
       label="How a reply gets a wrong number"
       viewBox="0 0 340 290"
       captions={tokenCaptions}
-      desc="The sentence 'Voyager 2 discovered' is followed by several candidate words. The model picks one with no lookup step, producing 'discovered 10 new moons', while the imaging paper reports six."
+      desc="An illustration of a model picking a plausible number without checking a source. It picks nine, but the Voyager imaging paper reports six new moons."
     >
       <rect class="dg-box--card" x="8" y="8" width="324" height="54" rx="10" />
       <text class="dg-small" x="22" y="29">The reply so far</text>
@@ -79,21 +79,21 @@ const worked = [
         <rect class="dg-box" x="8" y="92" width="100" height="36" rx="8" />
         <text class="dg-label" x="58" y="115" text-anchor="middle">six</text>
         <rect class="dg-box" x="120" y="92" width="100" height="36" rx="8" />
-        <text class="dg-label" x="170" y="115" text-anchor="middle">10</text>
+        <text class="dg-label" x="170" y="115" text-anchor="middle">nine</text>
         <rect class="dg-box" x="232" y="92" width="100" height="36" rx="8" />
         <text class="dg-label" x="282" y="115" text-anchor="middle">several</text>
         <text class="dg-small" x="332" y="148" text-anchor="end">All three fit the sentence</text>
       </g>
       <g data-frame-from="2">
         <rect class="dg-box--part" x="120" y="92" width="100" height="36" rx="8" />
-        <text class="dg-label dg-ink-part" x="170" y="115" text-anchor="middle">10</text>
+        <text class="dg-label dg-ink-part" x="170" y="115" text-anchor="middle">nine</text>
         <rect x="8" y="162" width="324" height="40" rx="10" fill="none" stroke="var(--border-strong)" stroke-dasharray="5 5" />
         <text class="dg-small" x="170" y="187" text-anchor="middle">No lookup step: no source checked</text>
       </g>
       <g data-frame-from="3">
         <path class="dg-line--part" d="M170 128 L 170 162 M170 202 L 170 222" />
         <rect class="dg-box--bad" x="8" y="222" width="324" height="60" rx="10" />
-        <text class="dg-label" x="22" y="246">“discovered 10 new moons”</text>
+        <text class="dg-label" x="22" y="246">Example: “discovered nine new moons”</text>
         <text class="dg-small" x="22" y="267">The imaging paper reports six.</text>
       </g>
     </StepDiagram>

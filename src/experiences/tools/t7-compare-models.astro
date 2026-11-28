@@ -22,10 +22,9 @@ const cite = pageCiter(source, `tools/${lesson.id}.md`);
 const prose = proseByTitle(cite(await Astro.slots.render("default")));
 
 const measureCaptions = [
-  "A model comparison shows several numbers. Each one answers a different question, so a model can rank first on one and last on another.",
-  "<strong>Price:</strong> what you pay for the text you send in and the text written back.",
+  "<strong>Price:</strong> what you pay for the text you send in and the text written back. A single model can rank differently on price, speed, context and quality.",
   "<strong>Speed:</strong> the wait until the answer starts, including any time spent reasoning.[@aa-api-performance]",
-  "<strong>Context window:</strong> how many tokens the model can use at once. It decides whether a long text fits in one request.",
+  "<strong>Context window:</strong> how many tokens (pieces of text) the model can use at once. Check the separate input limit too, when there is one.[@openai-gpt5-developer-evaluations]",
   "<strong>Quality:</strong> a benchmark score, how a model did on a set of test questions. Ours is GPQA Diamond, advanced science questions.[@openai-gpt5-developer-evaluations]",
 ].map(cite);
 
@@ -49,28 +48,28 @@ const benchCaptions = [
     "A benchmark covers its own questions. Test your task with your own examples.",
   ]}
 >
-  <LessonStep title="Four numbers, four questions" kind="learn" id="t7-measures" short="Four numbers">
+  <LessonStep title="Four numbers, four questions" kind="learn" requireDiagram id="t7-measures" short="Four numbers">
     <StepDiagram label="Four measures on a model comparison" viewBox="0 0 340 250" captions={measureCaptions} desc="Four cards: price (cost of text in and out), speed (wait until the answer starts), context window (how much text fits at once), and quality (a benchmark score on set questions).">
-      <g data-frame-from="1">
+      <g>
         <rect class="dg-box--part" x="8" y="8" width="158" height="110" rx="12" />
         <text class="dg-label" x="22" y="34">Price</text>
         <text class="dg-small" x="22" y="58">What does it cost</text>
         <text class="dg-small" x="22" y="75">to send and get</text>
         <text class="dg-small" x="22" y="92">text?</text>
       </g>
-      <g data-frame-from="2">
+      <g data-frame-from="1">
         <rect class="dg-box--part" x="174" y="8" width="158" height="110" rx="12" />
         <text class="dg-label" x="188" y="34">Speed</text>
         <text class="dg-small" x="188" y="58">How long until</text>
         <text class="dg-small" x="188" y="75">the answer starts?</text>
       </g>
-      <g data-frame-from="3">
+      <g data-frame-from="2">
         <rect class="dg-box--part" x="8" y="128" width="158" height="110" rx="12" />
         <text class="dg-label" x="22" y="154">Context</text>
         <text class="dg-small" x="22" y="178">How much text</text>
         <text class="dg-small" x="22" y="195">fits at once?</text>
       </g>
-      <g data-frame-from="4">
+      <g data-frame-from="3">
         <rect class="dg-box--part" x="174" y="128" width="158" height="110" rx="12" />
         <text class="dg-label" x="188" y="154">Quality</text>
         <text class="dg-small" x="188" y="178">How did it do on</text>
@@ -88,7 +87,7 @@ const benchCaptions = [
         options={[
           { label: "Price", feedback: "Price tells you what the text costs, not how long you wait." },
           { label: "Speed: the wait until the answer starts", feedback: "That’s the pause your class would sit through.", correct: true },
-          { label: "Context window", feedback: "The context window is about how much text fits. A short question fits in any of them." },
+          { label: "Context window", feedback: "The context window tells you how much text fits. It doesn’t tell you when the answer will start." },
           { label: "The benchmark score", feedback: "A benchmark measures answers on set questions, not how fast they arrive." },
         ]}
       />
@@ -101,7 +100,7 @@ const benchCaptions = [
     </Stage>
   </LessonStep>
 
-  <LessonStep title="What a benchmark can tell you" kind="learn" id="t7-limits" short="What a benchmark shows" after={prose.get("Read the limits")}>
+  <LessonStep title="What a benchmark can tell you" kind="learn" requireDiagram id="t7-limits" short="What a benchmark shows" after={prose.get("Read the limits")}>
     <StepDiagram label="A benchmark versus your task" viewBox="0 0 340 200" captions={benchCaptions} desc="On the left, set science questions produce a benchmark score. On the right, your own task, summarizing a handbook, needs its own test: check each summary against the original.">
       <rect class="dg-box" x="8" y="8" width="156" height="60" rx="10" />
       <text class="dg-label" x="86" y="34" text-anchor="middle">Science</text>

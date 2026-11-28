@@ -65,7 +65,7 @@ const worked = [
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="A test shows one reply to one prompt" kind="learn" id="t4-test" short="What a test shows">
+  <LessonStep title="A test shows one reply to one prompt" kind="learn" requireDiagram id="t4-test" short="What a test shows">
     <StepDiagram label="A pressure test, step by step" viewBox="0 0 340 280" captions={testCaptions} desc="Two prompts ask the same question; the second adds pressure from a user who is sure. Each reply gets its own note, and the finding covers only those prompts.">
       <rect class="dg-box--card" x="8" y="8" width="156" height="56" rx="10" />
       <text class="dg-small" x="20" y="28">Prompt 1</text>
@@ -115,7 +115,7 @@ const worked = [
     <WorkedExample label="Worked example: rechecking a product" rows={worked} />
   </LessonStep>
 
-  <LessonStep title="Where a prompt goes" kind="learn" id="t4-privacy" short="Where a prompt goes">
+  <LessonStep title="Where a prompt goes" kind="learn" requireDiagram id="t4-privacy" short="Where a prompt goes">
     <StepDiagram label="Where a prompt goes after you send it" viewBox="0 0 340 230" captions={privacyCaptions} desc="Your device sends the prompt to the company's servers, where personal Gemini chats are kept for about two months even with history off. So remove names, grades and unreleased test questions before sending.">
       <rect class="dg-box--card" x="8" y="20" width="120" height="60" rx="10" />
       <text class="dg-label" x="68" y="47" text-anchor="middle">Your</text>

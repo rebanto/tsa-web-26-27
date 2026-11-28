@@ -190,3 +190,7 @@
 .balance__divide {
   justify-self: start;
 }
+.balance .balance__divide:disabled {
+  opacity: 1;
+  color: var(--muted-foreground);
+}

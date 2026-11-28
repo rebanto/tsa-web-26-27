@@ -22,18 +22,20 @@ interface Props {
   /** Stable id for links (#id). Defaults to a slug of the title. */
   id?: string;
   gate?: boolean;
+  /** Require the last frame of the teaching diagram before continuing. */
+  requireDiagram?: boolean;
   html?: string;
   after?: string;
   /** Short label in the step list, when the title is long. */
   short?: string;
 }
-const { title, kind = "learn", label, id, gate = false, html, after, short } = Astro.props;
+const { title, kind = "learn", label, id, gate = false, requireDiagram = false, html, after, short } = Astro.props;
 const KIND_LABEL = { learn: "Learn", show: "See it", example: "Worked example", try: "Try it", check: "Check" } as const;
 const slug = id ?? `step-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48)}`;
 const headingId = `${slug}-title`;
 ---
 
-<section class="lstep" data-lstep data-lstep-kind={kind} data-lstep-title={short ?? title} data-lstep-gate={gate || undefined} id={slug} aria-labelledby={headingId}>
+<section class="lstep" data-lstep data-lstep-kind={kind} data-lstep-title={short ?? title} data-lstep-gate={gate || requireDiagram || undefined} data-lstep-diagram={requireDiagram || undefined} id={slug} aria-labelledby={headingId}>
   <div class="lstep__head mx-auto flex w-full max-w-[42rem] flex-col gap-1" data-ui>
     <p class="lstep__kind text-sm font-semibold text-section-ink">{label ?? KIND_LABEL[kind]}</p>
     <h2 id={headingId} class="lstep__title font-display text-2xl font-bold tracking-[-0.025em] text-balance text-foreground sm:text-3xl" tabindex="-1">{title}</h2>

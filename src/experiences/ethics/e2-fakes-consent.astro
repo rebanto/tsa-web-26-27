@@ -80,7 +80,7 @@ const slip = [
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="How a voice gets copied" kind="learn" id="e2-voice" short="How a voice gets copied" after={trace?.html}>
+  <LessonStep title="How a voice gets copied" kind="learn" requireDiagram id="e2-voice" short="How a voice gets copied" after={trace?.html}>
     <StepDiagram label="From a recording to new speech" viewBox="0 0 340 230" captions={voiceCaptions} desc="Many speech examples train a voice generator. A short recording of one person gives it their voice traits. It then produces new words in that voice that the person never said.">
       <rect class="dg-box" x="8" y="8" width="150" height="56" rx="10" />
       <text class="dg-label" x="83" y="32" text-anchor="middle">Many speech</text>

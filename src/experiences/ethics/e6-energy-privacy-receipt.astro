@@ -36,10 +36,10 @@ const steps = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
 const [costs, read, video, chats] = steps;
 
 const energyCaptions = [
-  "Your prompt travels to a data center, where the model runs.[@luccioni-2024-power-hungry] The work happens there, not on your phone.",
-  "Text: the model writes one token per pass, feeding everything so far back in. A longer answer means more passes.[@luccioni-2024-power-hungry]",
-  "Video: the model refines the whole clip over many denoising steps. Each step cleans up every frame a little more.[@delavande-2025-video-energy]",
-  "In one study, doubling a clip’s frames roughly quadrupled the computing, and each extra step added a fixed amount.[@delavande-2025-video-energy] Bigger outputs cost more.",
+  "When you use an online AI service, its servers do the model’s work. The energy estimate can also include data center overhead, such as cooling.[@google-gemini-energy-blog-2025]",
+  "A text model can write one token (a piece of text) at a time. An answer with more tokens takes more steps in this process.[@luccioni-2024-power-hungry]",
+  "Some video models start with noise and gradually refine a clip. Each round of cleanup takes more work.[@delavande-2025-video-energy]",
+  "In one video model, doubling the frames used roughly four times the GPU energy with size and cleanup steps held steady. Larger frames and more cleanup steps also raised energy use.[@delavande-2025-video-energy]",
 ].map(citeHtml);
 
 const chatCaptions = [
@@ -55,13 +55,13 @@ const energyNote = citeHtml("<p>Google reports 0.24 watt-hours for its median Ge
   {...Astro.props}
   checks={false}
   goals={[
-    "Explain why longer answers, pictures and video use more energy",
+    "Explain what can raise the energy cost of text and video",
     "Read an energy number: who measured it, and what it covers",
     "Tell who can keep your chats, and for how long, by account",
   ]}
   hook={costs?.html}
   recap={[
-    "Every token or denoising step is more computing in a data center. Bigger outputs cost more.",
+    "More text tokens, video frames or cleanup steps can raise the energy cost. The model and hardware matter too.",
     "An energy figure covers only what was measured. A text number says nothing about pictures.",
     "Your account and its settings decide who keeps your chats and whether they’re used for training.",
   ]}
@@ -76,8 +76,8 @@ const energyNote = citeHtml("<p>Google reports 0.24 watt-hours for its median Ge
     <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
   )}
 
-  <LessonStep title="Where the energy goes" kind="learn" id="e6-energy" short="Where the energy goes" after={video?.html}>
-    <StepDiagram label="Why bigger outputs use more energy" viewBox="0 0 340 290" captions={energyCaptions} desc="A prompt goes to a data center. Text is written one token per pass, so longer answers need more passes. Video is refined over many denoising steps across every frame, so more frames and more steps need much more computing.">
+  <LessonStep title="Where the energy goes" kind="learn" requireDiagram id="e6-energy" short="Where the energy goes" after={video?.html}>
+    <StepDiagram label="What drives energy use for text and video" viewBox="0 0 340 290" captions={energyCaptions} desc="An online service runs models in a data center. Text may be generated a token at a time. Some video models repeatedly refine a clip. More frames, larger frames and more cleanup steps can all raise energy use.">
       <rect class="dg-box--card" x="8" y="8" width="110" height="48" rx="10" />
       <text class="dg-label" x="63" y="37" text-anchor="middle">Your prompt</text>
       <path class="dg-line--part" d="M118 32 L 212 32" />
@@ -106,8 +106,8 @@ const energyNote = citeHtml("<p>Google reports 0.24 watt-hours for its median Ge
       </g>
       <g data-frame-from="3">
         <rect class="dg-box--bad" x="8" y="236" width="324" height="46" rx="10" />
-        <text class="dg-small" x="22" y="256">Double the frames → about 4× the computing</text>
-        <text class="dg-small" x="22" y="273">More steps → more computing, step by step</text>
+        <text class="dg-small" x="22" y="256">In one model: twice the frames,</text>
+        <text class="dg-small" x="22" y="273">about four times the GPU energy.</text>
       </g>
     </StepDiagram>
   </LessonStep>
@@ -133,7 +133,7 @@ const energyNote = citeHtml("<p>Google reports 0.24 watt-hours for its median Ge
     </Stage>
   </LessonStep>
 
-  <LessonStep title={chats?.title ?? "Where your chats go"} kind="learn" id="e6-chats" short="Where your chats go">
+  <LessonStep title={chats?.title ?? "Where your chats go"} kind="learn" requireDiagram id="e6-chats" short="Where your chats go">
     <StepDiagram label="Where a chat goes, by account" viewBox="0 0 340 230" captions={chatCaptions} desc="A chat goes either to a personal account, where Gemini keeps future chats about two months even with history off, or to a school account, where Google says Gemini for Education data isn't human reviewed or used for training and admins set more rules.">
       <rect class="dg-box--card" x="110" y="8" width="120" height="44" rx="10" />
       <text class="dg-label" x="170" y="35" text-anchor="middle">Your chat</text>

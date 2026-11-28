@@ -32,6 +32,9 @@
 .lstep__title:focus {
   outline: none;
 }
+.lsteps__steps .lstep__title {
+  scroll-margin-top: 5rem;
+}
 .lstep__title:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
@@ -537,6 +540,7 @@
   height: 1.5rem;
   margin: 0;
   accent-color: var(--primary);
+  scroll-margin-block-start: 1rem;
 }
 .lsteps__hook .predict__choice:hover {
   border-color: var(--input);
