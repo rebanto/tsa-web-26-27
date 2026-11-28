@@ -147,12 +147,15 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
       if (focus === "trigger") trigger.focus();
     };
 
-    trigger.addEventListener("click", () => {
+    trigger.addEventListener("click", (event) => {
       if (isOpen() && byHover) {
         byHover = false;
         return;
       }
-      set(!isOpen());
+      // Enter and Space arrive as a click with no pointer (detail 0): like
+      // ArrowDown, they open the menu and move focus to its first row.
+      const open = !isOpen();
+      set(open, open && event.detail === 0 ? "first" : undefined);
     });
     trigger.addEventListener("keydown", (event) => {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -178,10 +181,15 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
           byHover = true;
         }, 80);
     });
+    // Keyboard focus inside the menu keeps it open, wherever the mouse is.
+    const keyboardInside = () => holder.contains(document.activeElement) && document.activeElement?.matches(":focus-visible") === true;
+    holder.addEventListener("focusin", () => {
+      if (keyboardInside()) byHover = false;
+    });
     holder.addEventListener("pointerleave", (event) => {
       if (event.pointerType !== "mouse") return;
       window.clearTimeout(timer);
-      if (isOpen() && byHover) timer = window.setTimeout(() => set(false), 200);
+      if (isOpen() && byHover && !keyboardInside()) timer = window.setTimeout(() => !keyboardInside() && set(false), 200);
     });
     holder.addEventListener("focusout", (event) => {
       if (isOpen() && event.relatedTarget instanceof Node && !holder.contains(event.relatedTarget)) set(false);

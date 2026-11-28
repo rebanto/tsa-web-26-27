@@ -6,7 +6,7 @@
  *   sheet on phones), each with its question and lesson count.
  * - Labs and Arena: explore bigger mechanisms; play quick games.
  * - Profile: your progress, XP and badges.
- * - More: everything else (footer and the phone More sheet).
+ * - More: everything else, Quest included (footer and the phone More sheet).
  */
 import type { Section } from "../../core/contracts/vocab";
 
@@ -41,6 +41,7 @@ export const PROFILE_PLACE: Place = { href: "/profile/", label: "Profile", also:
 
 /** Reached from the footer, and from More on phones. */
 export const MORE_PLACES: Place[] = [
+  { href: "/quest/", label: "Quest", line: "A story that opens four real lessons" },
   { href: "/about/", label: "About", line: "Who made it, and how" },
   { href: "/philosophy/", label: "Philosophy", line: "How the site is built to teach" },
   { href: "/tsa/", label: "TSA forms", line: "Our Webmaster paperwork" },
