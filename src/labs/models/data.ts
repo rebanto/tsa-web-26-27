@@ -131,8 +131,8 @@ export const BENCHMARKS = [
   { group: "Knowledge work", name: "GDP.pdf", weight: 5, does: "Answering questions grounded in long professional PDFs.", not: "One turn, no tools or browsing, unlike most real research." },
   { group: "Coding", name: "FrontierCode-AA 2.0", weight: 15, does: "Making changes to real open-source code that a maintainer would merge.", not: "Covers 132 tasks in certain projects, not your codebase or language." },
   { group: "Coding", name: "Terminal-Bench 4.1", weight: 10, does: "Finishing tasks in a computer terminal, checked by tests.", not: "Pass or fail only. It doesn't score how readable the work is." },
-  { group: "Science", name: "Terminal-Bench-Science", weight: 15, does: "Research workflow tasks from five sciences, checked by tests.", not: "Seventy tasks. A lab's own experiments still need checking." },
+  { group: "Science", name: "Terminal-Bench-Science 0.1", weight: 15, does: "Research workflow tasks from five scientific fields, checked by tests.", not: "Seventy tasks. A lab's own experiments still need checking." },
   { group: "Science", name: "CritPt v2 (hard subset)", weight: 10, does: "Hard physics research problems with exact answers.", not: "Forty problems, so a few answers move the score a lot." },
   { group: "General", name: "AA-Omniscience", weight: 15, does: "Facts across 42 topics, with a penalty for confident wrong answers.", not: "Knowing a fact here doesn't mean it's right about your topic." },
-  { group: "General", name: "HLE-Diamond", weight: 10, does: "1,000 expert-level reasoning and knowledge questions, no tools.", not: "Written exam questions, not open-ended or creative work." },
+  { group: "General", name: "HLE-Diamond", weight: 10, does: "1,000 expert-level reasoning and knowledge questions, some with images. Models answer without tools.", not: "It measures exam performance. Creative work needs a different test." },
 ] as const;

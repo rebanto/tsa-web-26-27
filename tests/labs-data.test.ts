@@ -80,7 +80,7 @@ describe("AI + X", () => {
 });
 
 describe("Careers data", () => {
-  it("matches each BLS page's Quick Facts as recorded in its source note", () => {
+  it("matches the occupation figures recorded in each BLS source note", () => {
     for (const c of CAREERS) {
       const s = byId(blsSource(c));
       expect(s?.verified, c.id).toBe(true);

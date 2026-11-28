@@ -56,11 +56,9 @@ export interface Point {
   y: number;
   /** "a" or "b": the two marker styles (circle and diamond). */
   kind: "a" | "b";
-  label: string;
   /** Read aloud and shown on hover. */
   describe: string;
-  /** Show a direct label next to the point. */
-  labelled?: boolean;
+  secondary?: boolean;
 }
 
 interface PlotProps {
@@ -91,8 +89,9 @@ export function Plot({ title, summary, points, x, y, xLabel, yLabel, selected, o
   const order = points.toSorted((a, b) => a.x - b.x || b.y - a.y);
   const focusId = selected && order.some((p) => p.id === selected) ? selected : order[0]?.id;
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const active = order.find((p) => p.id === (hover ?? selected));
+  const activeId = hover ?? selected;
   const tip = order.find((p) => p.id === hover);
+  const drawOrder = order.toSorted((a, b) => Number(a.id === activeId) - Number(b.id === activeId));
 
   function onKey(e: KeyboardEvent, i: number) {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -123,26 +122,22 @@ export function Plot({ title, summary, points, x, y, xLabel, yLabel, selected, o
           <text x={(M.left + width - M.right) / 2} y={height - 6} textAnchor="middle" className="fill-muted-foreground text-[0.75rem]">{xLabel}</text>
           <text transform={`translate(12 ${(M.top + height - M.bottom) / 2}) rotate(-90)`} textAnchor="middle" className="fill-muted-foreground text-[0.75rem]">{yLabel}</text>
           {under?.(sx, sy)}
-          {order.map((p) => {
+          {drawOrder.map((p) => {
             const cx = sx(p.x);
             const cy = sy(p.y);
-            const on = p.id === active?.id;
-            const r = on ? 7 : 5;
+            const on = p.id === activeId;
+            const r = on ? 7 : p.secondary ? 3.5 : 5;
             return (
               <g key={p.id} className={p.kind === "a" ? "labs-viz__a" : "labs-viz__b"}>
                 {p.kind === "a"
                   ? <circle cx={cx} cy={cy} r={r} className="labs-viz__mark" />
                   : <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} transform={`rotate(45 ${cx} ${cy})`} className="labs-viz__mark" />}
                 {on && <circle cx={cx} cy={cy} r={r + 4} fill="none" className="stroke-foreground" strokeWidth={1.5} />}
-                {(p.labelled || on) && (
-                  <text x={cx + (cx > width * 0.7 ? -10 : 10)} y={cy - 10} textAnchor={cx > width * 0.7 ? "end" : "start"}
-                    className={on ? "fill-foreground text-[0.8125rem] font-semibold" : "fill-muted-foreground text-[0.75rem]"}>{p.label}</text>
-                )}
               </g>
             );
           })}
         </svg>
-        <div role="group" aria-label={`${title}: points. Use the arrow keys to move between models.`}>
+        <div role="group" aria-label={`${title}: points. Use the arrow keys to move between points.`}>
           {order.map((p, i) => (
             <button
               key={p.id}
@@ -164,7 +159,7 @@ export function Plot({ title, summary, points, x, y, xLabel, yLabel, selected, o
         </div>
         {tip && (
           <div aria-hidden="true" className="pointer-events-none absolute z-10 w-max max-w-[14rem] rounded-md bg-card px-3 py-2 text-xs text-foreground shadow-float"
-            style={{ left: Math.min(Math.max(sx(tip.x) - 112, 0), width - 224), top: Math.max(sy(tip.y) - 76, 0) }}>
+            style={{ left: Math.max(0, Math.min(sx(tip.x) - 112, width - 224)), top: sy(tip.y) < 90 ? sy(tip.y) + 16 : sy(tip.y) - 12, transform: sy(tip.y) < 90 ? undefined : "translateY(-100%)" }}>
             {tip.describe}
           </div>
         )}

@@ -116,10 +116,10 @@
   kind: paper
   title: "Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of Artificial Intelligence on Knowledge Worker Productivity and Quality"
   authors: [Fabrizio Dell'Acqua, Edward McFowland III, Ethan Mollick, et al.]
-  year: 2023
-  container: "Harvard Business School Working Paper 24-013"
-  url: https://www.hbs.edu/faculty/Pages/item.aspx?num=64700
+  year: 2026
+  container: "Organization Science"
+  url: https://www.hbs.edu/ris/Publication%20Files/dell-acqua-et-al-2026-navigating-the-jagged-technological-frontier_5c589c8c-fbb5-458f-b285-c944746cd717.pdf
   accessed: "2026-11-27"
   usedIn: [labs-ai-x, labs-careers]
   verified: true
-  note: "Abstract read 2026-11-27. 758 Boston Consulting Group consultants. On 18 tasks inside AI's capabilities, those using GPT-4 completed 12.2% more tasks, 25.1% faster, with higher quality. On a task chosen to be outside them, those using AI were 19% less likely to get it right."
+  note: "Full paper read 2026-11-27. Study of 758 Boston Consulting Group consultants. On 18 tasks inside AI's capabilities, participants using GPT-4 completed 12.2% more tasks and finished 25.1% faster. For the outside task, the share of correct answers fell about 19 percentage points when the authors compared the two groups using GPT-4 with the control group. See Figure 5 and Table 7."

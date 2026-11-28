@@ -137,9 +137,9 @@ export default function ProteinExplorer() {
       <div className="grid gap-4 md:grid-cols-[minmax(0,440px)_1fr]">
         <div ref={ref} className="flex min-w-0 flex-col gap-2">
           {/* Dragging is a shortcut; the Turn and Tilt sliders below do the same from a keyboard. */}
-          <div className="touch-none cursor-grab rounded-lg bg-card active:cursor-grabbing" style={{ width: size, height: size }}
+          <div className="aspect-square w-full touch-none cursor-grab rounded-lg bg-card active:cursor-grabbing" style={{ maxWidth: size }}
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-            <svg width={size} height={size} role="img" className="af-trace block"
+            <svg viewBox={`0 0 ${size} ${size}`} role="img" className="af-trace block size-full"
               aria-label={`3D backbone of ${p.name}, colored by AlphaFold confidence. Mean pLDDT ${p.meanPlddt}. Residue ${r} is highlighted.`}>
               {segs.map(({ i, a, b: bb, z }) => (
                 <line key={i} x1={sx(a.x)} y1={sx(-a.y)} x2={sx(bb.x)} y2={sx(-bb.y)}
@@ -205,8 +205,8 @@ function Strip({ p, hyd, residue, onPick }: { p: Protein; hyd: number[]; residue
     <figure className="flex flex-col gap-1">
       <figcaption className="text-xs text-muted-foreground">Along the chain: confidence (top) and hydropathy, water-avoiding above the line (bottom). Tap to pick a residue.</figcaption>
       <div ref={ref} className="touch-none" onPointerDown={pick}>
-        <svg width={width} height={h1 + h2 + 12} role="img" className="af-trace block" aria-label={`Confidence and hydropathy for all ${n} residues of ${p.name}.`}>
-          {p.plddt.map((v, i) => <rect key={i} x={x(i)} y={0} width={Math.max(width / n, 1)} height={h1} className={`af-${band(v).key}`} />)}
+        <svg viewBox={`0 0 ${width} ${h1 + h2 + 12}`} preserveAspectRatio="none" height={h1 + h2 + 12} role="img" className="af-trace block w-full" aria-label={`Confidence and hydropathy for all ${n} residues of ${p.name}.`}>
+          {p.plddt.map((v, i) => <rect key={i} x={x(i)} y={0} width={width / n} height={h1} className={`af-${band(v).key}`} />)}
           <line x1={0} x2={width} y1={y(0)} y2={y(0)} className="stroke-border" />
           <polyline fill="none" strokeWidth={1.5} className="stroke-foreground" points={hyd.map((v, i) => `${x(i + 0.5)},${y(v)}`).join(" ")} />
           <line x1={x(residue - 0.5)} x2={x(residue - 0.5)} y1={0} y2={h1 + h2 + 12} className="stroke-foreground" strokeWidth={2} />
