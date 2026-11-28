@@ -12,6 +12,8 @@ import { ArrowRight, Lightbulb } from "lucide-react";
 import { Button, buttonVariants } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { cardClass } from "../ui/card";
+import { gameShortcutBlocked, RulesButton } from "../ui/game-rules";
+import { puzzleRules } from "../../core/game-rules";
 import { textClass } from "./fields";
 import { cn } from "@/lib/utils";
 import { saveAttempt } from "../../core/puzzles/save-attempt";
@@ -19,6 +21,7 @@ import { Context, Evidence, isReady, nextPicked, PuzzleBoard } from "./PuzzleBoa
 
 const PuzzleReview = lazy(() => import("./PuzzleReview").then((mod) => ({ default: mod.PuzzleReview })));
 
+const RULES = puzzleRules();
 const noSubscribe = () => () => {};
 const readAttemptId = () => new URLSearchParams(location.search).get("attempt");
 const readServerAttemptId = () => null;
@@ -86,7 +89,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
 
   useEffect(() => {
     function handle(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat || event.isComposing || (requestedId && !attempt)) return;
+      if (event.defaultPrevented || event.repeat || event.isComposing || (requestedId && !attempt) || gameShortcutBlocked()) return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target?.closest("dialog, [role='dialog'], header.site-header, footer, nav")) return;
       const action = answerKey(event.key, {
@@ -130,6 +133,7 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
           </div>
           {!requestedId && <Timer startedAt={startedAt} par={puzzle.par} />}
         </header>
+        {!requestedId && <div className="-my-3 flex justify-end"><RulesButton rules={RULES} /></div>}
         {attempt ? (
           <>
             <Suspense fallback={<p role="status" className="text-muted-foreground">Opening review…</p>}><PuzzleReview fresh={!!submittedId} streak={summarizePuzzles(attempts.slice(0, attemptIndex + 1)).streak} puzzle={puzzle} attempt={attempt} averageMs={averageTime(attempts.slice(0, attemptIndex))}

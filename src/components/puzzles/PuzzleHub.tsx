@@ -12,8 +12,12 @@ import { ArrowRight, Check, Flame } from "lucide-react";
 import { Button, buttonVariants } from "../ui/button";
 import { Badge } from "../ui/badge";
 import { cardClass } from "../ui/card";
+import { HowToPlay } from "../ui/game-rules";
+import { puzzleRules } from "../../core/game-rules";
 import { fieldClass, textClass } from "./fields";
 import { cn } from "@/lib/utils";
+
+const RULES = puzzleRules();
 
 export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; previews: Record<string, string> }) {
   const { events } = useProgressEvents();
@@ -37,6 +41,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
   }
 
   return <div data-ui className="flex flex-col gap-12 sm:gap-16">
+    <HowToPlay rules={RULES} className="max-w-[42rem]" />
     <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-label="Play a puzzle">
       <div className={cn(cardClass.root, "gap-5")}>
         <div className="flex flex-col gap-2">
