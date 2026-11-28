@@ -106,7 +106,7 @@ export function Onboarding({ path }: Props) {
         {step < STEPS.length - 1 ? (
           <Button onClick={() => goToStep(step + 1)}>Continue <ArrowRight aria-hidden="true" /></Button>
         ) : (
-          <a className={buttonVariants()} href={next?.url ?? "/progress/"}
+          <a className={buttonVariants()} href={next?.url ?? "/profile/"}
             onClick={() => saveLearningPlan(createLearningPlan({ pace, start }, new Date(), previous))}>
             {next ? "Start learning" : "See progress"} <ArrowRight aria-hidden="true" />
           </a>

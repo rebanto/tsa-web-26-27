@@ -34,7 +34,7 @@ function apply(): void {
       continue;
     }
     const next = path.find((l) => !done.has(l.id));
-    el.href = next ? next.url : "/progress/";
+    el.href = next ? next.url : "/profile/";
     el.textContent = next ? `Continue: ${next.label}` : "See your progress";
   }
 }
