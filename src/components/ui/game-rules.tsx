@@ -11,7 +11,7 @@ import { Button } from "./button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "./sheet";
 
 export function gameShortcutBlocked() {
-  return Boolean(document.querySelector("dialog[open], [data-slot='sheet-content'][data-state='open']"));
+  return Boolean(document.querySelector("dialog:modal, [data-slot='sheet-content'][data-state='open']"));
 }
 
 export function RulesList({ rules, className }: { rules: GameRules; className?: string }) {
