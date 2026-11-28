@@ -3,21 +3,12 @@ import { ArrowRight, BookOpen, Check, Flag, Lock, RotateCcw } from "lucide-react
 import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { completedLessons } from "../../core/selectors";
 import { chapters, nextQuestChapter, type QuestChoices } from "../../core/quest";
+import { readQuestChoices, subscribeToQuestChoices, writeQuestChoices } from "../../core/quest-storage";
 import { Button, buttonVariants } from "../ui/button";
 import { QuestScene } from "./QuestArt";
 import "./quest.css";
 
-const KEY = "syw:quest:lost-and-found:v1";
-const noSubscribe = () => () => {};
 const empty = () => "{}";
-
-function savedChoices(): string {
-  try {
-    return localStorage.getItem(KEY) ?? empty();
-  } catch {
-    return empty();
-  }
-}
 
 function parseChoices(saved: string): QuestChoices {
   try {
@@ -37,12 +28,11 @@ interface TaskLink { url: string; title: string }
 export function QuestStory({ tasks }: { tasks: TaskLink[] }) {
   const events = useMineProgressEvents();
   const completed = completedLessons(events);
-  const saved = useSyncExternalStore(noSubscribe, savedChoices, empty);
-  const [edited, setEdited] = useState<QuestChoices | null>(null);
+  const saved = useSyncExternalStore(subscribeToQuestChoices, readQuestChoices, empty);
   const [selected, setSelected] = useState<number | null>(null);
   const [storageError, setStorageError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const choices = edited ?? parseChoices(saved);
+  const choices = parseChoices(saved);
   const unlocked = nextQuestChapter(events, choices);
   const finale = unlocked === chapters.length;
   const active = selected === null ? unlocked : Math.min(selected, unlocked);
@@ -53,7 +43,10 @@ export function QuestStory({ tasks }: { tasks: TaskLink[] }) {
 
   useEffect(() => {
     const refresh = (event: PageTransitionEvent) => {
-      if (event.persisted) getClientStore().refresh();
+      if (event.persisted) {
+        getClientStore().refresh();
+        setSelected(null);
+      }
     };
     window.addEventListener("pageshow", refresh);
     return () => window.removeEventListener("pageshow", refresh);
@@ -65,18 +58,13 @@ export function QuestStory({ tasks }: { tasks: TaskLink[] }) {
   }
 
   function save(next: QuestChoices) {
-    setEdited(next);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      setStorageError(true);
-    }
+    setStorageError(!writeQuestChoices(JSON.stringify(next)));
   }
 
   function choose(index: 0 | 1) {
     if (!chapter) return;
     setSelected(active);
-    save({ ...choices, [chapter.id]: index });
+    save({ ...parseChoices(readQuestChoices()), [chapter.id]: index });
   }
 
   function replay() {
@@ -87,7 +75,7 @@ export function QuestStory({ tasks }: { tasks: TaskLink[] }) {
 
   return (
     <div className="quest-story" data-ui>
-      <nav className="quest-map" aria-label="Story chapters">
+      <nav id="quest-chapters" className="quest-map" aria-label="Story chapters">
         <p className="quest-map__progress"><span className="tabular-nums">{unlocked}</span> of {chapters.length} chapters done</p>
         <ol className="quest-map__list">
           {chapters.map((entry, index) => {
@@ -190,7 +178,7 @@ export function QuestStory({ tasks }: { tasks: TaskLink[] }) {
               <a href="/practice/" className={buttonVariants()}>Keep practicing<ArrowRight aria-hidden="true" /></a>
               <Button variant="ghost" onClick={replay}><RotateCcw aria-hidden="true" />Try other choices</Button>
             </div>
-            <p className="text-sm text-muted-foreground">There are no right answers here. Each choice has a trade-off. The lessons show how big it is.</p>
+            <p className="text-sm text-muted-foreground">Your choices shape the trial. Try a different plan and compare what staff would do.</p>
           </div>
         </section>
       )}

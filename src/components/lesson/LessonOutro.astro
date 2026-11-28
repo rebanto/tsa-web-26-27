@@ -71,7 +71,7 @@ const questLesson = chapters.some(({ lessonId }) => lessonId === lesson.id);
 
   <nav class="flex flex-col gap-3" aria-label="Lesson navigation" data-ui>
     {questLesson && (
-      <a href="/quest/" hidden data-return-to-quest class="group flex items-center gap-4 rounded-2xl bg-primary p-5 text-primary-foreground no-underline hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+      <a href="/quest/#quest-chapters" hidden data-return-to-quest class="group flex items-center gap-4 rounded-2xl bg-primary p-5 text-primary-foreground no-underline hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         <ArrowLeft className="size-5 shrink-0" aria-hidden="true" />
         <span class="text-lg font-semibold">Return to Quest</span>
       </a>
