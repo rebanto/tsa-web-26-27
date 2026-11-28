@@ -58,7 +58,7 @@ def candidate(tokenizer, token_id: int, logprob: float):
 
 
 @lru_cache(maxsize=1)
-def load_model(model_id, revision, dtype):
+def load_model(model_id, revision, dtype, *, attention_backend=None):
     if dtype not in DTYPES:
         raise SystemExit(f"Unsupported dtype {dtype!r}; use one of {sorted(DTYPES)}.")
     # Resolve the exact pinned commit to a folder (downloading it once if needed),
@@ -67,7 +67,11 @@ def load_model(model_id, revision, dtype):
     if Path(folder).name != revision:
         raise SystemExit(f"Resolved {folder}, not the pinned revision {revision}.")
     tokenizer = AutoTokenizer.from_pretrained(folder)
-    model = AutoModelForCausalLM.from_pretrained(folder, dtype=DTYPES[dtype])
+    options = (
+        {"attn_implementation": attention_backend, "torch_dtype": DTYPES[dtype]}
+        if attention_backend else {"dtype": DTYPES[dtype]}
+    )
+    model = AutoModelForCausalLM.from_pretrained(folder, **options)
     if model.dtype != DTYPES[dtype]:
         raise SystemExit(f"Loaded {model.dtype}, expected {DTYPES[dtype]}.")
     model.eval()
