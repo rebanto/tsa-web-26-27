@@ -85,10 +85,6 @@ const proof = [
   { title: "No live AI", body: "Model replies are recordings, labeled with the model and date.", href: "/about/", link: "How we built it", Icon: ShieldCheck },
   { title: "Made by students", body: "Students wrote the lessons. An AI tool helped edit the wording.", href: "/about/", link: "About us", Icon: Users },
 ];
-// Tokens running along the hero's graph paper: axis, grid line, seconds per run, delay.
-const tokens: ["x" | "y", number, number, number][] = [
-  ["x", 0, 3.8, 0.4], ["x", 14, 3.5, 1], ["y", 0, 4, 0.6], ["y", 15, 3.6, 0.9],
-];
 const h2 = "text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl";
 const sub = "text-base text-muted-foreground";
 ---
@@ -99,14 +95,12 @@ const sub = "text-base text-muted-foreground";
       class="home-hero grid items-center gap-6 pt-2 sm:gap-8 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]"
       aria-labelledby="home-title"
     >
-      <div class="home-hero__paper" aria-hidden="true"></div>
       <div class="flex flex-col items-start gap-4 sm:gap-6">
         <a
           href="#courses"
           class="home-in group inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-3 py-1 text-sm font-semibold text-muted-foreground no-underline shadow-card transition-colors duration-[120ms] hover:text-foreground pointer-fine:min-h-10"
           style="--i: 0"
         >
-          <span class="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
           <span class="tabular-nums">{lessonTotal} hands-on lessons in {SECTIONS.length} parts</span>
           <ArrowRight className="size-3.5 shrink-0 transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
         </a>
@@ -125,11 +119,6 @@ const sub = "text-base text-muted-foreground";
         </div>
       </div>
       <div class="home-in home-hero__demo" style="--i: 2">
-        <div class="home-hero__tracks" aria-hidden="true">
-          {tokens.map(([axis, at, dur, delay]) => (
-            <span class="home-hero__token" data-axis={axis} style={`${axis === "x" ? "top" : "left"}: calc(${at} * var(--cell)); --dur: ${dur}s; --delay: ${delay}s`} />
-          ))}
-        </div>
         <NextWordHero client:load lessonUrl={firstLessonUrl} />
       </div>
     </section>
@@ -218,8 +207,7 @@ const sub = "text-base text-muted-foreground";
       </ul>
     </section>
 
-    <section class="home-close relative isolate overflow-hidden rounded-2xl bg-card px-5 py-14 text-center shadow-card sm:px-10 sm:py-20" aria-labelledby="close-title" data-reveal>
-      <div class="home-hero__paper home-close__paper" aria-hidden="true"></div>
+    <section class="home-close rounded-2xl bg-muted px-5 py-14 text-center sm:px-10 sm:py-20" aria-labelledby="close-title" data-reveal>
       <div class="mx-auto flex max-w-[36rem] flex-col items-center gap-4" data-reveal-item>
         <h2 id="close-title" class="text-3xl font-bold tracking-[-0.03em] text-balance text-foreground sm:text-5xl">See it for yourself</h2>
         <p class="text-lg text-muted-foreground">Open a lesson, move the parts, and test what you think you know.</p>

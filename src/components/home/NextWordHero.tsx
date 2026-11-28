@@ -183,7 +183,6 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
           className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 text-xs font-semibold text-muted-foreground"
           aria-hidden="true"
         >
-          <span className={cn("size-1.5 rounded-full", mode === "auto" ? "bg-primary" : "bg-muted-foreground/60")} />
           {mode === "auto" ? "Writing…" : mode === "yours" ? "Your turn" : "Live model"}
         </span>
       </div>
@@ -198,7 +197,7 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
               return (
                 <span
                   key={`${offset + i}-${word}`}
-                  className={cn("nw-word", last && "rounded-md bg-primary px-1.5 text-primary-foreground", offset + i >= START.length && "nw-word--new")}
+                  className={cn("nw-word", last && "rounded-md bg-highlight px-1.5 text-highlight-foreground", offset + i >= START.length && "nw-word--new")}
                 >
                   {word}
                 </span>
@@ -258,7 +257,7 @@ export function NextWordHero({ lessonUrl }: { lessonUrl?: string }) {
                 >
                   <span
                     aria-hidden="true"
-                    className={cn("nw-bar absolute inset-y-0 left-0 w-full origin-left transition-colors duration-200", lit ? "bg-primary/25" : "bg-primary-wash")}
+                    className={cn("nw-bar absolute inset-y-0 left-0 w-full origin-left transition-colors duration-200", lit ? "bg-primary/20" : "bg-primary-wash")}
                     style={{ transform: `scaleX(${share})`, animationDelay: `${index * 70}ms` }}
                   />
                   <span className="relative font-mono text-[0.95rem] font-semibold text-foreground">{option.nextWord}</span>

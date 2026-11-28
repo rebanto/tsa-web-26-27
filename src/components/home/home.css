@@ -1,77 +1,14 @@
 /*
  * Home only (src/pages/index.astro, NextWordHero.tsx). Home is the one page
- * allowed a little ambient motion (design-system.md, "Home motion"): a
- * graph-paper backdrop with a few tokens traveling its lines, a staggered
- * entrance, and sections that rise in once as they scroll into view.
+ * allowed a little motion (design-system.md, "Home motion"): a staggered
+ * entrance and sections that rise in once as they scroll into view. No
+ * backdrop: the hero sits on plain paper (the graph-paper grid, glow and
+ * traveling tokens were removed in the 2026-11-27 retheme).
  * All of it is transform and opacity, plays once, and is off under
  * prefers-reduced-motion.
  */
 
-/* ---------- Hero backdrop: graph paper that fades out at the edges ---------- */
-.home-hero {
-  --cell: 32px;
-  position: relative;
-  isolation: isolate;
-}
-.home-hero__paper {
-  position: absolute;
-  z-index: -1;
-  inset: -3rem calc(-1 * var(--gutter, 1rem)) -4rem;
-  pointer-events: none;
-  overflow: hidden;
-  background-image:
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: var(--cell, 32px) var(--cell, 32px);
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 55% 40%, #000 25%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 75% at 55% 40%, #000 25%, transparent 75%);
-}
-/* A soft brand glow behind the demo. */
-.home-hero__paper::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 45% 55% at 78% 45%, var(--primary-wash), transparent 70%);
-}
-/* Tokens: short bright segments that run along the grid lines. */
 .home-hero__demo { position: relative; }
-.home-hero__tracks {
-  position: absolute;
-  inset: -1.25rem -0.875rem;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse 75% 80%, #000 55%, transparent 85%);
-}
-.home-hero__token {
-  position: absolute;
-  border-radius: 999px;
-  opacity: 0;
-  background: linear-gradient(to right, transparent, var(--primary));
-}
-.home-hero__token[data-axis="x"] { height: 1px; width: 96px; left: 0; }
-.home-hero__token[data-axis="y"] {
-  width: 1px;
-  height: 96px;
-  top: 0;
-  background: linear-gradient(to bottom, transparent, var(--primary));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero__token[data-axis="x"] { animation: home-run-x var(--dur) linear var(--delay); }
-  .home-hero__token[data-axis="y"] { animation: home-run-y var(--dur) linear var(--delay); }
-}
-@keyframes home-run-x {
-  0% { transform: translateX(-120px); opacity: 0; }
-  8% { opacity: 0.85; }
-  55% { opacity: 0.85; }
-  70%, 100% { transform: translateX(min(110vw, 80rem)); opacity: 0; }
-}
-@keyframes home-run-y {
-  0% { transform: translateY(-120px); opacity: 0; }
-  10% { opacity: 0.7; }
-  55% { opacity: 0.7; }
-  70%, 100% { transform: translateY(44rem); opacity: 0; }
-}
 
 /* ---------- Entrance: the hero's parts arrive in order ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -175,12 +112,3 @@
   }
 }
 
-/* ---------- Closing call: the same graph paper, centered ---------- */
-.home-close__paper {
-  inset: 0;
-  -webkit-mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000 10%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000 10%, transparent 75%);
-}
-.home-close__paper::before {
-  background: radial-gradient(ellipse 40% 60% at 50% 55%, var(--primary-wash), transparent 70%);
-}
