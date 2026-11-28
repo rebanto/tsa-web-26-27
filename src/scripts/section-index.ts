@@ -36,11 +36,12 @@ if (root) {
       const isNext = !done && id === nextId;
       card.dataset.state = done ? "done" : started ? "started" : "todo";
       card.toggleAttribute("data-next", isNext);
-      const status = card.querySelector<HTMLElement>("[data-index-status]");
-      if (status) {
-        status.textContent = done ? "Done" : isNext ? (started ? "Continue" : "Up next") : started ? "In progress" : "";
-        status.hidden = !status.textContent;
-      }
+      // Two copies of the status badge: under the title on a phone, beside it from sm up.
+      const statusText = done ? "Done" : isNext ? (started ? "Continue" : "Up next") : started ? "In progress" : "";
+      card.querySelectorAll<HTMLElement>("[data-index-status]").forEach((status) => {
+        status.textContent = statusText;
+        status.hidden = !statusText;
+      });
       const lessonLink = card.querySelector<HTMLAnchorElement>("h3 a");
       if (isNext) lessonLink?.setAttribute("aria-current", "step");
       else lessonLink?.removeAttribute("aria-current");

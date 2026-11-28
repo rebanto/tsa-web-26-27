@@ -56,6 +56,10 @@ const number = new Map(cards.map(({ lesson }, i) => [lesson.data.id, i + 1]));
 const grouped = Boolean(groups?.length);
 const sets: IndexGroup[] = grouped ? groups! : [{ id: section, title: `${Noun}s`, cards }];
 const firstId = first?.data.id;
+const statusClass = cn(
+  badgeVariants({ variant: "secondary" }),
+  "group-data-[state=done]:bg-reward-wash group-data-[state=done]:text-reward-ink group-data-[next]:bg-primary-wash group-data-[next]:text-primary",
+);
 ---
 
 <div
@@ -75,11 +79,11 @@ const firstId = first?.data.id;
       </p>
     </div>
     <div class={cn(cardClass.root, "gap-4")} aria-label={`Your progress in ${info.name}`} role="group">
-      <div class="flex items-baseline justify-between gap-3">
+      <div class="-my-3 flex items-center justify-between gap-3 pointer-fine:my-0">
         <p class="text-sm font-semibold text-foreground">
           <span data-index-done>0</span> of {cards.length} {noun}s done
         </p>
-        <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href="/progress/">Progress</a>
+        <a class="inline-flex min-h-11 items-center text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline pointer-fine:min-h-0" href="/progress/">Progress</a>
       </div>
       <div class={progressClass.track} role="progressbar" aria-label={`${info.name} ${noun}s done`} aria-valuemin="0" aria-valuemax={cards.length} aria-valuenow="0" data-index-meter>
         <span class={cn(progressClass.fill, "bg-reward")} style="width: 0%" data-index-fill></span>
@@ -164,13 +168,13 @@ const firstId = first?.data.id;
                       </a>
                     </h3>
                     {line && <p class={cn("text-sm leading-snug text-muted-foreground", grouped && "hidden truncate sm:block")}>{line}</p>}
+                    {/* On a phone the status sits under the title; beside it, it squeezed titles to three lines. */}
+                    <span class={cn(statusClass, "mt-1 w-fit sm:hidden")} data-index-status hidden={!isFirst}>
+                      {isFirst ? "Up next" : ""}
+                    </span>
                   </div>
                   <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-                    <span
-                      class={cn(badgeVariants({ variant: "secondary" }), "group-data-[state=done]:bg-reward-wash group-data-[state=done]:text-reward-ink group-data-[next]:bg-primary-wash group-data-[next]:text-primary")}
-                      data-index-status
-                      hidden={!isFirst}
-                    >
+                    <span class={cn(statusClass, "hidden sm:inline-flex")} data-index-status hidden={!isFirst}>
                       {isFirst ? "Up next" : ""}
                     </span>
                     {lesson.data.status === "draft" && <span class={badgeVariants({ variant: "outline" })}>Draft</span>}
