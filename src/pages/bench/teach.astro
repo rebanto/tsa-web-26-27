@@ -11,7 +11,7 @@ import { source } from "../../core/content";
 import type { HowItWorks } from "../../core/contracts/lesson";
 
 const how: HowItWorks = {
-  summary: "A word-counting classifier (binary Naive Bayes) we wrote in src/core/bench/teach.ts. It starts empty and learns only from your labels.",
+  summary: "Bob is a word-counting classifier (binary Naive Bayes) we wrote in src/core/bench/teach.ts. Bob starts empty and learns only from your labels.",
   blocks: [
     { text: `Each review becomes a set of lowercase words, each counted once (Jurafsky & Martin, Appendix B.4). We skip ${SKIPPED_WORDS.length} common words so the rest stand out: ${SKIPPED_WORDS.join(", ")}. The textbook notes this usually doesn't improve accuracy.` },
     {
@@ -27,15 +27,15 @@ const refs = ["jurafsky-martin-slp", "geirhos-2020-shortcut"].map((id) => source
 const cite = (s: (typeof refs)[number]) =>
   `${s.authors[0]?.split(" ").at(-1)}${s.authors.length > 2 ? " et al." : s.authors.length === 2 ? ` & ${s.authors[1]?.split(" ").at(-1)}` : ""}`;
 ---
-<Base title="Teach the Model" description="Label reviews and a real model learns from your labels in your browser. Test it, find the shortcut it learned, then fix it."
-  runningHead={{ full: "Bench · Teach the Model", short: "Teach the Model" }}>
-  <BenchPage title="Teach the Model" lead="Label 8 made-up cafeteria reviews. Then test the model and see what it really learned."
-    back={{ href: "/bench/", label: "Bench" }}>
+<Base title="Teach Bob" description="Bob is a real word-counting model that starts knowing nothing. Label reviews to teach Bob in your browser, test Bob, find the shortcut Bob learned, then fix it."
+  runningHead={{ full: "Arena · Teach Bob", short: "Teach Bob" }}>
+  <BenchPage title="Teach Bob" lead="Bob is a real model that starts knowing nothing. Label 8 made-up cafeteria reviews to teach Bob, then test what Bob really learned."
+    back={{ href: "/arena/", label: "Arena" }}>
     <TeachModel client:load />
     <noscript><p>Turn on JavaScript to teach the model. How it works is described below.</p></noscript>
 
     <Fragment slot="details">
-      <Accordion title="The model and its math">
+      <Accordion title="Who Bob is: the model and its math">
         <HowThisWorks panel={how} bodyOnly />
       </Accordion>
       <Accordion title="Why it matters">

@@ -18,8 +18,8 @@ export interface ShelfItem {
 export const SHELF: readonly ShelfItem[] = [
   {
     href: "/bench/teach/",
-    title: "Teach the Model",
-    does: "Label reviews and a real model learns from them. Then find the shortcut it took.",
+    title: "Teach Bob",
+    does: "Bob is a real model that starts knowing nothing. Teach Bob with labeled reviews, then find the shortcut Bob took.",
     meta: ["1 player"],
     lessons: ["f2-train-and-break", "e5-bias-data"],
     fresh: true,
