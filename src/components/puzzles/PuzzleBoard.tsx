@@ -5,6 +5,7 @@ import { aiOutline, textClass } from "./fields";
 import { cn } from "@/lib/utils";
 import type { Puzzle } from "../../core/puzzles/schema";
 import { sortAnswer } from "../../core/puzzles/schema";
+import { PUZZLE_LABELS } from "../../core/puzzles/labels";
 
 export type SourceLink = { id: string; cite: string; title: string };
 
@@ -296,11 +297,58 @@ export function Evidence({ puzzle }: { puzzle: Puzzle }) {
   );
 }
 
+/** One row of a pixel grid or maze: short cells split by spaces or commas. */
+const GRID_ROW = /^(?:[#\w.]{1,4}[ ,]+)+[#\w.]{1,4}$/;
+
+type Block = { kind: "pre" | "text"; lines: string[] };
+
+/** Split case notes into text lines and monospaced diagrams (grids, mazes, indented trees). */
+function caseBlocks(text: string): Block[] {
+  if (!text.includes("\n")) return [{ kind: "text", lines: text.replace(/([.!?])\s+(?=[A-Z0-9“"(])/g, "$1\n").split("\n") }];
+  const blocks: Block[] = [];
+  for (const chunk of text.split(/\n\s*\n/)) {
+    const lines = chunk.split("\n");
+    if (lines.some((line) => /^\s/.test(line))) { blocks.push({ kind: "pre", lines }); continue; }
+    for (const line of lines) {
+      const kind = GRID_ROW.test(line) ? "pre" : "text";
+      const last = blocks.at(-1);
+      if (last?.kind === kind) last.lines.push(line);
+      else blocks.push({ kind, lines: [line] });
+    }
+  }
+  return blocks;
+}
+
+/**
+ * The puzzle's facts, one per line so nothing hides in a paragraph. Grids,
+ * mazes and indented trees stay monospaced so their columns line up.
+ */
 export function Context({ label, text }: { label: string; text: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg bg-muted p-4">
+    <div className="flex flex-col gap-2 rounded-lg bg-muted p-4">
       <span className="text-sm font-semibold text-muted-foreground">{label}</span>
-      <p className="whitespace-pre-line text-foreground">{text}</p>
+      {caseBlocks(text).map(({ kind, lines }, i) => kind === "pre"
+        ? <pre key={i} className="overflow-x-auto font-mono text-sm leading-relaxed whitespace-pre sm:text-[0.9375rem] text-foreground">{lines.join("\n")}</pre>
+        : lines.length > 1
+          ? <ul key={i} className="flex list-disc flex-col gap-1.5 pl-5 text-foreground marker:text-muted-foreground">{lines.map((line, j) => <li key={j}>{line}</li>)}</ul>
+          : <p key={i} className="text-foreground">{lines[0]}</p>)}
+    </div>
+  );
+}
+
+/** The first move, in plain words, plus what to tap. */
+export function HowTo({ puzzle }: { puzzle: Puzzle }) {
+  const { interaction } = puzzle;
+  const how = PUZZLE_LABELS[puzzle.type].how;
+  const act = interaction.kind === "choose" ? "Pick the one answer that matches, then press Check answer."
+    : interaction.kind === "order" ? `Tap ${interaction.count} choices in order, first to last, then press Check answer.`
+    : interaction.kind === "spot" ? `Tap the ${interaction.find === 1 ? "part" : `${interaction.find} parts`} of the ${interaction.layout} that answer${interaction.find === 1 ? "s" : ""} the question, then press Check answer.`
+    : `Mark every item as ${interaction.bins.map((bin) => bin.label).join(" or ")}, then press Check answer.`;
+  return (
+    <div className="flex flex-col gap-1 border-l-4 border-primary pl-4">
+      <span className="text-sm font-semibold text-primary">What to do</span>
+      {how && <p className="text-foreground">{how}</p>}
+      <p className="text-muted-foreground">{act}</p>
     </div>
   );
 }

@@ -8,5 +8,5 @@ type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 
 <GuidedShortLesson {...Astro.props} goal="Tell when an agent uses its best guess and when it tries a random option">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <F42Exploration slot="figure" client:load lessonId={Astro.props.lesson.id} />
+  <F42Exploration slot="figure" client:load />
 </GuidedShortLesson>

@@ -15,18 +15,10 @@ const worked: Props["worked"] = {
     { label: "Result", html: "The leader is the same, but its chance is closer to half at temperature 3.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "Two made-up scores are 5 and 1. At temperature 2, what is their new gap before softmax?",
-  options: [
-    { label: "2", feedback: "Divide both scores by 2: 2.5 − 0.5 = 2.", correct: true },
-    { label: "4", feedback: "Four is the original gap. Dividing both scores by 2 halves it." },
-    { label: "8", feedback: "Multiplying by 2 would widen the gap. Temperature divides the scores." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain how temperature changes token chances and what those chances can tell you" hook="When you turn the temperature dial, what happens to the model’s favorite?">
+<GuidedFundamentals {...Astro.props} {worked} goal="explain how temperature changes token chances and what those chances can tell you" hook="When you turn the temperature dial, what happens to the model’s favorite?">
   <WorkedFlow slot="teach-visual" labels={["Token scores", "Divide by T", "Softmax"]} caption="Temperature T changes the gap between scores. Softmax converts the rescaled scores into chances." />
   <Fragment set:html={await Astro.slots.render("default")} />
-  <F5Temperature slot="figure" lessonId={Astro.props.lesson.id} />
+  <F5Temperature slot="figure" />
 </GuidedFundamentals>

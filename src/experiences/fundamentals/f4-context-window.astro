@@ -18,17 +18,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "The input is <code>replies | short | thanks | new | topic</code>. The chat can still show all six.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "A made-up window holds 3 tokens. It is full. You append 2 tokens. How many of the original tokens remain in the input?",
-  options: [
-    { label: "2", feedback: "Two is the number added. They take two of the three places." },
-    { label: "0", feedback: "The new tokens use only two places. There is still room for the newest original token." },
-    { label: "1", feedback: "The last three tokens are the newest original token plus both new ones.", correct: true },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="tell when a chat instruction falls out of the model’s input and bring it back" hook="When does a message you can still see stop reaching the model?" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="tell when a chat instruction falls out of the model’s input and bring it back" hook="When does a message you can still see stop reaching the model?" wideFigure>
   <WorkedFlow slot="teach-visual" labels={["Full chat", "Keep last tokens", "Model input"]} caption="In this demo, the chat is still visible on screen. Only its newest tokens go into the model." />
   <Fragment set:html={await Astro.slots.render("default")} />
   <ForgettingChat slot="figure" client:load {turns} {restated} />

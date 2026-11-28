@@ -16,17 +16,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "A score of 0 gives a clickbait chance of 50%. The filter counts scores of 0 or more as clickbait.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "Same made-up weights, new headline: “Big match today!” Which side is it on?",
-  options: [
-    { label: "Clickbait, with score 0", feedback: "Changing BIG to Big removes the caps contribution of 1." },
-    { label: "Normal, with score −1", feedback: "The caps input is 0. The score is −2 + 1 × 0 + 4 × (1/4) = −1.", correct: true },
-    { label: "Normal, with score −2", feedback: "The exclamation point still contributes 1, even though there are no all-caps words." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain how examples shape a classifier and test it on fresh data" hook="What can a filter learn about clickbait from only two measurements?" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="explain how examples shape a classifier and test it on fresh data" hook="What can a filter learn about clickbait from only two measurements?" wideFigure>
   <WorkedFlow slot="teach-visual" labels={["Measure", "Weight and add", "Compare to 0"]} caption="Use the caps share and exclamation count to compute one score. That score sets the side of the line." />
   <Fragment set:html={await Astro.slots.render("default")} />
   <Fragment slot="figure">

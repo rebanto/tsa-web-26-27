@@ -69,6 +69,7 @@ const proofLines = [
   { n: "1", term: "Learn", body: "One idea at a time, with a picture or a worked example." },
   { n: "2", term: "Try", body: "Drag, type and test a real mechanism in the figure." },
   { n: "3", term: "Check", body: "One to three quick questions. Right the first time earns XP." },
+  { n: "4", term: "Remember", body: "One line to keep. Then the next lesson." },
 ];
 const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
 // A section opener: one heading, one line under it.
@@ -117,19 +118,12 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
       <div class="flex flex-col gap-6">
         <ol class="proof-sheet overflow-hidden rounded-2xl shadow-card" data-reveal-item style="--i: 1" aria-label="The four steps of a lesson">
           {proofLines.map(({ n, term, body }) => (
-            <li class="grid grid-cols-[3.25rem_minmax(0,1fr)] items-baseline border-b border-border py-5 pr-5 sm:grid-cols-[4.25rem_7rem_minmax(0,1fr)] sm:py-7 sm:pr-8">
+            <li class="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-y-1 border-b border-border py-5 pr-5 last:border-b-0 sm:grid-cols-[4rem_10.5rem_minmax(0,1fr)] sm:gap-x-4 sm:py-6 sm:pr-8">
               <span class="text-center text-sm font-medium tabular-nums text-muted-foreground" aria-hidden="true">{n}</span>
-              <span class="pl-4 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-6 sm:text-2xl">{term}</span>
-              <span class="col-start-2 pt-1 pl-4 text-base leading-relaxed text-muted-foreground sm:col-start-3 sm:pt-0 sm:pl-0">{body}</span>
+              <span class="pl-3 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-4 sm:text-2xl">{term}</span>
+              <span class="col-start-2 pl-3 text-base leading-relaxed text-muted-foreground sm:col-start-3 sm:pl-0">{body}</span>
             </li>
           ))}
-          <li class="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center py-6 pr-5 sm:grid-cols-[4.25rem_7rem_minmax(0,1fr)] sm:py-8 sm:pr-8">
-            <span class="flex justify-center" aria-hidden="true">
-              <svg viewBox="0 0 20 18" width="20" height="18" class="size-5"><circle cx="10" cy="4" r="3.4" fill="var(--fundamentals)" /><circle cx="3.8" cy="14" r="3.4" fill="var(--tools)" /><circle cx="16.2" cy="14" r="3.4" fill="var(--ethics)" /></svg>
-            </span>
-            <span class="pl-4 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-6 sm:text-2xl"><span class="sr-only">4. </span>Remember</span>
-            <span class="col-start-2 pt-1 pl-4 font-display text-lg leading-snug font-semibold tracking-[-0.015em] text-foreground sm:col-start-3 sm:pt-0 sm:pl-0 sm:text-2xl">One line to remember. Then the next lesson.</span>
-          </li>
         </ol>
         {firstLessonUrl && (
           <a class={cn(buttonVariants({ variant: "outline" }), "group w-fit")} href={firstLessonUrl} data-reveal-item style="--i: 2">

@@ -9,7 +9,6 @@ import "../../styles/neuron.css";
 import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
-const { lesson } = Astro.props;
 const steps = lessonSteps(await Astro.slots.render("default"), Astro.props.lesson);
 const panels = [
   { id: "teach", title: "Build a neuron’s sum", slot: "intro" },
@@ -39,32 +38,14 @@ const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
     }
   ]
 };
-const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
-  "prompt": "Made-up neuron: input 2, weight 0.5, bias −1. What is the sum before sigmoid?",
-  "options": [
-    {
-      "label": "1",
-      "feedback": "That’s input × weight. Add the bias too: 1 + (−1) = 0."
-    },
-    {
-      "label": "0",
-      "correct": true,
-      "feedback": "2 × 0.5 = 1, then 1 + (−1) = 0. Sigmoid turns 0 into 0.5, right on the line."
-    },
-    {
-      "label": "1.5",
-      "feedback": "Multiply the input by the weight (2 × 0.5 = 1) instead of adding them. Then add the bias."
-    }
-  ]
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="predict how a weight changes a neuron’s output and how a learning rate changes its steps" hook="Start with one point and see what a single weight can change." {panels} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="predict how a weight changes a neuron’s output and how a learning rate changes its steps" hook="Start with one point and see what a single weight can change." {panels} wideFigure>
   <WorkedFlow slot="visual" labels={["Input × weight", "Add the bias", "Apply sigmoid"]} caption="Multiply each input by its own weight, add those products and the bias, then apply sigmoid." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="worked" set:html={stepHtml(steps, "Multiply before you add")} />
   <Fragment slot="figure">
-    <F7NeuronDemo client:visible lessonId={lesson.id} choices={lesson.predictChoices ?? []}>
+    <F7NeuronDemo client:visible>
       <div slot="tune" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Tune it by hand")} />
       <div slot="steps" class="prose max-w-[42rem]" set:html={stepHtml(steps, "Let gradient descent take steps")} />
     </F7NeuronDemo>

@@ -8,5 +8,5 @@ type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 
 <GuidedShortLesson {...Astro.props} goal="Compare routes by counting the reward from each move and how long it takes to get it">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <F41Rewards slot="figure" client:load lessonId={Astro.props.lesson.id} />
+  <F41Rewards slot="figure" client:load />
 </GuidedShortLesson>

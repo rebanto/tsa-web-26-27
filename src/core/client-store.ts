@@ -89,32 +89,3 @@ export function useProgressEvents(initialEvents = EMPTY_EVENTS): {
   );
   return { events, activeProfile, store };
 }
-
-// --- Highlight AI Examples toggle ---
-
-let highlightAi = false;
-const highlightListeners = new Set<() => void>();
-
-export function setHighlightAi(next: boolean): void {
-  highlightAi = next;
-  if (typeof document !== "undefined") {
-    if (next) {
-      document.documentElement.setAttribute("data-highlight-ai", "true");
-    } else {
-      document.documentElement.removeAttribute("data-highlight-ai");
-    }
-  }
-  for (const listener of highlightListeners) listener();
-}
-
-export function useHighlightAi(): [boolean, (next: boolean) => void] {
-  const value = useSyncExternalStore(
-    (cb) => {
-      highlightListeners.add(cb);
-      return () => highlightListeners.delete(cb);
-    },
-    () => highlightAi,
-    () => false,
-  );
-  return [value, setHighlightAi];
-}

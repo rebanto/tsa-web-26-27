@@ -66,11 +66,15 @@ terms: [Gradient descent, Learning rate, Local minimum]
 
 <!-- step: Measure prediction error -->
 
-A **loss** scores how far predictions are from answers. Our line, y = w × x, fits 5 made-up points.
+A model learns by being wrong in a way it can measure. The **loss** is that measurement: one number that is large when the predictions are far from the answers and small when they are close. [@google-mlcc-linear-regression-loss]
 
-Square the 5 differences between predictions and answers, then average them. This is the mean squared error. [@google-mlcc-linear-regression-loss]
+Our model is about as simple as one gets: a line through the origin, *y = w × x*, with a single weight *w*. For each of 5 made-up points, take the gap between the prediction and the answer and square it, so misses above and below both count. Then average the squares. That average is the **mean squared error**. [@google-mlcc-linear-regression-loss]
 
-Each w has a loss. [Gradient descent](/cheat-sheet/#term-gradient-descent) measures the slope at the current w. Then it subtracts the slope times the learning rate, the number that scales each move. [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
+Now picture trying every *w* and plotting its loss. For this line the plot is a valley, and the best *w* sits at the bottom. [Gradient descent](/cheat-sheet/#term-gradient-descent) finds the bottom without trying every value. At the current *w* it measures the slope of the curve and moves *w* the other way: [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
+
+**new w = w − learning rate × slope**
+
+A positive slope means the loss rises to the right, so *w* moves left. A negative slope sends it right. The **learning rate** sets how big each move is. Too big and a step can jump past the bottom; too small and it takes many steps to get there. [@goodfellow-bengio-courville-2016]
 
 <!-- step: Take one step on paper -->
 
@@ -78,12 +82,12 @@ Say the weight is 3, the slope is +2 and the learning rate is 0.5. Subtract 0.5 
 
 <!-- step: Walk downhill -->
 
-Take a few steps. A positive slope moves w left, and a negative one moves it right.
+Take a few steps and watch which way *w* moves.
 
 <!-- figure -->
 
-A flatter slope gives smaller moves. At slope 0, the moves stop. [@goodfellow-bengio-courville-2016]
+Near the bottom the curve flattens, so the slope shrinks and each move gets smaller. At slope 0 the moves stop. [@goodfellow-bengio-courville-2016]
 
-Switch to **Two valleys** and run 10 steps. Start at −0.5 and run again.
+Switch to **Two valleys** and run 10 steps. Then start at −0.5 and run again. The two runs can stop in different places.
 
-A **local minimum** is lower than its neighbors, and it can still sit above the lowest point. Real networks tune many numbers and can have many low points. [@goodfellow-bengio-courville-2016]
+That second stopping place is a **local minimum**: lower than everything near it, but not the lowest point. Real networks tune many numbers at once and can have many low points like this. [@goodfellow-bengio-courville-2016]

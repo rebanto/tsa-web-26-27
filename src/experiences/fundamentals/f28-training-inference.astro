@@ -8,5 +8,5 @@ type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 
 <GuidedShortLesson {...Astro.props} goal="Tell whether an action updates the model or uses it to make a prediction">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <TrainingExercise slot="figure" client:visible lessonId={Astro.props.lesson.id} />
+  <TrainingExercise slot="figure" client:visible />
 </GuidedShortLesson>

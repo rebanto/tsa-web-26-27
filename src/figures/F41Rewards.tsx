@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { useValidPrediction } from "../components/lesson/PredictChoice";
 import { FAR_EXIT, GRID, NEAR_EXIT, NEAR_REWARD, planRoute, START } from "./f41-rewards";
 
 const farRewards = [2, 4, 6, 8, 10, 12];
 
-export function F41Rewards({ lessonId }: { lessonId: string }) {
-  const unlocked = useValidPrediction(lessonId, 2) !== null;
+export function F41Rewards() {
   const [choice, setChoice] = useState(12);
   const [reward, setReward] = useState(4);
   const { values, policy, route } = planRoute(reward);
@@ -13,7 +11,7 @@ export function F41Rewards({ lessonId }: { lessonId: string }) {
 
   return (
     <>
-      <fieldset className="experiment__controls" disabled={!unlocked} aria-label="Change the far exit reward">
+      <fieldset className="experiment__controls" aria-label="Change the far exit reward">
         <label>Far exit reward
           <select value={choice} onChange={(event) => setChoice(Number(event.target.value))}>
             {farRewards.map((value) => <option key={value} value={value}>+{value}</option>)}

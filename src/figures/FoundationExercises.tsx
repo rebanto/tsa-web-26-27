@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useValidPrediction } from "../components/lesson/PredictChoice";
 import {
   INITIAL_WEIGHTS, SAMPLE_LABELS, matchingCards, mean, perceptronOutput, perceptronScore,
   tallyLabels, teachPerceptron, type Bit, type Clue, type Lights,
@@ -15,8 +14,7 @@ const LIGHT_INPUTS: { name: string; bits: Lights }[] = [
   { name: "Both on", bits: [1, 1] },
 ];
 
-export function PerceptronExercise({ lessonId }: { lessonId: string }) {
-  const prediction = useValidPrediction(lessonId, 2);
+export function PerceptronExercise() {
   const [selected, setSelected] = useState(0);
   const [taught, setTaught] = useState(false);
   const { bits } = LIGHT_INPUTS[selected]!;
@@ -34,9 +32,8 @@ export function PerceptronExercise({ lessonId }: { lessonId: string }) {
         <p>Score {signed(weights[0])} + {signed(weights[1])} × {bits[0]} + {signed(weights[2])} × {bits[1]} = {signed(perceptronScore(weights, bits))}</p>
         <p>Perceptron says <strong>{perceptronOutput(weights, bits) ? "Yes" : "No"}</strong>.</p>
       </div>
-      {prediction === null && <p>Make a prediction to train.</p>}
       <div className="short-demo__actions">
-        <button className="button" type="button" disabled={prediction === null || taught} onClick={() => setTaught(true)}>
+        <button className="button" type="button" disabled={taught} onClick={() => setTaught(true)}>
           Teach “Left only” as yes
         </button>
         <button className="button" type="button" disabled={!taught} onClick={() => setTaught(false)}>Reset weights</button>
@@ -47,14 +44,12 @@ export function PerceptronExercise({ lessonId }: { lessonId: string }) {
 
 const labelName = (label: Bit | boolean) => label ? "Return" : "Keep";
 
-export function LabelsExercise({ lessonId }: { lessonId: string }) {
-  const prediction = useValidPrediction(lessonId, 2);
+export function LabelsExercise() {
   const [examples, setExamples] = useState(SAMPLE_LABELS);
   const [color, setColor] = useState<"Blue" | "Orange">("Blue");
   const result = tallyLabels(examples, color);
   return (
     <div className="short-demo">
-      {prediction === null && <p>Make a prediction to flip a training label.</p>}
       <table>
         <caption>Training tickets</caption>
         <thead><tr><th scope="col">Ticket</th><th scope="col">Color</th><th scope="col">Label</th></tr></thead>
@@ -64,7 +59,7 @@ export function LabelsExercise({ lessonId }: { lessonId: string }) {
               <th scope="row">{index + 1}</th>
               <td>{color}</td>
               <td>
-                <button type="button" className="button short-demo__label" disabled={prediction === null}
+                <button type="button" className="button short-demo__label"
                   aria-label={`Flip ticket ${index + 1} from ${labelName(label)} to ${labelName(!label)}`}
                   onClick={() => setExamples((current) => current.map((row, i) => i === index ? { ...row, label: row.label === 1 ? 0 : 1 } : row))}
                 >
@@ -119,8 +114,7 @@ const START_WAITS = [4, 8] as const;
 const NEW_WAIT = 12;
 const START_MODEL = { waits: START_WAITS, average: mean(START_WAITS) };
 
-export function TrainingExercise({ lessonId }: { lessonId: string }) {
-  const prediction = useValidPrediction(lessonId, 2);
+export function TrainingExercise() {
   const [model, setModel] = useState<{ waits: readonly number[]; average: number }>(START_MODEL);
   const [last, setLast] = useState(START_MODEL.average);
   const trained = model !== START_MODEL;
@@ -137,9 +131,8 @@ export function TrainingExercise({ lessonId }: { lessonId: string }) {
         <p>Model average <strong>{model.average} min</strong></p>
         <p>Last prediction <strong>{last} min</strong></p>
       </div>
-      {prediction === null && <p>Make a prediction to add a training wait.</p>}
       <div className="short-demo__actions">
-        <button className="button" type="button" disabled={prediction === null || trained} onClick={train}>
+        <button className="button" type="button" disabled={trained} onClick={train}>
           Train with a {NEW_WAIT}-minute wait
         </button>
         <button className="button" type="button" onClick={() => setLast(model.average)}>Predict next wait</button>

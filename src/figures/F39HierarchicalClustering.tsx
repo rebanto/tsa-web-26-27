@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useValidPrediction } from "../components/lesson/PredictChoice";
 import { cutTree, MEASUREMENTS, singleLinkage, type Cluster } from "./f39-hierarchical-clustering";
 
 const tree = singleLinkage(MEASUREMENTS)!;
@@ -21,15 +20,14 @@ function branches(node: Cluster): { path: string; height: number; members: numbe
 
 const merges = branches(tree);
 
-export function F39HierarchicalClustering({ lessonId }: { lessonId: string }) {
-  const unlocked = useValidPrediction(lessonId, 2) !== null;
+export function F39HierarchicalClustering() {
   const [choice, setChoice] = useState(4);
   const [height, setHeight] = useState(2);
   const groups = cutTree(tree, height);
 
   return (
     <>
-      <fieldset className="experiment__controls" disabled={!unlocked} aria-label="Cut the tree">
+      <fieldset className="experiment__controls" aria-label="Cut the tree">
         <label>Cut height (cm)
           <select value={choice} onChange={(event) => setChoice(Number(event.target.value))}>
             {heights.map((value) => <option key={value} value={value}>{value}</option>)}

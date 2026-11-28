@@ -14,17 +14,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "Of these two candidates, the flatter line wins. Its smaller penalty outweighs its larger error.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "A made-up line has slope −3 and squared error 4. At strength 2, what is its total cost?",
-  options: [
-    { label: "22", feedback: "The penalty is 2 × (−3)² = 18. Add the squared error of 4.", correct: true },
-    { label: "18", feedback: "That is just the penalty. The line also pays its squared error." },
-    { label: "−2", feedback: "The slope is squared before multiplying by the strength. The penalty stays positive." },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain how a slope penalty changes the line a model fits" hook="What happens if a steep line has to pay extra to fit the data?">
+<GuidedFundamentals {...Astro.props} {worked} goal="explain how a slope penalty changes the line a model fits" hook="What happens if a steep line has to pay extra to fit the data?">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
+  <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} />
 </GuidedFundamentals>

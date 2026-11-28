@@ -59,27 +59,9 @@ const worked: ComponentProps<typeof GuidedFundamentals>["worked"] = {
     }
   ]
 };
-const practice: ComponentProps<typeof GuidedFundamentals>["practice"] = {
-  "prompt": "A made-up two-token reply has chances 0.5 and 0.5. What is the chance of the whole reply?",
-  "options": [
-    {
-      "label": "0.5",
-      "feedback": "That’s one token’s chance. Multiply both: 0.5 × 0.5 = 0.25."
-    },
-    {
-      "label": "1",
-      "feedback": "Adding gives 1, but chances of a sequence multiply: 0.5 × 0.5 = 0.25."
-    },
-    {
-      "label": "0.25",
-      "correct": true,
-      "feedback": "0.5 × 0.5 = 0.25. Each extra token keeps the chance the same or lowers it."
-    }
-  ]
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="calculate a recorded reply’s probability and verify its claim separately" hook="What would you need to tell whether a likely reply is true?" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} goal="calculate a recorded reply’s probability and verify its claim separately" hook="What would you need to tell whether a likely reply is true?" wideFigure>
   <slot />
   <div slot="figure" class="slf__panels">
     {cards.map(({ output, tokens, verdict }) => (

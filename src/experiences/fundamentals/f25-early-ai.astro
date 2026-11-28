@@ -8,5 +8,5 @@ type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 
 <GuidedShortLesson {...Astro.props} goal="Explain how teaching one example can change another answer">
   <Fragment set:html={await Astro.slots.render("default")} />
-  <PerceptronExercise slot="figure" client:visible lessonId={Astro.props.lesson.id} />
+  <PerceptronExercise slot="figure" client:visible />
 </GuidedShortLesson>

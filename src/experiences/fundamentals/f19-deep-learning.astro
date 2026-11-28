@@ -15,17 +15,9 @@ const worked: Props["worked"] = {
     { label: "Result", html: "Two folds give 1/2. Each layer uses the previous layer’s output.", so: true },
   ],
 };
-const practice: Props["practice"] = {
-  prompt: "Start at the made-up input 3/4. The first fold gives 1/2. What is the output after the second fold?",
-  options: [
-    { label: "1/2", feedback: "That is what goes into the second fold. Apply the rule again to that value." },
-    { label: "0", feedback: "The second ReLU outputs 0, but the first contributes 2 × 1/2 = 1." },
-    { label: "1", feedback: "At x = 1/2 the fold gives 2 × 1/2 − 4 × 0 = 1.", correct: true },
-  ],
-};
 ---
 
-<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain how stacking layers can draw more bends with the same number of neurons" hook="Fold a line twice and watch the number of pieces grow.">
+<GuidedFundamentals {...Astro.props} {worked} goal="explain how stacking layers can draw more bends with the same number of neurons" hook="Fold a line twice and watch the number of pieces grow.">
   <StepDiagram slot="teach-visual" label="One fold and two folds" viewBox="0 0 340 126"
     desc="The first graph rises from zero to one and falls to zero. The second has two peaks of height one with a zero in between."
     captions={["One fold gives two straight pieces.", "The second fold makes a peak on each side of the first. Now count four straight pieces."]}>

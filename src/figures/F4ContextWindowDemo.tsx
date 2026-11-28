@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { usePrediction } from "../components/lesson/PredictChoice";
 import { applyWindow, type ChatTurn, type TurnState } from "./context-window";
 import { F4_WINDOWS } from "./f4-chat";
 import { showTokenText } from "./tokenizer-model";
@@ -17,7 +16,6 @@ export interface F4ContextWindowDemoProps {
 }
 
 export function F4ContextWindowDemo({ turns, restated }: F4ContextWindowDemoProps) {
-  const prediction = usePrediction("f4-context-window");
   const [shown, setShown] = useState(1);
   const [size, setSize] = useState<number>(F4_WINDOWS[0]);
   const [restate, setRestate] = useState(false);
@@ -37,9 +35,8 @@ export function F4ContextWindowDemo({ turns, restated }: F4ContextWindowDemoProp
   return (
     <div className="ctx">
       <div className="ctx__controls">
-        {prediction === null && <a className="button" href="#step-predict-title">Make a prediction</a>}
         <div className="ctx__steps">
-          <button type="button" className="button" data-variant="primary" disabled={atEnd || prediction === null} onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>
+          <button type="button" className="button" data-variant="primary" disabled={atEnd} onClick={() => setShown((n) => Math.min(turns.length, n + 1))}>
             Next message
           </button>
           {shown > 1 && (
