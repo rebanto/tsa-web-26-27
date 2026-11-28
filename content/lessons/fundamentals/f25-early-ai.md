@@ -57,20 +57,25 @@ terms: ["Weight","Rule-based system"]
 
 Why would a machine say yes when both lights are off?
 
-<!-- step: Rules and learned weights -->
+<!-- step: Rules or learned numbers -->
 
-In 1955, four researchers proposed a summer study at Dartmouth to explore whether machines could simulate parts of intelligence, including using language and learning. [@dartmouth-1955]
+Early AI tried two ways to make a machine answer. In 1966, ELIZA followed [rules](/cheat-sheet/#term-rule-based-system) that people wrote to turn typed text into a reply. Frank Rosenblatt's 1958 perceptron instead had connections that could change with experience. [@weizenbaum-1966] [@rosenblatt-1958]
 
-Frank Rosenblatt's 1958 perceptron had connections that could change with experience. In 1966, ELIZA used [written rules](/cheat-sheet/#term-rule-based-system) to turn typed text into a reply. [@rosenblatt-1958] [@weizenbaum-1966]
+Those changing numbers are what “learning” means here. This lesson's machine is a tiny made-up perceptron that looks at two lights and answers yes or no.
 
 <!-- step: Work out the score -->
 
-In our made-up perceptron, off is 0 and on is 1. Multiply each light by its [weight](/cheat-sheet/#term-weight), add the two products, then add the **bias**, a starting value. Zero or more means yes.
+Each light is 0 when off and 1 when on. Multiply each light by its [weight](/cheat-sheet/#term-weight), add the products, then add the **bias**, a number that is added every time. A score of zero or more means yes.
 
-| Test lights | What goes into the score? |
-| --- | --- |
-| Both off | Bias alone |
-| Right only | Right weight + bias |
+Our machine starts with a bias of −1, a left weight of 0 and a right weight of 1.
+
+| Test lights | Score | Answer |
+| --- | --- | --- |
+| Both off | −1 + 0 × 0 + 1 × 0 = −1 | No |
+| Right only | −1 + 0 × 0 + 1 × 1 = 0 | Yes |
+| Left only | −1 + 0 × 1 + 1 × 0 = −1 | No |
+
+An off light adds nothing, so “Both off” scores the bias alone.
 
 <!-- step: Teach one example -->
 

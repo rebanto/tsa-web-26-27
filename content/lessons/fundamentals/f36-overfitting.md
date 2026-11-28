@@ -66,11 +66,13 @@ terms: []
 
 A curve can pass through every training point and still give poor predictions.
 
+<!-- step: Two kinds of error -->
+
+**Overfitting** happens when a model fits its training examples so closely that it does worse on new ones. [@google-mlcc-overfitting]
+
+This demo fits a curve to 10 made-up training points. **Training error** measures how far the curve is from those 10 points. **Validation error** measures how far it is from 40 separate points the fit never saw. Only the second one tells you how the curve does on new data.
+
 <!-- step: Give the curve room to bend -->
-
-**Overfitting** happens when a model fits its training examples so closely that it does worse on new ones. This demo fits curves to 10 made-up points and checks them against separate validation points. [@google-mlcc-overfitting]
-
-<!-- step: Read both errors -->
 
 The **degree** controls how much the curve can bend. Each increase adds a number the fit can adjust.
 

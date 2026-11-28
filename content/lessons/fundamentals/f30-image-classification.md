@@ -63,7 +63,7 @@ Image classification gives a whole image a label. [@cs231n-image-classification]
 
 The model averages two training drawings per label, one pixel position at a time. At a spot that is white in one and black in the other, the average is gray: (1 + 0) ÷ 2 = 0.5. [@sklearn-nearest-centroid]
 
-For a new drawing, square the gap at each matching position and add all 64 results. For example, if a drawing scores 2 against average 1 and 4 against average 7, label 1 wins because 2 is smaller.
+To label a new drawing, compare it with each average square by square. At each of the 64 squares, subtract the two values and square the result, so a white square (1) over a gray one (0.5) adds 0.25. Add up all 64. That total is the **distance**, and the smaller distance wins. If a drawing scores 2 against average 1 and 4 against average 7, it gets the label 1.
 
 <!-- step: Slide a test digit -->
 

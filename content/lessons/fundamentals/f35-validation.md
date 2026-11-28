@@ -78,7 +78,9 @@ The test set gives the winner a new set of examples after all choices are made. 
 
 <!-- step: Watch luck choose a winner -->
 
-Each model here guesses by coin flip, so either answer is equally likely. The best of 20 guessed 15 of 20 validation answers right. The same model scored 48% on the separate test. More guesses in a set make a lucky streak harder to sustain.
+Each model here guesses by coin flip, so either answer is equally likely. The best of 20 guessed 15 of 20 validation answers right. The same model scored 48% on the separate test, about what a coin flip earns.
+
+Its high validation score was luck. A lucky streak is easy over 20 questions and much harder over 200, so more validation examples make the winner's lucky score smaller.
 
 <!-- step: Try more models and more examples -->
 
