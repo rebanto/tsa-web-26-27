@@ -1,8 +1,8 @@
 # Resources and AI Reflection
 
-**DRAFT — Show Your Work, High School Webmaster. The team must rewrite this in its own voice, complete the applicable TSA form and sign off before publication.** The [Plan of Work Log](plan-of-work-log.md) records the work through November 23, 2026. It records contributors and tasks. Timing and exact agent model versions are missing from some entries.
+**DRAFT — Show Your Work, High School Webmaster. The team must rewrite this in its own voice, complete the applicable TSA form and sign off before publication.** The [Plan of Work Log](plan-of-work-log.md) records contributors and tasks. Timing and exact agent model versions are missing from some entries.
 
-Students wrote the lessons. An AI tool edited the wording across the lesson prose and checks.
+Students set the project direction. AI agents helped draft, edit and review lesson prose and checks, as detailed below.
 
 ## Tools and their roles
 
