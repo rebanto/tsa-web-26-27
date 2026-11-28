@@ -12,7 +12,11 @@ import { BENCH_KEYS, ClueChart, LabelTag, ResultMark, saveScore } from "./parts"
 import { Button } from "../ui/button";
 import { Badge, badgeVariants } from "../ui/badge";
 import { cardClass } from "../ui/card";
+import { HowToPlay, RulesButton } from "../ui/game-rules";
+import { teachOffRules } from "../../core/game-rules";
 import { cn } from "@/lib/utils";
+
+const RULES = teachOffRules({ picks: DUEL_PICKS, pool: DUEL_POOL.length, quiz: DUEL_QUIZ.length });
 
 type Phase = "setup" | "pick" | "handoff" | "reveal";
 type Mode = "duel" | "solo";
@@ -111,40 +115,29 @@ export function TeachOff() {
 
   if (phase === "setup") {
     return (
-      <section data-ui className={cn(cardClass.root, "max-w-[42rem]")} aria-labelledby="bn-setup-title">
-        <h2 id="bn-setup-title" className={cardClass.title}>How a round works</h2>
-        <ol className="flex flex-col gap-3">
-          {[
-            ["Pick", `Each player picks ${DUEL_PICKS} of ${DUEL_POOL.length} labeled reviews.`],
-            ["Test", `Both models take the same ${DUEL_QUIZ.length}-review test.`],
-            ["Reveal", "Higher score wins. See what each model learned."],
-          ].map(([name, line], i) => (
-            <li key={name} className="flex items-start gap-3">
-              <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold tabular-nums text-foreground">{i + 1}</span>
-              <span className="text-foreground"><strong className="font-semibold">{name}.</strong> <span className="text-muted-foreground">{line}</span></span>
-            </li>
-          ))}
-        </ol>
+      <div data-ui className="flex max-w-[42rem] flex-col gap-4">
+        <HowToPlay rules={RULES} />
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button onClick={() => start("duel")}><Users aria-hidden="true" />Two players, one device</Button>
           <Button variant="outline" onClick={() => start("solo")}>Play solo</Button>
         </div>
         <p className="text-sm text-muted-foreground">On two devices, each player plays solo. The test is the same everywhere.</p>
-      </section>
+      </div>
     );
   }
 
   if (phase === "pick") {
     const player = players[ids.length]!;
-    return <div data-ui><Picker key={ids.length} player={player} onDone={lockIn} /></div>;
+    return <div data-ui className="flex flex-col gap-3"><div className="flex justify-end"><RulesButton rules={RULES} /></div><Picker key={ids.length} player={player} onDone={lockIn} /></div>;
   }
 
   if (phase === "handoff") {
     return (
       <section data-ui className={cn(cardClass.root, "max-w-[42rem] items-start")} aria-labelledby="bn-handoff-title">
         <h2 id="bn-handoff-title" className="text-xl font-bold text-foreground outline-none" tabIndex={-1} ref={handoffRef}>Pass the device to {players[ids.length]}</h2>
-        <p className="text-muted-foreground">{players[0]}'s picks are locked in and hidden.</p>
+        <p className="text-muted-foreground">{players[0]}'s picks are locked in and hidden. Hand over the device, then {players[ids.length]} taps the button.</p>
         <Button onClick={() => setPhase("pick")}>Show the reviews</Button>
+        <RulesButton rules={RULES} className="-ml-3" />
       </section>
     );
   }

@@ -5,9 +5,12 @@ import { completedLessons } from "../../core/selectors";
 import { chapters, nextQuestChapter, type QuestChoices } from "../../core/quest";
 import { readQuestChoices, subscribeToQuestChoices, writeQuestChoices } from "../../core/quest-storage";
 import { Button, buttonVariants } from "../ui/button";
+import { HowToPlay, RulesButton } from "../ui/game-rules";
+import { questRules } from "../../core/game-rules";
 import { QuestScene } from "./QuestArt";
 import "./quest.css";
 
+const RULES = questRules(chapters.length);
 const empty = () => "{}";
 
 function parseChoices(saved: string): QuestChoices {
@@ -75,6 +78,7 @@ export function QuestStory({ tasks }: { tasks: TaskLink[] }) {
 
   return (
     <div className="quest-story" data-ui>
+      {unlocked === 0 && Object.keys(choices).length === 0 ? <HowToPlay rules={RULES} /> : <div className="-mb-4 flex justify-end"><RulesButton rules={RULES} /></div>}
       <nav id="quest-chapters" className="quest-map" aria-label="Story chapters">
         <p className="quest-map__progress"><span className="tabular-nums">{unlocked}</span> of {chapters.length} chapters done</p>
         <ol className="quest-map__list">
