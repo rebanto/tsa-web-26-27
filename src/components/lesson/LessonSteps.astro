@@ -1,0 +1,171 @@
+---
+/**
+ * LessonSteps: the guided step shell every lesson can use (Duolingo/Coursera
+ * shape). A lesson becomes a short run of steps, one idea each:
+ *
+ *   goal ("By the end you can …") + hook
+ *   → steps you write (learn → see it → try it), one at a time, Back/Next
+ *   → Check (the lesson's checks, rendered here)   [auto, unless checks={false}]
+ *   → Recap (what you learned, the takeaway, up next) [auto]
+ *
+ * Usage (any experience page, any part):
+ *
+ *   <LessonSteps lesson={lesson} all={all} url={url} previous={previous} next={next}
+ *     goals={["Spot a claim that needs a source", "Find the passage that backs it"]}
+ *     hook={prose.get("Inspect the answer")}>
+ *     <LessonStep title="A reply is a guess, word by word" kind="learn"> …prose + an SVG… </LessonStep>
+ *     <LessonStep title="Watch it happen" kind="show"> <StepDiagram …/> </LessonStep>
+ *     <LessonStep title="Stamp each claim" kind="try" gate> <Stage>…</Stage> </LessonStep>
+ *   </LessonSteps>
+ *
+ * Contract (keep stable; other lessons build on it):
+ * - Props: lesson, all, url, previous, next (the experience props), `goals`
+ *   (1–4 short "you can" lines), `hook` (rendered HTML, optional), `checks`
+ *   (default true: add the Check step with the lesson's checks; pass false when
+ *   the page renders its own check step, e.g. Ethics rulings), `checkTitle`,
+ *   `checkIntro`, `recap` (lines for "What you learned"; defaults to `goals`),
+ *   `takeawayHeading`, `title` (defaults to the lesson title).
+ * - Slots: default = your LessonStep elements, in order. `hook` (optional) =
+ *   content under the hook, e.g. a PredictChoice. `before-check` (optional) =
+ *   content shown at the top of the Check step.
+ * - Without JavaScript every step shows in order (a normal long page).
+ * - With JavaScript one step shows at a time with "Step N of M", Back/Next and
+ *   a step list (you can jump back, and forward only to steps you've reached).
+ *   A link or `syw:reveal` event that targets something in another step opens
+ *   that step first (the check engine uses it to reach the takeaway).
+ * - A `gate` step keeps Next disabled until something inside it dispatches
+ *   `syw:step-done` (StepTry does this on a right answer), or the learner
+ *   presses "Skip for now".
+ */
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+import LessonOutro from "./LessonOutro.astro";
+import "../../styles/lesson-steps.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+  /** "By the end you can …" lines, 1–4, each a short verb phrase. */
+  goals: string[];
+  /** The hook: one short paragraph of rendered HTML under the goal. */
+  hook?: string;
+  /** Add the Check step with the lesson's checks (default true). */
+  checks?: boolean;
+  checkTitle?: string;
+  checkIntro?: string;
+  /** "What you learned" lines on the Recap step. Defaults to the goals. */
+  recap?: string[];
+  takeawayHeading?: string;
+  title?: string;
+}
+const {
+  lesson,
+  all,
+  url,
+  previous,
+  next,
+  goals,
+  hook,
+  checks = true,
+  checkTitle = "Check what you learned",
+  checkIntro,
+  recap,
+  takeawayHeading,
+  title = lesson.title,
+} = Astro.props;
+const hasChecks = checks && lesson.checks.length > 0;
+const n = lesson.checks.length;
+const learned = recap ?? goals;
+const rootId = `lsteps-${lesson.id}`;
+---
+
+<article
+  class="lesson lsteps ui-isolate mx-auto flex w-full max-w-[64rem] flex-col gap-8"
+  id={rootId}
+  data-lsteps={lesson.id}
+  data-section={lesson.section}
+  data-lesson={lesson.id}
+  data-check-ids={lesson.checks.map((check) => check.id).join(" ")}
+>
+  <script is:inline>document.currentScript.parentElement.setAttribute("data-lsteps-js", "");</script>
+  <header class="lsteps__head mx-auto flex w-full max-w-[42rem] flex-col gap-5">
+    <h1 data-ui class="text-3xl font-bold leading-[1.1] tracking-[-0.025em] text-balance text-foreground sm:text-4xl">{title}</h1>
+    <div class="lsteps__goal flex flex-col gap-2 rounded-xl bg-card p-4 shadow-card sm:p-5" data-ui>
+      <p class="text-sm font-semibold text-section-ink">By the end you can</p>
+      <ul class="flex flex-col gap-1.5 text-base leading-snug text-foreground">
+        {goals.map((goal) => <li class="lsteps__goal-item">{goal}</li>)}
+      </ul>
+    </div>
+    {hook && <div class="prose text-lg" set:html={hook} />}
+    {Astro.slots.has("hook") && <div class="lsteps__hook"><slot name="hook" /></div>}
+  </header>
+
+  <nav class="lsteps__bar mx-auto w-full max-w-[42rem]" aria-label="Lesson steps" data-lsteps-bar hidden data-ui>
+    <div class="flex items-center justify-between gap-3">
+      <p class="text-sm text-muted-foreground" aria-live="polite">
+        <span class="font-semibold text-foreground" data-lsteps-count>Step 1</span>
+        <span class="lsteps__bar-title" data-lsteps-current></span>
+      </p>
+      <details class="lsteps__menu" data-lsteps-menu>
+        <summary class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md px-2 text-sm font-semibold text-muted-foreground hover:text-foreground pointer-fine:min-h-9">All steps</summary>
+        <ol class="lsteps__menu-list" data-lsteps-list></ol>
+      </details>
+    </div>
+    <div class="lsteps__track" aria-hidden="true"><span class="lsteps__fill bg-section" data-lsteps-fill></span></div>
+  </nav>
+
+  <div class="lsteps__steps flex flex-col gap-14" data-lsteps-steps>
+    <slot />
+
+    {hasChecks && (
+      <section class="lstep" data-lstep data-lstep-kind="check" data-lstep-title={checkTitle} id={`${lesson.id}-step-check`} aria-labelledby={`${lesson.id}-step-check-title`}>
+        <div class="lstep__head mx-auto flex w-full max-w-[42rem] flex-col gap-1" data-ui>
+          <p class="lstep__kind text-sm font-semibold text-section-ink">Check</p>
+          <h2 id={`${lesson.id}-step-check-title`} class="lstep__title font-display text-2xl font-bold tracking-[-0.025em] text-balance text-foreground sm:text-3xl" tabindex="-1">{checkTitle}</h2>
+          <p class="text-sm text-muted-foreground">{checkIntro ?? `${n} ${n === 1 ? "question" : "questions"} on what you just practiced. Right on the first try earns XP. A wrong answer shows why, then you can try again.`}</p>
+        </div>
+        {Astro.slots.has("before-check") && <div class="prose mx-auto w-full max-w-[42rem]"><slot name="before-check" /></div>}
+        <LessonOutro lesson={lesson} all={all} url={url} previous={previous} next={next} part="checks" />
+      </section>
+    )}
+
+    <section class="lstep" data-lstep data-lstep-kind="recap" data-lstep-title="Recap" id={`${lesson.id}-step-recap`} aria-labelledby={`${lesson.id}-step-recap-title`}>
+      <div class="lstep__head mx-auto flex w-full max-w-[42rem] flex-col gap-1" data-ui>
+        <p class="lstep__kind text-sm font-semibold text-section-ink">Recap</p>
+        <h2 id={`${lesson.id}-step-recap-title`} class="lstep__title font-display text-2xl font-bold tracking-[-0.025em] text-balance text-foreground sm:text-3xl" tabindex="-1">What you learned</h2>
+      </div>
+      <ul class="lsteps__learned mx-auto flex w-full max-w-[42rem] flex-col gap-2 text-base text-foreground" data-ui>
+        {learned.map((line) => (
+          <li class="flex gap-2.5"><span class="text-reward-ink" aria-hidden="true">✓</span><span>{line}</span></li>
+        ))}
+      </ul>
+      <LessonOutro lesson={lesson} all={all} url={url} previous={previous} next={next} part="end" takeawayHeading={takeawayHeading} />
+    </section>
+  </div>
+
+  <div class="lsteps__nav mx-auto w-full max-w-[42rem]" data-lsteps-nav hidden data-ui>
+    <p class="lsteps__gate text-sm text-muted-foreground" data-lsteps-gate hidden>
+      Try it above to continue.
+      <button type="button" class="font-semibold text-primary underline-offset-4 hover:underline" data-lsteps-skip>Skip for now</button>
+    </p>
+    <div class="flex items-center justify-between gap-3">
+      <button type="button" class="lsteps__back inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md bg-card px-4 text-[0.9375rem] font-semibold text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,scale] duration-[120ms] hover:bg-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 pointer-fine:h-10" data-lsteps-back>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        Back
+      </button>
+      <button type="button" class="lsteps__next inline-flex h-11 min-w-0 items-center gap-1.5 rounded-md bg-primary px-4 text-[0.9375rem] font-semibold text-primary-foreground transition-[background-color,scale] duration-[120ms] hover:bg-primary-strong active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 pointer-fine:h-10" data-lsteps-next>
+        <span class="truncate" data-lsteps-next-label>Next</span>
+        <svg viewBox="0 0 16 16" width="16" height="16" class="shrink-0" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  </div>
+</article>
+
+<script>
+  import { initLessonSteps } from "../../scripts/lesson-steps";
+  document.querySelectorAll<HTMLElement>("[data-lsteps]").forEach(initLessonSteps);
+</script>
