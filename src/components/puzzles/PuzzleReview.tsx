@@ -71,13 +71,13 @@ export function PuzzleReview({ puzzle, attempt, averageMs, sources, evidence, at
       {drawable
         ? <PuzzleBoard puzzle={puzzle} picked={attempt.answer} review />
         : <p className="text-muted-foreground">You answered an earlier version of this puzzle. The board can't show that answer.</p>}
-      {attribution && <div className="prose max-w-none">{attribution}</div>}
+      {attribution && <div className="prose max-w-none empty:hidden">{attribution}</div>}
       <div className="flex flex-col gap-3 rounded-xl bg-muted p-5">
         <h3 className="font-semibold text-foreground">Why this is the answer</h3>
         <p className="text-foreground">{puzzle.explanation}</p>
         <p className="text-foreground"><strong className="font-semibold">Remember:</strong> {puzzle.takeaway}</p>
         {!!sources.length && <p className="text-sm text-muted-foreground">Sources: {sources.map((s, i) => <span key={s.id}>{i > 0 && "; "}<a className={textClass.link} href={`/references/#${s.id}`}>{s.cite}</a>, <cite>{s.title}</cite></span>)}</p>}
-        {evidence && <div className="prose max-w-none">{evidence}</div>}
+        {evidence && <div className="prose max-w-none empty:hidden">{evidence}</div>}
       </div>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {metrics.map(([name, value]) => (

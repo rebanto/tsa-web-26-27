@@ -17,6 +17,8 @@ export const textClass = {
   block: "text-xl font-bold tracking-[-0.015em] text-balance text-foreground",
   meta: "text-sm text-muted-foreground",
   link: "font-semibold text-primary no-underline underline-offset-4 hover:underline",
+  /** A link on its own line (not inside a sentence): a 44px row on touch screens. */
+  lineLink: "inline-flex min-h-11 w-fit items-center font-semibold text-primary no-underline underline-offset-4 hover:underline pointer-fine:min-h-0",
   /** A pill that toggles (aria-pressed) — filters and choices. */
   chip:
     "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-muted-foreground transition-colors duration-[120ms] hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-primary-wash aria-pressed:text-primary pointer-fine:h-10",

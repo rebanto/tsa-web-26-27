@@ -61,9 +61,9 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
             </dd>
           </div>
         </dl>
-        <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3 text-sm">
-          <a className={textClass.link} href="/puzzles/stats/">Stats &amp; archive</a>
-          <a className={textClass.link} href="/puzzles/lesson-review/">Review lesson checks</a>
+        <div className="mt-auto flex flex-col border-t border-border pt-3 text-sm pointer-fine:gap-1">
+          <a className={textClass.lineLink} href="/puzzles/stats/">Stats &amp; archive</a>
+          <a className={textClass.lineLink} href="/puzzles/lesson-review/">Review lesson checks</a>
         </div>
       </div>
     </section>

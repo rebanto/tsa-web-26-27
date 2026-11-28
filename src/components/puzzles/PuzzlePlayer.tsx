@@ -153,9 +153,9 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
             <h2 id={`${group}-prompt`} className="text-xl font-semibold leading-snug text-balance text-foreground">{puzzle.prompt}</h2>
             {puzzle.context && <Context label={interaction.kind === "order" && puzzle.type === "prompt-surgery" ? "Prompt so far" : "Case notes"} text={puzzle.context} />}
             <Evidence puzzle={puzzle} />
-            {evidence && <div className="prose max-w-none">{evidence}</div>}
+            {evidence && <div className="prose max-w-none empty:hidden">{evidence}</div>}
             <PuzzleBoard puzzle={puzzle} picked={picked} onPick={pick} labelledBy={`${group}-prompt`} />
-            {attribution && <div className="prose max-w-none">{attribution}</div>}
+            {attribution && <div className="prose max-w-none empty:hidden">{attribution}</div>}
             {saveError && <p role="alert" className="text-bad">Your answer couldn't be saved. Check it again to retry.</p>}
             <div className="sticky bottom-[calc(var(--tab-bar-h,0px)+0.75rem)] z-10 flex flex-wrap items-center gap-3 rounded-xl bg-card p-3 shadow-float sm:static sm:bg-transparent sm:p-0 sm:shadow-none">
               <Button type="submit" className="flex-1 sm:flex-none" disabled={!ready || startedAt === null}>Check answer</Button>
@@ -187,9 +187,9 @@ export function PuzzlePlayer({ puzzle, catalog, lessonTitle, sources = [], evide
           ))}
         </dl>
         <p className="text-sm text-muted-foreground">{PUZZLE_LABELS[puzzle.type].action}</p>
-        <div className="flex flex-col gap-1 text-sm">
-          <a className={textClass.link} href={puzzle.lesson}>{lessonTitle}</a>
-          {!!requestedId && <a className={textClass.link} href="/puzzles/stats/#match-archive">Match archive</a>}
+        <div className="flex flex-col text-sm pointer-fine:gap-1">
+          <a className={textClass.lineLink} href={puzzle.lesson}>{lessonTitle}</a>
+          {!!requestedId && <a className={textClass.lineLink} href="/puzzles/stats/#match-archive">Match archive</a>}
         </div>
       </aside>
     </div>
