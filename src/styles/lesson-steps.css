@@ -490,3 +490,74 @@
     display: block;
   }
 }
+
+/* A PredictChoice in the hook slot (same look as .xp-predict in lesson-experience.css,
+ * here so the shell works on any page). Outside the layer, like the page styles it matches. */
+.lsteps__hook {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  border-radius: 0.875rem;
+  background: var(--muted);
+}
+@media (min-width: 640px) {
+  .lsteps__hook {
+    padding: 1.25rem;
+  }
+}
+.lsteps__hook .predict__choices {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lsteps__hook .predict__question {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.lsteps__hook .predict__choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--tap);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.5rem;
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color var(--duration-1) var(--ease-out), background-color var(--duration-1) var(--ease-out);
+}
+.lsteps__hook .predict__choice input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.lsteps__hook .predict__choice:hover {
+  border-color: var(--input);
+}
+.lsteps__hook .predict__choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+.lsteps__hook .predict__choice:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.lsteps__hook .predict__choices:disabled .predict__choice {
+  cursor: default;
+}
+.lsteps__hook .predict__choices:disabled .predict__choice:not(:has(input:checked)) {
+  color: var(--muted-foreground);
+}
+.lsteps__hook .predict__reply {
+  margin: 0.75rem 0 0;
+}
+.lsteps__hook .predict__reply:not([data-shown]) {
+  display: none;
+}
