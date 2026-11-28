@@ -1,15 +1,19 @@
 ---
-/** T1: pick the job, compare the tools that fit, then learn how to check each kind of answer. */
+/**
+ * T1 as guided steps: three ways a tool answers (diagram) → the rule comes
+ * first (diagram) → try: pick the kind of tool → the Matchmaker → check → recap.
+ */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
 import { ToolMatchmaker } from "../../components/tools/ToolMatchmaker";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
-import LessonHead from "../../components/experience/LessonHead.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import { StepTry } from "../../components/lesson/StepTry";
 import Stage from "../../components/experience/Stage.astro";
-import LessonClose from "../../components/tools/LessonClose.astro";
 import { source } from "../../core/content";
-import { citeSourcesInHtml } from "../../core/source-notes";
+import { pageCiter } from "../../core/step-cite";
 import type { ToolSpec } from "../../core/tool-catalog";
 import "../../styles/lesson-experience.css";
 import "../../styles/t1-matchmaker.css";
@@ -17,24 +21,126 @@ import "../../styles/t1-matchmaker.css";
 type Props = WorkshopProps;
 const { lesson } = Astro.props;
 const catalog = lesson.figure.config as { specs: ToolSpec[]; initialTask: string };
-const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
+const cite = pageCiter(source, `tools/${lesson.id}.md`);
+const prose = proseByTitle(cite(await Astro.slots.render("default")));
+
+const kindsCaptions = [
+  "Tools answer in different ways. Before you pick one, ask how it gets its answer, because that decides how you check it.",
+  "<strong>Generate.</strong> A chat model writes text by predicting what comes next.[@tool-chatgpt-2026] Check it against your class notes.",
+  "<strong>Search and cite.</strong> Perplexity searches the web and links its sources.[@tool-perplexity-2026] Gemini Notebook cites the notes you add.[@tool-notebooklm-2026] Open the citation and find the passage.",
+  "<strong>Calculate.</strong> Wolfram|Alpha uses math procedures to solve equations.[@wolfram-algebra-examples] Plug the answer back in and check both sides match.",
+].map(cite);
+
+const ruleCaptions = [
+  "Start with the assignment, not the tool. Teachers decide what AI use is allowed for each assignment.[@bloomfield-hills-ai-guidance]",
+  "<strong>No AI:</strong> do the work yourself. No tool is the right tool.",
+  "<strong>AI for checking only:</strong> do the work by hand first, then use a tool to check it.",
+  "<strong>AI allowed:</strong> now pick the tool by the job, then check its answer the way that tool needs. (The three rules are examples, like the ones in the Matchmaker.)",
+].map(cite);
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
-  <LessonHead title={lesson.title} intro={prose.get("Pick what to check")}>
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Read the assignment’s rule before you pick a tool",
+    "Tell tools that generate, search and cite, or calculate",
+    "Check each kind of answer the right way",
+  ]}
+  hook={prose.get("Pick what to check")}
+  recap={[
+    "The teacher’s rule comes first. Sometimes the right tool is none.",
+    "A chat model generates, a search tool cites, a math engine calculates.",
+    "Check generated text against notes, citations against the passage, and math by plugging the answer back in.",
+  ]}
+>
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="t1-compare" title={lesson.figure.title} html={prose.get("Compare the tools")} />
-  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
-    <ToolMatchmaker client:load specs={catalog.specs} initialTask={catalog.initialTask} />
-  </Stage>
+  <LessonStep title="Three ways a tool gets its answer" kind="learn" id="t1-kinds" short="Three ways tools answer">
+    <StepDiagram label="Three ways a tool gets its answer" viewBox="0 0 340 300" captions={kindsCaptions} desc="One question goes to three kinds of tool. A chat model generates text; check it against your notes. A search tool cites sources; open the passage. A math engine calculates; plug the answer back in.">
+      <rect class="dg-box--card" x="95" y="8" width="150" height="40" rx="10" />
+      <text class="dg-label" x="170" y="33" text-anchor="middle">Your question</text>
+      <g data-frame-from="1">
+        <path class="dg-line--part" d="M170 48 C 170 70, 60 64, 60 84" />
+        <rect class="dg-box--part" x="8" y="84" width="104" height="44" rx="10" />
+        <text class="dg-label" x="60" y="111" text-anchor="middle">Generate</text>
+        <path class="dg-line" d="M60 128 L 60 168" />
+        <rect class="dg-box" x="8" y="168" width="104" height="120" rx="10" />
+        <text class="dg-small" x="18" y="190">Check it</text>
+        <text class="dg-small" x="18" y="208">against your</text>
+        <text class="dg-small" x="18" y="226">class notes</text>
+      </g>
+      <g data-frame-from="2">
+        <path class="dg-line--part" d="M170 48 L 170 84" />
+        <rect class="dg-box--part" x="118" y="84" width="104" height="44" rx="10" />
+        <text class="dg-label" x="170" y="104" text-anchor="middle">Search</text>
+        <text class="dg-label" x="170" y="121" text-anchor="middle">and cite</text>
+        <path class="dg-line" d="M170 128 L 170 168" />
+        <rect class="dg-box" x="118" y="168" width="104" height="120" rx="10" />
+        <text class="dg-small" x="128" y="190">Open the</text>
+        <text class="dg-small" x="128" y="208">citation, find</text>
+        <text class="dg-small" x="128" y="226">the passage</text>
+      </g>
+      <g data-frame-from="3">
+        <path class="dg-line--part" d="M170 48 C 170 70, 280 64, 280 84" />
+        <rect class="dg-box--part" x="228" y="84" width="104" height="44" rx="10" />
+        <text class="dg-label" x="280" y="111" text-anchor="middle">Calculate</text>
+        <path class="dg-line" d="M280 128 L 280 168" />
+        <rect class="dg-box" x="228" y="168" width="104" height="120" rx="10" />
+        <text class="dg-small" x="238" y="190">Plug the</text>
+        <text class="dg-small" x="238" y="208">answer back</text>
+        <text class="dg-small" x="238" y="226">in: do both</text>
+        <text class="dg-small" x="238" y="244">sides match?</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <ProseBlock id="t1-verify" title="Check what it gives you" html={prose.get("Check the answer")} />
+  <LessonStep title="The assignment’s rule comes first" kind="learn" id="t1-rule" short="The rule comes first">
+    <StepDiagram label="Read the rule, then pick a tool" viewBox="0 0 340 280" captions={ruleCaptions} desc="The assignment rule splits three ways: no AI means do it yourself; AI for checking only means do it by hand, then check; AI allowed means pick the tool by the job.">
+      <rect class="dg-box--card" x="70" y="8" width="200" height="40" rx="10" />
+      <text class="dg-label" x="170" y="33" text-anchor="middle">The assignment’s rule</text>
+      <g data-frame-from="1">
+        <path class="dg-line" d="M170 48 C 170 64, 60 60, 60 76" />
+        <rect class="dg-box" x="8" y="76" width="324" height="56" rx="10" />
+        <text class="dg-label" x="22" y="100">No AI</text>
+        <text class="dg-small" x="22" y="120">Do the work yourself.</text>
+      </g>
+      <g data-frame-from="2">
+        <rect class="dg-box" x="8" y="142" width="324" height="56" rx="10" />
+        <text class="dg-label" x="22" y="166">AI for checking only</text>
+        <text class="dg-small" x="22" y="186">Do it by hand first, then check.</text>
+      </g>
+      <g data-frame-from="3">
+        <rect class="dg-box--part" x="8" y="208" width="324" height="64" rx="10" />
+        <text class="dg-label" x="22" y="232">AI allowed</text>
+        <text class="dg-small" x="22" y="252">Pick the tool by the job, then check</text>
+        <text class="dg-small" x="22" y="267">its answer the way that tool needs.</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <LessonClose {...Astro.props} checkpoint="Match the assignment">
-    <Fragment set:html={prose.get("Match the assignment")} />
-  </LessonClose>
-</article>
+  <LessonStep title="Your turn: which kind of tool?" kind="try" id="t1-try-kind" gate short="Try: which kind of tool">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="AI is allowed for a history report. You need a page you can cite about when the Erie Canal opened. Which kind of tool fits the job?"
+        hint="Think about what you need to hand in: a sentence, a number or a page."
+        options={[
+          { label: "A chat model that writes the answer", feedback: "A chat model writes text that fits your question, but it doesn’t hand you a page to cite. You’d still have to find a source." },
+          { label: "A search tool that links its sources", feedback: "You need a page to cite, so pick a tool that links sources. Then open the link and find the passage that says when the canal opened.", correct: true },
+          { label: "A math engine", feedback: "A math engine calculates. A date in history is something you look up in a source, not something you calculate." },
+        ]}
+      />
+    </div>
+  </LessonStep>
+
+  <LessonStep title="Match tools to real school jobs" kind="try" id="t1-compare" short="Try: the Matchmaker" html={prose.get("Compare the tools")}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <ToolMatchmaker client:visible specs={catalog.specs} initialTask={catalog.initialTask} />
+    </Stage>
+    <div class="prose lstep__col" set:html={prose.get("Check the answer")} />
+  </LessonStep>
+
+  <Fragment slot="before-check" set:html={prose.get("Match the assignment")} />
+</LessonSteps>

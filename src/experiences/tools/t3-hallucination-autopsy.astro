@@ -1,37 +1,143 @@
 ---
-/** T3: a recorded answer about Neptune, checked claim by claim against evidence cards. */
+/**
+ * T3 as guided steps: why a wrong claim sounds right (diagram) → what counts
+ * as evidence (worked example + diagram) → try a link → stamp the recorded
+ * answer → verify a source yourself → check → recap.
+ */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
-import LessonClose from "../../components/tools/LessonClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import WorkedExample from "../../components/lesson/WorkedExample.astro";
+import { StepTry } from "../../components/lesson/StepTry";
 import Stage from "../../components/experience/Stage.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import AutopsyTable from "../../figures/T3HallucinationAutopsy.astro";
+import { pageCiter } from "../../core/step-cite";
 import { source } from "../../core/content";
-import { citeSourcesInHtml } from "../../core/source-notes";
 import "../../styles/lesson-experience.css";
 import "../../styles/t3-autopsy.css";
 
 type Props = WorkshopProps;
 const { lesson } = Astro.props;
-const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
+const cite = pageCiter(source, `tools/${lesson.id}.md`);
+const prose = proseByTitle(cite(await Astro.slots.render("default")));
+
+const tokenCaptions = [
+  "A language model writes one token (a word or piece of a word) at a time. Each time, it gives every possible next token a probability.[@jurafsky-martin-slp]",
+  "After “Voyager 2 discovered”, many words fit. Each one sounds like a science fact. (A made-up illustration: we don’t show real probabilities here.)",
+  "The model picks one and moves on. Our recording ran with no web lookup, so nothing compared the number with a source.[@qwen25-7b-instruct]",
+  "The recorded reply said “discovered 10 new moons”. The Voyager imaging team reported six.[@voyager-neptune-imaging] The sentence fits the pattern and is still wrong. That is a <strong>hallucination</strong>.",
+].map(cite);
+
+const ladderCaption = cite(
+  "Three things a reply can hand you. Only the bottom one is evidence for the claim. The old NASA addresses in our recordings open, but they redirect to NASA’s general planets page.[@nasa-planets-index]",
+);
+
+const worked = [
+  { label: "Claim", html: "“Neptune was discovered in 1846.”" },
+  { label: "Who knows?", html: "Ask who recorded the event. For a discovery date, that’s the history of the discovery, not the reply’s reference list." },
+  { label: "Open it", html: cite("NASA’s Neptune facts page has a section called Discovery and Namesake. It says Galle found Neptune in 1846.[@nasa-neptune-facts]") },
+  { label: "Match", html: "Same event, same year. Write down the page and section so you can find it again." },
+  { label: "So", html: "Verified. A right detail can sit next to a wrong one, so check each claim on its own.", so: true },
+];
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
-  <LessonHead title={lesson.title} intro={prose.get("Inspect the answer")}>
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Explain why a model can state a wrong fact smoothly",
+    "Check a claim against the people who measured it",
+    "Tell a link that opens from a passage that backs the claim",
+  ]}
+  hook={prose.get("Inspect the answer")}
+  recap={[
+    "A model writes the likely next token. Nothing in that step checks facts.",
+    "The best evidence for a number is the team that measured it.",
+    "A link that opens shows the address works. Find the passage that backs the claim.",
+  ]}
+>
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="t3-stamp" title={lesson.figure.title} html={prose.get("Stamp each claim")} />
-  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
-    <AutopsyTable />
-  </Stage>
+  <LessonStep title="Why a wrong claim sounds right" kind="learn" id="t3-why" short="Why it sounds right">
+    <StepDiagram
+      label="How a reply gets a wrong number"
+      viewBox="0 0 340 290"
+      captions={tokenCaptions}
+      desc="The sentence 'Voyager 2 discovered' is followed by several candidate words. The model picks one with no lookup step, producing 'discovered 10 new moons', while the imaging paper reports six."
+    >
+      <rect class="dg-box--card" x="8" y="8" width="324" height="54" rx="10" />
+      <text class="dg-small" x="22" y="29">The reply so far</text>
+      <text class="dg-label" x="22" y="50">Voyager 2 discovered …</text>
+      <g data-frame-from="1">
+        <path class="dg-line" d="M170 62 C 170 78, 58 76, 58 92" />
+        <path class="dg-line" d="M170 62 L 170 92" />
+        <path class="dg-line" d="M170 62 C 170 78, 282 76, 282 92" />
+        <rect class="dg-box" x="8" y="92" width="100" height="36" rx="8" />
+        <text class="dg-label" x="58" y="115" text-anchor="middle">six</text>
+        <rect class="dg-box" x="120" y="92" width="100" height="36" rx="8" />
+        <text class="dg-label" x="170" y="115" text-anchor="middle">10</text>
+        <rect class="dg-box" x="232" y="92" width="100" height="36" rx="8" />
+        <text class="dg-label" x="282" y="115" text-anchor="middle">several</text>
+        <text class="dg-small" x="332" y="148" text-anchor="end">All three fit the sentence</text>
+      </g>
+      <g data-frame-from="2">
+        <rect class="dg-box--part" x="120" y="92" width="100" height="36" rx="8" />
+        <text class="dg-label dg-ink-part" x="170" y="115" text-anchor="middle">10</text>
+        <rect x="8" y="162" width="324" height="40" rx="10" fill="none" stroke="var(--border-strong)" stroke-dasharray="5 5" />
+        <text class="dg-small" x="170" y="187" text-anchor="middle">No lookup step: no source checked</text>
+      </g>
+      <g data-frame-from="3">
+        <path class="dg-line--part" d="M170 128 L 170 162 M170 202 L 170 222" />
+        <rect class="dg-box--bad" x="8" y="222" width="324" height="60" rx="10" />
+        <text class="dg-label" x="22" y="246">“discovered 10 new moons”</text>
+        <text class="dg-small" x="22" y="267">The imaging paper reports six.</text>
+      </g>
+    </StepDiagram>
+    <div class="prose lstep__col" set:html={prose.get("Explain why it sounds right")} />
+  </LessonStep>
 
-  <ProseBlock id="t3-why" title="Why a wrong claim sounds right" html={prose.get("Explain why it sounds right")} />
-  <ProseBlock id="t3-verify" title="Check a source yourself" html={prose.get("Verify a source")} />
+  <LessonStep title="Evidence is a passage, not a link" kind="example" id="t3-evidence" short="What counts as evidence">
+    <StepDiagram label="Three things a reply can hand you" viewBox="0 0 340 250" captions={[ladderCaption]} desc="Three boxes. A reference list shows a source is named, not what it says. A link that opens shows the address works; the page may be about something else. The passage that backs the claim, from the people who measured it, is the evidence.">
+      <rect class="dg-box" x="8" y="8" width="324" height="70" rx="10" />
+      <text class="dg-label" x="22" y="32">A reference list</text>
+      <text class="dg-small" x="22" y="52">Shows a source is named.</text>
+      <text class="dg-small" x="22" y="69">Not what the source says.</text>
+      <rect class="dg-box" x="8" y="88" width="324" height="70" rx="10" />
+      <text class="dg-label" x="22" y="112">A link that opens</text>
+      <text class="dg-small" x="22" y="132">Shows the address works.</text>
+      <text class="dg-small" x="22" y="149">The page may be about something else.</text>
+      <rect class="dg-box--ok" x="8" y="168" width="324" height="74" rx="10" />
+      <text class="dg-label dg-ink-ok" x="22" y="192">The passage that backs the claim</text>
+      <text class="dg-small" x="22" y="212">From the people who measured it.</text>
+      <text class="dg-small" x="22" y="229">This is the evidence.</text>
+    </StepDiagram>
+    <WorkedExample label="Worked example: checking the discovery year" rows={worked} />
+  </LessonStep>
 
-  <LessonClose {...Astro.props} checkpoint="Which claims hold up?" intro="Two questions about the evidence you just weighed." />
-</article>
+  <LessonStep title="Your turn: follow a link" kind="try" id="t3-try-link" gate short="Try: follow a link">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="A reply cites a NASA address for its moon count. You open it and land on NASA’s general page about the planets. What does that show?"
+        hint="Think about what a link can prove on its own."
+        options={[
+          { label: "The moon count is verified, because NASA is official.", feedback: "The page opened, but it says nothing about moons. An official site shows who runs the address, not that it backs this claim." },
+          { label: "The address works, but the moon count is still unchecked.", feedback: "The link only shows the address works. You still need a passage about the flyby’s discoveries.", correct: true },
+          { label: "The moon count is made up.", feedback: "A page that doesn’t mention the claim can’t contradict it either. The claim is unsupported until you find a passage." },
+        ]}
+      />
+    </div>
+  </LessonStep>
+
+  <LessonStep title="Stamp each claim in a real reply" kind="try" id="t3-stamp" short="Try: stamp the reply" html={prose.get("Stamp each claim")}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <AutopsyTable />
+    </Stage>
+  </LessonStep>
+
+  <LessonStep title="Check a source yourself" kind="learn" id="t3-verify" short="Check a source yourself" html={prose.get("Verify a source")} />
+</LessonSteps>

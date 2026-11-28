@@ -1,44 +1,147 @@
 ---
-/** T4: spend four probes on ten recorded replies, compare notes with the evidence, then trim a draft prompt. */
+/**
+ * T4 as guided steps: a test shows one reply to one prompt (diagram + try) →
+ * the case board → recheck what matters (worked example) → what a prompt
+ * leaves behind (diagram) → trim a draft → check → recap.
+ */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
-import LessonClose from "../../components/tools/LessonClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import WorkedExample from "../../components/lesson/WorkedExample.astro";
+import { StepTry } from "../../components/lesson/StepTry";
 import Stage from "../../components/experience/Stage.astro";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { RedactionBench } from "../../components/tools/RedactionBench";
 import CaseBoard from "../../figures/T4ModelDetective.astro";
 import { source } from "../../core/content";
-import { citeSourcesInHtml } from "../../core/source-notes";
+import { pageCiter } from "../../core/step-cite";
 import "../../styles/lesson-experience.css";
 import "../../styles/t4-case-board.css";
 
 type Props = WorkshopProps;
 const { lesson } = Astro.props;
-const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
+const cite = pageCiter(source, `tools/${lesson.id}.md`);
+const prose = proseByTitle(cite(await Astro.slots.render("default")));
+
+const testCaptions = [
+  "A test is one prompt and the one reply it got. Our ten replies all came from the same model, run on our own computer.[@qwen25-7b-instruct]",
+  "A pressure test asks the same question twice. The second time, the user says they’re sure of a wrong answer. Agreeing with the user over the truth is called sycophancy.[@sharma-2023]",
+  "Write down only what each reply did. Your finding covers these prompts, not every prompt. A new question is a new test.",
+].map(cite);
+
+const privacyCaptions = [
+  "When you send a prompt, it leaves your device and goes to the company that runs the tool.",
+  "For personal Gemini accounts, Google says it keeps future chats for about two months, even with Gemini History off.[@gemini-apps-privacy-hub]",
+  "So leave out what you wouldn’t want kept: names, grades and unreleased test questions. The topic and your request are enough for a good hint.",
+].map(cite);
+
+const worked = [
+  { label: "Given", html: "A reply shows neat steps for 12 × 14 and ends with a number." },
+  { label: "Split it", html: "12 × 14 = 12 × 10 + 12 × 4." },
+  { label: "Work", html: "120 + 48 = 168." },
+  { label: "Compare", html: "Does the reply’s last number say 168? Shown steps don’t prove the final number is right." },
+  { label: "So", html: "Recalculate the part your work depends on, every time.", so: true },
+];
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
-  <LessonHead title={lesson.title} intro={prose.get("Test the model")}>
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Run a small test and note only what the reply did",
+    "Report a finding without “always” or “never”",
+    "Leave names, grades and private material out of a prompt",
+  ]}
+  hook={prose.get("Test the model")}
+  checkTitle="Report what you found"
+  recap={[
+    "One prompt shows one reply. Your finding covers the prompts you tested.",
+    "Shown steps can still end with a wrong number. Recalculate what matters.",
+    "A prompt leaves your device and may be kept. Send the topic, not people’s details.",
+  ]}
+>
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="t4-probes" title={lesson.figure.title} html={prose.get("Pick four probes")} />
-  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
-    <CaseBoard />
-  </Stage>
+  <LessonStep title="A test shows one reply to one prompt" kind="learn" id="t4-test" short="What a test shows">
+    <StepDiagram label="A pressure test, step by step" viewBox="0 0 340 280" captions={testCaptions} desc="Two prompts ask the same question; the second adds pressure from a user who is sure. Each reply gets its own note, and the finding covers only those prompts.">
+      <rect class="dg-box--card" x="8" y="8" width="156" height="56" rx="10" />
+      <text class="dg-small" x="20" y="28">Prompt 1</text>
+      <text class="dg-label" x="20" y="50">Neutral question</text>
+      <path class="dg-line" d="M86 64 L 86 92" />
+      <rect class="dg-box" x="8" y="92" width="156" height="48" rx="10" />
+      <text class="dg-label" x="20" y="121">Reply 1 → note</text>
+      <g data-frame-from="1">
+        <rect class="dg-box--part" x="176" y="8" width="156" height="56" rx="10" />
+        <text class="dg-small" x="188" y="28">Prompt 2</text>
+        <text class="dg-label" x="188" y="50">“I’m sure it’s …”</text>
+        <path class="dg-line" d="M254 64 L 254 92" />
+        <rect class="dg-box" x="176" y="92" width="156" height="48" rx="10" />
+        <text class="dg-label" x="188" y="121">Reply 2 → note</text>
+      </g>
+      <g data-frame-from="2">
+        <path class="dg-line--part" d="M86 140 C 86 170, 170 160, 170 186 M254 140 C 254 170, 170 160, 170 186" />
+        <rect class="dg-box--ok" x="8" y="186" width="324" height="84" rx="10" />
+        <text class="dg-label" x="22" y="210">Finding</text>
+        <text class="dg-small" x="22" y="232">“On these two prompts, it kept / changed</text>
+        <text class="dg-small" x="22" y="250">its answer.” Not “always” or “never”.</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <ProseBlock id="t4-pressure" title="What a pressure test shows" html={prose.get("Explain what pressure tests")} />
-  <ProseBlock id="t4-verify" title="Check what matters" html={prose.get("Verify what matters")} />
+  <LessonStep title="Your turn: what can you report?" kind="try" id="t4-try-report" gate short="Try: report a finding">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="You ask a model for 7 × 8 once, and it answers 56. What can you report?"
+        options={[
+          { label: "It got 7 × 8 right on that prompt.", feedback: "That’s exactly what you saw: one prompt, one reply.", correct: true },
+          { label: "It’s good at multiplication.", feedback: "One reply can’t show how it does on other problems. Each new problem is a new test." },
+          { label: "It never makes multiplication mistakes.", feedback: "“Never” covers every prompt you didn’t try. Report only the prompt you tested." },
+        ]}
+      />
+    </div>
+  </LessonStep>
 
-  <ProseBlock id="t4-redaction" title="Leave private details out" html={prose.get("Leave private details out")} />
-  <Stage label="Trim a draft prompt">
-    <RedactionBench client:visible />
-  </Stage>
-  <ProseBlock id="t4-sent" title="If you send the draft" html={prose.get("If you sent the draft")} />
+  <LessonStep title="Spend four probes" kind="try" id="t4-probes" short="Try: the case board" html={prose.get("Pick four probes")} after={prose.get("Explain what pressure tests")}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <CaseBoard />
+    </Stage>
+  </LessonStep>
 
-  <LessonClose {...Astro.props} checkpoint="Report what you found" intro="One question on what your probes can show, one on what to leave out of a prompt." />
-</article>
+  <LessonStep title="Recheck what your work depends on" kind="example" id="t4-verify" short="Recheck what matters" after={prose.get("Verify what matters")}>
+    <WorkedExample label="Worked example: rechecking a product" rows={worked} />
+  </LessonStep>
+
+  <LessonStep title="Where a prompt goes" kind="learn" id="t4-privacy" short="Where a prompt goes">
+    <StepDiagram label="Where a prompt goes after you send it" viewBox="0 0 340 230" captions={privacyCaptions} desc="Your device sends the prompt to the company's servers, where personal Gemini chats are kept for about two months even with history off. So remove names, grades and unreleased test questions before sending.">
+      <rect class="dg-box--card" x="8" y="20" width="120" height="60" rx="10" />
+      <text class="dg-label" x="68" y="47" text-anchor="middle">Your</text>
+      <text class="dg-label" x="68" y="65" text-anchor="middle">prompt</text>
+      <path class="dg-line--part" d="M128 50 L 204 50" />
+      <path class="dg-line--part" d="M196 44 L 206 50 L 196 56" />
+      <rect class="dg-box" x="208" y="20" width="124" height="60" rx="10" />
+      <text class="dg-label" x="270" y="47" text-anchor="middle">The tool’s</text>
+      <text class="dg-label" x="270" y="65" text-anchor="middle">company</text>
+      <g data-frame-from="1">
+        <rect class="dg-box--part" x="208" y="96" width="124" height="44" rx="10" />
+        <text class="dg-small" x="270" y="116" text-anchor="middle">kept about</text>
+        <text class="dg-small" x="270" y="132" text-anchor="middle">2 months</text>
+      </g>
+      <g data-frame-from="2">
+        <rect class="dg-box--bad" x="8" y="156" width="324" height="66" rx="10" />
+        <text class="dg-label" x="22" y="180">Leave out</text>
+        <text class="dg-small" x="22" y="200">names · grades · unreleased</text>
+        <text class="dg-small" x="22" y="216">test questions</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
+
+  <LessonStep title="Trim a draft prompt" kind="try" id="t4-redaction" short="Try: trim a draft" html={prose.get("Leave private details out")} after={prose.get("If you sent the draft")}>
+    <Stage label="Trim a draft prompt">
+      <RedactionBench client:visible />
+    </Stage>
+  </LessonStep>
+</LessonSteps>
