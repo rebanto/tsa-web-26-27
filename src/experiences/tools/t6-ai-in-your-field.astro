@@ -1,0 +1,106 @@
+---
+/**
+ * T6 as guided steps: the handoff (diagram) → evidence that can settle it
+ * (worked example) → try: check suggested code → the field explorer → check.
+ */
+import type { WorkshopProps } from "../../components/tools/workshop";
+import { proseByTitle } from "../../components/tools/workshop";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import WorkedExample from "../../components/lesson/WorkedExample.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import Stage from "../../components/experience/Stage.astro";
+import { FieldExplorer } from "../../figures/FieldExplorer";
+import { source } from "../../core/content";
+import { pageCiter } from "../../core/step-cite";
+import "../../styles/lesson-experience.css";
+
+type Props = WorkshopProps;
+const { lesson } = Astro.props;
+const cite = pageCiter(source, `tools/${lesson.id}.md`);
+const prose = proseByTitle(cite(await Astro.slots.render("default")));
+
+const handoffCaptions = [
+  "In most fields the pattern is the same: a tool produces something, then a person checks it before anyone relies on it.",
+  "In biology, AlphaFold predicts a protein’s 3D shape from its sequence. It learned from structures in the Protein Data Bank.[@jumper-alphafold-2021]",
+  "Its developers compared the predictions with structures measured in experiments.[@jumper-alphafold-2021] A measurement of the real protein is evidence. A nicer picture isn’t.",
+  "In a customer support study, a tool suggested replies. The agent could edit or ignore them and stayed responsible for the chat.[@brynjolfsson-ai-at-work-2025]",
+].map(cite);
+
+const worked = [
+  { label: "Given", html: "An AI transcript of a school board meeting says a motion passed 5 to 2." },
+  { label: "Ask", html: "What could prove the count wrong? Not the transcript itself, and not a second tool that might make the same mistake." },
+  { label: "Check", html: cite("Go back to the original: the recording or the official minutes. AP lets AI help with transcription, and its journalists review and edit the output before publication.[@ap-ai-newsroom-standards-2026]") },
+  { label: "So", html: "Check the output against the thing it describes: the audio, the record, the measurement.", so: true },
+];
+---
+
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Name the point where a person takes over from an AI tool",
+    "Pick evidence that can show whether an AI output is right",
+    "Check suggested work against the original or a test",
+  ]}
+  hook={cite("<p>Think about a subject you might study after high school. What part of the work would you hand to a tool, and what would you still check yourself?</p>")}
+  recap={[
+    "In each field, a tool produces something and a person checks it.",
+    "Good evidence comes from the real thing: a measurement, the audio, the record.",
+    "For code, write tests from the requirements, then review suggestions.",
+  ]}
+>
+  <LessonStep title="The handoff: the tool makes, a person checks" kind="learn" requireDiagram id="t6-handoff" short="The handoff">
+    <StepDiagram label="The handoff from tool to person" viewBox="0 0 340 290" captions={handoffCaptions} desc="Input goes to a model, which produces an output. A person checks the output against evidence: for a protein, a structure measured in an experiment; for support chats, the agent edits or ignores the suggestion.">
+      <rect class="dg-box--card" x="8" y="8" width="96" height="48" rx="10" />
+      <text class="dg-label" x="56" y="37" text-anchor="middle">Input</text>
+      <path class="dg-line" d="M104 32 L 122 32" />
+      <rect class="dg-box" x="122" y="8" width="96" height="48" rx="10" />
+      <text class="dg-label" x="170" y="37" text-anchor="middle">Tool</text>
+      <path class="dg-line" d="M218 32 L 236 32" />
+      <rect class="dg-box--part" x="236" y="8" width="96" height="48" rx="10" />
+      <text class="dg-label" x="284" y="37" text-anchor="middle">Output</text>
+      <path class="dg-line--part" d="M284 56 L 284 76" />
+      <rect class="dg-box--ok" x="8" y="76" width="324" height="40" rx="10" />
+      <text class="dg-label" x="170" y="101" text-anchor="middle">A person checks it against evidence</text>
+      <g data-frame-from="1">
+        <text class="dg-label" x="8" y="148">Biology</text>
+        <text class="dg-small" x="8" y="168">sequence → AlphaFold → predicted shape</text>
+      </g>
+      <g data-frame-from="2">
+        <text class="dg-small dg-ink-ok" x="8" y="188">check: a structure measured in a lab</text>
+      </g>
+      <g data-frame-from="3">
+        <text class="dg-label" x="8" y="226">Customer support</text>
+        <text class="dg-small" x="8" y="246">chat → tool → suggested reply</text>
+        <text class="dg-small dg-ink-ok" x="8" y="266">check: the agent edits or ignores it</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
+
+  <LessonStep title="Evidence that can settle it" kind="example" id="t6-evidence" short="Evidence that can settle it">
+    <WorkedExample label="Worked example: checking a transcript (made-up meeting)" rows={worked} />
+  </LessonStep>
+
+  <LessonStep title="Your turn: check suggested code" kind="try" id="t6-try-code" gate short="Try: check suggested code">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="A coding tool suggests a function for your assignment. What’s the best way to check it?"
+        options={[
+          { label: "It compiles, so it works.", feedback: "Code can run and still do the wrong thing. Compiling isn’t evidence that it meets the assignment." },
+          { label: "Run tests written from the assignment’s requirements.", feedback: "Tests built from the requirements check what the code must do, not just whether it runs.", correct: true },
+          { label: "Ask the same tool if the code is correct.", feedback: "The same tool can repeat its own mistake. Check against something outside it: the requirements." },
+        ]}
+      />
+    </div>
+    <div class="prose lstep__col" set:html={cite("<p>That’s what tool makers say too. GitHub tells developers to review, test and validate every code suggestion.[@github-copilot-inline]</p>")} />
+  </LessonStep>
+
+  <LessonStep title="Explore the handoff in six fields" kind="try" id="t6-fields" short="Try: explore fields" html={prose.get("Pick a job task")}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <FieldExplorer client:visible />
+    </Stage>
+    <div class="prose lstep__col" set:html={prose.get("Practice the handoff")} />
+  </LessonStep>
+</LessonSteps>

@@ -1,17 +1,23 @@
 ---
-/** T2: one fixed equation, two rounds of A/B prompts with recorded replies, prompt golf, then a balance scale. */
+/**
+ * T2 as guided steps: a prompt is context (diagram + try) → same model,
+ * different request (recorded rounds) → prompt golf → keep it balanced
+ * (worked example + scale) → check → recap.
+ */
 import type { WorkshopProps } from "../../components/tools/workshop";
 import { proseByTitle } from "../../components/tools/workshop";
-import LessonClose from "../../components/tools/LessonClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import WorkedExample from "../../components/lesson/WorkedExample.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import { pageCiter } from "../../core/step-cite";
 import Stage from "../../components/experience/Stage.astro";
 import { BalancePractice } from "../../components/tools/BalancePractice";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import ProvenanceCard from "../../components/lesson/ProvenanceCard.astro";
 import { source } from "../../core/content";
 import { recordedOutput } from "../../core/recorded";
-import { citeSourcesInHtml } from "../../core/source-notes";
 import "../../styles/lesson-experience.css";
 import "../../styles/t2-workbench.css";
 import "../../styles/prompt-golf.css";
@@ -20,7 +26,23 @@ import { GOLF_SPECS, golfRound } from "../../figures/t2-golf";
 
 type Props = WorkshopProps;
 const { lesson } = Astro.props;
-const prose = proseByTitle(citeSourcesInHtml(await Astro.slots.render("default"), source, `tools/${lesson.id}.md`));
+const cite = pageCiter(source, `tools/${lesson.id}.md`);
+const prose = proseByTitle(cite(await Astro.slots.render("default")));
+
+const contextCaptions = [
+  "The model was trained before you typed anything. Your prompt doesn’t change that training.",
+  "Your prompt becomes the start of the text. The model predicts the next token from it.[@transformers-text-generation-4573]",
+  "Each new token joins the text, and the model predicts again from the prompt plus everything written so far.[@transformers-text-generation-4573]",
+  "Add “and check it” to the prompt, and a check becomes a likely way to continue. The model still doesn’t verify anything. You do.",
+].map(cite);
+
+const worked = [
+  { label: "Given", html: "3<i>x</i> + 5 = 20. Goal: get <i>x</i> alone and keep both sides equal." },
+  { label: "Step 1", html: cite("Subtract 5 from <strong>both</strong> sides: 3<i>x</i> = 15. Doing the same to both sides keeps them equal.[@openstax-elementary-algebra-2e]") },
+  { label: "Step 2", html: "Divide both sides by 3 (a nonzero number): <i>x</i> = 5." },
+  { label: "Check", html: "Put 5 back in the original: 3 × 5 + 5 = 20. Both sides match." },
+  { label: "So", html: "<i>x</i> = 5, and you know it because you checked it, not because a reply said so.", so: true },
+];
 
 const rounds = [
   {
@@ -52,14 +74,69 @@ const golf = GOLF_SPECS.map((spec) => ({ spec, capture: recordedOutput(spec.id) 
 const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id}>
-  <LessonHead title={lesson.title} intro={prose.get("Compare the prompts")}>
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Explain how a prompt changes a reply when the model stays the same",
+    "Write a request that leaves you a step to do",
+    "Solve and check an equation one step at a time",
+  ]}
+  hook={prose.get("Compare the prompts")}
+  recap={[
+    "Your prompt is context the model predicts from. It doesn’t retrain the model.",
+    "Asking for a check makes a check likely to appear. You still verify it.",
+    "Do the same thing to both sides, then check by putting the answer back in.",
+  ]}
+>
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="t2-rounds" title={lesson.figure.title} html={prose.get("Read both replies")} />
+  <LessonStep title="Your prompt is context, not training" kind="learn" requireDiagram id="t2-context" short="A prompt is context">
+    <StepDiagram label="How a prompt shapes the reply" viewBox="0 0 340 300" captions={contextCaptions} desc="A trained model stays the same. The prompt and the reply so far go in; the next token comes out and joins the text. Adding a request for a check makes a check a likely continuation.">
+      <rect class="dg-box" x="200" y="120" width="132" height="64" rx="12" />
+      <text class="dg-label" x="266" y="148" text-anchor="middle">Model</text>
+      <text class="dg-small" x="266" y="168" text-anchor="middle">trained already</text>
+      <g data-frame-from="1">
+        <rect class="dg-box--card" x="8" y="8" width="324" height="58" rx="10" />
+        <text class="dg-small" x="22" y="28">Prompt</text>
+        <text class="dg-label" x="22" y="51">Solve 3x + 5 = 20.</text>
+        <path class="dg-line--part" d="M170 66 C 170 100, 266 90, 266 120" />
+      </g>
+      <g data-frame-from="2">
+        <path class="dg-line--part" d="M266 184 L 266 214" />
+        <rect class="dg-box--part" x="200" y="214" width="132" height="40" rx="10" />
+        <text class="dg-label" x="266" y="239" text-anchor="middle">next token</text>
+        <path class="dg-line" d="M200 234 C 120 234, 100 200, 100 76" />
+        <path class="dg-line" d="M94 84 L 100 74 L 106 84" />
+        <text class="dg-small" x="16" y="190">joins the text,</text>
+        <text class="dg-small" x="16" y="207">predict again</text>
+      </g>
+      <g data-frame-from="3">
+        <rect class="dg-box--part" x="8" y="8" width="324" height="58" rx="10" />
+        <text class="dg-small" x="22" y="28">Prompt</text>
+        <text class="dg-label" x="22" y="51">Solve 3x + 5 = 20 <tspan class="dg-ink-part">and check it.</tspan></text>
+        <text class="dg-small" x="8" y="288">Same model. Different context, different likely reply.</text>
+      </g>
+    </StepDiagram>
+    <div class="prose lstep__col" set:html={prose.get("Explain what changed")} />
+  </LessonStep>
+
+  <LessonStep title="Your turn: what did the new words change?" kind="try" id="t2-try-context" gate short="Try: what changed">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="You add “explain why each step works” to your prompt and get a reply with reasons. What changed?"
+        options={[
+          { label: "The model learned more algebra from my prompt.", feedback: "Your prompt doesn’t retrain the model. Its training is the same before and after you type." },
+          { label: "My request became part of the text the model predicts from.", feedback: "Your words are context. Reasons became a likely way to continue the text, so they showed up.", correct: true },
+          { label: "The model now checks that every step is right.", feedback: "Asking for reasons makes reasons likely to appear. It doesn’t make the model verify them. Check the math yourself." },
+        ]}
+      />
+    </div>
+  </LessonStep>
+
+  <LessonStep title="Same model, different request" kind="show" id="t2-rounds" short="Compare recorded replies" html={prose.get("Read both replies")}>
   <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
     <div class="t2w__fixed">
       <p class="t2w__eq" aria-label="The fixed equation: 3x + 5 = 20">3<i>x</i> + 5 = 20</p>
@@ -91,7 +168,9 @@ const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
     ))}
   </Stage>
 
-  <ProseBlock id="t2-golf" title="Prompt golf: what did each word buy?" html={prose.get("Play prompt golf")} />
+  </LessonStep>
+
+  <LessonStep title="Prompt golf: what did each word buy?" kind="try" id="t2-golf" short="Try: prompt golf" html={prose.get("Play prompt golf")}>
   <Stage label="Prompt golf">
     <PromptGolf client:visible rounds={golfRounds.map(({ reply, ...round }) => ({
       ...round,
@@ -117,14 +196,17 @@ const golfRounds = golf.map(({ spec, capture }) => golfRound(spec, capture));
     <p class="t2w__footnote">The highlights are our reading of the three recordings above, one run each. The game idea comes from <a href="https://promptgolf.app/">Prompt Golf</a>.</p>
   </Stage>
 
-  <ProseBlock id="t2-balance" title="Keep it balanced" html={prose.get("Check the math")} />
-  <Stage label="Balance scale for 3x + 5 = 20">
-    <BalancePractice client:visible />
-  </Stage>
+  </LessonStep>
 
-  <ProseBlock id="t2-changed" title="What changed the reply" html={prose.get("Explain what changed")} />
+  <LessonStep title="Keep both sides equal" kind="example" id="t2-worked" short="Worked example">
+    <WorkedExample label="Worked example: solving 3x + 5 = 20" rows={worked} />
+  </LessonStep>
 
-  <LessonClose {...Astro.props} checkpoint="Try a step yourself">
-    <Fragment set:html={prose.get("Try a step yourself")} />
-  </LessonClose>
-</article>
+  <LessonStep title="Keep it balanced" kind="try" id="t2-balance" short="Try: the balance" html={prose.get("Check the math")}>
+    <Stage label="Balance scale for 3x + 5 = 20">
+      <BalancePractice client:visible />
+    </Stage>
+  </LessonStep>
+
+  <Fragment slot="before-check" set:html={prose.get("Try a step yourself")} />
+</LessonSteps>

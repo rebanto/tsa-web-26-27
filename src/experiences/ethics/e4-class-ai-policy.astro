@@ -8,11 +8,15 @@ import type { LessonFrontmatter } from "../../core/contracts/lesson";
 import { PredictChoice } from "../../components/lesson/PredictChoice";
 import { ClassPolicy } from "../../figures/ClassPolicy";
 import { CaseRuling } from "../../components/ethics/CaseRuling";
-import CaseClose from "../../components/ethics/CaseClose.astro";
-import LessonHead from "../../components/experience/LessonHead.astro";
 import CaseFile from "../../components/experience/CaseFile.astro";
-import ProseBlock from "../../components/experience/ProseBlock.astro";
 import Stage from "../../components/experience/Stage.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import WorkedExample from "../../components/lesson/WorkedExample.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import { source as findSource } from "../../core/content";
+import { pageCiter } from "../../core/step-cite";
 import { caseSteps, checkSources } from "../../components/ethics/case-page";
 import "../../styles/lesson-experience.css";
 import "../../styles/ethics.css";
@@ -25,38 +29,112 @@ interface Props {
   previous?: { url: string; title: string };
   next?: { url: string; title: string };
 }
-const { lesson, all, url, previous, next } = Astro.props;
-const steps = caseSteps(await Astro.slots.render("default"), lesson);
+const { lesson, all } = Astro.props;
+const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const steps = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
 const [skill, test, miss, bring] = steps;
+
+const skillCaptions = [
+  "Start with the assignment and the skill it’s meant to show. (A made-up example: an essay graded on how you support an argument.)",
+  "Some help sits around that skill: spelling, grammar, finding a topic. The student still does the graded work.",
+  "Some help does the skill itself: writing the paragraphs that support the claim. Then the grade no longer shows what the student can do.",
+  "A good rule allows the first kind, limits the second, and asks students to say which help they used.",
+];
+
+const worked = [
+  { label: "Given", html: "A made-up lab report: dated measurements, an AI disclosure and a citation to a paper you can’t find." },
+  { label: "Measurements", html: "Check them against the dated lab notes. They show what the student observed." },
+  { label: "Citation", html: citeHtml("Trace it to the source and find the passage. A model can generate a confident claim with a plausible citation.[@nist-genai-profile-2024]") },
+  { label: "Disclosure", html: citeHtml("It should say what help was used and what was checked.[@mla-ai-disclosure]") },
+  { label: "So", html: "Each part answers a different question, so each gets its own check. Good measurements don’t fix a citation no one can find.", so: true },
+];
 ---
 
-<article class="lesson ui-isolate mx-auto flex max-w-[64rem] flex-col gap-10" data-section={lesson.section} data-lesson={lesson.id} data-case={lesson.id}>
-  <LessonHead title={lesson.title} intro={skill?.html}>
-    <CaseFile slot="case" rows={[
-      { label: "Setting", value: "Your class, made up for this case" },
-      { label: "The rule now", value: "AI allowed for brainstorming" },
-      { label: "Your job", value: "Draft five rules, then test them" },
-    ]} />
-    {lesson.predict && lesson.predictChoices && (
-      <PredictChoice client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
-    )}
-  </LessonHead>
+<LessonSteps
+  {...Astro.props}
+  checks={false}
+  goals={[
+    "Name the skill an assignment is meant to show",
+    "Write a rule that protects that skill and keeps help fair",
+    "Check measurements, citations and disclosures separately",
+  ]}
+  hook={skill?.html}
+  recap={[
+    "A class AI policy protects the skill an assignment is meant to show.",
+    "Help around the skill can be fine. Help that does the skill hides it.",
+    "Measurements, citations and disclosures each need their own check.",
+  ]}
+  takeawayHeading="Before your class adopts a policy"
+>
+  <CaseFile slot="hook" rows={[
+    { label: "Setting", value: "Your class, made up for this case" },
+    { label: "The rule now", value: "AI allowed for brainstorming" },
+    { label: "Your job", value: "Draft five rules, then test them" },
+  ]} />
+  {lesson.predict && lesson.predictChoices && (
+    <PredictChoice slot="hook" client:visible lessonId={lesson.id} question={lesson.predict} choices={lesson.predictChoices} />
+  )}
 
-  <ProseBlock id="e4-bench" title={test?.title} html={test?.before} />
-  <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
-    <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
-  </Stage>
-  {test?.after && <ProseBlock html={test.after} />}
+  <LessonStep title="A policy protects a skill" kind="learn" requireDiagram id="e4-skill" short="A policy protects a skill">
+    <StepDiagram label="Help around a skill versus help that does it" viewBox="0 0 340 280" captions={skillCaptions} desc="An assignment assesses one skill. Help around the skill, like grammar, leaves the student doing the graded work. Help that does the skill, like writing the supporting paragraphs, replaces it. A good rule allows the first and limits the second.">
+      <rect class="dg-box--part" x="70" y="8" width="200" height="56" rx="10" />
+      <text class="dg-small" x="170" y="28" text-anchor="middle">Skill being graded</text>
+      <text class="dg-label" x="170" y="50" text-anchor="middle">Supporting an argument</text>
+      <g data-frame-from="1">
+        <path class="dg-line" d="M120 64 C 120 84, 86 84, 86 100" />
+        <rect class="dg-box--ok" x="8" y="100" width="156" height="92" rx="10" />
+        <text class="dg-label" x="22" y="124">Help around it</text>
+        <text class="dg-small" x="22" y="146">spelling, grammar,</text>
+        <text class="dg-small" x="22" y="163">finding a topic</text>
+        <text class="dg-small" x="22" y="180">You still do the skill</text>
+      </g>
+      <g data-frame-from="2">
+        <path class="dg-line" d="M220 64 C 220 84, 254 84, 254 100" />
+        <rect class="dg-box--bad" x="176" y="100" width="156" height="92" rx="10" />
+        <text class="dg-label" x="190" y="124">Help that does it</text>
+        <text class="dg-small" x="190" y="146">writes the paragraphs</text>
+        <text class="dg-small" x="190" y="163">that support the claim</text>
+        <text class="dg-small" x="190" y="180">Hides the skill</text>
+      </g>
+      <g data-frame-from="3">
+        <rect class="dg-box--card" x="8" y="208" width="324" height="64" rx="10" />
+        <text class="dg-label" x="22" y="232">Rule: allow help around it,</text>
+        <text class="dg-label" x="22" y="254">limit help that does it, say which</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
 
-  <ProseBlock id="e4-miss" title={miss?.title} html={miss?.html} />
-  <ProseBlock id="e4-bring" title={bring?.title} html={bring?.html} />
+  <LessonStep title="Your turn: which help replaces the skill?" kind="try" id="e4-try" gate short="Try: which help replaces it">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="An essay is graded on how you support an argument. Which use of AI does that skill for you?"
+        options={[
+          { label: "Checking spelling after you write", feedback: "Spelling sits around the skill. You still built the argument." },
+          { label: "Writing the paragraphs that back up your claim", feedback: "That’s the graded skill itself. The essay would no longer show what you can do.", correct: true },
+          { label: "Suggesting topics before you start", feedback: "Picking a topic comes before the graded skill. Your class rule decides whether it’s allowed, but it doesn’t do the arguing." },
+        ]}
+      />
+    </div>
+  </LessonStep>
 
-  <ProseBlock id="e4-hard" title="Would your policy hold up?">
-    <p class="text-muted-foreground" data-ui>Decide how your class should handle these two cases. Your rules leave room for a decision.</p>
-    <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
-      allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
-      labels={["Grammar help", "The lab report"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
-  </ProseBlock>
+  <LessonStep title="Two parts of a report, two checks" kind="example" id="e4-worked" short="Worked example: a lab report" after={miss?.html}>
+    <WorkedExample label="Worked example: checking a lab report" rows={worked} />
+  </LessonStep>
 
-  <CaseClose lesson={lesson} all={all} url={url} previous={previous} next={next} heading="Before your class adopts a policy" />
-</article>
+  <LessonStep title={test?.title ?? "Test your rules"} kind="try" id="e4-bench" short="Try: test your rules" html={test?.before} after={test?.after}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <ClassPolicy client:visible links={all.map(({ id, title, url }) => ({ id, title, url }))} />
+    </Stage>
+    <div class="prose lstep__col" set:html={bring?.html} />
+  </LessonStep>
+
+  <LessonStep title="Would your policy hold up?" kind="check" label="Your ruling" id="e4-hard" short="Your rulings">
+    <div class="lstep__col flex flex-col gap-4">
+      <p class="text-muted-foreground" data-ui>Decide how your class should handle these two cases. Your rules leave room for a decision.</p>
+      <CaseRuling client:visible lessonId={lesson.id} section={lesson.section} checks={lesson.checks}
+        allCheckIds={lesson.checks.map((c) => c.id)} sources={checkSources(lesson)}
+        labels={["Grammar help", "The lab report"]} nextTarget={`takeaway-${lesson.id}`} nextLabel="See what this case teaches" />
+    </div>
+  </LessonStep>
+</LessonSteps>

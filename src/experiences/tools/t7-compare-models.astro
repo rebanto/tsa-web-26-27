@@ -1,0 +1,123 @@
+---
+/**
+ * T7 as guided steps: four numbers answer four questions (diagram) → try:
+ * pick the measure → the model explorer → what a benchmark can tell you
+ * (diagram) → check → recap.
+ */
+import type { WorkshopProps } from "../../components/tools/workshop";
+import { proseByTitle } from "../../components/tools/workshop";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import Stage from "../../components/experience/Stage.astro";
+import { ModelExplorer } from "../../figures/ModelExplorer";
+import { source } from "../../core/content";
+import { pageCiter } from "../../core/step-cite";
+import "../../styles/lesson-experience.css";
+
+type Props = WorkshopProps;
+const { lesson } = Astro.props;
+const cite = pageCiter(source, `tools/${lesson.id}.md`);
+const prose = proseByTitle(cite(await Astro.slots.render("default")));
+
+const measureCaptions = [
+  "<strong>Price:</strong> what you pay for the text you send in and the text written back. A single model can rank differently on price, speed, context and quality.",
+  "<strong>Speed:</strong> the wait until the answer starts, including any time spent reasoning.[@aa-api-performance]",
+  "<strong>Context window:</strong> how many tokens (pieces of text) the model can use at once. Check the separate input limit too, when there is one.[@openai-gpt5-developer-evaluations]",
+  "<strong>Quality:</strong> a benchmark score, how a model did on a set of test questions. Ours is GPQA Diamond, advanced science questions.[@openai-gpt5-developer-evaluations]",
+].map(cite);
+
+const benchCaptions = [
+  "A benchmark score tells you how a model did on those questions, here science questions with tools turned off.[@openai-gpt5-developer-evaluations]",
+  "Your task is different. To know how it summarizes a handbook, give it handbook sections and check each summary against the original.",
+].map(cite);
+---
+
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Say what price, speed, context window and a benchmark each measure",
+    "Pick the number that matters for a task",
+    "Test a model on examples like your own work",
+  ]}
+  hook={cite("<p>Model leaderboards rank models by a number. Which number should you care about? It depends on the job.</p>")}
+  recap={[
+    "Price, speed, context and quality are four different questions.",
+    "Check the context window first when a long text must fit in one request.",
+    "A benchmark covers its own questions. Test your task with your own examples.",
+  ]}
+>
+  <LessonStep title="Four numbers, four questions" kind="learn" requireDiagram id="t7-measures" short="Four numbers">
+    <StepDiagram label="Four measures on a model comparison" viewBox="0 0 340 250" captions={measureCaptions} desc="Four cards: price (cost of text in and out), speed (wait until the answer starts), context window (how much text fits at once), and quality (a benchmark score on set questions).">
+      <g>
+        <rect class="dg-box--part" x="8" y="8" width="158" height="110" rx="12" />
+        <text class="dg-label" x="22" y="34">Price</text>
+        <text class="dg-small" x="22" y="58">What does it cost</text>
+        <text class="dg-small" x="22" y="75">to send and get</text>
+        <text class="dg-small" x="22" y="92">text?</text>
+      </g>
+      <g data-frame-from="1">
+        <rect class="dg-box--part" x="174" y="8" width="158" height="110" rx="12" />
+        <text class="dg-label" x="188" y="34">Speed</text>
+        <text class="dg-small" x="188" y="58">How long until</text>
+        <text class="dg-small" x="188" y="75">the answer starts?</text>
+      </g>
+      <g data-frame-from="2">
+        <rect class="dg-box--part" x="8" y="128" width="158" height="110" rx="12" />
+        <text class="dg-label" x="22" y="154">Context</text>
+        <text class="dg-small" x="22" y="178">How much text</text>
+        <text class="dg-small" x="22" y="195">fits at once?</text>
+      </g>
+      <g data-frame-from="3">
+        <rect class="dg-box--part" x="174" y="128" width="158" height="110" rx="12" />
+        <text class="dg-label" x="188" y="154">Quality</text>
+        <text class="dg-small" x="188" y="178">How did it do on</text>
+        <text class="dg-small" x="188" y="195">a set test?</text>
+      </g>
+      <rect x="8" y="8" width="324" height="230" rx="12" fill="none" stroke="var(--border)" stroke-dasharray="4 6" />
+    </StepDiagram>
+  </LessonStep>
+
+  <LessonStep title="Your turn: which number?" kind="try" id="t7-try-measure" gate short="Try: which number">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="You’re demoing a chatbot live to your class and don’t want an awkward pause before it answers. Which number matters most?"
+        options={[
+          { label: "Price", feedback: "Price tells you what the text costs, not how long you wait." },
+          { label: "Speed: the wait until the answer starts", feedback: "That’s the pause your class would sit through.", correct: true },
+          { label: "Context window", feedback: "The context window tells you how much text fits. It doesn’t tell you when the answer will start." },
+          { label: "The benchmark score", feedback: "A benchmark measures answers on set questions, not how fast they arrive." },
+        ]}
+      />
+    </div>
+  </LessonStep>
+
+  <LessonStep title="Sort the same models four ways" kind="try" id="t7-explore" short="Try: sort the models" html={prose.get("Choose what matters")}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <ModelExplorer client:visible />
+    </Stage>
+  </LessonStep>
+
+  <LessonStep title="What a benchmark can tell you" kind="learn" requireDiagram id="t7-limits" short="What a benchmark shows" after={prose.get("Read the limits")}>
+    <StepDiagram label="A benchmark versus your task" viewBox="0 0 340 200" captions={benchCaptions} desc="On the left, set science questions produce a benchmark score. On the right, your own task, summarizing a handbook, needs its own test: check each summary against the original.">
+      <rect class="dg-box" x="8" y="8" width="156" height="60" rx="10" />
+      <text class="dg-label" x="86" y="34" text-anchor="middle">Science</text>
+      <text class="dg-label" x="86" y="54" text-anchor="middle">questions</text>
+      <path class="dg-line" d="M86 68 L 86 104" />
+      <rect class="dg-box--card" x="8" y="104" width="156" height="44" rx="10" />
+      <text class="dg-label" x="86" y="131" text-anchor="middle">Benchmark score</text>
+      <g data-frame-from="1">
+        <rect class="dg-box--part" x="176" y="8" width="156" height="60" rx="10" />
+        <text class="dg-label" x="254" y="34" text-anchor="middle">Your handbook</text>
+        <text class="dg-label" x="254" y="54" text-anchor="middle">sections</text>
+        <path class="dg-line--part" d="M254 68 L 254 104" />
+        <rect class="dg-box--ok" x="176" y="104" width="156" height="60" rx="10" />
+        <text class="dg-small" x="254" y="128" text-anchor="middle">Summaries checked</text>
+        <text class="dg-small" x="254" y="146" text-anchor="middle">against the originals</text>
+        <text class="dg-small" x="170" y="190" text-anchor="middle">Test the task you’ll actually use it for.</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
+</LessonSteps>

@@ -37,6 +37,28 @@ Builds on Aman's rework ([PR #53](https://github.com/rebanto/tsa-web-26-27/pull/
 
 All 45 audited checks are now taught interactively. The first 16 lessons have 33: 26 were ✅ at the initial audit and 7 are 🛠 closed since then. Prompt golf closed the T2 prompt-context gap. The assignment rule filter, Keep it balanced and the redaction bench closed the Tools gaps. Swap the examples, the evidence locker and Replay the question closed the last three (F1, E1, E3). Each of the 12 checks in F6–F11 was already taught by its lesson's own figure when the lesson shipped. No 🟡 or 🔴 remain. [Follow-up](#follow-up-for-the-next-agents) now lists only wow pieces and one small observation.
 
+## Guided steps for Tools and Ethics (2026-11-28)
+
+The team lead asked for lessons that teach like Duolingo or Coursera, not quizzes. All 15 Tools and Ethics lessons now use the shared step shell ([lesson-steps.md](lesson-steps.md)): a goal, then one idea per step (learn → see it or a worked example → try it with instant feedback), then the checks or rulings, then a recap. Check ids and answers are unchanged. New teaching per lesson:
+
+| Lesson | Teaching added before the checks |
+| --- | --- |
+| T1 | Diagram: three ways a tool answers (generate, search and cite, calculate) and how to check each. Diagram: the assignment rule comes first. Try: which kind of tool for a citable page. |
+| T2 | Diagram: a prompt is context, not training (the generation loop). Try: what new words changed. Worked example: 3x + 5 = 20 solved and checked. |
+| T3 | Diagram: how a reply gets a wrong number (candidates, no lookup, the recorded "10 new moons"). Diagram: reference list vs. working link vs. passage. Worked example: checking 1846. Try: following a link. |
+| T4 | Diagram: a pressure test and how far a finding reaches. Try: reporting one result. Worked example: rechecking 12 × 14. Diagram: where a prompt goes and how long personal Gemini chats are kept. |
+| T5 | Diagram: rules, message and pasted notes become one stream of tokens. Try: direct or indirect injection. Diagram: More rules vs. No key. |
+| T6 | Diagram: the handoff from tool to person (AlphaFold, support chats). Worked example: checking a transcript against the record (made up). Try: checking suggested code. |
+| T7 | Diagram: price, speed, context and quality answer four questions. Try: which number for a live demo. Diagram: a benchmark vs. your own task. |
+| T8 | Diagram: task, limit and format, and what cutting one loses. Worked example: a substitution check. Try: what a cut loses. |
+| E1 | Diagram: text → score → cutoff → flag, with overlap. Demo: move the cutoff over made-up scores and count false flags and misses (real counting). |
+| E2 | Diagram: how a recording becomes new speech. Try: checking a familiar voice through your own channel. |
+| E3 | Diagram: the chain from question to the tribunal's ruling. Try: applying the tribunal's reasoning to a school chatbot. |
+| E4 | Diagram: help around a skill vs. help that does it. Try: which help replaces the skill. Worked example: measurements, citation and disclosure each get their own check. |
+| E5 | Diagram: Northpointe's and ProPublica's tests on one 2×2 table. Worked example with made-up numbers: equal reliability, unequal mistakes. Try: reading a scorer gap. |
+| E6 | Diagram: why tokens, frames and denoising steps drive energy. Try: what a text-only energy number covers. Diagram: where a chat goes by account. |
+| E7 | Diagram: two cutoffs, three actions for a post filter. Try: where a post goes. Diagram: a hiring score that measures a trait, not the job. |
+
 ## Clutter: the Details sheet (built)
 
 New visitors had to wade through *How this works* panels, source lists, provenance metadata (hashes, capture settings) and glossary links that sent them to another page, all in the middle of the activity. These now live in one **Details** sheet per lesson (`src/components/lesson/LessonDetails.astro`):

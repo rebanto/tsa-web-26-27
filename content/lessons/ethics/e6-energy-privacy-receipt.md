@@ -88,15 +88,7 @@ Online AI services can run in data centers.[@luccioni-2024-power-hungry] Whoever
 
 <!-- step: Why a video costs more than a sentence -->
 
-A language model writes one token at a time. Each new token is another pass through the model, with everything so far fed back in. So a longer answer takes more passes.[@luccioni-2024-power-hungry]
-
-That's the next-word step from [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/), repeated.
-
-Video generators usually refine the whole clip over dozens of denoising steps. Each step cleans up the clip a little more.[@delavande-2025-video-energy]
-
-In one study, doubling a clip's frames roughly quadrupled the computing. Each extra denoising step added the same fixed amount.[@delavande-2025-video-energy]
-
-Google reports 0.24 watt-hours (Wh) for its median text prompt. It says no independent third party has verified that number.[@google-gemini-energy-blog-2025]
+See [Tokens, next word & hallucinations](/fundamentals/f3-tokens-next-word/) for a closer look at how a text model goes from one token to the next.
 
 <!-- step: Where your chats go -->
 
