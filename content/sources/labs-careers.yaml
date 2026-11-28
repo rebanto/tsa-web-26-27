@@ -1,0 +1,249 @@
+# Careers (/labs/careers/): BLS Occupational Outlook Handbook pages, opened
+# 2026-11-27 in headless Chrome. Pay is the May 2025 median; outlook is the
+# 2025–35 projection. BLS updates these each year.
+
+- id: bls-mlr-ai-projections-2025
+  kind: article
+  title: "Incorporating AI impacts in BLS employment projections: occupational case studies"
+  authors: [Christine Machovec, Michael J. Rieley, Emily Rolen]
+  year: 2025
+  container: "Monthly Labor Review, U.S. Bureau of Labor Statistics"
+  url: https://www.bls.gov/opub/mlr/2025/article/incorporating-ai-impacts-in-bls-employment-projections.htm
+  accessed: "2026-11-27"
+  usedIn: [labs-careers, labs-ai-x]
+  verified: true
+  note: "Opened 2026-11-27 (dated 02/10/2025, doi 10.21916/mlr.2025.1). Software developers can use GenAI to develop, test and document code, and AI may raise demand for developers. Paralegals are expected to see the strongest legal impact; lawyers still need to review LLM output, which may contain errors or biases. Civil engineers can use AI to check building codes in designs, but regulations still require professional engineers to review and approve the work. Customer service representatives are among the occupations whose core tasks GenAI can most easily replicate. Its projections are for 2023–33, older than the OOH pages."
+
+- id: bls-ooh-civil-engineers
+  kind: web
+  title: "Civil Engineers"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $100,840 per year; typical entry-level education: Bachelor's degree; 380,600 jobs in 2025; job outlook 2025–35 6% (Faster than average)."
+
+- id: bls-ooh-graphic-designers
+  kind: web
+  title: "Graphic Designers"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/arts-and-design/graphic-designers.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $62,960 per year; typical entry-level education: Bachelor's degree; 253,100 jobs in 2025; job outlook 2025–35 -2% (Decline). Job Outlook: “Automated design tools, such as artificial intelligence (AI), are projected to make graphic designers more productive and reduce the need for these workers.”"
+
+- id: bls-ooh-accountants-and-auditors
+  kind: web
+  title: "Accountants and Auditors"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/business-and-financial/accountants-and-auditors.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $83,680 per year; typical entry-level education: Bachelor's degree; 1,595,200 jobs in 2025; job outlook 2025–35 5% (Faster than average). Job Outlook: they “may use technology, such as artificial intelligence (AI) and robotics process automation, to increase their productivity”; automating routine tasks such as data entry “will instead make accountants' advisory and analytical duties more prominent.”"
+
+- id: bls-ooh-market-research-analysts
+  kind: web
+  title: "Market Research Analysts"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/business-and-financial/market-research-analysts.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $78,760 per year; typical entry-level education: Bachelor's degree; 952,700 jobs in 2025; job outlook 2025–35 7% (Much faster than average)."
+
+- id: bls-ooh-computer-and-information-research-scientists
+  kind: web
+  title: "Computer and Information Research Scientists"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/computer-and-information-technology/computer-and-information-research-scientists.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $140,300 per year; typical entry-level education: Master's degree; 38,600 jobs in 2025; job outlook 2025–35 22% (Much faster than average). Job Outlook: “computer scientists’ expertise will be needed in the creation of new technologies related to artificial intelligence (AI).”"
+
+- id: bls-ooh-information-security-analysts
+  kind: web
+  title: "Information Security Analysts"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $129,180 per year; typical entry-level education: Bachelor's degree; 192,900 jobs in 2025; job outlook 2025–35 21% (Much faster than average). Job Outlook: “Increased use of artificial intelligence (AI) and the rise of e-commerce have increased the need for enhanced security.”"
+
+- id: bls-ooh-software-developers
+  kind: web
+  title: "Software Developers, Quality Assurance Analysts, and Testers"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Software developers: 2025 median pay $135,980 per year; typical entry-level education: Bachelor's degree; 1,717,800 jobs in 2025; job outlook 2025–35 10% (Much faster than average). See the Pay and Job Outlook sections for the occupation-specific figures. BLS attributes some demand to the growth of software development for AI and other automation. The same projection shows 3% growth across all U.S. occupations."
+
+- id: bls-ooh-high-school-teachers
+  kind: web
+  title: "High School Teachers"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/education-training-and-library/high-school-teachers.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $72,040 per year; typical entry-level education: Bachelor's degree; 1,087,500 jobs in 2025; job outlook 2025–35 0% (Little or no change)."
+
+- id: bls-ooh-lawyers
+  kind: web
+  title: "Lawyers"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/legal/lawyers.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $159,670 per year; typical entry-level education: Doctoral or professional degree; 863,700 jobs in 2025; job outlook 2025–35 5% (Faster than average). Job Outlook: “Some routine legal work may be automated”; automation “is expected to allow lawyers to spend more time on other aspects of their work like meeting with clients and strategizing.”"
+
+- id: bls-ooh-paralegals-and-legal-assistants
+  kind: web
+  title: "Paralegals and Legal Assistants"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/legal/paralegals-and-legal-assistants.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $62,890 per year; typical entry-level education: Associate's degree; 404,900 jobs in 2025; job outlook 2025–35 0% (Little or no change). Job Outlook: “demand for these workers is expected to be limited by advances in technology, including artificial intelligence (AI).”"
+
+- id: bls-ooh-atmospheric-scientists-including-meteorologists
+  kind: web
+  title: "Atmospheric Scientists, Including Meteorologists"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/life-physical-and-social-science/atmospheric-scientists-including-meteorologists.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $99,070 per year; typical entry-level education: Bachelor's degree; 10,700 jobs in 2025; job outlook 2025–35 3% (As fast as average)."
+
+- id: bls-ooh-biochemists-and-biophysicists
+  kind: web
+  title: "Biochemists and Biophysicists"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/life-physical-and-social-science/biochemists-and-biophysicists.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $127,410 per year; typical entry-level education: Doctoral or professional degree; 35,200 jobs in 2025; job outlook 2025–35 12% (Much faster than average)."
+
+- id: bls-ooh-environmental-scientists-and-specialists
+  kind: web
+  title: "Environmental Scientists and Specialists"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/life-physical-and-social-science/environmental-scientists-and-specialists.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $82,220 per year; typical entry-level education: Bachelor's degree; 93,400 jobs in 2025; job outlook 2025–35 6% (Faster than average)."
+
+- id: bls-ooh-medical-scientists
+  kind: web
+  title: "Medical Scientists"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/life-physical-and-social-science/medical-scientists.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $103,410 per year; typical entry-level education: Doctoral or professional degree; 181,000 jobs in 2025; job outlook 2025–35 13% (Much faster than average)."
+
+- id: bls-ooh-data-scientists
+  kind: web
+  title: "Data Scientists"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/math/data-scientists.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $120,230 per year; typical entry-level education: Bachelor's degree; 275,600 jobs in 2025; job outlook 2025–35 35% (Much faster than average). What they do: they “use machine learning to classify or categorize data or to make predictions.” Job Outlook: they “will be needed to help businesses leverage AI and other technologies.”"
+
+- id: bls-ooh-reporters-correspondents-and-broadcast-news-analysts
+  kind: web
+  title: "News Analysts, Reporters, and Journalists"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/media-and-communication/reporters-correspondents-and-broadcast-news-analysts.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $62,200 per year; typical entry-level education: Bachelor's degree; 47,100 jobs in 2025; job outlook 2025–35 -6% (Decline)."
+
+- id: bls-ooh-customer-service-representatives
+  kind: web
+  title: "Customer Service Representatives"
+  authors: ["U.S. Bureau of Labor Statistics"]
+  organizationAuthors: ["U.S. Bureau of Labor Statistics"]
+  container: "Occupational Outlook Handbook"
+  url: https://www.bls.gov/ooh/office-and-administrative-support/customer-service-representatives.htm
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27. Quick Facts: 2025 median pay $44,770 per year; typical entry-level education: High school diploma or equivalent; 2,666,000 jobs in 2025; job outlook 2025–35 -5% (Decline). Job Outlook: “There is expected to be less demand for customer service representatives, especially in retail trade, as their tasks continue to be automated.”"
+
+- id: tsa-hs-competitions
+  kind: web
+  title: "Competitions"
+  authors: ["Technology Student Association"]
+  organizationAuthors: ["Technology Student Association"]
+  container: "Technology Student Association"
+  url: https://tsaweb.org/competitions
+  accessed: "2026-11-27"
+  checkedOn: "2026-11-27"
+  usedIn: [labs-careers]
+  verified: true
+  note: "Opened 2026-11-27 (all seven high school pages). The High School Competitive Events Guide for the 2027 and 2028 national conferences lists 42 high school competitions, including Artificial Intelligence, Audio Podcasting, Biotechnology Design, Cybersecurity, Data Science and Analytics, Debating Technological Issues, Digital Video Production, Engineering Design, Forensic Science, Future Technology Teacher, Photographic Technology, Promotional Design, Software Development, STEM Mass Media, Structural Design and Engineering and Webmaster."

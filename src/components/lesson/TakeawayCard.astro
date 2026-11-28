@@ -1,6 +1,9 @@
 ---
-/** The two-line takeaway every lesson ends with (philosophy.md). One look, everywhere. */
-import { Lightbulb } from "lucide-react";
+/**
+ * The two-line takeaway every lesson ends with (philosophy.md). One look,
+ * everywhere: the conclusion of a worked problem, so it carries the
+ * "therefore" mark (∴) and a rule in the lesson's part color.
+ */
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
 
 interface Props {
@@ -12,19 +15,20 @@ interface Props {
 const { takeaway, heading = "Takeaway", headingId } = Astro.props;
 ---
 
-<section class="takeaway flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card sm:p-6" aria-label={heading} data-ui>
-  <h2 id={headingId} class="flex items-center gap-2 text-sm font-semibold text-foreground">
-    <Lightbulb className="size-4" aria-hidden="true" />
+<section class="takeaway relative isolate flex flex-col gap-5 overflow-hidden rounded-2xl bg-card p-5 shadow-card sm:p-7" aria-label={heading} data-ui>
+  <span class="absolute inset-y-0 left-0 w-1 bg-section" aria-hidden="true"></span>
+  <h2 id={headingId} class="flex items-center gap-2.5 font-sans text-sm font-semibold text-section-ink">
+    <svg viewBox="0 0 20 18" width="16" height="15" class="shrink-0" aria-hidden="true"><circle cx="10" cy="4" r="3.4" fill="currentColor" /><circle cx="3.8" cy="14" r="3.4" fill="currentColor" /><circle cx="16.2" cy="14" r="3.4" fill="currentColor" /></svg>
     {heading}
   </h2>
-  <dl class="flex flex-col gap-3">
+  <dl class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
-      <dt class="text-sm font-semibold text-muted-foreground">How it works</dt>
+      <dt class="font-mono text-xs text-muted-foreground">How it works</dt>
       <dd class="text-base leading-relaxed text-foreground">{takeaway.howItWorks}</dd>
     </div>
     <div class="flex flex-col gap-1">
-      <dt class="text-sm font-semibold text-muted-foreground">So</dt>
-      <dd class="text-lg font-semibold leading-snug tracking-[-0.01em] text-foreground">{takeaway.so}</dd>
+      <dt class="font-mono text-xs text-muted-foreground">So</dt>
+      <dd class="font-display text-xl leading-snug font-bold tracking-[-0.02em] text-balance text-foreground sm:text-2xl">{takeaway.so}</dd>
     </div>
   </dl>
 </section>

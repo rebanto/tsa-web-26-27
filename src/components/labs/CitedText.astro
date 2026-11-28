@@ -1,0 +1,9 @@
+---
+/** Text with `[@source-id]` markers, rendered with numbered source links. */
+import type { PageRefs } from "../../labs/refs";
+import Cite from "./Cite.astro";
+interface Props { refs: PageRefs; text: string }
+const { refs, text } = Astro.props;
+const parts = text.split(/\[@([a-z0-9]+(?:-[a-z0-9]+)*)\]/);
+---
+{parts.map((part, i) => (i % 2 === 1 ? <Cite refs={refs} id={part} /> : part))}

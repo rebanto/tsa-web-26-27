@@ -13,6 +13,8 @@ export const badgeVariants = cva(
         outline: "border border-border text-muted-foreground",
         /** Earned progress only: done, XP, badges. */
         reward: "bg-reward-wash text-reward-ink",
+        /** The part this badge sits in (inherits [data-section]). */
+        section: "bg-section-wash text-section-ink",
       },
     },
     defaultVariants: { variant: "secondary" },

@@ -12,7 +12,7 @@ export function CourseResume({ path, home = false }: { path: ResumeEntry[]; home
   const events = useMineProgressEvents();
   const next = nextLesson(path, events, plan);
   const setup = home && needsLearningSetup(events, plan);
-  return <a className={home ? "button button--primary home-hero__start" : "pz-link"} href={setup ? "/start/" : next?.url ?? "/progress/"}>
+  return <a className={home ? "button button--primary home-hero__start" : "pz-link"} href={setup ? "/start/" : next?.url ?? "/profile/"}>
     {setup ? "Get started" : next ? `${home ? "Continue" : "Next lesson"}: ${next.title}` : "See your progress"} <span aria-hidden="true">→</span>
   </a>;
 }

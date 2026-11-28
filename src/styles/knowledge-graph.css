@@ -1,0 +1,143 @@
+[data-brain] [hidden] {
+  display: none !important;
+}
+
+/* One hue per kind of node. Mechanisms take the brand blue; the rest are chart colors for this map only. */
+[data-brain] {
+  --kg-mechanism: var(--primary);
+  --kg-lesson: #7c3aed;
+  --kg-term: #c2410c;
+  --kg-source: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-brain] {
+    --kg-lesson: #c4a5ff;
+    --kg-term: #fb923c;
+    --kg-source: #2dd4bf;
+  }
+}
+
+@layer components {
+  .brain-stage {
+    background-image:
+      radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 42%),
+      radial-gradient(ellipse at center, var(--card), transparent 75%);
+  }
+
+  [data-brain-map] {
+    touch-action: pan-y;
+  }
+
+  [data-brain-map][data-zoomed] {
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .brain-guide {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-dasharray: 2 6;
+  }
+
+  .brain-edge {
+    fill: none;
+    stroke: var(--kg-edge, var(--input));
+    stroke-opacity: 0.28;
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+    transition: stroke-opacity var(--duration-2) var(--ease-out);
+  }
+
+  .brain-dot,
+  .brain-legend-dot {
+    --dot: var(--kg-mechanism);
+    fill: var(--dot);
+    background: var(--dot);
+  }
+
+  [data-brain] [data-kind="mechanism"] { --dot: var(--kg-mechanism); --kg-edge: var(--kg-mechanism); }
+  [data-brain] [data-kind="lesson"] { --dot: var(--kg-lesson); --kg-edge: var(--kg-lesson); }
+  [data-brain] [data-kind="term"] { --dot: var(--kg-term); --kg-edge: var(--kg-term); }
+  [data-brain] [data-kind="source"] { --dot: var(--kg-source); --kg-edge: var(--kg-source); }
+
+  .brain-dot {
+    stroke: var(--card);
+    stroke-width: 1;
+    transition: opacity var(--duration-2) var(--ease-out);
+  }
+
+  [data-brain-ready] .brain-dot {
+    cursor: pointer;
+  }
+
+  .brain-dot:hover {
+    stroke: var(--foreground);
+    stroke-width: 2;
+  }
+
+  .brain-dot[data-dim] {
+    opacity: 0.15;
+  }
+
+  .brain-edge[data-dim] {
+    stroke-opacity: 0.04;
+  }
+
+  .brain-edge[data-near] {
+    stroke-opacity: 0.95;
+    stroke-width: 2;
+  }
+
+  .brain-dot[data-selected] {
+    stroke: var(--foreground);
+    stroke-width: 3;
+  }
+
+  .brain-label rect {
+    fill: var(--foreground);
+  }
+
+  .brain-label text {
+    fill: var(--background);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .brain-zoom {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .brain-zoom button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    padding-inline: 0.5rem;
+    font-weight: 700;
+    color: var(--foreground);
+    box-shadow: var(--shadow-card);
+  }
+
+  .brain-zoom button:hover {
+    background: var(--subtle);
+  }
+
+  .brain-zoom button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brain-edge,
+    .brain-dot {
+      transition: none;
+    }
+  }
+}

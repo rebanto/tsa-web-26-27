@@ -1,0 +1,39 @@
+/*
+ * Labs chart colors. Two categorical slots from the dataviz reference palette
+ * (validated together, all pairs, light and dark), always paired with a shape:
+ * circle = closed (a), diamond = open weights (b). Text stays in text tokens.
+ */
+.labs-viz {
+  --viz-a: #257de0;
+  --viz-b: #f47230;
+  --viz-ring: var(--card);
+}
+@media (prefers-color-scheme: dark) {
+  .labs-viz {
+    --viz-a: #338ced;
+    --viz-b: #e76624;
+  }
+}
+.labs-viz__a { --viz: var(--viz-a); }
+.labs-viz__b { --viz: var(--viz-b); }
+.labs-viz__mark { fill: var(--viz); stroke: var(--viz-ring); stroke-width: 2px; }
+.labs-viz__bar { fill: var(--viz); }
+.labs-viz__line-a { stroke: var(--viz-a); }
+.labs-viz__line-b { stroke: var(--viz-b); }
+/* Forced colors: keep marks visible without the palette. */
+@media (forced-colors: active) {
+  .labs-viz__mark, .labs-viz__bar { fill: CanvasText; stroke: Canvas; }
+}
+/* Direct labels get a halo in the page color so they stay legible over marks. */
+.labs-viz text { paint-order: stroke; stroke: var(--background); stroke-width: 3px; stroke-linejoin: round; }
+
+/* AlphaFold confidence bands, in the colors the AlphaFold database uses. */
+.af-trace { --af-vh: #0053d6; --af-c: #65cbf3; --af-l: #ffdb13; --af-vl: #ff7d45; }
+.af-trace line.af-vh { stroke: var(--af-vh); }
+.af-trace line.af-c { stroke: var(--af-c); }
+.af-trace line.af-l { stroke: var(--af-l); }
+.af-trace line.af-vl { stroke: var(--af-vl); }
+.af-trace rect.af-vh, .af-swatch.af-vh { fill: #0053d6; background: #0053d6; }
+.af-trace rect.af-c, .af-swatch.af-c { fill: #65cbf3; background: #65cbf3; }
+.af-trace rect.af-l, .af-swatch.af-l { fill: #ffdb13; background: #ffdb13; }
+.af-trace rect.af-vl, .af-swatch.af-vl { fill: #ff7d45; background: #ff7d45; }
