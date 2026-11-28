@@ -164,7 +164,13 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
   return (
     <div className="flex min-w-0 flex-col gap-10 sm:gap-12" data-ui>
       <header className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Progress</h1>
+        {/* View sample sits beside the title: in the tab row it didn't fit at 360px and wrapped onto a line of its own. */}
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-balance sm:text-5xl">Progress</h1>
+          {!isSample && (
+            <Button variant="outline" className="shrink-0 px-3" onClick={() => live.store.setActive("sample")}>View sample</Button>
+          )}
+        </div>
         <p className="text-lg text-muted-foreground" data-account-line>
           {isSample ? "A sample student’s progress. Yours is kept separately."
             : demo ? "You’re in a demo account. It’s saved in this browser only."
@@ -180,9 +186,6 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
           <a key={id} id={id} href={`#${id}`} aria-current={panel === id ? "page" : undefined}
             className={cn(buttonVariants({ variant: "ghost" }), "px-3 text-muted-foreground aria-[current=page]:bg-primary-wash aria-[current=page]:text-primary")}>{name}</a>
         ))}
-        {!isSample && (
-          <Button variant="ghost" className="ml-auto px-3" onClick={() => live.store.setActive("sample")}>View sample</Button>
-        )}
       </nav>
 
       {panel === "overview" && <>
@@ -254,7 +257,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents }: Prog
               <ul className="flex flex-col gap-3">
                 {profile.lenses.map(({ lens, count }) => (
                   <li key={lens} className="grid grid-cols-[minmax(0,9rem)_1fr_2rem] items-center gap-3 text-sm">
-                    <span className="truncate">{LENS_LABELS[lens]}</span>
+                    <span className="leading-snug">{LENS_LABELS[lens]}</span>
                     <span className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                       <span className="block h-full rounded-full bg-input" style={{ width: `${(count / profile.rulings) * 100}%` }} />
                     </span>

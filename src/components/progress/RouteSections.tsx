@@ -116,7 +116,7 @@ export function RouteSections<L extends RouteLesson>({ parts }: { parts: RoutePa
           <details key={section} open={open} className="group/part overflow-hidden rounded-xl bg-card shadow-card">
             <summary className="flex min-h-16 cursor-pointer list-none items-center gap-4 px-4 py-3 hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-5 [&::-webkit-details-marker]:hidden">
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                   <h3 id={`pv-route-${section}`} className="m-0 text-lg font-semibold text-foreground">{name}</h3>
                   <span className="text-sm tabular-nums text-muted-foreground">
                     <strong className="font-semibold text-foreground">{part.lessons.done} of {part.lessons.total}</strong> {section === "ethics" ? "cases" : "lessons"}
