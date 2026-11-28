@@ -11,6 +11,8 @@ import { ChevronDown, RotateCcw, Undo2 } from "lucide-react";
 import { BENCH_KEYS, ClueChart, JudgedReview, LABEL_MARK, LabelTag, saveScore } from "./parts";
 import { Button, buttonVariants } from "../ui/button";
 import { Badge } from "../ui/badge";
+import { HowToPlay, RulesButton } from "../ui/game-rules";
+import { teachBobRules } from "../../core/game-rules";
 import { cardClass } from "../ui/card";
 import { fieldClass, textClass } from "../puzzles/fields";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,7 @@ interface Taught extends Example {
 }
 
 const MAX_OWN = 120;
+const RULES = teachBobRules({ taught: TEACH_DECK.length, tests: QUIZ_DECK.length });
 
 function LabelButtons({ onLabel }: { onLabel: (label: Label) => void }) {
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
@@ -176,6 +179,8 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
           <span className="sr-only">Bob says: </span>{says}
         </p>
       </div>
+      {taught.length === 0 && <HowToPlay rules={RULES} />}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <ol className="flex items-center gap-2 text-sm font-semibold" aria-label="Steps">
         {steps.map((step, i) => (
           <li key={step.id} aria-current={stage === step.id ? "step" : undefined}
@@ -190,6 +195,8 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
           </li>
         ))}
       </ol>
+      <RulesButton rules={RULES} />
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={cardClass.root} aria-labelledby="bn-examples-title">

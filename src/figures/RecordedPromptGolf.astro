@@ -1,6 +1,8 @@
 ---
 import ProvenanceCard from "../components/lesson/ProvenanceCard.astro";
 import { recordedOutput } from "../core/recorded";
+import RulesSheet from "../components/ui/RulesSheet.astro";
+import { promptGolfRules } from "../core/game-rules";
 import { GOLF_SPECS, golfRound, type Hole } from "./t2-golf";
 
 const prompts = GOLF_SPECS.map((spec) => {
@@ -16,9 +18,11 @@ const targets: { title: string; need: Hole[] }[] = [
   { title: "Find x and show the solving steps", need: ["steps"] },
   { title: "Show the steps and check x by substitution", need: ["steps", "check"] },
 ];
+const rules = promptGolfRules(targets.length);
 ---
 
 <div class="recorded-golf">
+  <RulesSheet rules={rules} id="golf-rules" />
   {targets.map(({ title, need }, index) => {
     const options = prompts.map((item) => ({ ...item, hit: need.every((hole) => item.hits[hole].hit) }));
     const best = Math.min(...options.filter(({ hit }) => hit).map(({ characters }) => characters));
