@@ -1,14 +1,13 @@
 ---
 /**
- * Home (design-system.md, "Home"). Laid out like the opening pages of a
- * well-made textbook: a masthead rule, an oversized flush-left headline, one
- * live figure with a caption, then numbered sections, each opened by a full
- * ink rule (SectionHead):
- * 01 Contents: the three parts, each in its color, every lesson a dot.
- * 02 Method: every lesson is a worked problem (given, work, check, so).
- * 03 Labs and Arena.
- * 04 Progress: XP, each part's ring, badges, and a warm-up to try.
- * 05 Proof: sources, no live AI, made by students, as one statement.
+ * Home (design-system.md, "Home"): an oversized flush-left headline, one
+ * live figure with a plain caption, then five sections, each opened by a
+ * plain heading and one line (no rules, indexes or labels):
+ * Contents: the three parts, each in its color, every lesson a dot.
+ * Method: every lesson is a worked problem (given, work, check, so).
+ * Labs and Arena.
+ * Progress: XP, each part's ring, badges, and a warm-up to try.
+ * Proof: sources, no live AI, made by students, as one statement.
  * Then the closing call on the board.
  *
  * Every number here is counted from the content at build time.
@@ -18,7 +17,7 @@ import { WorkingBoard } from "../components/home/WorkingBoard";
 import { CourseCards, RewardsPreview, StartButton, type CourseCardEntry } from "../components/home/HomeIslands";
 import { HomeWarmup } from "../components/home/HomeWarmup";
 import { buttonVariants } from "../components/ui/button";
-import SectionHead from "../components/ui/SectionHead.astro";
+import { typeClass } from "../components/ui/type";
 import { cn } from "@/lib/utils";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import { lessons, sources } from "../core/content";
@@ -72,6 +71,8 @@ const proofLines = [
   { n: "3", term: "Check", body: "One to three quick questions. Right the first time earns XP." },
 ];
 const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
+// A section opener: one heading, one line under it.
+const opener = "flex max-w-[46rem] flex-col gap-3";
 ---
 
 <Base>
@@ -81,7 +82,7 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
       <div class="grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-end">
         <h1
           id="home-title"
-          class="home-in font-display text-[3rem] leading-[0.94] font-bold tracking-[-0.05em] text-foreground min-[400px]:text-[3.5rem] sm:text-[5.5rem] lg:col-span-8 lg:text-[6.5rem] xl:text-[7.25rem]"
+          class={cn("home-in lg:col-span-8", typeClass.display)}
           style="--i: 1"
         >
           Make AI <span class="whitespace-nowrap">show its work<span class="sr-only">.</span><svg class="home-therefore" viewBox="0 0 20 18" aria-hidden="true"><circle cx="10" cy="4" r="3.6" fill="var(--fundamentals)" /><circle cx="3.8" cy="14" r="3.6" fill="var(--tools)" /><circle cx="16.2" cy="14" r="3.6" fill="var(--ethics)" /></svg></span>
@@ -95,36 +96,32 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
       </div>
       <figure class="home-in--board flex flex-col gap-3">
         <WorkingBoard client:load lessonUrl={firstLessonUrl} />
-        <figcaption class="flex gap-3 font-mono text-xs leading-5 text-muted-foreground">
-          <span class="shrink-0 text-foreground">Fig. 0</span>
-          <span>A next-word model, live in your browser. It knows only which word followed which in two paragraphs of a book. Tap a word, or let it pick.</span>
+        <figcaption class={typeClass.caption}>
+          A next-word model, live in your browser. It knows only which word followed which in two paragraphs of a book. Tap a word, or let it pick.
         </figcaption>
       </figure>
     </section>
 
-    <!-- 01 Contents -->
+    <!-- Contents -->
     <section id="parts" class="flex scroll-mt-24 flex-col gap-6 sm:gap-8" aria-labelledby="parts-title" data-reveal>
-      <SectionHead id="parts-title" index="01" label="Contents" title="Three parts." more="How AI works, how to use it well, and what it changes. Every dot is a lesson." />
+      <header class={opener} data-reveal-item>
+        <h2 id="parts-title" class={typeClass.heading}>Three parts, one course</h2>
+        <p class={typeClass.lead}>How AI works, how to use it well, and what it changes. Each dot is a lesson, and it fills in when you finish.</p>
+      </header>
       <CourseCards client:visible entries={entries} />
     </section>
 
-    <!-- 02 Method -->
+    <!-- Method -->
     <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="steps-title" data-reveal>
-      <SectionHead id="steps-title" index="02" label="Method" title="Every lesson shows its work." more="Short on reading, long on doing." />
-      <div class="grid gap-8 lg:grid-cols-12 lg:gap-8">
-        <div class="flex flex-col gap-5 lg:col-span-3 lg:col-start-1" data-reveal-item style="--i: 1">
-          <p class="text-base leading-relaxed text-muted-foreground">Each lesson runs like a worked problem, and ends with one line worth keeping.</p>
-          {firstLessonUrl && (
-            <a class={cn(buttonVariants({ variant: "outline" }), "group w-fit")} href={firstLessonUrl}>
-              Try lesson 1
-              <ArrowRight className="transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
-            </a>
-          )}
-        </div>
-        <ol class="proof-sheet overflow-hidden rounded-2xl shadow-card lg:col-span-9" data-reveal-item style="--i: 2" aria-label="The four steps of a lesson">
+      <header class={opener} data-reveal-item>
+        <h2 id="steps-title" class={typeClass.heading}>Every lesson shows its work</h2>
+        <p class={typeClass.lead}>Short on reading, long on doing. Each lesson runs like a worked problem and ends with one line worth keeping.</p>
+      </header>
+      <div class="flex flex-col gap-6">
+        <ol class="proof-sheet overflow-hidden rounded-2xl shadow-card" data-reveal-item style="--i: 1" aria-label="The four steps of a lesson">
           {proofLines.map(({ n, term, body }) => (
             <li class="grid grid-cols-[3.25rem_minmax(0,1fr)] items-baseline border-b border-border py-5 pr-5 sm:grid-cols-[4.25rem_7rem_minmax(0,1fr)] sm:py-7 sm:pr-8">
-              <span class="text-center font-mono text-sm text-muted-foreground" aria-hidden="true">{n}</span>
+              <span class="text-center text-sm font-medium tabular-nums text-muted-foreground" aria-hidden="true">{n}</span>
               <span class="pl-4 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-6 sm:text-2xl">{term}</span>
               <span class="col-start-2 pt-1 pl-4 text-base leading-relaxed text-muted-foreground sm:col-start-3 sm:pt-0 sm:pl-0">{body}</span>
             </li>
@@ -137,12 +134,21 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
             <span class="col-start-2 pt-1 pl-4 font-display text-lg leading-snug font-semibold tracking-[-0.015em] text-foreground sm:col-start-3 sm:pt-0 sm:pl-0 sm:text-2xl">One line to remember. Then the next lesson.</span>
           </li>
         </ol>
+        {firstLessonUrl && (
+          <a class={cn(buttonVariants({ variant: "outline" }), "group w-fit")} href={firstLessonUrl} data-reveal-item style="--i: 2">
+            Try lesson 1
+            <ArrowRight className="transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+          </a>
+        )}
       </div>
     </section>
 
-    <!-- 03 Labs and Arena -->
+    <!-- Labs and Arena -->
     <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="play-title" data-reveal>
-      <SectionHead id="play-title" index="03" label="Labs · Arena" title="Go further. Then play." more="Bigger experiments to explore, and quick games for one or two." />
+      <header class={opener} data-reveal-item>
+        <h2 id="play-title" class={typeClass.heading}>Go further, then play</h2>
+        <p class={typeClass.lead}>Bigger experiments to explore, and quick games for one or two.</p>
+      </header>
       <div class="grid gap-4 lg:grid-cols-12">
         <article class="play-card group flex min-h-[24rem] flex-col justify-end gap-3 rounded-2xl bg-board p-6 text-board-foreground shadow-card transition-transform duration-200 ease-out hover:-translate-y-0.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:min-h-[28rem] sm:p-8 lg:col-span-7" data-reveal-item style="--i: 1">
           <svg class="play-card__art inset-x-0 top-0 h-[70%] w-full" viewBox="0 0 520 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -152,8 +158,8 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
             <polyline points="120,52 170,86 214,114 252,136 282,151 304,160 320,165 328,167" fill="none" stroke="#22bdf0" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" />
             {[[120, 52], [170, 86], [214, 114], [252, 136], [282, 151], [304, 160], [320, 165]].map(([x, y], i) => <circle cx={x} cy={y} r={4.2 - i * 0.35} fill="#22bdf0" fill-opacity={0.4 + i * 0.09} />)}
             <circle cx="330" cy="168" r="5.5" fill="#fff" />
-            <text x="342" y="196" font-family="var(--font-mono)" font-size="11" fill="#a9acd0">lower loss</text>
-            <text x="108" y="40" font-family="var(--font-mono)" font-size="11" fill="#a9acd0">start</text>
+            <text x="342" y="196" font-family="var(--font-text)" font-size="12" fill="#a9acd0">lower loss</text>
+            <text x="108" y="40" font-family="var(--font-text)" font-size="12" fill="#a9acd0">start</text>
           </svg>
           <span class="inline-flex size-11 items-center justify-center rounded-xl bg-white/10 text-[#7ad8f7]" aria-hidden="true"><FlaskConical className="size-5" strokeWidth={1.75} /></span>
           <h3 class="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl"><a class="text-board-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href="/labs/">Labs</a></h3>
@@ -168,7 +174,7 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
               <rect x="14" y="34" width="80" height="6" rx="3" fill="var(--border)" />
               <rect x="14" y="48" width="64" height="6" rx="3" fill="var(--border)" />
               <rect x="14" y="104" width="84" height="30" rx="8" fill="var(--tools-wash)" />
-              <text x="56" y="124" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--tools-ink)">+20 XP</text>
+              <text x="56" y="124" text-anchor="middle" font-family="var(--font-text)" font-size="13" font-weight="700" fill="var(--tools-ink)">+20 XP</text>
             </g>
             <g transform="translate(186 52) rotate(7)">
               <rect width="112" height="150" rx="14" fill="var(--card)" stroke="var(--border-strong)" />
@@ -176,7 +182,7 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
               <rect x="14" y="34" width="80" height="6" rx="3" fill="var(--border)" />
               <rect x="14" y="48" width="54" height="6" rx="3" fill="var(--border)" />
               <rect x="14" y="104" width="84" height="30" rx="8" fill="var(--ethics-wash)" />
-              <text x="56" y="124" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ethics-ink)">your call</text>
+              <text x="56" y="124" text-anchor="middle" font-family="var(--font-text)" font-size="13" font-weight="700" fill="var(--ethics-ink)">your call</text>
             </g>
             <g transform="translate(201 128)">
               <circle r="21" fill="var(--foreground)" />
@@ -191,20 +197,23 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
       </div>
     </section>
 
-    <!-- 04 Progress -->
+    <!-- Progress -->
     <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="rewards-title" data-reveal>
-      <SectionHead id="rewards-title" index="04" label="Progress" title="Earn it as you go." more="First-try answers earn XP. Each part fills its ring." />
+      <header class={opener} data-reveal-item>
+        <h2 id="rewards-title" class={typeClass.heading}>Earn it as you go</h2>
+        <p class={typeClass.lead}>First-try answers earn XP. Each part fills its ring.</p>
+      </header>
       <div class="grid gap-4 lg:grid-cols-12">
         <div class="lg:col-span-7" data-reveal-item style="--i: 1"><RewardsPreview client:idle lessons={siteLessons} /></div>
         <div class="home-warmup lg:col-span-5" data-reveal-item style="--i: 2"><HomeWarmup client:visible /></div>
       </div>
     </section>
 
-    <!-- 05 Proof: one statement -->
-    <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="proof-title" data-reveal>
-      <SectionHead id="proof-title" index="05" label="Proof" title="Made to be checked." />
+    <!-- Proof: one statement -->
+    <section aria-labelledby="proof-title" data-reveal>
+      <h2 id="proof-title" class="sr-only">Made to be checked</h2>
       <div class="grid gap-8 lg:grid-cols-12">
-        <p class="font-display text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-5xl sm:leading-[1.08] lg:col-span-10 lg:col-start-4" data-reveal-item style="--i: 1">
+        <p class="font-display text-[clamp(1.75rem,2.2vw_+_1.2rem,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-foreground lg:col-span-11" data-reveal-item style="--i: 1">
           <a class="proof-num" href="/references/" data-section="fundamentals"><span class="tabular-nums">{checkedSources}</span> sources</a>, each opened and checked.{" "}
           <a class="proof-num" href="/about/" data-section="tools"><span class="tabular-nums">0</span> live AI calls</a>: demos run real math in your browser.{" "}
           <a class="proof-num" href="/about/" data-section="ethics"><span class="tabular-nums">{lessonTotal}</span> lessons</a> written by students, with an AI tool editing the wording.
@@ -218,7 +227,7 @@ const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
       <div class="grid gap-8 lg:grid-cols-12 lg:items-end" data-reveal-item>
         <div class="flex flex-col gap-5 lg:col-span-7">
           <Logo markOnly class="[&_.logo-mark]:size-12" />
-          <h2 id="close-title" class="font-display text-5xl leading-[0.95] font-bold tracking-[-0.05em] text-board-foreground sm:text-7xl">Show your work.</h2>
+          <h2 id="close-title" class="font-display text-[clamp(3rem,3.6vw_+_2.2rem,4.5rem)] leading-[0.95] font-bold tracking-[-0.05em] text-board-foreground">Show your work.</h2>
         </div>
         <div class="flex flex-col gap-5 lg:col-span-5 lg:pb-2">
           <p class="text-lg leading-relaxed text-board-muted">Open lesson 1 and see how a model really picks its next word.</p>

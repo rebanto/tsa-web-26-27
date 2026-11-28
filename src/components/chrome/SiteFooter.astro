@@ -5,15 +5,15 @@
  * switch.
  */
 import { SiteFooterControls } from "./SiteChrome";
-import { LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE } from "./nav";
+import { COURSES_LABEL, LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE } from "./nav";
 import Logo from "./Logo.astro";
 
 const columns = [
-  { title: "Learn", places: LEARN_PLACES },
+  { title: COURSES_LABEL, places: LEARN_PLACES },
   { title: "Play", places: [...PLAY_PLACES, { href: "/puzzles/", label: "Puzzles" }, { href: "/bench/", label: "Bench" }, PROFILE_PLACE] },
   { title: "Site", places: MORE_PLACES },
 ];
-const link = "inline-flex items-center gap-2 text-sm text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground";
+const link = "inline-flex items-center text-sm text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground";
 ---
 
 <footer class="site-footer relative mt-20 border-t border-border pb-[var(--tab-bar-h)] min-[900px]:mt-28" data-ui>
@@ -32,11 +32,8 @@ const link = "inline-flex items-center gap-2 text-sm text-muted-foreground no-un
           <p class="text-sm font-semibold text-foreground">{title}</p>
           <ul class="flex flex-col gap-2.5">
             {places.map((place) => (
-              <li data-section={place.section}>
-                <a class={link} href={place.href}>
-                  {place.section && <span class="size-1.5 rounded-full bg-section" aria-hidden="true" />}
-                  {place.label}
-                </a>
+              <li>
+                <a class={link} href={place.href}>{place.label}</a>
               </li>
             ))}
           </ul>

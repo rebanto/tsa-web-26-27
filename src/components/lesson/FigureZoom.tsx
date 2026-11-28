@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 
 /** Enlarge the same figure so its controls and their state stay mounted. */
-export function FigureZoom({ label, number, children }: { label: string; number: string; children: ReactNode }) {
+export function FigureZoom({ label, children }: { label: string; /** Kept for callers; captions no longer print "Fig. N". */ number?: string; children: ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const frame = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -30,7 +30,7 @@ export function FigureZoom({ label, number, children }: { label: string; number:
       <figure className="figure lesson__figure" aria-labelledby="lesson-figure-caption">
         {children}
         <figcaption className="figure-zoom__toolbar">
-          <span className="caption" id="lesson-figure-caption"><span className="caption__num">{number}</span> · {label}</span>
+          <span className="caption" id="lesson-figure-caption">{label}</span>
           <button ref={toggle} type="button" className="button" aria-expanded={expanded} onClick={() => setModal(!expanded)}>
             {expanded ? "Close enlarged figure" : "Enlarge figure"}
           </button>
