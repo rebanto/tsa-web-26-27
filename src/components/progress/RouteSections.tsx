@@ -69,7 +69,7 @@ export function RouteSections<L extends RouteLesson>({ parts }: { parts: RoutePa
               <span
                 className={cn(
                   "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums",
-                  done ? "bg-reward text-white dark:text-black" : next ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                  done ? "bg-reward text-white dark:text-black" : next ? "bg-highlight text-highlight-foreground" : "bg-muted text-muted-foreground",
                 )}
                 aria-hidden="true"
               >

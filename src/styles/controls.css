@@ -72,22 +72,22 @@
   border-radius: var(--radius-2);
 }
 
-/* Primary: solid accent. One per view. */
+/* Primary: the highlighter fill with dark ink. One per view. */
 .button--primary,
 .button[data-variant="primary"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--highlight);
+  border-color: var(--highlight);
+  color: var(--highlight-foreground);
 }
 .button--primary:hover,
 .button[data-variant="primary"]:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
-  color: var(--accent-ink);
+  background: var(--highlight-strong);
+  border-color: var(--highlight-strong);
+  color: var(--highlight-foreground);
 }
 .button--primary:active,
 .button[data-variant="primary"]:active {
-  background: var(--accent-strong);
+  background: var(--highlight-strong);
 }
 
 /* Quiet: a text button. For secondary actions next to a primary one. */
@@ -237,9 +237,9 @@
 }
 .segmented > label:has(input:checked) {
   z-index: 1;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-ink);
+  border-color: var(--primary);
+  background: var(--highlight);
+  color: var(--highlight-foreground);
 }
 .segmented > label:has(input:focus-visible) {
   z-index: 2;

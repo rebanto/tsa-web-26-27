@@ -73,7 +73,7 @@ function Marker({ children, on }: { children: ReactNode; on?: boolean }) {
   return (
     <span aria-hidden="true" className={cn(
       "inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md border px-1 text-sm font-semibold tabular-nums",
-      on ? "border-primary bg-primary text-primary-foreground" : "border-border-strong text-muted-foreground",
+      on ? "border-primary bg-highlight text-highlight-foreground" : "border-border-strong text-muted-foreground",
     )}>{children}</span>
   );
 }

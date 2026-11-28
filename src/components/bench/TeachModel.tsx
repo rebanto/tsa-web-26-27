@@ -141,7 +141,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
             {i > 0 && <span aria-hidden="true" className="h-px w-6 bg-border-strong" />}
             <span aria-hidden="true" className={cn(
               "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
-              step.done ? "bg-reward-wash text-reward-ink" : stage === step.id ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+              step.done ? "bg-reward-wash text-reward-ink" : stage === step.id ? "bg-highlight text-highlight-foreground" : "bg-muted text-foreground",
             )}>{step.done ? "✓" : i + 1}</span>
             {step.name}
             {step.done && <span className="sr-only"> (done)</span>}

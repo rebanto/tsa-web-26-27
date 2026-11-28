@@ -19,7 +19,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-strong",
+        default: "bg-highlight text-highlight-foreground hover:bg-highlight-strong disabled:bg-transparent disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-[inset_0_0_0_1px_var(--border-strong)] aria-disabled:bg-transparent aria-disabled:text-muted-foreground aria-disabled:opacity-100 aria-disabled:shadow-[inset_0_0_0_1px_var(--border-strong)]",
         outline: "border border-border-strong bg-card text-foreground hover:bg-accent",
         secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
         ghost: "text-foreground hover:bg-accent",
