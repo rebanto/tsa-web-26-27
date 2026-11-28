@@ -37,7 +37,7 @@ Palette (2026-11-27): **Studio White & Highlighter** in light, **Pitch Black & P
 | Accent ink | `text-primary` / `border-primary` | #785a00 | #ffe135 | links, accent text, selected borders, focus ring |
 | Highlighter | `bg-highlight` + `text-highlight-foreground` | #fde047 / #0f172a | #ffe135 / #050505 | the one filled button, "Up next", the next-up marker |
 | Accent wash | `bg-primary-wash` | #fef9c3 | #28240c | selected rows and chips, text selection |
-| Chart series | `--viz` / `--viz-wash` | #2f5da8 / #eaf0fa | #8fb0f0 / #151c2b | chart lines, plotted regions, heat cells. Never for UI |
+| Chart series | `--viz` / `--viz-wash` | #2f5da8 / #eaf0fa | #8fb0f0 / #171b22 | chart lines, plotted regions, heat cells. Never for UI |
 | Reward | `bg-reward` | #3f7a53 | #6ec28b | progress fills, done marks. Earned progress only |
 | Reward text | `text-reward-ink` on `bg-reward-wash` | #36694a / #e5f1e9 | #6ec28b / #14201a | XP, "Done", badges |
 | Status | `text-ok` `text-bad` `text-unsure` (+ `-wash`) | #36694a · #b23a2b · #9c4a00 | #6ec28b · #f28b7d · #f5a35c | answer results only, always with ✓ ✗ ~ |
