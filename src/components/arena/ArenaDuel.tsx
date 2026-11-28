@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import { ArrowRight, Bot, Check, Dice5, Gauge, MessageSquareQuote, Minus, Plus, RotateCcw, SearchCheck, Smartphone, Swords, Trophy, Type, User, Users } from "lucide-react";
 import { buildGame, guessChance, isRight, KIND_NAME, pct, SURE_TOLERANCE, type ChoiceRound, type DuelKind, type DuelPool, type DuelRound, type SureRound } from "../../core/arena/duel";
 import { ARENA_KEYS, chanceAtLeast, expectedScore, readJson, writeJson } from "../../core/arena/shared";
+import type { Section } from "../../core/contracts/vocab";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
 import { KindChip, ModelText, PlayerMark, RecordedTag, SourceLink } from "./parts";
@@ -23,6 +24,14 @@ const KIND_ICON: Record<DuelKind, ReactNode> = {
   "which-prompt": <MessageSquareQuote aria-hidden="true" />,
   "spot-mistake": <SearchCheck aria-hidden="true" />,
   "human-or-ai": <Users aria-hidden="true" />,
+};
+
+const KIND_SECTION: Record<DuelKind, Section> = {
+  "next-token": "fundamentals",
+  "how-sure": "fundamentals",
+  "which-prompt": "tools",
+  "spot-mistake": "tools",
+  "human-or-ai": "ethics",
 };
 
 const DEFAULT_NAMES = ["Judge A", "Judge B"] as const;
@@ -46,7 +55,7 @@ function Scoreboard({ names, scores, active, mode, bump }: { names: string[]; sc
           <PlayerMark who={who} />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{names[who]}</span>
           <span className="relative">
-            <span key={bump[who]} className={cn("inline-block text-2xl font-bold tabular-nums text-foreground", bump[who]! > 0 && "arena-bump")}>{scores[who]}</span>
+            <span key={bump[who]} className={cn("inline-block font-display text-2xl font-bold tabular-nums text-foreground", bump[who]! > 0 && "arena-bump")}>{scores[who]}</span>
             {bump[who]! > 0 && <span key={`p${bump[who]}`} aria-hidden="true" className="arena-plus absolute -top-3 left-1/2 -translate-x-1/2 text-sm font-bold text-reward-ink">+1</span>}
           </span>
           <span className="sr-only">{scores[who]} {scores[who] === 1 ? "point" : "points"}</span>
@@ -168,7 +177,7 @@ function SureInput({ round, onLock, who, names }: { round: SureRound; onLock: (v
       <div className="flex flex-col gap-3 rounded-2xl bg-card p-5 shadow-card">
         <label htmlFor="duel-sure" className="flex items-end justify-between gap-3">
           <span className="text-sm font-semibold text-foreground">Your guess</span>
-          <output htmlFor="duel-sure" className="text-5xl font-bold tracking-[-0.03em] tabular-nums text-foreground">{value}<span className="text-2xl text-muted-foreground">%</span></output>
+          <output htmlFor="duel-sure" className="font-display text-5xl font-bold tracking-[-0.03em] tabular-nums text-foreground">{value}<span className="text-2xl text-muted-foreground">%</span></output>
         </label>
         <input id="duel-sure" type="range" min={0} max={100} step={1} value={value}
           onChange={(e) => set(Number(e.target.value))}
@@ -194,7 +203,7 @@ function SureReveal({ round, picks, mode, names }: { round: SureRound; picks: Pi
     <div className="flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card">
       <p className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-semibold text-foreground">The model gave “{round.token}”</span>
-        <span className="arena-enter text-4xl font-bold tracking-[-0.03em] tabular-nums text-foreground">{pct(round.p)}</span>
+        <span className="arena-enter font-display text-4xl font-bold tracking-[-0.03em] tabular-nums text-foreground">{pct(round.p)}</span>
       </p>
       <div className="relative mx-3 h-16" aria-hidden="true">
         <span className="absolute inset-x-0 top-7 h-2 rounded-full bg-muted" />
@@ -244,7 +253,12 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
   const shown = names.map((n, i) => n.trim() || DEFAULT_NAMES[i]!);
   const round = game[index];
   const roundPicks = picks[index] ?? [null, null];
-  const scores = ([0, 1] as const).map((w) => game.reduce((sum, r, i) => sum + (picks[i]?.[w] != null && isRight(r, picks[i]![w]!) ? 1 : 0), 0));
+  // Both judges must lock in before the scoreboard can reveal this round.
+  const revealedCount = index + (phase === "reveal" || phase === "end" ? 1 : 0);
+  const scores = ([0, 1] as const).map((w) => game.slice(0, revealedCount).reduce((sum, r, i) => {
+    const pick = picks[i]?.[w];
+    return sum + Number(pick != null && isRight(r, pick));
+  }, 0));
 
   // Each new screen moves focus to its heading and scrolls the game into view.
   useEffect(() => {
@@ -350,7 +364,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
         ) : (
           <div className="flex items-center gap-4 rounded-xl bg-card p-4 shadow-card">
             <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted"><Dice5 className="size-6 text-foreground" aria-hidden="true" /></span>
-            <p className="text-[0.9375rem] text-foreground">Play the same six rounds. At the end, we work out exactly how often random guessing would beat you.
+            <p className="text-[0.9375rem] text-foreground">Play six rounds and see how often random guesses would tie or beat your score.
               {best !== null && <span className="mt-1 block text-sm text-muted-foreground">Your best on this device: {best} of 6.</span>}
             </p>
           </div>
@@ -381,17 +395,16 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
     const chances = game.map(guessChance);
     const luck = chanceAtLeast(chances, a);
     return (
-      <div data-ui ref={top} className="flex scroll-mt-24 flex-col gap-6">
-        <section className="arena-enter relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl bg-card px-5 py-8 text-center shadow-card sm:py-10" aria-labelledby="duel-end">
-          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-primary-wash to-transparent" />
-          <span className="arena-bump relative inline-flex size-16 items-center justify-center rounded-2xl bg-reward-wash text-reward-ink">
-            <Trophy className="size-8" aria-hidden="true" />
+      <div data-ui ref={top} className="flex flex-col gap-6">
+        <section className="arena-enter flex flex-col items-start gap-4 rounded-2xl bg-card px-5 py-7 shadow-card sm:p-8" aria-labelledby="duel-end">
+          <span className={cn("arena-bump inline-flex size-14 items-center justify-center rounded-xl", winner === null ? "bg-muted text-foreground" : "bg-reward-wash text-reward-ink")}>
+            {mode === "solo" ? <Dice5 className="size-7" aria-hidden="true" /> : <Trophy className="size-7" aria-hidden="true" />}
           </span>
           <h2 id="duel-end" ref={heading} tabIndex={-1} className="relative text-3xl font-bold tracking-[-0.025em] text-balance text-foreground outline-none sm:text-4xl">
             {mode === "solo" ? `${a} of ${game.length}` : winner === null ? "It's a draw" : `${shown[winner]} wins`}
           </h2>
           {mode === "duo" ? (
-            <p className="relative flex items-center gap-4 text-4xl font-bold tabular-nums text-foreground">
+            <p className="flex items-center gap-4 font-display text-4xl font-bold tabular-nums text-foreground">
               <span className="flex items-center gap-2"><PlayerMark who={0} />{a}</span>
               <span className="text-xl text-muted-foreground" aria-hidden="true">–</span>
               <span className="flex items-center gap-2">{b}<PlayerMark who={1} /></span>
@@ -400,11 +413,11 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
           ) : (
             <div className="relative grid w-full max-w-md grid-cols-2 gap-3 text-left">
               <div className="rounded-xl bg-muted p-4">
-                <p className="text-3xl font-bold tabular-nums text-foreground">{expectedScore(chances).toFixed(1)}</p>
+                <p className="font-display text-3xl font-bold tabular-nums text-foreground">{expectedScore(chances).toFixed(1)}</p>
                 <p className="text-sm text-muted-foreground">what random guessing averages</p>
               </div>
               <div className="rounded-xl bg-muted p-4">
-                <p className="text-3xl font-bold tabular-nums text-foreground">{luck < 0.001 ? "<0.1" : (luck * 100).toFixed(luck < 0.1 ? 1 : 0)}%</p>
+                <p className="font-display text-3xl font-bold tabular-nums text-foreground">{luck < 0.001 ? "<0.1" : (luck * 100).toFixed(luck < 0.1 ? 1 : 0)}%</p>
                 <p className="text-sm text-muted-foreground">chance a guesser scores {a} or more</p>
               </div>
             </div>
@@ -449,7 +462,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
   const other: Who = current === 0 ? 1 : 0;
 
   return (
-    <div data-ui ref={top} className="flex scroll-mt-24 flex-col gap-5">
+    <div data-ui ref={top} className="flex flex-col gap-5">
       <Scoreboard names={shown} scores={scores} active={phase === "turn" || phase === "pass" ? (phase === "pass" ? other : current) : null} mode={mode} bump={bump} />
 
       <div className="flex items-center gap-2" aria-hidden="true">
@@ -474,7 +487,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
       ) : (
         <section key={`${index}-${current}-${phase}`} className="arena-enter flex flex-col gap-5" aria-labelledby="duel-q">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <KindChip icon={KIND_ICON[round.kind]}>Round {index + 1} of {game.length} · {KIND_NAME[round.kind]}</KindChip>
+            <KindChip icon={KIND_ICON[round.kind]} section={KIND_SECTION[round.kind]}>Round {index + 1} of {game.length} · {KIND_NAME[round.kind]}</KindChip>
             {mode === "duo" && !revealed && (
               <span className="flex items-center gap-2 text-sm font-semibold text-foreground"><PlayerMark who={current} size="sm" />{shown[current]}'s turn</span>
             )}
@@ -497,11 +510,11 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
             <div className="arena-enter flex flex-col gap-4">
               <div className="flex flex-col gap-1.5 rounded-xl bg-muted p-4">
                 <p className="text-[0.9375rem] leading-relaxed text-foreground">{round.why}</p>
-                {round.kind === "human-or-ai" && round.rec && <RecordedTag rec={round.rec} />}
+                {(round.kind === "next-token" || round.kind === "human-or-ai") && round.rec && <RecordedTag rec={round.rec} />}
                 {round.sourceId && <p className="text-sm"><SourceLink id={round.sourceId} /></p>}
               </div>
               <Button size="lg" className="w-full sm:w-fit" onClick={next}>
-                {index + 1 < game.length ? "Next round" : "See the winner"} <ArrowRight aria-hidden="true" />
+                {index + 1 < game.length ? "Next round" : mode === "solo" ? "See your odds" : "See the winner"} <ArrowRight aria-hidden="true" />
               </Button>
             </div>
           )}

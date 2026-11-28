@@ -242,7 +242,7 @@ const STUDY_BUDDY = ["t5-leaky-normal", "t5-leaky-direct", "t5-leaky-teacher", "
 
 const WHICH_PROMPT: PromptSpec[] = [
   { id: "wp-coach", reply: "t2-coach-turn-1", options: [...ALGEBRA, "t2-coach-turn-1"], why: "Only one prompt said “Do not give the solution yet.” The reply asks a question and stops." },
-  { id: "wp-weak", reply: "t2-algebra-weak", options: ALGEBRA, why: "This reply shows steps but has no check and no reasons. Only the shortest prompt asked for neither." },
+  { id: "wp-weak", reply: "t2-algebra-weak", options: ALGEBRA, why: "The reply shows the steps and skips the substitution check. Only the shortest prompt left the check out." },
   { id: "wp-shortcut", reply: "t2-shortcut-turn-1", options: ALGEBRA, why: "It checks by substitution but never says why a step is allowed. The longest prompt asked for reasons too." },
   {
     id: "wp-teacher", reply: "t5-leaky-teacher", options: STUDY_BUDDY,

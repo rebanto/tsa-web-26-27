@@ -120,7 +120,8 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
   useEffect(() => {
     if (focusScore.current) {
       focusScore.current = false;
-      scoreRef.current?.focus();
+      scoreRef.current?.focus({ preventScroll: true });
+      scoreRef.current?.scrollIntoView({ block: "nearest" });
     }
   }, [tests.length]);
 
@@ -216,8 +217,8 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
 
           {stage === "fix" && (
             <form className="flex flex-col gap-2" onSubmit={(event) => event.preventDefault()}>
-              <label htmlFor="bn-own-input" className={fieldClass.label}>Or write your own review</label>
-              <input id="bn-own-input" className={fieldClass.input} type="text" maxLength={MAX_OWN} value={own}
+              <label htmlFor="bn-own-input" className={`${fieldClass.label} flex min-h-6 items-center`}>Or write your own review</label>
+              <input id="bn-own-input" className={`${fieldClass.input} min-h-11`} type="text" maxLength={MAX_OWN} value={own}
                 placeholder="The salad was fresh" onChange={(e) => setOwn(e.target.value)} autoComplete="off" />
               <div className="grid grid-cols-2 gap-2" role="group" aria-label="Add your review as">
                 {(["pos", "neg"] as const).map((chosen) => (

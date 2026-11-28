@@ -42,7 +42,7 @@ const counts = Object.fromEntries(Object.entries(pool).map(([kind, rounds]) => [
       </Accordion>
       <Accordion title="Scoring and the odds">
         <p>Each round is worth 1 point. On "How sure?" rounds, a guess within {SURE_TOLERANCE} percentage points of the recorded probability scores.</p>
-        <p>Solo mode compares you with random guessing. A guess is right 1 time in 2, 3 or 4, depending on the options. On "How sure?" it's the share of whole-number guesses from 0 to 100 that land in range. The game adds up those chances exactly to find how often a guesser would match your score.</p>
+        <p>Solo mode compares you with random guessing. On each round, the guesser picks independently and gives every option the same chance. On "How sure?" the options are the whole numbers from 0 to 100. We combine the chances of getting each round right to find how often a guesser would tie or beat your score.</p>
         <p>The games give no XP. Solo keeps your best score on this device only.</p>
       </Accordion>
       <Accordion title="Every recording in the game">

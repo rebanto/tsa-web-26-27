@@ -183,12 +183,11 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
   const leans = CARDS.map((c) => c.axis.poles[c.options[picks[c.id] ?? 0]!.pole]);
   return (
     <div className="flex flex-col gap-8">
-      <section className="arena-enter relative overflow-hidden rounded-2xl bg-card px-5 py-7 shadow-card sm:px-8" aria-labelledby="mm-profile">
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-primary-wash to-transparent" />
-        <div className="relative flex flex-col gap-4">
+      <section className="arena-enter border-t border-foreground/85 py-5 sm:py-7" aria-labelledby="mm-profile">
+        <div className="flex flex-col gap-4">
           <h2 id="mm-profile" ref={heading} tabIndex={-1} className="text-3xl font-bold tracking-[-0.025em] text-foreground outline-none">Your profile</h2>
           <p className="max-w-[36rem] text-lg text-muted-foreground">
-            On the car cards, you sided with the study's overall preference <strong className="font-bold text-foreground tabular-nums">{agree} of {answered}</strong> times. Disagreeing isn't wrong. It's a different rule.
+            You spared the group the study favored on <strong className="font-display font-bold text-foreground tabular-nums">{agree} of {answered}</strong> car cards. The study surveyed people who chose to take part online.
           </p>
           <ul className="arena-stagger flex flex-wrap gap-2" aria-label="Your leanings">
             {leans.map((lean, i) => (
@@ -202,7 +201,7 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
 
       <section className="flex flex-col gap-4" aria-labelledby="mm-car">
         <div className="flex flex-col gap-1">
-          <h3 id="mm-car" className="text-xl font-bold tracking-[-0.015em] text-foreground">Your car rules vs. the Moral Machine study</h3>
+          <h3 id="mm-car" className="text-xl font-bold tracking-[-0.015em] text-foreground">Who you spared and who the study favored</h3>
           <p className="text-sm text-muted-foreground">
             Awad and colleagues collected {STUDY.decisions} decisions from {STUDY.places} countries and territories online, from about {STUDY.participants} people. <SourceLink id="awad-2018-moral-machine">Read the paper</SourceLink>
           </p>
@@ -218,7 +217,7 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
               <li key={card.id} className="flex flex-col gap-3 rounded-xl bg-card p-5 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="font-semibold text-foreground">{card.axis.name}</h4>
-                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", same ? "bg-primary-wash text-primary" : "bg-muted text-muted-foreground")}>{same ? "Same as the study" : "Different"}</span>
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", same ? "bg-primary-wash text-primary" : "bg-muted text-muted-foreground")}>{same ? "Same group" : "Different group"}</span>
                 </div>
                 <PoleTrack poles={card.axis.poles} you={mine.pole} study={crowd.pole} />
                 <p className="text-sm text-foreground"><span className="font-semibold">Your rule:</span> {mine.rule}</p>
@@ -244,7 +243,7 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
       <section className="flex flex-col gap-4" aria-labelledby="mm-rest">
         <div className="flex flex-col gap-1">
           <h3 id="mm-rest" className="text-xl font-bold tracking-[-0.015em] text-foreground">Your other rules</h3>
-          <p className="text-sm text-muted-foreground">No big survey covers these, so we show what one checked source says, or nothing at all.</p>
+          <p className="text-sm text-muted-foreground">Read what Facebook reported about reviewing posts and what the U.S. Department of Justice says about hiring tests.</p>
         </div>
         <ul className="flex flex-col gap-3">
           {rest.map((card) => {
@@ -257,7 +256,6 @@ function Profile({ picks, onAgain, heading }: { picks: Picks; onAgain: () => voi
                 {card.compare.kind === "source" ? (
                   <p className="text-sm text-muted-foreground">
                     {card.compare.says}{" "}
-                    {card.compare.pole !== undefined && <span className="font-semibold text-foreground">{card.compare.pole === mine.pole ? "Your rule matches it." : "Your rule differs."} </span>}
                     <SourceLink id={card.compare.sourceId} />
                   </p>
                 ) : card.compare.kind === "none" ? (
@@ -314,7 +312,7 @@ export function MoralMachine() {
   if (phase === "intro") {
     const domains = [...new Set(CARDS.map((c) => c.domain))];
     return (
-      <div data-ui className="flex flex-col gap-6">
+      <div data-ui data-section="ethics" className="flex flex-col gap-6">
         <div className="relative overflow-hidden rounded-2xl bg-card p-3 shadow-card sm:grid sm:grid-cols-[1.1fr_1fr] sm:items-center sm:gap-6 sm:p-6">
           <CarSceneArt scene={CARDS[0]!.scene as CarScene} className="max-w-md" />
           <div className="flex flex-col gap-4 p-3 sm:p-0">
@@ -331,7 +329,7 @@ export function MoralMachine() {
   }
 
   return (
-    <div data-ui ref={top} className="flex scroll-mt-24 flex-col gap-5">
+    <div data-ui data-section="ethics" ref={top} className="flex flex-col gap-5">
       <ol className="flex items-center gap-1.5" aria-label="Progress">
         {CARDS.map((c, i) => (
           <li key={c.id} className={cn("h-1.5 flex-1 rounded-full transition-colors duration-200", phase === "done" || i < index ? "bg-foreground" : i === index ? "bg-primary" : "bg-muted")}>
@@ -349,12 +347,12 @@ export function MoralMachine() {
             <span className="text-sm tabular-nums text-muted-foreground">{index + 1} of {CARDS.length}</span>
           </div>
           <h2 id="mm-q" ref={heading} tabIndex={-1} className="text-2xl font-bold tracking-[-0.02em] text-balance text-foreground outline-none sm:text-3xl">{card.question}</h2>
-          <div className="grid gap-4 md:grid-cols-[1.15fr_1fr] md:items-start">
-            <div className="flex flex-col gap-3">
+          <div className="grid gap-4 md:grid-cols-12 md:items-start">
+            <div className="flex flex-col gap-3 md:col-span-7">
               <SceneArt card={card} focus={focus} />
               <p className="text-[0.9375rem] text-muted-foreground">{card.setup}</p>
             </div>
-            <div className="flex flex-col gap-3" role="group" aria-label="Your choice">
+            <div className="flex flex-col gap-3 md:col-span-5" role="group" aria-label="Your choice">
               {card.options.map((option, i) => (
                 <button
                   key={option.label}

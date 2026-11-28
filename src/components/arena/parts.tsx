@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { RecLabel } from "../../core/arena/shared";
+import type { Section } from "../../core/contracts/vocab";
 import { aiOutline } from "../puzzles/fields";
 
 /** "Recorded from <model> on <date>": every model reply carries it. The page lists the full ProvenanceCards under #recordings. */
@@ -57,9 +58,9 @@ export function SourceLink({ id, children = "Source" }: { id: string; children?:
 }
 
 /** A small uppercase-free kicker chip with an icon: the round or card kind. */
-export function KindChip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+export function KindChip({ icon, children, section }: { icon: ReactNode; children: ReactNode; section?: Section }) {
   return (
-    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm font-semibold text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground">
+    <span data-section={section} className="inline-flex w-fit items-center gap-1.5 rounded-full bg-section-wash px-3 py-1 text-sm font-semibold text-section-ink [&_svg]:size-4">
       {icon}
       {children}
     </span>

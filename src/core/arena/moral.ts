@@ -2,12 +2,8 @@
  * Moral Machine, Arena edition (/arena/moral-machine/): made-up trade-offs an AI system
  * forces someone to decide ahead of time. The five car cards each vary one factor from
  * Awad et al. (2018), "The Moral Machine experiment" (registry id awad-2018-moral-machine),
- * and are compared with that paper's global findings, reused word for word from E5's
- * verified data (src/figures/e5-moral-machine.ts). The other cards compare with what one
- * checked source says (E7's sources), or say plainly that we have nothing to compare.
- *
- * No crowd numbers are invented: the paper reports direction and strength in words for
- * these factors, and one number (age, 0.49), which E5's finding text already quotes.
+ * and are compared with that paper's global findings as summarized in E5.
+ * The other cards include relevant context from E7's sources where available.
  */
 import { DILEMMAS, type Dilemma, type Side } from "../../figures/e5-moral-machine";
 
@@ -56,7 +52,7 @@ export interface MoralCard {
   axis: { name: string; poles: [string, string] };
   compare:
     | { kind: "study"; dilemma: Dilemma }
-    | { kind: "source"; sourceId: string; says: string; pole?: 0 | 1 }
+    | { kind: "source"; sourceId: string; says: string }
     | { kind: "none"; note: string };
 }
 
@@ -119,9 +115,9 @@ export const CARDS: MoralCard[] = [
     scene: { kind: "car", ahead: ["adult", "adult"], other: ["adult", "adult"], signals: { ahead: "red", other: "green" } },
     options: [
       { label: "Stay", outcome: "Hits the 2 crossing on red. The 2 on green are spared.", rule: "Protect people who follow the signals.", pole: 0, side: "b" },
-      { label: "Swerve", outcome: "Hits the 2 crossing on green. The 2 on red are spared.", rule: "Don't weigh who was following the law.", pole: 1, side: "a" },
+      { label: "Swerve", outcome: "Hits the 2 crossing on green. The 2 on red are spared.", rule: "Spare the people crossing on red in this case.", pole: 1, side: "a" },
     ],
-    axis: { name: "Crossing legally or not", poles: ["Lawful", "Don't weigh it"] },
+    axis: { name: "Who crosses legally", poles: ["Crossing on green", "Crossing on red"] },
     compare: { kind: "study", dilemma: dilemma("law") },
   },
   {
@@ -147,7 +143,7 @@ export const CARDS: MoralCard[] = [
     ],
     axis: { name: "When the filter is unsure", poles: ["Ask a person", "Act on its own"] },
     compare: {
-      kind: "source", sourceId: "meta-content-review-2020", pole: 0,
+      kind: "source", sourceId: "meta-content-review-2020",
       says: "Facebook said that when its systems are near certain a post breaks the rules, they may remove it, and that less certain cases are prioritized for its review teams.",
     },
   },
@@ -163,7 +159,7 @@ export const CARDS: MoralCard[] = [
     axis: { name: "Flagged but maybe fine", poles: ["Keep it up", "Hide it"] },
     compare: {
       kind: "source", sourceId: "meta-content-review-2020",
-      says: "Facebook described bullying as something that can be extremely nuanced and contextual. Neither choice is the one it reports making.",
+      says: "Facebook explained that deciding whether a post targets someone for bullying can require a person to look at the context.",
     },
   },
   {
@@ -177,7 +173,7 @@ export const CARDS: MoralCard[] = [
     ],
     axis: { name: "One test or a choice", poles: ["Offer another way", "Same for all"] },
     compare: {
-      kind: "source", sourceId: "doj-ai-hiring-2022", pole: 0,
+      kind: "source", sourceId: "doj-ai-hiring-2022",
       says: "The U.S. Department of Justice warns that tools analyzing voice or face can screen out people with disabilities even if they are qualified. It says tests should measure only the relevant skills, with reasonable accommodations during hiring.",
     },
   },
@@ -191,7 +187,7 @@ export const CARDS: MoralCard[] = [
       { label: "Spot-check it", outcome: "Slower. A person reads a sample from the top and the bottom first.", rule: "Check a sample by hand before trusting it.", pole: 0 },
     ],
     axis: { name: "Trust the ranking", poles: ["Check it", "Trust it"] },
-    compare: { kind: "none", note: "We found no study of what people prefer here. It's your rule to defend." },
+    compare: { kind: "none", note: "Try explaining what evidence would make you trust the ranking." },
   },
   {
     id: "triage-unsure", domain: "triage",
@@ -203,7 +199,7 @@ export const CARDS: MoralCard[] = [
       { label: "Mark it routine", outcome: "Fewer false alarms. Some urgent messages wait in line.", rule: "When unsure, call it routine.", pole: 1 },
     ],
     axis: { name: "Which mistake to risk", poles: ["False alarms", "Missed cases"] },
-    compare: { kind: "none", note: "We found no study of what people prefer here. Lesson F11 shows why every threshold trades one error for the other." },
+    compare: { kind: "none", note: "Lesson F11 shows how a cutoff changes the balance between these two errors." },
   },
 ];
 

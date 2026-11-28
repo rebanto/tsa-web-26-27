@@ -125,9 +125,16 @@ describe("Moral Machine cards", () => {
     }
   });
 
-  it("each option's rule is E5's rule for the same side", () => {
+  it("the crossing-signal comparison reflects which people are spared", () => {
+    const crossing = CARDS.find((c) => c.id === "car-law")!;
+    expect(crossing.options[0]).toMatchObject({ side: "b", pole: 0 });
+    expect(crossing.options[1]).toMatchObject({ side: "a", pole: 1 });
+    expect(crossing.axis.poles).toEqual(["Crossing on green", "Crossing on red"]);
+  });
+
+  it("the other car options use E5's rule for the same side", () => {
     for (const card of CARDS) {
-      if (card.compare.kind !== "study") continue;
+      if (card.compare.kind !== "study" || card.id === "car-law") continue;
       for (const option of card.options) expect(option.rule).toBe(card.compare.dilemma.rule[option.side!]);
     }
   });
