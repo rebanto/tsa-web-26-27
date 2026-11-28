@@ -153,6 +153,7 @@ All in `src/components/ui/` (plus `chrome/` and `lesson/`). React components for
 | **SectionHead** | `SectionHead.astro` | Full ink rule, mono index + label, two-tone display heading. One per major section of a long page. |
 | **Logo** | `chrome/Logo.astro` | The mark (inlined favicon.svg) + name in the display face. `markOnly` for the mark alone. |
 | **Section helpers** | `ui/section.ts` | `SECTION_ICON`, `SECTION_SHORT`, `sectionClass.tile/dot/chip`. |
+| **Game rules** | `ui/game-rules.tsx` (`HowToPlay`, `RulesButton`), `ui/RulesSheet.astro`, text in `core/game-rules.ts` | Every game: 3–5 numbered steps of 15 words or fewer, shown before play, and a small **Rules** button that reopens them in a sheet mid-game. |
 | Tabs, Sheet, Tooltip | Radix, islands only | As before. Static pages use `<dialog class="sheet">` + `src/scripts/sheet.ts`. |
 | Icons | `lucide-react` | 16px in text, 20px in cards, ~21px in the tab bar. Stroke 1.75–2. `aria-hidden`. No emoji. |
 

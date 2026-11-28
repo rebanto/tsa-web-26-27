@@ -6,10 +6,12 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowRight, Bot, Check, Dice5, Gauge, MessageSquareQuote, Minus, Plus, RotateCcw, SearchCheck, Smartphone, Swords, Trophy, Type, User, Users } from "lucide-react";
-import { buildGame, guessChance, isRight, KIND_NAME, pct, SURE_TOLERANCE, type ChoiceRound, type DuelKind, type DuelPool, type DuelRound, type SureRound } from "../../core/arena/duel";
+import { buildGame, GAME_SHAPE, guessChance, isRight, KIND_NAME, pct, SURE_TOLERANCE, type ChoiceRound, type DuelKind, type DuelPool, type DuelRound, type SureRound } from "../../core/arena/duel";
 import { ARENA_KEYS, chanceAtLeast, expectedScore, readJson, writeJson } from "../../core/arena/shared";
 import type { Section } from "../../core/contracts/vocab";
 import { Button } from "../ui/button";
+import { HowToPlay, RulesButton } from "../ui/game-rules";
+import { duelRules } from "../../core/game-rules";
 import { cn } from "@/lib/utils";
 import { KindChip, ModelText, PlayerMark, RecordedTag, SourceLink } from "./parts";
 
@@ -250,6 +252,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const top = useRef<HTMLDivElement>(null);
 
+  const rules = duelRules(mode, { rounds: GAME_SHAPE.length, tolerance: SURE_TOLERANCE });
   const shown = names.map((n, i) => n.trim() || DEFAULT_NAMES[i]!);
   const round = game[index];
   const roundPicks = picks[index] ?? [null, null];
@@ -320,6 +323,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (target?.closest("[role='dialog']")) return;
       const n = Number(event.key);
       if (Number.isInteger(n) && n >= 1 && n <= round.options.length) {
         event.preventDefault();
@@ -370,17 +374,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
           </div>
         )}
 
-        <ol className="grid gap-2 text-sm sm:grid-cols-3" aria-label="How a round works">
-          {(mode === "duo"
-            ? [[<PlayerMark key="a" who={0} size="sm" />, "Judge A answers in secret"], [<Smartphone key="p" className="size-5" aria-hidden="true" />, "Pass the phone"], [<PlayerMark key="b" who={1} size="sm" />, "Judge B answers, then reveal"]]
-            : [[<Type key="t" className="size-5" aria-hidden="true" />, "Predict what the model did"], [<Check key="c" className="size-5" aria-hidden="true" />, "See the real recording"], [<Dice5 key="d" className="size-5" aria-hidden="true" />, "Compare with pure luck"]]
-          ).map(([icon, text], i) => (
-            <li key={i} className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5 text-foreground">
-              <span className="inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground">{icon}</span>
-              {text}
-            </li>
-          ))}
-        </ol>
+        <HowToPlay rules={rules} />
 
         <Button size="lg" className="w-full sm:w-fit" onClick={start}>
           {mode === "duo" ? "Start the duel" : "Start solo"} <ArrowRight aria-hidden="true" />
@@ -463,6 +457,10 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
 
   return (
     <div data-ui ref={top} className="flex flex-col gap-5">
+      <div className="-mb-2 flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{mode === "duo" ? "Pass the phone after each answer." : "Solo: you against the odds."}</p>
+        <RulesButton rules={rules} />
+      </div>
       <Scoreboard names={shown} scores={scores} active={phase === "turn" || phase === "pass" ? (phase === "pass" ? other : current) : null} mode={mode} bump={bump} />
 
       <div className="flex items-center gap-2" aria-hidden="true">
@@ -479,7 +477,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
             <PlayerMark who={other} size="lg" className={other === 1 ? "border-background bg-foreground text-background" : ""} />
           </span>
           <h2 id="duel-pass" ref={heading} tabIndex={-1} className="text-3xl font-bold tracking-[-0.025em] text-balance outline-none">Pass the phone to {shown[other]}</h2>
-          <p className="max-w-xs text-[0.9375rem]">{shown[current]} locked in an answer. No peeking.</p>
+          <p className="max-w-xs text-[0.9375rem]">{shown[current]} has answered. Hand over the phone, then {shown[other]} taps the button. No peeking.</p>
           <Button size="lg" variant="outline" className="border-background bg-background text-foreground hover:bg-background/90" onClick={() => { setCurrent(other); setPhase("turn"); }}>
             I'm {shown[other]}. Show me
           </Button>
@@ -496,6 +494,13 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
             {revealed ? (mode === "solo" ? (isRight(round, roundPicks[0]!) ? "Right" : "Not this time") : "The reveal") : round.question}
           </h2>
           {revealed && <p className="-mt-3 text-[0.9375rem] text-muted-foreground">{round.question}</p>}
+          {mode === "duo" && !revealed && (
+            <p className="-mt-3 text-sm text-muted-foreground">
+              {current === firstOf(index)
+                ? `${shown[current]}: answer in secret, then pass the phone to ${shown[other]}.`
+                : `${shown[current]}: this is the last answer. Both picks are revealed next.`}
+            </p>
+          )}
 
           {round.kind === "how-sure" ? (
             revealed ? <SureReveal round={round} picks={roundPicks} mode={mode} names={shown} /> : <SureInput key={`${index}-${current}`} round={round} who={current} names={shown} onLock={answer} />
