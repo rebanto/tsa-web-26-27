@@ -1,12 +1,44 @@
 ---
 import type { ComponentProps } from "astro/types";
 import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
 import { F6KMeans } from "../../figures/F6KMeans";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: Props["worked"] = {
+  label: "Worked example: move a center in two directions",
+  rows: [
+    { label: "Given", html: "Three made-up points in one group: (1, 1), (3, 1), and (5, 4). The center starts at (1, 1)." },
+    { label: "Across", html: "Average the first coordinates: (1 + 3 + 5) ÷ 3 = 3." },
+    { label: "Up", html: "Average the second coordinates: (1 + 1 + 4) ÷ 3 = 2." },
+    { label: "So", html: "Move the center to (3, 2). The next assignment uses that new position.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "Two made-up points, (2, 7) and (6, 1), are assigned to one center. Where does it move?",
+  options: [
+    { label: "(4, 3)", feedback: "The horizontal average is 4. For the vertical average, divide 7 + 1 by 2." },
+    { label: "(4, 4)", feedback: "Average each coordinate on its own: (2 + 6) ÷ 2 = 4 and (7 + 1) ÷ 2 = 4.", correct: true },
+    { label: "(8, 8)", feedback: "Those are the coordinate totals. Divide each one by the number of points." },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="move a cluster center and explain what the finished groups mean" hook="Can bill and flipper lengths tell you which penguins belong together?">
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="move a cluster center and explain what the finished groups mean" hook="Can bill and flipper lengths tell you which penguins belong together?">
+  <StepDiagram slot="teach-visual" label="Choose the nearer center" viewBox="0 0 340 118"
+    desc="A point sits 2 units from center A and 5 units from center B, so it joins A."
+    captions={["Made-up points on a line. The dot joins A because 2 units is closer than 5."]}>
+    <path class="dg-line--part" d="M42 60h72" />
+    <path class="dg-line" d="M114 60h180" stroke-dasharray="4 4" />
+    <circle class="dg-box--part" cx="42" cy="60" r="7" />
+    <circle class="dg-ink-part" cx="114" cy="60" r="5" />
+    <circle class="dg-box" cx="294" cy="60" r="7" />
+    <text class="dg-label" x="42" y="93" text-anchor="middle">Center A</text>
+    <text class="dg-label" x="114" y="35" text-anchor="middle">Point</text>
+    <text class="dg-label" x="294" y="93" text-anchor="middle">Center B</text>
+    <text class="dg-small" x="78" y="49" text-anchor="middle">2</text>
+    <text class="dg-small" x="204" y="49" text-anchor="middle">5</text>
+  </StepDiagram>
   <Fragment set:html={await Astro.slots.render("default")} />
   <F6KMeans slot="figure" client:load lessonId={Astro.props.lesson.id} />
 </GuidedFundamentals>

@@ -1,14 +1,33 @@
 ---
 import type { ComponentProps } from "astro/types";
 import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
 import { F2ClassifierDemo } from "../../figures/F2ClassifierDemo";
 import F2WebisChart from "../../figures/F2WebisChart.astro";
 import "../../styles/classifier.css";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: Props["worked"] = {
+  label: "Worked example: score a headline with two measurements",
+  rows: [
+    { label: "Given", html: "Use the made-up headline “BIG match today!” with bias −2 and weights 1 for caps and 4 for exclamation marks." },
+    { label: "Measure", html: "The caps share is 1/3. The demo caps that share at 1/4 and divides by 1/4, giving 1. It divides the single exclamation mark by 4, giving 1/4." },
+    { label: "Score", html: "−2 + 1 × 1 + 4 × (1/4) = 0." },
+    { label: "So", html: "A score of 0 gives a clickbait chance of 50%. The filter counts scores of 0 or more as clickbait.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "Same made-up weights, new headline: “Big match today!” Which side is it on?",
+  options: [
+    { label: "Clickbait, with score 0", feedback: "Changing BIG to Big removes the caps contribution of 1." },
+    { label: "Normal, with score −1", feedback: "The caps input is 0. The score is −2 + 1 × 0 + 4 × (1/4) = −1.", correct: true },
+    { label: "Normal, with score −2", feedback: "The exclamation point still contributes 1, even though there are no all-caps words." },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="explain how examples shape a classifier and test it on fresh data" hook="What can a filter learn about clickbait from only two measurements?" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain how examples shape a classifier and test it on fresh data" hook="What can a filter learn about clickbait from only two measurements?" wideFigure>
+  <WorkedFlow slot="teach-visual" labels={["Measure", "Weight and add", "Compare to 0"]} caption="Use the caps share and exclamation count to compute one score. That score sets the side of the line." />
   <Fragment set:html={await Astro.slots.render("default")} />
   <Fragment slot="figure">
     <F2ClassifierDemo client:visible />

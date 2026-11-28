@@ -5,9 +5,26 @@ import { SupervisedDemo } from "../../figures/SupervisedDemo";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
 const { lesson } = Astro.props;
+const worked: Props["worked"] = {
+  label: "Worked example: compare the total cost of two lines",
+  rows: [
+    { label: "Given", html: "Two made-up seedling heights measured on different days are 4 cm and 8 cm. Line A predicts 4 and 5 cm. Line B predicts 6 and 6 cm." },
+    { label: "Line A", html: "The gaps are 4 − 4 = 0 and 8 − 5 = 3. Total: 0² + 3² = 9 cm²." },
+    { label: "Line B", html: "The gaps are 4 − 6 = −2 and 8 − 6 = 2. Total: (−2)² + 2² = 8 cm²." },
+    { label: "So", html: "B has the lower total, even though A hits one dot exactly.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "Two made-up measurements give gaps of +2 cm and −2 cm from a line. What total squared error does the line pay?",
+  options: [
+    { label: "0 cm²", feedback: "Adding signed gaps first makes them cancel. Square each gap before adding." },
+    { label: "4 cm²", feedback: "That is the squared error for one gap. The other gap adds another 4 cm²." },
+    { label: "8 cm²", feedback: "Each gap adds 4 cm², so the total is 8 cm².", correct: true },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="read a fitted line and explain how squared error picks it" hook="Your seedling grew between visits. Can a line estimate how much?">
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="read a fitted line and explain how squared error picks it" hook="Your seedling grew between visits. Can a line estimate how much?">
   <Fragment set:html={await Astro.slots.render("default")} />
   <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
 </GuidedFundamentals>

@@ -5,9 +5,26 @@ import { SupervisedDemo } from "../../figures/SupervisedDemo";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
 const { lesson } = Astro.props;
+const worked: Props["worked"] = {
+  label: "Worked example: read a probability, then apply a cutoff",
+  rows: [
+    { label: "Given", html: "A made-up booth model starts at −2, adds 1 per minute and uses a 50% cutoff." },
+    { label: "Score", html: "At minute 1, the score is −2 + 1 = −1." },
+    { label: "Chance", html: "Sigmoid gives <code>1 ÷ (1 + e)</code>, about 27%. The percentage is rounded." },
+    { label: "So", html: "The chance is below 50%, so the model predicts No.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "A made-up model starts at −4 and adds 2 per minute. At minute 3, which label does it predict with a 50% cutoff?",
+  options: [
+    { label: "Yes", feedback: "The score is −4 + 2 × 3 = +2. A positive score gives a chance above 50%.", correct: true },
+    { label: "No", feedback: "The starting score is negative, but three minutes add 6 before sigmoid." },
+    { label: "The label cannot be decided without the exact percentage", feedback: "A score above zero already tells you sigmoid returns more than 50%." },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="turn a score into a chance and explain why equal score changes can move it differently" hook="When does an extra minute change the prediction most?">
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="turn a score into a chance and explain why equal score changes can move it differently" hook="When does an extra minute change the prediction most?">
   <Fragment set:html={await Astro.slots.render("default")} />
   <SupervisedDemo slot="figure" client:visible lessonId={lesson.id} choiceCount={lesson.predictChoices?.length ?? 0} />
 </GuidedFundamentals>

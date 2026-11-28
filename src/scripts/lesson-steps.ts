@@ -38,8 +38,6 @@ function save(key: string, value: Saved) {
   }
 }
 
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 export function initLessonSteps(root: HTMLElement) {
   if (root.hasAttribute("data-lsteps-ready")) return;
   root.dataset.lstepsReady = "";
@@ -126,13 +124,21 @@ export function initLessonSteps(root: HTMLElement) {
       button.dataset.state = i === active ? "current" : i <= reached ? "seen" : "upcoming";
     });
     if (focus) {
-      const heading = steps[active]?.querySelector<HTMLElement>(".lstep__title") ?? steps[active];
+      const step = steps[active];
+      const head = step?.querySelector<HTMLElement>(".lstep__head") ?? step;
+      const heading = head?.querySelector<HTMLElement>(".lstep__title") ?? head;
       heading?.focus({ preventScroll: true });
-      const top = heading?.getBoundingClientRect().top ?? 0;
-      const covered = bar?.getBoundingClientRect().bottom ?? 0;
-      if (top < covered || top > window.innerHeight * 0.6) {
-        heading?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
-      }
+      // Let the new step and progress title settle before positioning the heading.
+      requestAnimationFrame(() => {
+        if (!head || steps[active] !== step) return;
+        const top = head.getBoundingClientRect().top;
+        const stickyTop = bar ? Number.parseFloat(getComputedStyle(bar).top) || 0 : 0;
+        const barHeight = bar?.offsetHeight ?? 0;
+        if (top < stickyTop + barHeight || top > window.innerHeight * 0.6) {
+          head.style.scrollMarginTop = `${barHeight}px`;
+          head.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      });
     }
     root.dispatchEvent(new CustomEvent("syw:step-change", { detail: { index: active, id: steps[active]?.id } }));
   }

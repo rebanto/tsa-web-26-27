@@ -29,7 +29,7 @@ const Icon = parent ? SECTION_ICON[parent] : undefined;
     <div class="page flex min-h-12 flex-wrap items-center justify-between gap-x-3">
       <nav aria-label="Breadcrumb" class="min-w-0 py-2 text-sm">
         <p class="flex min-w-0 items-center gap-2 text-muted-foreground">
-          <a class="inline-flex items-center gap-2 font-semibold text-section-ink no-underline hover:underline underline-offset-4" href={`/${parent}/`}>
+          <a class="inline-flex min-h-8 items-center gap-2 font-semibold text-section-ink no-underline hover:underline underline-offset-4" href={`/${parent}/`}>
             {Icon && <Icon className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />}
             {SECTION_INFO[parent].name}
           </a>

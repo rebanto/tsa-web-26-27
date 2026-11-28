@@ -5,9 +5,26 @@ import { F10Search } from "../../figures/F10Search";
 import "../../styles/search-maze.css";
 
 type Props = ComponentProps<typeof GuidedFundamentals>;
+const worked: Props["worked"] = {
+  label: "Worked example: see when greedy and a* disagree",
+  rows: [
+    { label: "Given", html: "In a made-up maze, square A took 6 moves to reach and looks 1 move from the goal. B took 2 moves and looks 3 away." },
+    { label: "Greedy", html: "Compare estimates only. A’s 1 is smaller than B’s 3." },
+    { label: "A*", html: "Add moves taken and estimated moves left. A scores 6 + 1 = 7. B scores 2 + 3 = 5." },
+    { label: "So", html: "Greedy picks A next. A* picks B because its combined score is lower.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "In a made-up maze, A took 2 moves and looks 5 away. B took 3 moves and looks 2 away. Which square does A* try first?",
+  options: [
+    { label: "B", feedback: "A scores 2 + 5 = 7; B scores 3 + 2 = 5. A* picks the lower total.", correct: true },
+    { label: "A", feedback: "A took fewer moves to reach. A* also includes the estimate of how many moves are left." },
+    { label: "They tie", feedback: "Compare the sums. B’s shorter estimate more than makes up for its extra move so far." },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="explain which maze squares a search tries first and when it finds a shortest route" hook="Two searches start in the same maze. Which squares will each try first?" wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="explain which maze squares a search tries first and when it finds a shortest route" hook="Two searches start in the same maze. Which squares will each try first?" wideFigure>
   <Fragment set:html={await Astro.slots.render("default")} />
   <F10Search slot="figure" client:visible lessonId={Astro.props.lesson.id} />
 </GuidedFundamentals>

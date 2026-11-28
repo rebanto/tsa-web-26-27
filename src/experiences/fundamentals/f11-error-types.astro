@@ -1,6 +1,7 @@
 ---
 import type { ComponentProps } from "astro/types";
 import GuidedFundamentals from "../../components/fundamentals/GuidedFundamentals.astro";
+import WorkedFlow from "../../components/fundamentals/WorkedFlow.astro";
 import { F11Cutoff, F11Feed, F11Leak, F11Sort } from "../../figures/F11ErrorTypes";
 import { lessonSteps, stepHtml } from "../../components/fundamentals/lesson-parts";
 import "../../styles/fx-audit.css";
@@ -13,9 +14,27 @@ const panels = [
   { id: "try", title: "Sort mistakes and move the cutoff", slot: "figure" },
   { id: "try-more", title: "Test a rare label and spot a leak", slot: "practice-2" },
 ];
+const worked: Props["worked"] = {
+  label: "Worked example: move the cutoff and recount both errors",
+  rows: [
+    { label: "Given", html: "Two made-up headlines: a normal headline scores 65 and a clickbait headline scores 55." },
+    { label: "Cutoff 50", html: "Both scores are at least 50. Both get flagged, so there is 1 false alarm and 0 misses." },
+    { label: "Cutoff 70", html: "Neither reaches 70. Neither gets flagged, so there are 0 false alarms and 1 miss." },
+    { label: "So", html: "Accuracy stays at 1 out of 2, even though the kind of error changes.", so: true },
+  ],
+};
+const practice: Props["practice"] = {
+  prompt: "At cutoff 60, a made-up normal headline scores exactly 60 and a clickbait headline scores 59. What are the errors?",
+  options: [
+    { label: "Just one miss", feedback: "The clickbait was missed. The normal headline also gets flagged because a score equal to the cutoff counts." },
+    { label: "One false alarm and one miss", feedback: "The normal headline gets flagged at 60. The clickbait headline is just below the cutoff at 59.", correct: true },
+    { label: "Just one false alarm", feedback: "The normal headline is flagged by mistake. The clickbait also slips through because its score is below 60." },
+  ],
+};
 ---
 
-<GuidedFundamentals {...Astro.props} goal="spot false alarms, misses, and a test that reuses training data" hook="What can a test score hide about the mistakes a filter made?" {panels} wideFigure>
+<GuidedFundamentals {...Astro.props} {worked} {practice} goal="spot false alarms, misses, and a test that reuses training data" hook="What can a test score hide about the mistakes a filter made?" {panels} wideFigure>
+  <WorkedFlow slot="teach-visual" labels={["Fresh headlines", "Flag by score", "Compare labels"]} caption="Run the filter on fresh headlines, then compare its calls with the known labels." />
   <Fragment slot="intro" set:html={steps[0]?.before} />
   <Fragment slot="worked" set:html={stepHtml(steps, "Compare two mistakes")} />
   <Fragment slot="figure">
