@@ -67,7 +67,13 @@ Before looking, 2 of the 8 possible cards are from Music.
 
 <!-- step: Keep only matching cards -->
 
-Suppose you see a guitar. Cross out both decks' drums. Two cards remain: one guitar from Music and one from Mixed. The chance of Music is now 1 out of 2.
+Suppose you see a guitar. Cross out both decks' drums. Two cards remain: one guitar from Music and one from Mixed. The chance of Music is now a fraction:
+
+| Top: matching cards from Music | Bottom: all matching cards | Chance of Music |
+| --- | --- | --- |
+| 1 guitar | 2 guitars | 1/2 |
+
+The bottom counts only the cards that fit the clue, from both decks.
 
 This is **conditional probability**, the chance of something given a clue. Bayes’ rule gives the same answer using the chance of seeing the clue from each deck. [@pishro-nik-bayes]
 
