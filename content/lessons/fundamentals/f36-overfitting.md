@@ -64,18 +64,30 @@ sources: [google-mlcc-overfitting, google-mlcc-model-complexity, google-mlcc-dat
 terms: []
 ---
 
-**Overfitting** happens when a model fits its training examples so closely that it does worse on new ones. Here you fit curves to 10 made-up points. Then you compare the errors on separate validation points. [@google-mlcc-overfitting]
+A curve can pass through every training point and still give poor predictions.
+
+<!-- step: Give the curve room to bend -->
+
+**Overfitting** happens when a model fits its training examples so closely that it does worse on new ones. This demo fits curves to 10 made-up points and checks them against separate validation points. [@google-mlcc-overfitting]
+
+<!-- step: Read both errors -->
+
+The **degree** controls how much the curve can bend. Each increase adds a number the fit can adjust.
+
+| Degree | What happens in this demo |
+| --- | --- |
+| 1 | A straight line misses the hump. |
+| 3 | Both errors fall. |
+| 9 | Ten adjustable numbers let the fit go through all ten training points, noise included. It swings away from the hidden curve in between. |
+
+<!-- step: Choose a degree on fresh points -->
+
+Compare degrees 1, 3 and 9. Watch the two errors as the curve bends.
 
 <!-- figure -->
 
-Degree controls how much the curve can bend. Degree 1 is a straight line. It misses the hump.
+Training error falls and rounds to zero at degree 9, where validation error is highest. Falling training error and rising validation error can mean the curve is fitting noise. [@google-mlcc-overfitting] [@google-mlcc-model-complexity] Validation error is lowest at degree 3 here. Choose with validation and save a separate test for the final check. [@google-mlcc-datasets]
 
-At degree 3 both errors fall. At degree 9 the curve goes through all 10 training points, including noise.
+<!-- step: Hints -->
 
-Each degree adds a number for the fit to adjust. Degree 9 has 10 numbers.
-
-Its training error rounds to 0, but the curve swings far from the hidden curve between points. Its validation error is highest.
-
-Training error falls as the fit gets more flexible here. Validation error is lowest at degree 3. Falling training error and rising validation error can mean the model is fitting noise. [@google-mlcc-overfitting] [@google-mlcc-model-complexity]
-
-Use validation error to choose the degree. Save a separate test set to check that choice. [@google-mlcc-datasets]
+Compare the training error with the validation error at degrees 3 and 9. Which error measures how well the fit handles new points?

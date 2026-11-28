@@ -64,16 +64,29 @@ sources: [kaufman-rosset-perlich-2011, sklearn-pitfalls, google-mlcc-monitoring]
 terms: [Data leakage]
 ---
 
-[Data leakage](/cheat-sheet/#term-data-leakage) happens when a model learns from information it will lack in real use. That can make a test score look better than real performance. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
+A library model can ace its test with a clue that hasn't happened on checkout day.
+
+<!-- step: Ask when the clue exists -->
+
+[Data leakage](/cheat-sheet/#term-data-leakage) happens when a model learns from information it will lack in real use. It can make a test score look better than performance in use. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
+
+<!-- step: Follow the information -->
+
+| Time | What the library knows in this example |
+| --- | --- |
+| Checkout day | No fee has been charged |
+| After a late return | The fee nearly gives away the answer |
+
+A bank account number likewise exists only after someone opens an account. [@kaufman-rosset-perlich-2011] In Google's cancer model example, most patients lacked the hospital name it relied on at prediction time. [@google-mlcc-monitoring]
+
+<!-- step: Test with checkout-day records -->
+
+Note the score with the fee column off. Train using the late fee, then switch to checkout-day records.
 
 <!-- figure -->
 
-Note the score with the fee column off. Train using the late fee. Then switch to checkout-day records and compare the scores.
+The held-back records came from the same file and still contain the fee: 95%. On checkout day every fee is 0 and the score falls to 49%. Without the fee in training the score was 76%.
 
-The fee nearly gives away the answer because it’s added after a late return. The held-back records come from the same file and include the fee. The model scores 95% there.
+<!-- step: Hints -->
 
-On checkout day every fee is 0, so its score drops to 49%. Without using the fee for training, it scored 76%.
-
-Ask which facts you will know when you make a prediction. A bank account number only exists after someone opens an account. [@kaufman-rosset-perlich-2011]
-
-In a Google course example, a cancer model relied on the hospital name. Most patients lacked that information at prediction time. [@google-mlcc-monitoring]
+Put prediction day and the event you want to predict on a timeline. Ask whether each input already exists when the prediction happens.

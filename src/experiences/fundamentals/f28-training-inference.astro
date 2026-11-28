@@ -1,12 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedShortLesson from "../../components/fundamentals/GuidedShortLesson.astro";
 import { TrainingExercise } from "../../figures/FoundationExercises";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 ---
 
-<ShortLesson {...Astro.props}>
-  <slot />
+<GuidedShortLesson {...Astro.props} goal="Tell whether an action updates the model or uses it to make a prediction">
+  <Fragment set:html={await Astro.slots.render("default")} />
   <TrainingExercise slot="figure" client:visible lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedShortLesson>

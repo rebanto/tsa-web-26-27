@@ -70,16 +70,34 @@ sources: [fikes-nilsson-1971]
 terms: []
 ---
 
-A **plan** lists actions that reach a goal. To plan, AI needs to know what each action needs and changes. A 1971 planner called STRIPS wrote this down for every action. [@fikes-nilsson-1971]
+A move can get one block into place and still make the whole tower harder to build.
+
+<!-- step: Give each move a rule -->
+
+A **plan** is a list of actions that reach a goal. The 1971 STRIPS planner wrote down what each action needed and changed. [@fikes-nilsson-1971]
+
+Our planner uses facts such as “C on A” and “B is clear,” meaning nothing sits on B. Each action lists the facts it needs, adds and removes. [@fikes-nilsson-1971]
+
+<!-- step: Work through one move -->
+
+Suppose A and B are clear on the table. Move B onto A.
+
+| Before and after | Facts |
+| --- | --- |
+| Needs | B and A are clear |
+| Adds | B is on A |
+| Removes | B is on the table, A is clear |
+
+The original STRIPS looked for actions that moved toward the goal. [@fikes-nilsson-1971] This demo uses breadth-first search: it tries one-move plans, then two-move plans, and so on. The first plan that works is shortest.
+
+<!-- step: Make the whole tower -->
+
+Tap a top block, then its destination. Count your moves, then run the planner and compare.
 
 <!-- figure -->
 
-Tap a top block, then tap where it goes. Count your moves. Start over or run the planner to compare routes.
+After clearing A, you can put A on B. You would have to move it again before putting B on C. Plan for the whole goal.
 
-The planner tracks facts like “C on A” and “B is clear,” meaning nothing sits on B. For each action, it lists facts needed first, facts added, and facts removed. [@fikes-nilsson-1971]
+<!-- step: Hints -->
 
-Our planner uses breadth-first search. It tries each action from the start, then each action from those new arrangements. It checks shorter plans first, so the first plan that works uses the fewest moves.
-
-The original STRIPS looked for actions that got it closer to the goal. [@fikes-nilsson-1971]
-
-After clearing A, you can put A on B. But then you must move it again before placing B on C. Plan for the whole goal.
+Imagine the block arrangement just before the move, then just after. Clear means there is nothing on top of that block.
