@@ -68,18 +68,23 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   const done = completedLessons(events);
   let dot = 0;
   return (
-    <ol className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <ol className="grid gap-4 lg:grid-cols-2">
       {entries.map((entry, i) => {
         const c = counts[entry.section];
         const grouped = entry.groups.length > 1;
         return (
           <li
             key={entry.section}
-            className={cn(cardClass.link, "gap-5 p-5 sm:p-6", i === 0 && "lg:row-span-2")}
+            className={cn(
+              cardClass.link,
+              "gap-5 p-5 sm:p-6",
+              // Fundamentals spans the row on wide screens: the words on the left, its seven dot rows on the right, so nothing floats.
+              grouped && "lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12 lg:gap-y-5",
+            )}
             data-reveal-item
             style={{ "--i": i } as CSSProperties}
           >
-            <div className="flex items-center justify-between gap-3">
+            <div className={cn("flex items-center justify-between gap-3", grouped && "lg:col-start-1 lg:row-start-1")}>
               <span className="inline-flex h-7 items-center rounded-full bg-muted px-2.5 text-xs font-semibold tabular-nums text-muted-foreground">
                 Part {i + 1}
               </span>
@@ -87,7 +92,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
                 {c.done > 0 ? `${c.done} of ${c.total} done` : `${c.total} ${c.total === 1 ? "lesson" : "lessons"}`}
               </span>
             </div>
-            <div className="flex flex-col gap-1">
+            <div className={cn("flex flex-col gap-1", grouped && "lg:col-start-1 lg:row-start-2")}>
               <h3 className="text-xl font-bold tracking-[-0.015em] text-foreground sm:text-2xl">
                 <a className={cardClass.stretched} href={`/${entry.section}/`}>
                   <span className="sr-only">Part {i + 1}: </span>
@@ -98,7 +103,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               <p className={cardClass.description}>{entry.does}</p>
             </div>
             <ul
-              className={cn("flex flex-col", grouped ? "gap-2.5 border-t border-border pt-4" : "gap-2")}
+              className={cn("flex flex-col", grouped ? "gap-2.5 border-t border-border pt-4 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:justify-center lg:border-t-0 lg:border-l lg:pt-0 lg:pl-12" : "gap-2")}
               aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
             >
               {entry.groups.map((group, g) => (
@@ -121,7 +126,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-auto flex flex-col gap-3">
+            <div className={cn("mt-auto flex flex-col gap-3", grouped && "lg:col-start-1 lg:row-start-3 lg:self-end")}>
               <Progress value={c.done} max={c.total} label={`${entry.name}: ${c.done} of ${c.total} lessons done`} />
               <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary" aria-hidden="true">
                 {c.done > 0 ? "Keep going" : `Open ${entry.name}`}
