@@ -1,0 +1,93 @@
+---
+// cspell:ignore plddt
+/**
+ * AI + X hub: the life sciences deep dive as the feature, plus two short,
+ * cited field cards. The feature card's confidence strip is the real p53
+ * AlphaFold data, drawn at build time (no JavaScript).
+ */
+import { ArrowRight } from "lucide-react";
+import Base from "../../../layouts/Base.astro";
+import { FIELDS, field } from "../../../labs/ai-x/fields";
+import { band } from "../../../labs/ai-x/ProteinExplorer";
+import snapshot from "../../../labs/ai-x/alphafold-snapshot.json";
+import { citedIds } from "../../../labs/cited";
+import { pageRefs } from "../../../labs/refs";
+import CitedText from "../../../components/labs/CitedText.astro";
+import Cite from "../../../components/labs/Cite.astro";
+import FrontierChart from "../../../components/labs/FrontierChart.astro";
+import LabSources from "../../../components/labs/LabSources.astro";
+import { textClass } from "../../../components/puzzles/fields";
+import "../../../labs/labs.css";
+
+const life = field("life-sciences")!;
+const others = FIELDS.filter((f) => f.slug !== "life-sciences");
+const p53 = snapshot.find((p) => p.accession === "P04637")!;
+const refs = pageRefs([
+  "alphafold-db-entries",
+  ...citedIds(others.flatMap((f) => [...f.sections.flatMap((s) => s.paras), ...f.checks])),
+]);
+const W = 393;
+---
+<Base title="AI + X" description="How AI is used in other fields, starting with a deep dive into life sciences: proteins, DNA, medicines and screening."
+  runningHead={{ full: "Labs · AI + X", short: "AI + X" }}>
+  <div data-ui class="flex flex-col gap-12 sm:gap-16">
+    <header class="flex flex-col gap-4">
+      <a href="/labs/" class="text-sm font-semibold text-muted-foreground no-underline hover:text-foreground">Labs</a>
+      <h1 class={textClass.pageTitle}>AI + X</h1>
+      <p class={textClass.lead}>Computer science meets every other subject. In each field, AI drafts, finds or predicts, and a person checks it against evidence.</p>
+    </header>
+
+    <article class="group relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-card p-5 shadow-card sm:p-8">
+      <div class="flex flex-col gap-2">
+        <p class="text-sm font-semibold text-primary">{life.short} · deep dive</p>
+        <h2 class="text-2xl font-bold tracking-[-0.02em] text-balance sm:text-3xl">
+          <a href="/labs/ai-x/life-sciences/" class="text-foreground no-underline after:absolute after:inset-0 after:content-['']">AI + Life sciences</a>
+        </h2>
+        <p class="max-w-[40rem] text-base text-muted-foreground">{life.lead}</p>
+      </div>
+      <figure class="flex flex-col gap-2">
+        <svg viewBox={`0 0 ${W} 40`} preserveAspectRatio="none" class="af-trace h-10 w-full rounded-md" role="img"
+          aria-label={`AlphaFold confidence along all ${W} building blocks of the p53 protein: mostly very high, with very-low stretches near both ends.`}>
+          {p53.plddt.map((v, i) => <rect x={i} y="0" width="1.05" height="40" class={`af-${band(v).key}`} />)}
+        </svg>
+        <figcaption class="flex flex-wrap justify-between gap-x-4 text-xs text-muted-foreground">
+          <span>p53 protein, AlphaFold confidence for each of its {W} building blocks</span>
+          <span class="relative z-10">AlphaFold DB, Nov 27, 2026<Cite refs={refs} id="alphafold-db-entries" /></span>
+        </figcaption>
+      </figure>
+      <ul class="flex flex-wrap gap-2 text-sm">
+        {life.sections.map((s) => <li class="rounded-full bg-muted px-3 py-1.5 font-semibold text-foreground">{s.heading}</li>)}
+      </ul>
+      <span class="inline-flex items-center gap-2 font-semibold text-primary">Explore proteins and screening <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" /></span>
+    </article>
+
+    <section class="flex flex-col gap-4" aria-labelledby="ax-more-title">
+      <h2 id="ax-more-title" class={textClass.block}>Two more fields</h2>
+      <div class="grid gap-4 lg:grid-cols-2">
+        {others.map((f) => (
+          <article id={`fx-${f.slug}`} class="flex scroll-mt-24 flex-col gap-4 rounded-xl bg-card p-5 shadow-card sm:p-6">
+            <div class="flex flex-col gap-1">
+              <p class="text-sm font-semibold text-muted-foreground">{f.short}</p>
+              <h3 class="text-xl font-bold tracking-[-0.015em] text-foreground">{f.name}</h3>
+            </div>
+            {f.sections.flatMap((s) => s.paras).map((p) => <p class="text-sm leading-relaxed text-foreground"><CitedText refs={refs} text={p} /></p>)}
+            {f.sections.some((s) => s.widget === "frontier") && <FrontierChart />}
+            <div class="flex flex-col gap-2 border-t border-border pt-4">
+              <h4 class="text-sm font-semibold text-foreground">People still check</h4>
+              <ul class="flex flex-col gap-1.5 text-sm text-foreground">
+                {f.checks.map((c) => <li class="flex gap-2"><span class="text-muted-foreground" aria-hidden="true">✓</span><span><CitedText refs={refs} text={c} /></span></li>)}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <a href="/labs/careers/" class="group flex items-center justify-between gap-3 rounded-xl bg-card p-5 font-semibold text-foreground no-underline shadow-card sm:p-6">
+      <span class="flex flex-col gap-0.5"><span class="text-lg">Careers AI is changing</span><span class="text-sm font-normal text-muted-foreground">Pay, outlook and how to start, from BLS data</span></span>
+      <ArrowRight className="size-5 shrink-0 text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+    </a>
+
+    <LabSources refs={refs} />
+  </div>
+</Base>
