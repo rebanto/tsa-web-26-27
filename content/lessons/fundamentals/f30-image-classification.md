@@ -53,12 +53,26 @@ sources: [cs231n-image-classification, sklearn-nearest-centroid]
 terms: ["Classifier","Pixel"]
 ---
 
-Image classification gives a whole image a label from a set of choices. [@cs231n-image-classification] Our [classifier](/cheat-sheet/#term-classifier) has two choices, 1 and 7. We made tiny [pixel](/cheat-sheet/#term-pixel) drawings for both digits. The drawings use 0 for black and 1 for white.
+You still see a 1 after sliding it sideways. Will the classifier?
 
-For each label, the model averages each pixel position across two training drawings. A pixel that is white in one and black in the other becomes gray in the average. This kind of classifier compares a new input with the average for each label. [@sklearn-nearest-centroid]
+<!-- step: Give the whole image a label -->
+
+Image classification gives a whole image a label. [@cs231n-image-classification] This [classifier](/cheat-sheet/#term-classifier) chooses between 1 and 7 from tiny, made-up drawings. Each [pixel](/cheat-sheet/#term-pixel) is black (0) or white (1).
+
+<!-- step: Compare the same pixel positions -->
+
+The model averages two training drawings per label, one pixel position at a time. At a spot that is white in one and black in the other, the average is gray: (1 + 0) ÷ 2 = 0.5. [@sklearn-nearest-centroid]
+
+To label a new drawing, compare it with each average square by square. At each of the 64 squares, subtract the two values and square the result, so a white square (1) over a gray one (0.5) adds 0.25. Add up all 64. That total is the **distance**, and the smaller distance wins. If a drawing scores 2 against average 1 and 4 against average 7, it gets the label 1.
+
+<!-- step: Slide a test digit -->
+
+Choose a separate test drawing that was left out of training. Move it right and compare its distances and predicted label.
 
 <!-- figure -->
 
-Pick a test digit. It is a separate drawing that the model did not use to make the averages. The model checks the same position in the test image and the average, squares the difference, then adds the results for all 64 positions. The smaller sum wins.
+The actual digit stays the same. The squares that line up with the white parts of each average can change, so the closest average can change too.
 
-Now move the test drawing to the right. The real digit has the same label, but the white parts line up with different parts of the averages. Compare the prediction with the actual label to see whether the model still recognizes it.
+<!-- step: Hints -->
+
+Compare the two distances. Think about which grid positions change when the same digit slides.

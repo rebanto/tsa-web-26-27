@@ -65,16 +65,26 @@ sources: [hart-nilsson-raphael-1968, patel-heuristics]
 terms: [Heuristic]
 ---
 
-A* ranks squares by adding the moves taken to an estimate of the moves left. A [heuristic](/cheat-sheet/#term-heuristic) is an estimate that guides a search. The weight controls how much it counts. [@hart-nilsson-raphael-1968]
+Taking a shortcut in the search can leave you with a longer route.
+
+<!-- step: Score a waiting square -->
+
+A [heuristic](/cheat-sheet/#term-heuristic) is an estimate that guides a search. A* ranks waiting squares by moves taken plus estimated moves left. The demo lets you multiply that estimate by a weight. [@hart-nilsson-raphael-1968]
+
+<!-- step: See what the weight changes -->
+
+For a square reached in 3 moves with 4 estimated moves left, the scores are 3 + 0 × 4 = 3 at weight 0 and 3 + 1 × 4 = 7 at weight 1. Lower scores go first.
+
+Weight 0 ignores the estimate, as Dijkstra's algorithm does. [@patel-heuristics] On this grid, the no-walls estimate never overshoots and drops by at most one per move. With weight 1, A* guarantees a shortest route. [@hart-nilsson-raphael-1968]
+
+<!-- step: Compare work and route length -->
+
+Start at weight 1, then try 0, 2 and 5. Use **Compare every weight** to read squares explored and route length together.
 
 <!-- figure -->
 
-Start at weight 1, then try 0, 2, and 5. Compare the squares explored and moves in the route. Use **Compare every weight** to see them together.
+At weight 0, Dijkstra's finds a shortest route and explores the most squares. A* visits fewer squares here. Above weight 1, the weighted estimate can overshoot, saving search work but risking a longer route. [@patel-heuristics] Here weight 2 still takes 12 moves. Weight 5 takes 16.
 
-At weight 0, Dijkstra’s algorithm ignores the estimate. Here it explores the most squares and finds a shortest route. [@patel-heuristics]
+<!-- step: Hints -->
 
-The estimate counts moves as if there were no walls. It never overshoots and drops by at most 1 per move. With weight 1, A* guarantees a shortest route and explores fewer squares here. [@hart-nilsson-raphael-1968]
-
-Above 1, the weighted estimate can overshoot. A bigger weight can save work and lead to a longer route. [@patel-heuristics]
-
-Here weight 2 still takes 12 moves. Weight 5 takes 16.
+Write moves taken + weight × estimate. Try plugging 0 and 1 into the formula.

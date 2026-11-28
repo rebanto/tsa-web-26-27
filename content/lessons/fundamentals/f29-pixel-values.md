@@ -51,12 +51,33 @@ sources: [w3c-png-grayscale]
 terms: ["Pixel"]
 ---
 
-Look at the small made-up picture. Each square is a [pixel](/cheat-sheet/#term-pixel), one spot in a grid. An eight-bit grayscale image can use a single number per pixel, from 0 for black through 255 for white. Values in between are shades of gray. The grid is three pixels across and three down, so it has nine values. [@w3c-png-grayscale]
+Two pictures can look different yet have the same average brightness.
 
-Pick the middle pixel and move its brightness slider. The other cells keep their values. Try making the middle black and turning a corner white.
+<!-- step: Read a picture as a grid -->
+
+A [pixel](/cheat-sheet/#term-pixel) is one spot in an image. In an eight-bit grayscale image, each pixel can have one number: 0 for black, 255 for white, and values in between for gray. A grid three pixels across and three down has nine values. [@w3c-png-grayscale]
+
+<!-- step: Follow the numbers -->
+
+A **feature** is a measurement of an input. For average brightness, add the pixel values and divide by the number of pixels.
+
+<figure class="guided-example">
+<svg viewBox="0 0 256 60" role="img" aria-label="Two pairs of pixels. The first is black then white. The second is white then black. Both pairs contain 0 and 255.">
+<rect x="12" y="8" width="44" height="44" rx="3" fill="black" stroke="currentColor"/><rect x="56" y="8" width="44" height="44" rx="3" fill="white" stroke="currentColor"/>
+<path d="M112 30h32m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/>
+<rect x="156" y="8" width="44" height="44" rx="3" fill="white" stroke="currentColor"/><rect x="200" y="8" width="44" height="44" rx="3" fill="black" stroke="currentColor"/>
+</svg>
+<figcaption>Swap two pixels in this made-up pair. The sum of 0 and 255 stays the same, so the average stays the same.</figcaption>
+</figure>
+
+<!-- step: Move the bright spot -->
+
+Pick the middle pixel. Move its slider to 0, then make a dark corner white. The other cells keep their values.
 
 <!-- figure -->
 
-A feature is a number you measure from an input. One simple image feature is average brightness. To get it, add the nine brightness values and divide by nine. A different arrangement can give you the same number.
+Reset and try swapping another black and white pixel. You changed where the bright spots are. See how [Pixels & filters](/fundamentals/f9-pixels-convolution/) keeps track of where a pattern appears.
 
-To see this, reset the grid and swap any black and white pixel by editing both. The picture changes and the average stays the same. In [Pixels & filters](/fundamentals/f9-pixels-convolution/), a filter uses smaller groups of pixels to keep track of where a pattern appears.
+<!-- step: Hints -->
+
+Count the spots with rows × columns. For the average, ask whether a move changes the total or only changes which square holds each value.

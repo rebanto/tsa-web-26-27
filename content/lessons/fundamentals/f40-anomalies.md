@@ -50,12 +50,31 @@ sources: [chandola-anomaly-survey]
 terms: [False positive, False negative]
 ---
 
-An **anomaly** is a reading that looks unusual compared with what you expect. One way to find unusual readings is to measure each one's distance from an average and flag those that meet a cutoff. [@chandola-anomaly-survey]
+A cold reading can be as unusual as a hot one.
 
-In this made-up sensor test, the **baseline** is a set of earlier readings that average 20°C. The detector uses the size of the gap from that average, so 19°C and 21°C both have a gap of 1°C. The test notes tell you which sensors were working and which had a fault. The detector gets only the numbers.
+<!-- step: Measure distance from normal -->
+
+An **anomaly** looks unusual compared with what you expect. One detector flags readings whose distance from the average meets a cutoff. [@chandola-anomaly-survey]
+
+In this made-up sensor test, earlier readings average 20°C. This average is the **baseline**. Both 19°C and 21°C sit 1°C from it, so both are flagged at a cutoff of 1°C.
+
+<!-- step: Check the flag against the test notes -->
+
+| What the notes say | What the detector says | Result |
+| --- | --- | --- |
+| Working sensor | Flag | [False alarm](/cheat-sheet/#term-false-positive) |
+| Faulty sensor | Pass | [Missed fault](/cheat-sheet/#term-false-negative) |
+
+The test notes know which sensors had faults. The detector only sees their numbers.
+
+<!-- step: Compare two cutoffs -->
+
+Apply 2°C and find a working sensor that was flagged. Then apply 5°C and look for missed faults.
 
 <!-- figure -->
 
-Apply a cutoff of 2°C. Find a row where the sensor was working and the detector still flagged it. That's a false alarm, or [false positive](/cheat-sheet/#term-false-positive). A missed fault, or [false negative](/cheat-sheet/#term-false-negative), happens when the detector lets a faulty sensor pass.
+Would 5°C work if a missed fault could shut down the whole test later? A useful cutoff depends on the cost of a wrong flag. [@chandola-anomaly-survey]
 
-Now apply 5°C. Would you choose that cutoff if a missed fault meant shutting down an entire test later? A useful cutoff depends on what happens when the flag is wrong. [@chandola-anomaly-survey]
+<!-- step: Hints -->
+
+Measure how far the reading is from average, in either direction. Then compare the detector’s flag with the test notes.

@@ -68,18 +68,33 @@ sources: [berkeley-cs188-minimax]
 terms: []
 ---
 
-A **game tree** shows each move, then each reply, all the way to the end. **Minimax** reads that tree to choose a move based on the opponent’s best reply. [@berkeley-cs188-minimax]
+An open square can look safe until you think through O’s next move.
+
+<!-- step: Read a game tree -->
+
+A **game tree** lists each move, each reply, and so on to the end. **Minimax** uses that tree to plan for the opponent's best reply. [@berkeley-cs188-minimax]
+
+<!-- step: Score the replies backward -->
+
+An X win is +1, an O win is −1, and a draw is 0. X chooses the highest score. O chooses the lowest. [@berkeley-cs188-minimax]
+
+<figure class="guided-example">
+<svg viewBox="0 0 260 106" role="img" aria-label="An O-to-move position branches to an X win worth plus one and a draw worth zero. O picks the draw, the smaller score for X.">
+<path d="M130 30v14m-65 21V44h130v21" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<g fill="var(--section-wash)" stroke="var(--section)"><rect x="75" y="2" width="110" height="28" rx="4"/><rect x="13" y="65" width="104" height="34" rx="4"/><rect x="143" y="65" width="104" height="34" rx="4"/></g>
+<g fill="currentColor" font-size="14" text-anchor="middle"><text x="130" y="21">O to move</text><text x="65" y="87">X wins (+1)</text><text x="195" y="87">Draw (0)</text></g>
+</svg>
+<figcaption>In this example O can force a draw by taking the smaller score, 0.</figcaption>
+</figure>
+
+<!-- step: Play against the best reply -->
+
+Turn on **Show minimax scores** in Endgame 1 to see what happens if both sides play their best. Play X against O, then find a move that saves X in Endgames 2 and 3.
 
 <!-- figure -->
 
-Turn on **Show minimax scores** in Endgame 1. Each empty square shows what happens if both sides play their best.
+The demo counts 237 visits from Endgame 1 and 549,946 from an empty board, including repeated boards reached by different move orders. Chess has too many branches for a full search. Programs can skip branches that cannot change the choice and estimate a position when they stop early. [@berkeley-cs188-minimax]
 
-Play as X. O replies using minimax. Try Endgames 2 and 3 and look for one move that saves X.
+<!-- step: Hints -->
 
-A finished game scores +1 for an X win, −1 for an O win, or 0 for a draw. Minimax works backward.
-
-X picks the largest score. O picks the smallest score. [@berkeley-cs188-minimax]
-
-The demo visits 237 positions from Endgame 1 and 549,946 from an empty board. It counts positions again when a different move order reaches them.
-
-Chess has too many branches to search to the end. Programs can skip branches that cannot change the choice. They can also estimate how good a position is when they stop early. [@berkeley-cs188-minimax]
+All scores are from X’s side. Think about which score O wants and what a score assumes about both players’ replies.

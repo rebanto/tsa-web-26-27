@@ -1,12 +1,12 @@
 ---
 import type { ComponentProps } from "astro/types";
-import ShortLesson from "../../components/fundamentals/ShortLesson.astro";
+import GuidedShortLesson from "../../components/fundamentals/GuidedShortLesson.astro";
 import { F40Anomalies } from "../../figures/F40Anomalies";
 
-type Props = ComponentProps<typeof ShortLesson>;
+type Props = Omit<ComponentProps<typeof GuidedShortLesson>, "goal">;
 ---
 
-<ShortLesson {...Astro.props}>
+<GuidedShortLesson {...Astro.props} goal="Apply a cutoff and distinguish a false alarm from a missed fault">
   <Fragment set:html={await Astro.slots.render("default")} />
   <F40Anomalies slot="figure" client:load lessonId={Astro.props.lesson.id} />
-</ShortLesson>
+</GuidedShortLesson>
