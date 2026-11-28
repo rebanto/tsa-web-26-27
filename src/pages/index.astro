@@ -1,29 +1,32 @@
 ---
 /**
- * Home (design-system.md, "Home"): one headline, one primary action and a live
- * model above the fold; then the whole course at a glance, how a lesson runs,
- * progress and rewards, more ways to practice, why the site can be trusted,
- * and one closing call to start.
+ * Home (design-system.md, "Home"). Laid out like the opening pages of a
+ * well-made textbook: a masthead rule, an oversized flush-left headline, one
+ * live figure with a caption, then numbered sections, each opened by a full
+ * ink rule (SectionHead):
+ * 01 Contents: the three parts, each in its color, every lesson a dot.
+ * 02 Method: every lesson is a worked problem (given, work, check, so).
+ * 03 Labs and Arena.
+ * 04 Progress: XP, each part's ring, badges, and a warm-up to try.
+ * 05 Proof: sources, no live AI, made by students, as one statement.
+ * Then the closing call on the board.
  *
  * Every number here is counted from the content at build time.
  */
 import Base from "../layouts/Base.astro";
-import { NextWordHero } from "../components/home/NextWordHero";
+import { WorkingBoard } from "../components/home/WorkingBoard";
 import { CourseCards, RewardsPreview, StartButton, type CourseCardEntry } from "../components/home/HomeIslands";
 import { HomeWarmup } from "../components/home/HomeWarmup";
-import { DailyCard } from "../components/home/DailyCard";
-import { dailyCandidates } from "../core/puzzles/daily";
-import { cardClass } from "../components/ui/card";
 import { buttonVariants } from "../components/ui/button";
+import SectionHead from "../components/ui/SectionHead.astro";
 import { cn } from "@/lib/utils";
 import { SECTIONS, SECTION_INFO, type Section } from "../core/contracts/vocab";
 import { lessons, sources } from "../core/content";
 import { coursePath } from "../core/lesson-numbers";
 import { visiblePuzzles } from "../core/puzzles/catalog";
 import { ATLAS_ROOT, courseChildren, courseDescendants } from "../core/course-atlas";
-import {
-  ArrowRight, BookMarked, BookOpen, CircleCheck, FlaskConical, MessageSquareQuote, Puzzle, ShieldCheck, SlidersHorizontal, Sparkles, Users,
-} from "lucide-react";
+import { ArrowRight, FlaskConical, Gamepad2 } from "lucide-react";
+import Logo from "../components/chrome/Logo.astro";
 import "../components/home/home-warmup.css";
 import "../components/home/home.css";
 
@@ -57,175 +60,169 @@ const entries: CourseCardEntry[] = SECTIONS.map((section) => ({
 }));
 const lessonTotal = all.length;
 const firstLessonUrl = all.find(({ data }) => data.id === "f1-rules-learned-eras")?.url;
-const puzzles = visiblePuzzles(path.map(({ url }) => url));
-const puzzleCount = puzzles.length;
-const candidates = dailyCandidates(puzzles);
-const buildDay = Date.now();
+const puzzleCount = visiblePuzzles(path.map(({ url }) => url)).length;
 const checkedSources = sources().filter((s) => s.verified).length;
 
-const stats = [
-  { value: lessonTotal, label: "lessons" },
-  { value: SECTIONS.length, label: "parts" },
-  { value: puzzleCount, label: "practice puzzles" },
-  { value: checkedSources, label: "checked sources" },
+// One lesson, written out like a worked problem.
+const proofLines = [
+  { n: "1", term: "Given", body: "A short setup. A few plain sentences, never a wall of text." },
+  { n: "2", term: "Work", body: "Drag, type and test a real mechanism in the figure." },
+  { n: "3", term: "Check", body: "One to three quick questions. Right the first time earns XP." },
 ];
-const steps = [
-  { title: "Read a short setup", body: "A few plain sentences. No walls of text.", Icon: BookOpen },
-  { title: "Work the model", body: "Drag, type and test a real mechanism.", Icon: SlidersHorizontal },
-  { title: "Check yourself", body: "One to three quick questions. Right the first time earns XP.", Icon: CircleCheck },
-  { title: "Keep the takeaway", body: "One line to remember, then the next lesson.", Icon: Sparkles },
-];
-const practice = [
-  { href: "/bench/", title: "Bench", does: "Experiments to play with a friend.", Icon: FlaskConical },
-  { href: "/puzzles/", title: "Puzzles", does: `${puzzleCount} short skill puzzles.`, Icon: Puzzle },
-  { href: "/play/", title: "Human or AI?", does: "Guess who wrote it. Then see why.", Icon: MessageSquareQuote },
-];
-const proof = [
-  { title: "Every claim has a source", body: `${checkedSources} sources, each opened and checked.`, href: "/references/", link: "References", Icon: BookMarked },
-  { title: "No live AI", body: "Model replies are recordings, labeled with the model and date.", href: "/about/", link: "How we built it", Icon: ShieldCheck },
-  { title: "Made by students", body: "Students wrote the lessons. An AI tool helped edit the wording.", href: "/about/", link: "About us", Icon: Users },
-];
-// Tokens running along the hero's graph paper: axis, grid line, seconds per run, delay.
-const tokens: ["x" | "y", number, number, number][] = [
-  ["x", 0, 3.8, 0.4], ["x", 14, 3.5, 1], ["y", 0, 4, 0.6], ["y", 15, 3.6, 0.9],
-];
-const h2 = "text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl";
-const sub = "text-base text-muted-foreground";
+const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
 ---
 
 <Base>
-  <div data-ui class="flex flex-col gap-20 sm:gap-28">
-    <section
-      class="home-hero grid items-center gap-6 pt-2 sm:gap-8 sm:pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-16 lg:py-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]"
-      aria-labelledby="home-title"
-    >
-      <div class="home-hero__paper" aria-hidden="true"></div>
-      <div class="flex flex-col items-start gap-4 sm:gap-6">
-        <a
-          href="#courses"
-          class="home-in group inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-3 py-1 text-sm font-semibold text-muted-foreground no-underline shadow-card transition-colors duration-[120ms] hover:text-foreground pointer-fine:min-h-10"
-          style="--i: 0"
-        >
-          <span class="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
-          <span class="tabular-nums">{lessonTotal} hands-on lessons in {SECTIONS.length} parts</span>
-          <ArrowRight className="size-3.5 shrink-0 transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
-        </a>
+  <div data-ui class="flex flex-col gap-24 sm:gap-36">
+    <!-- Hero: masthead, headline, the live figure -->
+    <section class="home-hero flex flex-col gap-10 pt-4 sm:gap-14 sm:pt-10 lg:pt-14" aria-labelledby="home-title">
+      <div class="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-end">
         <h1
           id="home-title"
-          class="home-in max-w-[12ch] text-[2.75rem] font-bold leading-[1.02] tracking-[-0.04em] text-balance text-foreground sm:text-6xl lg:text-[4.5rem]"
+          class="home-in font-display text-[3rem] leading-[0.94] font-bold tracking-[-0.05em] text-foreground min-[400px]:text-[3.5rem] sm:text-[5.5rem] lg:col-span-8 lg:text-[6.5rem] xl:text-[7.25rem]"
           style="--i: 1"
         >
-          See how AI really works.
+          Make AI <span class="whitespace-nowrap">show its work<span class="sr-only">.</span><svg class="home-therefore" viewBox="0 0 20 18" aria-hidden="true"><circle cx="10" cy="4" r="3.6" fill="var(--fundamentals)" /><circle cx="3.8" cy="14" r="3.6" fill="var(--tools)" /><circle cx="16.2" cy="14" r="3.6" fill="var(--ethics)" /></svg></span>
         </h1>
-        <p class="home-in max-w-[34rem] text-lg leading-snug text-muted-foreground sm:text-xl sm:leading-relaxed" style="--i: 2">
-          Run real models, catch their mistakes, and decide when to trust them.
-        </p>
-        <div class="home-in w-full" style="--i: 3">
-          <StartButton client:load path={path} withSample />
+        <div class="home-in flex flex-col gap-6 lg:col-span-4 lg:pb-2" style="--i: 2">
+          <p class={lead}>
+            A hands-on course in how AI works, how to use it, and what it changes. Run real models, catch their mistakes, and decide when to trust them.
+          </p>
+          <StartButton client:load path={path} withSample align="start" />
         </div>
       </div>
-      <div class="home-in home-hero__demo" style="--i: 2">
-        <div class="home-hero__tracks" aria-hidden="true">
-          {tokens.map(([axis, at, dur, delay]) => (
-            <span class="home-hero__token" data-axis={axis} style={`${axis === "x" ? "top" : "left"}: calc(${at} * var(--cell)); --dur: ${dur}s; --delay: ${delay}s`} />
-          ))}
-        </div>
-        <NextWordHero client:load lessonUrl={firstLessonUrl} />
-      </div>
+      <figure class="home-in--board flex flex-col gap-3">
+        <WorkingBoard client:load lessonUrl={firstLessonUrl} />
+        <figcaption class="flex gap-3 font-mono text-xs leading-5 text-muted-foreground">
+          <span class="shrink-0 text-foreground">Fig. 0</span>
+          <span>A next-word model, live in your browser. It knows only which word followed which in two paragraphs of a book. Tap a word, or let it pick.</span>
+        </figcaption>
+      </figure>
     </section>
 
-    <section id="courses" class="flex scroll-mt-20 flex-col gap-8" aria-labelledby="courses-title" data-reveal>
-      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
-        <div class="flex flex-col gap-2" data-reveal-item>
-          <h2 id="courses-title" class={h2}>The whole course, at a glance</h2>
-          <p class={sub}>Explore how AI works, how to use it, and what it changes. Each dot is a lesson.</p>
-        </div>
-        <dl class="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4" data-reveal-item style="--i: 1">
-          {stats.map(({ value, label }) => (
-            <div class="flex flex-col-reverse gap-0.5">
-              <dt class="text-sm text-muted-foreground">{label}</dt>
-              <dd class="text-3xl font-bold tabular-nums tracking-[-0.03em] text-foreground sm:text-4xl">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+    <!-- 01 Contents -->
+    <section id="parts" class="flex scroll-mt-24 flex-col gap-6 sm:gap-8" aria-labelledby="parts-title" data-reveal>
+      <SectionHead id="parts-title" index="01" label="Contents" title="Three parts." more="How AI works, how to use it well, and what it changes. Every dot is a lesson." />
       <CourseCards client:visible entries={entries} />
     </section>
 
-    <section class="flex flex-col gap-8" aria-labelledby="steps-title" data-reveal>
-      <div class="flex flex-col gap-2" data-reveal-item>
-        <h2 id="steps-title" class={h2}>Every lesson, four steps</h2>
-        <p class={sub}>Short on reading, long on doing.</p>
-      </div>
-      <ol class="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-        {steps.map(({ title, body, Icon }, i) => (
-          <li class="home-step relative flex gap-4 lg:flex-col lg:gap-3" data-reveal-item style={`--i: ${i + 1}`}>
-            <span class="relative z-10 inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-primary shadow-card" aria-hidden="true">
-              <Icon className="size-5" strokeWidth={1.75} />
-            </span>
-            <div class="flex flex-col gap-1">
-              <h3 class="text-base font-semibold text-foreground"><span class="mr-1.5 tabular-nums text-muted-foreground">{i + 1}</span>{title}</h3>
-              <p class="text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <section class="flex flex-col gap-6" aria-labelledby="rewards-title" data-reveal>
-      <div class="flex flex-col gap-2" data-reveal-item>
-        <h2 id="rewards-title" class={h2}>Earn it as you go</h2>
-        <p class={sub}>First-try answers earn XP. Badges show what you understood.</p>
-      </div>
-      <div class="grid gap-4 lg:grid-cols-2">
-        <div data-reveal-item style="--i: 1"><RewardsPreview client:idle lessons={siteLessons} /></div>
-        <div class="home-warmup" data-reveal-item style="--i: 2"><HomeWarmup client:visible /></div>
-      </div>
-    </section>
-
-    <section class="flex flex-col gap-6" aria-labelledby="practice-title" data-reveal>
-      <h2 id="practice-title" class={h2} data-reveal-item>More ways to practice</h2>
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div data-reveal-item style="--i: 1"><DailyCard client:visible candidates={candidates} buildDay={buildDay} /></div>
-        <ul class="grid gap-4">
-          {practice.map(({ href, title, does, Icon }, i) => (
-            <li class={cn(cardClass.link, "flex-row items-center gap-4 p-4 sm:p-5")} data-reveal-item style={`--i: ${i + 2}`}>
-              <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-wash text-primary" aria-hidden="true">
-                <Icon className="size-5" strokeWidth={1.75} />
-              </span>
-              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <h3 class="text-base font-semibold text-foreground"><a class={cardClass.stretched} href={href}>{title}</a></h3>
-                <p class={cardClass.description}>{does}</p>
-              </div>
-              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+    <!-- 02 Method -->
+    <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="steps-title" data-reveal>
+      <SectionHead id="steps-title" index="02" label="Method" title="Every lesson shows its work." more="Short on reading, long on doing." />
+      <div class="grid gap-8 lg:grid-cols-12 lg:gap-8">
+        <div class="flex flex-col gap-5 lg:col-span-3 lg:col-start-1" data-reveal-item style="--i: 1">
+          <p class="text-base leading-relaxed text-muted-foreground">Each lesson runs like a worked problem, and ends with one line worth keeping.</p>
+          {firstLessonUrl && (
+            <a class={cn(buttonVariants({ variant: "outline" }), "group w-fit")} href={firstLessonUrl}>
+              Try lesson 1
+              <ArrowRight className="transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+        <ol class="proof-sheet overflow-hidden rounded-2xl shadow-card lg:col-span-9" data-reveal-item style="--i: 2" aria-label="The four steps of a lesson">
+          {proofLines.map(({ n, term, body }) => (
+            <li class="grid grid-cols-[3.25rem_minmax(0,1fr)] items-baseline border-b border-border py-5 pr-5 sm:grid-cols-[4.25rem_7rem_minmax(0,1fr)] sm:py-7 sm:pr-8">
+              <span class="text-center font-mono text-sm text-muted-foreground" aria-hidden="true">{n}</span>
+              <span class="pl-4 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-6 sm:text-2xl">{term}</span>
+              <span class="col-start-2 pt-1 pl-4 text-base leading-relaxed text-muted-foreground sm:col-start-3 sm:pt-0 sm:pl-0">{body}</span>
             </li>
           ))}
-        </ul>
+          <li class="grid grid-cols-[3.25rem_minmax(0,1fr)] items-center py-6 pr-5 sm:grid-cols-[4.25rem_7rem_minmax(0,1fr)] sm:py-8 sm:pr-8">
+            <span class="flex justify-center" aria-hidden="true">
+              <svg viewBox="0 0 20 18" width="20" height="18" class="size-5"><circle cx="10" cy="4" r="3.4" fill="var(--fundamentals)" /><circle cx="3.8" cy="14" r="3.4" fill="var(--tools)" /><circle cx="16.2" cy="14" r="3.4" fill="var(--ethics)" /></svg>
+            </span>
+            <span class="pl-4 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-6 sm:text-2xl"><span class="sr-only">4. Therefore: </span>So</span>
+            <span class="col-start-2 pt-1 pl-4 font-display text-lg leading-snug font-semibold tracking-[-0.015em] text-foreground sm:col-start-3 sm:pt-0 sm:pl-0 sm:text-2xl">One line to remember. Then the next lesson.</span>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="flex flex-col gap-6 border-t border-border pt-12" aria-labelledby="proof-title" data-reveal>
-      <h2 id="proof-title" class={h2} data-reveal-item>Made to be checked</h2>
-      <ul class="grid gap-8 sm:grid-cols-3">
-        {proof.map(({ title, body, href, link, Icon }, i) => (
-          <li class="flex flex-col gap-2" data-reveal-item style={`--i: ${i + 1}`}>
-            <Icon className="size-5 text-foreground" aria-hidden="true" strokeWidth={1.75} />
-            <h3 class="text-base font-semibold text-foreground">{title}</h3>
-            <p class="text-sm leading-relaxed text-muted-foreground">{body}</p>
-            <a class="text-sm font-semibold text-primary no-underline underline-offset-4 hover:underline" href={href}>{link}</a>
-          </li>
-        ))}
-      </ul>
+    <!-- 03 Labs and Arena -->
+    <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="play-title" data-reveal>
+      <SectionHead id="play-title" index="03" label="Labs · Arena" title="Go further. Then play." more="Bigger experiments to explore, and quick games for one or two." />
+      <div class="grid gap-4 lg:grid-cols-12">
+        <article class="play-card group flex min-h-[24rem] flex-col justify-end gap-3 rounded-2xl bg-board p-6 text-board-foreground shadow-card transition-transform duration-200 ease-out hover:-translate-y-0.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:min-h-[28rem] sm:p-8 lg:col-span-7" data-reveal-item style="--i: 1">
+          <svg class="play-card__art inset-x-0 top-0 h-[70%] w-full" viewBox="0 0 520 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="#a3a6ff">
+              {[190, 156, 124, 95, 68, 44, 22].map((rx, i) => <ellipse cx="330" cy="168" rx={rx} ry={rx * 0.56} transform="rotate(-12 330 168)" stroke-opacity={0.12 + i * 0.06} />)}
+            </g>
+            <polyline points="120,52 170,86 214,114 252,136 282,151 304,160 320,165 328,167" fill="none" stroke="#22bdf0" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" />
+            {[[120, 52], [170, 86], [214, 114], [252, 136], [282, 151], [304, 160], [320, 165]].map(([x, y], i) => <circle cx={x} cy={y} r={4.2 - i * 0.35} fill="#22bdf0" fill-opacity={0.4 + i * 0.09} />)}
+            <circle cx="330" cy="168" r="5.5" fill="#fff" />
+            <text x="342" y="196" font-family="var(--font-mono)" font-size="11" fill="#a9acd0">loss = 0.03</text>
+            <text x="108" y="40" font-family="var(--font-mono)" font-size="11" fill="#a9acd0">start</text>
+          </svg>
+          <span class="inline-flex size-11 items-center justify-center rounded-xl bg-white/10 text-[#7ad8f7]" aria-hidden="true"><FlaskConical className="size-5" strokeWidth={1.75} /></span>
+          <h3 class="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl"><a class="text-board-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href="/labs/">Labs</a></h3>
+          <p class="max-w-[28rem] text-base leading-relaxed text-board-muted">Bigger, open-ended experiments. Take a whole mechanism apart and explore it at your own pace.</p>
+          <span class="inline-flex items-center gap-1 text-sm font-semibold text-board-primary" aria-hidden="true">Open Labs <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" /></span>
+        </article>
+        <article class="play-card group flex min-h-[24rem] flex-col justify-end gap-3 rounded-2xl bg-card p-6 shadow-card transition-transform duration-200 ease-out hover:-translate-y-0.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:min-h-[28rem] sm:p-8 lg:col-span-5" data-reveal-item style="--i: 2">
+          <svg class="play-card__art inset-x-0 top-0 h-[64%] w-full" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g transform="translate(104 44) rotate(-8)">
+              <rect width="112" height="150" rx="14" fill="var(--card)" stroke="var(--border-strong)" />
+              <rect x="14" y="16" width="44" height="8" rx="4" fill="var(--tools)" />
+              <rect x="14" y="34" width="80" height="6" rx="3" fill="var(--border)" />
+              <rect x="14" y="48" width="64" height="6" rx="3" fill="var(--border)" />
+              <rect x="14" y="104" width="84" height="30" rx="8" fill="var(--tools-wash)" />
+              <text x="56" y="124" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--tools-ink)">+20 XP</text>
+            </g>
+            <g transform="translate(186 52) rotate(7)">
+              <rect width="112" height="150" rx="14" fill="var(--card)" stroke="var(--border-strong)" />
+              <rect x="14" y="16" width="44" height="8" rx="4" fill="var(--ethics)" />
+              <rect x="14" y="34" width="80" height="6" rx="3" fill="var(--border)" />
+              <rect x="14" y="48" width="54" height="6" rx="3" fill="var(--border)" />
+              <rect x="14" y="104" width="84" height="30" rx="8" fill="var(--ethics-wash)" />
+              <text x="56" y="124" text-anchor="middle" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--ethics-ink)">your call</text>
+            </g>
+            <g transform="translate(201 128)">
+              <circle r="21" fill="var(--foreground)" />
+              <text y="6" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="16" fill="var(--background)">vs</text>
+            </g>
+          </svg>
+          <span class="inline-flex size-11 items-center justify-center rounded-xl bg-ethics-wash text-ethics-ink" aria-hidden="true"><Gamepad2 className="size-5" strokeWidth={1.75} /></span>
+          <h3 class="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl"><a class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href="/arena/">Arena</a></h3>
+          <p class="max-w-[26rem] text-base leading-relaxed text-muted-foreground">Quick games to test what you learned, alone or with a friend on one phone. Start with {puzzleCount} skill puzzles.</p>
+          <span class="inline-flex items-center gap-1 text-sm font-semibold text-primary" aria-hidden="true">Open Arena <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" /></span>
+        </article>
+      </div>
     </section>
 
-    <section class="home-close relative isolate overflow-hidden rounded-2xl bg-card px-5 py-14 text-center shadow-card sm:px-10 sm:py-20" aria-labelledby="close-title" data-reveal>
-      <div class="home-hero__paper home-close__paper" aria-hidden="true"></div>
-      <div class="mx-auto flex max-w-[36rem] flex-col items-center gap-4" data-reveal-item>
-        <h2 id="close-title" class="text-3xl font-bold tracking-[-0.03em] text-balance text-foreground sm:text-5xl">See it for yourself</h2>
-        <p class="text-lg text-muted-foreground">Open a lesson, move the parts, and test what you think you know.</p>
-        <div class="flex flex-col items-center gap-2 pt-2">
-          <StartButton client:visible path={path} />
-          <a class={cn(buttonVariants({ variant: "ghost" }), "text-muted-foreground")} href="#courses">Browse all {lessonTotal} lessons</a>
+    <!-- 04 Progress -->
+    <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="rewards-title" data-reveal>
+      <SectionHead id="rewards-title" index="04" label="Progress" title="Earn it as you go." more="First-try answers earn XP. Each part fills its ring." />
+      <div class="grid gap-4 lg:grid-cols-12">
+        <div class="lg:col-span-7" data-reveal-item style="--i: 1"><RewardsPreview client:idle lessons={siteLessons} /></div>
+        <div class="home-warmup lg:col-span-5" data-reveal-item style="--i: 2"><HomeWarmup client:visible /></div>
+      </div>
+    </section>
+
+    <!-- 05 Proof: one statement -->
+    <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="proof-title" data-reveal>
+      <SectionHead id="proof-title" index="05" label="Proof" title="Made to be checked." />
+      <div class="grid gap-8 lg:grid-cols-12">
+        <p class="font-display text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-foreground sm:text-5xl sm:leading-[1.08] lg:col-span-10 lg:col-start-4" data-reveal-item style="--i: 1">
+          <a class="proof-num" href="/references/" data-section="fundamentals"><span class="tabular-nums">{checkedSources}</span> sources</a>, each opened and checked.{" "}
+          <a class="proof-num" href="/about/" data-section="tools"><span class="tabular-nums">0</span> live AI calls</a>: demos run real math in your browser.{" "}
+          <a class="proof-num" href="/about/" data-section="ethics"><span class="tabular-nums">{lessonTotal}</span> lessons</a> written by students, with an AI tool editing the wording.
+        </p>
+      </div>
+    </section>
+
+    <!-- Closing call, on the board -->
+    <section class="home-close board board--plain relative isolate overflow-hidden rounded-3xl px-6 py-14 sm:px-12 sm:py-20" aria-labelledby="close-title" data-reveal>
+      <div class="board__light" aria-hidden="true"></div>
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end" data-reveal-item>
+        <div class="flex flex-col gap-5 lg:col-span-7">
+          <Logo markOnly class="[&_.logo-mark]:size-12" />
+          <h2 id="close-title" class="font-display text-5xl leading-[0.95] font-bold tracking-[-0.05em] text-board-foreground sm:text-7xl">Show your work.</h2>
+        </div>
+        <div class="flex flex-col gap-5 lg:col-span-5 lg:pb-2">
+          <p class="text-lg leading-relaxed text-board-muted">Open lesson 1 and see how a model really picks its next word.</p>
+          <div class="[&_p]:text-board-muted [&_span.font-semibold]:text-board-foreground">
+            <StartButton client:visible path={path} align="start" />
+          </div>
         </div>
       </div>
     </section>

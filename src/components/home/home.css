@@ -1,94 +1,315 @@
 /*
- * Home only (src/pages/index.astro, NextWordHero.tsx). Home is the one page
- * allowed a little ambient motion (design-system.md, "Home motion"): a
- * graph-paper backdrop with a few tokens traveling its lines, a staggered
- * entrance, and sections that rise in once as they scroll into view.
- * All of it is transform and opacity, plays once, and is off under
- * prefers-reduced-motion.
+ * Home only (src/pages/index.astro, WorkingBoard.tsx). Home is the one page
+ * allowed ambient motion (design-system.md, "Home motion"): a staggered
+ * entrance, a highlighter stroke that draws itself under the headline, the
+ * board's lines flowing while the model works, and sections that rise in
+ * once as they scroll into view. Transform, opacity and stroke offsets only;
+ * nothing loops forever; all of it is off under prefers-reduced-motion.
  */
 
-/* ---------- Hero backdrop: graph paper that fades out at the edges ---------- */
+/* ================= Hero ================= */
 .home-hero {
-  --cell: 32px;
   position: relative;
   isolation: isolate;
 }
-.home-hero__paper {
-  position: absolute;
-  z-index: -1;
-  inset: -3rem calc(-1 * var(--gutter, 1rem)) -4rem;
-  pointer-events: none;
-  overflow: hidden;
-  background-image:
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: var(--cell, 32px) var(--cell, 32px);
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 55% 40%, #000 25%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 75% at 55% 40%, #000 25%, transparent 75%);
+/* The period of the headline is the logo's "therefore" sign. */
+.home-therefore {
+  display: inline-block;
+  width: 0.2em;
+  height: 0.18em;
+  margin-left: 0.06em;
+  vertical-align: baseline;
+  overflow: visible;
 }
-/* A soft brand glow behind the demo. */
-.home-hero__paper::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 45% 55% at 78% 45%, var(--primary-wash), transparent 70%);
+
+/* Numbers in the proof statement: each a link, underlined in its part's color. */
+.proof-num {
+  color: var(--foreground);
+  text-decoration-line: underline;
+  text-decoration-color: var(--section);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.14em;
+  transition: color var(--duration-1) ease, text-decoration-thickness var(--duration-2) var(--ease-out);
 }
-/* Tokens: short bright segments that run along the grid lines. */
-.home-hero__demo { position: relative; }
-.home-hero__tracks {
-  position: absolute;
-  inset: -1.25rem -0.875rem;
-  overflow: hidden;
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse 75% 80%, #000 55%, transparent 85%);
-}
-.home-hero__token {
-  position: absolute;
-  border-radius: 999px;
-  opacity: 0;
-  background: linear-gradient(to right, transparent, var(--primary));
-}
-.home-hero__token[data-axis="x"] { height: 1px; width: 96px; left: 0; }
-.home-hero__token[data-axis="y"] {
-  width: 1px;
-  height: 96px;
-  top: 0;
-  background: linear-gradient(to bottom, transparent, var(--primary));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .home-hero__token[data-axis="x"] { animation: home-run-x var(--dur) linear var(--delay); }
-  .home-hero__token[data-axis="y"] { animation: home-run-y var(--dur) linear var(--delay); }
-}
-@keyframes home-run-x {
-  0% { transform: translateX(-120px); opacity: 0; }
-  8% { opacity: 0.85; }
-  55% { opacity: 0.85; }
-  70%, 100% { transform: translateX(min(110vw, 80rem)); opacity: 0; }
-}
-@keyframes home-run-y {
-  0% { transform: translateY(-120px); opacity: 0; }
-  10% { opacity: 0.7; }
-  55% { opacity: 0.7; }
-  70%, 100% { transform: translateY(44rem); opacity: 0; }
+.proof-num:hover {
+  color: var(--section-ink);
+  text-decoration-thickness: 0.14em;
 }
 
 /* ---------- Entrance: the hero's parts arrive in order ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .home-in {
-    animation: home-in 700ms var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 90ms);
+    animation: home-in var(--duration-4) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  .home-in--board {
+    animation: home-board 900ms var(--ease-out) both;
+    animation-delay: 260ms;
   }
 }
 @keyframes home-in {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes home-board {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); }
 }
 
-/* ---------- Reveal on scroll (only when src/scripts/home-reveal.ts turned it on) ---------- */
+/* ================= The working board =================
+ * The one graph-paper surface on Home: the figure where the model runs.
+ * Graph paper marks a working surface; it never sits behind a page or card. */
+.board {
+  --b-cyan: #22bdf0;
+  --b-blue: #a3a6ff;
+  --b-magenta: #ff5aa5;
+  --b-amber: #ffb020;
+  background-color: var(--board);
+  background-image: var(--board-paper,
+    linear-gradient(to right, var(--board-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--board-line) 1px, transparent 1px));
+  background-size: var(--cell) var(--cell);
+  background-position: -1px -1px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.08) inset,
+    0 1px 0 0 rgb(255 255 255 / 0.12) inset,
+    0 30px 70px -32px rgb(15 16 32 / 0.5),
+    0 12px 30px -16px rgb(15 16 32 / 0.5);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .board {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1) inset,
+      0 1px 0 0 rgb(255 255 255 / 0.16) inset,
+      0 30px 80px -30px rgb(0 0 0 / 0.8);
+  }
+}
+/* Light from above, as if the board sat under a lamp. */
+.board__light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 60% at 50% -12%, rgb(255 255 255 / 0.09), transparent 70%);
+}
+.board__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--board-muted);
+}
+.board__label > span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--board-foreground);
+}
+
+/* The sentence: tokens as small chips, the newest one lit. */
+.board__line {
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+@media (min-width: 640px) {
+  .board__line { font-size: 1rem; }
+}
+.board__token {
+  display: inline-flex;
+  align-items: center;
+  height: 1.75rem;
+  padding-inline: 0.4rem;
+  border-radius: 0.375rem;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--board-foreground);
+}
+.board__token--last {
+  background: var(--b-cyan);
+  color: #04131c;
+  font-weight: 700;
+  box-shadow: 0 0 0 3px rgb(34 189 240 / 0.18), 0 0 22px rgb(34 189 240 / 0.55);
+}
+
+/* The fan. Lines rest still; they flow only while the model is working. */
+.board__curve-base {
+  opacity: 0.55;
+  transition: opacity 240ms var(--ease-out);
+}
+.board__curve-flow {
+  opacity: 0;
+  transition: opacity 240ms var(--ease-out);
+}
+.board__curve--lit .board__curve-base { opacity: 1; }
+.board__origin {
+  filter: drop-shadow(0 0 6px rgb(34 189 240 / 0.9));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-flowing] .board__curve-flow {
+    opacity: 0.85;
+    animation: board-flow 900ms linear infinite;
+  }
+  .board__curve--lit .board__curve-flow {
+    opacity: 1;
+    animation-duration: 420ms !important;
+  }
+  .board__curve {
+    animation: board-curve-in 520ms var(--ease-out) both;
+  }
+}
+@keyframes board-flow {
+  to { stroke-dashoffset: -14.1; }
+}
+@keyframes board-curve-in {
+  from { opacity: 0; }
+}
+
+/* Next-word rows. */
+.board__row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding-inline: 0.75rem;
+  border-radius: 0.625rem;
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  text-align: left;
+  transition: box-shadow 120ms var(--ease-out), background-color 120ms var(--ease-out), scale 120ms var(--ease-out);
+}
+.board__row:hover {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(34 189 240 / 0.6);
+}
+.board__row:active { scale: 0.985; }
+.board__row:focus-visible {
+  outline: 2px solid var(--b-cyan);
+  outline-offset: 2px;
+}
+.board__row--lit {
+  box-shadow: inset 0 0 0 1px var(--b-cyan), 0 0 24px -4px rgb(34 189 240 / 0.7);
+}
+.board__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  transform-origin: left;
+  background: rgb(34 189 240 / 0.2);
+  transition: background-color 200ms;
+}
+.board__row--lit .board__bar {
+  background: rgb(34 189 240 / 0.4);
+}
+
+/* Phones: the fan becomes a tree down the left edge of the list. */
+@media (width < 768px) {
+  .board__list {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .board__list::before {
+    content: "";
+    position: absolute;
+    left: 0.4rem;
+    top: -0.5rem;
+    bottom: 22px;
+    width: 1.5px;
+    border-radius: 2px;
+    background: var(--b-cyan);
+    opacity: 0.6;
+  }
+  .board__row-slot {
+    position: relative;
+  }
+  .board__row-slot::before {
+    content: "";
+    position: absolute;
+    left: -0.85rem;
+    top: 50%;
+    width: 0.85rem;
+    height: 1.5px;
+    background: var(--b-cyan);
+    opacity: 0.5;
+  }
+}
+
+.board__math b { font-weight: 700; }
+
+.board__btn {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  border-radius: 0.625rem;
+  background: rgb(255 255 255 / 0.92);
+  color: #0b0c16;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 120ms var(--ease-out), scale 120ms var(--ease-out);
+}
+.board__btn:hover { background: #fff; }
+.board__btn:active { scale: 0.97; }
+.board__btn:disabled { opacity: 0.5; pointer-events: none; }
+.board__btn:focus-visible { outline: 2px solid var(--b-cyan); outline-offset: 2px; }
+.board__btn--quiet {
+  background: transparent;
+  color: var(--board-muted);
+  box-shadow: none;
+}
+.board__btn--quiet:hover { background: rgb(255 255 255 / 0.08); color: var(--board-foreground); }
+@media (pointer: fine) {
+  .board__btn { height: 2.5rem; }
+}
+
+/* ---------- The sentence track (shared with the older hero) ---------- */
+.nw-line__track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  /* RTL + "safe" end: short sentences sit at the left; long ones keep their
+     newest word in view and slide older words off the left edge. */
+  direction: rtl;
+  justify-content: safe flex-end;
+  padding-inline: 0.5rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.5rem);
+  mask-image: linear-gradient(to right, transparent 0, #000 1.5rem);
+}
+.nw-line__words {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  line-height: 1.5rem;
+}
+.nw-word--new { animation: nw-word 320ms var(--ease-spring) both; }
+@keyframes nw-word {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+}
+.nw-bar { animation: nw-grow 640ms var(--ease-out) both; }
+@keyframes nw-grow {
+  from { transform: scaleX(0); }
+}
+.nw-land { animation: pop 400ms var(--ease-out) both; }
+
+/* ================= Reveal on scroll ================= */
 @media (prefers-reduced-motion: no-preference) {
   .home-reveal [data-reveal] [data-reveal-item] {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(20px);
     transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
     transition-delay: calc(var(--i, 0) * 80ms);
   }
@@ -102,50 +323,7 @@
   }
 }
 
-/* ---------- The next-word demo ---------- */
-.nw-line__track {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  /* RTL + "safe" end: short sentences sit at the left; long ones keep their
-     newest word in view and slide older words off the left edge. */
-  direction: rtl;
-  justify-content: safe flex-end;
-  padding-inline: 0.75rem;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.25rem);
-  mask-image: linear-gradient(to right, transparent 0, #000 1.25rem);
-}
-.nw-line__words {
-  direction: ltr;
-  unicode-bidi: isolate;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.375rem;
-  white-space: nowrap;
-  line-height: 1.5rem;
-}
-.nw-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1.15em;
-  margin-left: -0.125rem;
-  border-radius: 1px;
-  background: var(--primary);
-}
-.nw-word--new { animation: nw-word 280ms var(--ease-out) both; }
-@keyframes nw-word {
-  from { opacity: 0; transform: translateY(6px); }
-}
-.nw-bar { animation: nw-grow 560ms var(--ease-out) both; }
-@keyframes nw-grow {
-  from { transform: scaleX(0); }
-}
-.nw-land { animation: pop 400ms var(--ease-out) both; }
-
-/* ---------- Course map dots ---------- */
+/* ================= Course map dots ================= */
 .home-dot {
   transition: background-color 200ms var(--ease-out);
 }
@@ -153,8 +331,8 @@
   .home-reveal [data-reveal] .home-dot {
     opacity: 0;
     transform: scale(0.4);
-    transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out), background-color 200ms var(--ease-out);
-    transition-delay: calc(240ms + var(--d, 0) * 14ms);
+    transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-spring), background-color 200ms var(--ease-out);
+    transition-delay: calc(240ms + var(--d, 0) * 12ms);
   }
   .home-reveal [data-reveal][data-revealed] .home-dot {
     opacity: 1;
@@ -162,25 +340,68 @@
   }
 }
 
-/* ---------- Four steps: a hairline joins the icons on wide screens ---------- */
-@media (min-width: 1024px) {
-  .home-step:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 1.25rem;
-    left: 3rem;
-    right: -1.5rem;
-    height: 1px;
-    background: var(--border);
-  }
+/* Part cards: a pool of the part's color in the top corner. */
+.part-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.part-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 55% at 100% 0%, color-mix(in srgb, var(--section) 16%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.part-card::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--section);
+  opacity: 0.9;
 }
 
-/* ---------- Closing call: the same graph paper, centered ---------- */
-.home-close__paper {
-  inset: 0;
-  -webkit-mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000 10%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 80% at 50% 50%, #000 10%, transparent 75%);
+/* ================= The worked lesson (a proof on graph paper) ================= */
+.proof-sheet {
+  position: relative;
+  background-color: var(--card);
 }
-.home-close__paper::before {
-  background: radial-gradient(ellipse 40% 60% at 50% 55%, var(--primary-wash), transparent 70%);
+/* The margin rule of a notebook page. */
+.proof-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3.25rem;
+  width: 1.5px;
+  background: color-mix(in srgb, var(--ethics) 45%, transparent);
+}
+@media (min-width: 640px) {
+  .proof-sheet::before { left: 4.25rem; }
+}
+
+/* ================= Labs and Arena art ================= */
+.play-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.play-card__art {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play-card__art { transition: transform 600ms var(--ease-out); }
+  .play-card:hover .play-card__art { transform: translateY(-4px) scale(1.02); }
+}
+
+/* ================= Closing call: the board's ink, without the grid ================= */
+.board--plain {
+  background-image: none;
+}
+.home-close .board__light {
+  background: radial-gradient(ellipse 60% 80% at 0% 0%, rgb(255 255 255 / 0.07), transparent 70%);
 }

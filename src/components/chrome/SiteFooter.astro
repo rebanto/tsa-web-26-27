@@ -1,33 +1,47 @@
 ---
-/** The footer: who made it and how, every place in two short lists, and the AI-outline switch. */
-import { SECTIONS, SECTION_INFO } from "../../core/contracts/vocab";
-import { SiteFooterControls, Wordmark } from "./SiteChrome";
-import { MORE_PLACES } from "./nav";
+/**
+ * The footer: who made it and how, every place in three short lists (the
+ * secondary pages live here and in the phone More sheet), and the AI-outline
+ * switch.
+ */
+import { SiteFooterControls } from "./SiteChrome";
+import { LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE } from "./nav";
+import Logo from "./Logo.astro";
 
-const learn = SECTIONS.map((section) => ({ href: `/${section}/`, label: SECTION_INFO[section].name }));
-const site = [{ href: "/bench/", label: "Bench" }, { href: "/puzzles/", label: "Puzzles" }, ...MORE_PLACES];
-const link = "text-sm text-muted-foreground no-underline hover:text-foreground hover:underline underline-offset-4";
+const columns = [
+  { title: "Learn", places: LEARN_PLACES },
+  { title: "Play", places: [...PLAY_PLACES, { href: "/puzzles/", label: "Puzzles" }, { href: "/bench/", label: "Bench" }, { ...PROFILE_PLACE, label: "My profile" }] },
+  { title: "Site", places: MORE_PLACES },
+];
+const link = "inline-flex items-center gap-2 text-sm text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground";
 ---
 
-<footer class="site-footer mt-16 border-t border-border pb-[var(--tab-bar-h)] min-[900px]:mt-24" data-ui>
-  <div class="page grid gap-8 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
-    <div class="flex max-w-sm flex-col gap-3">
-      <Wordmark />
+<footer class="site-footer relative mt-20 border-t border-border pb-[var(--tab-bar-h)] min-[900px]:mt-28" data-ui>
+  <div class="page grid gap-10 py-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16 md:py-16">
+    <div class="flex max-w-sm flex-col gap-4">
+      <Logo />
       <p class="text-sm leading-relaxed text-muted-foreground">
         Students wrote the lessons. An AI tool edited the wording. Model replies are labeled recordings; nothing calls a
         live AI.
       </p>
       <div class="pt-1"><SiteFooterControls client:idle /></div>
     </div>
-    <nav class="grid grid-cols-2 gap-8 sm:gap-16" aria-label="Footer">
-      <div class="flex flex-col gap-3">
-        <p class="text-sm font-semibold text-foreground">Learn</p>
-        <ul class="flex flex-col gap-2">{learn.map(({ href, label }) => <li><a class={link} href={href}>{label}</a></li>)}</ul>
-      </div>
-      <div class="flex flex-col gap-3">
-        <p class="text-sm font-semibold text-foreground">Site</p>
-        <ul class="flex flex-col gap-2">{site.map(({ href, label }) => <li><a class={link} href={href}>{label}</a></li>)}</ul>
-      </div>
+    <nav class="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 sm:gap-x-14" aria-label="Footer">
+      {columns.map(({ title, places }) => (
+        <div class="flex flex-col gap-3">
+          <p class="text-sm font-semibold text-foreground">{title}</p>
+          <ul class="flex flex-col gap-2.5">
+            {places.map((place) => (
+              <li data-section={place.section}>
+                <a class={link} href={place.href}>
+                  {place.section && <span class="size-1.5 rounded-full bg-section" aria-hidden="true" />}
+                  {place.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
   </div>
   <div class="page"><slot /></div>

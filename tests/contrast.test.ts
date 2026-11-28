@@ -70,6 +70,31 @@ describe.each(Object.entries(themes))("%s token contrast", (_, tokens) => {
     expect(contrast(color("background"), color("foreground"))).toBeGreaterThanOrEqual(4.5);
   });
 
+  // The three parts' colors (design-system.md, "Section colors").
+  for (const part of ["fundamentals", "tools", "ethics"]) {
+    for (const bg of [...backgrounds, `${part}-wash`]) {
+      it(`--${part}-ink on --${bg} is at least 4.5:1`, () => {
+        expect(contrast(color(`${part}-ink`), color(bg))).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+    for (const bg of ["background", "card"]) {
+      it(`--${part} on --${bg} is at least 3:1 (dots, bars, rules)`, () => {
+        expect(contrast(color(part), color(bg))).toBeGreaterThanOrEqual(3);
+      });
+    }
+    for (const fg of ["foreground", "muted-foreground"]) {
+      it(`--${fg} on --${part}-wash is at least 4.5:1`, () => {
+        expect(contrast(color(fg), color(`${part}-wash`))).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+
+  it("--board-foreground and --board-muted on --board are at least 4.5:1", () => {
+    expect(contrast(color("board-foreground"), color("board"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color("board-muted"), color("board"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color("board-primary"), color("board"))).toBeGreaterThanOrEqual(4.5);
+  });
+
   for (const fg of ["foreground", "muted-foreground", "primary"]) {
     it(`--${fg} on --primary-wash is at least 4.5:1`, () => {
       expect(contrast(color(fg), color("primary-wash"))).toBeGreaterThanOrEqual(4.5);

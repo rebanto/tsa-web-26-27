@@ -1,0 +1,25 @@
+---
+/**
+ * The logo: the mark and the name. The mark is public/favicon.svg itself,
+ * inlined, so the header logo and the favicon / app icons (generated from the
+ * same file) can never drift apart. The mark is the "therefore" sign (∴) you
+ * write before an answer when you show your work, drawn as three connected
+ * nodes in the colors of the three parts: Fundamentals (cyan, top), Tools
+ * (amber, left), Ethics (magenta, right), on graph paper.
+ */
+import mark from "../../../public/favicon.svg?raw";
+import { SITE } from "../../config/site";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  class?: string;
+  /** Mark only (no name). */
+  markOnly?: boolean;
+}
+const { class: className, markOnly = false } = Astro.props;
+---
+
+<span class={cn("wordmark inline-flex items-center gap-2.5 whitespace-nowrap", className)} aria-hidden="true">
+  <span class="logo-mark block size-7 shrink-0 [&>svg]:block [&>svg]:size-full" set:html={mark} />
+  {!markOnly && <span class="wordmark__name font-display text-[1.0625rem] font-bold tracking-[-0.025em] text-foreground">{SITE.name}</span>}
+</span>

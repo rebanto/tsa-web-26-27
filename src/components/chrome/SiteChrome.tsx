@@ -2,12 +2,13 @@
  * The interactive bits of the site shell. The shell itself (header, phone tab
  * bar, footer, lesson bar) is static Astro in src/components/chrome/*.astro;
  * only what reads saved progress is React:
- * - ProgressChip: lessons done and XP, in the header, linking to Progress.
+ * - AccountArea: XP (links to My profile) and the avatar, ringed by lessons
+ *   done, which opens the account menu.
  * - SampleRibbon: shown only while the sample student is on view.
  * - SiteFooterControls: the "Outline AI-written examples" switch.
  */
 import { useEffect, useRef, useState } from "react";
-import { SITE } from "../../config/site";
+import { Zap } from "lucide-react";
 import type { Section } from "../../core/contracts/vocab";
 import { completion, totalXp } from "../../core/selectors";
 import { getClientStore, useDemoAccount, useHighlightAi, useProgressEvents } from "../../core/client-store";
@@ -21,44 +22,16 @@ export interface SiteLessonRef {
 }
 
 /**
- * The name in type, with a small "therefore" mark (∴): the sign you write
- * before the answer when you show your work.
+ * The account area in the header: running XP (links to My profile) and the
+ * avatar. A green ring around the avatar fills as lessons are finished.
+ *
+ * There is no server account: a first visit opens as the browser-local
+ * "Demo Student" (src/core/demo-progress.ts). Reset demo restores that
+ * history; Start fresh empties it and continues as a guest. Both ask once
+ * before replacing what this browser has saved. When XP goes up (an answer
+ * just counted) the number pops once, to confirm, then settles.
  */
-export function Wordmark({ className }: { className?: string }) {
-  return (
-    <span className={cn("wordmark inline-flex items-center gap-2 whitespace-nowrap font-bold tracking-[-0.02em] text-foreground", className)} aria-hidden="true">
-      <svg className="size-4 shrink-0 fill-primary" viewBox="0 0 16 16" width="16" height="16" focusable="false">
-        <circle cx="8" cy="3.5" r="2" />
-        <circle cx="3" cy="12" r="2" />
-        <circle cx="13" cy="12" r="2" />
-      </svg>
-      <span className="wordmark__name">{SITE.name}</span>
-    </span>
-  );
-}
-
-/** A small ring: share of lessons done. Green, because it's earned. */
-function Ring({ value, max }: { value: number; max: number }) {
-  const r = 7;
-  const c = 2 * Math.PI * r;
-  const pct = max > 0 ? value / max : 0;
-  return (
-    <svg viewBox="0 0 18 18" width="18" height="18" className="size-[18px] shrink-0 -rotate-90" aria-hidden="true" focusable="false">
-      <circle cx="9" cy="9" r={r} fill="none" stroke="var(--border-strong)" strokeWidth="2.5" />
-      <circle
-        cx="9" cy="9" r={r} fill="none" stroke="var(--reward)" strokeWidth="2.5" strokeLinecap="round"
-        strokeDasharray={`${c * pct} ${c}`}
-        className="transition-[stroke-dasharray] duration-200 ease-out"
-      />
-    </svg>
-  );
-}
-
-/**
- * Header progress: a ring for lessons done and the running XP. When XP goes
- * up (an answer just counted) the number pops once, to confirm, then settles.
- */
-export function ProgressChip({ siteLessons, initialEvents }: { siteLessons: SiteLessonRef[]; initialEvents: readonly ProgressEvent[] }) {
+export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteLessonRef[]; initialEvents: readonly ProgressEvent[] }) {
   const { events, activeProfile } = useProgressEvents(initialEvents);
   const counts = completion(events, siteLessons);
   const done = counts.fundamentals.done + counts.tools.done + counts.ethics.done;
@@ -70,34 +43,11 @@ export function ProgressChip({ siteLessons, initialEvents }: { siteLessons: Site
     if (xp > previous.current) setBumped((n) => n + 1);
     previous.current = xp;
   }, [xp]);
-  return (
-    <a
-      href="/progress/"
-      className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-2 text-sm font-semibold whitespace-nowrap text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-10 sm:px-3"
-    >
-      <Ring value={done} max={total} />
-      <span className="hidden tabular-nums sm:inline" aria-hidden="true">{done}/{total}</span>
-      <span className="hidden h-4 w-px bg-border sm:block" aria-hidden="true" />
-      <span key={bumped} aria-hidden="true" className={cn("tabular-nums", xp > 0 && "text-reward-ink", bumped > 0 && "animate-pop")}>
-        {xp.toLocaleString("en-US")} XP
-      </span>
-      <span className="sr-only">
-        {activeProfile === "sample" ? "Sample student: " : ""}
-        {done} of {total} lessons done, {xp} XP. Open Progress
-      </span>
-    </a>
-  );
-}
 
-/**
- * The account in the header. There is no server account: a first visit opens
- * as the browser-local "Demo Student" (src/core/demo-progress.ts). Reset demo
- * restores that history; Start fresh empties it and continues as a guest.
- * Both ask once before replacing what this browser has saved.
- */
-export function AccountMenu() {
   const demo = useDemoAccount();
-  const name = demo ? "Demo Student" : "Guest";
+  const sample = activeProfile === "sample";
+  const name = sample ? "Sample student" : demo ? "Demo Student" : "Guest";
+  const initials = sample ? "SS" : demo ? "DS" : "G";
   const [confirm, setConfirm] = useState<"demo" | "guest" | null>(null);
   const [message, setMessage] = useState("");
   const menu = useRef<HTMLDetailsElement>(null);
@@ -137,9 +87,27 @@ export function AccountMenu() {
     close();
   };
 
+  const r = 18;
+  const c = 2 * Math.PI * r;
+  const pct = total > 0 ? done / total : 0;
+  const arc = pct > 0 ? Math.max(c * pct, 3) : 0;
   const item = cn(buttonVariants({ variant: "ghost" }), "w-full justify-start px-3 font-normal");
   return (
-    <>
+    <div className="flex items-center gap-1">
+      <a
+        href="/profile/"
+        className="inline-flex h-11 items-center gap-1.5 rounded-full px-2.5 text-sm font-semibold whitespace-nowrap text-foreground no-underline transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:h-10 sm:px-3"
+      >
+        <Zap className={cn("size-4 shrink-0", xp > 0 ? "fill-reward text-reward" : "text-muted-foreground")} aria-hidden="true" />
+        <span key={bumped} aria-hidden="true" className={cn("tabular-nums", bumped > 0 && "animate-pop")}>
+          {xp.toLocaleString("en-US")}
+          <span className="hidden min-[400px]:inline"> XP</span>
+        </span>
+        <span className="sr-only">
+          {sample ? "Sample student: " : ""}
+          {xp} XP, {done} of {total} lessons done. Open My profile
+        </span>
+      </a>
       <details
         className="relative"
         ref={menu}
@@ -148,30 +116,51 @@ export function AccountMenu() {
       >
         <summary
           ref={trigger}
-          className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full transition-colors duration-[120ms] hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:size-10 [&::-webkit-details-marker]:hidden"
+          className="relative flex size-11 cursor-pointer list-none items-center justify-center rounded-full transition-[background-color,scale] duration-[120ms] hover:bg-accent active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden"
         >
-          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-primary-wash text-xs font-bold text-primary">{demo ? "DS" : "G"}</span>
-          <span className="sr-only">Account: {name}</span>
+          <svg viewBox="0 0 40 40" width="40" height="40" className="absolute top-0.5 left-0.5 size-10 -rotate-90" aria-hidden="true" focusable="false">
+            <circle cx="20" cy="20" r={r} fill="none" stroke="var(--border-strong)" strokeWidth="2.5" />
+            <circle
+              cx="20" cy="20" r={r} fill="none" stroke="var(--reward)" strokeWidth="2.5" strokeLinecap="round"
+              strokeDasharray={`${arc} ${c}`}
+              className="transition-[stroke-dasharray] duration-200 ease-out"
+            />
+          </svg>
+          <span aria-hidden="true" className="grid size-[1.875rem] place-items-center rounded-full bg-foreground text-[0.6875rem] font-bold tracking-[0.01em] text-background">{initials}</span>
+          <span className="sr-only">Account: {name}. {done} of {total} lessons done</span>
         </summary>
-        <div className="absolute end-0 top-full z-50 mt-2 flex w-64 animate-fade-up flex-col gap-1 rounded-xl bg-card p-2 text-sm shadow-float">
-          <div className="flex flex-col px-3 py-2">
-            <span className="font-semibold text-foreground">{name}</span>
-            <span className="text-muted-foreground">{demo ? "Demo account in this browser" : "Not signed in. Saved in this browser"}</span>
+        <div className="absolute end-0 top-full z-50 mt-2 flex w-72 animate-fade-up flex-col gap-1 rounded-xl bg-popover p-2 text-sm shadow-float">
+          <div className="flex items-center gap-3 px-3 py-2">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-sm font-bold text-background">{initials}</span>
+            <span className="flex min-w-0 flex-col">
+              <span className="font-semibold text-foreground">{name}</span>
+              <span className="text-muted-foreground">{sample ? "A sample, to look around" : demo ? "Demo account in this browser" : "Saved in this browser"}</span>
+            </span>
           </div>
-          <div className="mx-1 h-px bg-border" />
+          <dl className="mx-1 grid grid-cols-2 gap-1">
+            <div className="flex flex-col rounded-lg bg-muted px-3 py-2">
+              <dt className="text-xs text-muted-foreground">Lessons done</dt>
+              <dd className="font-display text-lg font-bold tabular-nums text-foreground">{done}<span className="text-sm font-semibold text-muted-foreground">/{total}</span></dd>
+            </div>
+            <div className="flex flex-col rounded-lg bg-muted px-3 py-2">
+              <dt className="text-xs text-muted-foreground">XP</dt>
+              <dd className="font-display text-lg font-bold tabular-nums text-reward-ink">{xp.toLocaleString("en-US")}</dd>
+            </div>
+          </dl>
+          <div className="mx-1 my-1 h-px bg-border" />
           {confirm ? <div className="flex flex-col gap-2 p-2">
             <p className="text-muted-foreground">{confirm === "demo" ? "This replaces your progress with the demo’s." : "This clears all progress in this browser."}</p>
             <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
             <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
           </div> : <>
-            <a className={item} href="/progress/">View progress</a>
+            <a className={cn(item, "font-semibold")} href="/profile/">My profile</a>
             <button type="button" className={item} onClick={() => setConfirm("demo")}>Reset demo</button>
             <button type="button" className={item} onClick={() => setConfirm("guest")}>Start fresh</button>
           </>}
         </div>
       </details>
       <span role="status" className="sr-only">{message}</span>
-    </>
+    </div>
   );
 }
 
