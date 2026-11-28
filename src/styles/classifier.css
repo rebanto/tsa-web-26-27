@@ -33,7 +33,7 @@
   font-size: var(--step--2);
   line-height: 1;
 }
-.clf__ticks span { position: absolute; }
+.clf__ticks span { position: absolute; white-space: nowrap; }
 .clf__ticks--y span { right: 0; transform: translateY(-50%); }
 .clf__ticks--x { min-height: 1em; margin-top: var(--space-1); }
 .clf__ticks--x span { transform: translateX(-50%); }
@@ -117,10 +117,14 @@
 .clf__scores dd { margin: 0; font-size: var(--step--1); font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .clf__toggle { font-size: var(--step--1); }
 
-/* Break It: a 2×2 grid of options on a phone. */
+/* Break It: a 2×2 grid of options, one column when the figure is phone-narrow
+   (at 2 columns the details broke mid-word, "measuremen-ts"). */
 .clf__fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-3); min-width: 0; }
 .clf__fieldset legend { margin-bottom: var(--space-3); padding: 0; }
 .clf__chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tap-gap); }
+@container clf (max-width: 24rem) {
+  .clf__chips { grid-template-columns: minmax(0, 1fr); }
+}
 .clf__chip {
   min-height: var(--tap);
   gap: var(--space-2);
