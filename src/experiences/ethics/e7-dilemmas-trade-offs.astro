@@ -1,0 +1,140 @@
+---
+/**
+ * Ethics case 7 as guided steps: a car dilemma and the survey finding →
+ * from a score to an action (diagram + try) → when a score measures the wrong
+ * thing (diagram) → rulings (the shared check step) → recap.
+ */
+import "../../checks";
+import type { LessonFrontmatter } from "../../core/contracts/lesson";
+// No rulingTarget: the rulings sit on a later step, reached with Next.
+import { CompositionView } from "../../components/compositions/CompositionView";
+import Stage from "../../components/experience/Stage.astro";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import { caseSteps } from "../../components/ethics/case-page";
+import { source as findSource } from "../../core/content";
+import { pageCiter } from "../../core/step-cite";
+import "../../styles/lesson-experience.css";
+
+type Ref = Pick<LessonFrontmatter, "id" | "section" | "order" | "title" | "status" | "mechanisms" | "because"> & { url: string };
+interface Props {
+  lesson: LessonFrontmatter;
+  all: Ref[];
+  url: string;
+  previous?: { url: string; title: string };
+  next?: { url: string; title: string };
+}
+const { lesson } = Astro.props;
+const citeHtml = pageCiter(findSource, `ethics/${lesson.id}.md`);
+const { figure } = lesson;
+if (figure.composition === "custom") throw new Error("E7 expects a case-fold composition.");
+const composition = figure.composition;
+const [disagree, costs] = caseSteps(citeHtml(await Astro.slots.render("default")), lesson);
+
+const filterCaptions = [
+  "Imagine a forum that estimates how likely a post is to break a rule. The score feeds into two cutoffs chosen by the forum.",
+  "Above the higher cutoff, the forum removes the post automatically. Meta describes removing content when its systems are nearly certain it breaks a rule.[@meta-content-review-2020]",
+  "Between the cutoffs, a person reviews the post. Below both, it stays up in this example. A reviewer can tell whether an insult is a quote in a report about bullying.",
+].map(citeHtml);
+
+const hiringCaptions = [
+  "A hiring tool scores recorded video answers. (A made-up shop, like the ruling below.)",
+  "If the score leans on something like speech pace, it measures a trait, not the job.",
+  "Voice and face analysis can screen out people with disabilities even when they’re qualified. Tests should measure only the skills the job needs, with accommodations when required.[@doj-ai-hiring-2022]",
+].map(citeHtml);
+---
+
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Name who benefits and who takes the risk when a rule is set",
+    "Explain how a score and a cutoff turn into an action",
+    "Spot when a score measures something other than the job",
+  ]}
+  hook={citeHtml("<p>Every automated decision has a rule behind it, and someone wrote that rule. Here you weigh three: a car, a forum filter and a hiring screen.</p>")}
+  checkTitle="Make your rulings"
+  checkIntro="Three made-up cases. There’s no single right answer; every ruling earns the same XP. Each reveal shows what the sources say."
+  recap={[
+    "A rule decides who benefits and who takes the risk. People disagree about it.",
+    "A score becomes an action at a cutoff someone picks. Unsure cases can go to people.",
+    "Check that a score measures what the job or task needs, and offer another way in.",
+  ]}
+  takeawayHeading="Before you use an AI decision"
+>
+  <LessonStep title="A car dilemma, and what people chose" kind="try" id="e7-car" short="Try: the car dilemma" html={disagree?.html}>
+    <Stage label={lesson.figure.title}>
+      <CompositionView client:visible composition={composition} config={figure.config} />
+    </Stage>
+  </LessonStep>
+
+  <LessonStep title="From a score to an action" kind="learn" requireDiagram id="e7-filter" short="From score to action" after={costs?.html}>
+    <StepDiagram label="How a post filter turns a score into an action" viewBox="0 0 340 260" captions={filterCaptions} desc="An example forum uses two cutoffs. Scores above both trigger removal. Scores in the middle go to a person. Scores below both stay up.">
+      <rect class="dg-box--card" x="8" y="8" width="96" height="44" rx="10" />
+      <text class="dg-label" x="56" y="35" text-anchor="middle">Post</text>
+      <path class="dg-line" d="M104 30 L 122 30" />
+      <rect class="dg-box" x="122" y="8" width="96" height="44" rx="10" />
+      <text class="dg-label" x="170" y="35" text-anchor="middle">Filter</text>
+      <path class="dg-line" d="M218 30 L 236 30" />
+      <rect class="dg-box--part" x="236" y="8" width="96" height="44" rx="10" />
+      <text class="dg-label" x="284" y="35" text-anchor="middle">Score</text>
+      <g data-frame-from="1">
+        <line class="dg-line" x1="8" y1="100" x2="332" y2="100" />
+        <text class="dg-small" x="8" y="86">less sure</text>
+        <text class="dg-small" x="332" y="86" text-anchor="end">near certain</text>
+        <line class="dg-line--bad" x1="250" y1="92" x2="250" y2="108" />
+        <rect class="dg-box--bad" x="236" y="128" width="96" height="56" rx="10" />
+        <text class="dg-label" x="284" y="161" text-anchor="middle">Removed</text>
+      </g>
+      <g data-frame-from="2">
+        <line class="dg-line--part" x1="130" y1="92" x2="130" y2="108" />
+        <rect class="dg-box--part" x="122" y="128" width="106" height="56" rx="10" />
+        <text class="dg-label" x="175" y="152" text-anchor="middle">People</text>
+        <text class="dg-label" x="175" y="172" text-anchor="middle">review</text>
+        <rect class="dg-box--card" x="8" y="128" width="106" height="56" rx="10" />
+        <text class="dg-label" x="61" y="161" text-anchor="middle">Stays up</text>
+        <text class="dg-small" x="170" y="220" text-anchor="middle">Two cutoffs, three actions. People pick</text>
+        <text class="dg-small" x="170" y="238" text-anchor="middle">where the cutoffs go.</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
+
+  <LessonStep title="Your turn: where does this post go?" kind="try" id="e7-try" gate short="Try: where the post goes">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="A forum uses the two-cutoff design. A post scores above the review cutoff but below the near-certain one. What happens to it?"
+        options={[
+          { label: "It’s removed automatically.", feedback: "Automatic removal is only for posts the system is near certain about." },
+          { label: "It goes to a person to review.", feedback: "Less certain posts go to people, who can read the context, like whether an insult is quoted in a report.", correct: true },
+          { label: "Nothing; it stays up unchecked.", feedback: "It scored above the review cutoff, so it’s sent for review." },
+        ]}
+      />
+    </div>
+  </LessonStep>
+
+  <LessonStep title="When a score measures the wrong thing" kind="learn" requireDiagram id="e7-hiring" short="When a score misses the job">
+    <StepDiagram label="A hiring score that measures a trait instead of the job" viewBox="0 0 340 230" captions={hiringCaptions} desc="Recorded video answers go into a scoring tool that weighs speech pace. The job needs counting and moving stock. The mismatch can screen out qualified people; a fair test measures the job skills, with accommodations.">
+      <rect class="dg-box--card" x="8" y="8" width="150" height="48" rx="10" />
+      <text class="dg-label" x="83" y="37" text-anchor="middle">Video answers</text>
+      <path class="dg-line" d="M158 32 L 182 32" />
+      <rect class="dg-box" x="182" y="8" width="150" height="48" rx="10" />
+      <text class="dg-label" x="257" y="37" text-anchor="middle">Score</text>
+      <g data-frame-from="1">
+        <rect class="dg-box--bad" x="182" y="76" width="150" height="60" rx="10" />
+        <text class="dg-small" x="257" y="100" text-anchor="middle">measures</text>
+        <text class="dg-label" x="257" y="122" text-anchor="middle">speech pace</text>
+        <rect class="dg-box--part" x="8" y="76" width="150" height="60" rx="10" />
+        <text class="dg-small" x="83" y="100" text-anchor="middle">the job needs</text>
+        <text class="dg-label" x="83" y="122" text-anchor="middle">counting stock</text>
+        <text class="dg-label dg-ink-bad" x="170" y="112" text-anchor="middle">≠</text>
+      </g>
+      <g data-frame-from="2">
+        <rect class="dg-box--ok" x="8" y="156" width="324" height="64" rx="10" />
+        <text class="dg-label" x="22" y="180">Fairer: test the job skills</text>
+        <text class="dg-small" x="22" y="202">and offer an accommodation</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
+</LessonSteps>

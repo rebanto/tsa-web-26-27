@@ -1,0 +1,101 @@
+---
+/**
+ * T8 as guided steps: every word is context (diagram) → what a check looks
+ * like (worked example) → try: what a cut loses → the golf rounds → check.
+ */
+import type { WorkshopProps } from "../../components/tools/workshop";
+import { proseByTitle } from "../../components/tools/workshop";
+import LessonSteps from "../../components/lesson/LessonSteps.astro";
+import LessonStep from "../../components/lesson/LessonStep.astro";
+import StepDiagram from "../../components/lesson/StepDiagram.astro";
+import WorkedExample from "../../components/lesson/WorkedExample.astro";
+import { StepTry } from "../../components/lesson/StepTry";
+import Stage from "../../components/experience/Stage.astro";
+import RecordedPromptGolf from "../../figures/RecordedPromptGolf.astro";
+import { source } from "../../core/content";
+import { pageCiter } from "../../core/step-cite";
+import "../../styles/lesson-experience.css";
+
+type Props = WorkshopProps;
+const { lesson } = Astro.props;
+const cite = pageCiter(source, `tools/${lesson.id}.md`);
+const prose = proseByTitle(cite(await Astro.slots.render("default")));
+
+const partsCaptions = [
+  "A useful prompt has parts. This one (a made-up example) has three: the task, a limit and a format.",
+  "The model predicts its reply from all of that text.[@transformers-text-generation-4573] Each part steers a part of the reply.",
+  "Cut “as a table” and nothing in the text asks for a table any more. The reply might come back as paragraphs. The model wasn’t retrained; it just got less guidance.",
+].map(cite);
+
+const worked = [
+  { label: "Given", html: "4<i>x</i> + 7 = 23, and you think <i>x</i> = 4." },
+  { label: "Substitute", html: cite("Put 4 in place of <i>x</i> in the original equation.[@openstax-elementary-algebra-2e]") },
+  { label: "Left side", html: "4 × 4 + 7 = 16 + 7 = 23." },
+  { label: "Right side", html: "23. Both sides are equal." },
+  { label: "So", html: "<i>x</i> = 4 checks out. A prompt that asks for this check should ask to put the value in and show both sides.", so: true },
+];
+---
+
+<LessonSteps
+  {...Astro.props}
+  goals={[
+    "Name the parts of a prompt: task, limits and format",
+    "Ask for a check that shows the evidence",
+    "Shorten a prompt without losing what the task needs",
+  ]}
+  hook={cite("<p>Shorter prompts are easier to write and read. But cut the wrong words and the reply stops doing the job. Here you learn which words to keep.</p>")}
+  recap={[
+    "Every word in a prompt is context for the reply.",
+    "To verify a solution, ask to substitute it and show both sides.",
+    "When you cut words, keep the task, the limits and the format.",
+  ]}
+>
+  <LessonStep title="Every word is context" kind="learn" requireDiagram id="t8-parts" short="Every word is context">
+    <StepDiagram label="The parts of a prompt and what each steers" viewBox="0 0 340 260" captions={partsCaptions} desc="A prompt split into three parts: the task 'Solve 4x + 7 = 23', the limit 'in 3 steps', and the format 'as a table'. Each steers part of the reply. Removing the format part leaves the reply's format unguided.">
+      <rect class="dg-box--card" x="8" y="8" width="324" height="40" rx="10" />
+      <text class="dg-label" x="22" y="33">Solve 4x + 7 = 23</text>
+      <rect class="dg-box--card" x="8" y="56" width="156" height="40" rx="10" />
+      <text class="dg-label" x="22" y="81">in 3 steps</text>
+      <g class="t8-format">
+        <rect class="dg-box--card" x="176" y="56" width="156" height="40" rx="10" />
+        <text class="dg-label" x="190" y="81">as a table</text>
+      </g>
+      <g data-frame-from="1">
+        <path class="dg-line--part" d="M86 96 L 86 140 M254 96 L 254 140 M170 48 L 170 140" />
+        <rect class="dg-box--part" x="8" y="140" width="324" height="56" rx="10" />
+        <text class="dg-small" x="22" y="162">Reply: solves it · 3 steps · in a table</text>
+        <text class="dg-small" x="22" y="182">(each part of the prompt steers a part)</text>
+      </g>
+      <g data-frame-from="2">
+        <line class="dg-line--bad" x1="180" y1="76" x2="328" y2="76" />
+        <rect class="dg-box--bad" x="8" y="206" width="324" height="46" rx="10" />
+        <text class="dg-small" x="22" y="226">Cut “as a table”: the format is no</text>
+        <text class="dg-small" x="22" y="243">longer asked for. Paragraphs, maybe.</text>
+      </g>
+    </StepDiagram>
+  </LessonStep>
+
+  <LessonStep title="What a check looks like" kind="example" id="t8-worked" short="Worked example: a check">
+    <WorkedExample label="Worked example: checking x = 4 by substitution" rows={worked} />
+  </LessonStep>
+
+  <LessonStep title="Your turn: what did the cut lose?" kind="try" id="t8-try-cut" gate short="Try: what a cut loses">
+    <div class="lstep__col">
+      <StepTry
+        client:visible
+        prompt="You shorten “Put x = 4 into 3x + 2 = 14 and show both sides” to “Is x = 4 right?” What might the reply now leave out?"
+        options={[
+          { label: "The evidence: both sides worked out", feedback: "“Show both sides” asked for the evidence. Without it, a reply can just say yes or no.", correct: true },
+          { label: "Nothing. Shorter prompts always work as well.", feedback: "Shorter is only better if the task survives. Here the request to show the work was cut." },
+          { label: "The model’s training on algebra", feedback: "Editing a prompt never changes training. It changes the context the reply is predicted from." },
+        ]}
+      />
+    </div>
+  </LessonStep>
+
+  <LessonStep title="Play two rounds of prompt golf" kind="try" id="t8-golf" short="Try: prompt golf" html={prose.get("Play two rounds")} after={prose.get("Keep what the task needs")}>
+    <Stage label={lesson.figure.title} details={Boolean(lesson.figure.howItWorks)}>
+      <RecordedPromptGolf />
+    </Stage>
+  </LessonStep>
+</LessonSteps>

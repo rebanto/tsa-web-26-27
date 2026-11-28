@@ -1,0 +1,70 @@
+---
+/**
+ * StepDiagram: a hand-made SVG that builds up frame by frame, with a short
+ * plain caption per frame and Back/Next under it ("1 of 4").
+ *
+ * Usage:
+ *   <StepDiagram label="How a prompt becomes a reply" captions={["…", "…", "…"]}
+ *     viewBox="0 0 640 260" desc="Text alternative for the whole diagram">
+ *     <rect class="dg-box" … />                 always shown
+ *     <g data-frame-from="1"> … </g>            shown from frame 2 on (0-based)
+ *   </StepDiagram>
+ *
+ * - Draw at phone size: a viewBox about 340 wide (labels 15px, small 13px).
+ *   Wide screens scale it up at most 1.4× (override with `maxWidth`).
+ * - Draw with the dg-* classes in lesson-steps.css (dg-box, dg-box--part,
+ *   dg-line--part, dg-label, dg-small …) so both themes and the part color work.
+ * - Reaching the last frame dispatches `syw:step-done` (opens a gated step).
+ * - Without JavaScript the finished diagram shows with every caption in order.
+ * - `desc` is the SVG's text alternative; captions are real text too.
+ */
+interface Props {
+  /** Accessible name for the diagram. */
+  label: string;
+  captions: string[];
+  viewBox: string;
+  /** Longer text alternative for the SVG. */
+  desc?: string;
+  /** Optional max width for the SVG (CSS length). */
+  maxWidth?: string;
+}
+const { label, captions, viewBox, desc, maxWidth } = Astro.props;
+const id = `dg-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
+const stepped = captions.length > 1;
+// Draw at phone size (viewBox about 340 wide); on wide screens grow at most 1.4×,
+// so labels stay text-sized instead of poster-sized.
+const vbWidth = Number(viewBox.split(/\s+/)[2] ?? 340);
+const svgMax = maxWidth ?? `${Math.round(vbWidth * 1.4)}px`;
+---
+
+<figure class="step-diagram lstep__col" data-frames={stepped || undefined} aria-labelledby={`${id}-label`} data-ui>
+  <figcaption id={`${id}-label`} class="sr-only">{label}</figcaption>
+  <svg viewBox={viewBox} role="img" aria-labelledby={`${id}-title ${desc ? `${id}-desc` : ""}`} style={`max-width:${svgMax};margin-inline:auto`}>
+    <title id={`${id}-title`}>{label}</title>
+    {desc && <desc id={`${id}-desc`}>{desc}</desc>}
+    <slot />
+  </svg>
+  <div aria-live="polite">
+    {captions.map((caption, i) => (
+      <p class="step-diagram__caption" data-frame-caption hidden={stepped && i > 0 ? true : undefined} set:html={caption} />
+    ))}
+  </div>
+  {stepped && (
+    <div class="step-diagram__controls" data-frames-controls hidden>
+      <button type="button" class="inline-flex h-11 items-center gap-1.5 rounded-md bg-card px-3.5 text-sm font-semibold text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] hover:bg-accent active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:text-muted-foreground pointer-fine:h-10" data-frames-prev aria-label="Back one diagram frame">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        Back
+      </button>
+      <span class="step-diagram__count" data-frames-count>1 of {captions.length}</span>
+      <button type="button" class="inline-flex h-11 items-center gap-1.5 rounded-md bg-section-wash px-3.5 text-sm font-semibold text-section-ink shadow-[inset_0_0_0_1px_var(--section)] hover:brightness-95 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:bg-card disabled:text-muted-foreground pointer-fine:h-10" data-frames-next aria-label="Show next diagram frame">
+        Show next
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
+  )}
+</figure>
+
+<script>
+  import { initFrames } from "../../scripts/lesson-steps";
+  document.querySelectorAll<HTMLElement>("[data-frames]").forEach(initFrames);
+</script>
