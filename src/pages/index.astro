@@ -142,16 +142,34 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
       </header>
       <div class="grid gap-4 lg:grid-cols-12">
         <article class="play-card group flex min-h-[24rem] flex-col justify-end gap-3 rounded-2xl bg-board p-6 text-board-foreground shadow-card transition-transform duration-200 ease-out hover:-translate-y-0.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:min-h-[28rem] sm:p-8 lg:col-span-7" data-reveal-item style="--i: 1">
-          <svg class="play-card__art inset-x-0 top-0 h-[70%] w-full" viewBox="0 0 520 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g fill="none" stroke="#a3a6ff">
-              {[190, 156, 124, 95, 68, 44, 22].map((rx, i) => <ellipse cx="330" cy="168" rx={rx} ry={rx * 0.56} transform="rotate(-12 330 168)" stroke-opacity={0.12 + i * 0.06} />)}
-            </g>
-            <polyline points="120,52 170,86 214,114 252,136 282,151 304,160 320,165 328,167" fill="none" stroke="#22bdf0" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round" />
-            {[[120, 52], [170, 86], [214, 114], [252, 136], [282, 151], [304, 160], [320, 165]].map(([x, y], i) => <circle cx={x} cy={y} r={4.2 - i * 0.35} fill="#22bdf0" fill-opacity={0.4 + i * 0.09} />)}
-            <circle cx="330" cy="168" r="5.5" fill="#fff" />
-            <text x="342" y="196" font-family="var(--font-text)" font-size="12" fill="#a9acd0">lower loss</text>
-            <text x="108" y="40" font-family="var(--font-text)" font-size="12" fill="#a9acd0">start</text>
-          </svg>
+          <figure class="mb-auto flex justify-center rounded-xl border border-[var(--board-line-strong)] bg-board-raised">
+            <svg class="h-auto w-full max-w-[28rem] text-[#7ad8f7]" width="416" height="172" viewBox="0 0 416 172" role="img" aria-labelledby="labs-descent-title labs-descent-desc">
+              <title id="labs-descent-title">Gradient descent</title>
+              <desc id="labs-descent-desc">Each step changes a model setting to reduce its error. The steps get smaller as they approach the bottom of the curve.</desc>
+              <path d="M 30 58 H 386 M 30 98 H 386" stroke="var(--board-line)" />
+              <path d="M 30 38 V 138 H 386" fill="none" stroke="var(--board-muted)" stroke-opacity=".45" />
+              <path d="M 92 36 Q 179 124 266 124 Q 317 124 368 94" fill="none" stroke="var(--board-primary)" stroke-opacity=".65" stroke-width="2" stroke-linecap="round" />
+              <path d="M 116 59 Q 191 124 266 124 M 140 84 L 148 84 L 146 76" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <g fill="currentColor" stroke="var(--board-raised)" stroke-width="2">
+                <circle cx="116" cy="59" r="5.5" />
+                <circle cx="162" cy="93" r="4.5" />
+                <circle cx="194" cy="109" r="4.5" />
+                <circle cx="216" cy="117" r="4.5" />
+                <circle cx="234" cy="121" r="4.5" />
+              </g>
+              <circle cx="266" cy="124" r="6" fill="var(--board-foreground)" stroke="currentColor" stroke-width="2" />
+              <g font-family="var(--font-text)" font-size="18">
+                <g fill="var(--board-muted)">
+                  <text x="30" y="27">Model error</text>
+                  <text x="386" y="161" text-anchor="end">Model setting</text>
+                </g>
+                <g fill="var(--board-foreground)" font-weight="600">
+                  <text x="130" y="55">Start</text>
+                  <text x="266" y="105" text-anchor="middle">Lowest error</text>
+                </g>
+              </g>
+            </svg>
+          </figure>
           <span class="inline-flex size-11 items-center justify-center rounded-xl bg-white/10 text-[#7ad8f7]" aria-hidden="true"><FlaskConical className="size-5" strokeWidth={1.75} /></span>
           <h3 class="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl"><a class="text-board-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href="/labs/">Labs</a></h3>
           <p class="max-w-[28rem] text-base leading-relaxed text-board-muted">Bigger, open-ended experiments. Take a whole mechanism apart and explore it at your own pace.</p>
@@ -213,18 +231,14 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     </section>
 
     <!-- Closing call, on the board -->
-    <section class="home-close board board--plain relative isolate overflow-hidden rounded-3xl px-6 py-14 sm:px-12 sm:py-20" aria-labelledby="close-title" data-reveal>
-      <div class="board__light" aria-hidden="true"></div>
-      <div class="grid gap-8 lg:grid-cols-12 lg:items-end" data-reveal-item>
-        <div class="flex flex-col gap-5 lg:col-span-7">
-          <Logo markOnly class="[&_.logo-mark]:size-12" />
-          <h2 id="close-title" class="font-display text-[clamp(3rem,3.6vw_+_2.2rem,4.5rem)] leading-[0.95] font-bold tracking-[-0.05em] text-board-foreground">Show your work.</h2>
+    <section class="home-close board rounded-3xl" aria-labelledby="close-title" data-reveal>
+      <div class="home-close__layout" data-reveal-item>
+        <div class="home-close__headline">
+          <Logo markOnly class="home-close__mark" />
+          <h2 id="close-title">Show your work.</h2>
         </div>
-        <div class="flex flex-col gap-5 lg:col-span-5 lg:pb-2">
-          <p class="text-lg leading-relaxed text-board-muted">Open lesson 1 and see how a model really picks its next word.</p>
-          <div class="[&_p]:text-board-muted [&_span.font-semibold]:text-board-foreground">
-            <StartButton client:visible path={path} align="start" />
-          </div>
+        <div class="home-close__lesson">
+          <StartButton client:visible path={path} align="start" />
         </div>
       </div>
     </section>

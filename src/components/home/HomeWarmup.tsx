@@ -9,10 +9,10 @@ import { useEffect, useRef, useState } from "react";
 import { factualRevealSummary, type FactualRevealSummary } from "../../core/selectors";
 import { getClientStore } from "../../core/client-store";
 import { CheckAnswerButton, CheckBar } from "../checks/CheckBar";
-import { RulesButton, RulesList } from "../ui/game-rules";
+import { RulesButton } from "../ui/game-rules";
 import { warmupRules } from "../../core/warmup-rules";
 
-import { WARMUP_CARDS, WARMUP_CHOICES, WARMUP_QUESTION, type WarmupPick } from "./warmup-cards";
+import { WARMUP_CARDS, WARMUP_CHOICES, type WarmupPick } from "./warmup-cards";
 
 const RULES = warmupRules(WARMUP_CARDS.length);
 
@@ -82,16 +82,9 @@ export function HomeWarmup() {
         </span>
         <RulesButton rules={RULES} />
       </div>
-      {index === 0 && !revealed && (
-        <div data-ui className="flex flex-col gap-2">
-          <h3 className="font-display text-lg font-bold tracking-[-0.02em] text-foreground">How to play</h3>
-          <RulesList rules={RULES} />
-        </div>
-      )}
-
       {!finished && card ? (
         <>
-          <p className="warmup__ask">{WARMUP_QUESTION}</p>
+          <p className="warmup__ask">Written rules or learned patterns?</p>
           <p className="warmup__item" tabIndex={-1} ref={promptRef}>{card.label}</p>
           <div className="choice-group" role="group" aria-label="Pick rules or learned">
             {WARMUP_CHOICES.map((choice) => (

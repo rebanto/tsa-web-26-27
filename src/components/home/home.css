@@ -323,7 +323,33 @@
   }
 }
 
-/* ================= Course map dots ================= */
+/* ================= Course cards ================= */
+.home-course-card {
+  border: 1px solid color-mix(in srgb, var(--foreground) 88%, var(--card));
+  background-color: var(--card);
+}
+.home-course-card::before {
+  content: "";
+  position: absolute;
+  inset-block: 1rem;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: var(--section);
+  pointer-events: none;
+}
+.home-course-card__icon {
+  background-color: color-mix(in srgb, var(--section) 13%, var(--section-wash));
+}
+.home-course-card__progress {
+  background-color: color-mix(in srgb, var(--section-wash) 65%, var(--card));
+}
+@media (prefers-color-scheme: dark) {
+  .home-course-card {
+    border-color: color-mix(in srgb, var(--foreground) 34%, var(--card));
+  }
+}
+
 .home-dot {
   transition: background-color 200ms var(--ease-out);
 }
@@ -362,10 +388,81 @@
   .play-card:hover .play-card__art { transform: translateY(-4px) scale(1.02); }
 }
 
-/* ================= Closing call: the board's ink, without the grid ================= */
-.board--plain {
+/* ================= Closing CTA ================= */
+.home-close {
+  padding: clamp(1.25rem, 4.5vw, 3.75rem);
   background-image: none;
 }
-.home-close .board__light {
-  background: radial-gradient(ellipse 60% 80% at 0% 0%, rgb(255 255 255 / 0.07), transparent 70%);
+.home-close__layout {
+  display: grid;
+  gap: clamp(1.5rem, 4.5vw, 3.75rem);
+}
+.home-close__headline {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.875rem, 2vw, 1.5rem);
+}
+.home-close__mark .logo-mark {
+  width: clamp(2.5rem, 4.5vw, 4rem);
+  height: clamp(2.5rem, 4.5vw, 4rem);
+}
+.home-close #close-title {
+  color: var(--board-foreground);
+  font: 750 clamp(2.5rem, 6vw, 5rem) / 0.98 var(--font-display);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.home-close__lesson {
+  min-width: 0;
+}
+/* The shared StartButton renders the next lesson after its action. */
+.home-close__lesson div:has(> p) {
+  align-items: stretch;
+  gap: 1rem;
+  reading-flow: flex-visual;
+}
+.home-close__lesson:has(p > span) {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, var(--board-primary) 28%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--board-primary) 7%, transparent);
+}
+.home-close__lesson p {
+  order: -1;
+  display: grid;
+  gap: 0.25rem;
+  min-height: 0;
+  color: var(--board-muted);
+  font: 600 0.75rem / 1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.home-close__lesson p:empty {
+  display: none;
+}
+.home-close__lesson p > span {
+  color: var(--board-foreground);
+  font: 650 1.25rem / 1.25 var(--font-display);
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+.home-close__lesson [data-start-button] {
+  width: 100%;
+  justify-content: space-between;
+  padding-inline: 1rem;
+  background: var(--board-primary);
+  color: var(--board);
+  box-shadow: none;
+}
+.home-close__lesson [data-start-button]:hover {
+  background: var(--board-foreground);
+}
+.home-close__lesson [data-start-button]:focus-visible {
+  outline-color: var(--board-foreground);
+}
+@media (min-width: 768px) {
+  .home-close__layout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 1fr);
+    align-items: center;
+  }
 }

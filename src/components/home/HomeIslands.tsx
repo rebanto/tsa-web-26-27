@@ -7,7 +7,7 @@
  * - RewardsPreview: XP, each part's progress ring and badges, the way the
  *   profile shows them.
  */
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight, Award, Lock, Zap } from "lucide-react";
 import { useMineProgressEvents, useProgressEvents } from "../../core/client-store";
 import { needsLearningSetup, nextLesson } from "../../core/onboarding";
@@ -59,8 +59,40 @@ export interface CourseCardEntry {
   groups: { title?: string; lessons: { id: string; section: Section }[] }[];
 }
 
+const courseCardArt: Record<Section, ReactNode> = {
+  fundamentals: (
+    <>
+      <path d="M5 5v26h26" />
+      <path d="M9 17 30 8" strokeDasharray="2 3" opacity=".7" />
+      <g fill="var(--section)" stroke="none">
+        <circle cx="10" cy="10" r="2" />
+        <circle cx="17" cy="8" r="2" />
+        <circle cx="23" cy="4" r="2" />
+      </g>
+      <rect x="11" y="22" width="4" height="4" rx=".75" />
+      <rect x="20" y="17" width="4" height="4" rx=".75" />
+      <rect x="27" y="20" width="4" height="4" rx=".75" />
+    </>
+  ),
+  tools: (
+    <>
+      <rect x="4" y="6" width="27" height="22" rx="3" />
+      <path d="M4 12h27M9 17l3 3-3 3m7-1h4" />
+      <circle cx="25.5" cy="24.5" r="6.5" fill="var(--section-wash)" />
+      <path d="m22.75 24.5 1.75 1.75 3.75-3.75" />
+    </>
+  ),
+  ethics: (
+    <>
+      <path d="M17 15h10a5 5 0 0 1 5 5v10l-5-4h-9a5 5 0 0 1-5-5v-1a5 5 0 0 1 4-5Z" fill="var(--section)" fillOpacity=".24" />
+      <path d="M10 6h12a6 6 0 0 1 6 6v2a6 6 0 0 1-6 6H10l-6 5V12a6 6 0 0 1 6-6Z" fill="var(--section-wash)" />
+      <path d="M10 11h10m-10 4h6" />
+    </>
+  ),
+};
+
 /**
- * The three parts as the course's table of contents: one wide row per part,
+ * The three parts as the course's table of contents: one wide card per part,
  * in its color, with every lesson as a dot (in order, grouped the way the part
  * groups them). Dots fill in as lessons are finished. Counts come from the
  * content, never typed in.
@@ -72,26 +104,27 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   const done = completedLessons(events);
   let dot = 0;
   return (
-    <ol className="-mx-4 flex flex-col gap-1 sm:-mx-6 lg:-mx-8">
+    <ol className="flex flex-col gap-3 sm:gap-4">
       {entries.map((entry, i) => {
         const c = counts[entry.section];
         const grouped = entry.groups.length > 1;
-        const Icon = SECTION_ICON[entry.section];
         const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
         return (
           <li
             key={entry.section}
             data-section={entry.section}
-            className="group relative grid gap-5 rounded-2xl px-4 py-7 transition-colors duration-200 ease-out hover:bg-section-wash/35 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring sm:px-6 sm:py-9 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-10"
+            className="home-course-card group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 rounded-2xl p-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:gap-x-5 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:gap-x-6 lg:px-6"
             data-reveal-item
             style={{ "--i": i } as CSSProperties}
           >
-            <div className="flex items-start gap-4 lg:col-span-6 lg:gap-5">
-              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-section-wash text-section-ink sm:size-14" aria-hidden="true">
-                <Icon className="size-6 sm:size-7" strokeWidth={1.75} />
+            <div className="col-span-2 flex items-start gap-3 sm:gap-4 lg:col-span-1 lg:items-center">
+              <span className="home-course-card__icon grid size-12 shrink-0 place-items-center rounded-xl text-section-ink sm:size-14">
+                <svg viewBox="0 0 36 36" className="size-8 sm:size-9" fill="none" stroke="currentColor" strokeWidth={1.65} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                  {courseCardArt[entry.section]}
+                </svg>
               </span>
               <div className="flex min-w-0 flex-col gap-2">
-                <h3 className="font-display text-[clamp(1.75rem,1vw_+_1.5rem,2.25rem)] leading-[1.05] font-bold tracking-[-0.03em] text-foreground">
+                <h3 className="font-display text-[clamp(1.625rem,1vw_+_1.5rem,2.25rem)] leading-[1.05] font-bold tracking-[-0.03em] text-foreground">
                   <a className="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={`/${entry.section}/`}>
                     <span className="sr-only">Part {i + 1}: </span>
                     {entry.name}
@@ -101,7 +134,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
                 <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{entry.does}</p>
               </div>
             </div>
-            <div className="flex flex-col gap-4 pl-16 sm:pl-[4.75rem] lg:col-span-5 lg:pl-0">
+            <div className="home-course-card__progress flex min-w-0 flex-col gap-3 rounded-xl p-3 sm:px-4">
               <ul
                 className={cn("flex flex-col", grouped ? "gap-2" : "gap-2 pt-1")}
                 aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
@@ -136,7 +169,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               </div>
             </div>
             <span
-              className="absolute top-7 right-4 hidden size-11 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,color,box-shadow] duration-200 ease-out group-hover:bg-section group-hover:text-board group-hover:shadow-none sm:top-9 sm:right-6 sm:flex lg:static lg:col-span-1 lg:justify-self-end"
+              className="flex size-10 items-center justify-center self-end rounded-full border border-section/40 bg-section-wash text-section-ink transition-colors duration-200 ease-out group-hover:border-section group-hover:bg-section group-hover:text-board group-has-[a:focus-visible]:border-section group-has-[a:focus-visible]:bg-section group-has-[a:focus-visible]:text-board sm:size-11 lg:self-center"
               aria-hidden="true"
             >
               <ArrowRight className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />

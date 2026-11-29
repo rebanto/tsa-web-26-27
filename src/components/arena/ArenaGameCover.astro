@@ -1,0 +1,86 @@
+---
+interface Props {
+  game: "duel" | "moral";
+}
+
+const { game } = Astro.props;
+---
+
+{game === "duel" ? (
+  <svg class="duel-art" viewBox="0 0 320 150" fill="none" aria-hidden="true" focusable="false">
+    <g class="duel-rays" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="m52 40-13-7m9 22-15 1m236 52 14 7m-9-22 15-1" />
+      <path d="M161 13v15m-7-7h14M143 121v14m-7-7h14" />
+    </g>
+    <g stroke-linejoin="round" stroke-width="2.5">
+      <path class="duel-first" d="M59 53a18 18 0 0 1 18-18h73a18 18 0 0 1 18 18v34a18 18 0 0 1-18 18h-42l-24 18v-18h-7a18 18 0 0 1-18-18Z" />
+      <path class="duel-second" d="M155 62a18 18 0 0 1 18-18h72a18 18 0 0 1 18 18v32a18 18 0 0 1-18 18h-8v18l-24-18h-40a18 18 0 0 1-18-18Z" />
+    </g>
+    <path class="duel-check" d="m94 70 13 12 22-24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <path class="duel-question" d="M198 71c0-5 5-9 11-9 7 0 12 4 12 10 0 9-12 8-12 15m0 11v.1" stroke-width="5" stroke-linecap="round" />
+  </svg>
+) : (
+  <svg class="moral-art" viewBox="0 0 320 150" fill="none" aria-hidden="true" focusable="false">
+    <path class="road-edge" d="M160 157V94C160 66 142 51 115 37L69 13m91 104V94c0-28 18-43 45-57l46-24" stroke-width="40" />
+    <path class="road" d="M160 157V94C160 66 142 51 115 37L69 13m91 104V94c0-28 18-43 45-57l46-24" stroke-width="37" />
+    <path class="road-marking" d="M160 157V94C160 66 142 51 115 37L69 13m91 81c0-28 18-43 45-57l46-24" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round" />
+    <g class="road-accents" stroke-width="2" stroke-linecap="round">
+      <path d="M58 84h12m-6-6v12m186-6h12m-6-6v12" />
+      <path d="M102 112h6m107 0h6m-64-89h6" />
+    </g>
+    <rect class="car-body" x="147" y="88" width="26" height="44" rx="7" stroke-width="2" />
+    <path class="car-windows" d="M151 102v-4a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v4Zm0 17h18v4a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4Z" />
+  </svg>
+)}
+
+<style>
+  svg {
+    display: block;
+    width: min(100%, 27rem);
+    height: 100%;
+  }
+
+  .duel-rays {
+    color: var(--primary);
+  }
+
+  .duel-first {
+    fill: var(--primary);
+    stroke: var(--foreground);
+  }
+
+  .duel-second {
+    fill: var(--card);
+    stroke: var(--foreground);
+  }
+
+  .duel-check {
+    stroke: var(--primary-foreground);
+  }
+
+  .duel-question {
+    stroke: var(--primary);
+  }
+
+  .road-edge,
+  .car-body {
+    stroke: var(--foreground);
+  }
+
+  .road {
+    stroke: var(--card);
+  }
+
+  .road-marking,
+  .road-accents {
+    stroke: var(--ethics-ink);
+  }
+
+  .car-body {
+    fill: var(--ethics);
+  }
+
+  .car-windows {
+    fill: var(--card);
+  }
+</style>
