@@ -59,9 +59,41 @@ Why would a machine say yes when both lights are off?
 
 <!-- step: Rules or learned numbers -->
 
-Early AI tried two ways to make a machine answer. In 1966, ELIZA followed [rules](/cheat-sheet/#term-rule-based-system) that people wrote to turn typed text into a reply. Frank Rosenblatt's 1958 perceptron instead had connections that could change with experience. [@weizenbaum-1966] [@rosenblatt-1958]
+### Two ways to make a machine answer
 
-Those changing numbers are what “learning” means here. This lesson's machine is a tiny made-up perceptron that looks at two lights and answers yes or no.
+Early AI tried two very different ideas. In 1966, ELIZA followed [rules](/cheat-sheet/#term-rule-based-system) that people wrote to turn typed text into a reply. [@weizenbaum-1966] Eight years earlier, Frank Rosenblatt’s **perceptron** did something new: its connections had strengths that could change with experience. [@rosenblatt-1958] Those changing numbers are what “learning” means in this lesson.
+
+### The perceptron’s rule
+
+Our tiny made-up perceptron looks at two lights. Each light is an input: $$x = 1$$ when on, $$x = 0$$ when off. Each input has a [weight](/cheat-sheet/#term-weight) $$w$$, and there is one more number, the **bias** $$b$$, added every time:
+
+$$
+\text{score} = b + w_L\, x_L + w_R\, x_R
+$$
+
+The answer is **yes** if the score is 0 or more, and **no** otherwise.
+
+> **Example.** Start with $$b = -1$$, $$w_L = 0$$, $$w_R = 1$$. With only the right light on: $$-1 + 0 \cdot 0 + 1 \cdot 1 = 0$$, so **yes**. With only the left light on: $$-1 + 0 \cdot 1 + 1 \cdot 0 = -1$$, so **no**.
+
+### How it learns
+
+Show the machine an example with the right answer, its **label** $$y$$ (1 for yes, 0 for no). Compare that with its prediction $$\hat{y}$$:
+
+$$
+\text{error} = y - \hat{y}
+$$
+
+The error is $$+1$$ if it said no but should have said yes, $$-1$$ if the reverse, and $$0$$ if it was right. Then each number moves by the error, but each weight only moves if its light was on:
+
+$$
+w \leftarrow w + \text{error} \times x, \qquad b \leftarrow b + \text{error}
+$$
+
+> **Example.** Teach “left only means yes.” The score was $$-1$$, so it said no and the error is $$1 - 0 = 1$$. The left weight rises from 0 to 1, the bias rises from $$-1$$ to 0, and the right weight stays at 1 because the right light was off.
+
+### The surprise
+
+The bias is added to **every** score, even when both lights are off. So when you teach one example, the bias change can flip answers for inputs you never showed it. With both lights off, the score is now just $$b = 0$$, so the machine says **yes**. The lesson’s question is why that happens.
 
 <!-- step: Work out the score -->
 

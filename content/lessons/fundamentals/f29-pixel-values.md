@@ -55,7 +55,37 @@ Two pictures can look different yet have the same average brightness.
 
 <!-- step: Read a picture as a grid -->
 
-A [pixel](/cheat-sheet/#term-pixel) is one spot in an image. In an eight-bit grayscale image, each pixel can have one number: 0 for black, 255 for white, and values in between for gray. A grid three pixels across and three down has nine values. [@w3c-png-grayscale]
+### A picture is a table of numbers
+
+A [pixel](/cheat-sheet/#term-pixel) is one spot in an image. In an eight-bit grayscale image, each pixel holds one whole number from 0 (black) to 255 (white), with grays in between. [@w3c-png-grayscale] Eight bits give $$2^8 = 256$$ possible values, which is why the top is 255 and not 100.
+
+So a 3 × 3 image is nothing more than a grid of nine numbers. We can write it as a matrix $$P$$, where $$p_{r,c}$$ is the pixel in row $$r$$, column $$c$$:
+
+$$
+P = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 255 & 0 \\ 0 & 0 & 0 \end{bmatrix}
+$$
+
+That one is a black square with a single white dot in the middle. Every edit you make to a picture, from brightening to blurring, is arithmetic on a grid like this.
+
+### Features: measurements of a picture
+
+A computer that sorts images doesn’t “look” at them. It computes **features**, numbers that summarize the grid. The simplest is **average brightness**: add all the pixel values and divide by how many there are.
+
+$$
+\bar{p} = \frac{1}{N} \sum_{r} \sum_{c} p_{r,c}
+$$
+
+> **Example.** The image above has one pixel at 255 and eight at 0:
+>
+> $$\bar{p} = \frac{255 + 0 \times 8}{9} \approx 28.3$$
+>
+> Move the white dot to a corner and the average is **still** 28.3. The sum doesn’t care where a value sits.
+
+### What a feature throws away
+
+That example is the whole lesson in miniature. A feature keeps one fact and drops the rest. Average brightness keeps “how bright overall” and drops “where.” Two pictures that look completely different, like a dot in the middle and a dot in the corner, or black-then-white and white-then-black, can share the same feature value. A model that only sees that number cannot tell them apart.
+
+Choosing features is choosing what a model is allowed to notice. In the demo, move the bright spot and watch which numbers change and which don’t.
 
 <!-- step: Follow the numbers -->
 

@@ -72,11 +72,40 @@ terms: [Heuristic]
 
 <!-- step: Read a search frontier -->
 
-Search finds a route by trying possible states. Here, each maze square is a state.
+### Search as a map of states
 
-Each move goes up, down, left, or right. The search rule decides which square to try next. [@berkeley-cs188-uninformed-search]
+Route-finding AI starts by turning the problem into **states** and **moves**. Here each square of the maze is a state, and a move goes up, down, left or right into an open square. The goal is a sequence of moves from the start state to the goal state. [@berkeley-cs188-uninformed-search]
 
-Breadth-first search checks every square 1 move away, then every square 2 moves away. It reaches the goal by a shortest route. Depth-first search follows one branch first and can take a longer route. [@berkeley-cs188-uninformed-search]
+Every search keeps a **frontier**: the squares it has reached but not yet expanded. Each round it takes one square off the frontier, adds that square’s open neighbors, and checks for the goal. The only thing that differs between search methods is **which square it takes next**. [@berkeley-cs188-uninformed-search]
+
+### Two blind strategies
+
+- **Breadth-first search** takes the square that was added **earliest**. It checks every square 1 move away, then every square 2 moves away, and so on, like a ripple spreading out. When every move costs the same, the first route it finds to the goal is a shortest one.
+- **Depth-first search** takes the square that was added **latest**. It charges down one corridor until it hits a dead end, then backs up. It can be quick, but the route it finds may be long. [@berkeley-cs188-uninformed-search]
+
+Neither one knows where the goal is. That is why they are called *uninformed*.
+
+### Adding a sense of direction
+
+An informed search uses a **heuristic** $$h(n)$$: a quick estimate of how far square $$n$$ is from the goal. In a grid, a common choice is the **Manhattan distance**, the number of sideways plus up-and-down moves if there were no walls: [@berkeley-cs188-informed-search]
+
+$$
+h(n) = |x_n - x_{\text{goal}}| + |y_n - y_{\text{goal}}|
+$$
+
+**Greedy search** always takes the square with the smallest $$h(n)$$. It rushes toward the goal but ignores how far it has already come. **A\*** adds the cost so far, $$g(n)$$, the number of moves taken to reach $$n$$: [@berkeley-cs188-informed-search] [@patel-a-star]
+
+$$
+f(n) = g(n) + h(n)
+$$
+
+$$f(n)$$ estimates the length of the whole route through $$n$$. A\* expands the square with the smallest $$f$$.
+
+> **Example.** Two squares wait on the frontier. Square P took 3 moves to reach and is about 5 from the goal, so $$f(P) = 3 + 5 = 8$$. Square Q took 4 moves and is about 2 away, so $$f(Q) = 4 + 2 = 6$$. A\* expands Q first.
+
+### Why A* can be trusted
+
+Manhattan distance never **overestimates**: walls can only make the real route longer. A heuristic like that is called *admissible*, and with one, A\* still returns a shortest route, often after checking far fewer squares than breadth-first search. [@berkeley-cs188-informed-search] Watch the three methods race through the same maze in the demo.
 
 <!-- step: Rank two waiting squares -->
 

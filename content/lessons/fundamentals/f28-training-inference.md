@@ -55,7 +55,43 @@ At a bus stop, the latest prediction can stay on screen even after the model cha
 
 <!-- step: Learn one setting -->
 
-Imagine two made-up past waits, 4 and 8 minutes. Our [machine learning](/cheat-sheet/#term-machine-learning) model stores one setting, their average. **Training** sets the model's numbers. **Inference** uses those numbers to make a prediction. [@google-supervised-learning]
+### Two different jobs
+
+Every [machine learning](/cheat-sheet/#term-machine-learning) model has two phases, and it helps to keep them apart: [@google-supervised-learning]
+
+- **Training** looks at examples and **sets the model’s numbers**, its parameters.
+- **Inference** uses those numbers, unchanged, to **make a prediction** for a new case.
+
+Training is the slow, expensive part. It happens before you ever use the model. Inference is what happens each time you ask.
+
+### A model with one number
+
+Our bus-stop model predicts the wait in minutes. It has a single parameter $$\theta$$ (theta), and training sets it to the average of the past waits $$w_1, \dots, w_n$$:
+
+$$
+\theta = \frac{1}{n} \sum_{i=1}^{n} w_i
+$$
+
+Inference just reads the parameter back out:
+
+$$
+\text{prediction} = \theta
+$$
+
+> **Example.** Two made-up past waits, 4 and 8 minutes.
+>
+> | Action | Model $$\theta$$ | Last prediction |
+> |---|---|---|
+> | Train on 4 and 8 | $$\tfrac{4 + 8}{2} = 6$$ | none yet |
+> | Ask for a prediction | 6 | 6 |
+> | Train again with 12 added | $$\tfrac{4 + 8 + 12}{3} = 8$$ | still 6 |
+> | Ask again | 8 | 8 |
+>
+> Asking never changes $$\theta$$. Only training does. And until you ask again, the screen still shows the old prediction.
+
+### The same split in big models
+
+A chatbot works the same way, at a vastly larger scale. Training set its enormous list of numbers before release. When you chat with it, it is doing inference: reading those numbers to predict tokens. Your messages don’t retrain it as you type. That is also why a model can be confidently out of date: its numbers only know what was in its training data. [@google-supervised-learning]
 
 <!-- step: Follow a prediction -->
 

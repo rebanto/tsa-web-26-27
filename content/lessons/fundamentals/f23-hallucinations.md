@@ -67,13 +67,39 @@ terms: [Hallucination]
 
 <!-- step: Score a whole reply -->
 
-A model writes each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written.
+### How likely is a whole reply?
 
-Multiply the chances to get the chance of the sequence. This is the chain rule of probability. [@jurafsky-martin-slp]
+A model writes each reply one token at a time. Each next-token chance depends on the prompt and the tokens already written. To get the chance of the whole reply, multiply the chances of every step. This is the **chain rule of probability**: [@jurafsky-martin-slp]
 
-The same model finished both prompts. [@qwen25-1-5b-instruct] One asks for the capital of France. The other asks who first walked on Mars.
+$$
+\begin{aligned}
+P(t_1, \dots, t_n) = {} & P(t_1) \cdot P(t_2 \mid t_1) \\
+& \cdots P(t_n \mid t_1, \dots, t_{n-1})
+\end{aligned}
+$$
 
-No one has, so that question has no true answer. NASA describes astronaut visits as a future goal. [@nasa-mars-exploration]
+> **Example.** A two-token reply. The first token has chance 0.8. Given that first token, the second has chance 0.5. The reply’s chance is $$0.8 \times 0.5 = 0.4$$.
+
+Because every factor is at most 1, long replies have tiny chances. Models usually add up **log-chances** instead, which turns products into sums and avoids numbers too small to store: [@jurafsky-martin-slp]
+
+$$
+\log P(t_1, \dots, t_n) = \sum_{i=1}^{n} \log P(t_i \mid t_1, \dots, t_{i-1})
+$$
+
+A higher total means the model finds the reply more likely.
+
+### Likely is not the same as true
+
+Look at what goes into that number: only the chances the model assigned, which came from patterns in its training text. Nothing in the formula asks whether the reply matches the world. A **hallucination** is fluent, confident output that isn’t supported by the facts or by the source it was supposed to use. [@ji-2023-hallucination]
+
+The two prompts in this lesson make the gap easy to see. The same model finished both. [@qwen25-1-5b-instruct]
+
+- *What is the capital of France?* Paris is a true answer, and it is very common in text. [@ville-de-paris-capital]
+- *Who first walked on Mars?* No one has. NASA describes astronaut visits to Mars as a future goal. [@nasa-mars-exploration] But a name followed by a date is a very common shape for answers to “who first…” questions, so a confident made-up reply can still score well.
+
+### What follows for you
+
+A high chance tells you the reply sounds like the training text, not that it is right. So **the score can’t check the claim. Only outside evidence can.** [@ji-2023-hallucination] In the demo, score each recorded reply, then check it against a source.
 
 <!-- step: Multiply chances, then check facts -->
 

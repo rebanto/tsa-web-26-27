@@ -72,7 +72,42 @@ An open square can look safe until you think through O’s next move.
 
 <!-- step: Read a game tree -->
 
-A **game tree** lists each move, each reply, and so on to the end. **Minimax** uses that tree to plan for the opponent's best reply. [@berkeley-cs188-minimax]
+### A tree of every possible game
+
+In a game like tic-tac-toe, each position allows some moves, each move leads to a new position, the opponent replies, and so on until someone wins or the board fills. Draw all of that and you get a **game tree**: the current position at the top, one branch per move, and finished games at the bottom. [@berkeley-cs188-minimax]
+
+At the bottom, score each finished game from X’s point of view:
+
+$$
+\text{score} = \begin{cases} +1 & \text{X wins} \\ \phantom{+}0 & \text{draw} \\ -1 & \text{O wins} \end{cases}
+$$
+
+X wants the score high. O wants it low.
+
+### Minimax: assume the best reply
+
+You can’t control your opponent’s move, so plan for the **best** reply they could make. **Minimax** scores every position by working up from the bottom: [@berkeley-cs188-minimax]
+
+$$
+V(s) = \begin{cases}
+\text{score}(s) & \text{game over} \\
+\max V(\text{next}) & \text{X to move} \\
+\min V(\text{next}) & \text{O to move}
+\end{cases}
+$$
+
+Each position’s value is the result you get if **both** players play perfectly from there.
+
+> **Example.** X has two moves.
+>
+> - Move 1 leads to a position where O can either let X win ($$+1$$) or force a draw ($$0$$). O picks the lower: $$\min(+1, 0) = 0$$.
+> - Move 2 leads to a position where O’s only replies end in X wins: $$\min(+1, +1) = +1$$.
+>
+> X picks the higher: $$\max(0, +1) = +1$$. Move 2. Notice that Move 1 **contained** a win, but O would never allow it.
+
+### Why the tree is the hard part
+
+Minimax is simple. The tree is the problem. Each level multiplies the number of positions by the number of moves. Tic-tac-toe is small enough to search to the end, but chess and Go are far too big, so game programs stop at some depth and **estimate** the value there instead. [@berkeley-cs188-minimax] In the demo, play against a minimax opponent and look for a square that seems safe until you check O’s best reply.
 
 <!-- step: Score the replies backward -->
 

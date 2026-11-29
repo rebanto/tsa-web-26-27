@@ -1,0 +1,26 @@
+﻿/* Lesson math (KaTeX, rendered at build time) and the textbook blocks around it. */
+.prose .katex { font-size: 1.08em; }
+.prose .katex-display {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.prose .katex-display > .katex { font-size: 1.15em; }
+
+/* "> **Example.** …" blockquotes read as a worked example box. */
+.prose blockquote {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--section-wash, var(--muted));
+}
+.prose blockquote > :last-child { margin-bottom: 0; }
+@media (max-width: 480px) {
+  .prose .katex-display { padding-inline: var(--space-3); }
+  .prose .katex-display > .katex { font-size: 1em; }
+}
+

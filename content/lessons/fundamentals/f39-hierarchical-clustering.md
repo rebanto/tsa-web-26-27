@@ -54,9 +54,34 @@ The same six stems can form different groups without changing any measurements.
 
 <!-- step: Join the nearest pair -->
 
-No one labeled these six made-up stems. [Unsupervised learning](/cheat-sheet/#term-unsupervised-learning) groups them into [clusters](/cheat-sheet/#term-cluster) using similarity. Here, short gaps mean more similar stems. [@sklearn-hierarchical-clustering]
+### Groups inside groups
 
-**Single linkage** starts with every stem alone and joins the groups with the closest pair of stems. [@sklearn-hierarchical-clustering]
+No one labeled these six made-up stems. [Unsupervised learning](/cheat-sheet/#term-unsupervised-learning) groups them into [clusters](/cheat-sheet/#term-cluster) by similarity alone. Here each stem has one measurement, its length, and similar means a small gap. [@sklearn-hierarchical-clustering]
+
+K-means asked you to choose the number of groups first. **Hierarchical clustering** doesn’t. It builds every grouping at once, from six groups of one down to one group of six, and lets you choose afterward.
+
+### Single linkage, step by step
+
+Start with every stem in its own cluster. Then repeat: find the two clusters that are closest and join them. [@sklearn-hierarchical-clustering] With **single linkage**, the distance between two clusters is the gap between their **closest** members:
+
+$$
+d(A, B) = \min_{a \in A,\ b \in B} |a - b|
+$$
+
+Each join is recorded at the height of that distance. Drawn out, the joins form a tree called a **dendrogram**: leaves at the bottom, and branches that meet at the height where their clusters joined.
+
+> **Example.** Three stems: 1 cm, 2 cm and 5 cm.
+>
+> 1. The closest pair is 1 and 2, with a gap of 1. They join at height **1**.
+> 2. Now the clusters are $$\{1, 2\}$$ and $$\{5\}$$. Single linkage measures from 5 to the nearest member, 2: $$d = |5 - 2| = 3$$. They join at height **3**.
+
+### Cutting the tree
+
+To get actual groups, draw a horizontal line across the dendrogram at some height $$h$$. Merges at or below the line are kept, and merges above it are undone. [@scipy-cluster-cut]
+
+> In the example, a cut at $$h = 2$$ keeps only the first join: groups $$\{1, 2\}$$ and $$\{5\}$$. A cut at $$h = 3$$ keeps both: one group $$\{1, 2, 5\}$$.
+
+The measurements never change. Only the cut does, and the cut decides how many groups you see. Choosing it is a judgment about what “similar enough” means. In the demo, slide the cut and watch the same six stems regroup.
 
 <!-- step: Read a branch height -->
 

@@ -69,7 +69,37 @@ Taking a shortcut in the search can leave you with a longer route.
 
 <!-- step: Score a waiting square -->
 
-A [heuristic](/cheat-sheet/#term-heuristic) is an estimate that guides a search. A* ranks waiting squares by moves taken plus estimated moves left. The demo lets you multiply that estimate by a weight. [@hart-nilsson-raphael-1968]
+### A search with a guess
+
+A [heuristic](/cheat-sheet/#term-heuristic) is an estimate that guides a search. The A\* search from the route-finding lesson ranks each waiting square $$n$$ by moves taken so far, $$g(n)$$, plus estimated moves left, $$h(n)$$, and tries the lowest first. [@hart-nilsson-raphael-1968]
+
+This demo adds a dial: a weight $$W$$ on the estimate.
+
+$$
+f(n) = g(n) + W \cdot h(n)
+$$
+
+The weight says how much the search trusts its guess compared with the facts it already has.
+
+### Three settings
+
+- $$W = 0$$: the estimate is ignored and $$f(n) = g(n)$$. The search spreads out evenly in every direction, like Dijkstra’s algorithm. Safe, but it checks a lot of squares. [@patel-heuristics]
+- $$W = 1$$: ordinary A\*. On this grid the no-walls estimate never overshoots the true distance, so A\* is guaranteed to return a shortest route. [@hart-nilsson-raphael-1968]
+- $$W > 1$$: the estimate counts extra, so squares that *look* close to the goal jump the queue. The search usually checks fewer squares, but the guarantee is gone: it may settle for a longer route. [@patel-heuristics]
+
+> **Example.** A square reached in 3 moves with an estimated 4 left:
+>
+> | weight $$W$$ | $$f = 3 + W \times 4$$ |
+> |---|---|
+> | 0 | 3 |
+> | 1 | 7 |
+> | 2 | 11 |
+>
+> Another square reached in 6 moves with 1 left scores 6, 7 and 8. At $$W = 0$$ the first square goes first, at $$W = 1$$ they tie, and at $$W = 2$$ the second square, the one that **looks** closer to the goal, goes first.
+
+### The trade-off
+
+Raising $$W$$ trades **quality** for **speed**: less work, but routes that may be longer than they need to be. That is a common bargain in AI. An exact answer can be expensive, and a good-enough answer found quickly is often worth more. The demo counts both: how many squares the search checked and how long the route came out.
 
 <!-- step: See what the weight changes -->
 

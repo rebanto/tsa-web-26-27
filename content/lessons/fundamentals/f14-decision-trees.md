@@ -53,9 +53,44 @@ terms: [Classifier]
 
 <!-- step: Split labeled records -->
 
-You have six made-up records of when a booth was busy. A decision tree is a [classifier](/cheat-sheet/#term-classifier) that learns a series of yes-or-no questions from those records. Each question sends the examples into two groups. Here every question asks whether the hour is at or below some cutoff. [@scikit-learn-tree-splits]
+### A tree of questions
 
-To choose a question, the tree tests the gaps between neighboring hours. It measures how mixed the labels are on both sides and gives larger groups more weight. A group of all Quiet or all Busy has a mix score of zero. The tree chooses the split with the lowest combined score. [@scikit-learn-tree-splits]
+You have six made-up records of when a booth was busy. A **decision tree** is a [classifier](/cheat-sheet/#term-classifier) that learns a series of yes-or-no questions from records like these. Each question sends the examples down one of two branches. When you reach the end of a branch, called a leaf, the leaf’s majority label is the prediction. [@scikit-learn-tree-splits]
+
+Here every question has the same form: *is the hour at or below some cutoff?* So learning the tree means choosing the cutoffs. A good question is one that leaves each side as **pure** as possible, ideally all Quiet on one side and all Busy on the other.
+
+### Measuring “mixed”
+
+To compare cutoffs, the tree needs a number for how mixed a group is. Ours uses **Gini impurity**. If a fraction $$p$$ of the group is Busy: [@scikit-learn-tree-splits]
+
+$$
+G = 2p(1 - p)
+$$
+
+- All Busy ($$p = 1$$) or all Quiet ($$p = 0$$): $$G = 0$$. Perfectly pure.
+- Half and half ($$p = 0.5$$): $$G = 2(0.5)(0.5) = 0.5$$. As mixed as it gets.
+
+A split makes two groups, left $$L$$ and right $$R$$. Their impurities are averaged, weighted by size, so a big messy group counts more than a small one:
+
+$$
+\text{score} = \frac{n_L}{n}\, G_L + \frac{n_R}{n}\, G_R
+$$
+
+The tree tries a cutoff between each pair of neighboring hours and keeps the one with the **lowest** score. [@scikit-learn-tree-splits]
+
+> **Example.** Four made-up records: 8 Quiet, 9 Quiet, 12 Busy, 14 Busy.
+>
+> **Cutoff 10:** left {8, 9} is all Quiet, $$G_L = 0$$. Right {12, 14} is all Busy, $$G_R = 0$$. Score $$= 0$$.
+>
+> **Cutoff 13:** left {8, 9, 12} has $$p = \tfrac13$$, so $$G_L = 2 \cdot \tfrac13 \cdot \tfrac23 = \tfrac49$$. Right {14} is pure. Score $$= \tfrac34 \cdot \tfrac49 + \tfrac14 \cdot 0 = \tfrac13$$.
+>
+> Cutoff 10 wins with a perfect split.
+
+### Grow, then stop
+
+After the first split, the tree repeats the same search inside each group that is still mixed. It stops when every group is pure, when no split is possible, or when it has used the number of questions it is allowed. [@scikit-learn-tree-splits]
+
+That limit matters. With no limit, a tree can keep asking questions until every single record sits in its own leaf. It will then be perfect on its own records and may be wrong on new ones, because it memorized noise instead of a pattern. The upside of a tree is that you can read every question it learned, in order. Follow one through in the demo.
 
 <!-- step: Try two cutoffs -->
 

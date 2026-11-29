@@ -54,9 +54,52 @@ terms: [Classifier]
 
 <!-- step: Give the model a score -->
 
-Will a visitor stay to see a booth demo? This made-up [classifier](/cheat-sheet/#term-classifier) uses one input, the minutes the visitor has already spent there. The score starts at −2 and each minute adds one, so after two minutes the score is zero. We picked those numbers by hand. The [clickbait filter in Lesson 2](/fundamentals/f2-train-and-break/) is also a logistic regression, and it learns its numbers from examples.
+### A score is not a chance
 
-Logistic regression passes that score through a sigmoid, an S-shaped rule that turns any score into a probability between 0% and 100%. Zero maps to 50%. The curve flattens near both ends, so a score change near the middle moves the percentage more than the same change at either end. [@google-mlcc-sigmoid]
+Will a visitor stay to see a booth demo? This made-up [classifier](/cheat-sheet/#term-classifier) uses one input, $$t$$, the minutes the visitor has already spent at the booth. Like the line in [linear regression](/fundamentals/f12-linear-regression/), it computes a score:
+
+$$
+z = -2 + 1 \cdot t
+$$
+
+We picked the numbers $$-2$$ and $$1$$ by hand. (The [clickbait filter in Lesson 2](/fundamentals/f2-train-and-break/) is also a logistic regression, and it learns its numbers from examples.)
+
+The trouble is that $$z$$ can be any number. At 10 minutes it is 8, and “8” isn’t a probability. We need a function that takes any score and returns a chance between 0 and 1.
+
+### The sigmoid
+
+Logistic regression passes the score through the **sigmoid**, an S-shaped curve: [@google-mlcc-sigmoid]
+
+$$
+P(\text{stays}) = \sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+Look at the pieces. When $$z$$ is large, $$e^{-z}$$ is tiny, so $$\sigma(z)$$ is close to 1. When $$z$$ is very negative, $$e^{-z}$$ is huge, so $$\sigma(z)$$ is close to 0. When $$z = 0$$, $$e^{0} = 1$$ and $$\sigma(0) = \tfrac{1}{2}$$.
+
+> **Example.** Follow a visitor through the booth.
+>
+> | minutes $$t$$ | score $$z$$ | chance $$\sigma(z)$$ |
+> |---|---|---|
+> | 0 | −2 | 0.12 |
+> | 2 | 0 | 0.50 |
+> | 3 | 1 | 0.73 |
+> | 6 | 4 | 0.98 |
+>
+> Going from minute 2 to minute 3 adds 23 percentage points. Going from 6 to 7 adds only about 1, because the curve has flattened out near the top.
+
+### Reading the score backward
+
+Run the sigmoid in reverse and you get the **log-odds**: the score is the logarithm of “chance it happens ÷ chance it doesn’t”: [@google-mlcc-sigmoid]
+
+$$
+z = \ln \frac{p}{1 - p}
+$$
+
+So each extra minute adds 1 to the log-odds. Near 50% that is a big jump in chance. Near 0% or 100%, the same step barely moves it.
+
+### From chance to decision
+
+A chance still isn’t a yes-or-no answer. To decide, pick a **threshold**: say “stays” when $$\sigma(z) \ge 0.5$$, which happens exactly when $$z \ge 0$$. Raise the threshold to 0.9 and the model says “stays” less often, trading misses for fewer false alarms. [@google-mlcc-thresholds]
 
 <!-- step: Read the middle of the curve -->
 

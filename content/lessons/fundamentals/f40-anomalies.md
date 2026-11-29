@@ -54,9 +54,47 @@ A cold reading can be as unusual as a hot one.
 
 <!-- step: Measure distance from normal -->
 
-An **anomaly** looks unusual compared with what you expect. One detector flags readings whose distance from the average meets a cutoff. [@chandola-anomaly-survey]
+### What counts as unusual
 
-In this made-up sensor test, earlier readings average 20°C. This average is the **baseline**. Both 19°C and 21°C sit 1°C from it, so both are flagged at a cutoff of 1°C.
+An **anomaly** is something that looks unusual compared with what you expect. [@chandola-anomaly-survey] Anomaly detection is often used where examples of problems are rare or unknown in advance: you can’t train on every way a sensor might fail, but you know what normal looks like.
+
+So the plan is: describe normal, then flag whatever is too far from it.
+
+### Distance from a baseline
+
+Our made-up sensor test starts from the average of earlier readings, the **baseline** $$\mu$$. Each new reading $$x$$ gets a distance from it, and the detector flags it when that distance reaches a **cutoff** $$c$$: [@chandola-anomaly-survey]
+
+$$
+\text{flag}(x) \iff |x - \mu| \ge c
+$$
+
+The absolute value matters. A reading far **below** normal is just as unusual as one far above.
+
+> **Example.** Earlier readings average $$\mu = 20^\circ\text{C}$$, and the cutoff is $$c = 1^\circ\text{C}$$.
+>
+> | reading | distance $$\lvert x - 20 \rvert$$ | flagged? |
+> |---|---|---|
+> | 19.5 | 0.5 | no |
+> | 19 | 1 | yes |
+> | 21 | 1 | yes |
+> | 24 | 4 | yes |
+>
+> A cold 19 is flagged just like a warm 21.
+
+Many detectors measure distance in units of the usual spread, the standard deviation $$\sigma$$, so “unusual” means the same thing for a jumpy sensor and a steady one: [@chandola-anomaly-survey]
+
+$$
+z = \frac{x - \mu}{\sigma}
+$$
+
+### Choosing the cutoff
+
+The detector only sees numbers. It doesn’t know which sensor is actually broken, and a working sensor can have an odd reading. So the cutoff is a trade:
+
+- **Small** $$c$$: more faults caught, but more [false alarms](/cheat-sheet/#term-false-positive) on working sensors.
+- **Large** $$c$$: fewer false alarms, but more [missed faults](/cheat-sheet/#term-false-negative).
+
+No cutoff removes both. Which mistake is worse depends on what a missed fault costs compared with an unneeded check. In the demo, compare two cutoffs against the test notes.
 
 <!-- step: Check the flag against the test notes -->
 

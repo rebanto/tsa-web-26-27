@@ -68,13 +68,40 @@ The best guesser in a tryout can look much stronger than it really is.
 
 <!-- step: Give each set one job -->
 
+### Three sets, three jobs
+
+When you build a model, you split your labeled examples into three piles and never mix them up: [@google-mlcc-datasets]
+
 | Set | Job |
 | --- | --- |
 | Training | Teach the model |
-| Validation | Compare versions as you work |
+| Validation | Compare versions as you work, and pick one |
 | Test | Check the final choice on examples saved for the end |
 
-The test set gives the winner a new set of examples after all choices are made. [@google-mlcc-datasets]
+The test set gives the winner a fresh set of examples after **all** choices are made. [@google-mlcc-datasets] Why isn’t the validation score good enough?
+
+### Picking the best is a kind of training
+
+Every score has some luck in it. If a model guesses at random on $$n$$ yes-or-no questions, the number it gets right averages $$n/2$$ but wobbles around that. The typical size of the wobble is the **standard deviation** of a coin-flip count:
+
+$$
+\sigma = \sqrt{n \cdot \tfrac12 \cdot \tfrac12} = \frac{\sqrt{n}}{2}
+$$
+
+Now try many models and keep the one with the best validation score. You are not just keeping the best model. You are also keeping the **luckiest**. Its validation score is pushed up by luck, and that luck won’t repeat on new examples.
+
+> **Example.** Twenty models that all guess by coin flip each answer $$n = 20$$ validation questions. Each expects 10 right, with $$\sigma = \sqrt{20}/2 \approx 2.2$$. The best of twenty can easily land two standard deviations high: about 14 or 15 right, or 75%.
+>
+> On a locked test set, that same model is still flipping coins and scores near 50%.
+>
+> With $$n = 200$$ questions, $$\sigma = \sqrt{200}/2 \approx 7.1$$ on an average of 100. Getting 75% would need 150 right, about 7 standard deviations high, which pure luck essentially never does.
+
+### Two lessons from the math
+
+1. **More validation examples** shrink the role of luck: the wobble grows like $$\sqrt{n}$$, but the score grows like $$n$$.
+2. **More models compared** gives luck more chances to win. The more versions you try, the more the best validation score overstates the truth.
+
+That is why the test set stays locked until the end. The moment you use it to choose, it becomes another validation set, and you need a new one. [@google-mlcc-datasets]
 
 <!-- step: Watch luck choose a winner -->
 

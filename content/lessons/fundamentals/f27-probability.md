@@ -56,14 +56,54 @@ A guitar on a card can change your guess about which deck it came from.
 
 <!-- step: Count before the clue -->
 
-Mix these two made-up decks. Each card is equally likely to be drawn.
+### Chance as counting
+
+When every outcome is equally likely, a probability is just a fraction: [@pishro-nik-bayes]
+
+$$
+P(A) = \frac{\text{outcomes where } A \text{ happens}}{\text{all outcomes}}
+$$
+
+Mix these two made-up decks together and draw one card. Each of the 8 cards is equally likely.
 
 | Deck | Guitars | Drums |
 | --- | --- | --- |
 | Music | 1 | 1 |
 | Mixed | 1 | 5 |
 
-Before looking, 2 of the 8 possible cards are from Music.
+Before you look, 2 of the 8 cards are from Music, so $$P(\text{Music}) = \tfrac{2}{8} = \tfrac{1}{4}$$.
+
+### A clue shrinks the world
+
+Now you see the card is a guitar. Every drum is ruled out. Only the cards that fit the clue are still possible, so they become the new “all outcomes.” That is **conditional probability**, the chance of $$A$$ given clue $$B$$: [@pishro-nik-bayes]
+
+$$
+P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}
+$$
+
+> **Example.** Given a guitar: 2 guitars remain, and 1 of them is from Music.
+>
+> $$P(\text{Music} \mid \text{guitar}) = \frac{1}{2}$$
+>
+> The clue doubled the chance of Music, from $$\tfrac14$$ to $$\tfrac12$$, because guitars are a bigger share of the Music deck.
+
+### Bayes’ rule
+
+Often you know the chance of the clue **given** the answer, not the other way around. Bayes’ rule flips it: [@pishro-nik-bayes]
+
+$$
+P(A \mid B) = \frac{P(B \mid A)\; P(A)}{P(B)}
+$$
+
+> **Example.** $$P(\text{guitar} \mid \text{Music}) = \tfrac12$$, $$P(\text{Music}) = \tfrac14$$ and $$P(\text{guitar}) = \tfrac28 = \tfrac14$$.
+>
+> $$P(\text{Music} \mid \text{guitar}) = \frac{\tfrac12 \times \tfrac14}{\tfrac14} = \frac12$$
+>
+> Same answer as counting.
+
+### Why AI cares
+
+Many AI systems do this same move: start with a chance, see evidence, update the chance. The key lesson from the formula is that how much a clue counts depends on how much **more common** it is under one answer than the other, and on how common each answer was to begin with.
 
 <!-- step: Keep only matching cards -->
 

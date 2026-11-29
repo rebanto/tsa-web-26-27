@@ -64,11 +64,43 @@ terms: [Embedding, Cosine similarity]
 
 <!-- step: Turn nearby words into counts -->
 
-Linguist J. R. Firth wrote, “You shall know a word by the company it keeps.” The **distributional hypothesis** says words used in similar places tend to have related meanings. [@mcgillivray-2022-embeddings] [@jurafsky-martin-slp]
+### Meaning from neighbors
 
-The demo counts words that appear near each word. A vector is a list of those counts.
+How could a computer learn what a word means without a dictionary? Linguist J. R. Firth put the answer in one line: “You shall know a word by the company it keeps.” [@mcgillivray-2022-embeddings] The **distributional hypothesis** says words used in similar places tend to have related meanings. [@jurafsky-martin-slp] *Robin* and *finch* both show up near *fly*, *nest* and *feathers*, so they must be related, even if the computer has no idea what a bird is.
 
-Cosine similarity compares the directions of 2 vectors. A score of 1 means they point the same way. [@jurafsky-martin-slp]
+### Words as lists of numbers
+
+To use that idea, turn each word into a **vector**: a list of numbers. The simplest version counts. Pick some context words, and for each target word count how often each context word appears nearby: [@jurafsky-martin-slp]
+
+| | fly | nest | engine |
+|---|---|---|---|
+| robin | 3 | 2 | 0 |
+| finch | 3 | 1 | 0 |
+| plane | 2 | 0 | 4 |
+
+Now *robin* is the vector $$(3, 2, 0)$$ and *plane* is $$(2, 0, 4)$$. Each word is a point, or an arrow, in a space with one direction per context word. (These counts are made up for the example.)
+
+### Comparing directions
+
+Two words are similar if their arrows point the same way. The standard measure is **cosine similarity**, the cosine of the angle between the two vectors: [@jurafsky-martin-slp]
+
+$$
+\cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert \mathbf{a} \rVert \, \lVert \mathbf{b} \rVert} = \frac{\sum_i a_i b_i}{\sqrt{\sum_i a_i^2}\ \sqrt{\sum_i b_i^2}}
+$$
+
+It is 1 when the arrows point the same way and 0 when they share nothing. Dividing by the lengths means a common word with big counts isn’t automatically “similar” to everything.
+
+> **Example.** robin $$= (3,2,0)$$, finch $$= (3,1,0)$$, plane $$= (2,0,4)$$.
+>
+> $$\cos(\text{robin}, \text{finch}) = \frac{9 + 2 + 0}{\sqrt{13}\,\sqrt{10}} \approx 0.96$$
+>
+> $$\cos(\text{robin}, \text{plane}) = \frac{6 + 0 + 0}{\sqrt{13}\,\sqrt{20}} \approx 0.37$$
+>
+> The birds point almost the same way. The plane shares only *fly*.
+
+### From counts to embeddings
+
+Real language models don’t keep count tables. They learn a dense vector for every token, called an **embedding**, with hundreds or thousands of numbers that no person chose. [@jurafsky-martin-slp] The idea stays the same: tokens that appear in similar company end up pointing in similar directions. So do the biases in that company. If the training text pairs some jobs with one gender, the vectors learn that too. [@bolukbasi-2016]
 
 <!-- step: Count the words nearby -->
 

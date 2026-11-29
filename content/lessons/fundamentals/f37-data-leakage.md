@@ -68,7 +68,41 @@ A library model can ace its test with a clue that hasn't happened on checkout da
 
 <!-- step: Ask when the clue exists -->
 
-[Data leakage](/cheat-sheet/#term-data-leakage) happens when a model learns from information it will lack in real use. It can make a test score look better than performance in use. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
+### A model that peeks at the answer
+
+[Data leakage](/cheat-sheet/#term-data-leakage) happens when a model learns from information it won’t have when it is actually used. It makes a test score look better than the model’s real performance. [@sklearn-pitfalls] [@kaufman-rosset-perlich-2011]
+
+Think of a library that wants to predict, on **checkout day**, whether a book will come back late. A record might include:
+
+| feature | known on checkout day? |
+|---|---|
+| how many books are borrowed | yes |
+| the borrower’s past late returns | yes |
+| late fee charged | **no**, only after a late return |
+
+### The time rule
+
+Every feature has a moment when it becomes known. A model used at prediction time $$t$$ may only learn from features known by then:
+
+$$
+\text{usable}(x) \iff \text{time known}(x) \le t
+$$
+
+A late fee breaks that rule. In the historical records it nearly gives the answer away, since a fee almost always means the book was late:
+
+$$
+P(\text{late} \mid \text{fee charged}) \approx 1
+$$
+
+So a model trained on those records leans on the fee and scores brilliantly on a test made from the same records. But on checkout day, the fee is always blank, and that clue disappears. [@kaufman-rosset-perlich-2011]
+
+> **Example.** Suppose 10% of books come back late. A model that relies on the fee finds nearly every late book in the old records. On checkout day, with no fee on any record, it has nothing to go on, and may do no better than always guessing “on time,” which is right 90% of the time and catches **zero** late books.
+
+### How leaks sneak in
+
+Leaks are rarely this obvious. A bank account number only exists after someone opens an account, so it can leak whether they did. [@kaufman-rosset-perlich-2011] In one of Google’s course examples, a cancer model relied on hospital names that most patients didn’t have when the prediction was needed. [@google-mlcc-monitoring] Leaks also happen when test examples, or statistics computed from them, slip into training. [@sklearn-pitfalls]
+
+The fix is the same question every time: **at the moment of prediction, would I really know this?** In the demo, follow each piece of information and test the model only with what checkout day knows.
 
 <!-- step: Follow the information -->
 

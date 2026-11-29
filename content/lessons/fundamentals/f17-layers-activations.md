@@ -66,14 +66,55 @@ terms: [Activation function]
 
 <!-- step: Pass numbers through layers -->
 
+### From one neuron to a layer
+
 One neuron can only draw a straight border. To draw anything more interesting, a network stacks neurons in **layers**: each layer reads the outputs of the layer before it and passes its own outputs on to the next. [@jurafsky-martin-slp]
 
-Every neuron does two things. First it takes a weighted sum: multiply each input by a weight, add them up and add a bias. Then it passes that sum through an [activation function](/cheat-sheet/#term-activation-function). Two common ones: [@jurafsky-martin-slp] [@google-mlcc-activation-functions]
+Every neuron in a layer does the same two things. First a weighted sum, then an [activation function](/cheat-sheet/#term-activation-function) $$g$$:
 
-- **ReLU** keeps a positive sum as it is and turns a negative sum into 0.
-- **Sigmoid** squeezes any sum into a number between 0 and 1.
+$$
+z = w_1 x_1 + w_2 x_2 + b, \qquad h = g(z)
+$$
 
-The activation is the part that matters. Without one, each layer only multiplies and adds, and multiplying and adding twice is still just multiplying and adding. Ten layers like that can do no more than one, and their border stays a straight line. The bend in the activation is what lets each extra layer add something new. [@jurafsky-martin-slp] [@goodfellow-bengio-courville-2016]
+Do that for every neuron in the layer at once and you get a list of outputs $$h_1, h_2, \dots$$, which become the inputs of the next layer. [@jurafsky-martin-slp]
+
+### Two common activations
+
+$$
+\begin{gathered}
+\text{ReLU}(z) = \max(0, z) \\[6pt]
+\sigma(z) = \frac{1}{1 + e^{-z}}
+\end{gathered}
+$$
+
+**ReLU** keeps a positive sum as it is and turns a negative sum into 0. Its graph is flat, then bends at 0 and goes up in a straight line. **Sigmoid** squeezes any sum into a number between 0 and 1. [@jurafsky-martin-slp] [@google-mlcc-activation-functions]
+
+> **Example.** One layer produces the sums $$z_1 = -3$$ and $$z_2 = 4$$.
+>
+> With ReLU: $$h_1 = \max(0, -3) = 0$$ and $$h_2 = \max(0, 4) = 4$$. The next layer receives $$(0, 4)$$.
+>
+> With no activation, it receives $$(-3, 4)$$ unchanged.
+
+### Why the bend is everything
+
+Here is the key fact, and you can check it with algebra. Stack two layers **without** an activation, each with one input and one output:
+
+$$
+h = w_1 x + b_1, \qquad y = w_2 h + b_2
+$$
+
+Substitute the first into the second:
+
+$$
+\begin{aligned}
+y &= w_2 (w_1 x + b_1) + b_2 \\
+  &= \underbrace{(w_2 w_1)}_{\text{one weight}}\, x + \underbrace{(w_2 b_1 + b_2)}_{\text{one bias}}
+\end{aligned}
+$$
+
+That is just **one** line again, with a different slope and intercept. Multiplying and adding, then multiplying and adding again, is still only multiplying and adding. Ten such layers can do no more than one, and their border stays straight. [@jurafsky-martin-slp] [@goodfellow-bengio-courville-2016]
+
+Put a ReLU between the layers and the algebra no longer collapses. The output becomes straight pieces joined at corners, and each corner is a place where a neuron switches from off to on. More neurons give more corners, and enough corners can follow almost any curve. [@goodfellow-bengio-courville-2016] In the demo, switch the activation off and watch the border snap back to a straight line.
 
 <!-- step: Pass two sums through ReLU -->
 

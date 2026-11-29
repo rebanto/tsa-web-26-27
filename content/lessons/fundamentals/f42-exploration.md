@@ -55,12 +55,49 @@ If a prize machine loses on its first pull, how will the agent learn whether it 
 
 <!-- step: Compare reward per pull -->
 
-Three made-up machines pay one point or zero per pull. Each has a different hidden chance of paying out. This is a **multi-armed bandit**. The agent estimates reward per pull by dividing points earned by pulls made. [@sutton-barto-rl-introduction]
+### The bandit problem
 
-| Made-up result | Observed average |
-| --- | --- |
-| 1 point in 2 pulls | 1 ÷ 2 = 0.5 |
-| 2 points in 6 pulls | 2 ÷ 6 ≈ 0.33 |
+Three made-up prize machines each pay 1 point or 0 per pull. Each has a hidden chance of paying out. You want the most points, but you don’t know which machine is best, and the only way to find out is to pull. This is called a **multi-armed bandit**. [@sutton-barto-rl-introduction]
+
+### Estimating each machine
+
+The agent keeps an estimate $$Q$$ for each machine: its average reward so far.
+
+$$
+Q = \frac{\text{points earned}}{\text{pulls made}}
+$$
+
+| made-up result | estimate |
+|---|---|
+| 1 point in 2 pulls | $$\tfrac12 = 0.5$$ |
+| 2 points in 6 pulls | $$\tfrac26 \approx 0.33$$ |
+
+You don’t need to store every result. After the $$n$$-th pull with reward $$r$$, the average can be updated in one step: [@sutton-barto-rl-introduction]
+
+$$
+Q \leftarrow Q + \frac{1}{n}\,(r - Q)
+$$
+
+Read it as: move the estimate toward the new reward, by a step that shrinks as evidence piles up.
+
+### Exploit or explore?
+
+- **Exploit**: pull the machine with the highest $$Q$$. You cash in on what you know.
+- **Explore**: pull something else. You learn about machines you might be wrong about.
+
+Pure exploiting has a trap. A machine that loses on its very first pull gets $$Q = 0$$ and may never be tried again, even if it is actually the best. Its estimate can’t improve without pulls. [@sutton-barto-rl-introduction]
+
+### Epsilon-greedy
+
+A simple fix: on each turn, with a small chance $$\varepsilon$$ (epsilon), pick a machine at random. Otherwise exploit: [@sutton-barto-rl-introduction]
+
+$$
+\text{pick} = \begin{cases} \text{random} & \text{chance } \varepsilon \\ \text{highest } Q & \text{chance } 1 - \varepsilon \end{cases}
+$$
+
+> **Example.** With $$\varepsilon = 0.1$$ and three machines, the agent explores on about 1 turn in 10, and a random pick lands on each machine a third of the time. So even the worst-looking machine gets roughly $$0.1 \times \tfrac13 \approx 3\%$$ of the pulls, enough to notice if it was just unlucky.
+
+Too little $$\varepsilon$$ and the agent can get stuck on a mediocre machine. Too much and it wastes pulls on machines it already knows are bad. In the demo, change the chance of exploring and compare the points earned.
 
 <!-- step: Choose between two ways to pick -->
 

@@ -72,7 +72,51 @@ Lesson 2’s clickbait filter flags headlines with scores of 50 or more. It got 
 
 <!-- step: Compare two mistakes -->
 
-Imagine a filter that hides ordinary homework advice and lets a misleading ad through. Hiding the advice is a false alarm. Letting the ad through is a miss. Which costs more depends on how readers use the filter. [@google-mlcc-thresholds]
+### Two different ways to be wrong
+
+A yes-or-no classifier, like a clickbait filter, can be wrong in two ways:
+
+- A **false alarm** (false positive): it flags something that is fine. Ordinary homework advice gets hidden.
+- A **miss** (false negative): it lets through something it should have caught. A misleading ad slips by.
+
+Which one is worse depends on the job. For a spam filter, a false alarm can hide an important email. [@google-mlcc-thresholds]
+
+### The confusion matrix
+
+Count every prediction into one of four boxes: [@google-mlcc-accuracy]
+
+| | Really clickbait | Really fine |
+|---|---|---|
+| **Flagged** | true positive (TP) | false alarm (FP) |
+| **Not flagged** | miss (FN) | true negative (TN) |
+
+**Accuracy** is the share of all predictions that were right:
+
+$$
+\text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+$$
+
+It adds both mistakes into one pile, so it can’t tell you which kind the model makes. Two more scores split them apart: [@google-mlcc-accuracy]
+
+$$
+\text{precision} = \frac{TP}{TP + FP} \qquad\qquad \text{recall} = \frac{TP}{TP + FN}
+$$
+
+Precision asks: *of the ones I flagged, how many deserved it?* Recall asks: *of the ones that deserved it, how many did I catch?*
+
+> **Example.** Out of 100 made-up headlines, 5 are clickbait. A lazy filter that never flags anything gets $$TP = 0$$, $$TN = 95$$, $$FN = 5$$, $$FP = 0$$.
+>
+> $$\text{accuracy} = \frac{0 + 95}{100} = 95\%, \qquad \text{recall} = \frac{0}{0 + 5} = 0\%$$
+>
+> It looks excellent on accuracy and catches nothing. When one class is rare, accuracy alone misleads.
+
+### The cutoff trades one mistake for the other
+
+The filter gives each headline a score and flags it when the score passes a **cutoff**. Lower the cutoff and it flags more: fewer misses, more false alarms. Raise it and the reverse happens. No cutoff makes both mistakes vanish, so choosing one means choosing which mistake you can live with. [@google-mlcc-thresholds]
+
+### Test on data the model hasn’t seen
+
+A score only means something if it is measured on **new** examples. A model can do well on the headlines it was trained on and worse on fresh ones, and any leak of test examples into training makes the score look better than it is. [@google-mlcc-datasets] [@sklearn-pitfalls]
 
 <!-- figure -->
 

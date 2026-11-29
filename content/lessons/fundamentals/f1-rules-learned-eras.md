@@ -79,7 +79,39 @@ Compare 3 ways a computer can write a reply. Try written rules, counted word pai
 
 <!-- step: Follow three kinds of reply -->
 
-In a sample “I am cold,” a written template copies *cold* into its reply. A word-pair counter only looks up what followed the last word in its examples. A trained language model uses learned numbers to score the next piece of text. [@weizenbaum-1966] [@jurafsky-martin-slp]
+### Three ways to write a reply
+
+Every chatbot answers the same question: given the text so far, what comes next? Over time, computer scientists have answered it in three very different ways. This lesson lets you run all three side by side.
+
+**1. Written rules.** A programmer writes patterns by hand. Joseph Weizenbaum’s ELIZA (1966) looked for key words, broke the sentence apart and slotted the pieces into a template. [@weizenbaum-1966] A rule might look like this:
+
+$$
+\text{“I am } X\text{”} \;\longrightarrow\; \text{“Why do you say you are } X\text{?”}
+$$
+
+> **Example.** “I am cold” matches the rule with $$X = \text{cold}$$, so the reply is “Why do you say you are cold?” The program never knows what *cold* means. It copies the word.
+
+**2. Counted word pairs.** Instead of writing rules, count. Read a pile of example text and, for each word, tally which word came right after it. The chance of the next word is its share of those tallies: [@jurafsky-martin-slp]
+
+$$
+P(\text{next} = b \mid \text{last} = a) = \frac{\text{count}(a\ b)}{\text{count}(a)}
+$$
+
+> **Example.** Suppose *am* appears 10 times in the examples, followed by *cold* 3 times and *happy* 7 times. Then $$P(\text{cold} \mid \text{am}) = \tfrac{3}{10} = 0.3$$ and $$P(\text{happy} \mid \text{am}) = 0.7$$. A word the counter never saw after *am* gets a chance of 0.
+
+This is called a **bigram** model. It only ever looks one word back, so it loses track of the sentence fast.
+
+**3. Learned patterns.** A modern language model also predicts the next piece of text, but it doesn’t store a table of counts. It stores millions or billions of numbers, called **weights**, tuned on huge amounts of text. For every possible next piece, called a token, it computes a score, then turns the scores into chances. [@jurafsky-martin-slp]
+
+$$
+P(\text{next token} \mid \text{all the text so far})
+$$
+
+Notice what changed: the condition is now *all the text so far*, not just the last word. That is why a trained model can stay on topic for paragraphs while the counter drifts.
+
+### What stays the same
+
+None of the three checks whether a reply is true. The rule copies words, the counter repeats what it saw, and the trained model picks likely text. Keep that in mind as you compare them.
 
 <!-- figure -->
 

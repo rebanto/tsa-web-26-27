@@ -82,9 +82,41 @@ terms: [Temperature, Token, Hallucination]
 
 <!-- step: Learn what temperature changes -->
 
-The model scores every possible next token. Temperature divides each score. Softmax then converts the scores into chances. [@jurafsky-martin-slp]
+### From scores to chances
 
-Below 1, score gaps grow. Above 1, gaps shrink and rare tokens gain chance. The order stays the same.
+At each step a language model gives every possible next token a raw **score** $$z$$, also called a logit. Higher means “more likely.” Scores can be any number, negative too, so they need to be turned into chances that add up to 1. The function that does that is **softmax**: [@jurafsky-martin-slp]
+
+$$
+p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}
+$$
+
+Raising $$e$$ to each score makes everything positive, and dividing by the total makes the chances add to 1. Because $$e^z$$ grows fast, a token that leads by a few points gets most of the chance.
+
+### Temperature divides the scores
+
+**Temperature** $$T$$ is one extra step: divide every score by $$T$$ before softmax. [@jurafsky-martin-slp] [@hf-generation-strategies]
+
+$$
+p_i = \frac{e^{z_i / T}}{\sum_j e^{z_j / T}}
+$$
+
+- $$T = 1$$: the scores are used as they are.
+- $$T < 1$$: the gaps between scores grow, so the leader takes even more of the chance. As $$T$$ gets close to 0, the model almost always picks the top token.
+- $$T > 1$$: the gaps shrink, so unlikely tokens get picked more often.
+
+Dividing never changes the **order**. The top token stays on top at every temperature. Only how far ahead it is changes.
+
+> **Example.** Two tokens have scores 4 and 2, a gap of 2. With only two tokens, the leader’s chance works out to $$\frac{1}{1 + e^{-\text{gap}/T}}$$.
+>
+> - $$T = 0.5$$: gap $$4$$, chance $$\frac{1}{1+e^{-4}} \approx 0.98$$
+> - $$T = 1$$: gap $$2$$, chance $$\frac{1}{1+e^{-2}} \approx 0.88$$
+> - $$T = 2$$: gap $$1$$, chance $$\frac{1}{1+e^{-1}} \approx 0.73$$
+>
+> The leader wins every time, but at $$T = 2$$ the other token gets picked about one time in four.
+
+### Why it matters
+
+After softmax, the model **samples**: it draws a token at random using those chances. [@hf-generation-strategies] So two runs of the same prompt can give different replies. Low temperature gives steadier, more repetitive text. High temperature gives more variety and more odd picks. Neither one makes the model more correct: temperature only reshapes chances the model already assigned.
 
 <!-- step: Compare the score gaps -->
 
