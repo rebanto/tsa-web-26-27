@@ -10,7 +10,8 @@
  */
 import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import type { LessonFrontmatter } from "../../core/contracts/lesson";
-import { coursePath, partNumber, pathPosition } from "../../core/lesson-numbers";
+import { coursePath, pathPosition } from "../../core/lesson-numbers";
+import PartMarker from "../ui/PartMarker.astro";
 
 interface PathLesson {
   data: LessonFrontmatter;
@@ -43,7 +44,7 @@ const Heading = level === 2 ? "h2" : "h3";
       <li class="path-part" data-section={section}>
         {!only && (
           <div class="path-part__head">
-            <p class="path-part__kicker">Part {partNumber(section)}</p>
+            <PartMarker section={section} />
             <Heading class="path-part__name">
               <a href={`/${section}/`}>{info.name}</a>
             </Heading>
@@ -107,11 +108,6 @@ const Heading = level === 2 ? "h2" : "h3";
   }
   .path-part__head > * {
     margin: 0;
-  }
-  .path-part__kicker {
-    font-size: var(--step--1);
-    font-weight: 650;
-    color: var(--accent);
   }
   .path-part__name {
     font-size: var(--step-2);

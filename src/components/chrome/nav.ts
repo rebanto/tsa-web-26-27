@@ -45,7 +45,7 @@ export const STUDY_PLACE: Place = { href: "/cheat-sheet/", label: "Cheat sheet",
 /** About the site, at the header's right edge. */
 export const SITE_PLACES: Place[] = [
   { href: "/philosophy/", label: "Philosophy", line: "Why the site teaches this way, and who made it" },
-  { href: "/tsa/", label: "TSA", also: ["/references/"], line: "Event paperwork, references and work log" },
+  { href: "/tsa/", label: "TSA documentation", also: ["/references/"], line: "Event paperwork, references and work log" },
 ];
 
 export const PROFILE_PLACE: Place = { href: "/profile/", label: "Profile", also: ["/progress/"] };

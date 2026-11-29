@@ -70,7 +70,7 @@ const proofLines = [
   { n: "2", term: "Try", body: "Drag, type and test a real mechanism in the figure." },
   { n: "3", term: "Check", body: "One to three quick questions. Right the first time earns XP." },
   { n: "4", term: "Remember", body: "One line to keep. Then the next lesson." },
-];
+] as const;
 const lead = "max-w-[34rem] text-lg leading-relaxed text-muted-foreground";
 // A section opener: one heading, one line under it.
 const opener = "flex max-w-[46rem] flex-col gap-3";
@@ -110,28 +110,90 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     </section>
 
     <!-- Method -->
-    <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="steps-title" data-reveal>
+    <section class="lesson-flow flex flex-col gap-6 sm:gap-8" aria-labelledby="steps-title" data-reveal>
       <header class={opener} data-reveal-item>
         <h2 id="steps-title" class={typeClass.heading}>Every lesson shows its work</h2>
-        <p class={typeClass.lead}>Short on reading, long on doing. Each lesson ends with one line worth keeping.</p>
       </header>
-      <div class="flex flex-col gap-6">
-        <ol class="proof-sheet overflow-hidden rounded-2xl shadow-card" data-reveal-item style="--i: 1" aria-label="The four steps of a lesson">
-          {proofLines.map(({ n, term, body }) => (
-            <li class="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-y-1 border-b border-border py-5 pr-5 last:border-b-0 sm:grid-cols-[4rem_10.5rem_minmax(0,1fr)] sm:gap-x-4 sm:py-6 sm:pr-8">
-              <span class="text-center text-sm font-medium tabular-nums text-muted-foreground" aria-hidden="true">{n}</span>
-              <span class="pl-3 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:pl-4 sm:text-2xl">{term}</span>
-              <span class="col-start-2 pl-3 text-base leading-relaxed text-muted-foreground sm:col-start-3 sm:pl-0">{body}</span>
-            </li>
-          ))}
-        </ol>
-        {firstLessonUrl && (
-          <a class={cn(buttonVariants({ variant: "outline" }), "group w-fit")} href={firstLessonUrl} data-reveal-item style="--i: 2">
+      <ol class="lesson-flow__steps" aria-label="The four steps of a lesson" data-reveal-item style="--i: 1">
+        <li class="lesson-flow__step lesson-flow__step--learn">
+          <div class="lesson-flow__art" aria-hidden="true">
+            <svg viewBox="0 0 168 104" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="20" y="15" width="128" height="74" rx="9" fill="var(--card)" />
+              <path d="M20 33h128" />
+              <path d="M30 24h15" stroke="var(--fundamentals)" stroke-width="3" stroke-linecap="round" />
+              <path d="M51 62h23m22 0h15" />
+              <path d="m106 57 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="46" cy="62" r="6" fill="var(--fundamentals)" />
+              <rect x="74" y="51" width="22" height="22" rx="5" fill="var(--fundamentals-wash)" />
+              <circle cx="124" cy="62" r="6" fill="var(--fundamentals)" />
+            </svg>
+          </div>
+          <div class="lesson-flow__copy">
+            <h3>{proofLines[0].term}</h3>
+            <p>See the idea.</p>
+          </div>
+        </li>
+        <li class="lesson-flow__step lesson-flow__step--try">
+          <div class="lesson-flow__art" aria-hidden="true">
+            <svg viewBox="0 0 168 104" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="20" y="23" width="128" height="53" rx="9" fill="var(--card)" />
+              <path d="M37 49h94" stroke="var(--border-strong)" stroke-width="6" stroke-linecap="round" />
+              <path d="M37 49h55" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" />
+              <circle cx="92" cy="49" r="11" fill="var(--primary-wash)" />
+              <path d="M92 42v14m-4-11v8m8-8v8" stroke="var(--primary)" stroke-linecap="round" />
+              <path d="m99 56 25 13-10 3 4 9-6 3-5-10-7 7z" fill="var(--card)" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="lesson-flow__copy">
+            <h3>{proofLines[1].term}</h3>
+            <p>Change a setting.</p>
+          </div>
+        </li>
+        <li class="lesson-flow__step lesson-flow__step--check">
+          <div class="lesson-flow__art" aria-hidden="true">
+            <svg viewBox="0 0 168 104" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="24" y="13" width="100" height="78" rx="9" fill="var(--card)" />
+              <rect x="34" y="24" width="80" height="15" rx="4" stroke="var(--border-strong)" />
+              <circle cx="43" cy="31.5" r="2.5" />
+              <path d="M51 31.5h33" stroke="var(--muted-foreground)" stroke-linecap="round" />
+              <rect x="34" y="44" width="80" height="15" rx="4" fill="var(--reward-wash)" stroke="var(--reward-ink)" />
+              <path d="m39 51 3 3 5-5m4 2.5h33" stroke="var(--reward-ink)" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="34" y="64" width="80" height="15" rx="4" stroke="var(--border-strong)" />
+              <circle cx="43" cy="71.5" r="2.5" />
+              <path d="M51 71.5h23" stroke="var(--muted-foreground)" stroke-linecap="round" />
+              <rect x="101" y="45" width="45" height="22" rx="5" fill="var(--tools-wash)" />
+              <text x="123.5" y="60" text-anchor="middle" fill="var(--tools-ink)" stroke="none" font-family="var(--font-mono)" font-size="12" font-weight="700">+XP</text>
+            </svg>
+          </div>
+          <div class="lesson-flow__copy">
+            <h3>{proofLines[2].term}</h3>
+            <p>Get it right first try for XP.</p>
+          </div>
+        </li>
+        <li class="lesson-flow__step lesson-flow__step--remember">
+          <div class="lesson-flow__art" aria-hidden="true">
+            <svg viewBox="0 0 168 104" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="20" y="18" width="128" height="68" rx="9" fill="var(--card)" />
+              <path d="M119 17h17v29l-8.5-6-8.5 6z" fill="var(--ethics-wash)" stroke-linejoin="round" />
+              <path d="M34 36h34m-34 32h55" stroke="var(--muted-foreground)" stroke-linecap="round" />
+              <rect x="30" y="45" width="78" height="14" rx="3" fill="var(--ethics-wash)" stroke="none" />
+              <path d="M34 52h69" stroke="var(--ethics-ink)" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="lesson-flow__copy">
+            <h3>{proofLines[3].term}</h3>
+            <p>Keep one takeaway.</p>
+          </div>
+        </li>
+      </ol>
+      {firstLessonUrl && (
+        <div data-reveal-item style="--i: 2">
+          <a class={cn(buttonVariants({ size: "lg" }), "lesson-flow__cta group")} href={firstLessonUrl}>
             Try lesson 1
             <ArrowRight className="transition-transform duration-[120ms] group-hover:translate-x-0.5" aria-hidden="true" />
           </a>
-        )}
-      </div>
+        </div>
+      )}
     </section>
 
     <!-- Labs and Arena -->

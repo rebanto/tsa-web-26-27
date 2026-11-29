@@ -1,5 +1,5 @@
 ---
-import { Bot, Flag, FlaskConical, Puzzle, Tags } from "lucide-react";
+import { Bot, Flag, FlaskConical, Puzzle, Tags, Users, Zap } from "lucide-react";
 import Base from "../../layouts/Base.astro";
 import ArenaGameTile from "../../components/arena/ArenaGameTile.astro";
 import ArenaGameCover from "../../components/arena/ArenaGameCover.astro";
@@ -17,7 +17,22 @@ const more = [
 <Base title="Arena" description="Play quick games about AI, including Judge vs. Judge, Moral Machine, Teach Bob, Prompt golf and more."
   runningHead={{ full: "Arena · Games", short: "Arena" }}>
   <div data-ui class="flex flex-col gap-8 sm:gap-9">
-    <h1 class={typeClass.title}>Arena</h1>
+    <header class="grid gap-3 sm:gap-4">
+      <h1 class={typeClass.title}>Arena</h1>
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p class={typeClass.lead}>Play quick games to test what you learned in the AI lessons.</p>
+        <ul class="flex flex-wrap gap-2 text-sm font-semibold" role="list">
+          <li class="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-card px-3 py-1.5">
+            <Users className="size-4" aria-hidden="true" />
+            Solo or pass the phone
+          </li>
+          <li class="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-card px-3 py-1.5">
+            <Zap className="size-4 text-primary" aria-hidden="true" />
+            Earn XP
+          </li>
+        </ul>
+      </div>
+    </header>
 
     <section class="grid gap-3 sm:gap-4 md:grid-cols-[3fr_2fr]" aria-label="Featured games">
       <ArenaGameTile id="duel" href="/arena/duel/" title="Judge vs. Judge" detail="Solo or 2 players · 2 min" featured primary>

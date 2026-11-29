@@ -328,16 +328,6 @@
   border: 1px solid color-mix(in srgb, var(--foreground) 88%, var(--card));
   background-color: var(--card);
 }
-.home-course-card::before {
-  content: "";
-  position: absolute;
-  inset-block: 1rem;
-  inset-inline-start: 0;
-  inline-size: 3px;
-  border-radius: 0 3px 3px 0;
-  background-color: var(--section);
-  pointer-events: none;
-}
 .home-course-card__icon {
   background-color: color-mix(in srgb, var(--section) 13%, var(--section-wash));
 }
@@ -464,5 +454,112 @@
   .home-close__layout {
     grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 1fr);
     align-items: center;
+  }
+}
+
+/* ================= Lesson flow ================= */
+.lesson-flow__steps {
+  --flow-gap: 1.75rem;
+  --flow-line: color-mix(in srgb, var(--foreground) 78%, var(--card));
+  display: grid;
+  gap: var(--flow-gap);
+  margin: 0;
+  padding: 0;
+  list-style: decimal;
+}
+
+.lesson-flow__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  align-items: center;
+  border: 1px solid var(--flow-line);
+  border-radius: 1rem;
+  padding: 0.5rem;
+  background: var(--card);
+}
+
+.lesson-flow__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(100% + var(--flow-gap) / 2);
+  inset-inline-start: 50%;
+  inline-size: 1.125rem;
+  block-size: 0.75rem;
+  background: var(--flow-line);
+  clip-path: polygon(0 43%, 79% 43%, 57% 12%, 64% 0, 100% 50%, 64% 100%, 57% 88%, 79% 57%, 0 57%);
+  transform: translate(-50%, -50%) rotate(90deg);
+  pointer-events: none;
+}
+
+.lesson-flow__step--learn { --flow-wash: var(--fundamentals-wash); }
+.lesson-flow__step--try { --flow-wash: var(--primary-wash); }
+.lesson-flow__step--check { --flow-wash: var(--tools-wash); }
+.lesson-flow__step--remember { --flow-wash: var(--ethics-wash); }
+
+.lesson-flow__art {
+  display: grid;
+  min-block-size: 4.75rem;
+  place-items: center;
+  border-radius: 0.625rem;
+  background: var(--flow-wash);
+  color: var(--flow-line);
+}
+
+.lesson-flow__art svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 10rem;
+}
+
+.lesson-flow__copy {
+  padding: 0.625rem 0.75rem;
+}
+
+.lesson-flow__copy h3 {
+  font: 700 clamp(1.2rem, 2.2vw, 1.625rem) / 1.1 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.lesson-flow__copy p {
+  margin-block-start: 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.lesson-flow__cta {
+  inline-size: 100%;
+  box-shadow: none;
+}
+
+@media (min-width: 800px) {
+  .lesson-flow__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lesson-flow__step {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    padding: 0.625rem;
+  }
+
+  .lesson-flow__step:not(:last-child)::after {
+    inset-block-start: 50%;
+    inset-inline-start: calc(100% + var(--flow-gap) / 2);
+    transform: translate(-50%, -50%);
+  }
+
+  .lesson-flow__art {
+    min-block-size: 7.5rem;
+  }
+
+  .lesson-flow__copy {
+    padding: 0.875rem 0.5rem 0.625rem;
+  }
+
+  .lesson-flow__cta {
+    inline-size: auto;
   }
 }

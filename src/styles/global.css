@@ -116,6 +116,8 @@
   body {
     min-height: 100dvh;
     background-color: var(--background);
+    background-image: var(--paper-grid);
+    background-size: var(--cell) var(--cell);
     color: var(--foreground);
     font-family: var(--font-text);
     font-size: var(--step-0);

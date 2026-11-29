@@ -7,10 +7,10 @@
  * branch's tree is shown, one after another, and the branch cards jump to it.
  * With `personal`, the lessons this browser finished light up their path.
  */
-import { Network } from "lucide-react";
 import { ATLAS_ROOT, courseChildren } from "../../core/course-atlas";
 import type { Lesson } from "../../core/content";
 import { buttonVariants } from "../ui/button";
+import { PartIcon } from "../ui/PartIcon";
 import TreeNodes from "./TreeNodes.astro";
 import { outlinePath, placeBranch, widePath, type TreeLesson } from "./tree-data";
 import "./trees.css";
@@ -46,7 +46,7 @@ const defaultBranch = [...branches].sort((a, b) => b.nodes.length - a.nodes.leng
     <script is:inline>document.currentScript.parentElement.setAttribute("data-js", "");</script>
     <div class="ct-stage">
       <div class="ct-root">
-        <span class="ct-root-icon" aria-hidden="true"><Network className="size-4" /></span>
+        <span class="ct-root-icon" data-section="fundamentals"><PartIcon section="fundamentals" className="size-5" /></span>
         <span class="font-semibold">Fundamentals</span>
         <span class="ct-root-meta text-sm tabular-nums" data-ct-total data-total={total}>{total} lessons · {count} branches</span>
       </div>

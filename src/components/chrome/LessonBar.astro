@@ -10,8 +10,8 @@
  * It stays invisible until that script is ready.
  */
 import { PanelRight } from "lucide-react";
-import { SECTIONS, SECTION_INFO } from "../../core/contracts/vocab";
-import { SECTION_ICON } from "../ui/section";
+import { SECTIONS } from "../../core/contracts/vocab";
+import PartMarker from "../ui/PartMarker.astro";
 
 interface Props {
   runningHead: { full: string; short: string; details?: boolean };
@@ -21,7 +21,6 @@ const { runningHead, currentPath } = Astro.props;
 const parent = SECTIONS.find((s) => currentPath.startsWith(`/${s}/`) && currentPath !== `/${s}/`);
 const [, ...fullRest] = runningHead.full.split(" · ");
 const [, ...shortRest] = runningHead.short.split(" · ");
-const Icon = parent ? SECTION_ICON[parent] : undefined;
 ---
 
 {parent && (
@@ -29,9 +28,8 @@ const Icon = parent ? SECTION_ICON[parent] : undefined;
     <div class="page flex min-h-12 flex-wrap items-center justify-between gap-x-3">
       <nav aria-label="Breadcrumb" class="min-w-0 py-2 text-sm">
         <p class="flex min-w-0 items-center gap-2 text-muted-foreground">
-          <a class="inline-flex min-h-8 items-center gap-2 font-semibold text-section-ink no-underline hover:underline underline-offset-4" href={`/${parent}/`}>
-            {Icon && <Icon className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />}
-            {SECTION_INFO[parent].name}
+          <a class="inline-flex min-h-8 items-center rounded-full no-underline hover:[&>span]:border-section focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" href={`/${parent}/`}>
+            <PartMarker section={parent} showName />
           </a>
           <span aria-hidden="true">/</span>
           <span class="hidden truncate sm:inline">{fullRest.join(" · ")}</span>

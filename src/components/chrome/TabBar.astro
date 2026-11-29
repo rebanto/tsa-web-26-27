@@ -11,7 +11,8 @@
 import { BookOpen, ChevronRight, CircleUserRound, Ellipsis, FlaskConical, Gamepad2 } from "lucide-react";
 import type { Section } from "../../core/contracts/vocab";
 import { COURSES_LABEL, LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE, isActivePlace, isLearnPath } from "./nav";
-import { SECTION_ICON, sectionClass } from "../ui/section";
+import { PartIcon } from "../ui/PartIcon";
+import { sectionClass } from "../ui/section";
 import { lessonNoun } from "../../core/lesson-numbers";
 import { cn } from "@/lib/utils";
 
@@ -89,13 +90,12 @@ const row =
     <ul class="grid gap-0.5">
       {LEARN_PLACES.map((place) => {
         const section = place.section!;
-        const Icon = SECTION_ICON[section];
         const n = lessonCounts[section];
         const noun = lessonNoun(section).toLowerCase();
         return (
           <li data-section={section}>
             <a href={place.href} aria-current={current(place.href)} class={row}>
-              <span class={cn(sectionClass.tile, "size-10")}><Icon className="size-5" aria-hidden="true" strokeWidth={1.75} /></span>
+              <span class={cn(sectionClass.tile, "size-10")}><PartIcon section={section} className="size-6" /></span>
               <span class="flex min-w-0 flex-col">
                 <span class="text-base font-semibold">{place.label}</span>
                 <span class="text-sm text-muted-foreground">{place.line}</span>
