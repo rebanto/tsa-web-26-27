@@ -66,21 +66,59 @@ terms: [Attention]
 
 <!-- step: Ask a question with a vector -->
 
+### The problem attention solves
+
 What a word means depends on the words around it. In “the keys to the cabinet are,” the word *are* has to agree with *keys*, not with the nearer *cabinet*. [Attention](/cheat-sheet/#term-attention) is how a Transformer lets each word pull in information from the other words it can see. [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
-Each word gets three lists of numbers, called vectors: [@jurafsky-martin-slp] [@sanderson-2024-attention]
+### Query, key, value
 
-- a **query**: what this word is looking for,
-- a **key**: what this word offers to be matched against,
-- a **value**: what this word passes on if it gets picked.
+Each word’s vector is multiplied by three learned tables to make three new vectors: [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
-Then attention runs in three steps. [@vaswani-2017]
+- a **query** $$q$$: what this word is looking for,
+- a **key** $$k$$: what this word offers to be matched against,
+- a **value** $$v$$: what this word passes on if it gets picked.
 
-1. **Score.** Compare the word’s query with each key using a dot product: multiply the matching numbers and add the products. A bigger score means a better match. The Transformer divides each score by the square root of the vector length, so this toy, with 2 numbers per vector, divides by √2.
-2. **Turn scores into weights.** Softmax raises e to each score and divides by the total. Every weight comes out positive, and they add up to 1.
-3. **Mix.** Multiply each value by its weight and add them up. The sum is what the word carries forward.
+Think of a library search. You type a query, it is matched against every book’s label (the keys), and you walk away with the contents of the best matches (the values).
 
-In a model that writes text, a word can look only at itself and earlier words, never at words that come later. [@vaswani-2017]
+### Three steps
+
+**1. Score.** Compare word $$i$$’s query with each key $$k_j$$ using a **dot product**: multiply matching numbers and add. Divide by $$\sqrt{d}$$, where $$d$$ is how many numbers each vector has, to keep scores from getting huge: [@vaswani-2017]
+
+$$
+s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d}}
+$$
+
+**2. Turn scores into weights** with softmax, so they are positive and add up to 1:
+
+$$
+a_{ij} = \frac{e^{s_{ij}}}{\sum_{j'} e^{s_{ij'}}}
+$$
+
+**3. Mix** the values, each scaled by its weight:
+
+$$
+\text{output}_i = \sum_j a_{ij}\, v_j
+$$
+
+All three steps together are written in one line in the Transformer paper, with every word at once: [@vaswani-2017]
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d}}\right) V
+$$
+
+> **Example.** Vectors have $$d = 2$$ numbers. The query is $$q = (1, 1)$$. Two earlier words have keys $$k_1 = (2, 0)$$ and $$k_2 = (0, 0)$$ and single-number values $$v_1 = 4$$ and $$v_2 = -2$$.
+>
+> **Score:** $$q \cdot k_1 = 1 \cdot 2 + 1 \cdot 0 = 2$$, so $$s_1 = 2/\sqrt{2} \approx 1.41$$. And $$q \cdot k_2 = 0$$, so $$s_2 = 0$$.
+>
+> **Weights:** $$e^{1.41} \approx 4.11$$ and $$e^{0} = 1$$, so $$a_1 \approx \tfrac{4.11}{5.11} \approx 0.80$$ and $$a_2 \approx 0.20$$.
+>
+> **Mix:** $$0.80 \times 4 + 0.20 \times (-2) = 2.8$$.
+>
+> The key that matched better got most of the weight, so the output is close to its value.
+
+### One rule about direction
+
+In a model that writes text, a word can only look at **itself and earlier words**, never later ones. The weights for future positions are forced to 0, because when the model is writing, those words don’t exist yet. [@vaswani-2017]
 
 <!-- step: Share weight, then mix -->
 

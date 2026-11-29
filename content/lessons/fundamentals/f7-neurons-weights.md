@@ -75,7 +75,45 @@ The weights are what the neuron knows. A large positive weight means “this inp
 
 <!-- step: Multiply before you add -->
 
-Take a made-up input of −2. With weight 1, its part of the sum is −2. With weight 3, it is −6. If the other inputs stay fixed, sigmoid turns the lower sum into a lower output. [@cs231n-neural-networks-1]
+### One neuron, written out
+
+A neuron takes a few input numbers $$x_1, x_2, \dots, x_n$$. It multiplies each by its own **weight**, adds everything up and adds a **bias** $$b$$: [@cs231n-neural-networks-1]
+
+$$
+z = w_1 x_1 + w_2 x_2 + \dots + w_n x_n + b = \sum_{i=1}^{n} w_i x_i + b
+$$
+
+Then an **activation** function reshapes the sum. Ours is the sigmoid, which squeezes any number into the range 0 to 1:
+
+$$
+\text{output} = \sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+A very negative $$z$$ gives an output near 0, a very positive $$z$$ gives an output near 1, and $$z = 0$$ gives exactly 0.5.
+
+### What a weight does
+
+A weight is a volume knob for one input. A big positive weight means “this input pushes the output up a lot.” A negative weight means “this input pushes it down.” A weight near 0 means “ignore this input.” [@cs231n-neural-networks-1]
+
+> **Example.** Two inputs, $$x_1 = 1$$ and $$x_2 = -2$$, with weights $$w_1 = 0.5$$, $$w_2 = 1$$ and bias $$b = 0$$:
+>
+> $$z = 0.5(1) + 1(-2) + 0 = -1.5, \qquad \sigma(-1.5) \approx 0.18$$
+>
+> Turn $$w_2$$ up to 3 and the second input’s part becomes $$3(-2) = -6$$, so $$z = -5.5$$ and the output drops to about $$0.004$$. Same input, much stronger push.
+
+### A neuron draws a line
+
+Our neuron reads a point’s two coordinates and says “filled” when its output is at least 0.5, which happens exactly when $$z \ge 0$$. So the border between the two answers is every point where
+
+$$
+w_1 x_1 + w_2 x_2 + b = 0
+$$
+
+That is the equation of a straight line. The weights set which way it tilts, and the bias slides it without turning it. [@cs231n-neural-networks-1] Everything a single neuron can do is “which side of one line are you on?” That limit, and how training moves the line, are what the rest of this lesson is about.
+
+### Learning means adjusting the knobs
+
+Nobody sets these weights by hand in a real network. Training measures how wrong the outputs are and nudges every weight a little in the direction that makes them less wrong, over and over. That method is called **gradient descent**. [@cs231n-optimization-1] You’ll tune a neuron by hand first, then let gradient descent do it.
 
 <!-- figure -->
 

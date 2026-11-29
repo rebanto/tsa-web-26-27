@@ -54,9 +54,41 @@ sources: [scikit-learn-ordinary-least-squares]
 
 <!-- step: Read a line as a prediction -->
 
-Suppose you measure a seedling every two days. You want a simple way to estimate its height between visits. Each dot below is one made-up measurement. Reading the height off the line gives the model's estimate for that day.
+### The model is a line
 
-Linear regression fits a straight line. The slope says how many centimeters the estimate changes in one day. To choose the line, least squares subtracts the predicted height from each measured height, squares each gap and adds them up. A gap of 3 centimeters adds 9 square centimeters to the total. The rule picks the line with the smallest total. [@scikit-learn-ordinary-least-squares]
+Suppose you measure a seedling every two days and want to estimate its height on the days in between. Each dot below is one made-up measurement: day $$x$$, height $$y$$. **Linear regression** models the data with a straight line: [@scikit-learn-ordinary-least-squares]
+
+$$
+\hat{y} = m x + b
+$$
+
+The hat on $$\hat{y}$$ means “predicted.” The **slope** $$m$$ is how many centimeters the estimate grows per day, and the **intercept** $$b$$ is the estimate on day 0. Learning means choosing $$m$$ and $$b$$.
+
+### Scoring a line: squared gaps
+
+For each dot, the **residual** is the gap between what was measured and what the line predicts, $$y_i - \hat{y}_i$$. Least squares squares each gap and adds them up: [@scikit-learn-ordinary-least-squares]
+
+$$
+\text{SSE}(m, b) = \sum_{i=1}^{n} \big(y_i - (m x_i + b)\big)^2
+$$
+
+The best line is the one with the smallest total. Why square? Squaring makes every gap positive, so gaps above and below the line can’t cancel out. It also punishes big misses much more than small ones: a gap of 3 costs 9, but a gap of 6 costs 36.
+
+> **Example.** Three made-up measurements: day 0 → 2 cm, day 2 → 5 cm, day 4 → 6 cm.
+>
+> **Line A:** $$\hat{y} = x + 2$$ predicts 2, 4, 6. Gaps: 0, 1, 0. $$\text{SSE} = 0 + 1 + 0 = 1$$.
+>
+> **Line B:** $$\hat{y} = 2x + 1$$ predicts 1, 5, 9. Gaps: 1, 0, −3. $$\text{SSE} = 1 + 0 + 9 = 10$$.
+>
+> Line B hits the middle dot exactly, but its one big miss costs more than all of A’s small ones. Least squares prefers A.
+
+### Finding the best line
+
+You could try lines forever, but you don’t have to. For a straight line, the best $$m$$ and $$b$$ can be computed directly from the data in one step, and that is what libraries such as scikit-learn do. [@scikit-learn-ordinary-least-squares] Bigger models with no shortcut use gradient descent instead, which you’ll meet in a later lesson.
+
+### What to watch for
+
+Because the gaps are squared, **one far-off dot can drag the whole line** toward it. In the demo, move a single measurement and watch the line swing. And a line only describes the range you measured. A seedling won’t keep growing the same amount per day forever.
 
 <!-- step: Square one gap -->
 

@@ -4,6 +4,8 @@ import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
+import { satteri } from "@astrojs/markdown-satteri";
+import katex from "katex";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 
@@ -35,6 +37,18 @@ export default defineConfig({
   // Production address, for absolute link-preview URLs (og:image needs one).
   site: "https://show-your-work-tsa.vercel.app",
   integrations: [react()],
+  // Lesson math: $$…$$ in Markdown becomes KaTeX HTML at build time, so no
+  // math script ships to the browser. Single dollars stay plain text ("$20").
+  markdown: {
+    processor: satteri({
+      features: { math: { singleDollarTextMath: false } },
+      mdastPlugins: [{
+        name: "katex",
+        math: (node) => ({ raw: katex.renderToString(node.value, { displayMode: true, throwOnError: true, strict: "error" }), mdxExpressions: false }),
+        inlineMath: (node) => ({ raw: katex.renderToString(node.value, { throwOnError: true, strict: "error" }), mdxExpressions: false }),
+      }],
+    }),
+  },
   build: {
     format: "directory",
   },

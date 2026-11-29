@@ -57,7 +57,46 @@ A detector may know it sees a package and still put the box in the wrong spot.
 
 <!-- step: Find the object and its location -->
 
-An [image classifier](/cheat-sheet/#term-classifier) can label a whole picture Package. An object detector can label the package and draw a **bounding box**, a rectangle around it. [@liu-ssd]
+### What and where
+
+An [image classifier](/cheat-sheet/#term-classifier) answers one question: *what is in this picture?* An **object detector** answers two: *what* is there, and *where*. For each object it outputs a label and a **bounding box**, a rectangle drawn around the object. [@liu-ssd]
+
+A box can be described by its corners. With $$x$$ across and $$y$$ down:
+
+$$
+\text{box} = (x_{\min},\ y_{\min},\ x_{\max},\ y_{\max})
+$$
+
+So a detector can be right about *what* and still wrong about *where*. We need a score for how well a predicted box matches the true one.
+
+### Intersection over union
+
+Lay the predicted box $$A$$ over the true box $$B$$. [@torchvision-box-iou]
+
+- The **intersection** $$A \cap B$$ is the area inside both.
+- The **union** $$A \cup B$$ is the area inside either, with the shared part counted once.
+
+$$
+\text{IoU} = \frac{\text{area}(A \cap B)}{\text{area}(A \cup B)}
+$$
+
+Write $$|A|$$ for the area of $$A$$. Since the shared area is counted in both boxes, the union is easy to find:
+
+$$
+|A \cup B| = |A| + |B| - |A \cap B|
+$$
+
+IoU is 1 when the boxes match exactly and 0 when they don’t touch.
+
+> **Example.** On a grid of squares, the true box is 4 × 4 = 16 squares. The predicted box is also 16 squares but shifted, so they share a 2 × 4 strip of 8 squares.
+>
+> $$\text{union} = 16 + 16 - 8 = 24, \qquad \text{IoU} = \frac{8}{24} = \frac{1}{3} \approx 0.33$$
+>
+> Half of each box overlaps the other, but the IoU is only a third.
+
+### Why the score is strict
+
+IoU punishes a box that is too big as well as one that is off-center: a huge box that covers the whole image contains the object, but its union is huge too, so its IoU is small. Detectors are often judged by whether IoU passes a threshold. The SSD detector, for example, matched its boxes to true objects when their overlap was above 0.5. [@liu-ssd] In the demo, move the predicted box and watch the two areas change.
 
 <!-- step: Count shared and covered squares -->
 

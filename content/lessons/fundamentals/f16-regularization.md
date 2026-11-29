@@ -59,9 +59,39 @@ sources: [scikit-learn-ridge-penalty, scikit-learn-ordinary-least-squares]
 
 <!-- step: Start with a straight fit -->
 
-Start with the four made-up heights from the [linear regression lesson](/fundamentals/f12-linear-regression/). At strength zero, the model picks the line with the smallest total squared error. This line passes through all four dots. [@scikit-learn-ordinary-least-squares]
+### When fitting too well is a problem
 
-Regularization changes what the model tries to make small. This kind, called ridge regression, adds a penalty equal to the strength times the slope squared. The slope tells you how fast the line rises or falls. Squaring makes a steep line cost more in either direction. The model can choose a flatter line even if that means missing some of the dots. [@scikit-learn-ridge-penalty]
+Start with the four made-up heights from the [linear regression lesson](/fundamentals/f12-linear-regression/). At strength zero, the model picks the line with the smallest total squared error, just as before: [@scikit-learn-ordinary-least-squares]
+
+$$
+\text{error}(m, b) = \sum_{i} \big(y_i - (m x_i + b)\big)^2
+$$
+
+With few points, the best fit can chase every wobble in the data. A line that swings steeply to hit a couple of noisy dots may do badly on the next measurement. **Regularization** is a way to tell the model: fit the data, but don’t go to extremes to do it.
+
+### Add a price for steep slopes
+
+Regularization changes what the model tries to make small. **Ridge regression** adds a penalty for the size of the slope: [@scikit-learn-ridge-penalty]
+
+$$
+\text{cost} = \underbrace{\sum_{i} \big(y_i - (m x_i + b)\big)^2}_{\text{miss the dots}} + \underbrace{s\, m^2}_{\text{steep}}
+$$
+
+The **strength** $$s$$ is a number you choose. Squaring $$m$$ means a steep line costs more whether it rises or falls, and doubling the slope makes the penalty four times as big.
+
+The model now has two goals that pull against each other. Hitting the dots wants whatever slope fits best. The penalty wants the slope near 0. The winner is the line with the smallest **total**. [@scikit-learn-ridge-penalty]
+
+> **Example.** Strength $$s = 2$$. A line with slope $$m = -2$$ pays a penalty of $$2 \times (-2)^2 = 8$$. A line with slope $$m = 1$$ pays $$2 \times 1^2 = 2$$.
+>
+> Now suppose the steep line misses the dots by a total of 1, and the gentle line by a total of 5. Steep: $$1 + 8 = 9$$. Gentle: $$5 + 2 = 7$$. The gentle line wins, even though it fits worse.
+
+### Turning the dial
+
+- $$s = 0$$: no penalty. You get plain least squares back.
+- Small $$s$$: the line flattens a little where that costs almost no accuracy.
+- Large $$s$$: the penalty dominates and the slope is pushed toward 0, even if the line misses most of the dots.
+
+Too much regularization ignores the data. Too little lets the model chase noise. As with $$k$$ in nearest neighbors, the usual way to set $$s$$ is to try several values and keep the one that predicts best on examples held back from training. [@scikit-learn-ridge-penalty]
 
 <!-- step: Compare two penalties -->
 

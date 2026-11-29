@@ -53,7 +53,41 @@ The biggest prize can lose if it takes too many moves to reach it.
 
 <!-- step: Put a price on each move -->
 
-A **reward** is a number the agent gets after a move. A **policy** tells it what move to make at each square. On this made-up grid, a robot pays one point per move except when it enters an exit, where it gets the posted reward and stops. [@sutton-barto-rl-introduction]
+### Learning from rewards
+
+In **reinforcement learning**, nobody gives the agent correct answers. It takes actions and receives **rewards**, numbers that say how good the result was, and it has to work out which actions lead to the most reward over time. [@sutton-barto-rl-introduction]
+
+On this made-up grid, a robot pays 1 point for each move, so a move has reward $$-1$$. When it enters an exit, it gets that exit’s posted reward and stops. A **policy** says which move to make on each square.
+
+### Later rewards count less
+
+A reward you get now is worth more than the same reward many moves from now. The **discount** $$\gamma$$ (gamma), a number between 0 and 1, sets how much less. The total the agent tries to maximize is the **discounted return**: [@sutton-barto-rl-introduction]
+
+$$
+G = r_1 + \gamma\, r_2 + \gamma^2 r_3 + \dots
+$$
+
+With $$\gamma = 0.9$$, a reward one move later is worth 90%, two moves later 81%, and so on. A prize far away shrinks.
+
+### The value of a square
+
+The **value** $$V(s)$$ of a square is the best total you can expect from there. It can be computed from its neighbors: the best move is the one whose immediate reward, plus the discounted value of where it leads, is largest. [@sutton-barto-rl-introduction]
+
+$$
+V(s) = \max_{\text{moves}} \big[\, r + \gamma\, V(s') \,\big]
+$$
+
+**Value iteration** starts with guesses and applies this update to every square, again and again, until the values stop changing. Then the policy just picks the move that wins the max. [@sutton-barto-rl-introduction]
+
+> **Example.** From the start, the robot can enter a $$+4$$ exit right away, or pay 1 to step toward a $$+6$$ exit it enters on the next move. With $$\gamma = 0.9$$:
+>
+> $$\text{near exit: } 4 \qquad\qquad \text{far exit: } -1 + 0.9 \times 6 = 4.4$$
+>
+> The far prize wins, barely. Lower $$\gamma$$ to 0.8 and the far route is worth $$-1 + 0.8 \times 6 = 3.8$$, so the robot takes the near exit instead.
+
+### What the numbers decide
+
+The robot isn’t greedy or patient by nature. The rewards and the discount, chosen by people, decide its behavior. Change the move cost, the prizes or $$\gamma$$, and the same algorithm picks a different route. In the demo, raise the far prize and watch the policy flip.
 
 <!-- step: Count later rewards less -->
 

@@ -5,6 +5,8 @@ import Base from "../../layouts/Base.astro";
 import LessonView from "../../components/lesson/LessonView.astro";
 import LessonDetails from "../../components/lesson/LessonDetails.astro";
 import { lessons, type Lesson } from "../../core/content";
+import "katex/dist/katex.min.css";
+import "../../styles/math.css";
 import { SECTION_INFO } from "../../core/contracts/vocab";
 
 import { coursePath, sectionPosition } from "../../core/lesson-numbers";

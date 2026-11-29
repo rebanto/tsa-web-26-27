@@ -79,7 +79,47 @@ Our grid uses 0 for black, 0.5 for gray, and 1 for white.
 
 <!-- step: Subtract two columns -->
 
-Imagine a patch where the left column has total 0 and the right column has total 3. The demo’s vertical-edge filter gives 3 − 0 = 3. If both columns total 3, it gives 0. A difference from left to right marks the edge. [@cs231n-convnets]
+### An image is a grid of numbers
+
+To a computer, a grayscale image is a grid of brightness values, one per pixel. A color image stacks three grids: red, green and blue. Images often store whole numbers from 0 to 255. [@cs231n-image-classification] Our grid uses 0 for black, 0.5 for gray and 1 for white.
+
+So the question “where are the edges?” becomes a question about numbers: **where does the brightness change suddenly?**
+
+### A filter is a tiny grid of weights
+
+A **filter** (or kernel) is a small grid of weights, say 3 × 3. Lay it over a 3 × 3 patch of the image, multiply each pixel by the weight on top of it, and add the nine products. That one number goes into an output grid called a **feature map**. Then slide the filter one pixel over and repeat. [@cs231n-convnets]
+
+For filter $$K$$ and image $$I$$, the output at position $$(i, j)$$ is:
+
+$$
+S(i, j) = \sum_{a=0}^{2} \sum_{b=0}^{2} K(a, b)\, I(i + a,\ j + b)
+$$
+
+Machine-learning libraries call this convolution. The textbook version flips the filter first, and ours, like most libraries, does not. [@goodfellow-deep-learning-ch9]
+
+### A filter that finds vertical edges
+
+This filter subtracts the left column from the right column:
+
+$$
+K = \begin{bmatrix} -1 & 0 & 1 \\ -1 & 0 & 1 \\ -1 & 0 & 1 \end{bmatrix}
+$$
+
+Where the patch is the same brightness everywhere, the minus and plus cancel to 0. Where it goes from dark on the left to bright on the right, the sum is large.
+
+> **Example.** A patch with a black left column and a white right column:
+>
+> $$\begin{bmatrix} 0 & 0.5 & 1 \\ 0 & 0.5 & 1 \\ 0 & 0.5 & 1 \end{bmatrix} \;\to\; (1 + 1 + 1) - (0 + 0 + 0) = 3$$
+>
+> A plain gray patch, all 0.5, gives $$1.5 - 1.5 = 0$$. Big number: edge. Zero: no edge.
+
+### Output size
+
+A 3-wide filter fits in $$n - 3 + 1$$ positions across an $$n$$-pixel row, so a 16 × 16 image gives a 14 × 14 map. [@cs231n-convnets]
+
+### Why this matters
+
+A convolutional network uses the **same** small filter at every position. That way a pattern learned in one corner is recognized anywhere. And it doesn’t use filters written by hand: it **learns** the weights of many filters during training. Early layers tend to end up with edge detectors like this one, and later layers combine them into shapes. [@cs231n-convnets] [@wang-2020-cnn-explainer]
 
 <!-- figure -->
 

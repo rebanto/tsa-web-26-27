@@ -68,9 +68,48 @@ A curve can pass through every training point and still give poor predictions.
 
 <!-- step: Two kinds of error -->
 
-**Overfitting** happens when a model fits its training examples so closely that it does worse on new ones. [@google-mlcc-overfitting]
+### Two errors, not one
 
-This demo fits a curve to 10 made-up training points. **Training error** measures how far the curve is from those 10 points. **Validation error** measures how far it is from 40 separate points the fit never saw. Only the second one tells you how the curve does on new data.
+**Overfitting** happens when a model fits its training examples so closely that it does worse on new ones. [@google-mlcc-overfitting] To see it, you have to measure two different things:
+
+- **Training error**: how far the model is from the examples it learned from.
+- **Validation error**: how far it is from separate examples it never saw. [@google-mlcc-datasets]
+
+Only the second tells you how the model will do in use. This demo fits a curve to 10 made-up training points and checks it against 40 others.
+
+### A curve with adjustable bends
+
+The model is a **polynomial** of degree $$d$$:
+
+$$
+\hat{y} = a_0 + a_1 x + a_2 x^2 + \dots + a_d x^d
+$$
+
+It has $$d + 1$$ numbers, $$a_0$$ to $$a_d$$, for the fit to adjust. Degree 1 is a straight line. Degree 2 can make one bend, degree 3 two bends, and so on. More numbers means a more **complex** model that can take more shapes. [@google-mlcc-model-complexity]
+
+Both errors are measured the same way, as the average squared gap:
+
+$$
+\text{error} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2
+$$
+
+### What happens as the degree rises
+
+> **Example.** Ten training points with some noise, and a hidden true curve shaped like a hump.
+>
+> | degree | adjustable numbers | training error | validation error |
+> |---|---|---|---|
+> | 1 | 2 | high: a line can’t follow the hump | high |
+> | 3 | 4 | lower | lower |
+> | 9 | 10 | **zero** | **high again** |
+>
+> With 10 adjustable numbers and 10 points, the curve can pass through every point exactly, noise included. To do that it swings wildly between them, far from the true hump.
+
+Training error can only fall as the degree rises, because a more complex curve can always copy a simpler one. Validation error falls at first, then climbs. The low point in the middle is the model you want. [@google-mlcc-overfitting] [@google-mlcc-model-complexity]
+
+### The lesson
+
+A perfect training score is not a sign of a great model. Often it means the model memorized the noise along with the pattern. Always judge a model on examples it hasn’t seen, and pick the simplest one that does well there. In the demo, raise the degree and watch the two errors split apart.
 
 <!-- step: Give the curve room to bend -->
 

@@ -66,13 +66,47 @@ terms: [Transformer]
 
 <!-- step: Trace the next-token stages -->
 
-Many chatbots use a [Transformer](/cheat-sheet/#term-transformer). A Transformer that writes text works out the chances of the next token in stages. [@jurafsky-martin-slp] [@sanderson-2024-transformers]
+### The machine inside most chatbots
 
-1. Split text into tokens, or small pieces.
-2. Give each token an embedding, a list of numbers, and add a signal for its position.
-3. Use attention to take in information from earlier positions.
-4. Run a small network, called an MLP, on each position by itself.
-5. Use the final position to score possible tokens. Softmax turns scores into chances.
+Many chatbots use a [Transformer](/cheat-sheet/#term-transformer), the design introduced in the 2017 paper “Attention Is All You Need.” [@vaswani-2017] A Transformer that writes text has one job, the same one you met in the tokens lesson: given the tokens so far, give every possible next token a chance. [@jurafsky-martin-slp] What’s new is **how** it gets there. Follow one sentence through the stages. [@sanderson-2024-transformers]
+
+### Stage 1: tokens become vectors
+
+The text is split into tokens $$t_1, \dots, t_n$$. Each token is swapped for its **embedding**, a long list of numbers looked up in a table the model learned. Since the same word can mean different things in different places, a **position** signal $$p_i$$ is added too: [@vaswani-2017]
+
+$$
+x_i = \text{embed}(t_i) + p_i
+$$
+
+Now each position holds one vector. Picture a column of arrows, one per token.
+
+### Stage 2: attention mixes in other positions
+
+On its own, the vector for *desk* knows nothing about the rest of the sentence. **Attention** lets each position look back at earlier positions and pull in what it needs, as a weighted average of their information: [@vaswani-2017] [@jurafsky-martin-slp]
+
+$$
+x_i \;\leftarrow\; x_i + \sum_{j \le i} a_{ij}\, v_j
+$$
+
+Here $$v_j$$ is what position $$j$$ offers, and the weights $$a_{ij}$$ (all positive, adding to 1) say how much position $$i$$ listens to it. The next lesson works out exactly how those weights are chosen.
+
+### Stage 3: a small network on each position
+
+Next, each position goes through the same small neural network, called an **MLP**, on its own: layers of weighted sums and activations, like the ones in the layers lesson. [@sanderson-2024-transformers] Attention moves information **between** positions. The MLP processes it **within** each position.
+
+Stages 2 and 3 together form one **block**, and a Transformer stacks many blocks, each one refining the vectors further. [@vaswani-2017]
+
+### Stage 4: score the next token
+
+Only the **last** position’s final vector $$h_n$$ is used to predict what comes next. It is turned into one score per vocabulary token, and softmax turns the scores into chances, as in the temperature lesson: [@jurafsky-martin-slp]
+
+$$
+P(t_{n+1} = k) = \frac{e^{s_k}}{\sum_j e^{s_j}}
+$$
+
+> **Example.** In the made-up phrase “the lights by the desk,” the last position holds *desk*. The next word should be *are*, agreeing with *lights*, not *is*. Without attention, the last position only knows *desk*, which is singular. With attention, it can pull in information from *lights* before scoring *is* against *are*. [@linzen-2016]
+
+In the demo, switch attention off and see what the last position loses.
 
 <!-- step: Follow information between positions -->
 

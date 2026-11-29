@@ -8,6 +8,7 @@
     "package-lock.json"
   ],
   "ignoreRegExpList": [
+    "/\\$\\$[\\s\\S]*?\\$\\$/g",
     "/#[0-9a-fA-F]{6}\\b/g",
     "/\\bdata-[a-z-]+/g",
     "/^\\s*(?:authors|organizationAuthors):.*$/gm",
@@ -155,7 +156,10 @@
     "Rebanto",
     "Sabbani",
     "Sreejesh",
-    "Sreyas"
+    "Sreyas",
+    "dendrogram",
+    "katex",
+    "satteri"
   ],
   "overrides": [
     {

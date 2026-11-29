@@ -66,15 +66,57 @@ terms: [Gradient descent, Learning rate, Local minimum]
 
 <!-- step: Measure prediction error -->
 
+### Loss: one number for “how wrong”
+
 A model learns by being wrong in a way it can measure. The **loss** is that measurement: one number that is large when the predictions are far from the answers and small when they are close. [@google-mlcc-linear-regression-loss]
 
-Our model is about as simple as one gets: a line through the origin, *y = w × x*, with a single weight *w*. For each of 5 made-up points, take the gap between the prediction and the answer and square it, so misses above and below both count. Then average the squares. That average is the **mean squared error**. [@google-mlcc-linear-regression-loss]
+Our model is about as simple as one gets: a line through the origin with a single weight $$w$$:
 
-Now picture trying every *w* and plotting its loss. For this line the plot is a valley, and the best *w* sits at the bottom. [Gradient descent](/cheat-sheet/#term-gradient-descent) finds the bottom without trying every value. At the current *w* it measures the slope of the curve and moves *w* the other way: [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
+$$
+\hat{y} = w x
+$$
 
-**new w = w − learning rate × slope**
+For each of $$n$$ made-up points, take the gap between the prediction and the answer, square it so misses above and below both count, and average. That is the **mean squared error**: [@google-mlcc-linear-regression-loss]
 
-A positive slope means the loss rises to the right, so *w* moves left. A negative slope sends it right. The **learning rate** sets how big each move is. Too big and a step can jump past the bottom; too small and it takes many steps to get there. [@goodfellow-bengio-courville-2016]
+$$
+L(w) = \frac{1}{n} \sum_{i=1}^{n} (w x_i - y_i)^2
+$$
+
+### The loss is a landscape
+
+Now picture trying every $$w$$ and plotting $$L(w)$$. For this model the plot is a valley: a U-shaped curve. The best $$w$$ sits at the bottom, where the loss is smallest. Training is just the job of getting to the bottom.
+
+You could try every value of $$w$$, but a real network has millions of weights, so “try everything” is hopeless. Instead, stand where you are and feel which way is downhill.
+
+### The slope points uphill
+
+The **slope** of the curve at $$w$$, written $$\frac{dL}{dw}$$, says how fast the loss rises as $$w$$ grows. For mean squared error, calculus gives:
+
+$$
+\frac{dL}{dw} = \frac{2}{n} \sum_{i=1}^{n} x_i\,(w x_i - y_i)
+$$
+
+A positive slope means the loss rises to the right, so the bottom is to the left. A negative slope means the bottom is to the right. [@goodfellow-bengio-courville-2016]
+
+### Gradient descent: step the other way
+
+[Gradient descent](/cheat-sheet/#term-gradient-descent) repeats one rule: [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
+
+$$
+w_{\text{new}} = w - \eta \cdot \frac{dL}{dw}
+$$
+
+The Greek letter $$\eta$$ (eta) is the **learning rate**, the size of each step.
+
+> **Example.** One made-up point, $$x = 1$$, $$y = 2$$. Start at $$w = 3$$ with learning rate $$\eta = 0.25$$.
+>
+> Loss: $$L = (3 \cdot 1 - 2)^2 = 1$$. Slope: $$2 \cdot 1 \cdot (3 - 2) = 2$$.
+>
+> Step: $$w = 3 - 0.25 \times 2 = 2.5$$. New loss: $$(2.5 - 2)^2 = 0.25$$.
+>
+> Next step: slope $$= 2(2.5 - 2) = 1$$, so $$w = 2.5 - 0.25 = 2.25$$. Each step halves the distance to the answer, $$w = 2$$.
+
+The learning rate matters. Too big and a step can jump past the bottom and land higher up the other side. Too small and it takes many steps to get there. [@goodfellow-bengio-courville-2016] Try both in the demo.
 
 <!-- step: Take one step on paper -->
 

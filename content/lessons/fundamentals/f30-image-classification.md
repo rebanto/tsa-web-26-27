@@ -57,7 +57,47 @@ You still see a 1 after sliding it sideways. Will the classifier?
 
 <!-- step: Give the whole image a label -->
 
-Image classification gives a whole image a label. [@cs231n-image-classification] This [classifier](/cheat-sheet/#term-classifier) chooses between 1 and 7 from tiny, made-up drawings. Each [pixel](/cheat-sheet/#term-pixel) is black (0) or white (1).
+### One label for the whole picture
+
+Image classification gives a whole image a single label: *cat*, *truck*, *1*. [@cs231n-image-classification] This [classifier](/cheat-sheet/#term-classifier) chooses between 1 and 7 from tiny made-up drawings, 8 × 8 squares where each [pixel](/cheat-sheet/#term-pixel) is black (0) or white (1). Unroll the grid row by row and each drawing becomes a list of 64 numbers:
+
+$$
+x = (x_1, x_2, \dots, x_{64})
+$$
+
+### Step 1: average each label
+
+For each label, the model averages its training drawings **pixel by pixel**. The result is the label’s **centroid**, a sort of blurry “typical” drawing: [@sklearn-nearest-centroid]
+
+$$
+c_{\text{label}} = \frac{1}{n} \sum_{\text{drawings with that label}} x
+$$
+
+Where every 1 had a white square, the centroid is 1. Where only half did, it is 0.5, a gray.
+
+### Step 2: find the closest average
+
+To label a new drawing $$x$$, compare it with each centroid square by square. Subtract, square, and add up all 64:
+
+$$
+d(x, c) = \sum_{i=1}^{64} (x_i - c_i)^2
+$$
+
+The label whose centroid is **closest**, with the smallest $$d$$, wins. [@sklearn-nearest-centroid]
+
+> **Example.** Shrink it to 4 pixels. The “1” centroid is $$(0, 1, 0, 1)$$ and the “7” centroid is $$(1, 1, 0, 0.5)$$. A new drawing is $$x = (0, 1, 0, 1)$$.
+>
+> $$d(x, c_1) = 0 + 0 + 0 + 0 = 0$$
+>
+> $$d(x, c_7) = 1 + 0 + 0 + 0.25 = 1.25$$
+>
+> It is closer to the “1” average, so the label is **1**.
+
+### Why sliding breaks it
+
+Notice what the distance compares: square 1 with square 1, square 2 with square 2. It has no idea that square 2 sits next to square 3. Slide a drawing of a 1 one column to the right and every white square lands where the 1-average expects black. The distance shoots up, even though you still see a 1. [@cs231n-image-classification]
+
+This is why image models moved to filters that slide across the picture, like the edge detector in the convolution lesson: they look for the same pattern at every position. In the demo, slide a test digit and watch the distances change.
 
 <!-- step: Compare the same pixel positions -->
 
