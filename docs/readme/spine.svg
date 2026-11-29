@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-labelledby="t d">
+  <title id="t">One spine through the course: F3, T3, E3</title>
+  <desc id="d">F3 shows how a model picks the next likely word, so it can state a confident falsehood. T3 teaches you to check a reply claim by claim. E3 is the Air Canada chatbot ruling, where a tribunal decided who pays for a chatbot's wrong answer.</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+      .k { font-size: 14px; font-weight: 700; }
+      .h { font-size: 24px; font-weight: 800; fill: #f1f1f6; letter-spacing: -.5px; }
+      .b { font-size: 15px; font-weight: 500; fill: #a4a6ba; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4" fill="none" stroke="#a4a6ba" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect width="1280" height="300" rx="20" fill="#0a0b11"/>
+
+  <g class="sans">
+    <!-- F3 -->
+    <g transform="translate(40 36)">
+      <rect width="360" height="228" rx="16" fill="#12131b" stroke="#22bdf0" stroke-opacity=".45"/>
+      <text x="24" y="38" class="k" fill="#22bdf0">F3 · MECHANISM</text>
+      <text x="24" y="72" class="h">Tokens &amp; the next word</text>
+      <g class="mono" font-size="14" transform="translate(24 100)">
+        <text x="0" y="16" fill="#a4a6ba">Neptune was discovered in</text>
+        <rect x="0" y="30" width="200" height="22" rx="5" fill="#22bdf0" fill-opacity=".22"/><text x="10" y="46" fill="#f1f1f6">1846</text>
+        <rect x="0" y="58" width="120" height="22" rx="5" fill="#22bdf0" fill-opacity=".12"/><text x="10" y="74" fill="#a4a6ba">1845</text>
+        <rect x="0" y="86" width="60" height="22" rx="5" fill="#22bdf0" fill-opacity=".07"/><text x="10" y="102" fill="#a4a6ba">…</text>
+      </g>
+      <text x="236" y="168" class="b"><tspan x="236">Likely,</tspan><tspan x="236" dy="20">not checked.</tspan></text>
+    </g>
+    <!-- T3 -->
+    <g transform="translate(460 36)">
+      <rect width="360" height="228" rx="16" fill="#12131b" stroke="#ffb020" stroke-opacity=".45"/>
+      <text x="24" y="38" class="k" fill="#ffb020">T3 · APPLICATION</text>
+      <text x="24" y="72" class="h">Hallucination autopsy</text>
+      <g transform="translate(24 98)" font-size="14">
+        <rect width="312" height="30" rx="8" fill="#0a0b11" stroke="#252634"/><text x="12" y="20" fill="#a4a6ba">A reference list</text><text x="300" y="20" text-anchor="end" fill="#ff6b6b" font-weight="700">✗</text>
+        <rect y="38" width="312" height="30" rx="8" fill="#0a0b11" stroke="#252634"/><text x="12" y="58" fill="#a4a6ba">A link that opens</text><text x="300" y="58" text-anchor="end" fill="#ffb020" font-weight="700">~</text>
+        <rect y="76" width="312" height="30" rx="8" fill="#4ade80" fill-opacity=".1" stroke="#4ade80" stroke-opacity=".7"/><text x="12" y="96" fill="#f1f1f6" font-weight="700">The passage that backs the claim</text><text x="300" y="96" text-anchor="end" fill="#4ade80" font-weight="700">✓</text>
+      </g>
+    </g>
+    <!-- E3 -->
+    <g transform="translate(880 36)">
+      <rect width="360" height="228" rx="16" fill="#12131b" stroke="#ff5aa5" stroke-opacity=".45"/>
+      <text x="24" y="38" class="k" fill="#ff5aa5">E3 · CONSEQUENCE</text>
+      <text x="24" y="72" class="h">Who pays for the chatbot?</text>
+      <g transform="translate(24 100)" font-size="14">
+        <path d="M8 6v96" stroke="#252634" stroke-width="2"/>
+        <circle cx="8" cy="8" r="6" fill="#ff5aa5"/><text x="26" y="13" fill="#a4a6ba">2022 · chatbot quotes a fare rule</text>
+        <circle cx="8" cy="52" r="6" fill="#ff5aa5" fill-opacity=".6"/><text x="26" y="57" fill="#a4a6ba">The linked policy says otherwise</text>
+        <circle cx="8" cy="96" r="6" fill="#ff5aa5" fill-opacity=".35"/><text x="26" y="101" fill="#f1f1f6" font-weight="700">2024 BCCRT 149 · the airline</text>
+      </g>
+    </g>
+  </g>
+  <path d="M404 150h50" stroke="#a4a6ba" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M824 150h50" stroke="#a4a6ba" stroke-width="2" marker-end="url(#a)"/>
+  <rect x=".5" y=".5" width="1279" height="299" rx="19.5" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+</svg>
