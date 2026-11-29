@@ -63,11 +63,57 @@ terms: [Deep learning]
 
 <!-- step: Build a fold from two neurons -->
 
-[Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] Why stack layers instead of making one layer wider?
+### Why “deep”?
 
-Draw what a ReLU network does to one input and you get a graph made of straight pieces joined at corners. The more pieces it can make, the more complicated the shapes it can follow. [@montufar-2014] This lesson counts pieces.
+[Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] But a single wide layer can already bend a border in many places. So why stack layers instead of making one layer wider? This lesson answers with a picture you can count.
 
-Each layer here uses 2 ReLU neurons. Together they make a triangle: 0 goes to 0, 0.5 goes to 1, and 1 goes back to 0. The next layer folds the result in the same way. [@telgarsky-2016]
+### A ReLU network draws straight pieces
+
+Feed a ReLU network one input $$x$$ and graph the output. Because each ReLU is either off (flat) or on (a straight line), the graph is made of **straight pieces joined at corners**. The more pieces a network can make, the more complicated the shapes it can follow. [@montufar-2014] So “how powerful is this network?” becomes “how many pieces can it make?”
+
+### Two neurons make a fold
+
+Here is a function built from just 2 ReLU neurons, valid for $$x$$ between 0 and 1: [@telgarsky-2016]
+
+$$
+f(x) = 2\,\text{ReLU}(x) - 4\,\text{ReLU}(x - 0.5)
+$$
+
+For $$x \le 0.5$$ only the first neuron is on, so $$f(x) = 2x$$: a line rising from 0 to 1. Past 0.5 the second neuron switches on and subtracts, so $$f(x) = 2x - 4(x - 0.5) = 2 - 2x$$: a line falling back to 0. The graph is a **tent**:
+
+$$
+f(0) = 0, \qquad f(0.5) = 1, \qquad f(1) = 0
+$$
+
+Think of it as folding the interval $$[0, 1]$$ in half: both ends land on 0 and the middle lands on 1.
+
+### Stacking folds doubles the pieces
+
+Now feed the tent into itself, $$f(f(x))$$. As $$x$$ goes from 0 to 0.5, $$f(x)$$ climbs all the way from 0 to 1, so the second $$f$$ draws a whole tent on that half. The same happens on the falling half. Two tents: **4 pieces**.
+
+> **Example.** Trace $$f(f(x))$$ at a few points.
+>
+> | $$x$$ | $$f(x)$$ | $$f(f(x))$$ |
+> |---|---|---|
+> | 0 | 0 | 0 |
+> | 0.25 | 0.5 | 1 |
+> | 0.5 | 1 | 0 |
+> | 0.75 | 0.5 | 1 |
+> | 1 | 0 | 0 |
+>
+> Up, down, up, down: two tents from one input.
+
+Each extra layer of 2 neurons folds again and **doubles** the count: [@telgarsky-2016]
+
+$$
+\text{pieces with } L \text{ layers} = 2^{L}
+$$
+
+With 10 layers, that’s $$2^{10} = 1024$$ pieces from only 20 neurons.
+
+### Wide versus deep
+
+A single layer adds roughly one corner per neuron, so to get 1024 pieces with one layer you would need about a thousand neurons. Depth reuses the same folds over and over, so pieces grow **exponentially** with layers instead of in step with neurons. [@telgarsky-2016] [@montufar-2014] That is one clean reason extra layers help.
 
 <!-- step: Fold both sides of a triangle -->
 

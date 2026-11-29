@@ -71,11 +71,42 @@ terms: ["Machine learning", Classifier, Log loss]
 
 <!-- step: Measure a headline -->
 
-Each dot is a sample headline we wrote. The filter never reads the words.
+### A classifier is a scoring rule
 
-It measures the share of words in ALL CAPS and counts “!” marks. It calls headlines on one side of its line clickbait.
+A **classifier** sorts things into groups. Ours sorts headlines into *clickbait* and *not clickbait*. It never reads the words. It measures two numbers about each headline:
 
-Machine learning uses examples to adjust a model. Here, weights set how much each measurement counts. They start at zero and change in small steps to give the training labels higher chances. [@jurafsky-martin-slp]
+- $$x_1$$: the share of words written in ALL CAPS (from 0 to 1)
+- $$x_2$$: the number of “!” marks
+
+Each dot in the demo is one sample headline we wrote, placed at $$(x_1, x_2)$$.
+
+### Weights decide what counts
+
+The model combines the two measurements into one **score** $$z$$. Each measurement gets a **weight** $$w$$, which says how much it counts, and a **bias** $$b$$ shifts the whole score up or down: [@jurafsky-martin-slp]
+
+$$
+z = w_1 x_1 + w_2 x_2 + b
+$$
+
+A big positive score means “clickbait,” a big negative one means “not.” To turn the score into a chance between 0 and 1, the model squeezes it through the **sigmoid** function:
+
+$$
+P(\text{clickbait}) = \sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+When $$z = 0$$ the chance is exactly $$0.5$$. All the points where $$z = 0$$ form a straight line across the chart. That line is the **decision boundary**: one side gets called clickbait, the other side doesn’t. [@jurafsky-martin-slp]
+
+> **Example.** Take our made-up headline “HUGE news!”: one of its two words is all caps, so $$x_1 = 0.5$$, and it has one “!”, so $$x_2 = 1$$. With weights $$w_1 = 2$$, $$w_2 = 1$$ and bias $$b = -1.5$$:
+>
+> $$z = 2(0.5) + 1(1) - 1.5 = 0.5$$
+>
+> $$\sigma(0.5) \approx 0.62$$, so the filter calls it clickbait, but not by much.
+
+### Training moves the line
+
+The weights start at zero, so at first every headline gets $$\sigma(0) = 0.5$$. Training then looks at each labeled example and nudges the weights in small steps so that the right label gets a higher chance. [@jurafsky-martin-slp] Each nudge tilts or slides the boundary line.
+
+That is the whole idea of machine learning in miniature: **the examples, not a programmer, set the weights.** So if the examples are labeled wrong, the line moves to the wrong place. In the demo you can flip labels and watch exactly that happen.
 
 <!-- step: Work a headline through the filter -->
 

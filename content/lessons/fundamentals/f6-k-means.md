@@ -65,9 +65,45 @@ terms: [Cluster, Unsupervised learning]
 
 <!-- step: Group by distance -->
 
-Each dot shows bill and flipper length for one Palmer Penguins bird. [@palmer-penguins-data] We scale both measurements so a step on either axis shows the same amount of spread. [@scikit-learn-standard-scaler]
+### Grouping without labels
 
-K-means groups points around a number of centers you choose. Here, k means 3 centers. Each point joins the nearest center. [@scikit-learn-k-means]
+Every lesson so far had answers to learn from. **Clustering** doesn’t. You hand it unlabeled points and ask it to find groups. Here each dot is one penguin from the Palmer Penguins data, placed by its bill length and flipper length. [@palmer-penguins-data] The species names are hidden. Can a simple rule rediscover them?
+
+First we scale both measurements, so a step on either axis covers the same amount of spread. Otherwise flipper length, measured in bigger numbers, would swamp bill length. [@scikit-learn-standard-scaler]
+
+### The k-means recipe
+
+You pick the number of groups, $$k$$. Here $$k = 3$$. K-means places $$k$$ **centers** $$\mu_1, \dots, \mu_k$$ and repeats two steps until nothing changes: [@scikit-learn-k-means]
+
+**1. Assign.** Each point $$x$$ joins its nearest center:
+
+$$
+\text{group}(x) = \arg\min_{j}\ \lVert x - \mu_j \rVert^2
+$$
+
+**2. Update.** Each center moves to the average of its points:
+
+$$
+\mu_j = \frac{1}{|S_j|} \sum_{x \in S_j} x
+$$
+
+where $$S_j$$ is the set of points in group $$j$$ and $$|S_j|$$ is how many there are.
+
+> **Example.** In one dimension, a center sits at 2, and points 2, 4 and 9 are assigned to it. The update moves it to $$\frac{2 + 4 + 9}{3} = 5$$. The next assign step measures every distance from 5 instead of 2, so some points may switch groups.
+
+### What k-means is minimizing
+
+Both steps lower one number, the total squared distance from each point to its center: [@scikit-learn-k-means]
+
+$$
+\sum_{j=1}^{k} \sum_{x \in S_j} \lVert x - \mu_j \rVert^2
+$$
+
+Assigning a point to a closer center can only shrink it, and the average is the spot with the smallest squared distance to a group. Since the total keeps falling, the algorithm always stops. But it can stop at a poor answer: where it ends up depends on where the centers started. [@scikit-learn-k-means]
+
+### What to watch for
+
+K-means finds groups that are **round and close together**. It has no idea what a species is. If two species overlap in bill and flipper length, it will cut the data along distance, not biology. In the demo, compare the groups it finds with the real species. [@google-cluster-evaluation]
 
 <!-- step: Update one center -->
 

@@ -66,13 +66,78 @@ sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016, google-mlcc-bac
 terms: [Backpropagation]
 ---
 
-<!-- step: Find a slope for each weight -->
+<!-- step: How one error reaches every weight -->
 
-Training a network means nudging every weight so the loss, the number that scores how wrong the output is, goes down. [Gradient descent](/fundamentals/f18-loss-gradient-descent/) can do that, but it needs one number per weight first: the **slope**, which says how much the loss changes when that weight grows a little. [@goodfellow-bengio-courville-2016]
+### The problem
 
-You could find each slope by brute force: change one weight slightly, run the whole network again and see how far the loss moved. That costs a fresh run for every weight. [Backpropagation](/cheat-sheet/#term-backpropagation) gets all the slopes from one pass forward and one pass backward. [@goodfellow-bengio-courville-2016] [@jurafsky-martin-slp]
+Training a network means nudging every weight so the **loss**, the number that scores how wrong the output is, goes down. [Gradient descent](/fundamentals/f18-loss-gradient-descent/) does the nudging, but it needs one number per weight first: the **slope** (also called the partial derivative) of the loss with respect to that weight. [@goodfellow-bengio-courville-2016]
 
-The trick is the **chain rule** from calculus. The loss depends on the output, the output depends on a hidden neuron, and that neuron depends on a weight. The slope for the weight is the slopes along that chain multiplied together. [@jurafsky-martin-slp]
+For a weight $$w$$ the slope is written
+
+$$
+\frac{\partial L}{\partial w}
+$$
+
+Read it as “how much the loss $$L$$ changes when $$w$$ grows a tiny bit.”
+
+If it is positive, making $$w$$ bigger makes things worse, so gradient descent shrinks $$w$$. If it is negative, it grows $$w$$. If it is 0, $$w$$ stays put.
+
+You could find each slope by brute force: change one weight slightly, run the whole network again and see how far the loss moved. That costs a fresh run for every weight, and real networks have millions of them. [Backpropagation](/cheat-sheet/#term-backpropagation) gets every slope from one pass forward and one pass backward. [@goodfellow-bengio-courville-2016] [@jurafsky-martin-slp]
+
+### The chain rule
+
+Picture the network as a row of gears. Turn the weight $$w$$ and it turns a hidden neuron's value $$h$$, which turns the output $$y$$, which turns the loss $$L$$. If each gear has its own gear ratio, the total ratio is all of them **multiplied**:
+
+$$
+\frac{\partial L}{\partial w} \;=\; \frac{\partial L}{\partial y} \cdot \frac{\partial y}{\partial h} \cdot \frac{\partial h}{\partial w}
+$$
+
+That is the **chain rule** from calculus, and backpropagation is just the chain rule applied carefully, starting from the loss and working back toward the inputs. [@jurafsky-martin-slp]
+
+### One tiny network, by hand
+
+Take one input $$x$$, one hidden neuron and one output, with no activation for now:
+
+$$
+\begin{gathered}
+h = w_1 x \\
+y = w_2 h \\
+L = \tfrac{1}{2}(y - t)^2
+\end{gathered}
+$$
+
+where $$t$$ is the target. Each link in the chain has a simple slope:
+
+$$
+\frac{\partial L}{\partial y} = y - t, \quad \frac{\partial y}{\partial h} = w_2, \quad \frac{\partial h}{\partial w_1} = x
+$$
+
+> **Example.** Let $$x = 1$$, $$w_1 = 2$$, $$w_2 = 3$$ and target $$t = 4$$.
+>
+> **Forward:** $$h = 2 \cdot 1 = 2$$, then $$y = 3 \cdot 2 = 6$$, so $$L = \tfrac{1}{2}(6-4)^2 = 2$$.
+>
+> **Backward:** the output's error signal is $$y - t = 2$$ (the output is 2 too high).
+>
+> - Slope for $$w_2$$: signal × what flowed into $$w_2$$ $$= 2 \cdot h = 4$$.
+> - Signal at $$h$$: signal × $$w_2$$ $$= 2 \cdot 3 = 6$$.
+> - Slope for $$w_1$$: signal at $$h$$ × what flowed in $$= 6 \cdot x = 6$$.
+>
+> Both slopes are positive, so gradient descent makes both weights a little smaller, which pulls $$y$$ down toward 4.
+
+Notice the reuse: the signal at $$h$$ was computed once from the signal at $$y$$. In a big network, every weight feeding a neuron reuses that neuron's one signal. That reuse is why going backward is fast. [@goodfellow-bengio-courville-2016]
+
+### Where activations come in
+
+Real neurons pass their sum $$z$$ through an activation such as ReLU, $$h = \max(0, z)$$. Its slope is 1 when the neuron is on ($$z > 0$$) and 0 when it is off. So the signal passing back through a neuron gets multiplied by 1 or by 0. Writing $$\delta$$ (delta) for a neuron's error signal:
+
+$$
+\begin{gathered}
+\delta_h = \delta_y \cdot w_2 \cdot \text{ReLU}'(z) \\[4pt]
+\text{ReLU}'(z) = \begin{cases} 1 & z > 0 \\ 0 & z \le 0 \end{cases}
+\end{gathered}
+$$
+
+An off neuron blocks the signal completely, so the weights feeding it get a slope of 0 and learn nothing from that example. You will see exactly that in the demo. [@jurafsky-martin-slp] [@google-mlcc-backpropagation]
 
 <!-- step: Multiply along a path -->
 

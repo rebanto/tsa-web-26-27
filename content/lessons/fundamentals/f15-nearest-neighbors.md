@@ -51,9 +51,47 @@ sources: [scikit-learn-neighbors-vote]
 
 <!-- step: Measure the distance -->
 
-Say you want to guess a book's genre from its length. Use five made-up books that already have labels. Here distance means the gap in pages. A 90-page book and a 110-page book are each 10 pages away from a 100-page book.
+### Learning by remembering
 
-In k-nearest neighbors, k is how many of the closest examples get to vote. This version gives each of those books one vote. The label with the most votes becomes the prediction. Picking a different k can change which label wins even when all the books stay the same. [@scikit-learn-neighbors-vote]
+Most models squeeze their examples into a few numbers, like a slope or a set of weights. **k-nearest neighbors** doesn’t. It keeps every labeled example. To make a prediction for something new, it finds the $$k$$ stored examples closest to it and lets them vote. [@scikit-learn-neighbors-vote]
+
+Say you want to guess a book’s genre from its length. You have five made-up books that already have genre labels. A new book comes in.
+
+### Step 1: measure distance
+
+With one measurement, the distance is just the gap:
+
+$$
+d(a, b) = |a - b|
+$$
+
+A 90-page book and a 110-page book are each 10 pages from a 100-page book. With two measurements, say length and year, you’d use the straight-line distance from geometry:
+
+$$
+d(a, b) = \sqrt{(a_1 - b_1)^2 + (a_2 - b_2)^2}
+$$
+
+### Step 2: let the closest $$k$$ vote
+
+Sort the stored books by distance, keep the closest $$k$$, and count one vote per book. The prediction $$\hat{y}$$ is the label with the most votes among those $$k$$ nearest examples. [@scikit-learn-neighbors-vote]
+
+> **Example.** A new 100-page book. The closest three stored books are:
+>
+> | book | pages | distance | genre |
+> |---|---|---|---|
+> | A | 96 | 4 | Mystery |
+> | B | 107 | 7 | Adventure |
+> | C | 90 | 10 | Adventure |
+>
+> With $$k = 1$$, only A votes: **Mystery**. With $$k = 3$$, Adventure wins 2 votes to 1: **Adventure**. Same books, different $$k$$, different answer. [@scikit-learn-neighbors-vote]
+
+### Choosing $$k$$
+
+A small $$k$$ trusts the single closest example, so one odd or mislabeled book can swing the answer. A large $$k$$ smooths that out but starts letting far-away books vote, which blurs real differences. There is no single right $$k$$. People try several and check which predicts best on examples held back for testing.
+
+### What it costs
+
+There is no training step at all, which makes k-nearest neighbors easy to understand. The price comes later: every prediction has to measure the distance to every stored example. And since distance does all the work, the choice of what to measure, and in which units, decides who counts as a “neighbor.”
 
 <!-- step: Count one vote per neighbor -->
 

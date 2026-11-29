@@ -67,9 +67,35 @@ terms: [Context window, Token]
 
 <!-- step: See what fits -->
 
-A [context window](/cheat-sheet/#term-context-window) is the most tokens a model can use at once. Tokens are small pieces of text. In a chat, the window holds pieces of both your messages and its replies. [@jurafsky-martin-slp]
+### A model reads a fixed-size window
 
-Qwen has a 32,768-token window. [@qwen25-1-5b-instruct] Our sample window holds 45 tokens.
+A model doesn’t remember your chat the way you do. Every time it writes a token, it reads a list of tokens and predicts the next one. That list has a maximum length, called the [context window](/cheat-sheet/#term-context-window). [@jurafsky-martin-slp]
+
+If the window holds $$N$$ tokens and the chat so far has $$n$$ tokens, the model can only see the most recent ones:
+
+$$
+\underbrace{t_1,\ t_2,\ \dots,\ t_{n-N}}_{\text{out of view}},\ \underbrace{t_{n-N+1},\ \dots,\ t_n}_{\text{the window}}
+$$
+
+and its prediction only depends on what is inside:
+
+$$
+P(t_{n+1} \mid t_{n-N+1}, \dots, t_n)
+$$
+
+Anything outside the window has no effect on the next token at all. It isn’t blurry or half-remembered. For that prediction, it simply isn’t there.
+
+### Everything shares the window
+
+In a chat, the window holds your messages, the model’s own replies and any hidden instructions, all as tokens. [@jurafsky-martin-slp] So a long reply uses up room just like a long question does.
+
+> **Example.** Say a window holds 10 tokens, and your first message, “Give hints only, no answers,” takes 7. The model replies with 5 tokens. Now the chat is $$7 + 5 = 12$$ tokens, which is more than 10. If the oldest tokens drop first, the first 2 tokens of your rule fall out of view, and the model is now reading “hints only, no answers” without the instruction’s start.
+
+Real windows are far bigger. The Qwen model we recorded has a window of 32,768 tokens. [@qwen25-1-5b-instruct] Our demo’s window holds just 45, so you can watch it overflow.
+
+### Why it matters
+
+A chat app may still *show* the old messages on your screen while the model can no longer *see* them. When a long chat seems to “forget” a rule you gave at the start, this is a likely cause. The fix is simple: start a new chat, or repeat the rule so it is back inside the window.
 
 <!-- step: Move the window -->
 

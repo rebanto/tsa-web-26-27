@@ -90,7 +90,37 @@ A [token](/cheat-sheet/#term-token) is a word, word part, or even part of a char
 
 <!-- step: Follow one piece of text -->
 
-Imagine a tokenizer splitting “unfair” into *un* and *fair*. Each piece gets its own number. If a model adds one of those pieces to a reply, that piece goes back into the input for the next prediction. [@jurafsky-martin-slp]
+### Text becomes numbers
+
+A language model can’t read letters. Before it sees anything, a **tokenizer** cuts the text into pieces called tokens and swaps each piece for an ID number from a fixed list, its vocabulary. A token can be a whole word, part of a word, a space plus a word, or even part of a character. [@jurafsky-martin-slp] [@openai-tiktoken]
+
+> **Example.** A tokenizer might split “unfair” into *un* + *fair*. If *un* is entry 403 in the vocabulary and *fair* is entry 6763, the model receives $$[403,\ 6763]$$. (These IDs are made up for the example.)
+
+Common words usually get one token. Rare words, names and many non-English languages get cut into more pieces. [@jurafsky-martin-slp] [@petrov-2023]
+
+### How the pieces are chosen
+
+Tokenizers like the ones behind GPT models use **byte-pair encoding**. Start from single bytes, find the pair that sits side by side most often in a big pile of training text, merge it into a new token, and repeat. [@openai-tiktoken] [@jurafsky-martin-slp] After thousands of merges, frequent chunks such as “ing” or “ the” are single tokens. The merge trace in the demo shows those joins one at a time.
+
+### One token at a time
+
+Once the text is a list of tokens $$t_1, t_2, \dots, t_n$$, the model does just one job: it scores every token in its vocabulary as the possible next one, and turns the scores into chances: [@jurafsky-martin-slp]
+
+$$
+P(t_{n+1} \mid t_1, t_2, \dots, t_n)
+$$
+
+It picks a token, adds it to the end, and does it again. The chance of a whole reply is the chances of each step multiplied:
+
+$$
+P(t_1, \dots, t_n) = \prod_{i=1}^{n} P(t_i \mid t_1, \dots, t_{i-1})
+$$
+
+> **Example.** Suppose after “The capital of France is” the model gives *Paris* a chance of 0.9, and after “… is Paris” it gives “.” a chance of 0.8. The two-token ending “ Paris.” then has chance $$0.9 \times 0.8 = 0.72$$.
+
+### Why this explains hallucinations
+
+Look at what the formula asks for: the **likely** next token, not the **true** one. Nothing in that step checks facts. When the true answer is missing or rare in the training text, a fluent wrong answer can still score high, and every token the model writes becomes part of the input for the next guess. That is how a confident mistake keeps going. [@jurafsky-martin-slp]
 
 <!-- figure -->
 

@@ -68,7 +68,38 @@ Add one “!” to a headline. A reader may see the same meaning while a filter 
 
 <!-- step: Look at what the model measures -->
 
-**Robustness** is how well a model holds up when inputs change, as with new writing styles, blurry photos, or slang. [@hendrycks-dietterich-2019] Our [Lesson 2 filter](/fundamentals/f2-train-and-break/) counts “!” marks and measures the share of ALL-CAPS words.
+### The world doesn’t hold still
+
+A model learns from training examples, then gets used on whatever comes in. If the new inputs look different, with new writing styles, blurry photos or new slang, its performance can drop. **Robustness** is how well a model holds up when the inputs change. [@hendrycks-dietterich-2019]
+
+Put in terms of chances: training examples come from one mix of inputs, and real use may come from another. When
+
+$$
+P_{\text{use}}(x) \neq P_{\text{train}}(x)
+$$
+
+a test score measured on training-like data may no longer describe the model’s performance in use.
+
+### What our filter actually sees
+
+The [Lesson 2 filter](/fundamentals/f2-train-and-break/) never reads meaning. It sees two numbers:
+
+$$
+\begin{gathered}
+x_1 = \frac{\text{ALL-CAPS words}}{\text{all words}} \\[6pt]
+x_2 = \text{number of “!” marks}
+\end{gathered}
+$$
+
+and calls a headline clickbait when its score $$w_1 x_1 + w_2 x_2 + b$$ is on the clickbait side of its line.
+
+> **Example.** A six-word normal headline, with no caps and no “!”, has $$x_1 = 0$$ and $$x_2 = 0$$. Write one word in capitals and $$x_1$$ jumps to $$\tfrac16 \approx 0.17$$. Add one “!” and $$x_2$$ becomes 1. To a reader, the meaning is the same. To the filter, the dot has moved, and it may cross the line.
+
+### One score can hide the damage
+
+When the whole test set is restyled, the overall accuracy can stay the same while the **kind** of mistake changes completely. In our demo, “shout one word” leaves accuracy at 59% but nearly doubles the false alarms while cutting the misses. That is why you look past accuracy at both error types, as in the error-types lesson.
+
+Teams that run models keep watching after launch: they track performance and check how far live inputs drift from the training data. [@google-mlcc-monitoring] In the demo, change one part of the input at a time and watch which mistakes move.
 
 <!-- step: Look past one score -->
 
