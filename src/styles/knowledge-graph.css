@@ -10,12 +10,10 @@
   --kg-source: #0f766e;
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-brain] {
-    --kg-lesson: #c4a5ff;
-    --kg-term: #fb923c;
-    --kg-source: #2dd4bf;
-  }
+[data-brain] {
+  --kg-lesson: #c4a5ff;
+  --kg-term: #fb923c;
+  --kg-source: #2dd4bf;
 }
 
 @layer components {

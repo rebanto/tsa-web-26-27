@@ -11,7 +11,8 @@
 @import "./tokens.css";
 
 /* Dark mode follows the system setting. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* The site is dark only, so `dark:` utilities always apply. */
+@custom-variant dark (&);
 
 @theme inline {
   --color-background: var(--background);
@@ -141,9 +142,7 @@
     background: #fff0a0;
     color: #0f1020;
   }
-  @media (prefers-color-scheme: dark) {
-    ::selection { background: #5b4a00; color: #fffbe6; }
-  }
+  ::selection { background: #5b4a00; color: #fffbe6; }
 
   /* Every heading speaks in the display face. Utilities can still override. */
   h1, h2, h3 {

@@ -3,12 +3,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
-const [light, dark] = css.split("@media (prefers-color-scheme: dark)");
+// The site is dark only: the dark block overrides the base values.
+const [base, dark] = css.split("/* Dark theme: the only theme the site shows.");
 const colorsFrom = (source: string) => Object.fromEntries(
   [...source.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map((m) => [m[1], m[2]]),
 );
-const lightTokens = colorsFrom(light!);
-const themes = { light: lightTokens, dark: { ...lightTokens, ...colorsFrom(dark!) } };
+const themes = { dark: { ...colorsFrom(base!), ...colorsFrom(dark!) } };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) =>
