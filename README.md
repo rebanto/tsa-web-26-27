@@ -370,10 +370,6 @@ timeline
 
 <sub>Every date is a commit date in <code>git log</code>. The history has 224 commits so far.</sub>
 
-### Honest about what's still open
-
-[`philosophy.md`](docs/webmaster/philosophy.md) ends: *"This page is a hypothesis until students use the site."* The team lead did not plan a student playtest or a blind-judge session for this release, and [decisions.md](docs/webmaster/decisions.md) records that rather than hiding it. Device checks are emulated, and the docs label them as emulation. The XP amounts are marked "revisited after the playtest" because no students have validated them.
-
 ---
 
 ## Architecture
