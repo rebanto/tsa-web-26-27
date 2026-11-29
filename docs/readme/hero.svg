@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="t d">
+  <title id="t">Show Your Work</title>
+  <desc id="d">The Show Your Work logo, three dots in the course colors, beside the line "Make AI show its work." and the three angles of the course.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity=".045" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow" cx="22%" cy="45%" r="55%">
+      <stop offset="0" stop-color="#3b3ff0" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#3b3ff0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#0a0b11" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0a0b11" stop-opacity=".9"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="#0a0b11"/>
+  <rect width="1280" height="420" rx="24" fill="url(#grid)"/>
+  <rect width="1280" height="420" rx="24" fill="url(#glow)"/>
+  <rect y="300" width="1280" height="120" fill="url(#fade)"/>
+
+  <!-- Logo: the "therefore" sign in the three course colors -->
+  <g transform="translate(96 108)">
+    <path d="M70 18 26 94h88z" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill-opacity=".12"><circle cx="70" cy="18" r="34" fill="#22bdf0"/><circle cx="26" cy="94" r="34" fill="#ffb020"/><circle cx="114" cy="94" r="34" fill="#ff5aa5"/></g>
+    <circle cx="70" cy="18" r="17" fill="#22bdf0"/>
+    <circle cx="26" cy="94" r="17" fill="#ffb020"/>
+    <circle cx="114" cy="94" r="17" fill="#ff5aa5"/>
+  </g>
+
+  <text x="296" y="148" class="sans" font-size="62" font-weight="800" letter-spacing="-2" fill="#f1f1f6">Show Your Work</text>
+  <text x="298" y="190" class="sans" font-size="24" font-weight="500" fill="#a4a6ba">Make AI show its work.</text>
+  <text x="298" y="220" class="sans" font-size="18" font-weight="500" fill="#6e7088">An AI-literacy course for high school students.</text>
+
+  <!-- A next-word fan: the site's own opening move -->
+  <g transform="translate(298 262)" class="mono" font-size="17">
+    <rect width="236" height="40" rx="10" fill="#12131b" stroke="#252634"/>
+    <text x="16" y="26" fill="#a4a6ba">sitting by her <tspan fill="#22bdf0" font-weight="700">feel</tspan></text>
+    <path d="M236 20c40 0 40-14 80-14" fill="none" stroke="#22bdf0" stroke-width="2.5" stroke-linecap="round"/>
+    <rect x="316" y="-12" width="150" height="36" rx="9" fill="#22bdf0" fill-opacity=".14" stroke="#22bdf0" stroke-opacity=".7"/>
+    <text x="330" y="12" fill="#f1f1f6" font-weight="700">very</text>
+    <text x="452" y="12" fill="#a4a6ba" text-anchor="end">1/1</text>
+    <text x="0" y="74" fill="#a4a6ba">P(<tspan fill="#22bdf0">very</tspan> | feel) = 1/1 = <tspan fill="#f1f1f6" font-weight="700">1.00</tspan></text>
+  </g>
+
+  <!-- The three angles -->
+  <g class="sans" font-size="17" font-weight="700">
+    <g transform="translate(910 112)">
+      <rect width="300" height="56" rx="14" fill="#22bdf0" fill-opacity=".1" stroke="#22bdf0" stroke-opacity=".55"/>
+      <circle cx="28" cy="28" r="7" fill="#22bdf0"/>
+      <text x="48" y="24" fill="#f1f1f6">Fundamentals</text>
+      <text x="48" y="44" fill="#a4a6ba" font-weight="500" font-size="15">How does it actually work?</text>
+    </g>
+    <path d="M1067 172v18" stroke="#a4a6ba" stroke-width="2" stroke-linecap="round"/>
+    <path d="M1061 184l6 6 6-6" fill="none" stroke="#a4a6ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(910 194)">
+      <rect width="300" height="56" rx="14" fill="#ffb020" fill-opacity=".1" stroke="#ffb020" stroke-opacity=".55"/>
+      <circle cx="28" cy="28" r="7" fill="#ffb020"/>
+      <text x="48" y="24" fill="#f1f1f6">Tools &amp; Techniques</text>
+      <text x="48" y="44" fill="#a4a6ba" font-weight="500" font-size="15">How do you use it well?</text>
+    </g>
+    <path d="M1067 254v18" stroke="#a4a6ba" stroke-width="2" stroke-linecap="round"/>
+    <path d="M1061 266l6 6 6-6" fill="none" stroke="#a4a6ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(910 276)">
+      <rect width="300" height="56" rx="14" fill="#ff5aa5" fill-opacity=".1" stroke="#ff5aa5" stroke-opacity=".55"/>
+      <circle cx="28" cy="28" r="7" fill="#ff5aa5"/>
+      <text x="48" y="24" fill="#f1f1f6">Ethics</text>
+      <text x="48" y="44" fill="#a4a6ba" font-weight="500" font-size="15">What does it change for people?</text>
+    </g>
+  </g>
+
+  <text x="96" y="384" class="mono" font-size="14" fill="#6e7088">TSA High School Webmaster 2026–27 · show-your-work-tsa.vercel.app</text>
+  <rect x=".5" y=".5" width="1279" height="419" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+</svg>

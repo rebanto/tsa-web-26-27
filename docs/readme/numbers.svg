@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 200" width="1280" height="200" role="img" aria-labelledby="t d">
+  <title id="t">The site in numbers</title>
+  <desc id="d">56 lessons (41 Fundamentals, 8 Tools and Techniques, 7 Ethics), 42 mechanisms, 261 sources, 107 puzzles, 6 labs, 7 Arena games, and 0 live AI calls.</desc>
+  <defs>
+    <style>
+      .sans { font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .n { font-size: 52px; font-weight: 800; letter-spacing: -2px; fill: #f1f1f6; }
+      .l { font-size: 16px; font-weight: 600; fill: #a4a6ba; }
+      .s { font-size: 13px; font-weight: 500; fill: #6e7088; }
+    </style>
+  </defs>
+  <rect width="1280" height="200" rx="20" fill="#0a0b11"/>
+  <g class="sans">
+    <g transform="translate(48 0)">
+      <text x="0" y="92" class="n">56</text>
+      <text x="0" y="122" class="l">lessons</text>
+      <rect x="0" y="140" width="117" height="8" rx="4" fill="#22bdf0"/>
+      <rect x="120" y="140" width="23" height="8" rx="4" fill="#ffb020"/>
+      <rect x="146" y="140" width="20" height="8" rx="4" fill="#ff5aa5"/>
+      <text x="0" y="172" class="s">41 · 8 · 7 by part</text>
+    </g>
+    <g transform="translate(250 0)">
+      <text x="0" y="92" class="n">42</text>
+      <text x="0" y="122" class="l">mechanisms</text>
+      <text x="0" y="172" class="s">each with a teacher</text>
+    </g>
+    <g transform="translate(420 0)">
+      <text x="0" y="92" class="n">261</text>
+      <text x="0" y="122" class="l">sources</text>
+      <text x="0" y="172" class="s">one registry, one References page</text>
+    </g>
+    <g transform="translate(640 0)">
+      <text x="0" y="92" class="n">107</text>
+      <text x="0" y="122" class="l">puzzles</text>
+      <text x="0" y="172" class="s">rated, about a minute each</text>
+    </g>
+    <g transform="translate(840 0)">
+      <text x="0" y="92" class="n">6</text>
+      <text x="0" y="122" class="l">labs</text>
+    </g>
+    <g transform="translate(940 0)">
+      <text x="0" y="92" class="n">7</text>
+      <text x="0" y="122" class="l">Arena games</text>
+    </g>
+    <g transform="translate(1100 0)">
+      <text x="0" y="92" class="n" fill="#4ade80" style="fill:#4ade80">0</text>
+      <text x="0" y="122" class="l">live AI calls</text>
+      <text x="0" y="172" class="s">recordings, labeled</text>
+    </g>
+  </g>
+  <path d="M220 56v104M392 56v104M612 56v104M812 56v104M1070 56v104" stroke="#252634" stroke-width="1"/>
+  <rect x=".5" y=".5" width="1279" height="199" rx="19.5" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+</svg>
