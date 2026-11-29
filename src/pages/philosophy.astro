@@ -12,6 +12,7 @@ import { source } from "../core/content";
 import { typeClass } from "../components/ui/type";
 
 const challenge = source("tsa-webmaster-challenge");
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 /** How every lesson works, one beat per part color. */
 const beats = [
@@ -59,12 +60,12 @@ const beats = [
       <div class="flex max-w-[42rem] flex-col gap-2">
         <h2 id="team-title" class={typeClass.heading}>Who made it</h2>
         <p class={typeClass.lead}>
-          {TEAM.length} students at {SCHOOL} built this site for the{" "}
+          {COUNT_WORDS[TEAM.length] ?? TEAM.length} students at {SCHOOL} built this site for the{" "}
           {challenge?.url ? <a class="link" href={challenge.url}>TSA High School Webmaster event</a> : "TSA High School Webmaster event"}.
         </p>
       </div>
-      <ul class="flex flex-col gap-1 text-lg">
-        {TEAM.map((person) => <li class="font-semibold">{person.name}</li>)}
+      <ul class="grid max-w-[42rem] gap-x-8 sm:grid-cols-2">
+        {TEAM.map((person) => <li class="border-t border-border py-3 font-display text-xl font-semibold tracking-[-0.01em] text-foreground">{person.name}</li>)}
       </ul>
     </section>
   </div>

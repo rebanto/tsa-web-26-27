@@ -5,9 +5,10 @@
  * Puzzles at their existing URLs. Each tile is one link. The covers show real game content
  * as static HTML (no React).
  */
-import { Bot, Cpu, Flag, FlaskConical, Puzzle, Smartphone, Users } from "lucide-react";
+import { Cpu, Smartphone, Users } from "lucide-react";
 import Base from "../../layouts/Base.astro";
 import ArenaGameTile from "../../components/arena/ArenaGameTile.astro";
+import ArenaTileArt from "../../components/arena/ArenaTileArt.astro";
 import { CarSceneArt } from "../../components/arena/MoralMachine";
 import { PlayerMark } from "../../components/arena/parts";
 import { CARDS } from "../../core/arena/moral";
@@ -19,12 +20,12 @@ import "../../styles/arena.css";
 
 const puzzleCount = visiblePuzzles(lessons().map(({ url }) => url)).length;
 const ageScene = CARDS.find((c) => c.id === "car-age")!.scene as CarScene;
-const more = [
-  { id: "teach", href: "/arena/teach/", title: "Teach Bob", detail: "1 player", icon: FlaskConical, section: "fundamentals" },
-  { id: "teach-off", href: "/arena/teach-off/", title: "Teach-off", detail: "Solo or 2 players", icon: Users, section: "fundamentals" },
-  { id: "prompt-golf", href: "/tools/t8-prompt-golf/", title: "Prompt golf", detail: "Lesson T8", icon: Flag, section: "tools" },
-  { id: "human-or-ai", href: "/play/", title: "Human or AI?", detail: "1 player", icon: Bot, section: "ethics" },
-  { id: "puzzles", href: "/puzzles/", title: "Puzzles", detail: `${puzzleCount} puzzles`, icon: Puzzle },
+const more: { id: "teach" | "teach-off" | "prompt-golf" | "human-or-ai" | "puzzles"; href: string; title: string; detail: string; section?: string }[] = [
+  { id: "teach", href: "/arena/teach/", title: "Teach Bob", detail: "1 player", section: "fundamentals" },
+  { id: "teach-off", href: "/arena/teach-off/", title: "Teach-off", detail: "Solo or 2 players", section: "fundamentals" },
+  { id: "prompt-golf", href: "/tools/t8-prompt-golf/", title: "Prompt golf", detail: "Lesson T8", section: "tools" },
+  { id: "human-or-ai", href: "/play/", title: "Human or AI?", detail: "1 player", section: "ethics" },
+  { id: "puzzles", href: "/puzzles/", title: "Puzzles", detail: `${puzzleCount} puzzles` },
 ];
 const chip = "inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 shadow-card";
 ---
@@ -65,10 +66,10 @@ const chip = "inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 
     <section class="flex flex-col gap-4" aria-labelledby="arena-more">
       <h2 id="arena-more" class={typeClass.subheading}>More games</h2>
       <ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
-        {more.map(({ icon: Icon, ...game }) => (
+        {more.map((game) => (
           <li>
             <ArenaGameTile {...game}>
-              <Icon className="size-7" strokeWidth={1.5} />
+              <ArenaTileArt game={game.id} />
             </ArenaGameTile>
           </li>
         ))}

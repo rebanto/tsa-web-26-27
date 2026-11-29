@@ -1,6 +1,6 @@
 ---
 /**
- * One Arena game as a single link: a cover on a faint grid, then the title, a short
+ * One Arena game as a single link: a drawing of the game, then the title, a short
  * detail line and a Play cue. Featured tiles get a taller cover and a "Play" pill.
  */
 import { ArrowRight, Play } from "lucide-react";
@@ -30,7 +30,7 @@ const detailId = `arena-${id}-detail`;
   aria-describedby={detail ? detailId : undefined}
 >
   <div class="cover" aria-hidden="true">
-    {featured ? <slot /> : <span class="icon"><slot /></span>}
+    <slot />
   </div>
   <div class="tile-body">
     <div class="tile-copy">
@@ -70,30 +70,18 @@ const detailId = `arena-${id}-detail`;
 
   .cover {
     display: grid;
-    height: 5.5rem;
+    height: 6.5rem;
     place-items: center;
     overflow: hidden;
     margin: 0.5rem 0.5rem 0;
     border-radius: var(--radius-xl);
-    background:
-      linear-gradient(color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
-      linear-gradient(90deg, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
-      var(--background);
+    background: var(--muted);
   }
 
   .featured .cover {
     height: clamp(11rem, 20vw, 14rem);
   }
 
-  .icon {
-    display: grid;
-    width: 3rem;
-    height: 3rem;
-    place-items: center;
-    border-radius: var(--radius-lg);
-    background: var(--section-wash);
-    color: var(--section-ink);
-  }
 
   .tile-body {
     display: flex;
