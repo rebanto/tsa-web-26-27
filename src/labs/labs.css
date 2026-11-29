@@ -8,11 +8,9 @@
   --viz-b: #f47230;
   --viz-ring: var(--card);
 }
-@media (prefers-color-scheme: dark) {
-  .labs-viz {
-    --viz-a: #338ced;
-    --viz-b: #e76624;
-  }
+.labs-viz {
+  --viz-a: #338ced;
+  --viz-b: #e76624;
 }
 .labs-viz__a { --viz: var(--viz-a); }
 .labs-viz__b { --viz: var(--viz-b); }
