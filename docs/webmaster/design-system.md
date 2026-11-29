@@ -11,7 +11,7 @@ If a rule here conflicts with an older doc (visual.md, mobile.md), this page win
 ## 1. Identity
 
 - **Concept.** "Show your work": the steps you write before the answer. The site shows the working behind AI the same way: the real mechanism, the real numbers, the sum printed out.
-- **The mark.** "Worked W": the W of "Work" built from three strokes in the three part colors (cyan Fundamentals, amber Tools, magenta Ethics) on an indigo rounded tile. It reads at 16 px and carries the course's three parts in one letter.
+- **The mark.** The "therefore" sign (∴) you write before a conclusion, drawn as three connected nodes in the three part colors (cyan Fundamentals on top, amber Tools left, magenta Ethics right) on a small ink tile with graph-paper lines. It is a ∴, a tiny network, and the course's three parts at once.
 - **One file.** `public/favicon.svg` is the mark. The header and footer logo (`src/components/chrome/Logo.astro`) inline that same file, and `favicon.ico` (16/32/48), `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `manifest.webmanifest` are rendered from it. Change the SVG, then re-render every icon from it. Never draw a second version.
 - **The ∴ motif.** Three small dots in the part colors mark a conclusion: the takeaway heading, the "So" line of a worked lesson, the period of the Home headline. Use it only for conclusions.
 

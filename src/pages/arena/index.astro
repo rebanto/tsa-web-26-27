@@ -1,45 +1,64 @@
 ---
-import { Bot, Flag, FlaskConical, Puzzle, Tags, Users, Zap } from "lucide-react";
+/**
+ * The Arena: quick games built on real recordings and real math. Two featured games
+ * (Judge vs. Judge, Moral Machine), then Teach Bob, Teach-off, Prompt golf, Human or AI? and
+ * Puzzles at their existing URLs. Each tile is one link. The covers show real game content
+ * as static HTML (no React).
+ */
+import { Bot, Cpu, Flag, FlaskConical, Puzzle, Smartphone, Users } from "lucide-react";
 import Base from "../../layouts/Base.astro";
 import ArenaGameTile from "../../components/arena/ArenaGameTile.astro";
-import ArenaGameCover from "../../components/arena/ArenaGameCover.astro";
+import { CarSceneArt } from "../../components/arena/MoralMachine";
+import { PlayerMark } from "../../components/arena/parts";
+import { CARDS } from "../../core/arena/moral";
+import type { CarScene } from "../../core/arena/moral";
+import { lessons } from "../../core/content";
+import { visiblePuzzles } from "../../core/puzzles/catalog";
 import { typeClass } from "../../components/ui/type";
+import "../../styles/arena.css";
 
+const puzzleCount = visiblePuzzles(lessons().map(({ url }) => url)).length;
+const ageScene = CARDS.find((c) => c.id === "car-age")!.scene as CarScene;
 const more = [
-  { id: "teach", href: "/arena/teach/", title: "Teach Bob", icon: FlaskConical, section: "fundamentals" },
-  { id: "teach-off", href: "/arena/teach-off/", title: "Teach-off", icon: Tags, section: "fundamentals" },
-  { id: "prompt-golf", href: "/tools/t8-prompt-golf/", title: "Prompt golf", icon: Flag, section: "tools" },
-  { id: "human-or-ai", href: "/play/", title: "Human or AI?", icon: Bot, section: "ethics" },
-  { id: "puzzles", href: "/puzzles/", title: "Puzzles", icon: Puzzle },
+  { id: "teach", href: "/arena/teach/", title: "Teach Bob", detail: "1 player", icon: FlaskConical, section: "fundamentals" },
+  { id: "teach-off", href: "/arena/teach-off/", title: "Teach-off", detail: "Solo or 2 players", icon: Users, section: "fundamentals" },
+  { id: "prompt-golf", href: "/tools/t8-prompt-golf/", title: "Prompt golf", detail: "Lesson T8", icon: Flag, section: "tools" },
+  { id: "human-or-ai", href: "/play/", title: "Human or AI?", detail: "1 player", icon: Bot, section: "ethics" },
+  { id: "puzzles", href: "/puzzles/", title: "Puzzles", detail: `${puzzleCount} puzzles`, icon: Puzzle },
 ];
+const chip = "inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 shadow-card";
 ---
 
 <Base title="Arena" description="Play quick games about AI on your own or with a friend."
   runningHead={{ full: "Arena · Games", short: "Arena" }}>
-  <div data-ui class="flex flex-col gap-8 sm:gap-9">
+  <div data-ui class="flex flex-col gap-8 sm:gap-10">
     <header class="grid gap-3 sm:gap-4">
       <h1 class={typeClass.title}>Arena</h1>
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p class={typeClass.lead}>Play quick games to test what you learned in the AI lessons.</p>
         <ul class="flex flex-wrap gap-2 text-sm font-semibold">
-          <li class="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-card px-3 py-1.5">
-            <Users className="size-4" aria-hidden="true" />
-            Solo or pass the phone
-          </li>
-          <li class="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-card px-3 py-1.5">
-            <Zap className="size-4 text-primary" aria-hidden="true" />
-            Earn XP
-          </li>
+          <li class={chip}><Users className="size-4 text-muted-foreground" aria-hidden="true" />Solo or pass the phone</li>
+          <li class={chip}><Cpu className="size-4 text-muted-foreground" aria-hidden="true" />No live AI</li>
         </ul>
       </div>
     </header>
 
-    <section class="grid gap-3 sm:gap-4 md:grid-cols-[3fr_2fr]" aria-label="Featured games">
-      <ArenaGameTile id="duel" href="/arena/duel/" title="Judge vs. Judge" detail="Solo or 2 players · 2 min" featured primary>
-        <ArenaGameCover game="duel" />
+    <section class="grid gap-4 md:grid-cols-[3fr_2fr]" aria-label="Featured games">
+      <ArenaGameTile id="duel" href="/arena/duel/" title="Judge vs. Judge" detail="Solo or 2 players · About 2 minutes" featured primary>
+        <div class="flex w-full max-w-[30rem] flex-col gap-3 px-5 py-4 text-foreground">
+          <div class="flex items-center justify-between">
+            <PlayerMark who={0} />
+            <span class="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Smartphone className="size-4" />Pass it</span>
+            <PlayerMark who={1} />
+          </div>
+          <p class="text-lg font-semibold leading-snug tracking-[-0.01em] sm:text-xl">The first person to walk on Mars was <span class="arena-blank">&nbsp;</span></p>
+          <div class="grid grid-cols-4 gap-1.5 text-center text-xs font-semibold sm:text-sm">
+            {["Neil", "Y…", "Alan", "Albert"].map((t) => <span class="rounded-md bg-card px-1 py-1.5 shadow-card">{t}</span>)}
+          </div>
+        </div>
       </ArenaGameTile>
-      <ArenaGameTile id="moral" href="/arena/moral-machine/" title="Moral Machine" detail="1 player · 10 choices" section="ethics" featured>
-        <ArenaGameCover game="moral" />
+      <ArenaGameTile id="moral" href="/arena/moral-machine/" title="Moral Machine" detail="1 player · 10 cards" section="ethics" featured>
+        <CarSceneArt scene={ageScene} className="max-h-full max-w-[17rem]" />
       </ArenaGameTile>
     </section>
 
@@ -49,11 +68,13 @@ const more = [
         {more.map(({ icon: Icon, ...game }) => (
           <li>
             <ArenaGameTile {...game}>
-              <Icon className="size-9" strokeWidth={1.7} />
+              <Icon className="size-7" strokeWidth={1.5} />
             </ArenaGameTile>
           </li>
         ))}
       </ul>
     </section>
+
+    <p class={typeClass.meta}>Games replay saved recordings or run real math in your browser. None of them gives XP.</p>
   </div>
 </Base>

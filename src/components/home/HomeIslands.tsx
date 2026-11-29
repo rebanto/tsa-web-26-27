@@ -18,8 +18,7 @@ import type { ProgressEvent } from "../../core/contracts/events";
 import { useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
 import { buttonVariants } from "../ui/button";
 import { cardClass } from "../ui/card";
-import { PartIcon } from "../ui/PartIcon";
-import { SECTION_SHORT } from "../ui/section";
+import { SECTION_ICON, SECTION_SHORT } from "../ui/section";
 import { cn } from "@/lib/utils";
 
 export function StartButton({ path, initialEvents, withSample = false, align = "center" }: { path: ResumeEntry[]; initialEvents?: readonly ProgressEvent[]; withSample?: boolean; align?: "center" | "start" }) {
@@ -61,7 +60,7 @@ export interface CourseCardEntry {
 }
 
 /**
- * The three parts as the course's table of contents: one wide card per part,
+ * The three parts as the course's table of contents: one wide row per part,
  * in its color, with every lesson as a dot (in order, grouped the way the part
  * groups them). Dots fill in as lessons are finished. Counts come from the
  * content, never typed in.
@@ -73,25 +72,26 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
   const done = completedLessons(events);
   let dot = 0;
   return (
-    <ol className="flex flex-col gap-3 sm:gap-4">
+    <ol className="-mx-4 flex flex-col gap-1 sm:-mx-6 lg:-mx-8">
       {entries.map((entry, i) => {
         const c = counts[entry.section];
         const grouped = entry.groups.length > 1;
+        const Icon = SECTION_ICON[entry.section];
         const pct = c.total ? Math.round((c.done / c.total) * 100) : 0;
         return (
           <li
             key={entry.section}
             data-section={entry.section}
-            className="home-course-card group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 rounded-2xl p-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:gap-x-5 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:gap-x-6 lg:px-6"
+            className="group relative grid gap-5 rounded-2xl px-4 py-7 transition-colors duration-200 ease-out hover:bg-section-wash/35 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-ring sm:px-6 sm:py-9 lg:grid-cols-12 lg:items-center lg:gap-8 lg:px-8 lg:py-10"
             data-reveal-item
             style={{ "--i": i } as CSSProperties}
           >
-            <div className="col-span-2 flex items-start gap-3 sm:gap-4 lg:col-span-1 lg:items-center">
-              <span className="home-course-card__icon grid size-12 shrink-0 place-items-center rounded-xl text-section-ink sm:size-14">
-                <PartIcon section={entry.section} className="size-8 sm:size-9" strokeWidth={1.65} />
+            <div className="flex items-start gap-4 lg:col-span-6 lg:gap-5">
+              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-section-wash text-section-ink sm:size-14" aria-hidden="true">
+                <Icon className="size-6 sm:size-7" strokeWidth={1.75} />
               </span>
               <div className="flex min-w-0 flex-col gap-2">
-                <h3 className="font-display text-[clamp(1.625rem,1vw_+_1.5rem,2.25rem)] leading-[1.05] font-bold tracking-[-0.03em] text-foreground">
+                <h3 className="font-display text-[clamp(1.75rem,1vw_+_1.5rem,2.25rem)] leading-[1.05] font-bold tracking-[-0.03em] text-foreground">
                   <a className="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href={`/${entry.section}/`}>
                     <span className="sr-only">Part {i + 1}: </span>
                     {entry.name}
@@ -101,7 +101,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
                 <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{entry.does}</p>
               </div>
             </div>
-            <div className="home-course-card__progress flex min-w-0 flex-col gap-3 rounded-xl p-3 sm:px-4">
+            <div className="flex flex-col gap-4 pl-16 sm:pl-[4.75rem] lg:col-span-5 lg:pl-0">
               <ul
                 className={cn("flex flex-col", grouped ? "gap-2" : "gap-2 pt-1")}
                 aria-label={`${entry.name}: ${c.total} lessons${grouped ? ` in ${entry.groups.length} groups` : ""}, ${c.done} done`}
@@ -136,7 +136,7 @@ export function CourseCards({ entries }: { entries: CourseCardEntry[] }) {
               </div>
             </div>
             <span
-              className="flex size-10 items-center justify-center self-end rounded-full border border-section/40 bg-section-wash text-section-ink transition-colors duration-200 ease-out group-hover:border-section group-hover:bg-section group-hover:text-board group-has-[a:focus-visible]:border-section group-has-[a:focus-visible]:bg-section group-has-[a:focus-visible]:text-board sm:size-11 lg:self-center"
+              className="absolute top-7 right-4 hidden size-11 items-center justify-center rounded-full text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-[background-color,color,box-shadow] duration-200 ease-out group-hover:bg-section group-hover:text-board group-hover:shadow-none sm:top-9 sm:right-6 sm:flex lg:static lg:col-span-1 lg:justify-self-end"
               aria-hidden="true"
             >
               <ArrowRight className="size-5 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
@@ -153,6 +153,7 @@ function PartRing({ section, done, total }: { section: Section; done: number; to
   const r = 22;
   const c = 2 * Math.PI * r;
   const pct = total > 0 ? done / total : 0;
+  const Icon = SECTION_ICON[section];
   return (
     <div data-section={section} className="flex flex-col items-center gap-2 text-center">
       <span className="relative grid size-16 place-items-center">
@@ -160,7 +161,7 @@ function PartRing({ section, done, total }: { section: Section; done: number; to
           <circle cx="26" cy="26" r={r} fill="none" stroke="var(--section-wash)" strokeWidth="5" />
           <circle cx="26" cy="26" r={r} fill="none" stroke="var(--section)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${pct > 0 ? Math.max(c * pct, 4) : 0} ${c}`} />
         </svg>
-        <PartIcon section={section} className="size-6 text-section-ink" />
+        <Icon className="size-5 text-section-ink" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <span className="flex flex-col">
         <span className="text-sm font-semibold text-foreground">{SECTION_SHORT[section]}</span>

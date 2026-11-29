@@ -19,8 +19,7 @@ import { SITE } from "../../config/site";
 import { AccountArea, type SiteLessonRef } from "./SiteChrome";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { COURSES_LABEL, LEARN_PLACES, PLAY_PLACES, SITE_PLACES, STUDY_PLACE, isActivePlace, isLearnPath } from "./nav";
-import { PartIcon } from "../ui/PartIcon";
-import { sectionClass } from "../ui/section";
+import { SECTION_ICON, sectionClass } from "../ui/section";
 import { lessonNoun } from "../../core/lesson-numbers";
 import { cn } from "@/lib/utils";
 import Logo from "./Logo.astro";
@@ -79,6 +78,7 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
                 <ul class="grid gap-0.5">
                   {LEARN_PLACES.map((place) => {
                     const section = place.section!;
+                    const Icon = SECTION_ICON[section];
                     const n = count(section);
                     const noun = lessonNoun(section).toLowerCase();
                     return (
@@ -89,7 +89,7 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
                           class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-md px-3 py-2.5 no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&[aria-current]]:bg-accent"
                           data-glide-item
                         >
-                          <span class={cn(sectionClass.tile, "size-9")}><PartIcon section={section} className="size-6" /></span>
+                          <span class={cn(sectionClass.tile, "size-9")} aria-hidden="true"><Icon className="size-[1.125rem]" strokeWidth={1.75} /></span>
                           <span class="flex min-w-0 flex-col">
                             <span class="text-sm font-semibold text-foreground">{place.label}</span>
                             <span class="text-sm text-muted-foreground">{place.line}</span>

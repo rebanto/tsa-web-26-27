@@ -12,11 +12,11 @@
  */
 import { ArrowRight, Check, ChevronRight, Puzzle } from "lucide-react";
 import type { Lesson } from "../../core/content";
-import { SECTION_INFO, type Section } from "../../core/contracts/vocab";
+import { SECTIONS, SECTION_INFO, type Section } from "../../core/contracts/vocab";
 import { buttonVariants } from "../ui/button";
 import { badgeVariants } from "../ui/badge";
 import { cardClass } from "../ui/card";
-import PartMarker from "../ui/PartMarker.astro";
+import { SECTION_ICON, sectionClass } from "../ui/section";
 import { progressClass } from "../ui/progress";
 import { typeClass } from "../ui/type";
 import { cn } from "@/lib/utils";
@@ -49,6 +49,7 @@ interface Props {
 }
 const { section, cards, groups, path, intro } = Astro.props;
 const info = SECTION_INFO[section];
+const part = SECTIONS.indexOf(section) + 1;
 const noun = section === "ethics" ? "case" : "lesson";
 const Noun = section === "ethics" ? "Case" : "Lesson";
 const first = cards[0]?.lesson;
@@ -57,6 +58,7 @@ const number = new Map(cards.map(({ lesson }, i) => [lesson.data.id, i + 1]));
 const grouped = Boolean(groups?.length);
 const sets: IndexGroup[] = grouped ? groups! : [{ id: section, title: `${Noun}s`, cards }];
 const firstId = first?.data.id;
+const Icon = SECTION_ICON[section];
 ---
 
 <div
@@ -70,7 +72,10 @@ const firstId = first?.data.id;
 >
   <header class="relative grid gap-8 lg:grid-cols-12 lg:items-end">
     <div class="flex flex-col gap-4 lg:col-span-8">
-      <PartMarker section={section} />
+      <p class="flex items-center gap-2.5 text-sm font-semibold text-section-ink">
+        <span class={cn(sectionClass.tile, "size-8 rounded-lg")} aria-hidden="true"><Icon className="size-4" strokeWidth={2} /></span>
+        Part {part} of {SECTIONS.length}
+      </p>
       <h1 class={typeClass.title}>{info.name}</h1>
       <p class="max-w-[38rem] text-lg leading-relaxed text-muted-foreground">
         <span class="font-display text-xl font-semibold tracking-[-0.015em] text-section-ink">{info.question}</span> {intro}

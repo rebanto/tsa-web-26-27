@@ -3,9 +3,11 @@
 /**
  * Labs index. Each card is listed only when its page is on this build, so
  * labs built on other branches can add themselves to `LABS` without breaking
- * links. Previews are drawn at build time.
+ * links. The small pictures are real data, drawn at build time.
  */
 import { ArrowRight } from "lucide-react";
+import { glossary, lessons, sources } from "../../core/content";
+import { buildKnowledgeGraph, KNOWLEDGE_GROUPS, layoutKnowledgeGraph } from "../../core/knowledge-graph";
 import Base from "../../layouts/Base.astro";
 import { MODELS, top } from "../../labs/models/data";
 import { CAREERS } from "../../labs/careers/careers";
@@ -42,30 +44,29 @@ const descent = [startingPoint(bowl, bowl.start)];
 for (let i = 0; i < 60; i += 1) descent.push(descentStep(bowl, descent.at(-1)!, bowl.rate, 0));
 const descentPlot = descent.map(({ position: [a, b] }) => ({ x: 120 + a * 35, y: 50 - b * 8 }));
 
-const tokens = [
-  { label: "The", x: 36 },
-  { label: "cat", x: 92 },
-  { label: "sat", x: 148 },
-  { label: "down", x: 204 },
-];
+// Transformer card: the lab's prompt, with the last token looking back at the others.
+// The recorded weights stay on the lab page, next to their model and date.
+const promptTokens = ["The", "keys", "to", "the", "cabinet"];
+const lastToken = promptTokens.length - 1;
+const tokenX = (i: number) => 28 + i * (184 / lastToken);
+const tokens = promptTokens.map((label, i) => ({ label, x: tokenX(i) }));
+const arc = (x: number) => {
+  const lift = 10 + (tokenX(lastToken) - x) * 0.22;
+  return `M ${tokenX(lastToken)} 66 C ${tokenX(lastToken)} ${66 - lift} ${x} ${66 - lift} ${x} 66`;
+};
+const boxWidth = (label: string) => Math.max(30, 10 + label.length * 5.4);
 
-const graphNodes = [
-  { x: 23, y: 41, r: 4 },
-  { x: 53, y: 22, r: 6, color: "a" },
-  { x: 54, y: 61, r: 9, color: "a" },
-  { x: 83, y: 82, r: 5 },
-  { x: 87, y: 34, r: 5 },
-  { x: 119, y: 53, r: 11, color: "b" },
-  { x: 145, y: 18, r: 5, color: "a" },
-  { x: 152, y: 80, r: 6, color: "b" },
-  { x: 178, y: 42, r: 8, color: "a" },
-  { x: 211, y: 24, r: 4 },
-  { x: 217, y: 63, r: 6, color: "b" },
-];
-const graphEdges = [
-  [0, 1], [0, 2], [1, 4], [2, 3], [2, 4], [2, 5], [3, 7], [4, 5],
-  [4, 6], [5, 6], [5, 7], [5, 8], [6, 8], [7, 8], [7, 10], [8, 9], [8, 10],
-] as const;
+// Second brain card: the inner two rings of the real graph, mechanisms and lessons.
+const allLessons = lessons();
+const graph = buildKnowledgeGraph(allLessons, glossary(), sources());
+const angles = layoutKnowledgeGraph(graph, allLessons);
+const inner = new Set(["mechanism", "lesson"]);
+const graphPoints = new Map(graph.nodes.filter(({ kind }) => inner.has(kind)).map(({ id, kind }) => {
+  const angle = angles.get(id)! - Math.PI / 2;
+  const r = KNOWLEDGE_GROUPS[kind].radius;
+  return [id, { kind, x: 120 + Math.cos(angle) * r * 0.62, y: 50 + Math.sin(angle) * r * 0.24 }] as const;
+}));
+const graphEdges = graph.edges.filter(({ a, b }) => graphPoints.has(a) && graphPoints.has(b)).map(({ a, b }) => [graphPoints.get(a)!, graphPoints.get(b)!] as const);
 ---
 <Base title="Labs" description="Compare AI models and try interactive demos. See how people use AI at work."
   runningHead={{ full: "Labs · Interactive explorers", short: "Labs" }}>
@@ -104,14 +105,12 @@ const graphEdges = [
             {l.art === "attention" && (
               <svg viewBox="0 0 240 100" class="h-full w-full">
                 <g fill="none" stroke-linecap="round">
-                  <path d="M 204 68 C 204 -4 36 -4 36 68" class="labs-viz__line-a" stroke-width="1.5" opacity=".6" />
-                  <path d="M 204 68 C 204 6 92 6 92 68" class="labs-viz__line-b" stroke-width="2.5" />
-                  <path d="M 204 68 C 204 30 148 30 148 68" class="labs-viz__line-a" stroke-width="1.75" opacity=".8" />
+                  {tokens.slice(0, lastToken).map(({ x }) => <path d={arc(x)} class="labs-viz__line-a" stroke-width="1.5" />)}
                 </g>
-                {tokens.map(({ label, x }) => (
+                {tokens.map(({ label, x }, i) => (
                   <g>
-                    <rect x={x - 23} y="68" width="46" height="22" rx="4" class:list={["fill-card", label === "down" ? "labs-viz__line-a" : "stroke-border-strong"]} stroke-width={label === "down" ? 2 : 1.25} />
-                    <text x={x} y="79" text-anchor="middle" dominant-baseline="central" class="fill-foreground font-mono" font-size="10">{label}</text>
+                    <rect x={x - boxWidth(label) / 2} y="68" width={boxWidth(label)} height="20" rx="4" class:list={["fill-card", i === lastToken ? "labs-viz__line-b" : "stroke-border-strong"]} stroke-width={i === lastToken ? 1.75 : 1} />
+                    <text x={x} y="78" text-anchor="middle" dominant-baseline="central" class="fill-foreground font-mono" font-size="9">{label}</text>
                   </g>
                 ))}
               </svg>
@@ -130,11 +129,11 @@ const graphEdges = [
             )}
             {l.art === "graph" && (
               <svg viewBox="0 0 240 100" class="h-full w-full">
-                {graphEdges.map(([from, to]) => (
-                  <line x1={graphNodes[from]!.x} y1={graphNodes[from]!.y} x2={graphNodes[to]!.x} y2={graphNodes[to]!.y} class="stroke-muted-foreground" stroke-width="1.25" opacity=".45" />
-                ))}
-                {graphNodes.map(({ x, y, r, color }) => (
-                  <circle cx={x} cy={y} r={r} class={color ? `labs-viz__${color} labs-viz__mark` : "fill-card stroke-muted-foreground"} />
+                <g class="stroke-muted-foreground" stroke-width="0.5" opacity=".3">
+                  {graphEdges.map(([from, to]) => <line x1={from.x.toFixed(1)} y1={from.y.toFixed(1)} x2={to.x.toFixed(1)} y2={to.y.toFixed(1)} />)}
+                </g>
+                {[...graphPoints.values()].map(({ kind, x, y }) => (
+                  <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={kind === "mechanism" ? 3 : 2} class={kind === "mechanism" ? "labs-viz__b labs-viz__mark" : "labs-viz__a labs-viz__bar"} />
                 ))}
               </svg>
             )}
