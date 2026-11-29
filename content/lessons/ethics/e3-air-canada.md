@@ -13,8 +13,8 @@ predictChoices:
   - label: "An airline employee"
     reply: "What would you ask an airline employee to confirm?"
 takeaway:
-  howItWorks: "The chatbot gave instructions that conflicted with Air Canada's fare policy, and the ruling doesn't say how the chatbot produced them."
-  so: "If you run a support bot, decide who keeps its answers accurate and where it sends people when it can't confirm a policy."
+  howItWorks: "The bot's instructions conflicted with Air Canada's fare policy. The ruling doesn't say how the bot made the reply."
+  so: "Decide who checks your support bot's answers. Send people to that person or an official source when the bot can't confirm a policy."
   sources: [moffatt-v-air-canada-2024]
 because: [next-token-probability]
 figure:
@@ -54,7 +54,7 @@ checks:
         - "The passenger, because the chatbot links to the policy"
         - "Both, because the airline publishes the answer and the passenger can check it"
       newEvidence: "Moffatt also called Air Canada about the reduced fare. The call established an approximate price, but the tribunal found no evidence that the employee addressed later refund requests."
-    explanation: "Weigh who controls the tool, who benefits from automating support, and what a reasonable user expects when an official company site answers a question."
+    explanation: "Who controls the bot, and who benefits from automating support? Consider what a customer expects from the airline's own site."
     sources: [moffatt-v-air-canada-2024]
     outcome: "On February 14, 2024, Tribunal Member Christopher C. Rivers found Air Canada liable for negligent misrepresentation. The airline failed to take reasonable care with the information it gave, and Moffatt lost money by reasonably relying on it. He described the airline's defense as effectively treating the chatbot as a separate legal entity. The order in paragraph 44 was CA$812.02 ($650.88 in damages, $36.14 in pre-judgment interest, and $125 in tribunal fees)."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -68,7 +68,7 @@ checks:
         - "Send questions about money and policy to a staff member"
         - "Let the bot answer and put a mistake warning beside the reply"
         - "Show a link to the official policy for those questions"
-    explanation: "Think about what a warning tells someone and what each option actually does when the bot has outdated information."
+    explanation: "Check what each option does when the chatbot uses outdated information. What would a warning tell the customer?"
     sources: [moffatt-v-air-canada-2024]
     outcome: "The tribunal found that Air Canada failed to take reasonable care to ensure its chatbot was accurate. The decision addressed the contradictory link and reply on Air Canada's site. Your choice is about which safeguard to put in place before someone relies on a reply."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -79,7 +79,7 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Compare the airline's answers -->
 
-You're buying a ticket to get to a funeral. The chatbot says you can ask for a lower fare after you fly. The page it links to says otherwise.
+You're buying a ticket to get to a funeral. The airline's chatbot says you can ask for a lower fare after you fly. The policy page says otherwise.
 
 That's what Jake Moffatt faced.[@moffatt-v-air-canada-2024]
 

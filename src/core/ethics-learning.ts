@@ -4,31 +4,31 @@ import type { Lens } from "./contracts/vocab";
 export const ETHICS_LEARNING_OUTCOMES: Readonly<Record<string, { question: string; outcome: string }>> = {
   "e1-false-accusations": {
     question: "Is a detector flag enough to accuse someone?",
-    outcome: "Ask for independent evidence and a fair review before drawing a conclusion.",
+    outcome: "Ask for independent evidence and a fair review before deciding what happened.",
   },
   "e2-fakes-consent": {
     question: "Whose permission do you need?",
-    outcome: "Check what someone agreed to and verify a convincing message through another channel.",
+    outcome: "Check what the person agreed to. Verify the message another way.",
   },
   "e3-air-canada": {
-    question: "Who should answer when an AI system gets it wrong?",
+    question: "Who should fix an AI system's mistake?",
     outcome: "Explain who should check automated advice and correct an error.",
   },
   "e4-class-ai-policy": {
     question: "When does AI help replace your own learning?",
-    outcome: "Write rules for AI help and disclosure, then test difficult examples involving learning and classmates’ data.",
+    outcome: "Write rules for using AI and explaining that use. Try the rules on cases about learning and classmates' data.",
   },
   "e5-bias-data": {
     question: "Can a score be fair to two groups at once?",
-    outcome: "Ask which mistakes a score makes, who bears them, and who chose the fairness test.",
+    outcome: "Check who a score misclassifies. Ask who chose the fairness test.",
   },
   "e6-energy-privacy-receipt": {
     question: "What does one AI request cost, and who keeps your chat?",
-    outcome: "Compare sourced energy estimates for text, images and video, and check what your account keeps and trains on.",
+    outcome: "Compare estimates of energy use for text, images and video. Check what the provider keeps and uses to train models.",
   },
   "e7-dilemmas-trade-offs": {
     question: "Who bears the risk when an AI decision goes wrong?",
-    outcome: "Weigh who could be harmed and revise a decision as new evidence becomes available.",
+    outcome: "Consider who could be harmed. Revisit your decision when you see new evidence.",
   },
 };
 
@@ -44,25 +44,25 @@ export const ETHICS_REVIEW_QUESTIONS: readonly EthicsReviewQuestion[] = [
   {
     id: "benefits-costs",
     question: "Who benefits, and who could be harmed?",
-    detail: "Consider the people affected, including those who bear the cost of a mistake.",
+    detail: "Ask who would face the consequences of a mistake.",
     lessonIds: ["e1-false-accusations", "e3-air-canada", "e5-bias-data", "e6-energy-privacy-receipt", "e7-dilemmas-trade-offs"],
   },
   {
     id: "consent",
     question: "Did the people involved agree?",
-    detail: "Check what information or identity is being reused and whether permission covers this specific use.",
+    detail: "Check what the person gave you permission to do with their information or likeness.",
     lessonIds: ["e2-fakes-consent", "e4-class-ai-policy", "e6-energy-privacy-receipt"],
   },
   {
     id: "disclosure",
-    question: "Should the AI help be disclosed?",
-    detail: "Explain what the tool contributed and which work and checks remain yours.",
+    question: "Should you say how you used AI?",
+    detail: "Say what the tool did and what you did or checked yourself.",
     lessonIds: ["e4-class-ai-policy", "e3-air-canada"],
   },
   {
     id: "substitution",
-    question: "Did AI replace the skill being assessed?",
-    detail: "Start with the assignment's purpose, then distinguish help from doing the work being evaluated.",
+    question: "Did AI do the work you were supposed to practice?",
+    detail: "Name the skill the assignment tests. Check who did that work.",
     lessonIds: ["e4-class-ai-policy"],
   },
   {

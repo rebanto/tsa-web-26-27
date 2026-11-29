@@ -12,8 +12,8 @@ predictChoices:
     reply: "Train once, then predict to see when each number changes."
 mechanisms: [training-vs-inference]
 takeaway:
-  howItWorks: "Training stores a new average. Inference copies the current average into a prediction."
-  so: "When a tool returns a new answer, ask whether it used the same model or a model that was updated."
+  howItWorks: "Training stores a new average. To make a prediction, the model uses the average it has stored."
+  so: "If an answer changes, check whether the tool used an updated model."
   sources: [google-supervised-learning]
 figure:
   number: "4.54"
@@ -37,7 +37,7 @@ checks:
     payload:
       options: ["Predicting the next wait","Adding a wait and training again","Reading the last prediction"]
       answer: 1
-    explanation: "Training includes the new wait in the average. Asking for a prediction only reads the current average."
+    explanation: "Training includes the new wait in the average. A prediction uses the stored average without updating it."
     sources: [google-supervised-learning]
   - id: f28-check-predict
     type: multiple-choice
@@ -45,13 +45,13 @@ checks:
     payload:
       options: ["4 minutes both times","2 minutes, then 6 minutes","4 minutes, then 6 minutes"]
       answer: 0
-    explanation: "The average stays at 4 minutes between predictions because the training waits stay the same."
+    explanation: "The average stays at 4 minutes because the training wait times stay the same."
     sources: [google-supervised-learning]
 sources: [google-supervised-learning]
 terms: ["Machine learning"]
 ---
 
-At a bus stop, the latest prediction can stay on screen even after the model changes.
+A bus app shows the last wait it predicted. Does that number change when you train the model again?
 
 <!-- step: Learn one setting -->
 
@@ -59,7 +59,7 @@ At a bus stop, the latest prediction can stay on screen even after the model cha
 
 Every [machine learning](/cheat-sheet/#term-machine-learning) model has two phases, and it helps to keep them apart: [@google-supervised-learning]
 
-- **Training** looks at examples and **sets the model’s numbers**, its parameters.
+- **Training** looks at examples and **sets the model's numbers**, its parameters.
 - **Inference** uses those numbers, unchanged, to **make a prediction** for a new case.
 
 Training is the slow, expensive part. It happens before you ever use the model. Inference is what happens each time you ask.
@@ -91,7 +91,7 @@ $$
 
 ### The same split in big models
 
-A chatbot works the same way, at a vastly larger scale. Training set its enormous list of numbers before release. When you chat with it, it is doing inference: reading those numbers to predict tokens. Your messages don’t retrain it as you type. That is also why a model can be confidently out of date: its numbers only know what was in its training data. [@google-supervised-learning]
+A chatbot works the same way, at a vastly larger scale. Training set its enormous list of numbers before release. When you chat with it, it is doing inference: reading those numbers to predict tokens. Your messages don't retrain it as you type. That is also why a model can be confidently out of date: its numbers only know what was in its training data. [@google-supervised-learning]
 
 <!-- step: Follow a prediction -->
 

@@ -45,7 +45,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
     <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]" aria-label="Play a puzzle">
       <div className={cn(cardClass.root, "gap-5")}>
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold text-muted-foreground">Up next for you</p>
+          <p className="text-sm font-semibold text-muted-foreground">Up next</p>
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-balance text-foreground sm:text-3xl">{next.title}</h2>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <PuzzleIcon type={next.type} className="size-4" />{PUZZLE_LABELS[next.type].name}
@@ -67,7 +67,7 @@ export function PuzzleHub({ catalog, previews }: { catalog: PuzzleSummary[]; pre
           </div>
         </dl>
         <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3 text-sm">
-          <a className={textClass.link} href="/puzzles/stats/">Stats &amp; archive</a>
+          <a className={textClass.link} href="/puzzles/stats/">Stats and past attempts</a>
           <a className={textClass.link} href="/puzzles/lesson-review/">Review lesson checks</a>
         </div>
       </div>

@@ -14,7 +14,7 @@ predictChoices:
     reply: Start with the references claim and follow the addresses in the link audit.
 because: [next-token-probability]
 takeaway:
-  howItWorks: A language model builds an answer one likely token at a time, so a claim and its citation can both sound convincing without being checked.
+  howItWorks: "A language model predicts one token at a time. It can write a convincing claim and citation without checking either."
   so: Check the exact claim against a source you can open and read.
   sources: [voyager-neptune-imaging]
 figure:
@@ -40,7 +40,7 @@ checks:
         - The Voyager imaging team reports six new moons.
         - Two links lead to an official NASA website.
       answer: 1
-    explanation: The team that analyzed the Voyager images reports the count for that encounter. The other choices give no evidence for the number.
+    explanation: "The researchers who analyzed the Voyager images report how many moons the spacecraft found in that encounter. The other choices give no evidence for the count."
     sources: [voyager-neptune-imaging]
   - id: t3-check-citation
     type: spot-the-misconception
@@ -52,7 +52,7 @@ checks:
         - I can still look for a page that supports the claim.
       wrong: 1
       fix: An official site can redirect to an unrelated page. Find the specific passage before citing it.
-    explanation: A link that opens shows only that the address works. The evidence is a passage that supports the claim, so a working link and relevant evidence are two different checks.
+    explanation: "Open the link, then read the source. Look for a passage that supports the claim."
     sources: [nasa-voyager-2]
 sources: [nasa-neptune-facts, nasa-voyager-2, voyager-neptune-imaging, nasa-planets-index, jurafsky-martin-slp, moffatt-v-air-canada-2024, qwen25-7b-instruct]
 terms: [Hallucination, Token]
@@ -60,7 +60,7 @@ terms: [Hallucination, Token]
 
 <!-- step: Inspect the answer -->
 
-You're making a slide about Neptune. A model gives you a discovery year, a moon count and four references. Can you find evidence to show your class?
+You're making a slide about Neptune. A model gives you a discovery year, a moon count and four references. Which claims can you show evidence for?
 
 We recorded the answer from Qwen2.5-7B-Instruct on our own computer, with no web lookup.[@qwen25-7b-instruct]
 

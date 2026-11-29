@@ -9,7 +9,7 @@ const ASSIGNMENT_RULES = [
 
 const BY_HAND: Record<string, string> = {
   "study-from-notes": "Reread your notes. Write a practice question, answer it from memory, then find the line that backs you up.",
-  "cited-search": "For a report on library hours, find the library’s notice yourself. Pick a line that answers your question and cite it in your report.",
+  "cited-search": "For a report on library hours, find the library's notice yourself. Pick a line that answers your question and cite it in your report.",
   "general-chat": "For a club announcement, jot down the details readers need, then write your own first draft.",
   "math-verification": "Solve the equation on paper. Plug your result into the original equation and compare both sides.",
 };
@@ -18,7 +18,7 @@ const CHECK_ONLY: Record<string, string> = {
   "study-from-notes": "Write your own answer first. Use the notebook to locate the passage that supports it.",
   "cited-search": "Find a source yourself first. Use cited search to cross-check the fact against another source.",
   "general-chat": "Write the club announcement yourself. Read it back to check that it gives the time and place.",
-  "math-verification": "Solve it on paper first. Then compare your result with the solver’s.",
+  "math-verification": "Solve it on paper first. Then compare your result with the solver's.",
 };
 
 /**
@@ -64,7 +64,7 @@ export function ToolMatchmaker({ specs, initialTask }: { specs: ToolSpec[]; init
         ) : rule === "check" ? (
           <p><strong>Do the work yourself first.</strong> {CHECK_ONLY[task]}</p>
         ) : (
-          <p>For “{jobLabel},” the matchmaker found <strong>{fits.length} of {specs.length}</strong> tools.</p>
+          <p>For &quot;{jobLabel},&quot; we found <strong>{fits.length} of {specs.length}</strong> tools.</p>
         )}
       </div>
       <div className="mm__bar">

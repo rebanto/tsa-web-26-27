@@ -84,7 +84,7 @@ function Subject({ round, revealed }: { round: ChoiceRound; revealed: boolean })
   if (round.kind === "human-or-ai") {
     return (
       <blockquote className={cn("rounded-2xl bg-muted px-5 py-5 text-[1.0625rem] leading-relaxed text-foreground sm:px-6", revealed && subject.ai && "in-data-highlight-ai:outline-2 in-data-highlight-ai:outline-dashed in-data-highlight-ai:outline-primary")}>
-        “{subject.text}”
+        &quot;{subject.text}&quot;
       </blockquote>
     );
   }
@@ -204,7 +204,7 @@ function SureReveal({ round, picks, mode, names }: { round: SureRound; picks: Pi
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-card p-5 shadow-card">
       <p className="flex items-baseline justify-between gap-3">
-        <span className="text-sm font-semibold text-foreground">The model gave “{round.token}”</span>
+        <span className="text-sm font-semibold text-foreground">The model gave &quot;{round.token}&quot;</span>
         <span className="arena-enter font-display text-4xl font-bold tracking-[-0.03em] tabular-nums text-foreground">{pct(round.p)}</span>
       </p>
       <div className="relative mx-3 h-16" aria-hidden="true">
@@ -226,7 +226,7 @@ function SureReveal({ round, picks, mode, names }: { round: SureRound; picks: Pi
             <li key={w} className="flex items-center gap-2">
               <PlayerMark who={w} size="sm" />
               <span className="text-foreground">{names[w]} guessed {picks[w]}%</span>
-              <span className={cn("ml-auto font-semibold", ok ? "text-ok" : "text-muted-foreground")}>{ok ? "✓ Within 10" : `${Math.round(Math.abs(picks[w]! - truth))} points off`}</span>
+              <span className={cn("ml-auto font-semibold", ok ? "text-ok" : "text-muted-foreground")}>{ok ? "Within 10 points" : `${Math.round(Math.abs(picks[w]! - truth))} points off`}</span>
             </li>
           );
         })}
@@ -400,7 +400,7 @@ export function ArenaDuel({ pool }: { pool: DuelPool }) {
           {mode === "duo" ? (
             <p className="flex items-center gap-4 font-display text-4xl font-bold tabular-nums text-foreground">
               <span className="flex items-center gap-2"><PlayerMark who={0} />{a}</span>
-              <span className="text-xl text-muted-foreground" aria-hidden="true">–</span>
+              <span className="text-xl text-muted-foreground" aria-hidden="true">to</span>
               <span className="flex items-center gap-2">{b}<PlayerMark who={1} /></span>
               <span className="sr-only">{shown[0]} {a}, {shown[1]} {b}</span>
             </p>

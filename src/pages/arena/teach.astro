@@ -17,7 +17,7 @@ const how: HowItWorks = {
     {
       code: "P(word | label) = (reviews of that label containing the word + 1)\n                 / (all word counts for that label + words in the vocabulary)\n\nclue(word) = log P(word | Positive) − log P(word | Negative)\nscore = log(Positive reviews taught / Negative reviews taught) + sum of clue(word)\nPositive when score > 0, Negative when score < 0",
       lang: "text",
-      caption: "Add-one smoothing (Jurafsky & Martin, Appendix B.2). “5.3× Positive” means the word is 5.3 times as likely under Positive as under Negative.",
+      caption: "Add-one smoothing (Jurafsky & Martin, Appendix B.2). \"5.3× Positive\" means the word is 5.3 times as likely under Positive as under Negative.",
     },
     { text: "Words the model never saw are skipped. With no known words, it picks the more common training label. Equal scores are a tie. The same labels always give the same model." },
     { text: `We made up all ${TEACH_DECK.length} starter reviews, the counterexamples and the ${QUIZ_DECK.length} test reviews. In the starter set, every pizza review is praise and every salad review is a complaint. The test flips that.` },
@@ -27,7 +27,7 @@ const refs = ["jurafsky-martin-slp", "geirhos-2020-shortcut"].map((id) => source
 const cite = (s: (typeof refs)[number]) =>
   `${s.authors[0]?.split(" ").at(-1)}${s.authors.length > 2 ? " et al." : s.authors.length === 2 ? ` & ${s.authors[1]?.split(" ").at(-1)}` : ""}`;
 ---
-<Base title="Teach Bob" description="Bob is a real word-counting model that starts knowing nothing. Label reviews to teach Bob in your browser, test Bob, find the shortcut Bob learned, then fix it."
+<Base title="Teach Bob" description="Label reviews to train Bob, a model that counts words. Test Bob in your browser and use new examples to fix a shortcut Bob learns."
   runningHead={{ full: "Arena · Teach Bob", short: "Teach Bob" }}>
   <BenchPage title="Teach Bob" lead="Bob is a real model that starts knowing nothing. Label 8 made-up cafeteria reviews to teach Bob, then test what Bob really learned."
     back={{ href: "/arena/", label: "Arena" }}>
@@ -35,7 +35,7 @@ const cite = (s: (typeof refs)[number]) =>
     <noscript><p>Turn on JavaScript to teach the model. How it works is described below.</p></noscript>
 
     <Fragment slot="details">
-      <Accordion title="Who Bob is: the model and its math">
+      <Accordion title="How Bob classifies a review">
         <HowThisWorks panel={how} bodyOnly />
       </Accordion>
       <Accordion title="Why it matters">

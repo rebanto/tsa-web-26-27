@@ -34,9 +34,9 @@ const path = coursePath(allLessons.map(({ data, url }) => ({ id: data.id, title:
 const list = allLessons.filter((l) => l.data.section === section).sort((a, b) => a.data.order - b.data.order);
 
 const INTRO: Record<Section, string> = {
-  fundamentals: "Take small working models apart to see how they learn and predict.",
-  tools: "Try a real school task in each lesson, then check the answers you get.",
-  ethics: "Each case is a real event. Weigh the evidence, then make your call.",
+  fundamentals: "Train small models and see how they make predictions.",
+  tools: "Use an AI tool on a school task, then check its answer.",
+  ethics: "Read what happened in each case. Decide what should happen based on the evidence.",
 };
 
 // Practice puzzles per lesson (Fundamentals): link the easiest one.

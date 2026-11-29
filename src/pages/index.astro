@@ -35,9 +35,9 @@ const demoEvents = demoProgress(all.map(({ data }) => data));
 const path = coursePath(all.map(({ data, url }) => ({ id: data.id, title: data.title, order: data.order, section: data.section, url })));
 const siteLessons = all.map(({ data }) => ({ id: data.id, section: data.section }));
 const DOES: Record<Section, string> = {
-  fundamentals: "Take small models apart and watch them learn.",
+  fundamentals: "Train small models and test their predictions.",
   tools: "Try real tasks, then check the answers you get.",
-  ethics: "Weigh real cases, then make a call.",
+  ethics: "Read real cases and decide what should happen.",
 };
 const inOrder = (section: Section) =>
   all.filter(({ data }) => data.section === section).sort((a, b) => a.data.order - b.data.order).map(({ data }) => ({ id: data.id, section: data.section }));
@@ -90,7 +90,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
         </h1>
         <div class="home-in flex flex-col gap-4 lg:col-span-4 lg:pb-2" style="--i: 2">
           <p class={lead}>
-            Run real models, catch their mistakes, and decide when to trust them. A hands-on AI course for high school.
+            Run real models and check their answers. Learn when to trust AI in this course for high school students.
           </p>
           <StartButton client:load path={path} initialEvents={demoEvents} withSample align="start" />
         </div>
@@ -103,8 +103,8 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     <!-- Contents -->
     <section id="parts" class="flex scroll-mt-24 flex-col gap-6 sm:gap-8" aria-labelledby="parts-title" data-reveal>
       <header class={opener} data-reveal-item>
-        <h2 id="parts-title" class={typeClass.heading}>Three parts, one course</h2>
-        <p class={typeClass.lead}>How AI works, how to use it well, and what it changes. Each dot is a lesson, and it fills in when you finish.</p>
+        <h2 id="parts-title" class={typeClass.heading}>Course lessons</h2>
+        <p class={typeClass.lead}>A dot fills in when you finish its lesson.</p>
       </header>
       <CourseCards client:visible entries={entries} />
     </section>
@@ -112,7 +112,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     <!-- Method -->
     <section class="lesson-flow flex flex-col gap-6 sm:gap-8" aria-labelledby="steps-title" data-reveal>
       <header class={opener} data-reveal-item>
-        <h2 id="steps-title" class={typeClass.heading}>Every lesson shows its work</h2>
+        <h2 id="steps-title" class={typeClass.heading}>How each lesson works</h2>
       </header>
       <ol class="lesson-flow__steps" aria-label="The four steps of a lesson" data-reveal-item style="--i: 1">
         <li class="lesson-flow__step lesson-flow__step--learn">
@@ -130,7 +130,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
           </div>
           <div class="lesson-flow__copy">
             <h3>{proofLines[0].term}</h3>
-            <p>See the idea.</p>
+            <p>Read an explanation or worked example.</p>
           </div>
         </li>
         <li class="lesson-flow__step lesson-flow__step--try">
@@ -167,7 +167,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
           </div>
           <div class="lesson-flow__copy">
             <h3>{proofLines[2].term}</h3>
-            <p>Get it right first try for XP.</p>
+            <p>Earn XP with a right first answer.</p>
           </div>
         </li>
         <li class="lesson-flow__step lesson-flow__step--remember">
@@ -199,8 +199,8 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     <!-- Labs and Arena -->
     <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="play-title" data-reveal>
       <header class={opener} data-reveal-item>
-        <h2 id="play-title" class={typeClass.heading}>Go further, then play</h2>
-        <p class={typeClass.lead}>Bigger experiments to explore, and quick games for one or two.</p>
+        <h2 id="play-title" class={typeClass.heading}>Labs and games</h2>
+        <p class={typeClass.lead}>Try an experiment or play a game alone or with a friend.</p>
       </header>
       <div class="grid gap-4 lg:grid-cols-12">
         <article class="play-card group flex min-h-[24rem] flex-col justify-end gap-3 rounded-2xl bg-board p-6 text-board-foreground shadow-card transition-transform duration-200 ease-out hover:-translate-y-0.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:min-h-[28rem] sm:p-8 lg:col-span-7" data-reveal-item style="--i: 1">
@@ -234,7 +234,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
           </figure>
           <span class="inline-flex size-11 items-center justify-center rounded-xl bg-white/10 text-[#7ad8f7]" aria-hidden="true"><FlaskConical className="size-5" strokeWidth={1.75} /></span>
           <h3 class="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl"><a class="text-board-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href="/labs/">Labs</a></h3>
-          <p class="max-w-[28rem] text-base leading-relaxed text-board-muted">Bigger, open-ended experiments. Take a whole mechanism apart and explore it at your own pace.</p>
+          <p class="max-w-[28rem] text-base leading-relaxed text-board-muted">Compare AI models or change settings in a demo and see what happens.</p>
           <span class="inline-flex items-center gap-1 text-sm font-semibold text-board-primary" aria-hidden="true">Open Labs <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" /></span>
         </article>
         <article class="play-card group flex min-h-[24rem] flex-col justify-end gap-3 rounded-2xl bg-card p-6 shadow-card transition-transform duration-200 ease-out hover:-translate-y-0.5 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring sm:min-h-[28rem] sm:p-8 lg:col-span-5" data-reveal-item style="--i: 2">
@@ -262,7 +262,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
           </svg>
           <span class="inline-flex size-11 items-center justify-center rounded-xl bg-ethics-wash text-ethics-ink" aria-hidden="true"><Gamepad2 className="size-5" strokeWidth={1.75} /></span>
           <h3 class="font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl"><a class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']" href="/arena/">Arena</a></h3>
-          <p class="max-w-[26rem] text-base leading-relaxed text-muted-foreground">Quick games to test what you learned, alone or with a friend on one phone. Start with {puzzleCount} skill puzzles.</p>
+          <p class="max-w-[26rem] text-base leading-relaxed text-muted-foreground">Play alone or share a phone with a friend. The Arena has {puzzleCount} puzzles.</p>
           <span class="inline-flex items-center gap-1 text-sm font-semibold text-primary" aria-hidden="true">Open Arena <ArrowRight className="size-4 transition-transform duration-[120ms] group-hover:translate-x-0.5" /></span>
         </article>
       </div>
@@ -271,8 +271,8 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     <!-- Progress -->
     <section class="flex flex-col gap-8 sm:gap-10" aria-labelledby="rewards-title" data-reveal>
       <header class={opener} data-reveal-item>
-        <h2 id="rewards-title" class={typeClass.heading}>Earn it as you go</h2>
-        <p class={typeClass.lead}>First-try answers earn XP. Each part fills its ring.</p>
+        <h2 id="rewards-title" class={typeClass.heading}>Track your progress</h2>
+        <p class={typeClass.lead}>Earn XP for correct first answers. Each ring shows how many lessons you've finished in that part.</p>
       </header>
       <div class="grid gap-4 lg:grid-cols-12">
         <div class="lg:col-span-7" data-reveal-item style="--i: 1"><RewardsPreview client:idle lessons={siteLessons} /></div>
@@ -282,12 +282,12 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
 
     <!-- Proof: one statement -->
     <section aria-labelledby="proof-title" data-reveal>
-      <h2 id="proof-title" class="sr-only">Made to be checked</h2>
+      <h2 id="proof-title" class="sr-only">Sources and authors</h2>
       <div class="grid gap-8 lg:grid-cols-12">
         <p class="font-display text-[clamp(1.75rem,2.2vw_+_1.2rem,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-foreground lg:col-span-11" data-reveal-item style="--i: 1">
-          <a class="proof-num" href="/references/" data-section="fundamentals"><span class="tabular-nums">{checkedSources}</span> sources</a>, each opened and checked.{" "}
-          <a class="proof-num" href="/philosophy/" data-section="tools"><span class="tabular-nums">0</span> live AI calls</a>: demos run real math in your browser.{" "}
-          <a class="proof-num" href="/philosophy/" data-section="ethics"><span class="tabular-nums">{lessonTotal}</span> lessons</a> written by students, with an AI tool editing the wording.
+          <a class="proof-num" href="/references/" data-section="fundamentals"><span class="tabular-nums">{checkedSources}</span> sources</a> we opened and checked.{" "}
+          <a class="proof-num" href="/philosophy/" data-section="tools"><span class="tabular-nums">0</span> live AI calls</a>. The demos run calculations in your browser.{" "}
+          Students wrote all <a class="proof-num" href="/philosophy/" data-section="ethics"><span class="tabular-nums">{lessonTotal}</span> lessons</a>. An AI tool helped edit the wording.
         </p>
       </div>
     </section>

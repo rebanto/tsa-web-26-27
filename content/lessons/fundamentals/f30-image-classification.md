@@ -14,7 +14,7 @@ predictChoices:
 mechanisms: [image-distance]
 takeaway:
   howItWorks: "This classifier compares the input with one average image per class and picks the closest."
-  so: "Test image classifiers on realistic changes in position as well as on centered examples."
+  so: "Test centered examples and images where the object is out of position."
   sources: [sklearn-nearest-centroid]
 figure:
   number: "4.56"
@@ -39,7 +39,7 @@ checks:
     payload:
       options: ["1","7","Tie"]
       answer: 1
-    explanation: "The closest image has the smaller distance. Here that is the average 7."
+    explanation: "The average image for 7 has the smaller distance, so the classifier picks 7."
     sources: [sklearn-nearest-centroid]
   - id: f30-check-moving
     type: multiple-choice
@@ -47,13 +47,13 @@ checks:
     payload:
       options: ["The slide changes its true label","The average drawings slide too","The same white pixels are compared with different positions in the averages"]
       answer: 2
-    explanation: "The distance compares matching grid positions. Moving the drawing changes which positions line up."
+    explanation: "The classifier compares pixels at the same grid positions. Moving the drawing changes which pixels match."
     sources: [sklearn-nearest-centroid]
 sources: [cs231n-image-classification, sklearn-nearest-centroid]
 terms: ["Classifier","Pixel"]
 ---
 
-You still see a 1 after sliding it sideways. Will the classifier?
+Slide a handwritten 1 sideways. Does the classifier still call it a 1?
 
 <!-- step: Give the whole image a label -->
 
@@ -67,7 +67,7 @@ $$
 
 ### Step 1: average each label
 
-For each label, the model averages its training drawings **pixel by pixel**. The result is the label’s **centroid**, a sort of blurry “typical” drawing: [@sklearn-nearest-centroid]
+For each label, the model averages its training drawings **pixel by pixel**. The result is the label's **centroid**, a sort of blurry "typical" drawing: [@sklearn-nearest-centroid]
 
 $$
 c_{\text{label}} = \frac{1}{n} \sum_{\text{drawings with that label}} x
@@ -85,13 +85,13 @@ $$
 
 The label whose centroid is **closest**, with the smallest $$d$$, wins. [@sklearn-nearest-centroid]
 
-> **Example.** Shrink it to 4 pixels. The “1” centroid is $$(0, 1, 0, 1)$$ and the “7” centroid is $$(1, 1, 0, 0.5)$$. A new drawing is $$x = (0, 1, 0, 1)$$.
+> **Example.** Shrink it to 4 pixels. The "1" centroid is $$(0, 1, 0, 1)$$ and the "7" centroid is $$(1, 1, 0, 0.5)$$. A new drawing is $$x = (0, 1, 0, 1)$$.
 >
 > $$d(x, c_1) = 0 + 0 + 0 + 0 = 0$$
 >
 > $$d(x, c_7) = 1 + 0 + 0 + 0.25 = 1.25$$
 >
-> It is closer to the “1” average, so the label is **1**.
+> It is closer to the "1" average, so the label is **1**.
 
 ### Why sliding breaks it
 

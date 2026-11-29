@@ -57,13 +57,13 @@ const seg =
 const inline = "font-semibold text-primary no-underline underline-offset-4 hover:underline";
 ---
 
-<Base title="Cheat sheet" description="Every lesson's takeaway and every term, searchable." runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
+<Base title="Cheat sheet" description="Search lesson takeaways and the glossary." runningHead={{ full: "Cheat sheet · Takeaways and terms", short: "Cheat sheet" }}>
   <div data-ui class="flex flex-col gap-8" data-cs>
     <header class="flex flex-col gap-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex max-w-[42rem] flex-col gap-3">
           <h1 class={typeClass.title}>Cheat sheet</h1>
-          <p class={typeClass.lead}>The one line worth keeping from every lesson, and every term you’ll meet.</p>
+          <p class={typeClass.lead}>Find a lesson's main point or look up a term.</p>
         </div>
         <button type="button" class={cn(buttonVariants({ variant: "outline" }), "print:hidden")} data-print hidden><Printer aria-hidden="true" /> Print</button>
       </div>

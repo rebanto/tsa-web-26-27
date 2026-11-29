@@ -3,7 +3,7 @@
 id: f16-regularization
 section: fundamentals
 order: 16
-title: "Regularization: make steep lines cost more"
+title: "How regularization limits the slope"
 status: shipped
 predict: "When you raise the penalty, will the fitted line get steeper, get flatter or stay put?"
 predictChoices:
@@ -15,8 +15,8 @@ predictChoices:
     reply: "Move the strength to 20 and check whether the line still touches all four dots."
 mechanisms: [regularization]
 takeaway:
-  howItWorks: "Ridge regression fits a line by balancing squared prediction error against a penalty on the squared slope."
-  so: "Check how much fit you give up when you ask a model to rely less on an input."
+  howItWorks: "Ridge regression picks the line with the lowest sum of squared errors and a penalty on the squared slope."
+  so: "Compare prediction errors before and after adding a penalty to the slope."
   sources: [scikit-learn-ridge-penalty]
 figure:
   number: "4.34"
@@ -46,13 +46,13 @@ checks:
     type: multiple-choice
     prompt: "Two lines have slopes 1 and 3. With the same positive penalty strength, which pays the bigger slope penalty?"
     payload: { options: ["Slope 1", "Slope 3", "They pay the same"], answer: 1 }
-    explanation: "The penalty multiplies the strength by the slope squared. The squares are 1 and 9, so slope 3 pays more."
+    explanation: "Multiply the squared slope by the penalty strength. The squares are 1 and 9, so slope 3 gets the larger penalty."
     sources: [scikit-learn-ridge-penalty]
   - id: f16-check-zero-strength
     type: multiple-choice
     prompt: "What does this model minimize when the penalty strength is zero?"
     payload: { options: ["The slope alone", "Squared error plus the squared slope", "Squared error alone"], answer: 2 }
-    explanation: "Zero strength makes the penalty zero for any slope. The choice then depends only on the error."
+    explanation: "With strength 0, every slope has a penalty of 0. The model picks the line with the smallest error."
     sources: [scikit-learn-ridge-penalty, scikit-learn-ordinary-least-squares]
 sources: [scikit-learn-ridge-penalty, scikit-learn-ordinary-least-squares]
 ---
@@ -67,7 +67,7 @@ $$
 \text{error}(m, b) = \sum_{i} \big(y_i - (m x_i + b)\big)^2
 $$
 
-With few points, the best fit can chase every wobble in the data. A line that swings steeply to hit a couple of noisy dots may do badly on the next measurement. **Regularization** is a way to tell the model: fit the data, but don’t go to extremes to do it.
+With few points, the best fit can chase every wobble in the data. A line that swings steeply to hit a couple of noisy dots may do badly on the next measurement. **Regularization** is a way to tell the model: fit the data, but don't go to extremes to do it.
 
 ### Add a price for steep slopes
 

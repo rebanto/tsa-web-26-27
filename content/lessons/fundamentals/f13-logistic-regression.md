@@ -3,7 +3,7 @@
 id: f13-logistic-regression
 section: fundamentals
 order: 13
-title: "Logistic regression: turn a score into a chance"
+title: "Turn a score into a probability with logistic regression"
 status: shipped
 predict: "Which extra minute will raise the predicted chance more, minute 2 to 3 or minute 5 to 6?"
 predictChoices:
@@ -15,8 +15,8 @@ predictChoices:
     reply: "Check the score and the percentage for both jumps."
 mechanisms: [logistic-regression]
 takeaway:
-  howItWorks: "Logistic regression runs a linear score through a sigmoid to estimate a probability."
-  so: "Look at the actual percentage change before assuming two equal score changes mean equal shifts in chance."
+  howItWorks: "Logistic regression uses a sigmoid to turn a linear score into a probability."
+  so: "Compare the percentages. Equal changes in score can produce different changes in probability."
   sources: [google-mlcc-sigmoid]
 figure:
   number: "4.31"
@@ -40,13 +40,13 @@ checks:
     type: multiple-choice
     prompt: "A logistic model's score comes out to zero. What probability does its sigmoid return?"
     payload: { options: ["0%", "50%", "100%"], answer: 1 }
-    explanation: "The sigmoid puts score zero halfway between 0% and 100%."
+    explanation: "A score of 0 gives 50%."
     sources: [google-mlcc-sigmoid]
   - id: f13-check-near-top
     type: multiple-choice
     prompt: "The score is already large and positive. Another small rise will do what to the probability?"
     payload: { options: ["Push it past 100%", "Lower it a little", "Raise it a little"], answer: 2 }
-    explanation: "The sigmoid still rises, but its top flattens. The chance approaches 100% and stays below it."
+    explanation: "The sigmoid gets flatter as the score increases. The probability keeps rising toward 100%."
     sources: [google-mlcc-sigmoid]
 sources: [google-mlcc-sigmoid, google-mlcc-thresholds]
 terms: [Classifier]
@@ -54,7 +54,7 @@ terms: [Classifier]
 
 <!-- step: Give the model a score -->
 
-### A score is not a chance
+### How a score differs from a probability
 
 Will a visitor stay to see a booth demo? This made-up [classifier](/cheat-sheet/#term-classifier) uses one input, $$t$$, the minutes the visitor has already spent at the booth. Like the line in [linear regression](/fundamentals/f12-linear-regression/), it computes a score:
 
@@ -64,7 +64,7 @@ $$
 
 We picked the numbers $$-2$$ and $$1$$ by hand. (The [clickbait filter in Lesson 2](/fundamentals/f2-train-and-break/) is also a logistic regression, and it learns its numbers from examples.)
 
-The trouble is that $$z$$ can be any number. At 10 minutes it is 8, and “8” isn’t a probability. We need a function that takes any score and returns a chance between 0 and 1.
+The trouble is that $$z$$ can be any number. At 10 minutes it is 8, and "8" isn't a probability. We need a function that takes any score and returns a chance between 0 and 1.
 
 ### The sigmoid
 
@@ -89,7 +89,7 @@ Look at the pieces. When $$z$$ is large, $$e^{-z}$$ is tiny, so $$\sigma(z)$$ is
 
 ### Reading the score backward
 
-Run the sigmoid in reverse and you get the **log-odds**: the score is the logarithm of “chance it happens ÷ chance it doesn’t”: [@google-mlcc-sigmoid]
+Run the sigmoid in reverse and you get the **log-odds**: the score is the logarithm of "chance it happens ÷ chance it doesn't": [@google-mlcc-sigmoid]
 
 $$
 z = \ln \frac{p}{1 - p}
@@ -99,7 +99,7 @@ So each extra minute adds 1 to the log-odds. Near 50% that is a big jump in chan
 
 ### From chance to decision
 
-A chance still isn’t a yes-or-no answer. To decide, pick a **threshold**: say “stays” when $$\sigma(z) \ge 0.5$$, which happens exactly when $$z \ge 0$$. Raise the threshold to 0.9 and the model says “stays” less often, trading misses for fewer false alarms. [@google-mlcc-thresholds]
+A chance still isn't a yes-or-no answer. To decide, pick a **threshold**: say "stays" when $$\sigma(z) \ge 0.5$$, which happens exactly when $$z \ge 0$$. Raise the threshold to 0.9 and the model says "stays" less often, trading misses for fewer false alarms. [@google-mlcc-thresholds]
 
 <!-- step: Read the middle of the curve -->
 

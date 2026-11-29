@@ -6,8 +6,8 @@ export function warmupRules(cards: number): GameRules {
     game: "Warm-up",
     steps: [
       `You see ${cards} examples, one at a time.`,
-      "Decide: hand-written rules, or learned from examples. Then press Check answer.",
-      "Read why. Your first answer to each card can earn XP.",
+      "Pick Hand-written rules or Learned from examples. Then press Check answer.",
+      "Read the explanation. Your first answer on each card can earn XP.",
       `After card ${cards}, see how many you got right.`,
     ],
   };

@@ -3,9 +3,9 @@
 id: f21-transformers
 section: fundamentals
 order: 21
-title: "Transformers: follow a sentence through"
+title: "How a Transformer predicts the next token"
 status: shipped
-predict: "Turn attention off. Every other stage still runs. After “the keys to the cabinet”, which word will the toy pick next?"
+predict: "Turn attention off. Every other stage still runs. After \"the keys to the cabinet\", which word will the toy pick next?"
 predictChoices:
   - label: "are"
     reply: "Switch Attention off and read stage 5."
@@ -16,7 +16,7 @@ predictChoices:
 mechanisms: [transformer]
 takeaway:
   howItWorks: "In a Transformer that predicts the next token, attention lets each position use earlier positions. A small network works on each position separately."
-  so: "The last word can use a subject from earlier in the sentence when predicting a verb."
+  so: "When predicting a verb, a Transformer can use a subject from earlier in the sentence."
   sources: [jurafsky-martin-slp, vaswani-2017]
 figure:
   number: "4.44"
@@ -30,7 +30,7 @@ figure:
     blocks:
       - code: "x = embedding(token) + position signal\nq = 4 × [noun, noun]      k = [noun, position]\nscore = q · k ÷ √2       (this word and earlier ones only)\nweights = softmax(scores)\nattention = Σ weight × value,   value = 3 × number\nx ← x + attention"
         lang: text
-        caption: "Attention for every position. The number is +1 for a plural noun and −1 for a singular one. Adding attention’s output to x is the residual connection."
+        caption: "Attention for every position. The number is +1 for a plural noun and −1 for a singular one. Adding attention's output to x is the residual connection."
       - code: "plural = ReLU(number),  singular = ReLU(−number)\nsays are += 2 × plural,  says is += 2 × singular\nscore(are) = 2 × says are + noun\nscore(is) = 2 × says is + noun\nscore(the) = 2 × function word,  score(and) = 0.5 × noun\nchances = softmax(scores)"
         lang: text
         caption: "The MLP runs on each position. The unembedding and the softmax read only the last position."
@@ -47,18 +47,18 @@ checks:
         - "Attention"
         - "The MLP"
       answer: 1
-    explanation: "Attention mixes in information from earlier positions. The embedding and the MLP each work on one position at a time."
+    explanation: "Attention lets each position use information from earlier positions. The embedding and the multilayer perceptron each work on one position at a time."
     sources: [jurafsky-martin-slp, vaswani-2017]
   - id: f21-check-off
     type: multiple-choice
-    prompt: "With attention off, the toy went on from “the keys to the cabinet” with “is”. Why?"
+    prompt: "With attention off, the toy went on from \"the keys to the cabinet\" with \"is\". Why?"
     payload:
       options:
-        - "The last position only had its own word, the singular “cabinet”"
-        - "“is” is always the toy’s most likely next word"
+        - "The last position only had its own word, the singular \"cabinet\""
+        - "\"is\" is always the toy's most likely next word"
         - "Turning attention off also turned off the MLP"
       answer: 0
-    explanation: "Without attention, nothing from “keys” reaches the last position. It sees a singular noun, so the MLP votes for “is”. With attention on, “keys” makes it vote for “are”."
+    explanation: "With attention off, the last position has no information about \"keys\". The model favors \"is\" after the singular noun. With attention on, information about \"keys\" makes the model favor \"are\"."
     sources: [jurafsky-martin-slp]
 sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-transformers, linzen-2016]
 terms: [Transformer]
@@ -66,9 +66,9 @@ terms: [Transformer]
 
 <!-- step: Trace the next-token stages -->
 
-### The machine inside most chatbots
+### Transformers in chatbots
 
-Many chatbots use a [Transformer](/cheat-sheet/#term-transformer), the design introduced in the 2017 paper “Attention Is All You Need.” [@vaswani-2017] A Transformer that writes text has one job, the same one you met in the tokens lesson: given the tokens so far, give every possible next token a chance. [@jurafsky-martin-slp] What’s new is **how** it gets there. Follow one sentence through the stages. [@sanderson-2024-transformers]
+Many chatbots use a [Transformer](/cheat-sheet/#term-transformer), the design introduced in the 2017 paper "Attention Is All You Need." [@vaswani-2017] A Transformer that writes text has one job, the same one you met in the tokens lesson: given the tokens so far, give every possible next token a chance. [@jurafsky-martin-slp] What's new is **how** it gets there. Follow one sentence through the stages. [@sanderson-2024-transformers]
 
 ### Stage 1: tokens become vectors
 
@@ -98,23 +98,23 @@ Stages 2 and 3 together form one **block**, and a Transformer stacks many blocks
 
 ### Stage 4: score the next token
 
-Only the **last** position’s final vector $$h_n$$ is used to predict what comes next. It is turned into one score per vocabulary token, and softmax turns the scores into chances, as in the temperature lesson: [@jurafsky-martin-slp]
+Only the **last** position's final vector $$h_n$$ is used to predict what comes next. It is turned into one score per vocabulary token, and softmax turns the scores into chances, as in the temperature lesson: [@jurafsky-martin-slp]
 
 $$
 P(t_{n+1} = k) = \frac{e^{s_k}}{\sum_j e^{s_j}}
 $$
 
-> **Example.** In the made-up phrase “the lights by the desk,” the last position holds *desk*. The next word should be *are*, agreeing with *lights*, not *is*. Without attention, the last position only knows *desk*, which is singular. With attention, it can pull in information from *lights* before scoring *is* against *are*. [@linzen-2016]
+> **Example.** In the made-up phrase "the lights by the desk," the last position holds *desk*. The next word should be *are*, agreeing with *lights*, not *is*. Without attention, the last position only knows *desk*, which is singular. With attention, it can pull in information from *lights* before scoring *is* against *are*. [@linzen-2016]
 
 In the demo, switch attention off and see what the last position loses.
 
 <!-- step: Follow information between positions -->
 
-In the made-up phrase “the lights by the desk,” the final position has *desk*. The verb agrees with *lights*. Attention gives the final position a way to use that earlier word before scoring the next token. [@linzen-2016] [@jurafsky-martin-slp]
+In the made-up phrase "the lights by the desk," the final position has *desk*. The verb agrees with *lights*. Attention gives the final position a way to use that earlier word before scoring the next token. [@linzen-2016] [@jurafsky-martin-slp]
 
 <!-- step: Switch attention on and off -->
 
-We picked weights by hand for 6 input words and 4 possible next tokens. In “the keys to the cabinet,” the verb should match *keys*. The matching word is *are*. [@linzen-2016]
+We picked weights by hand for 6 input words and 4 possible next tokens. In "the keys to the cabinet," the verb should match *keys*. The matching word is *are*. [@linzen-2016]
 
 Change the subject and last noun. Then turn attention off and compare the scores.
 

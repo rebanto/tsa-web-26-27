@@ -2,7 +2,7 @@
 id: f4-context-window
 section: fundamentals
 order: 4
-title: "Context window: what the model can still see"
+title: "What fits in a model's context window?"
 status: shipped
 predict: "The first message asks for hints only. Six messages later, how much of that first message will fit in the 45-token window?"
 predictChoices:
@@ -15,7 +15,7 @@ predictChoices:
 mechanisms: [context-window]
 because: [tokens]
 takeaway:
-  howItWorks: "A model reads only the tokens inside its context window, so once a chat drops its oldest tokens, the model can't use that text to predict what comes next."
+  howItWorks: "A model uses only the tokens inside its context window to predict what comes next."
   so: "In a long chat, repeat an important instruction near the end so it fits in the model's input."
   sources: [jurafsky-martin-slp, qwen25-1-5b-instruct]
 figure:
@@ -48,7 +48,7 @@ checks:
         - "All of it, because the rule was said earlier in the same chat."
         - "Some of it, because older text fades out slowly."
       answer: 0
-    explanation: "Only tokens inside the window are part of the model's input. Older text doesn't fade out a little at a time. Once a token is outside, it has no effect on the next prediction."
+    explanation: "The model uses tokens inside the window as input. A token stops affecting the next prediction once it falls outside the window."
     sources: [jurafsky-martin-slp]
   - id: f4-check-fix
     type: multiple-choice
@@ -59,7 +59,7 @@ checks:
         - "Type your next message in capital letters."
         - "Wait a few messages so the model catches up."
       answer: 0
-    explanation: "Your newest message is inside the window, so the model can use the instruction again. Capital letters and waiting don't bring old text back into the window."
+    explanation: "The newest message fits in the window, so the model can use the instruction again. Capital letters and waiting don't bring the old tokens back."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, gpt-tokenizer]
 terms: [Context window, Token]
@@ -69,7 +69,7 @@ terms: [Context window, Token]
 
 ### A model reads a fixed-size window
 
-A model doesn’t remember your chat the way you do. Every time it writes a token, it reads a list of tokens and predicts the next one. That list has a maximum length, called the [context window](/cheat-sheet/#term-context-window). [@jurafsky-martin-slp]
+A model doesn't remember your chat the way you do. Every time it writes a token, it reads a list of tokens and predicts the next one. That list has a maximum length, called the [context window](/cheat-sheet/#term-context-window). [@jurafsky-martin-slp]
 
 If the window holds $$N$$ tokens and the chat so far has $$n$$ tokens, the model can only see the most recent ones:
 
@@ -83,23 +83,23 @@ $$
 P(t_{n+1} \mid t_{n-N+1}, \dots, t_n)
 $$
 
-Anything outside the window has no effect on the next token at all. It isn’t blurry or half-remembered. For that prediction, it simply isn’t there.
+Anything outside the window has no effect on the next token at all. It isn't blurry or half-remembered. For that prediction, it simply isn't there.
 
 ### Everything shares the window
 
-In a chat, the window holds your messages, the model’s own replies and any hidden instructions, all as tokens. [@jurafsky-martin-slp] So a long reply uses up room just like a long question does.
+In a chat, the window holds your messages, the model's own replies and any hidden instructions, all as tokens. [@jurafsky-martin-slp] So a long reply uses up room just like a long question does.
 
-> **Example.** Say a window holds 10 tokens, and your first message, “Give hints only, no answers,” takes 7. The model replies with 5 tokens. Now the chat is $$7 + 5 = 12$$ tokens, which is more than 10. If the oldest tokens drop first, the first 2 tokens of your rule fall out of view, and the model is now reading “hints only, no answers” without the instruction’s start.
+> **Example.** Say a window holds 10 tokens, and your first message, "Give hints only, no answers," takes 7. The model replies with 5 tokens. Now the chat is $$7 + 5 = 12$$ tokens, which is more than 10. If the oldest tokens drop first, the first 2 tokens of your rule fall out of view, and the model is now reading "hints only, no answers" without the instruction's start.
 
-Real windows are far bigger. The Qwen model we recorded has a window of 32,768 tokens. [@qwen25-1-5b-instruct] Our demo’s window holds just 45, so you can watch it overflow.
+Real windows are far bigger. The Qwen model we recorded has a window of 32,768 tokens. [@qwen25-1-5b-instruct] Our demo's window holds just 45, so you can watch it overflow.
 
 ### Why it matters
 
-A chat app may still *show* the old messages on your screen while the model can no longer *see* them. When a long chat seems to “forget” a rule you gave at the start, this is a likely cause. The fix is simple: start a new chat, or repeat the rule so it is back inside the window.
+A chat app may still *show* the old messages on your screen while the model can no longer *see* them. When a long chat seems to "forget" a rule you gave at the start, this is a likely cause. The fix is simple: start a new chat, or repeat the rule so it is back inside the window.
 
 <!-- step: Move the window -->
 
-In a made-up window that holds four tokens, `give | hints | only | now` fills it. Adding `please` drops `give` in this demo’s oldest-first setup. The chat can still display that word. The model receives `hints | only | now | please`.
+In a made-up window that holds four tokens, `give | hints | only | now` fills it. Adding `please` drops `give` in this demo's oldest-first setup. The chat can still display that word. The model receives `hints | only | now | please`.
 
 <!-- step: Send the chat and restore the rule -->
 
@@ -107,8 +107,8 @@ Send the remaining messages one at a time and watch message 1. The whole sample 
 
 <!-- figure -->
 
-Our demo drops the oldest tokens first. Crossed-out words stay on your screen after they leave the model’s input.
+Our demo drops the oldest tokens first. Crossed-out words stay on your screen after they leave the model's input.
 
-The model can only use what’s still in its input for its next prediction. This can make a chat seem to forget. [@jurafsky-martin-slp]
+The model can only use what's still in its input for its next prediction. This can make a chat seem to forget. [@jurafsky-martin-slp]
 
 At the end, restate the rule in the last message. The new copy fits inside the small window while the original stays crossed out.

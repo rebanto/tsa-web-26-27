@@ -13,8 +13,8 @@ predictChoices:
     reply: "Reveal the species after both runs. Look for a row with more than one species."
 mechanisms: [k-means]
 takeaway:
-  howItWorks: "K-means assigns points to their nearest centers, moves each center to its group's average, and repeats."
-  so: "Before naming a cluster, check what you measured and what the group actually contains."
+  howItWorks: "K-means puts each point in the group with the nearest center. It moves each center to the group's mean and repeats."
+  so: "Before naming a cluster, check what you measured and which examples are in it."
   sources: [scikit-learn-k-means, google-cluster-evaluation]
 figure:
   number: "4.17"
@@ -46,7 +46,7 @@ checks:
         - "7, the average of the three measurements"
         - "12, the largest measurement"
       answer: 1
-    explanation: "Update adds 3 + 6 + 12 and divides by 3. The new center is 7."
+    explanation: "Update adds 3 + 6 + 12 and divides by 3. The mean is 7."
     sources: [scikit-learn-k-means]
   - id: f6-check-cluster-label
     type: multiple-choice
@@ -57,7 +57,7 @@ checks:
         - "They have exactly the same bill and flipper lengths, because a group shares one measurement."
         - "Both are nearest the same center, but their species could still differ."
       answer: 2
-    explanation: "A group only tells you which center a penguin is nearest. K-means never sees species. The agreement table had to bring in the dataset's separate species column, and some groups held more than one species."
+    explanation: "K-means groups penguins by which center is nearest. It doesn't use species labels. The agreement table uses the dataset's species column to show that some groups contain more than one species."
     sources: [scikit-learn-k-means, palmer-penguins-data]
 sources: [palmer-penguins-data, palmer-penguins-release, gorman-penguin-study, scikit-learn-k-means, scikit-learn-standard-scaler, google-cluster-evaluation]
 terms: [Cluster, Unsupervised learning]
@@ -67,7 +67,7 @@ terms: [Cluster, Unsupervised learning]
 
 ### Grouping without labels
 
-Every lesson so far had answers to learn from. **Clustering** doesn’t. You hand it unlabeled points and ask it to find groups. Here each dot is one penguin from the Palmer Penguins data, placed by its bill length and flipper length. [@palmer-penguins-data] The species names are hidden. Can a simple rule rediscover them?
+Every lesson so far had answers to learn from. **Clustering** doesn't. You hand it unlabeled points and ask it to find groups. Here each dot is one penguin from the Palmer Penguins data, placed by its bill length and flipper length. [@palmer-penguins-data] The species names are hidden. Can a simple rule rediscover them?
 
 First we scale both measurements, so a step on either axis covers the same amount of spread. Otherwise flipper length, measured in bigger numbers, would swamp bill length. [@scikit-learn-standard-scaler]
 

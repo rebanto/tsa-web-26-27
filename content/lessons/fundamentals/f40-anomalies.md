@@ -13,7 +13,7 @@ predictChoices:
     reply: "Try 2°C and check the rows marked Working."
 mechanisms: [anomaly-detection]
 takeaway:
-  howItWorks: "The detector flags readings whose gap from the baseline average meets or exceeds the cutoff."
+  howItWorks: "The detector flags a reading if its distance from the baseline average meets or exceeds the cutoff."
   so: "Check how many faults you miss and how many false alarms you can handle before you choose a cutoff."
   sources: [chandola-anomaly-survey]
 figure:
@@ -38,25 +38,25 @@ checks:
     type: multiple-choice
     prompt: "A sensor reads 16°C, the baseline is 20°C, and the cutoff is 4°C. What does the detector do?"
     payload: { options: ["Flags it because the gap meets the cutoff.", "Lets it pass because the gap equals the cutoff.", "Lets it pass because the reading is below average."], answer: 0 }
-    explanation: "The gap has size 4°C even though the reading is below average. A gap equal to the cutoff is flagged."
+    explanation: "The reading is 4°C below average, so its distance from the baseline is 4°C. The detector flags a distance equal to the cutoff."
     sources: [chandola-anomaly-survey]
   - id: f40-check-missed-fault
     type: multiple-choice
     prompt: "A faulty sensor has a gap of 1°C and passes a detector with a 3°C cutoff. What kind of result is that?"
     payload: { options: ["A false alarm", "A missed fault", "A correctly flagged fault"], answer: 1 }
-    explanation: "The test notes say the sensor has a fault, and the detector let it pass. That is a missed fault."
+    explanation: "The test notes identify a fault, but the detector lets the reading pass. That's a missed fault."
     sources: [chandola-anomaly-survey]
 sources: [chandola-anomaly-survey]
 terms: [False positive, False negative]
 ---
 
-A cold reading can be as unusual as a hot one.
+A reading far below average can be as unusual as one far above it.
 
 <!-- step: Measure distance from normal -->
 
 ### What counts as unusual
 
-An **anomaly** is something that looks unusual compared with what you expect. [@chandola-anomaly-survey] Anomaly detection is often used where examples of problems are rare or unknown in advance: you can’t train on every way a sensor might fail, but you know what normal looks like.
+An **anomaly** is something that looks unusual compared with what you expect. [@chandola-anomaly-survey] Anomaly detection is often used where examples of problems are rare or unknown in advance: you can't train on every way a sensor might fail, but you know what normal looks like.
 
 So the plan is: describe normal, then flag whatever is too far from it.
 
@@ -81,7 +81,7 @@ The absolute value matters. A reading far **below** normal is just as unusual as
 >
 > A cold 19 is flagged just like a warm 21.
 
-Many detectors measure distance in units of the usual spread, the standard deviation $$\sigma$$, so “unusual” means the same thing for a jumpy sensor and a steady one: [@chandola-anomaly-survey]
+Many detectors measure distance in units of the usual spread, the standard deviation $$\sigma$$, so "unusual" means the same thing for a jumpy sensor and a steady one: [@chandola-anomaly-survey]
 
 $$
 z = \frac{x - \mu}{\sigma}
@@ -89,7 +89,7 @@ $$
 
 ### Choosing the cutoff
 
-The detector only sees numbers. It doesn’t know which sensor is actually broken, and a working sensor can have an odd reading. So the cutoff is a trade:
+The detector only sees numbers. It doesn't know which sensor is actually broken, and a working sensor can have an odd reading. So the cutoff is a trade:
 
 - **Small** $$c$$: more faults caught, but more [false alarms](/cheat-sheet/#term-false-positive) on working sensors.
 - **Large** $$c$$: fewer false alarms, but more [missed faults](/cheat-sheet/#term-false-negative).
@@ -115,4 +115,4 @@ Would 5°C work if a missed fault could shut down the whole test later? A useful
 
 <!-- step: Hints -->
 
-Measure how far the reading is from average, in either direction. Then compare the detector’s flag with the test notes.
+Measure how far the reading is from average, in either direction. Then compare the detector's flag with the test notes.

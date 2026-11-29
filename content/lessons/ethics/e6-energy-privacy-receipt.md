@@ -16,8 +16,8 @@ predictChoices:
   - label: "About the same"
     reply: "Watch the scale under the lines: each gridline is 10 times the one before."
 takeaway:
-  howItWorks: "A text model takes one pass for each new token, a video model refines a whole clip over many passes, and chats used for training become examples a model learns from."
-  so: "Before you generate, ask whether you need it, and before you paste, check which account you're signed in with and what it keeps."
+  howItWorks: "A text model runs once per new token. A video model refines a clip over many passes. If a provider trains on chats, those chats become training examples."
+  so: "Generate only what you need. Before you paste, check which account you're using and what the provider keeps."
   sources: [luccioni-2024-power-hungry, delavande-2025-video-energy, gemini-apps-privacy-hub, openai-data-controls]
 because: [next-token-probability, learning-from-data]
 figure:
@@ -50,7 +50,7 @@ checks:
         - "Generate only the pictures you can't find or make another way"
         - "Use photos and drawings you have the rights to, and no generated pictures"
       newEvidence: "The 2024 study ran open image models on one cloud GPU: about 2.9 Wh per image on average, and 11.49 Wh for the least efficient model. Google's published per-prompt figure covers text prompts only, so it says nothing about pictures."
-    explanation: "Weigh what the pictures add to the talk against a cost that's small for one picture but has no published number for the tool you'd use. Ask whether anyone can check the number, and whether the audience should know which pictures were generated."
+    explanation: "Does the talk need the pictures? The energy cost of one picture is small, but the tool you'd use hasn't published a figure. Ask who can verify an estimate and whether to tell the audience which pictures came from AI."
     sources: [luccioni-2024-power-hungry, elsworth-2025-gemini-energy]
     outcome: "There's no ruling to look up here, only evidence. In the 2024 study, image generation used the most energy of the ten tasks measured, on average over 60 times more than text generation. The researchers say their study is not representative of all deployment contexts."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -65,7 +65,7 @@ checks:
         - "My school account, under the school's terms"
         - "No AI tool: ask a teacher or classmate"
       newEvidence: "With History off, a personal Gemini account still keeps chats for about two months, and a chat a reviewer saw for up to three years. Gemini for Education says school data isn't reviewed by people or used for training, but your school's admins set how long chats are kept."
-    explanation: "Think about who could read the essay, how long it's kept, who decides that, and whether the family members in it agreed to have their story shared."
+    explanation: "Check who can read the essay and who sets how long the provider keeps it. Did the family members in the essay agree to share their story?"
     sources: [gemini-apps-privacy-hub, gemini-for-education, workspace-gemini-privacy-hub, openai-data-controls, openai-temporary-chat]
     outcome: "What the pages said on Nov. 24, 2026: ChatGPT uses Free accounts' chats for training by default and lets you turn that off, and doesn't train on Edu workspaces by default. Google says Gemini for Education data isn't human reviewed or used to train AI models. Google's Gemini privacy page and OpenAI's data controls page had each been updated within the day before."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -76,7 +76,7 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: Two costs you can't see -->
 
-Online AI services can run in data centers.[@luccioni-2024-power-hungry] Whoever runs your account sets the rules for storing your chats. The receipt lists energy and privacy details, with a source and a date on each line.
+Online AI services can run in data centers.[@luccioni-2024-power-hungry] The company or school that runs your account sets rules for storing chats. Check the energy and privacy figures and when we found them.
 
 <!-- step: Read the receipt -->
 

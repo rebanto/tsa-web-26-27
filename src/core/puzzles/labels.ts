@@ -11,7 +11,7 @@ export const PUZZLE_LABELS: Record<PuzzleType, { name: string; action: string; h
   "context-budget": { name: "Context budget", action: "Work out what still fits in the window.", how: "Add up what is in the conversation and work out which parts still fit in the window." },
   "token-lab": { name: "Token logic", action: "Reason through how the tokenizer splits text.", how: "Think about how the tokenizer cuts the text into pieces, then count or compare the pieces." },
   "data-audit": { name: "Data audit", action: "Check what the data or scores can tell you.", how: "Check what the numbers actually measure before deciding what they show." },
-  "privacy-triage": { name: "Privacy triage", action: "Decide what stays out of a prompt.", how: "For each detail, ask whether the task really needs it. If it doesn’t, it stays out." },
+  "privacy-triage": { name: "Privacy triage", action: "Decide what stays out of a prompt.", how: "Leave out any detail the task doesn't need." },
   "trace-steps": { name: "Trace the steps", action: "Follow an algorithm on a small example.", how: "Work it out by hand: take the numbers in the case notes and do one step at a time. Scratch paper helps." },
   prediction: { name: "Prediction (retired)", action: "Retired family." },
   debugging: { name: "Debugging (retired)", action: "Retired family." },

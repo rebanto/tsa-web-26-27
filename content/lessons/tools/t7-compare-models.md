@@ -7,8 +7,8 @@ status: shipped
 because: [tokens, context-window]
 terms: [Token, Context window]
 takeaway:
-  howItWorks: "A benchmark measures performance on a set of tasks, while price, speed and context measure different parts of using a model."
-  so: "Pick the measure that matters for your task, then test the model on examples like your own."
+  howItWorks: "A benchmark tests a model on a set of tasks. Price, speed and context tell you how much it costs, how long it takes and how much input it can use."
+  so: "Choose the measure that fits your task. Then test the model on examples like yours."
   sources: [openai-gpt5-developer-evaluations, aa-api-performance]
 figure:
   number: "4.81"
@@ -31,7 +31,7 @@ checks:
         - A count of how many paragraphs it writes
         - Summaries of handbook sections checked against the originals
       answer: 2
-    explanation: "Test what you plan to use. A science score measures those questions, and paragraph count tells you length. Neither checks the summary against the handbook."
+    explanation: "Compare the summary with the handbook. The science score covers the benchmark's questions. Paragraph count tells you the length."
     sources: [openai-gpt5-developer-evaluations]
   - id: t7-check-context
     type: multiple-choice
@@ -42,14 +42,14 @@ checks:
         - Price per million output tokens
         - Time to first answer token
       answer: 0
-    explanation: "The window limits the tokens a model can use at once. Price tells you what the output costs. Time to first answer token tells you how long you wait for the answer to start."
+    explanation: "The context window caps how many tokens the model can use at once. Output price tells you what the reply costs. Time to first answer token tells you when the reply starts."
     sources: [aa-gpt41-snapshot, aa-api-performance]
 sources: [aa-gpt5-mini-snapshot, aa-gpt5-nano-snapshot, aa-gpt41-snapshot, aa-gpt41-mini-snapshot, aa-api-performance, openai-gpt5-developer-evaluations]
 ---
 
 <!-- step: Choose what matters -->
 
-You want a quick reply while you work. A classmate needs to fit a long transcript into one request.
+You want a quick reply. A classmate needs to fit a long transcript into one request. Would you choose the same model?
 
 Open the comparison and switch from **Speed** to **Context**. Notice how the same rows move.
 

@@ -28,7 +28,7 @@ const recIds = [...new Set(Object.values(pool).flat().flatMap((round) => [
 const recordings = recIds.map(get);
 const counts = Object.fromEntries(Object.entries(pool).map(([kind, rounds]) => [kind, rounds.length]));
 ---
-<Base title="Judge vs. Judge" description="A two-minute pass-and-play game for two people on one phone: predict what a real recorded AI model did. Or play solo against the odds."
+<Base title="Judge vs. Judge" description="Predict what a real AI model did. Play alone or share a phone with a friend for a two-minute game."
   runningHead={{ full: "Arena · Judge vs. Judge", short: "Judge vs. Judge" }}>
   <BenchPage title="Judge vs. Judge" lead="Two players, one phone, about two minutes. Guess what a real AI model did, then see the recording."
     back={{ href: "/arena/", label: "Arena" }}>

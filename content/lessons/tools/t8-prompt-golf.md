@@ -8,7 +8,7 @@ because: [next-token-probability]
 terms: [Token]
 takeaway:
   howItWorks: "Your instructions are part of the text the model uses to predict each next token."
-  so: "Keep the words that state what success looks like, then check whether the reply delivers it."
+  so: "Keep the instructions the model needs. Check whether the reply follows them."
   sources: [transformers-text-generation-4573]
 figure:
   number: "4.82"
@@ -33,7 +33,7 @@ checks:
         - Put my value for x into the original equation and show both sides.
         - Show the first step for solving this equation.
       answer: 1
-    explanation: "The second prompt asks for evidence that the solution works. The first gives a value, and the third starts solving. Both can miss the check."
+    explanation: "The second prompt asks for a check that the solution works. The first asks for a value and the third asks to start solving. Either can produce a reply without a check."
     sources: [openstax-elementary-algebra-2e]
   - id: t8-check-context
     type: multiple-choice
@@ -44,14 +44,14 @@ checks:
         - The model always chooses paragraphs for short prompts.
         - The new text gives the model less guidance about format.
       answer: 2
-    explanation: "The prompt changes the context for predicting text. Its length doesn't set a format, and editing it doesn't retrain the model."
+    explanation: "Editing the prompt changes the text the model uses to predict its reply. The number of characters doesn't set the format. The model's training stays the same."
     sources: [transformers-text-generation-4573]
 sources: [qwen25-7b-instruct, transformers-text-generation-4573, openstax-elementary-algebra-2e]
 ---
 
 <!-- step: Play two rounds -->
 
-In golf, a low score wins. Here every character in a prompt is a stroke, including spaces.
+Every character in a prompt is one stroke, including spaces. The shortest prompt that meets the goal wins.
 
 Choose the shortest prompt whose saved reply does the job. The goal changes between rounds, even though the equation stays the same.
 
@@ -61,6 +61,6 @@ Start by looking for the steps to find the answer. Then look for a reply that al
 
 <!-- step: Keep what the task needs -->
 
-In [Prompts & studying with AI](/tools/t2-prompts-studying/), you saw how the same Qwen model answered different requests. A prompt guides what the model predicts next. A request such as “use a table” gives it information about the shape of the reply.[@transformers-text-generation-4573]
+In [Prompts & studying with AI](/tools/t2-prompts-studying/), you saw how the same Qwen model answered different requests. A prompt guides what the model predicts next. A request such as "use a table" gives it information about the shape of the reply.[@transformers-text-generation-4573]
 
 When you cut words, check whether you kept the task, any limits and the format you need. These scores come from one saved reply per prompt. For your own work, read the reply and check it against your goal.

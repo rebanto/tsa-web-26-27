@@ -13,8 +13,8 @@ predictChoices:
   - label: An algebra solver
     reply: Look at the solver's row and see what kind of answer you can check.
 takeaway:
-  howItWorks: "A chat model generates text from learned patterns, a cited answer brings in source material, and an algebra solver applies math procedures."
-  so: "Decide whether you need to check the wording, a source or the math, then pick a tool that lets you check it, or do the work yourself."
+  howItWorks: "A chat model generates text. Search with citations gives you sources you can open. An algebra solver applies math rules."
+  so: "Decide what you need to check before you pick a tool. Some assignments call for doing the work yourself."
   sources: [tool-chatgpt-2026, tool-perplexity-2026, wolfram-algebra-examples]
 because: [rules-vs-learned]
 figure:
@@ -92,7 +92,7 @@ checks:
         - "ChatGPT with only the topic name"
         - "Use no AI"
       answer: 0
-    explanation: "Gemini Notebook can use the packet as a source and link you to the passages behind its answers. ChatGPT with only the topic name has nothing from your packet to check against, and Wolfram|Alpha is built for math."
+    explanation: "Gemini Notebook can use the packet and link to the passages it used. ChatGPT can't check the packet if you give it only the topic. Wolfram|Alpha is for math."
     sources: [tool-notebooklm-2026]
   - id: t1-check-none
     type: multiple-choice
@@ -104,7 +104,7 @@ checks:
         - "Ask an AI search tool to find sample reflections"
         - "Use no AI"
       answer: 2
-    explanation: "The teacher's rule comes first. A chatbot draft and AI-found sample reflections would both break it. Reading the chapter and writing the reflection yourself follows the rule and shows what you noticed."
+    explanation: "The teacher's rule rules out AI drafts and examples found by AI. Read the chapter and write the reflection yourself to show what you noticed."
     sources: [bloomfield-hills-ai-guidance]
   - id: t1-check-algebra
     type: multiple-choice
@@ -117,7 +117,7 @@ checks:
         - "Claude"
         - "Gemini Notebook"
       answer: 1
-    explanation: "Wolfram|Alpha uses math procedures to solve equations, so you can compare its result with the value you found by hand. The other tools search or generate text."
+    explanation: "Wolfram|Alpha solves equations with math rules. Compare its result with the value you found by hand. The other tools search or generate text."
     sources: [wolfram-algebra-examples]
 sources:
   - tool-notebooklm-2026
@@ -145,7 +145,7 @@ terms: ["Rule-based system"]
 
 <!-- step: Pick what to check -->
 
-You have ten minutes before class. Do you need practice questions, a page you can cite, or a way to check *x*? Decide what you'll check before choosing a tool.
+You have ten minutes before class. Pick a tool for your task and decide how you'll check what it gives you.
 
 <!-- step: Compare the tools -->
 

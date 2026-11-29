@@ -35,16 +35,16 @@ export const LEARN_PLACES: Place[] = [
 
 /** After Courses in the header: explore, then play. */
 export const PLAY_PLACES: Place[] = [
-  { href: "/labs/", label: "Labs", line: "Explore bigger mechanisms" },
-  { href: "/arena/", label: "Arena", also: ["/play/", "/puzzles/", "/practice/"], line: "Quick games, alone or head to head" },
+  { href: "/labs/", label: "Labs", line: "Try experiments and compare AI models" },
+  { href: "/arena/", label: "Arena", also: ["/play/", "/puzzles/", "/practice/"], line: "Play quick games alone or with a friend" },
 ];
 
 /** Study aid, right after the games in the header. */
-export const STUDY_PLACE: Place = { href: "/cheat-sheet/", label: "Cheat sheet", line: "Every takeaway and term, searchable" };
+export const STUDY_PLACE: Place = { href: "/cheat-sheet/", label: "Cheat sheet", line: "Search lesson takeaways and the glossary" };
 
 /** About the site, at the header's right edge. */
 export const SITE_PLACES: Place[] = [
-  { href: "/philosophy/", label: "Philosophy", line: "Why the site teaches this way, and who made it" },
+  { href: "/philosophy/", label: "Philosophy", line: "How we teach and who made the site" },
   { href: "/tsa/", label: "TSA documentation", also: ["/references/"], line: "Event paperwork, references and work log" },
 ];
 

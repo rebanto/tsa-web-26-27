@@ -25,8 +25,8 @@ const LABS = [
   { path: "/labs/models/", title: "Model Explorer", text: `${MODELS.length} current AI models on score, price, speed and context. Pick one for your task.`, art: "models" },
   { path: "/labs/ai-x/", title: "AI + X", text: "AI in other fields, led by a life sciences deep dive with real AlphaFold proteins.", art: "proteins" },
   { path: "/labs/careers/", title: "Careers", text: `${CAREERS.length} jobs AI is changing, with BLS pay, outlook and how to start.`, art: "careers" },
-  { path: "/labs/transformer/", title: "Transformer Explorer", text: "Follow a real prompt from tokens through attention to the next word.", art: "attention" },
-  { path: "/labs/gradient/", title: "Gradient landscape", text: "Roll down a 3D loss surface and change how a model learns.", art: "contours" },
+  { path: "/labs/transformer/", title: "Transformer Explorer", text: "See how GPT-2 uses attention to predict the next token.", art: "attention" },
+  { path: "/labs/gradient/", title: "Gradient landscape", text: "Change the step size and see how the loss changes.", art: "contours" },
   { path: "/labs/brain/", title: "Second brain", text: "Explore the links between lessons, concepts and sources.", art: "graph" },
 ].filter((l) => exists(l.path));
 
@@ -67,12 +67,12 @@ const graphEdges = [
   [4, 6], [5, 6], [5, 7], [5, 8], [6, 8], [7, 8], [7, 10], [8, 9], [8, 10],
 ] as const;
 ---
-<Base title="Labs" description="Interactive labs: compare AI models, explore AI in the life sciences and other fields, and see careers AI is changing."
+<Base title="Labs" description="Compare AI models and try interactive demos. See how people use AI at work."
   runningHead={{ full: "Labs · Interactive explorers", short: "Labs" }}>
   <div data-ui class="flex flex-col gap-10 sm:gap-14">
     <header class="flex flex-col gap-3">
       <h1 class={textClass.pageTitle}>Labs</h1>
-      <p class={textClass.lead}>Bigger explorers built on real data. Every number is dated and links to its source.</p>
+      <p class={textClass.lead}>Try a demo or compare real data. The data includes dates and source links.</p>
     </header>
 
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

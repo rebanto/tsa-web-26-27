@@ -25,13 +25,13 @@ const priciest = Math.max(...MODELS.map((m) => m.input));
 const groups = [...new Set(BENCHMARKS.map((b) => b.group))];
 const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
 ---
-<Base title="Model Explorer" description="Compare 16 current AI models on test score, price, speed and context, from a dated Artificial Analysis snapshot."
+<Base title="Model Explorer" description="Compare test scores, prices, speeds and context lengths for 16 AI models. The data comes from the Nov 27, 2026, Artificial Analysis snapshot."
   runningHead={{ full: "Labs · Model Explorer", short: "Model Explorer" }}>
   <div data-ui class="flex flex-col gap-12 sm:gap-16">
     <header class="flex flex-col gap-4">
       <a href="/labs/" class="text-sm font-semibold text-muted-foreground no-underline hover:text-foreground">Labs</a>
       <h1 class={textClass.pageTitle}>Model Explorer</h1>
-      <p class={textClass.lead}>Which AI model should you use? Compare {MODELS.length} current models on score, price, speed and context. Then pick for your task.</p>
+      <p class={textClass.lead}>Compare test scores, prices, speeds and context lengths for {MODELS.length} AI models.</p>
       <p class={textClass.meta}>Artificial Analysis snapshot from <time datetime={CHECKED_ON}>Nov 27, 2026</time>. The linked pages show live measurements, which can differ from this snapshot.</p>
     </header>
 
@@ -40,7 +40,7 @@ const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
         <div class={tile}><dt class={textClass.statLabel}>Models</dt><dd class={textClass.stat}>{MODELS.length}</dd></div>
         <div class={tile}><dt class={textClass.statLabel}>Open weights</dt><dd class={textClass.stat}>{open}</dd></div>
         <div class={tile}><dt class={textClass.statLabel}>Top score · {best.name}</dt><dd class={textClass.stat}>{top(best).index}</dd></div>
-        <div class={tile}><dt class={textClass.statLabel}>Input price range</dt><dd class={textClass.stat}>{money(cheapest)}–{money(priciest)}</dd></div>
+        <div class={tile}><dt class={textClass.statLabel}>Input price range</dt><dd class={textClass.stat}>{money(cheapest)} to {money(priciest)}</dd></div>
       </dl>
     </section>
 
@@ -58,7 +58,7 @@ const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
         <p class="text-base text-foreground">
           The score is the Artificial Analysis Intelligence Index {INDEX_VERSION}. It averages nine tests in four equal groups. It is mostly text and English. Images, speech and other languages are tested separately.<Cite refs={refs} id="aa-intelligence-methodology" />
         </p>
-        <p class="text-base text-foreground">A test is a fixed set of tasks. It tells you how a model did on those tasks, not on yours.</p>
+        <p class="text-base text-foreground">A test score tells you how the model did on that set of tasks. Try the model on your own work before choosing it.</p>
       </div>
       <div class="flex flex-col gap-6">
         {groups.map((g) => (
@@ -69,7 +69,7 @@ const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
                 <li class="grid gap-1 border-b border-border py-3 text-sm sm:grid-cols-[12rem_1fr_1fr] sm:gap-4">
                   <span class="font-semibold text-foreground">{b.name} <span class="font-normal tabular-nums text-muted-foreground">{b.weight}%</span></span>
                   <span class="text-foreground"><span class="text-muted-foreground">Measures: </span>{b.does}</span>
-                  <span class="text-foreground"><span class="text-muted-foreground">Doesn’t show: </span>{b.not}</span>
+                  <span class="text-foreground"><span class="text-muted-foreground">Limit: </span>{b.not}</span>
                 </li>
               ))}
             </ul>
@@ -80,8 +80,8 @@ const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
 
     <section class="flex flex-col gap-4" aria-labelledby="mx-table-title">
       <div class="flex flex-col gap-1">
-        <h2 id="mx-table-title" class={textClass.block}>All the numbers</h2>
-        <p class={textClass.meta}>Each model at its highest-scoring setting. Prices are US dollars per 1M tokens on the maker’s own API; other providers can charge differently.</p>
+        <h2 id="mx-table-title" class={textClass.block}>Model comparison table</h2>
+        <p class={textClass.meta}>The table uses each model's highest-scoring setting. Prices are in US dollars per million tokens on the maker's own API. Other providers may charge different prices.</p>
       </div>
       <div class="overflow-x-auto rounded-xl bg-card shadow-card">
         <table class="w-full text-xs sm:text-sm">
@@ -119,10 +119,10 @@ const tile = "flex flex-col gap-1 rounded-lg bg-muted p-4";
     </section>
 
     <section class="flex max-w-[42rem] flex-col gap-3" aria-labelledby="mx-read-title">
-      <h2 id="mx-read-title" class={textClass.block}>Read it like a scientist</h2>
+      <h2 id="mx-read-title" class={textClass.block}>How to read the results</h2>
       <ul class="flex list-disc flex-col gap-2 pl-5 text-base text-foreground">
         <li>The top open-weights model, {bestOpen.name}, scores {top(bestOpen).index}. The top closed model scores {top(best).index}.</li>
-        <li>“Minutes per task” is estimated from output length and speed across the tests. “First token” is the wait before the answer starts, including thinking time.<Cite refs={refs} id="aa-api-performance" /></li>
+        <li>Artificial Analysis estimates "Minutes per task" using output length and speed across the tests. "First token" is the time until the answer starts, including thinking time.<Cite refs={refs} id="aa-api-performance" /></li>
         <li>Artificial Analysis says the index may not apply directly to every use case.<Cite refs={refs} id="aa-intelligence-methodology" /> Test your pick on three examples of your own work.</li>
       </ul>
     </section>

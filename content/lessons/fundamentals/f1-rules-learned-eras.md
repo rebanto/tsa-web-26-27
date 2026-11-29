@@ -13,8 +13,8 @@ predictChoices:
   - label: "It depends on what I type"
     reply: "Change the ending first, then change the opening. See which change matters."
 takeaway:
-  howItWorks: "ELIZA fills in templates, our Markov model counts word pairs, and the recorded Transformer uses learned patterns to predict the next token."
-  so: "When a reply sounds thoughtful, ask what produced it and what evidence you can check."
+  howItWorks: "ELIZA fills in templates. The Markov model counts word pairs. The Transformer predicts the next token using patterns it learned during training."
+  so: "Ask how the model made the reply. Check any claims that matter against a source."
   sources: [weizenbaum-1966, weizenbaum-1976, jurafsky-martin-slp, qwen25-1-5b-instruct]
 mechanisms: [rules-vs-learned]
 figure:
@@ -50,7 +50,7 @@ checks:
         - "A bigram Markov chain"
         - "A trained neural language model"
       answer: 0
-    explanation: "Our demo matches 'I am' and inserts 'tired' into a template. Weizenbaum's ELIZA also used rules to take sentences apart and put replies together."
+    explanation: "Our demo matches 'I am' and puts 'tired' into a template. Weizenbaum's ELIZA also used rules to take a sentence apart and assemble a reply."
     sources: [weizenbaum-1966]
   - id: f1-check-sort
     type: sort
@@ -69,27 +69,27 @@ checks:
           bin: 0
         - label: "Keyboard predictor trained on sample sentences"
           bin: 1
-    explanation: "The calculator and the ELIZA script follow instructions a person wrote. The spam filter and the keyboard predictor learned from examples, so different examples would change what they flag or suggest."
+    explanation: "The calculator and ELIZA follow written rules. Train the spam filter or keyboard predictor on different examples and its predictions can change."
     sources: [weizenbaum-1966, jurafsky-martin-slp]
 sources: [weizenbaum-1966, weizenbaum-1976, carroll-1865, jurafsky-martin-slp, qwen25-1-5b-instruct]
 terms: ["Rule-based system", "Machine learning", "ELIZA effect", "Markov chain"]
 ---
 
-Compare 3 ways a computer can write a reply. Try written rules, counted word pairs, and a model trained on text.
+Try three ways a computer can write a reply. Compare what changes each reply.
 
 <!-- step: Follow three kinds of reply -->
 
 ### Three ways to write a reply
 
-Every chatbot answers the same question: given the text so far, what comes next? Over time, computer scientists have answered it in three very different ways. This lesson lets you run all three side by side.
+These demos use three different methods to choose what text comes next.
 
-**1. Written rules.** A programmer writes patterns by hand. Joseph Weizenbaum’s ELIZA (1966) looked for key words, broke the sentence apart and slotted the pieces into a template. [@weizenbaum-1966] A rule might look like this:
+**1. Written rules.** A programmer writes patterns by hand. Joseph Weizenbaum's ELIZA (1966) looked for key words, broke the sentence apart and slotted the pieces into a template. [@weizenbaum-1966] A rule might look like this:
 
 $$
 \text{“I am } X\text{”} \;\longrightarrow\; \text{“Why do you say you are } X\text{?”}
 $$
 
-> **Example.** “I am cold” matches the rule with $$X = \text{cold}$$, so the reply is “Why do you say you are cold?” The program never knows what *cold* means. It copies the word.
+> **Example.** "I am cold" matches the rule with $$X = \text{cold}$$, so the reply is "Why do you say you are cold?" The program never knows what *cold* means. It copies the word.
 
 **2. Counted word pairs.** Instead of writing rules, count. Read a pile of example text and, for each word, tally which word came right after it. The chance of the next word is its share of those tallies: [@jurafsky-martin-slp]
 
@@ -101,13 +101,13 @@ $$
 
 This is called a **bigram** model. It only ever looks one word back, so it loses track of the sentence fast.
 
-**3. Learned patterns.** A modern language model also predicts the next piece of text, but it doesn’t store a table of counts. It stores millions or billions of numbers, called **weights**, tuned on huge amounts of text. For every possible next piece, called a token, it computes a score, then turns the scores into chances. [@jurafsky-martin-slp]
+**3. Learned patterns.** A modern language model also predicts the next piece of text, but it doesn't store a table of counts. It stores millions or billions of numbers, called **weights**, tuned on huge amounts of text. For every possible next piece, called a token, it computes a score, then turns the scores into chances. [@jurafsky-martin-slp]
 
 $$
 P(\text{next token} \mid \text{all the text so far})
 $$
 
-Notice what changed: the condition is now *all the text so far*, not just the last word. That is why a trained model can stay on topic for paragraphs while the counter drifts.
+The trained model can use all the text in its input. That helps it stay on topic for paragraphs. The bigram model uses only the last word.
 
 ### What stays the same
 
@@ -117,22 +117,22 @@ None of the three checks whether a reply is true. The rule copies words, the cou
 
 <!-- step: Written rules -->
 
-Joseph Weizenbaum’s ELIZA broke sentences apart and used written rules to put replies together. Our demo turns “I feel” statements into questions. [@weizenbaum-1966]
+Joseph Weizenbaum's ELIZA broke sentences apart and used written rules to put replies together. Our demo turns "I feel" statements into questions. [@weizenbaum-1966]
 
-Weizenbaum recalled that his secretary asked him to leave after a few exchanges with ELIZA. The [ELIZA effect](/cheat-sheet/#term-eliza-effect) is our tendency to read understanding into a computer’s words. [@weizenbaum-1976]
+Weizenbaum recalled that his secretary asked him to leave after a few exchanges with ELIZA. The [ELIZA effect](/cheat-sheet/#term-eliza-effect) is our tendency to read understanding into a computer's words. [@weizenbaum-1976]
 
 <!-- step: Counted word pairs -->
 
-In the opening paragraph of [*Alice’s Adventures in Wonderland*](/references/#carroll-1865), “sister” follows “her” twice. A [Markov chain](/cheat-sheet/#term-markov-chain) looks up what could follow the current word. Swap the paragraph to change the counts. [@jurafsky-martin-slp]
+In the opening paragraph of [*Alice's Adventures in Wonderland*](/references/#carroll-1865), "sister" follows "her" twice. A [Markov chain](/cheat-sheet/#term-markov-chain) looks up what could follow the current word. Swap the paragraph to change the counts. [@jurafsky-martin-slp]
 
 <!-- step: Learned patterns -->
 
-Today’s chatbots use a neural network called a Transformer. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct).
+Today's chatbots use a neural network called a Transformer. Our recording comes from [Qwen](/references/#qwen25-1-5b-instruct).
 
-In machine learning, training text shapes the model’s numbers. It uses more of the text so far to predict a token, a word, word part, or punctuation mark. [@jurafsky-martin-slp]
+In machine learning, training text shapes the model's numbers. It uses more of the text so far to predict a token, a word, word part, or punctuation mark. [@jurafsky-martin-slp]
 
 Guess the next token, then reveal the chances and step through the reply.
 
 <!-- step: Swap the examples -->
 
-Edit ELIZA’s reply rule. Give the chain the next paragraph of *Alice*. Compare which replies and counts change. [@jurafsky-martin-slp]
+Edit ELIZA's reply rule. Give the chain the next paragraph of *Alice*. Compare which replies and counts change. [@jurafsky-martin-slp]

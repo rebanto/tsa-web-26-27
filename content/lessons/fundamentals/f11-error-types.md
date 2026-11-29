@@ -3,7 +3,7 @@
 id: f11-error-types
 section: fundamentals
 order: 11
-title: "Accuracy & error types: what one score hides"
+title: "What accuracy leaves out"
 status: shipped
 predict: "A clickbait filter got 22 of 24 headlines right: 92%. How will it score on headlines it hasn't seen?"
 predictChoices:
@@ -14,8 +14,8 @@ predictChoices:
   - label: "Higher"
     reply: "See whether the new headlines are easier for the filter."
 takeaway:
-  howItWorks: "At a cutoff, each score becomes a call that lands in one of four boxes (caught, missed, false alarm or correctly passed), and accuracy adds up only two of them, hiding the misses and false alarms."
-  so: "Before you trust an accuracy number, ask which mistakes it makes, how rare the thing it looks for is, and whether the test examples were truly new."
+  howItWorks: "A cutoff turns each score into a yes or no prediction. Accuracy counts all the right predictions together, so it doesn't tell you how many mistakes were misses or false alarms."
+  so: "Check how rare the target is and which errors the model makes. Use test examples the model hasn't seen."
   sources: [google-mlcc-accuracy, google-mlcc-thresholds]
 mechanisms: [error-types]
 because: [learning-from-data]
@@ -27,19 +27,19 @@ figure:
   component: F11ErrorTypes
   demo: true
   howItWorks:
-    summary: "This starts with Lesson 2’s classifier, trained in your browser on the same 24 sample headlines. The name leak trains a second version with one extra input."
+    summary: "This starts with Lesson 2's classifier, trained in your browser on the same 24 sample headlines. The name leak trains a second version with one extra input."
     blocks:
-      - text: "The model is the straight fence from Lesson 2: a logistic regression on two measurements (ALL-CAPS share and “!” count), with weights learned by gradient descent from zero. F11 imports Lesson 2’s train function and headlines (src/figures/classifier.ts, src/figures/f2-sample-headlines.ts). It doesn’t copy them."
+      - text: "The model is the straight fence from Lesson 2: a logistic regression on two measurements (ALL-CAPS share and \"!\" count), with weights learned by gradient descent from zero. F11 imports Lesson 2's train function and headlines (src/figures/classifier.ts, src/figures/f2-sample-headlines.ts). It doesn't copy them."
       - code: "score = floor(100 × p)\nflag = (score ≥ cutoff)"
         lang: text
-        caption: "Here p is the model’s estimate before rounding. Rounding down keeps the call in line with the number on screen. At a cutoff of 50 this is Lesson 2’s rule (p ≥ 0.5)."
+        caption: "Here p is the model's estimate before rounding. Rounding down keeps the call in line with the number on screen. At a cutoff of 50 this is Lesson 2's rule (p ≥ 0.5)."
       - text: "The four boxes count the 56 held-back headlines. Caught: clickbait the model flagged. Missed: clickbait it let through (a false negative). False alarm: a normal headline it flagged (a false positive). Passed: a normal headline it let through. Accuracy is caught plus passed, divided by all 56."
-      - text: "Rare clickbait keeps all 28 held-back normal headlines and the first 28, 14, 7, 3 or 1 held-back clickbait headlines in the order they appear in the file. “Always say normal” flags nothing, so it is right on every normal headline and wrong on every clickbait one."
+      - text: "Rare clickbait keeps all 28 held-back normal headlines and the first 28, 14, 7, 3 or 1 held-back clickbait headlines in the order they appear in the file. \"Always say normal\" flags nothing, so it is right on every normal headline and wrong on every clickbait one."
       - code: "name input = 1 for c… or tc…\nname input = 0 otherwise"
         lang: text
-        caption: "The model keeps the two text inputs and gets one more from the name. It trains with Lesson 2’s gradient descent (fitWeights), with the same learning rate and number of steps."
-      - text: "Mix in training headlines adds Lesson 2’s 24 training headlines to the 56 held-back ones, so the test has 80. The demo computes its scores in your browser. The tests in tests/f11-error-types.test.ts check those scores."
-      - text: "All headlines in the demo are samples from Lesson 2. In a separate run on the Webis-Clickbait-17 corpus, the two text measurements gave Lesson 2’s classifier the same held-back accuracy as always guessing normal."
+        caption: "The model keeps the two text inputs and gets one more from the name. It trains with Lesson 2's gradient descent (fitWeights), with the same learning rate and number of steps."
+      - text: "Mix in training headlines adds Lesson 2's 24 training headlines to the 56 held-back ones, so the test has 80. The demo computes its scores in your browser. The tests in tests/f11-error-types.test.ts check those scores."
+      - text: "All headlines in the demo are samples from Lesson 2. In a separate run on the Webis-Clickbait-17 corpus, the two text measurements gave Lesson 2's classifier the same held-back accuracy as always guessing normal."
   config: {}
 checks:
   - id: f11-check-cost
@@ -47,11 +47,11 @@ checks:
     prompt: "A lost-and-found app scans photos for your lost phone. It shows you only the photos it flags, and you have time to check them all. Which mistake is worse for finding your phone?"
     payload:
       options:
-        - "A false alarm: it flags a photo that isn’t your phone"
+        - "A false alarm: it flags a photo that isn't your phone"
         - "A miss: it skips a photo that is your phone"
         - "Both. Either mistake is equally likely to keep you from finding your phone"
       answer: 1
-    explanation: "You check every flag, so a false alarm costs you one look. A miss means you never see the photo of your phone. It’s like Tag it: a low cutoff catches more and accepts more false alarms."
+    explanation: "A false alarm costs you one look because you check every flag. A miss means you never see the photo of your phone. As in Tag it, a low cutoff catches more photos and produces more false alarms."
     sources: [google-mlcc-accuracy]
   - id: f11-check-leak
     type: multiple-choice
@@ -62,13 +62,13 @@ checks:
         - "Measure accuracy on a test made up only of photos it never saw"
         - "Shuffle the same 100 photos and run the test again"
       answer: 1
-    explanation: "Photos it trained on aren’t new to it, so they push the score toward its training score. In Spot the leak, mixing in 24 training headlines raised 59% to 69%. Only examples kept out of training show how it does on new ones."
+    explanation: "Training examples make it easier for the model to score well. In Spot the leak, adding 24 training headlines raised the score from 59% to 69%. Keep training examples out of the test to measure performance on new ones."
     sources: [google-mlcc-datasets, sklearn-cross-validation]
 sources: [google-mlcc-thresholds, google-mlcc-accuracy, google-mlcc-datasets, sklearn-cross-validation, sklearn-pitfalls, webis-clickbait-17]
 terms: [Classifier, False positive, False negative, Data leakage]
 ---
 
-Lesson 2’s clickbait filter flags headlines with scores of 50 or more. It got 22 of 24 training headlines right. Test it on 56 new ones.
+The clickbait filter in Lesson 2 flags scores of 50 or more. It got 22 of 24 training headlines right. Test it on 56 new headlines.
 
 <!-- step: Compare two mistakes -->
 
@@ -96,7 +96,7 @@ $$
 \text{accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
 $$
 
-It adds both mistakes into one pile, so it can’t tell you which kind the model makes. Two more scores split them apart: [@google-mlcc-accuracy]
+It adds both mistakes into one pile, so it can't tell you which kind the model makes. Two more scores split them apart: [@google-mlcc-accuracy]
 
 $$
 \text{precision} = \frac{TP}{TP + FP} \qquad\qquad \text{recall} = \frac{TP}{TP + FN}
@@ -114,7 +114,7 @@ Precision asks: *of the ones I flagged, how many deserved it?* Recall asks: *of 
 
 The filter gives each headline a score and flags it when the score passes a **cutoff**. Lower the cutoff and it flags more: fewer misses, more false alarms. Raise it and the reverse happens. No cutoff makes both mistakes vanish, so choosing one means choosing which mistake you can live with. [@google-mlcc-thresholds]
 
-### Test on data the model hasn’t seen
+### Test on data the model hasn't seen
 
 A score only means something if it is measured on **new** examples. A model can do well on the headlines it was trained on and worse on fresh ones, and any leak of test examples into training makes the score look better than it is. [@google-mlcc-datasets] [@sklearn-pitfalls]
 

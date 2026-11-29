@@ -15,36 +15,36 @@ const challenge = source("tsa-webmaster-challenge");
 
 /** How every lesson works, one beat per part color. */
 const beats = [
-  { section: "fundamentals", word: "See it.", text: "A real mechanism runs in your browser. Model replies are saved recordings, never a live AI." },
-  { section: "tools", word: "Try it.", text: "Guess first, then poke the demo. Every question checks something the lesson just showed you." },
-  { section: "ethics", word: "Judge it.", text: "A mechanism shows what happened. Whether it was right is your call." },
+  { section: "fundamentals", word: "See it.", text: "Demos run calculations in your browser. We show saved replies from real models." },
+  { section: "tools", word: "Try it.", text: "Make a guess, then try the demo. The questions cover what you just tried." },
+  { section: "ethics", word: "Judge it.", text: "Look at what the system did and decide whether it was the right choice." },
 ] as const;
 
 ---
 
-<Base title="Philosophy" description={`Why ${SITE.name} teaches AI the way it does, and who made it.`} runningHead={{ full: `Philosophy · ${SITE.name}`, short: "Philosophy" }}>
+<Base title="Philosophy" description={`How we teach AI at ${SITE.name} and who made the site.`} runningHead={{ full: `Philosophy · ${SITE.name}`, short: "Philosophy" }}>
   <div data-ui class="flex flex-col gap-20 sm:gap-28">
     <header class="flex max-w-[52rem] flex-col gap-6">
       <h1 class={typeClass.title}>
-        AI isn’t magic.<br /><span class="text-primary">It has parts.</span>
+        How we teach <span class="text-primary">AI</span>
       </h1>
       <p class="max-w-[36rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
-        Every odd thing a chatbot does has a cause you can see. See the cause, and you can predict the next mistake.
+        Try small models to see why they make mistakes and when those mistakes might happen again.
       </p>
     </header>
 
     <section aria-labelledby="how-title" class="flex max-w-[42rem] flex-col gap-5">
       <h2 id="how-title" class={typeClass.heading}>How we want you to learn</h2>
       <p class="text-lg leading-relaxed text-foreground">
-        Most people meet AI as a chat box that answers anything. We wanted the opposite: small models you can open up and poke. Each lesson takes one idea, like a token, a weight or a loss, and puts it in front of you working, so you can change it and watch what happens.
+        A chat box shows you the answer. Our lessons show how a model gets there. Change one setting in a small model and see what happens.
       </p>
       <p class="text-lg leading-relaxed text-muted-foreground">
-        We would rather you guess, get it wrong and see why than memorize a definition. The point isn’t to make you an engineer. It’s to give you a clear enough picture of what’s inside that, the next time an AI sounds sure of itself, <span class="font-semibold text-primary">you know which questions to ask.</span>
+        Make a prediction, then run the demo to check it. When an AI gives you a confident answer, <span class="font-semibold text-primary">you know which questions to ask.</span>
       </p>
     </section>
 
     <section aria-labelledby="beats-title" class="flex flex-col gap-8">
-      <h2 id="beats-title" class={typeClass.heading}>Every lesson, three beats</h2>
+      <h2 id="beats-title" class={typeClass.heading}>What you do in the lessons</h2>
       <ol class="grid gap-8 md:grid-cols-3 md:gap-10">
         {beats.map((b) => (
           <li data-section={b.section} class="flex flex-col gap-3 border-t-4 border-section pt-5">
@@ -59,7 +59,7 @@ const beats = [
       <div class="flex max-w-[42rem] flex-col gap-2">
         <h2 id="team-title" class={typeClass.heading}>Who made it</h2>
         <p class={typeClass.lead}>
-          {TEAM.length} students at {SCHOOL}, for the{" "}
+          {TEAM.length} students at {SCHOOL} built this site for the{" "}
           {challenge?.url ? <a class="link" href={challenge.url}>TSA High School Webmaster event</a> : "TSA High School Webmaster event"}.
         </p>
       </div>

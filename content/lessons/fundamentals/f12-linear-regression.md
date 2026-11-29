@@ -3,7 +3,7 @@
 id: f12-linear-regression
 section: fundamentals
 order: 12
-title: "Linear regression: fit a line"
+title: "Fit a line with linear regression"
 status: shipped
 predict: "The line rises 1 cm per day. If you raise the last dot, will the line get steeper or flatter?"
 predictChoices:
@@ -41,13 +41,13 @@ checks:
     type: multiple-choice
     prompt: "A line predicts 5 cm and the dot is at 3 cm. What does that dot add to the squared error?"
     payload: { options: ["−2 cm²", "2 cm²", "4 cm²"], answer: 2 }
-    explanation: "The gap is −2 cm. Squaring it gives 4 cm², so a dot below the line adds a positive cost."
+    explanation: "The point is 2 centimeters below the line. Squaring the difference of −2 centimeters gives an error of 4 square centimeters."
     sources: [scikit-learn-ordinary-least-squares]
   - id: f12-check-line-choice
     type: multiple-choice
     prompt: "Three lines on the same data have squared error totals of 7, 10 and 14. Which is best by the least-squares rule?"
     payload: { options: ["The line with 7", "The line with 10", "The line with 14"], answer: 0 }
-    explanation: "Least squares compares totals and picks the smallest. A middle or higher total means more squared error."
+    explanation: "Least squares picks the line with the smallest total squared error."
     sources: [scikit-learn-ordinary-least-squares]
 sources: [scikit-learn-ordinary-least-squares]
 ---
@@ -62,7 +62,7 @@ $$
 \hat{y} = m x + b
 $$
 
-The hat on $$\hat{y}$$ means “predicted.” The **slope** $$m$$ is how many centimeters the estimate grows per day, and the **intercept** $$b$$ is the estimate on day 0. Learning means choosing $$m$$ and $$b$$.
+The hat on $$\hat{y}$$ means "predicted." The **slope** $$m$$ is how many centimeters the estimate grows per day, and the **intercept** $$b$$ is the estimate on day 0. Learning means choosing $$m$$ and $$b$$.
 
 ### Scoring a line: squared gaps
 
@@ -72,7 +72,7 @@ $$
 \text{SSE}(m, b) = \sum_{i=1}^{n} \big(y_i - (m x_i + b)\big)^2
 $$
 
-The best line is the one with the smallest total. Why square? Squaring makes every gap positive, so gaps above and below the line can’t cancel out. It also punishes big misses much more than small ones: a gap of 3 costs 9, but a gap of 6 costs 36.
+The best line is the one with the smallest total. Why square? Squaring makes every gap positive, so gaps above and below the line can't cancel out. It also punishes big misses much more than small ones: a gap of 3 costs 9, but a gap of 6 costs 36.
 
 > **Example.** Three made-up measurements: day 0 → 2 cm, day 2 → 5 cm, day 4 → 6 cm.
 >
@@ -80,15 +80,15 @@ The best line is the one with the smallest total. Why square? Squaring makes eve
 >
 > **Line B:** $$\hat{y} = 2x + 1$$ predicts 1, 5, 9. Gaps: 1, 0, −3. $$\text{SSE} = 1 + 0 + 9 = 10$$.
 >
-> Line B hits the middle dot exactly, but its one big miss costs more than all of A’s small ones. Least squares prefers A.
+> Line B hits the middle dot exactly, but its one big miss costs more than all of A's small ones. Least squares prefers A.
 
 ### Finding the best line
 
-You could try lines forever, but you don’t have to. For a straight line, the best $$m$$ and $$b$$ can be computed directly from the data in one step, and that is what libraries such as scikit-learn do. [@scikit-learn-ordinary-least-squares] Bigger models with no shortcut use gradient descent instead, which you’ll meet in a later lesson.
+You could try lines forever, but you don't have to. For a straight line, the best $$m$$ and $$b$$ can be computed directly from the data in one step, and that is what libraries such as scikit-learn do. [@scikit-learn-ordinary-least-squares] Bigger models with no shortcut use gradient descent instead, which you'll meet in a later lesson.
 
 ### What to watch for
 
-Because the gaps are squared, **one far-off dot can drag the whole line** toward it. In the demo, move a single measurement and watch the line swing. And a line only describes the range you measured. A seedling won’t keep growing the same amount per day forever.
+Because the gaps are squared, **one far-off dot can drag the whole line** toward it. In the demo, move a single measurement and watch the line swing. And a line only describes the range you measured. A seedling won't keep growing the same amount per day forever.
 
 <!-- step: Square one gap -->
 

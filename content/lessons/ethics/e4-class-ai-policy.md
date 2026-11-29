@@ -14,8 +14,8 @@ predictChoices:
     reply: "Start with the disclosure. See how far that gets you in the lab test."
 because: [learning-from-data, next-token-probability]
 takeaway:
-  howItWorks: "A model can offer useful hints or generate the work a student is supposed to practice, and both detector flags and generated sources need independent checks."
-  so: "Write rules that say what help is allowed, what must stay private and what evidence a student can provide, then try them on a hard case before you adopt them."
+  howItWorks: "A model can give hints or do the work a student needs to practice. Check detector flags and AI-generated sources against independent evidence."
+  so: "Say what AI help students can use and what information they must keep private. Name the evidence students can show. Test the policy on a difficult case before adopting it."
   sources: [unesco-student-ai-framework-2024, nist-genai-profile-2024]
 figure:
   number: "4.14"
@@ -38,7 +38,7 @@ checks:
     payload:
       options: ["Allow feedback and require a note about the edits", "Allow feedback only after the first graded draft", "Use peer or teacher feedback for this assignment"]
       newEvidence: "The assignment assesses how students support an argument. One student can explain each revision, but has no peer available outside of class."
-    explanation: "Weigh access to feedback, who gets credit for the work, and whether the teacher can still see the skill being assessed."
+    explanation: "Check whether students can get feedback and who did the work. Can the teacher still assess the intended skill?"
     sources: [unesco-student-ai-framework-2024, liang-2023]
     outcome: "In the 2023 English study, the tested detectors often flagged human-written TOEFL essays. For this classroom case, a record of which suggestions a student used addresses a question the score cannot answer."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -50,7 +50,7 @@ checks:
     payload:
       options: ["Bring the lab notes and trace the citation together", "Replace the unsupported claim and explain the correction", "Submit a new interpretation from the original measurements"]
       newEvidence: "The student can show a dated table of original measurements, but cannot show where the paper came from."
-    explanation: "The measurements and the citation answer different questions. Decide which part of the work needs another check."
+    explanation: "Check the measurements and the citation separately. Decide which part needs more evidence."
     sources: [nist-genai-profile-2024, moffatt-v-air-canada-2024]
     outcome: "In the Air Canada case, the tribunal found that the company's chatbot gave misleading advice even though it linked to a policy page. In this fictional lab, actual measurements can support observations while an unverified citation needs a separate check."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -61,7 +61,7 @@ terms: ["Five Ethical Lenses", "AI disclosure (MLA and APA)"]
 
 <!-- step: Pick the skill to protect -->
 
-Imagine your class allows AI for brainstorming. A student turns in a lab report with an AI disclosure, citations and measurements. What evidence would show they practiced the skill the lab was meant to teach?
+Your class allows AI for brainstorming. A student submits a lab report with measurements and citations and says they used AI. How would you check whether they practiced the skill the lab teaches?
 
 <!-- step: Test your rules -->
 

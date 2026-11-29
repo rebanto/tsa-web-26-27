@@ -6,7 +6,7 @@ import Accordion from "../../components/bench/Accordion.astro";
 import { TeachOff } from "../../components/bench/TeachOff";
 import { DUEL_PICKS, DUEL_POOL, DUEL_QUIZ } from "../../core/bench/teach-decks";
 ---
-<Base title="Teach-off" description="Two players each pick four reviews to teach their own model. Both models take the same hidden test. Higher score wins."
+<Base title="Teach-off" description="Each player picks four reviews to train a model. Both models take the same hidden test. The higher score wins."
   runningHead={{ full: "Arena · Teach-off", short: "Teach-off" }}>
   <BenchPage title="Teach-off" lead={`Two models, one test. Pick ${DUEL_PICKS} of ${DUEL_POOL.length} reviews to teach yours. Higher score wins.`}
     back={{ href: "/arena/", label: "Arena" }}>

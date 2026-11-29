@@ -41,9 +41,9 @@ const byAuthor = (a: Source, b: Source) =>
 const groups = [
   { id: "rf-papers", title: "Research papers", intro: "", items: cited((s) => s.kind === "paper").sort(byAuthor) },
   { id: "rf-books", title: "Books and datasets", intro: "", items: cited((s) => s.kind === "book" || s.kind === "dataset") },
-  { id: "rf-cases", title: "Cases", intro: "Court, tribunal and agency records behind the Ethics cases.", items: citations.filter((s) => s.kind === "case") },
+  { id: "rf-cases", title: "Cases", intro: "Records from courts, tribunals and agencies cited in Ethics.", items: citations.filter((s) => s.kind === "case") },
   { id: "rf-sources", title: "Articles, reports and guides", intro: "", items: cited((s) => !["paper", "book", "dataset"].includes(s.kind)) },
-  { id: "rf-tool-facts", title: "Tool facts", intro: "Tool pages, each with the date we last checked it.", items: citations.filter((s) => s.kind !== "case" && s.checkedOn) },
+  { id: "rf-tool-facts", title: "Tool facts", intro: "See when we last checked each tool page.", items: citations.filter((s) => s.kind !== "case" && s.checkedOn) },
 ].filter((g) => g.items.length > 0);
 /** Longer groups show this many until "Show all". */
 const FOLD = 6;
@@ -100,12 +100,12 @@ const chip = "inline-flex min-h-8 items-center gap-1.5 rounded-full border borde
 const titleLink = "font-semibold text-foreground underline decoration-border-strong underline-offset-4 hover:text-primary hover:decoration-current";
 ---
 
-<Base title="References" description="Every source behind the lessons, grouped and searchable." runningHead={{ full: "References · Sources and credits", short: "References" }}>
+<Base title="References" description="Search the sources cited in the lessons." runningHead={{ full: "References · Sources and credits", short: "References" }}>
   <div data-ui class="flex flex-col gap-10">
     <header class="flex flex-col gap-6">
       <div class="flex max-w-[44rem] flex-col gap-3">
         <h1 class="font-display text-[clamp(2.75rem,2.9vw_+_2.1rem,4.5rem)] leading-[0.98] font-bold tracking-[-0.045em] text-balance">References</h1>
-        <p class="text-lg text-muted-foreground">{citations.length} sources behind the lessons. Each one links to where it’s used.</p>
+        <p class="text-lg text-muted-foreground">{citations.length} sources. Each links to the lessons that cite it.</p>
       </div>
       <TsaTabs current="references" />
     </header>

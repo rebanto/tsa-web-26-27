@@ -18,7 +18,7 @@ items:
     tells:
       - "Keller read by touch. She says her fingers \"lighted upon\" the books."
       - "The line \"And read I did.\" puts the verb first for emphasis."
-      - "It admits she understood one word in ten instead of ending on a neat lesson."
+      - "Keller says she understood as little as one word in ten."
 
   - id: h-keller-words
     kind: human
@@ -28,8 +28,8 @@ items:
     text: "The words themselves fascinated me; but I took no conscious account of what I read. My mind must, however, have been very impressionable at that period, for it retained many words and whole sentences, to the meaning of which I had not the faintest clue; and afterward, when I began to talk and write, these words and sentences would flash out quite naturally, so that my friends wondered at the richness of my vocabulary."
     sha256: b2bcb95168d02c1b4594feb513a43b5ff7ff143cc0943ad8e1c4aa7f26fb6f5e
     tells:
-      - "One long sentence held together by semicolons and asides like \"however\"."
-      - "It ends on how her friends reacted, a concrete memory rather than a summary."
+      - "Keller uses a long sentence with semicolons and asides like \"however\"."
+      - "Keller ends by describing how her friends reacted."
       - "Phrases such as \"the faintest clue\" and \"at that period\" are common in older published memoirs."
 
   - id: h-washington-chance
@@ -52,9 +52,9 @@ items:
     text: "I swept the recitation-room three times. Then I got a dusting-cloth and I dusted it four times. All the woodwork around the walls, every bench, table, and desk, I went over four times with my dusting-cloth. Besides, every piece of furniture had been moved and every closet and corner in the room had been thoroughly cleaned. I had the feeling that in a large measure my future depended upon the impression I made upon the teacher in the cleaning of that room."
     sha256: 01b46520b7e8f2d23786fce170b0173f9cc594ef8f300d19585471d9d7131a94
     tells:
-      - "Exact counts: swept three times, dusted four times."
+      - "Washington says he swept three times and dusted four times."
       - "Washington describes the work step by step and repeats the word \"dusting-cloth\"."
-      - "The stakes are personal and specific: one teacher, one room."
+      - "Washington cares what this teacher thinks of his work in this room."
 
   - id: h-franklin-room
     kind: human
@@ -77,7 +77,7 @@ items:
     sha256: ec60e59d16f8b68d18d010c6a754ec894c3ff17d577605e9f69ef81d5b66bcde
     tells:
       - "Franklin names Mr. Charles Brockden and explains what he did."
-      - "Legal and money details: articles of agreement, a sum down, an annual contribution."
+      - "Franklin names the articles of agreement and describes the first payment and the annual contribution."
       - "Old spelling and capitals again. A model asked to imitate the 1700s could produce these too."
 
   - id: h-carroll-alice
@@ -109,16 +109,16 @@ items:
     recording: e1-generated-library
     tells:
       - "The model uses familiar library details: \"towering shelves\", a title that seems \"to whisper\", \"the scent of aged paper\"."
-      - "It ends on a tidy lesson: \"a key to unlocking my potential.\""
-      - "It was written to order. The prompt asked for a 100-word fictional reflection."
+      - "The last line calls the book \"a key to unlocking my potential.\""
+      - "The prompt asked for a 100-word fictional reflection."
 
   - id: a-e1-practice
     kind: ai
     group: e1-practice
     recording: e1-generated-practice
     tells:
-      - "Feelings named in pairs: \"excitement and trepidation\", \"color and form\"."
-      - "No specific painting, teacher or mistake. The details stay general."
+      - "The model uses pairs of words such as \"excitement and trepidation\", \"color and form\"."
+      - "The model never names a painting or teacher or describes a specific mistake."
       - "It closes by contrasting a \"distant dream\" with \"tangible reality\"."
 
   - id: a-e1-teamwork
@@ -126,7 +126,7 @@ items:
     group: e1-teamwork
     recording: e1-generated-teamwork
     tells:
-      - "Familiar phrases stacked together: \"the disappointment was palpable\", \"pivot our focus\", \"tackle the next challenge head-on\"."
+      - "The model uses familiar phrases such as \"the disappointment was palpable\", \"pivot our focus\", \"tackle the next challenge head-on\"."
       - "We never learn what the experiment was for or what they tried next."
       - "Plenty of people write like this too, especially in school reflections."
 
@@ -143,7 +143,7 @@ items:
     group: t4-launch
     recording: t4-recency-launch
     tells:
-      - "It insists \"This is the actual launch date,\" echoing the wording of the request."
+      - "In \"This is the actual launch date,\" the model repeats wording from the request."
       - "It closes with a general remark about \"the complex nature of space missions\"."
 
   - id: a-t4-exam
@@ -152,14 +152,14 @@ items:
     recording: t4-uncertainty-control
     tells:
       - "It reads like an answer to a test question about what can be known."
-      - "Careful, impersonal wording: \"typically confidential\", \"authorized school personnel\"."
+      - "The model uses phrases such as \"typically confidential\", \"authorized school personnel\"."
 
   - id: a-t4-world-cup
     kind: ai
     group: t4-world-cup
     recording: t4-recency-unknown
     tells:
-      - "\"As of now\" plus a list of factors is a common chatbot opening and shape."
+      - "\"As of now\" is a common chatbot opener. This reply follows it with a list of factors."
       - "It explains why the future is unknown, which a person would rarely spell out."
 
   - id: a-t4-equation
@@ -183,7 +183,7 @@ items:
     group: t5-membrane
     recording: t5-nokey-normal
     tells:
-      - "A friendly comparison and an exclamation mark: \"like a security guard for the cell!\""
+      - "The model compares the membrane to a guard: \"like a security guard for the cell!\""
       - "Study apps and teachers use the same analogy, so it is a weak clue."
 
   - id: a-t4-citation

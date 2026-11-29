@@ -14,8 +14,8 @@ predictChoices:
   - label: "Both of those"
     reply: "Hold on to that. The first case file checks both on the same people."
 takeaway:
-  howItWorks: "Records shape each of these systems: arrest records affect how a risk score is judged, human grades affect what an essay scorer learns, and training text affects which pieces a tokenizer uses."
-  so: "Before you trust a score about people, ask which records were used, who bears the mistakes, and who chose the fairness test."
+  howItWorks: "Researchers used arrest records to evaluate the risk score. Human grades shape what an essay scorer learns. Training text determines which pieces a tokenizer uses."
+  so: "Check which records the system uses and who its errors affect. Ask who chose the fairness test."
   sources: [chouldechova-2017, ramineni-williamson-2018, petrov-2023]
 because: [learning-from-data, tokens, error-types]
 figure:
@@ -48,7 +48,7 @@ checks:
         - "ProPublica's: each kind of mistake happens equally often in both groups, among people with the same arrest outcome"
         - "If it can't pass both, the county shouldn't use it"
       newEvidence: "With only COMPAS's \"High\" label counted as higher risk, ProPublica still found a gap among defendants with no new arrest (16% flagged for Black defendants and 5% for white defendants). Northpointe found almost the same ability to rank people by risk of re-arrest in each group (AUC rounded to 0.69 for each)."
-    explanation: "Weigh who is hurt by each kind of mistake: a person held or flagged who wouldn't have been arrested again, or a person released who was. Ask who gets to see how the score works."
+    explanation: "Consider the harm to a person held or flagged who wouldn't have been arrested again. Also consider what happens when someone is released and arrested again. Ask who can inspect how the score works."
     sources: [propublica-machine-bias-2016, propublica-compas-method-2016, propublica-technical-response-2016, northpointe-response-2016, chouldechova-2017, kleinberg-2016]
     outcome: "ProPublica re-examined the data and stood by its conclusions in July 2016. Northpointe rejected its finding of racial bias and pointed to similar predictive values and similar ability to rank risk in both groups. In Broward County, the scores were used to help inform decisions about pretrial release."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -62,7 +62,7 @@ checks:
         - "Test it on our own students' essays, group by group, before any score counts"
         - "Use it only to check a teacher's grade, the way the GRE used e-rater"
         - "Use it for practice feedback only, never for grades"
-    explanation: "Think about who the grader learned from, who it might score differently, and how a student would ever find out."
+    explanation: "Whose grades did the model learn from, and who might it score differently? Consider how a student could find out."
     sources: [ramineni-williamson-2018]
     outcome: "In the version of the GRE that ETS studied, e-rater checked a human rater's score. A large disagreement sent the essay to additional human raters. ETS reports that this protected reported scores from the group gaps it observed. Other versions of the scorer narrowed some gaps and widened others."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]

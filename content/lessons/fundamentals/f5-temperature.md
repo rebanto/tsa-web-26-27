@@ -3,9 +3,9 @@
 id: f5-temperature
 section: fundamentals
 order: 5
-title: "Temperature: how random is the next word?"
+title: "How does temperature change the next token?"
 status: shipped
-predict: "The model finishes “Students learn best when they…”. You raise the temperature from 0.2 to 1.5. What happens to its chances for the next token?"
+predict: "The model finishes \"Students learn best when they…\". You raise the temperature from 0.2 to 1.5. What happens to its chances for the next token?"
 predictChoices:
   - label: "The top token gets even more likely"
     reply: "Slide from 0.2 to 1.5 and watch the tallest bar."
@@ -16,8 +16,8 @@ predictChoices:
 mechanisms: [temperature]
 because: [next-token-probability]
 takeaway:
-  howItWorks: "Temperature divides the model’s scores before they become chances: a low value makes the top token even more likely, and a high value spreads the chances toward rarer tokens."
-  so: "Temperature changes how varied a reply is, not whether it’s true, so check facts at any setting."
+  howItWorks: "The model divides its scores by the temperature before it computes probabilities. At lower temperatures, it picks the highest-scoring tokens more often. At higher temperatures, lower-scoring tokens get more of the probability."
+  so: "Temperature affects how varied the replies are. Check facts at any setting."
   sources: [jurafsky-martin-slp]
 figure:
   number: "4.5"
@@ -38,10 +38,10 @@ figure:
               probs = torch.exp(logprobs)
               rest = float(probs[others].sum())
         lang: python
-        caption: "scripts/recordings/temperature_scan.py. One forward pass gives one score (logit) per entry in the model’s output. For each temperature, divide every score by it and take the softmax over all of them, in float64. Keep the top 5 and add up the exact chance of everything else."
+        caption: "scripts/recordings/temperature_scan.py. One forward pass gives one score (logit) per entry in the model's output. For each temperature, divide every score by it and take the softmax over all of them, in float64. Keep the top 5 and add up the exact chance of everything else."
       - text: "In symbols: p(token) = exp(score ÷ T) ÷ Σ exp(score ÷ T), summed over all 151,936 scores. Dividing every score by the same positive T never changes their order; only the gaps between them shrink (T > 1) or grow (T < 1)."
-      - text: "A top-5 list from one temperature can’t be redrawn at another: the new chances depend on every score, including the ones not listed. That is why each temperature is recorded, never re-scaled here. The tests check every recorded chance against its score and temperature, and that the listed chances plus the rest add to 1."
-      - text: "The model’s output has 151,936 entries but its tokenizer uses 151,665 of them. The rest are unused slots. Their tiny share is counted in All other tokens, because the softmax covers every score, as the model’s own generation does."
+      - text: "A top-5 list from one temperature can't be redrawn at another: the new chances depend on every score, including the ones not listed. That is why each temperature is recorded, never re-scaled here. The tests check every recorded chance against its score and temperature, and that the listed chances plus the rest add to 1."
+      - text: "The model's output has 151,936 entries but its tokenizer uses 151,665 of them. The rest are unused slots. Their tiny share is counted in All other tokens, because the softmax covers every score, as the model's own generation does."
       - code: |-
           generator = torch.Generator().manual_seed(int(seed))
           torch.multinomial(torch.softmax(step / t, dim=0), 1, generator=generator)
@@ -52,27 +52,27 @@ figure:
 checks:
   - id: f5-check-order
     type: multiple-choice
-    prompt: "You slide from 0.2 to 1.5 for “Students learn best when they…”. What happens to the five listed tokens?"
+    prompt: "You slide from 0.2 to 1.5 for \"Students learn best when they…\". What happens to the five listed tokens?"
     payload:
       options:
-        - "They keep the same order, but the top token’s lead shrinks."
+        - "They keep the same order, but the top token's lead shrinks."
         - "The least likely one moves to the top."
         - "They all end up with the same chance."
       answer: 0
-    explanation: "Temperature divides every score by the same number, so the order never changes. At 1.5, “are” still leads with 18%, but the others close in, and all other tokens together get 72%."
+    explanation: "Dividing each score by the same positive number keeps the order. At 1.5, \"are\" still leads with 18%, but the gap between it and the other four tokens shrinks. All other tokens together get 72%."
     sources: [jurafsky-martin-slp]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-24"
   - id: f5-check-true
     type: multiple-choice
-    prompt: "Lesson 3’s Mars reply was recorded at temperature 0 and still named a person. What does a low temperature tell you about a reply?"
+    prompt: "Lesson 3's Mars reply was recorded at temperature 0 and still named a person. What does a low temperature tell you about a reply?"
     payload:
       options:
         - "The model stuck to its most likely tokens. The claim still needs a source."
         - "The claim is accurate, because a low temperature removes mistakes."
         - "The model checked a reference before it replied."
       answer: 0
-    explanation: "A low temperature makes the model pick its likeliest tokens more often. Likely isn’t the same as true: nobody has walked on Mars yet."
+    explanation: "At a low temperature, the model picks likely tokens more often. This example is still wrong. Nobody has walked on Mars."
     sources: [jurafsky-martin-slp, nasa-mars-exploration]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-23"
@@ -82,9 +82,9 @@ terms: [Temperature, Token, Hallucination]
 
 <!-- step: Learn what temperature changes -->
 
-### From scores to chances
+### How softmax turns scores into probabilities
 
-At each step a language model gives every possible next token a raw **score** $$z$$, also called a logit. Higher means “more likely.” Scores can be any number, negative too, so they need to be turned into chances that add up to 1. The function that does that is **softmax**: [@jurafsky-martin-slp]
+At each step a language model gives every possible next token a raw **score** $$z$$, also called a logit. Higher means "more likely." Scores can be any number, negative too, so they need to be turned into chances that add up to 1. The function that does that is **softmax**: [@jurafsky-martin-slp]
 
 $$
 p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}
@@ -106,13 +106,13 @@ $$
 
 Dividing never changes the **order**. The top token stays on top at every temperature. Only how far ahead it is changes.
 
-> **Example.** Two tokens have scores 4 and 2, a gap of 2. With only two tokens, the leader’s chance works out to $$\frac{1}{1 + e^{-\text{gap}/T}}$$.
+> **Example.** Two tokens have scores 4 and 2, a gap of 2. With only two tokens, the leader's chance works out to $$\frac{1}{1 + e^{-\text{gap}/T}}$$.
 >
 > - $$T = 0.5$$: gap $$4$$, chance $$\frac{1}{1+e^{-4}} \approx 0.98$$
 > - $$T = 1$$: gap $$2$$, chance $$\frac{1}{1+e^{-2}} \approx 0.88$$
 > - $$T = 2$$: gap $$1$$, chance $$\frac{1}{1+e^{-1}} \approx 0.73$$
 >
-> The leader wins every time, but at $$T = 2$$ the other token gets picked about one time in four.
+> The top token stays the same. At $$T = 2$$, the model picks the other token about one time in four.
 
 ### Why it matters
 
@@ -124,13 +124,13 @@ Take two made-up scores, 4 and 2. At temperature 2 they become 2 and 1, so the g
 
 <!-- step: Compare recorded token chances -->
 
-Temperature changes how much a model favors its top choice. Move the dial from 0.2 to 1.5. Watch the top bar and “All other tokens.”
+Temperature changes how much a model favors its top choice. Move the dial from 0.2 to 1.5. Watch the top bar and "All other tokens."
 
 Switch to the France prompt and compare. Open the recorded draws to see replies at 0.2 and 1.
 
 <!-- figure -->
 
-At 1.5, “are” still leads with 18%, while all the other tokens together get 72%. A strong favorite like “Paris” stays well ahead.
+At 1.5, "are" still leads with 18%. The "All other tokens" bar shows 72%. At the same temperature, "Paris" still gets 95%.
 
 Sampling means drawing a token at random using its chance. That can give different replies to the same prompt. [@jurafsky-martin-slp] [@hf-generation-strategies] At 0, our recorder always takes the top token, so replies repeat.
 

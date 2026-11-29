@@ -13,8 +13,8 @@ predictChoices:
   - label: "It drops"
     reply: "Bad examples, worse model? Run Mislabel 20 times and check whether it drops every time."
 takeaway:
-  howItWorks: "The classifier adjusts its weights to give the training labels higher probabilities, and those weights set where its fence falls on the two headline measurements."
-  so: "A model learns the labels you give it, mistakes included, so test it on examples it never trained on."
+  howItWorks: "The classifier adjusts its weights to give the training labels higher probabilities. Those weights set the boundary between predictions based on two headline measurements."
+  so: "Wrong labels affect what a model learns. Test it on examples it hasn't seen."
   sources: [jurafsky-martin-slp]
 mechanisms: [learning-from-data]
 figure:
@@ -51,7 +51,7 @@ checks:
         - "It moves its fence to fit them, because it can't tell a wrong label from a right one"
         - "It stops working until the labels are fixed"
       answer: 1
-    explanation: "The model has no way to tell a wrong label from a right one. It fits the labels it's given, so the fence shifts toward the mislabeled examples, as the Mislabel run shows."
+    explanation: "The model uses the labels you give it. In the Mislabel run, wrong labels change where it puts the boundary."
     sources: [jurafsky-martin-slp]
   - id: f2-check-overfit
     type: spot-the-misconception
@@ -63,7 +63,7 @@ checks:
         - "So it will get new headlines right too."
       wrong: 2
       fix: "A perfect training score doesn't show it will get new headlines right. Test it on headlines it never trained on."
-    explanation: "A fence can fit every training headline by picking up quirks of those examples. Those quirks may be missing from new headlines."
+    explanation: "A classifier can get every training headline right by learning patterns that don't occur in new headlines."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, webis-clickbait-17]
 terms: ["Machine learning", Classifier, Log loss]
@@ -76,7 +76,7 @@ terms: ["Machine learning", Classifier, Log loss]
 A **classifier** sorts things into groups. Ours sorts headlines into *clickbait* and *not clickbait*. It never reads the words. It measures two numbers about each headline:
 
 - $$x_1$$: the share of words written in ALL CAPS (from 0 to 1)
-- $$x_2$$: the number of “!” marks
+- $$x_2$$: the number of "!" marks
 
 Each dot in the demo is one sample headline we wrote, placed at $$(x_1, x_2)$$.
 
@@ -88,15 +88,15 @@ $$
 z = w_1 x_1 + w_2 x_2 + b
 $$
 
-A big positive score means “clickbait,” a big negative one means “not.” To turn the score into a chance between 0 and 1, the model squeezes it through the **sigmoid** function:
+A big positive score means "clickbait," a big negative one means "not." To turn the score into a chance between 0 and 1, the model squeezes it through the **sigmoid** function:
 
 $$
 P(\text{clickbait}) = \sigma(z) = \frac{1}{1 + e^{-z}}
 $$
 
-When $$z = 0$$ the chance is exactly $$0.5$$. All the points where $$z = 0$$ form a straight line across the chart. That line is the **decision boundary**: one side gets called clickbait, the other side doesn’t. [@jurafsky-martin-slp]
+When $$z = 0$$ the chance is exactly $$0.5$$. All the points where $$z = 0$$ form a straight line across the chart. That line is the **decision boundary**: one side gets called clickbait, the other side doesn't. [@jurafsky-martin-slp]
 
-> **Example.** Take our made-up headline “HUGE news!”: one of its two words is all caps, so $$x_1 = 0.5$$, and it has one “!”, so $$x_2 = 1$$. With weights $$w_1 = 2$$, $$w_2 = 1$$ and bias $$b = -1.5$$:
+> **Example.** Take our made-up headline "HUGE news!": one of its two words is all caps, so $$x_1 = 0.5$$, and it has one "!", so $$x_2 = 1$$. With weights $$w_1 = 2$$, $$w_2 = 1$$ and bias $$b = -1.5$$:
 >
 > $$z = 2(0.5) + 1(1) - 1.5 = 0.5$$
 >
@@ -110,11 +110,11 @@ That is the whole idea of machine learning in miniature: **the examples, not a p
 
 <!-- step: Work a headline through the filter -->
 
-Take our made-up headline “HUGE news!” One of its two words is all caps, and it has one exclamation point. The filter plots it using those two numbers. Flipping a training label leaves the dot where it is and changes what the model is asked to predict for it.
+Take our made-up headline "HUGE news!" One of its two words is all caps, and it has one exclamation point. The filter plots it using those two numbers. Flipping a training label leaves the dot where it is and changes what the model is asked to predict for it.
 
 <!-- step: Change what the model learns -->
 
-Flip a dot’s label and watch the line move. Then pick a way to break the training data and run it 20 times. Type a headline to see where it lands.
+Flip a dot's label and watch the line move. Then pick a way to break the training data and run it 20 times. Type a headline to see where it lands.
 
 <!-- figure -->
 
@@ -122,4 +122,4 @@ Test on headlines the model has never seen. It can score well on training headli
 
 Log loss scores the chances the model gives. Lower is better, and confident mistakes cost more. [@jurafsky-martin-slp]
 
-In 2,459 real Webis posts, many clickbait and normal posts share one pattern: zero ALL-CAPS words and zero “!” marks. The filter has to give them the same label. That overlap is why the demo starts with sample headlines. [@webis-clickbait-17]
+In 2,459 real Webis posts, many clickbait and normal posts share one pattern: zero ALL-CAPS words and zero "!" marks. The filter has to give them the same label. That overlap is why the demo starts with sample headlines. [@webis-clickbait-17]

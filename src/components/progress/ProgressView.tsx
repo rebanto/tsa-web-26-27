@@ -163,7 +163,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
     <div className="flex min-w-0 flex-col gap-10 sm:gap-12" data-ui>
       <ProfileHeader store={live.store} sample={isSample} firstAt={firstActivity(events)} />
       {!isSample && !canSave && (
-        <p className={meta}>This browser can’t save progress. <a className={link} href="#backup">Make a backup code</a> before you leave.</p>
+        <p className={meta}>This browser can't save progress. <a className={link} href="#backup">Make a backup code</a> before you leave.</p>
       )}
 
       <nav className="-mt-4 flex flex-wrap items-center gap-1 border-b border-border pb-2" aria-label="Progress views">
@@ -206,7 +206,7 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
             <div className="flex max-w-[42rem] flex-col gap-1 text-muted-foreground">
               <p className="tabular-nums">{plural(xp.factualRight, "right first answer")} × {FACTUAL_CORRECT_XP} + {plural(xp.rulings, "ruling")} × {ETHICS_STEP_XP} = {xp.total} XP.</p>
               <p>Only your first answer to a check can earn XP. Every Ethics ruling earns XP, whatever you decide.</p>
-              <p>{level.next ? `Each level needs a bit more XP than the last. Level ${level.next.n}, ${level.next.name}, starts at ${level.next.from.toLocaleString("en-US")} XP.` : "You’ve reached the top level."}</p>
+              <p>{level.next ? `Level ${level.next.n}, ${level.next.name}, starts at ${level.next.from.toLocaleString("en-US")} XP.` : "You've reached the top level."}</p>
             </div>
           </details>
         </section>
@@ -262,16 +262,16 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
                   </li>
                 ))}
               </ul>
-            ) : <p className={meta}>Nothing yet. Get a lesson’s checks right the first time to earn one.</p>}
+            ) : <p className={meta}>Get a lesson's checks right on your first try to earn a badge.</p>}
             <NextBadge badges={badges} />
           </section>
 
           <section className="flex flex-col gap-4" aria-labelledby="pv-ethics-title">
-            <h2 id="pv-ethics-title" className={blockTitle}>Ethics Profile</h2>
+            <h2 id="pv-ethics-title" className={blockTitle}>Ethics profile</h2>
             {profile.rulings === 0 ? (
-              <p className={meta}>Nothing yet. Make a ruling in an <a className={link} href="/ethics/">Ethics case</a> to see which lenses you use.</p>
+              <p className={meta}>Make a ruling in an <a className={link} href="/ethics/">Ethics case</a> to see which factors you considered.</p>
             ) : <>
-              <p className={meta}>Which lenses you weigh. There’s no right mix. New evidence changed your call in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
+              <p className={meta}>You changed your ruling after new evidence in {profile.shifted} of {plural(profile.rulings, "ruling")}.</p>
               <ul className="flex flex-col gap-3">
                 {profile.lenses.map(({ lens, count }) => (
                   <li key={lens} className="grid grid-cols-[minmax(0,9rem)_1fr_2rem] items-center gap-3 text-sm">
@@ -371,9 +371,9 @@ function Backup({ open }: { open: boolean }) {
       store.importCode(input);
       setInput("");
       setCode("");
-      setMessage("✓ Progress restored.");
+      setMessage("Progress restored.");
     } catch (error) {
-      setMessage(`✗ ${error instanceof Error ? error.message : "That code didn’t work."}`);
+      setMessage(error instanceof Error ? error.message : "That code didn't work.");
     }
     setConfirm(false);
   };
@@ -381,7 +381,7 @@ function Backup({ open }: { open: boolean }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(code);
-      setMessage("✓ Code copied.");
+      setMessage("Code copied.");
     } catch {
       const area = document.getElementById("backup-code") as HTMLTextAreaElement | null;
       area?.focus();

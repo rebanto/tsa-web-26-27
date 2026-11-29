@@ -99,7 +99,7 @@ export function F1SwapTest() {
           </ol>
           <p className="swap__tally" role="status">
             <strong>{repliesChanged} of {F1_SWAP_MESSAGES.length}</strong> replies changed.
-            {swapped && " Swapping the paragraph changed none of them: ELIZA never reads it."}
+            {swapped && " The replies stayed the same. ELIZA never reads that paragraph."}
             {!swapped && rulesEdited && repliesChanged < F1_SWAP_MESSAGES.length && " Only a message the edited rule matches can change."}
           </p>
         </section>
@@ -141,7 +141,7 @@ export function F1SwapTest() {
           </ol>
           <p className="swap__tally" role="status">
             <strong>{rowsChanged} of {rows.length}</strong> rows changed.
-            {rulesEdited && " Editing ELIZA's rule changed none of them: the chain has no reply rules, only counts."}
+            {rulesEdited && " The numbers stayed the same. The chain counts words and has no reply rules."}
           </p>
         </section>
       </div>

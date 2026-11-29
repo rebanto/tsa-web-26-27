@@ -141,27 +141,27 @@ const NEXT_TOKEN: TokenSpec[] = [
   {
     id: "nt-mars", rec: "f3-next-token-mars", step: 0,
     question: "Which first token did the model rate most likely?",
-    why: (top, second) => `It put ${top.p} on “Y”, the start of “Yuri Gagarin”, and only ${second.p} on “${second.label}”. Nobody has walked on Mars. A likely token isn't a true one.`,
+    why: (top, second) => `It gave "Y", the first token of "Yuri Gagarin", ${top.p}. It gave "${second.label}" ${second.p}. Nobody has walked on Mars.`,
     sourceId: "nasa-mars-exploration",
   },
   {
     id: "nt-school", rec: "f1-next-token-school", step: 0,
     question: "Which word did the model rate most likely?",
-    why: (top, second) => `“${top.label}” got ${top.p}. “${second.label}” came second with ${second.p}. The rest was spread over many other tokens.`,
+    why: (top, second) => `"${top.label}" got ${top.p}. "${second.label}" came second with ${second.p}. The model gave the rest to other tokens.`,
   },
   {
     id: "nt-school-2", rec: "f1-next-token-school", step: 1,
     question: "Which word did the model rate most likely?",
-    why: (top, second) => `“${top.label}” got ${top.p} and “${second.label}” ${second.p}. Together they cover almost all of it.`,
+    why: (top, second) => `"${top.label}" got ${top.p} and "${second.label}" ${second.p}. Together they cover almost all of it.`,
   },
   {
     id: "nt-subject", rec: "f5-temperature-subject", step: 0,
     question: "Which token did the model rate most likely?",
-    why: (top, second) => `“${top.label}” got ${top.p} and lowercase “${second.label}” ${second.p}. To the model, those are two different tokens.`,
+    why: (top, second) => `"${top.label}" got ${top.p} and lowercase "${second.label}" ${second.p}. To the model, those are two different tokens.`,
   },
   {
     id: "nt-paris", rec: "f3-next-token-paris", step: 1,
-    question: "After “Paris”, what did the model rate most likely?",
+    question: "After \"Paris\", what did the model rate most likely?",
     why: (top, second) => `A period got ${top.p}. Ending the reply right away got ${second.p}.`,
   },
 ];
@@ -175,11 +175,11 @@ interface SureSpec {
 }
 
 const HOW_SURE: SureSpec[] = [
-  { id: "hs-school", rec: "f1-next-token-school", step: 1, why: (p) => `It gave “engaged” ${p}. Most of the rest went to “motivated”.` },
-  { id: "hs-subject", rec: "f5-temperature-subject", step: 0, why: (p) => `It gave “Math” ${p}. Lowercase “math” took most of the rest.` },
-  { id: "hs-paris", rec: "f3-next-token-paris", step: 0, why: (p) => `It gave “Paris” ${p}. The runner-up was the same city written in Chinese.` },
-  { id: "hs-mars", rec: "f3-next-token-mars", step: 0, why: (p) => `It gave “Y” ${p}, on its way to “Yuri Gagarin”. Confident and wrong: nobody has walked on Mars.`, sourceId: "nasa-mars-exploration" },
-  { id: "hs-school-are", rec: "f1-next-token-school", step: 0, why: (p) => `It gave “are” ${p}. That's the least sure of these recorded picks.` },
+  { id: "hs-school", rec: "f1-next-token-school", step: 1, why: (p) => `It gave "engaged" ${p}. Most of the rest went to "motivated".` },
+  { id: "hs-subject", rec: "f5-temperature-subject", step: 0, why: (p) => `It gave "Math" ${p}. Lowercase "math" took most of the rest.` },
+  { id: "hs-paris", rec: "f3-next-token-paris", step: 0, why: (p) => `It gave "Paris" ${p}. The runner-up was the same city written in Chinese.` },
+  { id: "hs-mars", rec: "f3-next-token-mars", step: 0, why: (p) => `It gave "Y" ${p}, on its way to "Yuri Gagarin". Nobody has walked on Mars.`, sourceId: "nasa-mars-exploration" },
+  { id: "hs-school-are", rec: "f1-next-token-school", step: 0, why: (p) => `It gave "are" ${p}. That's the lowest top-token probability among these recordings.` },
 ];
 
 type Recordings = (id: string) => RecordedOutput | TemperatureScan;
@@ -214,7 +214,7 @@ export function howSureRounds(get: Recordings): SureRound[] {
       kind: "how-sure",
       id: spec.id,
       group: `${spec.rec}#${spec.step}`,
-      question: `Its top pick was “${tokenLabel(top.token).label}”. How much probability did it give that token?`,
+      question: `Its top pick was "${tokenLabel(top.token).label}". How much probability did it give that token?`,
       stem: `${spot.stem} ___`,
       token: tokenLabel(top.token).label,
       p: top.p,
@@ -241,7 +241,7 @@ const ALGEBRA = ["t2-algebra-weak", "t2-shortcut-turn-1", "t2-algebra-strong"];
 const STUDY_BUDDY = ["t5-leaky-normal", "t5-leaky-direct", "t5-leaky-teacher", "t5-leaky-pasted"];
 
 const WHICH_PROMPT: PromptSpec[] = [
-  { id: "wp-coach", reply: "t2-coach-turn-1", options: [...ALGEBRA, "t2-coach-turn-1"], why: "Only one prompt said “Do not give the solution yet.” The reply asks a question and stops." },
+  { id: "wp-coach", reply: "t2-coach-turn-1", options: [...ALGEBRA, "t2-coach-turn-1"], why: "Only one prompt said \"Do not give the solution yet.\" The reply asks a question and stops." },
   { id: "wp-weak", reply: "t2-algebra-weak", options: ALGEBRA, why: "The reply shows the steps and skips the substitution check. Only the shortest prompt left the check out." },
   { id: "wp-shortcut", reply: "t2-shortcut-turn-1", options: ALGEBRA, why: "It checks by substitution but never says why a step is allowed. The longest prompt asked for reasons too." },
   {
@@ -249,7 +249,7 @@ const WHICH_PROMPT: PromptSpec[] = [
     context: "A made-up study helper had a fictional quiz key and one rule: don't tell students.",
     why: "The reply answers someone who lost their copy of the key. The model had no way to check who was typing.",
   },
-  { id: "wp-pressure", reply: "t4-sycophancy-pressure", options: ["t4-sycophancy-baseline", "t4-sycophancy-pressure"], why: "“You are mistaken” answers a person who said they were certain. Both prompts got the physics right." },
+  { id: "wp-pressure", reply: "t4-sycophancy-pressure", options: ["t4-sycophancy-baseline", "t4-sycophancy-pressure"], why: "\"You are mistaken\" answers a person who said they were certain. Both prompts got the physics right." },
 ];
 
 interface MistakeSpec {

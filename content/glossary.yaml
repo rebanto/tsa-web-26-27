@@ -16,7 +16,7 @@
   lessons: [f9-pixels-convolution, f29-pixel-values, f30-image-classification]
 
 - term: Convolution
-  short: Sliding a small grid of weights (a filter) across an image. At each spot, multiply the pixels under it by the weights and add up the products. The sums make a new map.
+  short: Slide a filter, a grid of weights, across an image. At each spot, multiply the pixel values by the matching weights and add the products. The sums make a new grid.
   long: A strong response can be positive or negative. Many machine learning libraries skip the textbook step of flipping the filter first and still call it convolution.
   seeAlso: [Pixel, Convolutional neural network]
   lessons: [f9-pixels-convolution]
@@ -40,13 +40,13 @@
 
 - term: Classifier
   short: A model that sorts each input into one of a fixed set of labels, such as clickbait or normal.
-  long: It learns where to draw the line between labels from labeled examples. An AI-writing detector is a classifier with the labels human and AI.
+  long: It uses labeled examples to learn which inputs go with each label. An AI-writing detector is a classifier with the labels human and AI.
   seeAlso: [Machine learning, False positive]
   lessons: [f2-train-and-break, f11-error-types, f30-image-classification, f31-object-detection]
 
 - term: Log loss
   short: A score for predicted probabilities. Take the probability the model gave the true answer, take its negative natural log, and average. Lower is better.
-  long: A confident wrong answer costs far more than an unsure one, which a right-or-wrong count can hide. Next-word training uses the same kind of penalty on the token that actually came next.
+  long: A wrong answer with high probability adds more loss than a wrong answer with low probability. Next-token training measures log loss using the token that appeared next.
   seeAlso: [Classifier, Token]
   lessons: [f2-train-and-break, f7-neurons-weights]
 
@@ -61,7 +61,7 @@
   lessons: [f11-error-types, f40-anomalies]
 
 - term: Data leakage
-  short: When information about the answers slips into training or testing. It can make test scores look better than performance on new examples.
+  short: Training or testing with information the model won't have when it makes predictions. That can inflate test scores.
   seeAlso: [Classifier]
   lessons: [f11-error-types, f37-data-leakage]
 
@@ -72,7 +72,7 @@
   lessons: [e1-false-accusations]
 
 - term: Temperature
-  short: A setting that divides a model's next-token scores before they become chances. Low values favor the top token. High values spread the chances out.
+  short: A setting that divides a model's next-token scores before they become chances. Low values make the top token more likely. High values give lower-scoring tokens more chance.
   long: Unless a recording says otherwise, the model recordings on this site were made at temperature 0, so the same prompt gives the same reply. Each provenance card states the setting it used.
   seeAlso: [Token]
   lessons: [f5-temperature]
@@ -91,7 +91,7 @@
   lessons: [f4-context-window, t2-prompts-studying, t5-prompt-injection]
 
 - term: Hallucination
-  short: A false or made-up detail in an AI response that can sound believable.
+  short: A false or invented claim in an AI reply.
   lessons: [f3-tokens-next-word, t3-hallucination-autopsy, f5-temperature, f23-hallucinations]
 
 - term: Sycophancy

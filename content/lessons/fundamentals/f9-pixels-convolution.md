@@ -3,7 +3,7 @@
 id: f9-pixels-convolution
 section: fundamentals
 order: 9
-title: "Pixels & filters: how a computer finds edges"
+title: "How pixel filters find edges"
 status: shipped
 predict: "The vertical-edge filter takes the column of pixels on the right of each spot minus the column on its left. You slide it across a thin white vertical line on black. Where does its output map light up?"
 predictChoices:
@@ -15,8 +15,8 @@ predictChoices:
     reply: "Try the Vertical line drawing and see whether any of the sums change."
 mechanisms: [convolution]
 takeaway:
-  howItWorks: "A filter is a small grid of weights that multiplies the pixels under it and adds the products at each spot, so a strong match gives a large positive or negative sum."
-  so: "Software that finds things in photos starts from pixel numbers, and a filter finds only the pattern its weights describe, whether a person or training chose them."
+  howItWorks: "At each position, a filter multiplies pixel values by the matching weights and adds the products. A strong match gives a large positive or negative sum."
+  so: "A filter detects the pixel pattern its weights specify. People can set those weights by hand, or the model can learn them."
   sources: [cs231n-convnets]
 figure:
   number: "4.20"
@@ -36,12 +36,12 @@ figure:
               sum += p × weight[i][j]
             map[row][col] = sum
         lang: text
-        caption: "convolve in src/figures/f9-convolution.ts. Pixels run from 0 (black) to 1 (white). The window’s top-left pixel is (row, col)."
-      - text: "The window has to fit inside the drawing, so there are 16 − 3 + 1 = 14 positions across each row and the map is 14 × 14. That is CS231n’s formula (W − F + 2P) ÷ S + 1, with a 16-pixel width W, a 3-pixel filter F, no padding (P = 0) and a step S of 1."
-      - text: "Strictly, this is cross-correlation. Textbook convolution flips the filter first. Many machine learning libraries skip the flip and still call it convolution, and so do we. Flipping wouldn’t change blur or sharpen, and it would only swap the signs of the two edge filters."
+        caption: "convolve in src/figures/f9-convolution.ts. Pixels run from 0 (black) to 1 (white). The window's top-left pixel is (row, col)."
+      - text: "The window has to fit inside the drawing, so there are 16 − 3 + 1 = 14 positions across each row and the map is 14 × 14. That is CS231n's formula (W − F + 2P) ÷ S + 1, with a 16-pixel width W, a 3-pixel filter F, no padding (P = 0) and a step S of 1."
+      - text: "Strictly, this is cross-correlation. Textbook convolution flips the filter first. Many machine learning libraries skip the flip and still call it convolution, and so do we. Flipping wouldn't change blur or sharpen, and it would only swap the signs of the two edge filters."
       - text: "Blue shows positive sums, amber shows negative sums, and 0 uses the page color. Full color marks the strongest response in either direction: 3 for each edge filter, 9 for blur and 5 for sharpen. For your filter, add the positive weights, then add the sizes of the negative weights. The larger total sets the scale."
       - text: "Blur adds up the nine pixels. Dividing by 9 would give their average, but that only changes the scale, not the picture."
-      - text: "To draw, tap or drag on the grid. You can also focus it and use the arrow keys: Space or Enter paints the outlined pixel, and Shift with an arrow paints as it moves. Run the rest steps through every position that’s left, or fills the map at once when reduced motion is on."
+      - text: "To draw, tap or drag on the grid. You can also focus it and use the arrow keys: Space or Enter paints the outlined pixel, and Shift with an arrow paints as it moves. Run the rest steps through every position that's left, or fills the map at once when reduced motion is on."
       - text: "The step-through follows CNN Explainer by Wang and colleagues, which shows a kernel sliding across an image and the multiply-and-add for each position. We use none of its code."
   config: {}
 checks:
@@ -50,12 +50,12 @@ checks:
     prompt: "A new drawing: a white horizontal bar, 8 pixels long and 2 pixels tall, on black (pictured above). You slide the vertical-edge filter across it. Where does the output map light up?"
     payload:
       options:
-        - "Along the bar’s top and bottom edges"
+        - "Along the bar's top and bottom edges"
         - "Evenly along the whole bar"
-        - "Only at the bar’s left and right ends"
+        - "Only at the bar's left and right ends"
         - "Nowhere"
       answer: 2
-    explanation: "The vertical-edge filter subtracts the left column’s total from the right column’s total. Along the middle of the bar’s top and bottom edges, the column totals are equal, so the difference is 0. Near the two ends the totals differ: the map is positive at the left end and negative at the right."
+    explanation: "The vertical-edge filter subtracts the left column's total from the right column's total. At the middle of the top and bottom edges, the totals match and the difference is 0. The map is positive near the left end and negative near the right end."
     sources: [cs231n-convnets]
   - id: f9-check-numbers
     type: multiple-choice
@@ -67,7 +67,7 @@ checks:
         - "One number for the whole photo"
         - "5 numbers, one for each column"
       answer: 0
-    explanation: "Each grayscale pixel has one brightness value. A grid of 5 × 4 pixels contains 20 values. An RGB image has three values per pixel, one for each color channel."
+    explanation: "Each grayscale pixel has one brightness value. A 5 × 4 grid has 20 values. An RGB image uses three values per pixel, one for each color channel."
     sources: [cs231n-image-classification]
 sources: [cs231n-image-classification, cs231n-convnets, goodfellow-deep-learning-ch9, lecun-1998-gradient, wang-2020-cnn-explainer]
 terms: [Pixel, Convolution, Convolutional neural network]
@@ -83,7 +83,7 @@ Our grid uses 0 for black, 0.5 for gray, and 1 for white.
 
 To a computer, a grayscale image is a grid of brightness values, one per pixel. A color image stacks three grids: red, green and blue. Images often store whole numbers from 0 to 255. [@cs231n-image-classification] Our grid uses 0 for black, 0.5 for gray and 1 for white.
 
-So the question “where are the edges?” becomes a question about numbers: **where does the brightness change suddenly?**
+So the question "where are the edges?" becomes a question about numbers: **where does the brightness change suddenly?**
 
 ### A filter is a tiny grid of weights
 
@@ -119,7 +119,7 @@ A 3-wide filter fits in $$n - 3 + 1$$ positions across an $$n$$-pixel row, so a 
 
 ### Why this matters
 
-A convolutional network uses the **same** small filter at every position. That way a pattern learned in one corner is recognized anywhere. And it doesn’t use filters written by hand: it **learns** the weights of many filters during training. Early layers tend to end up with edge detectors like this one, and later layers combine them into shapes. [@cs231n-convnets] [@wang-2020-cnn-explainer]
+A convolutional network uses the **same** small filter at every position. That way a pattern learned in one corner is recognized anywhere. And it doesn't use filters written by hand: it **learns** the weights of many filters during training. Early layers tend to end up with edge detectors like this one, and later layers combine them into shapes. [@cs231n-convnets] [@wang-2020-cnn-explainer]
 
 <!-- figure -->
 

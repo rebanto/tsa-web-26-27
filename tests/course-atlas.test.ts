@@ -75,7 +75,7 @@ describe("branch layout and progressive disclosure", () => {
   it("focuses on AI Foundations and its immediate children by default", () => {
     const branch = atlasBranch();
     expect(branch.course?.id).toBe(ATLAS_START);
-    expect(branch.course?.title).toBe("AI Foundations");
+    expect(branch.course?.title).toBe("AI foundations");
     expect(branch.parents).toEqual([]);
     expect(branch.children.map(({ id }) => id)).toEqual(["rules", "history", "data", "probability", "training-inference"]);
   });
