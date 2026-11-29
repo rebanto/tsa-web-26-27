@@ -64,19 +64,19 @@ function bobLine({ taught, model, canTest, stage, score, total, tests, changed, 
   taught: number; model: Model; canTest: boolean; stage: "teach" | "test" | "fix"; score: number | null; total: number;
   tests: number; changed: boolean; shortcut?: { word: string; pos: number; neg: number };
 }): string {
-  if (taught === 0) return "Hi, I'm Bob. I don't know any words yet. Label a review and I'll start counting them.";
-  if (changed) return "You taught me something new. Test me again?";
+  if (taught === 0) return "Label a review so Bob can start counting its words.";
+  if (changed) return "The labels changed. Test Bob again.";
   if (score !== null) {
-    if (score === total) return tests > 1 ? `${score} of ${total}! The food words don't fool me now.` : `${score} of ${total}. I got every one.`;
-    if (shortcut) return `I got ${score} of ${total}. I thought “${shortcut.word}” meant ${shortcut.pos > shortcut.neg ? "Positive" : "Negative"}. Can you show me I'm wrong?`;
-    return `I got ${score} of ${total}. Teach me a few more?`;
+    if (score === total) return tests > 1 ? `${score} of ${total}. Bob now classifies every test review correctly.` : `${score} of ${total}. Bob classified every test review correctly.`;
+    if (shortcut) return `Bob got ${score} of ${total}. The word "${shortcut.word}" counts toward ${shortcut.pos > shortcut.neg ? "Positive" : "Negative"}. Try a review where that word doesn't fit the label.`;
+    return `Bob got ${score} of ${total}. Try labeling a few more reviews.`;
   }
-  if (stage === "test") return `I've read all of them. Test me on reviews I haven't seen.`;
-  if (!canTest) return "Got it. Show me the other label too, so I can compare.";
+  if (stage === "test") return `Test Bob on new reviews.`;
+  if (!canTest) return "Include a review with the other label.";
   const top = clues(model)[0];
   return top && Math.abs(top.weight) > 1e-9
-    ? `So far, “${top.word}” sounds ${top.weight > 0 ? "Positive" : "Negative"} to me.`
-    : "I'm counting words. Nothing stands out yet.";
+    ? `So far, "${top.word}" counts toward ${top.weight > 0 ? "Positive" : "Negative"} in this model.`
+    : "No word favors either label yet.";
 }
 
 export function TeachModel({ referencesHref = "/references/" }: { referencesHref?: string }) {
@@ -208,7 +208,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
                   <span className="tabular-nums">{nextTeach ? `Review ${deckDone + 1} of ${TEACH_DECK.length}` : `Counterexample ${fixDone + 1} of ${FIX_DECK.length}`}</span>
                   <Badge variant="outline">Made up</Badge>
                 </p>
-                <p key={current.id} className="animate-fade-up text-lg font-semibold text-foreground" aria-live="polite">“{current.text}”</p>
+                <p key={current.id} className="animate-fade-up text-lg font-semibold text-foreground" aria-live="polite">&quot;{current.text}&quot;</p>
               </div>
               <p className="text-sm text-muted-foreground" id="bn-ask">Positive or Negative?</p>
               <LabelButtons onLabel={(chosen) => {
@@ -218,7 +218,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
             </div>
           ) : stage === "test" ? (
             <p className="rounded-lg bg-muted p-4 text-foreground">
-              Look at the chart. If <span className="font-mono">salad</span> leans Negative, what will the model do with “The salad was fresh”?
+              Look at the chart. If <span className="font-mono">salad</span> counts toward Negative, what will the model do with &quot;The salad was fresh&quot;?
             </p>
           ) : null}
 
@@ -295,7 +295,7 @@ export function TeachModel({ referencesHref = "/references/" }: { referencesHref
               <span className="text-lg font-semibold text-muted-foreground">of {QUIZ_DECK.length} right</span>
             </h2>
             {tests.length > 1 && (
-              <p className="text-sm tabular-nums text-muted-foreground">Your tests: {tests.map((t, i) => <span key={i}>{i > 0 && <span aria-hidden="true"> → </span>}{i > 0 && <span className="sr-only">, then </span>}{t}</span>)}</p>
+              <p className="text-sm tabular-nums text-muted-foreground">Your tests: {tests.map((t, i) => <span key={i}>{i > 0 && ", then "}{t}</span>)}</p>
             )}
           </div>
           {changedSinceTest && <p className="text-sm text-muted-foreground">These results are from before your last {taught.length - testedAt!} {taught.length - testedAt! === 1 ? "change" : "changes"}. Test again to update.</p>}

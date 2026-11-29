@@ -1,0 +1,160 @@
+---
+/**
+ * One Arena game as a single link: a cover on a faint grid, then the title, a short
+ * detail line and a Play cue. Featured tiles get a taller cover and a "Play" pill.
+ */
+import { ArrowRight, Play } from "lucide-react";
+import { typeClass } from "../ui/type";
+
+interface Props {
+  id: string;
+  href: string;
+  title: string;
+  detail?: string;
+  section?: string;
+  featured?: boolean;
+  primary?: boolean;
+}
+
+const { id, href, title, detail, section, featured = false, primary = false } = Astro.props;
+const Title = featured ? "h2" : "h3";
+const titleId = `arena-${id}-title`;
+const detailId = `arena-${id}-detail`;
+---
+
+<a
+  class:list={["game-tile", { featured, primary }]}
+  href={href}
+  data-section={section}
+  aria-labelledby={titleId}
+  aria-describedby={detail ? detailId : undefined}
+>
+  <div class="cover" aria-hidden="true">
+    {featured ? <slot /> : <span class="icon"><slot /></span>}
+  </div>
+  <div class="tile-body">
+    <div class="tile-copy">
+      <Title id={titleId} class="tile-title font-display font-bold">{title}</Title>
+      {detail && <p id={detailId} class={typeClass.meta}>{detail}</p>}
+    </div>
+    {featured ? (
+      <span class="play" aria-hidden="true"><Play size={14} fill="currentColor" strokeWidth={2.5} />Play</span>
+    ) : (
+      <ArrowRight className="arrow size-4" aria-hidden="true" />
+    )}
+  </div>
+</a>
+
+<style>
+  .game-tile {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    border-radius: var(--radius-2xl);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+    color: var(--foreground);
+    text-decoration: none;
+    transition: transform 200ms ease-out, box-shadow 200ms;
+  }
+
+  .game-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card), 0 0 0 1px var(--border-strong);
+  }
+
+  .game-tile:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  .cover {
+    display: grid;
+    height: 5.5rem;
+    place-items: center;
+    overflow: hidden;
+    margin: 0.5rem 0.5rem 0;
+    border-radius: var(--radius-xl);
+    background:
+      linear-gradient(color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+      linear-gradient(90deg, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+      var(--background);
+  }
+
+  .featured .cover {
+    height: clamp(11rem, 20vw, 14rem);
+  }
+
+  .icon {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border-radius: var(--radius-lg);
+    background: var(--section-wash);
+    color: var(--section-ink);
+  }
+
+  .tile-body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem 0.875rem;
+  }
+
+  .tile-copy {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .tile-title {
+    font-size: 1.0625rem;
+    line-height: 1.15;
+    letter-spacing: -0.018em;
+  }
+
+  .featured .tile-body {
+    gap: 0.75rem;
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .featured .tile-title {
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    letter-spacing: -0.03em;
+  }
+
+  .arrow {
+    flex: none;
+    color: var(--muted-foreground);
+    transition: transform 120ms;
+  }
+
+  .game-tile:hover .arrow {
+    transform: translateX(2px);
+  }
+
+  .play {
+    display: inline-flex;
+    min-height: 2.5rem;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: color 160ms, background-color 160ms, border-color 160ms;
+  }
+
+  .primary .play,
+  .game-tile:hover .play,
+  .game-tile:focus-visible .play {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+</style>

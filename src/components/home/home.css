@@ -341,9 +341,110 @@
 }
 
 /* ================= The worked lesson ================= */
-.proof-sheet {
+/* ================= How each lesson works ================= */
+/* Four cards, each with a small line drawing in one course color. */
+.step-cards {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .step-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .step-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+  /* A thin arrow in the gap between cards. */
+  .step-card:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 4.25rem;
+    right: -1.15rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-top: 1.5px solid var(--border-strong);
+    border-right: 1.5px solid var(--border-strong);
+    transform: rotate(45deg);
+  }
+}
+.step-card {
+  --step: var(--primary);
   position: relative;
-  background-color: var(--card);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-2xl, 1rem);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.step-card[data-step="learn"] { --step: var(--fundamentals); }
+.step-card[data-step="check"] { --step: var(--tools); }
+.step-card[data-step="remember"] { --step: var(--ethics); }
+.step-card__art {
+  display: grid;
+  height: 8.5rem;
+  place-items: center;
+  margin: 0.5rem 0.5rem 0;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px) 0 0 / 1.25rem 1.25rem,
+    var(--background);
+}
+.step-card__art svg { width: 100%; height: 100%; }
+.step-card__axis { stroke: var(--border-strong); }
+.step-card__track { stroke: color-mix(in srgb, var(--muted-foreground) 45%, transparent); }
+.step-card__accent { stroke: var(--step); }
+.step-card__dot { fill: var(--step); }
+.step-card__fill { fill: var(--step); }
+.step-card__fill-muted { fill: color-mix(in srgb, var(--step) 30%, transparent); }
+.step-card__thumb { fill: var(--card); stroke: var(--step); }
+.step-card__label { fill: var(--muted-foreground); font-family: var(--font-mono); font-size: 11px; }
+.step-card__quote {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 15rem;
+  margin: 0;
+  padding: 0 1rem 0 0.85rem;
+  border-left: 2px solid var(--step);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.step-card__quote span {
+  color: var(--muted-foreground);
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.step-card__copy {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.step-card__n {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.step-card__copy h3 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.step-card__copy p {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+@media (forced-colors: active) {
+  .step-card__accent, .step-card__axis, .step-card__track, .step-card__thumb { stroke: CanvasText; }
+  .step-card__dot, .step-card__fill, .step-card__fill-muted { fill: CanvasText; }
 }
 
 /* ================= Labs and Arena art ================= */

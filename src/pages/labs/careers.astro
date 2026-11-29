@@ -27,23 +27,23 @@ const minGrowth = Math.min(...CAREERS.map((c) => c.growth));
 const zero = (Math.abs(minGrowth) / (maxAbs + Math.abs(minGrowth))) * 100;
 const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
 ---
-<Base title="Careers" description="Careers AI is changing: BLS pay and job outlook, how AI changes the work, skills to learn and next steps for students."
+<Base title="Careers" description="See how AI changes these jobs and what you can learn now. Compare pay and job projections from the U.S. Bureau of Labor Statistics."
   runningHead={{ full: "Labs · Careers", short: "Careers" }}>
   <div data-ui class="flex flex-col gap-12 sm:gap-16">
     <header class="flex flex-col gap-4">
       <a href="/labs/" class="text-sm font-semibold text-muted-foreground no-underline hover:text-foreground">Labs</a>
       <h1 class={textClass.pageTitle}>Careers</h1>
       <p class={textClass.lead}>{CAREERS.length} jobs that AI is already changing. See the pay, the outlook, what AI does in the work and how to start now.</p>
-      <p class={textClass.meta}>Pay is the May 2025 median. Outlook is the 2025–35 projection. From the U.S. Bureau of Labor Statistics, checked <time datetime={CHECKED_ON}>Nov 27, 2026</time>.</p>
+      <p class={textClass.meta}>Pay is the May 2025 median. The U.S. Bureau of Labor Statistics projects job growth for 2025 to 2035. We checked its figures on <time datetime={CHECKED_ON}>Nov 27, 2026</time>.</p>
     </header>
 
     <section class="flex flex-col gap-4" aria-labelledby="cr-growth-title">
       <div class="flex flex-col gap-1">
         <h2 id="cr-growth-title" class={textClass.block}>Which jobs are growing?</h2>
-        <p class={textClass.meta}>Projected change in jobs, 2025–35. A fast-growing job can still be small.</p>
+        <p class={textClass.meta}>Projected change in jobs, 2025 to 2035. A fast-growing job can still be small.</p>
       </div>
       <figure class="labs-viz flex flex-col gap-2">
-        <figcaption class="sr-only">Projected employment change 2025–35 for {CAREERS.length} careers, from {pct(byGrowth[0]!.growth)} for {byGrowth[0]!.name} to {pct(byGrowth.at(-1)!.growth)} for {byGrowth.at(-1)!.name}.</figcaption>
+        <figcaption class="sr-only">Projected employment change 2025 to 2035 for {CAREERS.length} careers, from {pct(byGrowth[0]!.growth)} for {byGrowth[0]!.name} to {pct(byGrowth.at(-1)!.growth)} for {byGrowth.at(-1)!.name}.</figcaption>
         <ul class="flex flex-col gap-1.5">
           {byGrowth.map((c) => {
             const w = (Math.abs(c.growth) / (maxAbs + Math.abs(minGrowth))) * 100;
@@ -97,7 +97,7 @@ const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
             </div>
             <dl class="grid grid-cols-3 gap-2">
               <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Median pay</dt><dd class="text-base font-bold tabular-nums text-foreground sm:text-lg">{usd(c.pay)}</dd></div>
-              <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Jobs, 2025–35</dt><dd class="text-base font-bold tabular-nums text-foreground sm:text-lg">{pct(c.growth)}</dd></div>
+              <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-3"><dt class="text-xs text-muted-foreground">Jobs, 2025 to 2035</dt><dd class="text-base font-bold tabular-nums text-foreground sm:text-lg">{pct(c.growth)}</dd></div>
               <div class="flex flex-col gap-0.5 rounded-lg bg-muted p-2 [overflow-wrap:anywhere] sm:p-3"><dt class="text-xs text-muted-foreground">Typical education</dt><dd class="text-sm font-semibold text-foreground">{c.education}</dd></div>
             </dl>
             <p class="text-xs text-muted-foreground">{c.outlook} · {c.jobs.toLocaleString("en-US")} jobs in 2025 · BLS<Cite refs={refs} id={blsSource(c)} /></p>
@@ -124,7 +124,7 @@ const label = Object.fromEntries(INTERESTS.map((i) => [i.id, i.label]));
       <h2 id="cr-read-title" class={textClass.block}>How to read a projection</h2>
       <ul class="flex list-disc flex-col gap-2 pl-5 text-base text-foreground">
         <li>A projection is a careful estimate, not a promise. BLS updates it every year.<Cite refs={refs} id="bls-mlr-ai-projections-2025" /></li>
-        <li>BLS says AI’s effects are hard to predict. It expects the biggest effects in jobs whose core tasks AI can already do, like customer service.<Cite refs={refs} id="bls-mlr-ai-projections-2025" /></li>
+        <li>The U.S. Bureau of Labor Statistics says AI's effects are hard to predict. It expects the biggest changes in jobs where AI can already do the main tasks, such as customer service.<Cite refs={refs} id="bls-mlr-ai-projections-2025" /></li>
       </ul>
     </section>
 

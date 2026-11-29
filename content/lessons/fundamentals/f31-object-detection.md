@@ -3,7 +3,7 @@
 id: f31-object-detection
 section: fundamentals
 order: 31
-title: "Score an object’s location"
+title: "Score an object's location"
 status: shipped
 predict: "Both boxes are labeled Package. If you move yours to the far right, will it still pass the location check?"
 predictChoices:
@@ -13,8 +13,8 @@ predictChoices:
     reply: "Move it right and look for the cutoff."
 mechanisms: [box-overlap]
 takeaway:
-  howItWorks: "Intersection over union divides the boxes’ shared area by all the area either box covers."
-  so: "When checking an object detector, look at where it placed each box as well as the label it gave it."
+  howItWorks: "Intersection over union divides the area the boxes share by the whole area they cover."
+  so: "Check both the position and the label of each predicted box."
   sources: [torchvision-box-iou]
 figure:
   number: "4.57"
@@ -47,13 +47,13 @@ checks:
     payload:
       options: ["100%","50%","0%"]
       answer: 2
-    explanation: "The shared area is zero, so the overlap score is zero regardless of the label."
+    explanation: "The boxes share no area, so their overlap score is 0 for any label."
     sources: [torchvision-box-iou]
 sources: [liu-ssd, torchvision-box-iou]
 terms: ["Classifier"]
 ---
 
-A detector may know it sees a package and still put the box in the wrong spot.
+A detector can label a package correctly and still put the box in the wrong place.
 
 <!-- step: Find the object and its location -->
 
@@ -86,7 +86,7 @@ $$
 |A \cup B| = |A| + |B| - |A \cap B|
 $$
 
-IoU is 1 when the boxes match exactly and 0 when they don’t touch.
+IoU is 1 when the boxes match exactly and 0 when they don't touch.
 
 > **Example.** On a grid of squares, the true box is 4 × 4 = 16 squares. The predicted box is also 16 squares but shifted, so they share a 2 × 4 strip of 8 squares.
 >

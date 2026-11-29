@@ -15,8 +15,8 @@ predictChoices:
     reply: "See how far you get with the words alone before the source appears."
 because: [learning-from-data, next-token-probability, error-types]
 takeaway:
-  howItWorks: "A detector is a classifier that uses signals from the text, such as how predictable it is, and human and generated writing can overlap on those signals."
-  so: "A detector flag should start a fair review that asks for evidence of the writing process, not end in a conclusion."
+  howItWorks: "A detector classifies text using measurements such as how predictable it is. Writing by people and by models can have similar scores."
+  so: "Treat a flag as a reason to ask for evidence of how the student wrote the work. Give the student a fair review."
   sources: [liang-2023, al-ali-2026]
 figure:
   number: "4.11"
@@ -53,7 +53,7 @@ checks:
     payload:
       options: ["Open a private review and ask about the writing process", "Ignore the flag and check the class's usual process evidence", "Delay the grade until an independent reviewer looks at the work"]
       newEvidence: "Al Ali and colleagues found no systematic bias against non-native writers in their tested Czech detectors and datasets. The tested detectors included models that worked without scoring next-token predictability."
-    explanation: "Weigh how urgently teachers need to review concerns, what a flag costs the writer, and what evidence would justify action. Would you treat this score differently if you knew the detector had been tested on your assignment type?"
+    explanation: "What does a flag cost the writer, and what evidence would justify acting? Would your decision change if the detector had been tested on this type of assignment? Consider how soon a teacher needs to review the flag."
     sources: [liang-2023, al-ali-2026]
     outcome: "The studies found different results in different settings. In the English study, all seven detectors flagged 18 of the 91 human-written TOEFL essays. The Czech study found no consistent disadvantage for its non-native Czech writers. Neither study establishes who wrote this essay."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -65,7 +65,7 @@ checks:
     payload:
       options: ["An explanation of one important revision", "Drafts or notes the student already has", "A short follow-up writing task with accommodations"]
       newEvidence: "The student wrote by hand and typed the final draft in one sitting, so the file has no earlier versions."
-    explanation: "Consider which evidence tests the same skill and how to make it accessible. Outline the same process for every student."
+    explanation: "Choose evidence that tests the same skill and is accessible to students. Use the same process for everyone."
     sources: [liang-2023]
     outcome: "The 2023 study measured how often tools mislabeled known human writing. Its outcomes show why a text score alone cannot answer a classroom authorship question. This follow-up is a classroom scenario."
     lenses: [benefits-costs, consent, disclosure, substitution, verification]
@@ -76,7 +76,7 @@ terms: ["Five Ethical Lenses", Classifier, False positive, "Perplexity (text mea
 
 <!-- step: Face the flag -->
 
-Your teacher's screen says "likely AI." You wrote every sentence. What evidence would help you make your case?
+You wrote every sentence, but an AI detector flagged your work. What evidence would show how you wrote it?
 
 <!-- step: Guess who wrote it -->
 

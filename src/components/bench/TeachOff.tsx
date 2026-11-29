@@ -61,7 +61,7 @@ function Picker({ player, onDone }: { player: string; onDone: (ids: string[]) =>
                   on ? "border-primary bg-primary-wash" : "border-border hover:bg-accent",
                 )}>
                 <span aria-hidden="true" className={cn("mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded border text-xs font-bold", on ? "border-primary bg-primary text-primary-foreground" : "border-input")}>{on ? "✓" : ""}</span>
-                <span className="min-w-0 flex-1 text-foreground">“{e.text}”</span>
+                <span className="min-w-0 flex-1 text-foreground">&quot;{e.text}&quot;</span>
                 <LabelTag label={e.label} />
               </button>
             </li>
@@ -154,7 +154,7 @@ export function TeachOff() {
             <>
               <span className="flex items-baseline gap-4 sm:gap-6">
                 <span className="flex flex-col items-center"><span className="text-sm font-semibold text-muted-foreground">{players[0]}</span><span className={cn("animate-pop text-5xl font-bold tabular-nums", winner === 0 ? "text-reward-ink" : "text-foreground")}>{a!.score}</span></span>
-                <span aria-hidden="true" className="text-3xl text-muted-foreground">–</span>
+                <span aria-hidden="true" className="text-3xl text-muted-foreground">to</span>
                 <span className="sr-only">, </span>
                 <span className="flex flex-col items-center"><span className="text-sm font-semibold text-muted-foreground">{players[1]}</span><span className={cn("animate-pop text-5xl font-bold tabular-nums", winner === 1 ? "text-reward-ink" : "text-foreground")}>{b.score}</span></span>
               </span>
@@ -191,7 +191,7 @@ export function TeachOff() {
               {DUEL_QUIZ.map((q, i) => (
                 <tr key={q.id} className="border-b border-border last:border-b-0">
                   <td className="py-3 pr-3 align-top text-foreground">
-                    <span className="flex flex-wrap items-center gap-2">“{q.text}” <LabelTag label={q.label} /></span>
+                    <span className="flex flex-wrap items-center gap-2">&quot;{q.text}&quot; <LabelTag label={q.label} /></span>
                   </td>
                   {runs.map((run, p) => <td key={p} className="py-3 text-center align-top"><ResultMark ok={run.results[i]!.correct} /></td>)}
                 </tr>

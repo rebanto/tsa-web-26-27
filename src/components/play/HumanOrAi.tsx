@@ -394,7 +394,7 @@ export function HumanOrAi({ roundId, catalog, lessonHref, shareUrl }: Props) {
             <dl className="grid w-full max-w-[32rem] grid-cols-3 gap-2">
               <div className={textClass.tile}><dt className="text-xs text-muted-foreground">Best streak</dt><dd className="text-xl font-bold tabular-nums text-foreground">{summary.bestStreak}</dd></div>
               <div className={textClass.tile}><dt className="text-xs text-muted-foreground">Time</dt><dd className="font-mono text-xl font-bold tabular-nums text-foreground">{formatTime(summary.ms)}</dd></div>
-              <div className={textClass.tile}><dt className="text-xs text-muted-foreground">Players</dt><dd className="text-xl font-bold tabular-nums text-foreground">{summary.crowdPercent !== null ? `${summary.crowdPercent}%` : "–"}</dd></div>
+              <div className={textClass.tile}><dt className="text-xs text-muted-foreground">Players</dt><dd className="text-xl font-bold tabular-nums text-foreground">{summary.crowdPercent !== null ? `${summary.crowdPercent}%` : "No data"}</dd></div>
             </dl>
             {summary.hardest && (
               <p className="text-sm text-muted-foreground">

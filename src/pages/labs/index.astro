@@ -5,7 +5,9 @@
  * labs built on other branches can add themselves to `LABS` without breaking
  * links. The small pictures are real data, drawn at build time.
  */
-import { ArrowRight, Box, Network } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { glossary, lessons, sources } from "../../core/content";
+import { buildKnowledgeGraph, KNOWLEDGE_GROUPS, layoutKnowledgeGraph } from "../../core/knowledge-graph";
 import Base from "../../layouts/Base.astro";
 import { MODELS, top } from "../../labs/models/data";
 import { CAREERS } from "../../labs/careers/careers";
@@ -25,29 +27,53 @@ const LABS = [
   { path: "/labs/models/", title: "Model Explorer", text: `${MODELS.length} current AI models on score, price, speed and context. Pick one for your task.`, art: "models" },
   { path: "/labs/ai-x/", title: "AI + X", text: "AI in other fields, led by a life sciences deep dive with real AlphaFold proteins.", art: "proteins" },
   { path: "/labs/careers/", title: "Careers", text: `${CAREERS.length} jobs AI is changing, with BLS pay, outlook and how to start.`, art: "careers" },
-  { path: "/labs/transformer/", title: "Transformer Explorer", text: "Follow a real prompt from tokens through attention to the next word.", art: "icon-box" },
-  { path: "/labs/gradient/", title: "Gradient landscape", text: "Roll down a 3D loss surface and change how a model learns.", art: "icon-mountain" },
-  { path: "/labs/brain/", title: "Second brain", text: "Explore the links between lessons, concepts and sources.", art: "icon-network" },
+  { path: "/labs/transformer/", title: "Transformer Explorer", text: "See how GPT-2 uses attention to predict the next token.", art: "attention" },
+  { path: "/labs/gradient/", title: "Gradient landscape", text: "Change the step size and see how the loss changes.", art: "contours" },
+  { path: "/labs/brain/", title: "Second brain", text: "Explore the links between lessons, concepts and sources.", art: "graph" },
 ].filter((l) => exists(l.path));
 
 // Mini scatter: price (log) vs score, the same data as the Model Explorer.
 const lx = (v: number) => 8 + ((Math.log10(v) - Math.log10(0.08)) / (Math.log10(10) - Math.log10(0.08))) * 224;
 const ly = (v: number) => 92 - (v / 70) * 84;
 const p53 = snapshot.find((p) => p.accession === "P04637")!;
-// Gradient card: loss over 60 real descent steps.
-const fit = landscapes.line;
-const descent = [startingPoint(fit, fit.start)];
-for (let i = 0; i < 60; i += 1) descent.push(descentStep(fit, descent.at(-1)!, fit.rate, 0));
-const dx = (i: number) => 8 + (i / 60) * 224;
-const dy = (v: number) => 92 - (v / descent[0]!.loss) * 84;
 const growth = CAREERS.toSorted((a, b) => b.growth - a.growth);
+
+// The bowl's level sets satisfy a² + b²/4 = loss.
+const bowl = landscapes.bowl;
+const descent = [startingPoint(bowl, bowl.start)];
+for (let i = 0; i < 60; i += 1) descent.push(descentStep(bowl, descent.at(-1)!, bowl.rate, 0));
+const descentPlot = descent.map(({ position: [a, b] }) => ({ x: 120 + a * 35, y: 50 - b * 8 }));
+
+// Transformer card: the lab's prompt, with the last token looking back at the others.
+// The recorded weights stay on the lab page, next to their model and date.
+const promptTokens = ["The", "keys", "to", "the", "cabinet"];
+const lastToken = promptTokens.length - 1;
+const tokenX = (i: number) => 28 + i * (184 / lastToken);
+const tokens = promptTokens.map((label, i) => ({ label, x: tokenX(i) }));
+const arc = (x: number) => {
+  const lift = 10 + (tokenX(lastToken) - x) * 0.22;
+  return `M ${tokenX(lastToken)} 66 C ${tokenX(lastToken)} ${66 - lift} ${x} ${66 - lift} ${x} 66`;
+};
+const boxWidth = (label: string) => Math.max(30, 10 + label.length * 5.4);
+
+// Second brain card: the inner two rings of the real graph, mechanisms and lessons.
+const allLessons = lessons();
+const graph = buildKnowledgeGraph(allLessons, glossary(), sources());
+const angles = layoutKnowledgeGraph(graph, allLessons);
+const inner = new Set(["mechanism", "lesson"]);
+const graphPoints = new Map(graph.nodes.filter(({ kind }) => inner.has(kind)).map(({ id, kind }) => {
+  const angle = angles.get(id)! - Math.PI / 2;
+  const r = KNOWLEDGE_GROUPS[kind].radius;
+  return [id, { kind, x: 120 + Math.cos(angle) * r * 0.62, y: 50 + Math.sin(angle) * r * 0.24 }] as const;
+}));
+const graphEdges = graph.edges.filter(({ a, b }) => graphPoints.has(a) && graphPoints.has(b)).map(({ a, b }) => [graphPoints.get(a)!, graphPoints.get(b)!] as const);
 ---
-<Base title="Labs" description="Interactive labs: compare AI models, explore AI in the life sciences and other fields, and see careers AI is changing."
+<Base title="Labs" description="Compare AI models and try interactive demos. See how people use AI at work."
   runningHead={{ full: "Labs · Interactive explorers", short: "Labs" }}>
   <div data-ui class="flex flex-col gap-10 sm:gap-14">
     <header class="flex flex-col gap-3">
       <h1 class={textClass.pageTitle}>Labs</h1>
-      <p class={textClass.lead}>Bigger explorers built on real data. Every number is dated and links to its source.</p>
+      <p class={textClass.lead}>Try a demo or compare real data. The data includes dates and source links.</p>
     </header>
 
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -63,8 +89,9 @@ const growth = CAREERS.toSorted((a, b) => b.growth - a.growth);
               </svg>
             )}
             {l.art === "proteins" && (
-              <svg viewBox={`0 0 ${p53.plddt.length} 60`} preserveAspectRatio="none" class="af-trace h-16 w-full rounded-md">
-                {p53.plddt.map((v, i) => <rect x={i} y={60 - (v / 100) * 60} width="1.05" height={(v / 100) * 60} class={`af-${band(v).key}`} />)}
+              <svg viewBox={`-1 0 ${p53.plddt.length + 2} 62`} preserveAspectRatio="none" class="af-trace h-16 w-full">
+                {p53.plddt.map((v, i) => <rect x={i} y={60 - (v / 100) * 60} width={Math.min(1.05, p53.plddt.length - i)} height={(v / 100) * 60} class={`af-${band(v).key}`} />)}
+                <line x1="0" x2={p53.plddt.length} y1="61" y2="61" class="stroke-border-strong" stroke-width="1" />
               </svg>
             )}
             {l.art === "careers" && (
@@ -75,14 +102,41 @@ const growth = CAREERS.toSorted((a, b) => b.growth - a.growth);
                 ))}
               </svg>
             )}
-            {l.art === "icon-box" && <Box className="size-12 text-muted-foreground" strokeWidth={1.5} />}
-            {l.art === "icon-mountain" && (
+            {l.art === "attention" && (
               <svg viewBox="0 0 240 100" class="h-full w-full">
-                <line x1="8" x2="232" y1="92" y2="92" class="stroke-border" stroke-width="1" />
-                <polyline points={descent.map((d, i) => `${dx(i).toFixed(1)},${dy(d.loss).toFixed(1)}`).join(" ")} fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="labs-viz__line-a" />
+                <g fill="none" stroke-linecap="round">
+                  {tokens.slice(0, lastToken).map(({ x }) => <path d={arc(x)} class="labs-viz__line-a" stroke-width="1.5" />)}
+                </g>
+                {tokens.map(({ label, x }, i) => (
+                  <g>
+                    <rect x={x - boxWidth(label) / 2} y="68" width={boxWidth(label)} height="20" rx="4" class:list={["fill-card", i === lastToken ? "labs-viz__line-b" : "stroke-border-strong"]} stroke-width={i === lastToken ? 1.75 : 1} />
+                    <text x={x} y="78" text-anchor="middle" dominant-baseline="central" class="fill-foreground font-mono" font-size="9">{label}</text>
+                  </g>
+                ))}
               </svg>
             )}
-            {l.art === "icon-network" && <Network className="size-12 text-muted-foreground" strokeWidth={1.5} />}
+            {l.art === "contours" && (
+              <svg viewBox="0 0 240 100" class="h-full w-full">
+                {[0.45, 0.9, 1.35, 1.8, 2.25, 2.7].map((level) => (
+                  <ellipse cx="120" cy="50" rx={level * 35} ry={level * 16} fill="none" class="labs-viz__line-a" stroke-width="1.25" opacity=".38" />
+                ))}
+                <polyline points={descentPlot.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ")} fill="none" stroke-width="2" stroke-linejoin="round" class="labs-viz__line-b" />
+                {[1, 2, 3, 5, 8, 14, 60].map((step) => (
+                  <circle cx={descentPlot[step]!.x} cy={descentPlot[step]!.y} r={step === 60 ? 4 : 2.8} class="labs-viz__b labs-viz__mark" />
+                ))}
+                <circle cx={descentPlot[0]!.x} cy={descentPlot[0]!.y} r="6" class="labs-viz__b labs-viz__mark" />
+              </svg>
+            )}
+            {l.art === "graph" && (
+              <svg viewBox="0 0 240 100" class="h-full w-full">
+                <g class="stroke-muted-foreground" stroke-width="0.5" opacity=".3">
+                  {graphEdges.map(([from, to]) => <line x1={from.x.toFixed(1)} y1={from.y.toFixed(1)} x2={to.x.toFixed(1)} y2={to.y.toFixed(1)} />)}
+                </g>
+                {[...graphPoints.values()].map(({ kind, x, y }) => (
+                  <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={kind === "mechanism" ? 3 : 2} class={kind === "mechanism" ? "labs-viz__b labs-viz__mark" : "labs-viz__a labs-viz__bar"} />
+                ))}
+              </svg>
+            )}
           </div>
           <div class="flex flex-1 flex-col gap-2 p-5">
             <h2 class="text-lg font-semibold text-foreground"><a href={l.path} class="text-foreground no-underline outline-none after:absolute after:inset-0 after:content-['']">{l.title}</a></h2>

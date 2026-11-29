@@ -13,8 +13,8 @@ predictChoices:
     reply: "Change the center pixel and look at the other eight numbers."
 mechanisms: [pixel-values]
 takeaway:
-  howItWorks: "Each pixel has its own value. The image average uses all the values together."
-  so: "Check whether an image measurement preserves what matters, such as where the bright spots are."
+  howItWorks: "Each pixel has a value. The image average adds those values and divides by the number of pixels."
+  so: "Check whether your measurement keeps the information you need, such as the position of a bright spot."
   sources: [w3c-png-grayscale]
 figure:
   number: "4.55"
@@ -37,7 +37,7 @@ checks:
     payload:
       options: ["7","12","24"]
       answer: 1
-    explanation: "There are 4 × 3 = 12 pixels and one number for each."
+    explanation: "The grid has 4 × 3 = 12 pixels, with one value per pixel."
     sources: [w3c-png-grayscale]
   - id: f29-check-swap
     type: multiple-choice
@@ -45,7 +45,7 @@ checks:
     payload:
       options: ["It rises","It falls","It stays the same"]
       answer: 2
-    explanation: "The two positions change, but the same two numbers still go into the sum."
+    explanation: "The two positions swap values. The sum stays the same."
     sources: [w3c-png-grayscale]
 sources: [w3c-png-grayscale]
 terms: ["Pixel"]
@@ -67,9 +67,9 @@ $$
 
 That one is a black square with a single white dot in the middle. Every edit you make to a picture, from brightening to blurring, is arithmetic on a grid like this.
 
-### Features: measurements of a picture
+### What image features measure
 
-A computer that sorts images doesn’t “look” at them. It computes **features**, numbers that summarize the grid. The simplest is **average brightness**: add all the pixel values and divide by how many there are.
+A computer that sorts images doesn't "look" at them. It computes **features**, numbers that summarize the grid. The simplest is **average brightness**: add all the pixel values and divide by how many there are.
 
 $$
 \bar{p} = \frac{1}{N} \sum_{r} \sum_{c} p_{r,c}
@@ -79,13 +79,13 @@ $$
 >
 > $$\bar{p} = \frac{255 + 0 \times 8}{9} \approx 28.3$$
 >
-> Move the white dot to a corner and the average is **still** 28.3. The sum doesn’t care where a value sits.
+> Move the white dot to a corner and the average is **still** 28.3. The sum doesn't care where a value sits.
 
-### What a feature throws away
+### What each measurement leaves out
 
-That example is the whole lesson in miniature. A feature keeps one fact and drops the rest. Average brightness keeps “how bright overall” and drops “where.” Two pictures that look completely different, like a dot in the middle and a dot in the corner, or black-then-white and white-then-black, can share the same feature value. A model that only sees that number cannot tell them apart.
+That example is the whole lesson in miniature. A feature keeps one fact and drops the rest. Average brightness keeps "how bright overall" and drops "where." Two pictures that look completely different, like a dot in the middle and a dot in the corner, or black-then-white and white-then-black, can share the same feature value. A model that only sees that number cannot tell them apart.
 
-Choosing features is choosing what a model is allowed to notice. In the demo, move the bright spot and watch which numbers change and which don’t.
+Choosing features is choosing what a model is allowed to notice. In the demo, move the bright spot and watch which numbers change and which don't.
 
 <!-- step: Follow the numbers -->
 

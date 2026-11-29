@@ -160,7 +160,7 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
           </dl>
           <div className="mx-1 my-1 h-px bg-border" />
           {confirm ? <div className="flex flex-col gap-2 p-2">
-            <p className="text-muted-foreground">{confirm === "demo" ? "This replaces your progress with the demo’s." : "This clears all progress in this browser."}</p>
+            <p className="text-muted-foreground">{confirm === "demo" ? "The demo will replace your saved progress." : "This clears all progress in this browser."}</p>
             <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
             <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
           </div> : <>

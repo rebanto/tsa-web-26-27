@@ -3,7 +3,7 @@
 id: f18-loss-gradient-descent
 section: fundamentals
 order: 18
-title: "Loss & gradient descent: follow the slope"
+title: "How gradient descent reduces loss"
 status: shipped
 predict: "The learning rate stays the same the whole time. As w gets close to the bottom of the curve, what happens to each step?"
 predictChoices:
@@ -16,7 +16,7 @@ predictChoices:
 mechanisms: [loss-landscape]
 takeaway:
   howItWorks: "Gradient descent subtracts the learning rate times the current slope from w. The moves get smaller as the curve flattens."
-  so: "On a curve with several valleys, where you start can decide which valley you reach."
+  so: "If the loss has several minima, your starting value can determine which one gradient descent reaches."
   sources: [google-mlcc-gradient-descent, goodfellow-bengio-courville-2016]
 figure:
   number: "4.41"
@@ -35,7 +35,7 @@ figure:
       - code: "loss(w) = (w² − 4)² ÷ 8 + w ÷ 2 + 1.5\nslope(w) = w(w² − 4) ÷ 2 + 0.5\nw ← w − 0.1 × slope(w)"
         lang: text
         caption: "Two valleys: a made-up curve, not from any data. Its valleys are near w = −2.11 (loss 0.47) and w = 1.86 (loss 2.47)."
-      - text: "The dashed line is the tangent, the slope at the current w. A step that would leave the drawn range isn’t taken. Moving the start slider starts over."
+      - text: "The dashed line is the tangent, the slope at the current w. A step that would leave the drawn range isn't taken. Moving the start slider starts over."
   config: {}
 checks:
   - id: f18-check-step
@@ -47,7 +47,7 @@ checks:
         - "2.4"
         - "2.1"
       answer: 0
-    explanation: "The move is −rate × slope = −0.1 × 4 = −0.4. A positive slope means downhill is toward smaller w, so w drops to 1.6."
+    explanation: "The change in w is −0.1 × 4 = −0.4. Subtract 0.4 from 2 to get 1.6."
     sources: [google-mlcc-gradient-descent]
   - id: f18-check-valley
     type: multiple-choice
@@ -58,7 +58,7 @@ checks:
         - "The learning rate ran out of steps"
         - "The right valley is really the lowest point"
       answer: 0
-    explanation: "Gradient descent only reads the slope where it stands. At the bottom of any valley the slope is 0, so it stays put. Starting at −0.5 lands in the lower valley instead."
+    explanation: "Gradient descent uses the slope at the current value of w. At either minimum, the slope is 0 and w stops changing. Starting at −0.5 reaches the lower minimum."
     sources: [goodfellow-bengio-courville-2016]
 sources: [google-mlcc-linear-regression-loss, google-mlcc-gradient-descent, goodfellow-bengio-courville-2016]
 terms: [Gradient descent, Learning rate, Local minimum]
@@ -66,7 +66,7 @@ terms: [Gradient descent, Learning rate, Local minimum]
 
 <!-- step: Measure prediction error -->
 
-### Loss: one number for “how wrong”
+### How loss measures prediction error
 
 A model learns by being wrong in a way it can measure. The **loss** is that measurement: one number that is large when the predictions are far from the answers and small when they are close. [@google-mlcc-linear-regression-loss]
 
@@ -82,13 +82,13 @@ $$
 L(w) = \frac{1}{n} \sum_{i=1}^{n} (w x_i - y_i)^2
 $$
 
-### The loss is a landscape
+### How the loss changes with the weight
 
 Now picture trying every $$w$$ and plotting $$L(w)$$. For this model the plot is a valley: a U-shaped curve. The best $$w$$ sits at the bottom, where the loss is smallest. Training is just the job of getting to the bottom.
 
-You could try every value of $$w$$, but a real network has millions of weights, so “try everything” is hopeless. Instead, stand where you are and feel which way is downhill.
+You could try every value of $$w$$, but a real network has millions of weights, so "try everything" is hopeless. Instead, stand where you are and feel which way is downhill.
 
-### The slope points uphill
+### The slope of the loss curve
 
 The **slope** of the curve at $$w$$, written $$\frac{dL}{dw}$$, says how fast the loss rises as $$w$$ grows. For mean squared error, calculus gives:
 
@@ -98,7 +98,7 @@ $$
 
 A positive slope means the loss rises to the right, so the bottom is to the left. A negative slope means the bottom is to the right. [@goodfellow-bengio-courville-2016]
 
-### Gradient descent: step the other way
+### How gradient descent updates the weight
 
 [Gradient descent](/cheat-sheet/#term-gradient-descent) repeats one rule: [@google-mlcc-gradient-descent] [@goodfellow-bengio-courville-2016]
 
@@ -122,7 +122,7 @@ The learning rate matters. Too big and a step can jump past the bottom and land 
 
 Say the weight is 3, the slope is +2 and the learning rate is 0.5. Subtract 0.5 × 2 to get a new weight of 2. If the slope were −2, subtracting that negative amount would move the weight to 4. [@google-mlcc-gradient-descent]
 
-<!-- step: Walk downhill -->
+<!-- step: Change the weight to reduce loss -->
 
 Take a few steps and watch which way *w* moves.
 

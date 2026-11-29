@@ -3,7 +3,7 @@
 id: f14-decision-trees
 section: fundamentals
 order: 14
-title: "Decision trees: split the examples"
+title: "How decision trees split examples"
 status: shipped
 predict: "The tree predicts Busy at 15:00. If it can ask one more question, will its answer stay Busy or change to Quiet?"
 predictChoices:
@@ -13,7 +13,7 @@ predictChoices:
     reply: "Find which example shares the final group with 15:00 after the second split."
 mechanisms: [decision-trees]
 takeaway:
-  howItWorks: "A decision tree learns questions that split examples into less mixed groups, then predicts from the last group's labels."
+  howItWorks: "A decision tree learns questions that group examples with similar labels. It predicts the most common label in the final group."
   so: "Follow the questions and check how many examples support the answer at the end."
   sources: [scikit-learn-tree-splits]
 figure:
@@ -39,13 +39,13 @@ checks:
     type: multiple-choice
     prompt: "At 8:00 and 9:00 the booth is Quiet. At 10:00 and 11:00 it is Busy. Which cutoff gives the least mixed groups?"
     payload: { options: ["8.5", "9.5", "10.5"], answer: 1 }
-    explanation: "At 9.5, both Quiet records are on one side and both Busy records are on the other. Each other cutoff leaves a group with both labels."
+    explanation: "At 9.5, both Quiet records are on one side and both Busy records are on the other. Every other cutoff leaves at least one group with mixed labels."
     sources: [scikit-learn-tree-splits]
   - id: f14-check-leaf-vote
     type: multiple-choice
     prompt: "A visitor follows the tree to a final group with three Quiet records and one Busy record. What does the tree predict?"
     payload: { options: ["Quiet", "Busy", "It must split again"], answer: 0 }
-    explanation: "The group is already final, so it uses the most common label there. Three Quiet labels outvote one Busy label."
+    explanation: "The tree uses the most common label in the final group. There are three Quiet labels and one Busy label."
     sources: [scikit-learn-tree-splits]
 sources: [scikit-learn-tree-splits]
 terms: [Classifier]
@@ -55,11 +55,11 @@ terms: [Classifier]
 
 ### A tree of questions
 
-You have six made-up records of when a booth was busy. A **decision tree** is a [classifier](/cheat-sheet/#term-classifier) that learns a series of yes-or-no questions from records like these. Each question sends the examples down one of two branches. When you reach the end of a branch, called a leaf, the leaf’s majority label is the prediction. [@scikit-learn-tree-splits]
+You have six made-up records of when a booth was busy. A **decision tree** is a [classifier](/cheat-sheet/#term-classifier) that learns a series of yes-or-no questions from records like these. Each question sends the examples down one of two branches. When you reach the end of a branch, called a leaf, the leaf's majority label is the prediction. [@scikit-learn-tree-splits]
 
 Here every question has the same form: *is the hour at or below some cutoff?* So learning the tree means choosing the cutoffs. A good question is one that leaves each side as **pure** as possible, ideally all Quiet on one side and all Busy on the other.
 
-### Measuring “mixed”
+### Measuring "mixed"
 
 To compare cutoffs, the tree needs a number for how mixed a group is. Ours uses **Gini impurity**. If a fraction $$p$$ of the group is Busy: [@scikit-learn-tree-splits]
 

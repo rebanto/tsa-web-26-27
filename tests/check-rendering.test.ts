@@ -151,9 +151,9 @@ describe("lesson steps and answer reveals", () => {
     );
     expect(html).toContain("What the tribunal did");
     expect(html).toContain("The other side");
-    expect(html).toContain("Your Ethics Profile");
+    expect(html).toContain("Your Ethics profile");
     expect(html).toContain("Verification");
-    expect(html).toContain("New evidence changed your call");
+    expect(html).toContain("After seeing new evidence, you changed your ruling");
     expect(html).toContain("+77 XP");
     expect(html).not.toMatch(/[✓✗]/);
   });

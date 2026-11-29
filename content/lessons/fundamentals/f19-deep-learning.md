@@ -3,7 +3,7 @@
 id: f19-deep-learning
 section: fundamentals
 order: 19
-title: "Deep learning: what extra layers add"
+title: "What extra layers add in deep learning"
 status: shipped
 predict: "Every layer has the same 2 ReLU neurons. One layer makes 2 straight pieces. How many straight pieces will 4 layers make?"
 predictChoices:
@@ -15,8 +15,8 @@ predictChoices:
     reply: "Pick 4 layers and check the count under the chart."
 mechanisms: [depth]
 takeaway:
-  howItWorks: "In this network each layer folds the last layer’s output again, doubling the number of straight pieces."
-  so: "For some patterns, stacking layers lets you use fewer neurons."
+  howItWorks: "In this demo, each layer doubles the number of straight sections in the previous layer's output."
+  so: "For some patterns, several layers can represent the same output with fewer neurons."
   sources: [goodfellow-bengio-courville-2016, montufar-2014]
 figure:
   number: "4.42"
@@ -32,30 +32,30 @@ figure:
         lang: text
         caption: "One layer is two ReLU neurons, ReLU(x) and ReLU(x − 0.5). The next layer takes 2 × the first minus 4 × the second. It follows the triangle-wave idea in Telgarsky (2016)."
       - text: "The code counts pieces. It computes the output at 4,097 evenly spaced inputs from 0 to 1 and adds one each time the slope between neighbors changes. With k layers every bend falls on a multiple of 1/2ᵏ, which is one of those inputs, so the count is exact."
-      - text: "One layer of n ReLU neurons on one input adds up n parts that each bend once, where that neuron’s sum crosses 0. So it bends at most n times and has at most n + 1 straight pieces. This is our own working. The tests check it on 200 random one-layer networks."
+      - text: "One layer of n ReLU neurons on one input adds up n parts that each bend once, where that neuron's sum crosses 0. So it bends at most n times and has at most n + 1 straight pieces. This is our own working. The tests check it on 200 random one-layer networks."
   config: {}
 checks:
   - id: f19-check-wide
     type: multiple-choice
-    prompt: "One layer of ReLU neurons gets a single input. It has 6 neurons. What’s the most straight pieces its output can have?"
+    prompt: "One layer of ReLU neurons gets a single input. It has 6 neurons. What's the most straight pieces its output can have?"
     payload:
       options:
         - "7"
         - "12"
         - "64"
       answer: 0
-    explanation: "Each neuron bends the output at most once, where its sum crosses 0. Six bends split the line into at most 7 pieces. Stacking those 6 neurons as 3 layers of 2 gives 8."
+    explanation: "Each neuron can add one change in slope, where its input sum crosses 0. Six changes give at most 7 straight sections. Three layers of 2 neurons give 8 sections in this demo."
     sources: [goodfellow-bengio-courville-2016]
   - id: f19-check-why
     type: multiple-choice
-    prompt: "Why do the deep network’s pieces double with each layer?"
+    prompt: "Why do the deep network's pieces double with each layer?"
     payload:
       options:
-        - "Each layer folds the last layer’s output, so every piece gets folded again"
+        - "Each layer folds the last layer's output, so every piece gets folded again"
         - "Each layer adds two neurons, and each neuron adds one piece"
         - "Later layers use a stronger activation than earlier ones"
       answer: 0
-    explanation: "Every layer is the same fold. It works on the zigzag the last layer made, so each piece becomes two. Adding one piece per neuron is what a single wide layer does."
+    explanation: "Each layer divides every straight section of the previous output into two. In a single wide layer, each added neuron gives at most one new section."
     sources: [goodfellow-bengio-courville-2016, montufar-2014]
 sources: [goodfellow-bengio-courville-2016, montufar-2014, telgarsky-2016]
 terms: [Deep learning]
@@ -63,13 +63,13 @@ terms: [Deep learning]
 
 <!-- step: Build a fold from two neurons -->
 
-### Why “deep”?
+### What makes a network deep?
 
 [Deep learning](/cheat-sheet/#term-deep-learning) means training networks with many layers. [@goodfellow-bengio-courville-2016] But a single wide layer can already bend a border in many places. So why stack layers instead of making one layer wider? This lesson answers with a picture you can count.
 
 ### A ReLU network draws straight pieces
 
-Feed a ReLU network one input $$x$$ and graph the output. Because each ReLU is either off (flat) or on (a straight line), the graph is made of **straight pieces joined at corners**. The more pieces a network can make, the more complicated the shapes it can follow. [@montufar-2014] So “how powerful is this network?” becomes “how many pieces can it make?”
+Feed a ReLU network one input $$x$$ and graph the output. Because each ReLU is either off (flat) or on (a straight line), the graph is made of **straight pieces joined at corners**. The more pieces a network can make, the more complicated the shapes it can follow. [@montufar-2014] So "how powerful is this network?" becomes "how many pieces can it make?"
 
 ### Two neurons make a fold
 
@@ -109,7 +109,7 @@ $$
 \text{pieces with } L \text{ layers} = 2^{L}
 $$
 
-With 10 layers, that’s $$2^{10} = 1024$$ pieces from only 20 neurons.
+With 10 layers, that's $$2^{10} = 1024$$ pieces from only 20 neurons.
 
 ### Wide versus deep
 

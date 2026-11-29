@@ -16,8 +16,8 @@ predictChoices:
     reply: "See what happens when the search counts steps already taken too."
 mechanisms: [path-search]
 takeaway:
-  howItWorks: "A search tries possible states in a set order, and A* picks the next one by adding the moves already taken to an estimate of the moves left."
-  so: "Exploring the fewest squares and finding a shortest route are different goals, so check which one a search promises."
+  howItWorks: "A search visits possible states in a set order. A* chooses the state with the lowest sum of moves taken and estimated moves left."
+  so: "Check what a search guarantees. Visiting the fewest squares and finding a shortest route are different goals."
   sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, patel-a-star]
 figure:
   number: "4.21"
@@ -27,10 +27,10 @@ figure:
   component: F10Search
   demo: true
   howItWorks:
-    summary: "The four searches run on the current maze. Each step takes one square off the frontier. If it’s the goal, the search ends. Otherwise it adds open neighbors that can still be explored."
+    summary: "The four searches run on the current maze. Each step takes one square off the frontier. If it's the goal, the search ends. Otherwise it adds open neighbors that can still be explored."
     blocks:
       - text: "The frontier holds squares waiting to be explored. The grid marks them with a plus and highlights the square that will come off next. The explored count includes the start and, if reached, the goal. The path length counts moves between squares. Run to goal repeats Step until the goal comes off the frontier or the frontier runs out."
-      - text: "Neighbors are considered up, right, down, then left. BFS takes the oldest entry first. DFS puts the current square’s neighbors at the front in that same direction order. If one of them is already waiting, DFS moves it to the front. No search visits an explored square again. Greedy and A* use the rules below and break equal scores by earlier insertion."
+      - text: "Neighbors are considered up, right, down, then left. BFS takes the oldest entry first. DFS puts the current square's neighbors at the front in that same direction order. If one of them is already waiting, DFS moves it to the front. No search visits an explored square again. Greedy and A* use the rules below and break equal scores by earlier insertion."
       - code: |-
           rows = |row − goal row|
           cols = |col − goal col|
@@ -40,7 +40,7 @@ figure:
           A* = moves + estimate
         lang: text
         caption: "The rules in src/figures/f10-search.ts. The lower score goes first."
-      - text: "A* replaces a waiting route if it finds a shorter way to that square. A move costs one and changes the estimate by at most one. So going through a neighbor can’t lower the estimated total, which is called being consistent. This is our own working from these rules, and the tests check it against BFS on many mazes. When that holds, A* already has a shortest route to a square once it explores the square. Every accepted route remembers where it came from, so the final path follows those links back from the goal."
+      - text: "A* replaces a waiting route if it finds a shorter way to that square. A move costs one and changes the estimate by at most one. So going through a neighbor can't lower the estimated total, which is called being consistent. This is our own working from these rules, and the tests check it against BFS on many mazes. When that holds, A* already has a shortest route to a square once it explores the square. Every accepted route remembers where it came from, so the final path follows those links back from the goal."
       - text: "The mazes were made for this lesson. Red Blob Games inspired the grid comparison. Both the step display and the comparison table run the same search code."
   config: {}
 checks:
@@ -53,7 +53,7 @@ checks:
         - "BFS and A* with the same estimate"
         - "BFS and greedy best-first"
       answer: 1
-    explanation: "BFS explores in order of distance from the start. A* adds an estimate that never exceeds the true moves left. Both find a shortest route on this grid. DFS and greedy can both take longer paths."
+    explanation: "Breadth-first search visits squares in order of distance from the start. A* adds an estimate that never exceeds the true moves left. Both find a shortest route on this grid. Depth-first and greedy search can take longer routes."
     sources: [berkeley-cs188-uninformed-search, patel-a-star]
   - id: f10-check-estimate
     type: multiple-choice
@@ -64,7 +64,7 @@ checks:
         - "It treats the estimate as the exact number of moves to the goal."
         - "It removes walls along the estimated route."
       answer: 0
-    explanation: "A* adds the moves taken and the estimated moves left. With the moves taken tied, the smaller estimate gets the lower score and goes first."
+    explanation: "A* adds the moves taken and the estimated moves left. Both squares take the same number of moves to reach, so A* picks the one with the smaller estimate."
     sources: [berkeley-cs188-informed-search]
 sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, patel-a-star]
 terms: [Heuristic]
@@ -72,11 +72,11 @@ terms: [Heuristic]
 
 <!-- step: Read a search frontier -->
 
-### Search as a map of states
+### What counts as a state
 
 Route-finding AI starts by turning the problem into **states** and **moves**. Here each square of the maze is a state, and a move goes up, down, left or right into an open square. The goal is a sequence of moves from the start state to the goal state. [@berkeley-cs188-uninformed-search]
 
-Every search keeps a **frontier**: the squares it has reached but not yet expanded. Each round it takes one square off the frontier, adds that square’s open neighbors, and checks for the goal. The only thing that differs between search methods is **which square it takes next**. [@berkeley-cs188-uninformed-search]
+Every search keeps a **frontier**: the squares it has reached but not yet expanded. Each round it takes one square off the frontier, adds that square's open neighbors, and checks for the goal. The only thing that differs between search methods is **which square it takes next**. [@berkeley-cs188-uninformed-search]
 
 ### Two blind strategies
 

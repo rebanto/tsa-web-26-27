@@ -58,7 +58,7 @@ export function E3Replay({ sourceHref }: { sourceHref: string }) {
       </section>
 
       <p className="replay__count" aria-live="polite">
-        <span className="visually-hidden">Showing “{design.name}.” This replay changes {changed.size} of {BEATS.length} beats. </span>
+        <span className="visually-hidden">Showing {design.name}. This replay changes {changed.size} of {BEATS.length} steps. </span>
         {seen.size < DESIGNS.length
           ? `Replayed ${seen.size} of ${DESIGNS.length} designs. Replay the rest to compare them side by side.`
           : `Replayed all ${DESIGNS.length} designs.`}

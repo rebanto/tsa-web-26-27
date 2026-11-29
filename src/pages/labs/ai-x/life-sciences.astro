@@ -65,7 +65,7 @@ const pct = (n: number) => (n > 0 ? `+${n}%` : n < 0 ? `−${Math.abs(n)}%` : "0
           <div class="flex flex-col gap-2">
             <ProteinExplorer client:visible />
             <noscript><p class={textClass.meta}>The static view shows p53. Enable JavaScript to turn it or explore another protein.</p></noscript>
-            <p class={textClass.meta}>Each point averages the Kyte–Doolittle score of up to 9 neighboring building blocks.<Cite refs={refs} id="kyte-doolittle-scale" /> Above the line means water-avoiding. Snapshot downloaded from the AlphaFold database on Nov 27, 2026.</p>
+            <p class={textClass.meta}>Each point averages the Kyte–Doolittle score of up to 9 neighboring building blocks.<Cite refs={refs} id="kyte-doolittle-scale" /> Points above the line have an average score that indicates water avoidance. We downloaded the data from the AlphaFold database on Nov 27, 2026.</p>
           </div>
         )}
         {s.widget === "screening" && <ScreeningMath client:visible />}

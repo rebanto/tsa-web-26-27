@@ -15,8 +15,8 @@ predictChoices:
     reply: "Open Predict a token and compare how certain the two replies sound."
 mechanisms: [tokens, next-token-probability]
 takeaway:
-  howItWorks: "A tokenizer turns text into numbered pieces, and the model uses those pieces to predict what comes next, one token at a time."
-  so: "A model writes the likeliest next token, not a checked fact, so check the details that matter against a source."
+  howItWorks: "A tokenizer splits text into numbered pieces called tokens. The model uses them to predict one new token at a time."
+  so: "A model picks a likely next token. Check important claims against a source."
   sources: [openai-key-concepts, petrov-2023, jurafsky-martin-slp]
 figure:
   number: "4.3"
@@ -67,18 +67,18 @@ checks:
         - "With this tokenizer, this Hindi text takes more token slots than the other three versions."
         - "The Hindi version must have the most characters."
       answer: 1
-    explanation: "The count belongs to this tokenizer and this text. Another tokenizer can split the same sentence differently. Token counts don't follow character counts either, because some tiles hold only part of a character."
+    explanation: "The count depends on the text and the tokenizer. Another tokenizer can split the same sentence differently. Some tokens contain only part of a character."
     sources: [flores-200-dev-352, petrov-2023, gpt-tokenizer]
   - id: f3-check-likely-true
     type: multiple-choice
-    prompt: "In the recording, “Paris” got about 99.6%. What does that number describe?"
+    prompt: "In the recording, \"Paris\" got about 99.6%. What does that number describe?"
     payload:
       options:
-        - "The model’s probability for “Paris” as the next token"
-        - "The model’s confidence after it checked a reference"
-        - "The share of the model’s training text that mentions Paris"
+        - "The model's probability for \"Paris\" as the next token"
+        - "The model's confidence after it checked a reference"
+        - "The share of the model's training text that mentions Paris"
       answer: 0
-    explanation: "99.6% is the chance the model gave \"Paris\" as the next token in this reply. It didn't look up the answer or count mentions of Paris in its training text. Paris is the right answer, but a separate source confirms that, not the percentage."
+    explanation: "The model gave \"Paris\" a 99.6% chance as the next token in this reply. It neither looked up the answer nor counted mentions of Paris in its training text. Check a separate source to confirm that Paris is correct."
     sources: [qwen25-1-5b-instruct, jurafsky-martin-slp, ville-de-paris-capital]
     model: Qwen/Qwen2.5-1.5B-Instruct
     date: "2026-11-22"
@@ -86,21 +86,21 @@ sources: [openai-key-concepts, openai-tiktoken, gpt-tokenizer, flores-200, flore
 terms: [Token, Hallucination]
 ---
 
-A [token](/cheat-sheet/#term-token) is a word, word part, or even part of a character. A tokenizer gives each piece a number. The merge trace shows how small pieces join. ([Words and Tokens](https://web.stanford.edu/~jurafsky/slp3/2.pdf), [tiktoken](https://github.com/openai/tiktoken))
+A [token](/cheat-sheet/#term-token) can be a word or part of one. Some tokens contain only part of a character. A tokenizer gives each token a number. Use the demo to see how it joins smaller pieces. ([Words and Tokens](https://web.stanford.edu/~jurafsky/slp3/2.pdf), [tiktoken](https://github.com/openai/tiktoken))
 
 <!-- step: Follow one piece of text -->
 
 ### Text becomes numbers
 
-A language model can’t read letters. Before it sees anything, a **tokenizer** cuts the text into pieces called tokens and swaps each piece for an ID number from a fixed list, its vocabulary. A token can be a whole word, part of a word, a space plus a word, or even part of a character. [@jurafsky-martin-slp] [@openai-tiktoken]
+A language model can't read letters. Before it sees anything, a **tokenizer** cuts the text into pieces called tokens and swaps each piece for an ID number from a fixed list, its vocabulary. A token can be a whole word, part of a word, a space plus a word, or even part of a character. [@jurafsky-martin-slp] [@openai-tiktoken]
 
-> **Example.** A tokenizer might split “unfair” into *un* + *fair*. If *un* is entry 403 in the vocabulary and *fair* is entry 6763, the model receives $$[403,\ 6763]$$. (These IDs are made up for the example.)
+> **Example.** A tokenizer might split "unfair" into *un* + *fair*. If *un* is entry 403 in the vocabulary and *fair* is entry 6763, the model receives $$[403,\ 6763]$$. (These IDs are made up for the example.)
 
 Common words usually get one token. Rare words, names and many non-English languages get cut into more pieces. [@jurafsky-martin-slp] [@petrov-2023]
 
 ### How the pieces are chosen
 
-Tokenizers like the ones behind GPT models use **byte-pair encoding**. Start from single bytes, find the pair that sits side by side most often in a big pile of training text, merge it into a new token, and repeat. [@openai-tiktoken] [@jurafsky-martin-slp] After thousands of merges, frequent chunks such as “ing” or “ the” are single tokens. The merge trace in the demo shows those joins one at a time.
+Tokenizers like the ones behind GPT models use **byte-pair encoding**. Start from single bytes, find the pair that sits side by side most often in a big pile of training text, merge it into a new token, and repeat. [@openai-tiktoken] [@jurafsky-martin-slp] After thousands of merges, frequent chunks such as "ing" or " the" are single tokens. The merge trace in the demo shows those joins one at a time.
 
 ### One token at a time
 
@@ -116,7 +116,7 @@ $$
 P(t_1, \dots, t_n) = \prod_{i=1}^{n} P(t_i \mid t_1, \dots, t_{i-1})
 $$
 
-> **Example.** Suppose after “The capital of France is” the model gives *Paris* a chance of 0.9, and after “… is Paris” it gives “.” a chance of 0.8. The two-token ending “ Paris.” then has chance $$0.9 \times 0.8 = 0.72$$.
+> **Example.** Suppose after "The capital of France is" the model gives *Paris* a chance of 0.9, and after "… is Paris" it gives "." a chance of 0.8. The two-token ending " Paris." then has chance $$0.9 \times 0.8 = 0.72$$.
 
 ### Why this explains hallucinations
 
@@ -132,7 +132,7 @@ More tokens fill more room in a prompt. They can cost more when a service charge
 
 <!-- step: Predict -->
 
-A language model scores each possible next token using the text so far. Our recorder takes the most likely one, adds it to the reply, and repeats. Qwen splits text with its own tokenizer, so its pieces can differ from the demo’s. ([Transformers and Pretraining](https://web.stanford.edu/~jurafsky/slp3/7.pdf), [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct))
+A language model scores each possible next token using the text so far. Our recorder takes the most likely one, adds it to the reply, and repeats. Qwen splits text with its own tokenizer, so its pieces can differ from the demo's. ([Transformers and Pretraining](https://web.stanford.edu/~jurafsky/slp3/7.pdf), [Qwen model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct))
 
 <!-- step: Check -->
 

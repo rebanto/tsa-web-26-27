@@ -5,7 +5,7 @@ section: fundamentals
 order: 33
 title: "How does AI plan a sequence of steps?"
 status: shipped
-predict: "C sits on A. A and B are on the table. You can move one top block at a time. What’s the fewest moves to build a tower with A on B and B on C?"
+predict: "C sits on A. A and B are on the table. You can move one top block at a time. What's the fewest moves to build a tower with A on B and B on C?"
 predictChoices:
   - label: "2 moves"
     reply: "Try it with the blocks, then run the planner."
@@ -17,8 +17,8 @@ predictChoices:
     reply: "Build it, then see how few moves the planner needs."
 mechanisms: [planning]
 takeaway:
-  howItWorks: "A planner describes the world as facts and each action by what it needs, adds and removes, then searches through arrangements until every goal fact is true."
-  so: "A plan is only as good as its action descriptions, and checking shorter plans first is what guarantees the fewest steps."
+  howItWorks: "A planner represents a state as facts. An action lists the facts it requires and which facts it adds or removes. The planner searches until it finds a state where all the goal facts are true."
+  so: "Check whether the actions match what can happen. A search that checks shorter plans first finds a plan with the fewest steps."
   sources: [fikes-nilsson-1971]
 figure:
   number: "4.61"
@@ -46,14 +46,14 @@ figure:
 checks:
   - id: f33-check-needs
     type: multiple-choice
-    prompt: "The action “Move B to the table” lists “B is clear” under Needs. What does that mean?"
+    prompt: "The action \"Move B to the table\" lists \"B is clear\" under Needs. What does that mean?"
     payload:
       options:
         - "Nothing can be on top of B before it moves"
         - "B must already be on the table"
         - "B becomes clear after the move"
       answer: 0
-    explanation: "Needs are facts that must be true before the action. “B is clear” means no block sits on B."
+    explanation: "The facts listed under Needs must be true before the action. \"B is clear\" means no block sits on B."
     sources: [fikes-nilsson-1971]
   - id: f33-check-effects
     type: multiple-choice
@@ -64,13 +64,13 @@ checks:
         - "A is clear"
         - "A on C"
       answer: 0
-    explanation: "Now A sits on C, so C is no longer clear. The action also removes “A on table” and adds “A on C”. A stays clear."
+    explanation: "A now sits on C, so C is no longer clear. The action removes \"A on table\" and adds \"A on C\". A stays clear."
     sources: [fikes-nilsson-1971]
 sources: [fikes-nilsson-1971]
 terms: []
 ---
 
-A move can get one block into place and still make the whole tower harder to build.
+Putting one block in place can leave another block stuck. Try a move and see which moves are available next.
 
 <!-- step: Give each move a rule -->
 
@@ -78,7 +78,7 @@ A move can get one block into place and still make the whole tower harder to bui
 
 A **plan** is a list of actions that reaches a goal. To plan, a computer needs to know what the world looks like now, what it should look like at the end, and what each action does. The STRIPS planner, from 1971, described all three with lists of simple **facts**. [@fikes-nilsson-1971]
 
-Our block world uses facts such as “C on A,” “B on table” and “B is clear,” meaning nothing sits on top of B. A **state** is the set of facts that are true right now.
+Our block world uses facts such as "C on A," "B on table" and "B is clear," meaning nothing sits on top of B. A **state** is the set of facts that are true right now.
 
 ### What an action is
 

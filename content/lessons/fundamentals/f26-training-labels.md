@@ -4,7 +4,7 @@ section: fundamentals
 order: 26
 title: "Change a training label"
 status: shipped
-predict: "A new blue ticket gets “Return.” What will happen if you flip just one blue Return label to Keep?"
+predict: "A new blue ticket gets \"Return.\" What will happen if you flip just one blue Return label to Keep?"
 predictChoices:
   - label: "It still gets Return"
     reply: "Flip ticket 1 and compare the totals."
@@ -13,7 +13,7 @@ predictChoices:
 mechanisms: [training-labels]
 takeaway:
   howItWorks: "This model learns a majority label for each color by counting the answers people supplied."
-  so: "Before trusting a model’s prediction, check how people assigned its training labels."
+  so: "Check how people assigned the training labels before you trust a prediction."
   sources: [google-supervised-learning]
 figure:
   number: "4.52"
@@ -44,19 +44,19 @@ checks:
     payload:
       options: ["Keep","Return","Blue"]
       answer: 0
-    explanation: "Return needs more than half of the orange labels. This model uses Keep when the count ties."
+    explanation: "The model predicts Return if more than half the orange labels say Return. It predicts Keep when the counts tie."
     sources: [google-supervised-learning]
 sources: [google-supervised-learning]
 terms: ["Machine learning"]
 ---
 
-One mislabeled supply ticket can change how a model sorts the next one.
+Change one label. Does the model change how it sorts the next supply ticket?
 
 <!-- step: Read a training ticket -->
 
 ### Features and labels
 
-Imagine a club sorting borrowed supplies. Each made-up ticket has a color and a person’s answer, Keep or Return. In machine-learning words: [@google-supervised-learning]
+Imagine a club sorting borrowed supplies. Each made-up ticket has a color and a person's answer, Keep or Return. In machine-learning words: [@google-supervised-learning]
 
 - the color is a **feature** $$x$$, an input the model can use;
 - Keep or Return is the **label** $$y$$, the answer it is supposed to learn.

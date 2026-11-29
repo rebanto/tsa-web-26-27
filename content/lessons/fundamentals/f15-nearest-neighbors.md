@@ -3,7 +3,7 @@
 id: f15-nearest-neighbors
 section: fundamentals
 order: 15
-title: "Nearest neighbors: let nearby examples vote"
+title: "How nearest neighbors predicts a label"
 status: shipped
 predict: "The closest book votes Mystery. If the three closest books vote, does Mystery still win?"
 predictChoices:
@@ -14,7 +14,7 @@ predictChoices:
 mechanisms: [nearest-neighbors]
 takeaway:
   howItWorks: "Nearest neighbors ranks labeled examples by distance and predicts the most common label among the closest ones."
-  so: "Check whether the model's idea of nearby makes sense for what you want it to predict."
+  so: "Check whether the distance measure fits what you want the model to predict."
   sources: [scikit-learn-neighbors-vote]
 figure:
   number: "4.33"
@@ -38,24 +38,24 @@ checks:
     type: multiple-choice
     prompt: "A new book has 200 pages. Which example is closest?"
     payload: { options: ["170 pages", "210 pages", "240 pages"], answer: 1 }
-    explanation: "The page gaps are 30, 10 and 40. The 210-page book is 10 pages away, the smallest gap."
+    explanation: "The gaps are 30, 10 and 40 pages. The 210-page book is closest at 10 pages away."
     sources: [scikit-learn-neighbors-vote]
   - id: f15-check-majority
     type: multiple-choice
     prompt: "The five closest examples in order vote A, B, B, A, B. Which label wins with five neighbors?"
     payload: { options: ["A, because it comes first", "B, because it has three votes", "A and B tie"], answer: 1 }
-    explanation: "With five neighbors, all five get one vote each. B gets three and A gets two."
+    explanation: "Each of the five nearest examples counts once. Three have label B and two have label A."
     sources: [scikit-learn-neighbors-vote]
 sources: [scikit-learn-neighbors-vote]
 ---
 
 <!-- step: Measure the distance -->
 
-### Learning by remembering
+### How nearest neighbors uses labeled examples
 
-Most models squeeze their examples into a few numbers, like a slope or a set of weights. **k-nearest neighbors** doesn’t. It keeps every labeled example. To make a prediction for something new, it finds the $$k$$ stored examples closest to it and lets them vote. [@scikit-learn-neighbors-vote]
+Most models squeeze their examples into a few numbers, like a slope or a set of weights. **k-nearest neighbors** doesn't. It keeps every labeled example. To make a prediction for something new, it finds the $$k$$ stored examples closest to it and lets them vote. [@scikit-learn-neighbors-vote]
 
-Say you want to guess a book’s genre from its length. You have five made-up books that already have genre labels. A new book comes in.
+Say you want to guess a book's genre from its length. You have five made-up books that already have genre labels. A new book comes in.
 
 ### Step 1: measure distance
 
@@ -65,7 +65,7 @@ $$
 d(a, b) = |a - b|
 $$
 
-A 90-page book and a 110-page book are each 10 pages from a 100-page book. With two measurements, say length and year, you’d use the straight-line distance from geometry:
+A 90-page book and a 110-page book are each 10 pages from a 100-page book. With two measurements, say length and year, you'd use the straight-line distance from geometry:
 
 $$
 d(a, b) = \sqrt{(a_1 - b_1)^2 + (a_2 - b_2)^2}
@@ -91,7 +91,7 @@ A small $$k$$ trusts the single closest example, so one odd or mislabeled book c
 
 ### What it costs
 
-There is no training step at all, which makes k-nearest neighbors easy to understand. The price comes later: every prediction has to measure the distance to every stored example. And since distance does all the work, the choice of what to measure, and in which units, decides who counts as a “neighbor.”
+There is no training step at all, which makes k-nearest neighbors easy to understand. The price comes later: every prediction has to measure the distance to every stored example. And since distance does all the work, the choice of what to measure, and in which units, decides who counts as a "neighbor."
 
 <!-- step: Count one vote per neighbor -->
 

@@ -3,7 +3,7 @@
 id: f36-overfitting
 section: fundamentals
 order: 36
-title: "When does fitting the data too well go wrong?"
+title: "When does a model overfit?"
 status: shipped
 predict: "You fit more and more flexible curves to 10 points. What happens to the error on points the curve never saw?"
 predictChoices:
@@ -15,8 +15,8 @@ predictChoices:
     reply: "Slide from 0 to 9 and compare the validation error."
 mechanisms: [overfitting]
 takeaway:
-  howItWorks: "Least squares picks the curve that best fits the training points, and a higher degree gives it more numbers to bend with, until it fits the noise too."
-  so: "A low training error proves little on its own, so compare it with the error on examples the model never trained on."
+  howItWorks: "Least squares picks the curve with the lowest squared error on the training points. A higher degree lets the curve fit more complex shapes, including noise in the data."
+  so: "Compare training error with error on examples the model hasn't seen."
   sources: [google-mlcc-overfitting, google-mlcc-model-complexity]
 figure:
   number: "4.64"
@@ -35,19 +35,19 @@ figure:
         lang: text
         caption: "From src/figures/f36-overfitting.ts, solved by Gaussian elimination."
       - text: "The points follow the hidden curve y = sin(πx) for x from −1 to 1, plus random noise (a bell-curve draw with a spread of 0.25). The 10 training points are evenly spaced. The 40 validation points sit at random places. Error is the mean squared error: the average of (curve − point)²."
-      - text: "The noise uses Lesson 2’s seeded random number generator. We picked seed 31 out of the first 80 we tried because it shows the pattern clearly. In some draws, validation error rises less sharply."
+      - text: "The noise uses Lesson 2's seeded random number generator. We picked seed 31 out of the first 80 we tried because it shows the pattern clearly. In some draws, validation error rises less sharply."
   config: {}
 checks:
   - id: f36-check-signs
     type: multiple-choice
-    prompt: "A model’s training error is near zero, but its error on new examples is much higher. What is the most likely problem?"
+    prompt: "A model's training error is near zero, but its error on new examples is much higher. What is the most likely problem?"
     payload:
       options:
         - "It is overfitting"
         - "It needs more bends"
         - "The new examples are too easy"
       answer: 0
-    explanation: "Fitting the training data almost perfectly while doing poorly on new data is the sign of overfitting, like the degree 9 curve."
+    explanation: "The degree 9 curve has low training error and high error on new data. That's overfitting."
     sources: [google-mlcc-overfitting]
   - id: f36-check-choose
     type: multiple-choice
@@ -58,7 +58,7 @@ checks:
         - "Training error, since lower is always better"
         - "Neither. Pick the most flexible model"
       answer: 0
-    explanation: "Validation error shows where more flexibility stops helping. Save a separate test set for the final check."
+    explanation: "Use validation error to choose a degree. Keep a separate test set for the final check."
     sources: [google-mlcc-overfitting, google-mlcc-datasets]
 sources: [google-mlcc-overfitting, google-mlcc-model-complexity, google-mlcc-datasets]
 terms: []
@@ -99,7 +99,7 @@ $$
 >
 > | degree | adjustable numbers | training error | validation error |
 > |---|---|---|---|
-> | 1 | 2 | high: a line can’t follow the hump | high |
+> | 1 | 2 | high: a line can't follow the hump | high |
 > | 3 | 4 | lower | lower |
 > | 9 | 10 | **zero** | **high again** |
 >
@@ -107,9 +107,9 @@ $$
 
 Training error can only fall as the degree rises, because a more complex curve can always copy a simpler one. Validation error falls at first, then climbs. The low point in the middle is the model you want. [@google-mlcc-overfitting] [@google-mlcc-model-complexity]
 
-### The lesson
+### How to pick a degree
 
-A perfect training score is not a sign of a great model. Often it means the model memorized the noise along with the pattern. Always judge a model on examples it hasn’t seen, and pick the simplest one that does well there. In the demo, raise the degree and watch the two errors split apart.
+A perfect training score is not a sign of a great model. Often it means the model memorized the noise along with the pattern. Always judge a model on examples it hasn't seen, and pick the simplest one that does well there. In the demo, raise the degree and watch the two errors split apart.
 
 <!-- step: Give the curve room to bend -->
 

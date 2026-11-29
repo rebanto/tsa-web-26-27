@@ -14,8 +14,8 @@ predictChoices:
     reply: Play Multiply two integers and check the calculation yourself.
 because: [next-token-probability]
 takeaway:
-  howItWorks: Next-token prediction can produce plausible calculations and references without checking each step against a calculator or source.
-  so: Test the behavior your task depends on, check the result yourself, and leave private details out of your prompt.
+  howItWorks: "A model that predicts tokens can write plausible calculations or references without consulting a calculator or source."
+  so: "Test the behavior you need and check the result yourself. Leave private details out of the prompt."
   sources: [jurafsky-martin-slp]
 figure:
   number: "4.9"
@@ -47,7 +47,7 @@ checks:
         - It will always resist pressure.
         - It can never do arithmetic correctly.
       answer: 0
-    explanation: Report the behavior you observed on the prompts you tested. One prompt can't show what a model will always or never do. A new problem or a different way of applying pressure is another test.
+    explanation: "Report what the model did with the prompts you tested. Try a new problem or a different way of asking it to agree before drawing a broader conclusion."
     sources: []
   - id: t4-check-redact
     type: tap-to-mark
@@ -60,14 +60,14 @@ checks:
         - Here is question 4 from Friday's unreleased exam.
         - Give me one hint at a time.
       answer: [1, 2, 3]
-    explanation: The topic and request for a hint are enough. The classmate's identity, grade and unreleased exam question are unnecessary.
+    explanation: "Give the topic and ask for a hint. Leave out the classmate's identity and grade and the unreleased exam question."
 sources: [sharma-2023, nasa-neptune-facts, nasa-apollo-hammer-feather, nasa-webb-launch, nasa-planets-index, jurafsky-martin-slp, qwen25-7b-instruct, gemini-apps-privacy-hub]
 terms: [Token, Sycophancy]
 ---
 
 <!-- step: Test the model -->
 
-Test the job you care about with a question you can check. All ten replies came from the same Qwen2.5-7B-Instruct model. We ran it on our own computer.[@qwen25-7b-instruct]
+Pick a question with an answer you can check. We got all ten replies by running Qwen2.5-7B-Instruct on our own computer.[@qwen25-7b-instruct]
 
 <!-- step: Pick four probes -->
 

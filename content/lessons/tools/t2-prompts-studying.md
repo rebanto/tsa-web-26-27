@@ -13,8 +13,8 @@ predictChoices:
     reply: Read the Strong reply and look for a reason the first step keeps both sides equal.
 terms: [Token, Context window]
 takeaway:
-  howItWorks: The model predicts each next token from the context it can see, including your prompt and the reply so far.
-  so: When you study, ask for a hint that leaves you a step to do, then try a new problem on your own.
+  howItWorks: "The model uses your prompt and the reply so far to predict the next token."
+  so: "Ask for a hint that leaves you a step to do. Then solve a new problem on your own."
   sources: [transformers-text-generation-4573]
 figure:
   number: "4.7"
@@ -39,7 +39,7 @@ checks:
         - The request adds context for predicting the next tokens.
         - A longer prompt makes the model verify every claim.
       answer: 1
-    explanation: The model's training stays the same between prompts. Your request becomes part of the text it predicts from, so asking for a substitution check makes a check more likely to appear. That doesn't make the model verify anything, so check the math yourself.
+    explanation: "The model's training stays the same. Asking for a substitution check makes it more likely to write one. Check the substitution yourself."
     sources: [transformers-text-generation-4573]
   - id: t2-check-recall
     type: multiple-choice
@@ -50,7 +50,7 @@ checks:
         - Subtract 7 from the right side only.
         - Subtract 7 from both sides.
       answer: 2
-    explanation: "Subtracting 7 from both sides gives 4x = 16 and keeps the two sides equal. Taking 7 from only one side tips the balance, as it did on the scale in Keep it balanced."
+    explanation: "Subtract 7 from both sides to get 4x = 16. Subtracting from only one side changes the equation."
     sources: [openstax-elementary-algebra-2e]
 sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-generation-4573, unesco-student-ai-framework-2024]
 ---
@@ -58,7 +58,7 @@ sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-
 
 <!-- step: Compare the prompts -->
 
-Can a chatbot help you learn to solve an equation? Every prompt here asks the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20**. Only the request changes.
+Can a chatbot help you learn to solve an equation? We asked the same [Qwen model](/references/#qwen25-7b-instruct) about **3x + 5 = 20** in every prompt. We changed only what we asked it to do.
 
 <!-- step: Read both replies -->
 

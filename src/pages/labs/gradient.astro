@@ -13,7 +13,7 @@ const scene = landscapeScene(surface, defaultAngle);
 const control = buttonVariants({ variant: "outline" });
 ---
 
-<LabPage title="Gradient landscape" description="Roll down a 3D loss surface and see how a model learns from its mistakes.">
+<LabPage title="Gradient landscape" description="Change the step size and see how it affects the loss at each step.">
   <div data-gradient class="lab-workbench">
     <figure class="lab-viewport">
       <div class="lab-figure-head">
@@ -64,8 +64,8 @@ const control = buttonVariants({ variant: "outline" });
           <button type="button" class={control} data-reset>Reset</button>
         </div>
         <div class="lab-actions" data-svg-camera aria-label="Rotate surface">
-          <button type="button" class={control} data-rotate="-1">← Rotate</button>
-          <button type="button" class={control} data-rotate="1">Rotate →</button>
+          <button type="button" class={control} data-rotate="-1">Rotate left</button>
+          <button type="button" class={control} data-rotate="1">Rotate right</button>
         </div>
       </fieldset>
       <p data-status class="lab-hint" role="status">Try a step, then compare the loss.</p>
@@ -79,7 +79,7 @@ const control = buttonVariants({ variant: "outline" });
     <p>Each step subtracts the gradient times the learning rate. Momentum carries a fraction of the previous move forward.</p>
     <p>The line fit uses <code>y = slope × x + intercept</code>. It minimizes the average squared error on these made-up points:</p>
     <p class="lab-number">{LINE_POINTS.map(({ x, y }) => `(${x}, ${y})`).join(" · ")}</p>
-    <p>Continue with <a href="/fundamentals/f18-loss-gradient-descent/">F18 Loss and gradient descent</a> or <a href="/fundamentals/f20-backpropagation/">F20 Backpropagation</a>.</p>
+    <p>Continue with <a href="/fundamentals/f18-loss-gradient-descent/">F18 How gradient descent reduces loss</a> or <a href="/fundamentals/f20-backpropagation/">F20 Backpropagation</a>.</p>
     <p><a href="/references/#google-mlcc-gradient-descent">Source for gradient descent</a></p>
   </details>
 </LabPage>

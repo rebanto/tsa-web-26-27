@@ -3,20 +3,20 @@
 id: f22-attention
 section: fundamentals
 order: 22
-title: "Attention: which words a word looks at"
+title: "How attention uses earlier tokens"
 status: shipped
-predict: "In “the keys to the cabinet”, the last word looks back before the toy picks the next word. Which word will it give the most weight?"
+predict: "In \"the keys to the cabinet\", the last word looks back before the toy picks the next word. Which word will it give the most weight?"
 predictChoices:
-  - label: "“cabinet”, itself"
-    reply: "Select word 5, “cabinet”, and read the weight column."
-  - label: "“keys”, the subject"
-    reply: "Select “cabinet” and compare the scores for “keys” and “cabinet”."
-  - label: "The first “the”"
-    reply: "Select word 5, “cabinet”. Which row is highlighted?"
+  - label: "\"cabinet\", itself"
+    reply: "Select word 5, \"cabinet\", and read the weight column."
+  - label: "\"keys\", the subject"
+    reply: "Select \"cabinet\" and compare the scores for \"keys\" and \"cabinet\"."
+  - label: "The first \"the\""
+    reply: "Select word 5, \"cabinet\". Which row is highlighted?"
 mechanisms: [attention]
 takeaway:
   howItWorks: "Attention scores how well a query matches each available key. Softmax turns those scores into weights for adding up the values."
-  so: "A word can draw more information from a stronger match earlier in the sentence."
+  so: "A query gives more weight to information from earlier tokens whose keys match it well."
   sources: [vaswani-2017, jurafsky-martin-slp]
 figure:
   number: "4.45"
@@ -33,7 +33,7 @@ figure:
         caption: "One causal attention head, as in Vaswani et al. (2017), equation 1, with d_k = 2."
       - code: "softmax(s)ⱼ = e^(sⱼ − max s) ÷ Σ e^(s − max s)"
         lang: text
-        caption: "Subtracting the largest score first doesn’t change the weights, and it keeps e^s from getting too big for the computer."
+        caption: "Subtracting the largest score first doesn't change the weights, and it keeps e^s from getting too big for the computer."
       - text: "Query = 4 × [noun, noun] × query length. Key = [noun, position], with positions 1, 0.8, 0.6, 0.4 and 0.2. Value = 3 × number (+1 plural noun, −1 singular noun, 0 otherwise). The grid recomputes every row. A dot marks a pair the mask blocks."
       - text: "The tests check the scores, that each row of weights adds up to 1, the even split when the query is 0, and the softmax of 2, 2 and 0."
   config: {}
@@ -47,18 +47,18 @@ checks:
         - "0.5, 0.5 and 0"
         - "0.4, 0.4 and 0.2"
       answer: 0
-    explanation: "Softmax raises e to each score and divides by the total: about 7.39, 7.39 and 1, out of 15.78. A score of 0 still gets a small weight, never exactly 0."
+    explanation: "Softmax raises e to each score, giving about 7.39, 7.39 and 1. It divides each number by the total, about 15.78. That gives the score of 0 a small positive weight."
     sources: [jurafsky-martin-slp]
   - id: f22-check-sum
     type: multiple-choice
-    prompt: "A word gives weight 0.75 to “keys” (value +3) and 0.25 to “cabinet” (value −3). What does attention add to its number?"
+    prompt: "A word gives weight 0.75 to \"keys\" (value +3) and 0.25 to \"cabinet\" (value −3). What does attention add to its number?"
     payload:
       options:
         - "1.5"
         - "0"
         - "3"
       answer: 0
-    explanation: "The output is the weighted sum of the values: 0.75 × 3 + 0.25 × (−3) = 2.25 − 0.75 = 1.5."
+    explanation: "Multiply each value by its weight, then add the results. Here 0.75 × 3 + 0.25 × (−3) = 1.5."
     sources: [vaswani-2017, jurafsky-martin-slp]
 sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-attention]
 terms: [Attention]
@@ -68,21 +68,21 @@ terms: [Attention]
 
 ### The problem attention solves
 
-What a word means depends on the words around it. In “the keys to the cabinet are,” the word *are* has to agree with *keys*, not with the nearer *cabinet*. [Attention](/cheat-sheet/#term-attention) is how a Transformer lets each word pull in information from the other words it can see. [@jurafsky-martin-slp] [@sanderson-2024-attention]
+What a word means depends on the words around it. In "the keys to the cabinet are," the word *are* has to agree with *keys*, not with the nearer *cabinet*. [Attention](/cheat-sheet/#term-attention) is how a Transformer lets each word pull in information from the other words it can see. [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
 ### Query, key, value
 
-Each word’s vector is multiplied by three learned tables to make three new vectors: [@jurafsky-martin-slp] [@sanderson-2024-attention]
+Each word's vector is multiplied by three learned tables to make three new vectors: [@jurafsky-martin-slp] [@sanderson-2024-attention]
 
 - a **query** $$q$$: what this word is looking for,
 - a **key** $$k$$: what this word offers to be matched against,
 - a **value** $$v$$: what this word passes on if it gets picked.
 
-Think of a library search. You type a query, it is matched against every book’s label (the keys), and you walk away with the contents of the best matches (the values).
+Think of a library search. You type a query, it is matched against every book's label (the keys), and you walk away with the contents of the best matches (the values).
 
 ### Three steps
 
-**1. Score.** Compare word $$i$$’s query with each key $$k_j$$ using a **dot product**: multiply matching numbers and add. Divide by $$\sqrt{d}$$, where $$d$$ is how many numbers each vector has, to keep scores from getting huge: [@vaswani-2017]
+**1. Score.** Compare word $$i$$'s query with each key $$k_j$$ using a **dot product**: multiply matching numbers and add. Divide by $$\sqrt{d}$$, where $$d$$ is how many numbers each vector has, to keep scores from getting huge: [@vaswani-2017]
 
 $$
 s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d}}
@@ -118,7 +118,7 @@ $$
 
 ### One rule about direction
 
-In a model that writes text, a word can only look at **itself and earlier words**, never later ones. The weights for future positions are forced to 0, because when the model is writing, those words don’t exist yet. [@vaswani-2017]
+In a model that writes text, a word can only look at **itself and earlier words**, never later ones. The weights for future positions are forced to 0, because when the model is writing, those words don't exist yet. [@vaswani-2017]
 
 <!-- step: Share weight, then mix -->
 
@@ -126,11 +126,11 @@ Suppose two scores tie. The softmax weights are 0.5 each. With values +4 and −
 
 <!-- step: Change the attention weights -->
 
-The toy’s query favors early nouns. The key carries noun and position information, and the value carries whether the word is plural.
+The toy's query favors early nouns. The key carries noun and position information, and the value carries whether the word is plural.
 
-Select “cabinet,” then set **query length** to 0 and to 2. A zero query ties the scores and shares the weight evenly. A longer query favors the best match.
+Select "cabinet," then set **query length** to 0 and to 2. A zero query ties the scores and shares the weight evenly. A longer query favors the best match.
 
-Change “keys” to “key” and watch the sum flip sign.
+Change "keys" to "key" and watch the sum flip sign.
 
 <!-- figure -->
 

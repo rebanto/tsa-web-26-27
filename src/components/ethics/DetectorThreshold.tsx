@@ -100,7 +100,7 @@ export function DetectorThreshold() {
           : falseFlags === 0
             ? "No one is wrongly accused, but model texts slip through."
             : missed === 0
-              ? "Every model text is caught, but people are accused of something they didn’t do."
+              ? "The detector flags every AI text. It also flags writing by people."
               : "Some people are wrongly flagged and some model texts are missed. Because the scores overlap, no cutoff avoids both."}
       </p>
     </div>

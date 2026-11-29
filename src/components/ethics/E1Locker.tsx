@@ -91,7 +91,7 @@ export function E1Locker({ cites }: { cites: Record<string, LockerCite> }) {
       <section className="locker__summary" aria-labelledby={`${id}-sum`}>
         <h3 id={`${id}-sum`}>{twisted ? "Your locker after the new detail" : "Your locker"}</h3>
         <p className="locker__status" aria-live="polite">
-          {allSorted ? "All six sorted." : `${sorted} of ${LOCKER_CARDS.length} sorted.`} No bin is marked right: this is your call.
+          {allSorted ? "All six sorted." : `${sorted} of ${LOCKER_CARDS.length} sorted.`} You decide where each item belongs.
         </p>
         <div className="locker__shelves">
           {LOCKER_BINS.map((b) => {

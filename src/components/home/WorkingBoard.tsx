@@ -178,7 +178,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
     setWords((list) => [...list, word]);
     pulse();
     const next = model.table[word]?.slice(0, TOP_K);
-    setAnnounce(next?.length ? `Added “${word}”. ${next.length} possible next ${next.length === 1 ? "word" : "words"}.` : `Added “${word}”. The model never saw a word after it.`);
+    setAnnounce(next?.length ? `Added "${word}". ${next.length} possible next ${next.length === 1 ? "word" : "words"}.` : `Added "${word}". The model never saw a word after it.`);
   }
 
   function draw(event: MouseEvent<HTMLButtonElement>) {
@@ -296,7 +296,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
                     style={{ height: free * ROW_H + (free - 1) * ROW_GAP }}
                   >
                     {shown.length
-                      ? `Only ${shown.length === 1 ? "one word ever" : `${shown.length} words ever`} came after “${current}”.`
+                      ? `Only ${shown.length === 1 ? "one word ever" : `${shown.length} words ever`} came after "${current}".`
                       : "A dead end. Start over to write another sentence."}
                   </li>
                 );
@@ -326,7 +326,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
             })}
           </ul>
           <p className="mt-2 h-4 text-xs tabular-nums text-board-muted" id={`${id}-after`}>
-            {options.length ? (hidden > 0 ? <>The {TOP_K} words that most often followed “{current}”</> : <>Every word that followed “{current}”</>) : <>Nothing ever followed “{current}”</>}
+            {options.length ? (hidden > 0 ? <>The {TOP_K} words that most often followed &quot;{current}&quot;</> : <>Every word that followed &quot;{current}&quot;</>) : <>Nothing ever followed &quot;{current}&quot;</>}
           </p>
         </div>
       </div>
@@ -343,7 +343,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
                 <b className="text-board-foreground">{fmt(working.count / total)}</b>
               </>
             ) : (
-              <span className="text-board-muted">count(“{current}” → anything) = 0</span>
+              <span className="text-board-muted">Words after &quot;{current}&quot;: 0</span>
             )}
           </p>
         </div>
@@ -351,7 +351,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
           <span className="mr-1 text-sm text-board-muted" aria-hidden="true">{status}</span>
           <button type="button" onClick={draw} disabled={!options.length} className="board__btn">
             <Dices className="size-4" aria-hidden="true" />
-            Let it pick
+            Pick at random
           </button>
           <button type="button" ref={resetButton} onClick={reset} className="board__btn board__btn--quiet">
             <RotateCcw className="size-4" aria-hidden="true" />
@@ -361,7 +361,7 @@ export function WorkingBoard({ lessonUrl }: { lessonUrl?: string }) {
       </div>
 
       <p className="border-t border-[var(--board-line)] px-4 py-3 text-xs leading-relaxed text-board-muted sm:px-6">
-        It learned from {model.tokens.length} words of <cite>Alice&apos;s Adventures in Wonderland</cite>, nothing else, and picks only from its top {TOP_K}.{" "}
+        The model counts word pairs in {model.tokens.length} words of <cite>Alice&apos;s Adventures in Wonderland</cite>. It picks from the {TOP_K} most common words after the current one.{" "}
         {lessonUrl && (
           <a className="whitespace-nowrap font-semibold text-board-primary underline-offset-4 hover:underline" href={lessonUrl}>
             See how it works

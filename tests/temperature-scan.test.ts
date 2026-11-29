@@ -95,8 +95,8 @@ describe("F5 recorded temperature scans", () => {
     expect(percent(learn.p[0]!)).toBe("18%");
     expect(percent(learn.rest)).toBe("72%");
     expect(scan("f5-temperature-learn").scan.candidates[0]!.token).toBe("are");
-    expect(lesson).toContain("all the other tokens together get 72%");
-    expect(lesson).toContain("“are” still leads with 18%");
+    expect(lesson).toContain("\"All other tokens\" bar shows 72%");
+    expect(lesson).toContain("\"are\" still leads with 18%");
     expect(percent(row(scan("f5-temperature-paris"), 1.5).p[0]!)).toBe("95%");
     const { data } = matter(lesson);
     expect(data.figure.number).toBe("4.5");

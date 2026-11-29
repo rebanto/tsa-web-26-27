@@ -3,7 +3,7 @@
 id: f35-validation
 section: fundamentals
 order: 35
-title: "Why keep a test set locked away?"
+title: "Why use a separate test set?"
 status: shipped
 predict: "You try 20 models that can only guess, and keep the one with the best score on 20 validation examples. What will it score on new examples?"
 predictChoices:
@@ -15,8 +15,8 @@ predictChoices:
     reply: "Pick 20 models, then compare the two scores."
 mechanisms: [validation]
 takeaway:
-  howItWorks: "Choosing the best of many models on one validation set rewards lucky fits. A separate test set estimates how well the winner will do on new examples."
-  so: "When someone reports the best score out of many tries, ask whether it was then checked on examples that played no part in picking it."
+  howItWorks: "If you compare many models on one validation set, some may score well by chance. Test the model you picked on a separate set to estimate how well it does on new examples."
+  so: "When someone reports the best score out of many tries, ask for a test score on examples they didn't use to pick the model."
   sources: [google-mlcc-datasets]
 figure:
   number: "4.63"
@@ -28,14 +28,14 @@ figure:
   howItWorks:
     summary: "All the numbers come from coin flips drawn in your browser with a fixed seed, so every visit shows the same draw."
     blocks:
-      - text: "There are 1,000 test examples and up to 100 candidate models. Each example’s answer is yes or no with equal chance. Each model guesses yes or no with equal chance for every example, so its true accuracy is 50%."
+      - text: "There are 1,000 test examples and up to 100 candidate models. Each example's answer is yes or no with equal chance. Each model guesses yes or no with equal chance for every example, so its true accuracy is 50%."
       - code: |-
           validation score = right guesses ÷ validation examples
           winner = the model with the highest validation score
           reported = the winner’s score on the 1,000 test examples
         lang: text
         caption: "From src/figures/f35-validation.ts. On a tie, the first model wins."
-      - text: "The coin flips come from Lesson 2’s seeded random number generator. For each validation size the same candidates are used as you raise the number tried."
+      - text: "The coin flips come from Lesson 2's seeded random number generator. For each validation size the same candidates are used as you raise the number tried."
   config: {}
 checks:
   - id: f35-check-report
@@ -44,27 +44,27 @@ checks:
     payload:
       options:
         - "Its score on the validation set they picked it with"
-        - "Its score on a test set they didn’t use for any choice"
+        - "Its score on a test set they didn't use for any choice"
         - "Its score on the training set"
       answer: 1
-    explanation: "Picking the best of 50 on the validation set favors lucky fits. A test set that played no part in the choice gives a fair score."
+    explanation: "Of 50 models, some may score well on the validation set by chance. Test the winner on examples you didn't use to pick it."
     sources: [google-mlcc-datasets]
   - id: f35-check-size
     type: multiple-choice
-    prompt: "In the figure, what made the winner’s lucky validation score smaller?"
+    prompt: "In the figure, what made the winner's lucky validation score smaller?"
     payload:
       options:
         - "Trying more models"
         - "Using more validation examples"
         - "Running the test set first"
       answer: 1
-    explanation: "Lucky streaks are rarer over more examples. With 200 validation examples, the best of 100 guessers scored 56% instead of 75%."
+    explanation: "A larger validation set makes a high score by chance less likely. With 200 validation examples, the best of 100 guessers scored 56% instead of 75%."
     sources: []
 sources: [google-mlcc-datasets]
 terms: []
 ---
 
-The best guesser in a tryout can look much stronger than it really is.
+If you pick the best of many guessers, how well will that guesser do on a new test?
 
 <!-- step: Give each set one job -->
 
@@ -78,7 +78,7 @@ When you build a model, you split your labeled examples into three piles and nev
 | Validation | Compare versions as you work, and pick one |
 | Test | Check the final choice on examples saved for the end |
 
-The test set gives the winner a fresh set of examples after **all** choices are made. [@google-mlcc-datasets] Why isn’t the validation score good enough?
+The test set gives the winner a fresh set of examples after **all** choices are made. [@google-mlcc-datasets] Why isn't the validation score good enough?
 
 ### Picking the best is a kind of training
 
@@ -88,7 +88,7 @@ $$
 \sigma = \sqrt{n \cdot \tfrac12 \cdot \tfrac12} = \frac{\sqrt{n}}{2}
 $$
 
-Now try many models and keep the one with the best validation score. You are not just keeping the best model. You are also keeping the **luckiest**. Its validation score is pushed up by luck, and that luck won’t repeat on new examples.
+Try many models on the same validation set and some will score well by chance. Test the winner on a separate set to see whether the high score holds up.
 
 > **Example.** Twenty models that all guess by coin flip each answer $$n = 20$$ validation questions. Each expects 10 right, with $$\sigma = \sqrt{20}/2 \approx 2.2$$. The best of twenty can easily land two standard deviations high: about 14 or 15 right, or 75%.
 >

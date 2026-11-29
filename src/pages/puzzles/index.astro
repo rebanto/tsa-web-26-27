@@ -9,7 +9,7 @@ const puzzles = visiblePuzzles(lessons().map(({ url }) => url));
 const catalog = puzzleSummaries(puzzles);
 const previews = Object.fromEntries(puzzles.map((p) => [p.id, p.prompt]));
 ---
-<Base title="Puzzles" description="Practice checking AI answers, tracing citations, and testing prompts in short puzzles.">
+<Base title="Puzzles" description="Check AI answers against their sources and test prompts in short puzzles.">
   <div class="flex flex-col gap-8 sm:gap-10">
     <PuzzlesHead title="Puzzles" lead="Short puzzles that train you to check AI answers. Each one takes about a minute." />
     <PuzzleHub client:load catalog={catalog} previews={previews} />

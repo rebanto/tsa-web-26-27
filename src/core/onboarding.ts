@@ -66,13 +66,16 @@ export function weekendStatus(deadline: number, now: number, done: number, total
 }
 
 export function timeLeft(remaining: number): string {
-  if (remaining <= 0) return "Time’s up";
+  if (remaining <= 0) return "Time's up";
   if (remaining < MINUTE) return "Less than a minute left";
   const minutes = Math.floor(remaining / MINUTE);
   const hours = Math.floor(minutes / 60);
-  if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h left`;
-  if (hours > 0) return `${hours}h ${minutes % 60}m left`;
-  return `${minutes}m left`;
+  const days = Math.floor(hours / 24);
+  const remainingHours = hours % 24;
+  const remainingMinutes = minutes % 60;
+  if (days > 0) return `${days} ${days === 1 ? "day" : "days"}, ${remainingHours} ${remainingHours === 1 ? "hour" : "hours"} left`;
+  if (hours > 0) return `${hours} ${hours === 1 ? "hour" : "hours"}, ${remainingMinutes} ${remainingMinutes === 1 ? "minute" : "minutes"} left`;
+  return `${minutes} ${minutes === 1 ? "minute" : "minutes"} left`;
 }
 
 /** A Tools start moves Fundamentals later in the path if the learner still needs it. */

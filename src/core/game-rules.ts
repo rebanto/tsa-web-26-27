@@ -17,13 +17,13 @@ export const MAX_STEP_WORDS = 15;
 
 export function duelRules(mode: "duo" | "solo", { rounds, tolerance }: { rounds: number; tolerance: number }): GameRules {
   const game = "Judge vs. Judge";
-  const scoring = `Score 1 per correct answer. On slider rounds, within ${tolerance} percentage points earns 1.`;
+  const scoring = `Earn 1 point per right answer. Slider guesses within ${tolerance} percentage points count.`;
   if (mode === "solo") {
     return {
       game,
       steps: [
-        "Play alone. Pick an answer about a real AI recording or piece of writing.",
-        "On “How sure?” rounds, guess the chance the model gave the highlighted text.",
+        "Answer questions about actual AI replies or short pieces of writing.",
+        "On \"How sure?\" rounds, guess the probability the model gave the highlighted text.",
         scoring,
         `After ${rounds} rounds, see how often random guesses would match or beat your score.`,
       ],
@@ -34,12 +34,12 @@ export function duelRules(mode: "duo" | "solo", { rounds, tolerance }: { rounds:
     game,
     steps: [
       "Share one device. The first judge answers in secret, then passes it over.",
-      "The second judge taps “Show me” and answers. The game reveals both answers.",
-      "On “How sure?” rounds, guess the chance the model gave the highlighted text.",
+      "The second judge taps \"Show me\" and answers. Then both answers appear.",
+      "On \"How sure?\" rounds, guess the probability the model gave the highlighted text.",
       scoring,
       `After ${rounds} rounds, the judge with more points wins. Equal scores are a draw.`,
     ],
-    note: "Judge A (Player 1) starts. Take turns going first. Use the slider on “How sure?” rounds, then lock in.",
+    note: "Judge A starts. Take turns going first. Set the slider on \"How sure?\" rounds and lock in your answer.",
   };
 }
 
@@ -47,10 +47,10 @@ export function moralMachineRules(cards: number): GameRules {
   return {
     game: "Moral Machine",
     steps: [
-      `You see ${cards} made-up trade-offs. Each needs a rule written before the AI runs.`,
-      "Tap the choice you would build into the system. Neither choice is the right answer.",
+      `For each of ${cards} made-up situations, choose a rule before the AI runs.`,
+      "Pick the rule you'd use. There is no right answer.",
       "Use Previous card to change an earlier choice. Nothing is scored or saved.",
-      `After card ${cards}, see your leanings beside the findings of a published 2018 study.`,
+      `After card ${cards}, compare your choices with the results of a 2018 study.`,
     ],
   };
 }
@@ -59,12 +59,12 @@ export function teachBobRules({ taught, tests }: { taught: number; tests: number
   return {
     game: "Teach Bob",
     steps: [
-      `Teach: read ${taught} made-up reviews and mark each Positive or Negative.`,
-      `Test: Bob guesses ${tests} new reviews using only what you taught him.`,
+      `Mark each of ${taught} made-up reviews Positive or Negative.`,
+      `Bob uses your labels to classify ${tests} new reviews.`,
       `Your score is how many of the ${tests} test reviews Bob gets right.`,
-      "Fix: label examples that challenge Bob’s shortcut or write your own, then test again.",
+      "Label reviews that challenge Bob's shortcut or write your own. Then test again.",
     ],
-    note: "Use both labels to unlock the test. Select Start over to reset Bob’s training.",
+    note: "Use both labels before testing. Select Start over to reset Bob's training.",
   };
 }
 
@@ -77,7 +77,7 @@ export function teachOffRules({ picks, pool, quiz }: { picks: number; pool: numb
       `Each model takes the same ${quiz}-review test and scores 1 point per right answer.`,
       "The higher score wins. Equal scores are a draw.",
     ],
-    note: "In solo mode, you see just your model’s score.",
+    note: "In solo mode, you see only your model's score.",
   };
 }
 
@@ -86,7 +86,7 @@ export function humanOrAiRules(size: number, minVotes: number): GameRules {
     game: "Human or AI?",
     steps: [
       `Read up to ${size} texts. Did a person or an AI write each one?`,
-      "Tap Human or AI. You then see the real source straight away.",
+      "Tap Human or AI to see who wrote it.",
       "Each right guess scores 1 point. We also track your streak and time.",
       "After the last text, see your score and any available crowd results.",
     ],
@@ -99,7 +99,7 @@ export function puzzleRules(): GameRules {
     game: "Puzzles",
     steps: [
       "Pick the puzzle under Up next or choose any from the list.",
-      "Read the question and evidence. Then pick, order, spot or sort, as it asks.",
+      "Read the question and evidence, then follow the puzzle instructions.",
       "Press Check answer to see the answer and why. Replays aren't rated.",
       "On first attempts, right answers can raise your rating. Wrong answers can lower it.",
       "A hint halves the gain before rounding. Time never changes your rating.",
@@ -117,7 +117,7 @@ export function promptGolfRules(rounds: number): GameRules {
       "Check whether your pick met the goal, then open any saved reply to compare.",
       `Play ${rounds} rounds. In each, the shortest prompt that meets the goal wins.`,
     ],
-    note: "All replies were recorded once. Nothing is generated while you play.",
+    note: "We recorded each reply once. The game uses those saved replies.",
   };
 }
 

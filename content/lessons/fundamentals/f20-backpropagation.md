@@ -3,20 +3,20 @@
 id: f20-backpropagation
 section: fundamentals
 order: 20
-title: "Backpropagation: passing the error back"
+title: "How backpropagation calculates slopes"
 status: shipped
 predict: "For the starting input, hidden neuron B is off: its sum is below 0, so ReLU outputs 0. After backpropagation, how big are the slopes for the weights going into B?"
 predictChoices:
-  - label: "Bigger than A’s"
+  - label: "Bigger than A's"
     reply: "Switch to Backward and compare the edges into A and B."
-  - label: "The same as A’s"
+  - label: "The same as A's"
     reply: "Switch to Backward and read the numbers on the edges into B."
   - label: "Exactly 0"
     reply: "Switch to Backward, then run the nudge test on x₁ → B."
 mechanisms: [backpropagation]
 takeaway:
-  howItWorks: "Backpropagation starts with the output’s error and passes it back one layer at a time, multiplying slopes along the way (the chain rule), so every weight gets its own slope in one pass."
-  so: "A weight only learns from an example when an error signal reaches it, so a neuron that is off for an example learns nothing from it."
+  howItWorks: "Backpropagation starts with the error at the output and works backward one layer at a time. It multiplies slopes using the chain rule to get the slope for each weight in one pass."
+  so: "When a ReLU neuron is off for an example, the error from that example doesn't change its input weights."
   sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016]
 figure:
   number: "4.43"
@@ -33,34 +33,34 @@ figure:
         caption: "The forward pass."
       - code: "δout = out − 2\nδA = δout × vA × (1 if zA > 0, else 0)\nδB = δout × vB × (1 if zB > 0, else 0)\nslope(vA) = δout × hA      slope(c) = δout\nslope(wA1) = δA × x₁       slope(bA) = δA"
         lang: text
-        caption: "The backward pass. B’s weights follow the same pattern as A’s. At exactly 0 we count ReLU’s slope as 0."
+        caption: "The backward pass. B's weights follow the same pattern as A's. At exactly 0 we count ReLU's slope as 0."
       - code: "nudge(p) = (loss(p + 0.001) − loss(p − 0.001)) ÷ 0.002"
         lang: text
         caption: "The nudge test changes one number and runs the forward pass twice. It estimates the slope. If the nudge crosses the corner of a ReLU, the estimate can differ from backprop."
-      - text: "We picked the starting numbers by hand. A’s weights are 0.5 and 0.5, B’s are −0.5 and 0.5, both biases are 0, both output weights are 1 and the output bias is 0. With input (1, 0.5), A’s sum is 0.75 and B’s is −0.25, so B is off. Take one step moves all nine numbers by −0.1 × slope."
+      - text: "We picked the starting numbers by hand. A's weights are 0.5 and 0.5, B's are −0.5 and 0.5, both biases are 0, both output weights are 1 and the output bias is 0. With input (1, 0.5), A's sum is 0.75 and B's is −0.25, so B is off. Take one step moves all nine numbers by −0.1 × slope."
   config: {}
 checks:
   - id: f20-check-chain
     type: multiple-choice
-    prompt: "The output’s error signal is −0.5, and hidden neuron A outputs 2. What is the slope of the loss for the weight from A to the output?"
+    prompt: "The output's error signal is −0.5, and hidden neuron A outputs 2. What is the slope of the loss for the weight from A to the output?"
     payload:
       options:
         - "−1"
         - "−0.25"
         - "1.5"
       answer: 0
-    explanation: "A weight’s slope is the error signal coming back times the value going in: −0.5 × 2 = −1. Gradient descent would raise this weight."
+    explanation: "Multiply the error signal by the input to find the slope for the weight. Here −0.5 × 2 = −1, so gradient descent would raise the weight."
     sources: [jurafsky-martin-slp]
   - id: f20-check-why-back
     type: multiple-choice
     prompt: "Why does backpropagation start at the output and work backward?"
     payload:
       options:
-        - "Each layer’s slopes reuse the error signal from the layer after it"
+        - "Each layer's slopes reuse the error signal from the layer after it"
         - "Only the output layer has weights to change"
         - "The slopes near the input are always 0"
       answer: 0
-    explanation: "A hidden neuron’s signal is the output’s signal times its weight and its ReLU slope. Working backward means each signal is computed once and reused for every weight before it."
+    explanation: "Multiply the output's error signal by the connecting weight and the hidden neuron's ReLU slope. Backpropagation computes this signal once and reuses it for the weights entering the neuron."
     sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016]
 sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016, google-mlcc-backpropagation]
 terms: [Backpropagation]
@@ -68,7 +68,7 @@ terms: [Backpropagation]
 
 <!-- step: How one error reaches every weight -->
 
-### The problem
+### How training uses the slope for each weight
 
 Training a network means nudging every weight so the **loss**, the number that scores how wrong the output is, goes down. [Gradient descent](/fundamentals/f18-loss-gradient-descent/) does the nudging, but it needs one number per weight first: the **slope** (also called the partial derivative) of the loss with respect to that weight. [@goodfellow-bengio-courville-2016]
 
@@ -78,7 +78,7 @@ $$
 \frac{\partial L}{\partial w}
 $$
 
-Read it as “how much the loss $$L$$ changes when $$w$$ grows a tiny bit.”
+Read it as "how much the loss $$L$$ changes when $$w$$ grows a tiny bit."
 
 If it is positive, making $$w$$ bigger makes things worse, so gradient descent shrinks $$w$$. If it is negative, it grows $$w$$. If it is 0, $$w$$ stays put.
 
@@ -143,9 +143,9 @@ An off neuron blocks the signal completely, so the weights feeding it get a slop
 
 Backpropagation does that multiplication in three moves. [@jurafsky-martin-slp]
 
-1. **Start at the output.** With our loss, half the squared error, the output’s error signal is just *output − target*. If the output is 4 and the target is 2, the signal is 2: the output is 2 too high.
-2. **Pass the signal back.** A hidden neuron’s signal is the signal ahead of it × the weight connecting them × the slope of its activation. A ReLU that is on has slope 1. A ReLU that is off has slope 0, so nothing gets through.
-3. **Read off each weight’s slope.** A weight’s slope is the signal of the neuron it feeds × the value it carries in.
+1. **Start at the output.** With our loss, half the squared error, the output's error signal is just *output − target*. If the output is 4 and the target is 2, the signal is 2: the output is 2 too high.
+2. **Pass the signal back.** A hidden neuron's signal is the signal ahead of it × the weight connecting them × the slope of its activation. A ReLU that is on has slope 1. A ReLU that is off has slope 0, so nothing gets through.
+3. **Read off each weight's slope.** A weight's slope is the signal of the neuron it feeds × the value it carries in.
 
 Each signal is worked out once and then reused for every weight that feeds that neuron. That reuse is why going backward is fast. [@goodfellow-bengio-courville-2016] The worked example follows the three moves with real numbers.
 
@@ -153,7 +153,7 @@ Each signal is worked out once and then reused for every weight that feeds that 
 
 Our network has 2 inputs, 2 ReLU neurons (A and B) and one output. The target answer is 2, and the loss is half the squared difference between the output and 2.
 
-With the starting input, B’s sum is below 0, so its ReLU is off. Turn on **Backward** and look at the edges into B: their slopes are exactly 0, because no signal gets past an off ReLU. Move an input until B turns on and watch those slopes appear. Then try the **nudge test** on one weight, and take a step to watch the loss fall.
+With the starting input, B's sum is below 0, so its ReLU is off. Turn on **Backward** and look at the edges into B: their slopes are exactly 0, because no signal gets past an off ReLU. Move an input until B turns on and watch those slopes appear. Then try the **nudge test** on one weight, and take a step to watch the loss fall.
 
 <!-- figure -->
 

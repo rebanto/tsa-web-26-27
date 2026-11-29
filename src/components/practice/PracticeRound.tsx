@@ -214,7 +214,7 @@ function HowPracticeCounts() {
         <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
       </summary>
       <dl className="flex flex-col gap-3 pb-4 text-[0.9375rem]">
-        <div><dt className="font-semibold text-foreground">XP</dt><dd className="text-muted-foreground">None. XP comes only from your first answer to each check in its lesson.</dd></div>
+        <div><dt className="font-semibold text-foreground">XP</dt><dd className="text-muted-foreground">You earn XP only for the first answer you get right in the lesson.</dd></div>
         <div><dt className="font-semibold text-foreground">Which checks</dt><dd className="text-muted-foreground">Only factual checks you've already answered. So review never gives away an answer or finishes a lesson for you.</dd></div>
       </dl>
     </details>
@@ -262,7 +262,7 @@ function RoundSummary({
           return (
             <li key={item.checkId} className="flex items-start gap-3 border-b border-border py-3">
               {t ? <ResultMark ok={t.correct} /> : (
-                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground">–<span className="sr-only"> Not answered</span></span>
+                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground"><span aria-hidden="true">?</span><span className="sr-only">Not answered</span></span>
               )}
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-foreground">{item.check.prompt}</span>

@@ -14,10 +14,10 @@ import { Button, buttonVariants } from "../ui/button";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["Pace", "Starting point"];
-const STEP_TITLES = ["How much time do you have?", "Where do you want to start?"];
+const STEP_TITLES = ["How long do you want to study?", "Where do you want to start?"];
 const START_OPTIONS = [
-  { value: "beginning", label: "From the beginning", detail: "Learn how AI works in Fundamentals." },
-  { value: "tools", label: "I know the basics", detail: "Start with the first Tools & Techniques lesson." },
+  { value: "beginning", label: "Start with Fundamentals", detail: "Learn how AI works in Fundamentals." },
+  { value: "tools", label: "Start with Tools", detail: "Start here if you know the basics and want to try AI tools." },
 ] as const;
 
 const option = "flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border border-border bg-card p-4 transition-colors duration-[120ms] hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary-wash has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring active:scale-[0.98]";
@@ -101,7 +101,7 @@ export function Onboarding({ path }: Props) {
 
       <div className="flex items-center justify-between gap-3">
         {step === 0
-          ? <a className={buttonVariants({ variant: "ghost" })} href="/">Back to Home</a>
+          ? <a className={buttonVariants({ variant: "ghost" })} href="/">Back to home</a>
           : <Button variant="ghost" onClick={() => goToStep(step - 1)}>Back</Button>}
         {step < STEPS.length - 1 ? (
           <Button onClick={() => goToStep(step + 1)}>Continue <ArrowRight aria-hidden="true" /></Button>

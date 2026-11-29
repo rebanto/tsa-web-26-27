@@ -5,10 +5,10 @@ section: fundamentals
 order: 34
 title: "How does AI choose a move in a game?"
 status: shipped
-predict: "In Endgame 1, X is to move and can’t win right away. How many of X’s five possible moves lead to a win for X, however O replies?"
+predict: "In Endgame 1, X is to move and can't win right away. How many of X's five possible moves lead to a win for X, however O replies?"
 predictChoices:
   - label: "None"
-    reply: "Turn on the scores and look for any “X wins”."
+    reply: "Turn on the scores and look for any \"X wins\"."
   - label: "One"
     reply: "Turn on the scores and count the winning squares."
   - label: "Two"
@@ -17,8 +17,8 @@ predictChoices:
     reply: "Turn on the scores and check every square."
 mechanisms: [game-search]
 takeaway:
-  howItWorks: "Minimax scores finished games, then works backward. On X’s turn, keep the highest score of the available moves. On O’s turn, keep the lowest."
-  so: "A game AI’s move is only as good as its search of the replies, and a full search fits only very small games."
+  howItWorks: "Minimax scores finished games and works backward. Keep the highest score on X's turn and the lowest on O's turn."
+  so: "A full search is practical only in small games. Check which replies a game-playing model considered before it picked a move."
   sources: [berkeley-cs188-minimax]
 figure:
   number: "4.62"
@@ -28,7 +28,7 @@ figure:
   component: F34GameTrees
   demo: true
   howItWorks:
-    summary: "The figure runs a full minimax search on tic-tac-toe in your browser each time it scores moves or picks O’s reply."
+    summary: "The figure runs a full minimax search on tic-tac-toe in your browser each time it scores moves or picks O's reply."
     blocks:
       - code: |-
           value(position):
@@ -44,31 +44,31 @@ figure:
 checks:
   - id: f34-check-min
     type: multiple-choice
-    prompt: "It’s O’s turn. O’s three moves lead to positions scored +1, 0 and −1 (scores are from X’s side). What is this position worth under minimax?"
+    prompt: "It's O's turn. O's three moves lead to positions scored +1, 0 and −1 (scores are from X's side). What is this position worth under minimax?"
     payload:
       options:
         - "+1"
         - "0"
         - "−1"
       answer: 2
-    explanation: "O plays its best, which is the lowest score for X. So the position is worth −1."
+    explanation: "O chooses the reply with the lowest score for X. That gives the position a score of −1."
     sources: [berkeley-cs188-minimax]
   - id: f34-check-draw
     type: multiple-choice
-    prompt: "Minimax labels a square “Draw” for X. What does that promise?"
+    prompt: "Minimax labels a square \"Draw\" for X. What does that promise?"
     payload:
       options:
         - "If both sides play their best from there, the game ends in a draw"
-        - "X can’t win even if O makes a mistake"
+        - "X can't win even if O makes a mistake"
         - "O will win if X plays there"
       answer: 0
-    explanation: "Minimax assumes both sides play perfectly. If O slips, X might still win."
+    explanation: "Minimax assumes both sides choose their best moves. X may still win if O makes a mistake."
     sources: [berkeley-cs188-minimax]
 sources: [berkeley-cs188-minimax]
 terms: []
 ---
 
-An open square can look safe until you think through O’s next move.
+Pick a square for X. Check what O could play next before you decide whether it's safe.
 
 <!-- step: Read a game tree -->
 
@@ -76,7 +76,7 @@ An open square can look safe until you think through O’s next move.
 
 In a game like tic-tac-toe, each position allows some moves, each move leads to a new position, the opponent replies, and so on until someone wins or the board fills. Draw all of that and you get a **game tree**: the current position at the top, one branch per move, and finished games at the bottom. [@berkeley-cs188-minimax]
 
-At the bottom, score each finished game from X’s point of view:
+At the bottom, score each finished game from X's point of view:
 
 $$
 \text{score} = \begin{cases} +1 & \text{X wins} \\ \phantom{+}0 & \text{draw} \\ -1 & \text{O wins} \end{cases}
@@ -84,9 +84,9 @@ $$
 
 X wants the score high. O wants it low.
 
-### Minimax: assume the best reply
+### How minimax scores replies
 
-You can’t control your opponent’s move, so plan for the **best** reply they could make. **Minimax** scores every position by working up from the bottom: [@berkeley-cs188-minimax]
+You can't control your opponent's move, so plan for the **best** reply they could make. **Minimax** scores every position by working up from the bottom: [@berkeley-cs188-minimax]
 
 $$
 V(s) = \begin{cases}
@@ -96,18 +96,18 @@ V(s) = \begin{cases}
 \end{cases}
 $$
 
-Each position’s value is the result you get if **both** players play perfectly from there.
+Each position's value is the result you get if **both** players play perfectly from there.
 
 > **Example.** X has two moves.
 >
 > - Move 1 leads to a position where O can either let X win ($$+1$$) or force a draw ($$0$$). O picks the lower: $$\min(+1, 0) = 0$$.
-> - Move 2 leads to a position where O’s only replies end in X wins: $$\min(+1, +1) = +1$$.
+> - Move 2 leads to a position where O's only replies end in X wins: $$\min(+1, +1) = +1$$.
 >
 > X picks the higher: $$\max(0, +1) = +1$$. Move 2. Notice that Move 1 **contained** a win, but O would never allow it.
 
 ### Why the tree is the hard part
 
-Minimax is simple. The tree is the problem. Each level multiplies the number of positions by the number of moves. Tic-tac-toe is small enough to search to the end, but chess and Go are far too big, so game programs stop at some depth and **estimate** the value there instead. [@berkeley-cs188-minimax] In the demo, play against a minimax opponent and look for a square that seems safe until you check O’s best reply.
+Minimax is simple. The tree is the problem. Each level multiplies the number of positions by the number of moves. Tic-tac-toe is small enough to search to the end, but chess and Go are far too big, so game programs stop at some depth and **estimate** the value there instead. [@berkeley-cs188-minimax] In the demo, play against a minimax opponent and look for a square that seems safe until you check O's best reply.
 
 <!-- step: Score the replies backward -->
 
@@ -132,4 +132,4 @@ The demo counts 237 visits from Endgame 1 and 549,946 from an empty board, inclu
 
 <!-- step: Hints -->
 
-All scores are from X’s side. Think about which score O wants and what a score assumes about both players’ replies.
+All scores are from X's side. Think about which score O wants and what a score assumes about both players' replies.

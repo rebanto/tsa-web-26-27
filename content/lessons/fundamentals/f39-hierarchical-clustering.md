@@ -14,7 +14,7 @@ predictChoices:
 mechanisms: [hierarchical-clustering]
 takeaway:
   howItWorks: "Single linkage joins the groups with the closest pair of points and records the distance of each merge."
-  so: "Before drawing conclusions about your groups, check which merges your cut keeps."
+  so: "Check which groups your chosen cut height joins before drawing conclusions."
   sources: [sklearn-hierarchical-clustering, scipy-cluster-cut]
 figure:
   number: "4.70"
@@ -38,13 +38,13 @@ checks:
     type: multiple-choice
     prompt: "A group contains stems of 2 and 7 cm. Another contains stems of 10 and 12 cm. What distance does single linkage use between these groups?"
     payload: { options: ["3 cm", "8 cm", "10 cm"], answer: 0 }
-    explanation: "The closest cross-group pair is 7 and 10 cm, so the group distance is 3 cm."
+    explanation: "The closest points from different groups measure 7 and 10 centimeters. Their distance is 3 centimeters."
     sources: [sklearn-hierarchical-clustering]
   - id: f39-check-cut-height
     type: multiple-choice
     prompt: "Two branches join at 5 cm. You move the cut from 4 to exactly 5 cm. What happens to those two branches?"
     payload: { options: ["The branches stay separate.", "The branches now form one group.", "The merge moves down to 4 cm."], answer: 1 }
-    explanation: "The cut keeps merges at or below its height, so a merge at exactly 5 cm now joins the two branches into one group. A merge never changes height when you move the cut."
+    explanation: "The cut includes merges at or below its height, so the merge at 5 centimeters joins the two groups. Moving the cut leaves all merge heights the same."
     sources: [scipy-cluster-cut]
 sources: [sklearn-hierarchical-clustering, scipy-cluster-cut]
 terms: [Cluster, Unsupervised learning]
@@ -58,7 +58,7 @@ The same six stems can form different groups without changing any measurements.
 
 No one labeled these six made-up stems. [Unsupervised learning](/cheat-sheet/#term-unsupervised-learning) groups them into [clusters](/cheat-sheet/#term-cluster) by similarity alone. Here each stem has one measurement, its length, and similar means a small gap. [@sklearn-hierarchical-clustering]
 
-K-means asked you to choose the number of groups first. **Hierarchical clustering** doesn’t. It builds every grouping at once, from six groups of one down to one group of six, and lets you choose afterward.
+K-means asked you to choose the number of groups first. **Hierarchical clustering** doesn't. It builds every grouping at once, from six groups of one down to one group of six, and lets you choose afterward.
 
 ### Single linkage, step by step
 
@@ -81,7 +81,7 @@ To get actual groups, draw a horizontal line across the dendrogram at some heigh
 
 > In the example, a cut at $$h = 2$$ keeps only the first join: groups $$\{1, 2\}$$ and $$\{5\}$$. A cut at $$h = 3$$ keeps both: one group $$\{1, 2, 5\}$$.
 
-The measurements never change. Only the cut does, and the cut decides how many groups you see. Choosing it is a judgment about what “similar enough” means. In the demo, slide the cut and watch the same six stems regroup.
+The measurements never change. Only the cut does, and the cut decides how many groups you see. Choosing it is a judgment about what "similar enough" means. In the demo, slide the cut and watch the same six stems regroup.
 
 <!-- step: Read a branch height -->
 

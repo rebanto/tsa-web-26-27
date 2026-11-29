@@ -13,8 +13,8 @@ predictChoices:
     reply: "Replan with +12 and check what happens to the start value."
 mechanisms: [reward-policy]
 takeaway:
-  howItWorks: "Value iteration finds the move at each square with the best total after counting later rewards less."
-  so: "If you want an agent to change its route, check what your rewards make each route worth."
+  howItWorks: "Value iteration finds the best move from each square using the total reward, with less weight on later rewards."
+  so: "Compare the totals for each route to see how a change in rewards affects the route the agent picks."
   sources: [sutton-barto-rl-introduction]
 figure:
   number: "4.72"
@@ -37,19 +37,19 @@ checks:
     type: multiple-choice
     prompt: "A move costs 1 point now and leads to an exit worth 5 points on the next move. What is that route worth with a discount of 0.9?"
     payload: { options: ["4.0 points", "3.5 points", "4.5 points"], answer: 1 }
-    explanation: "The first move is worth -1. The exit comes one move later and contributes 0.9 × 5, so the total is 3.5."
+    explanation: "The first move earns −1. The exit comes one move later and adds 0.9 × 5, for a total of 3.5."
     sources: [sutton-barto-rl-introduction]
   - id: f41-check-policy
     type: multiple-choice
     prompt: "At a square, going up has a total of 3 points and going right has a total of 5 points, after discounting. What does the policy say?"
     payload: { options: ["Go up for the lower total.", "Pick at random each time.", "Go right for the higher total."], answer: 2 }
-    explanation: "The policy uses the move with the highest total after discounting."
+    explanation: "The policy picks the move with the highest total after giving later rewards less weight."
     sources: [sutton-barto-rl-introduction]
 sources: [sutton-barto-rl-introduction]
 terms: []
 ---
 
-The biggest prize can lose if it takes too many moves to reach it.
+A smaller reward can be worth more if it takes fewer moves to reach it.
 
 <!-- step: Put a price on each move -->
 
@@ -57,7 +57,7 @@ The biggest prize can lose if it takes too many moves to reach it.
 
 In **reinforcement learning**, nobody gives the agent correct answers. It takes actions and receives **rewards**, numbers that say how good the result was, and it has to work out which actions lead to the most reward over time. [@sutton-barto-rl-introduction]
 
-On this made-up grid, a robot pays 1 point for each move, so a move has reward $$-1$$. When it enters an exit, it gets that exit’s posted reward and stops. A **policy** says which move to make on each square.
+On this made-up grid, a robot pays 1 point for each move, so a move has reward $$-1$$. When it enters an exit, it gets that exit's posted reward and stops. A **policy** says which move to make on each square.
 
 ### Later rewards count less
 
@@ -87,7 +87,7 @@ $$
 
 ### What the numbers decide
 
-The robot isn’t greedy or patient by nature. The rewards and the discount, chosen by people, decide its behavior. Change the move cost, the prizes or $$\gamma$$, and the same algorithm picks a different route. In the demo, raise the far prize and watch the policy flip.
+The robot isn't greedy or patient by nature. The rewards and the discount, chosen by people, decide its behavior. Change the move cost, the prizes or $$\gamma$$, and the same algorithm picks a different route. In the demo, raise the far prize and watch the policy flip.
 
 <!-- step: Count later rewards less -->
 
@@ -108,4 +108,4 @@ Each extra move of delay applies another factor of 0.9 to the exit reward. Compa
 
 <!-- step: Hints -->
 
-Keep the first move’s reward as it is. Multiply the reward on the following move by 0.9. Compare routes by the total.
+Keep the first move's reward as it is. Multiply the reward on the following move by 0.9. Compare routes by the total.

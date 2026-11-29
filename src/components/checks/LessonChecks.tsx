@@ -155,7 +155,7 @@ export function LessonChecks({ lessonId, section, checks, sources = {}, guided =
           reteachOnWrong={guided}
           onDone={() => markDone(check.id, idx)}
           onNext={() => goToStep(idx)}
-          nextLabel={idx + 1 < checks.length ? `Next: check ${idx + 2}` : "See the recap"}
+          nextLabel={idx + 1 < checks.length ? `Go to check ${idx + 2}` : "See the recap"}
           navigation={guided && (idx > 0 || (answered.has(check.id) && !completedLocally[check.id])) && <div className="check-card__navigation">
             {idx > 0 && <button type="button" className="check-card__previous" onClick={() => focusCard(idx - 1)}>Previous check</button>}
             {answered.has(check.id) && !completedLocally[check.id] && <button type="button" className="button" onClick={() => goToStep(idx)}>
@@ -330,7 +330,7 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
       <p className="check-card__prompt">{check.prompt}</p>
       {tries > 0 && !revealed && (
         <p className="check-card__retry">
-          {practice ? "Second try: pick again. Your practice record keeps your first try." : "Second try: pick again. Only your first answer earns XP."}
+          {practice ? "Pick again. Your practice record keeps your first try." : "Pick again. Only your first answer earns XP."}
         </p>
       )}
       <KeyHint options={payload.options.length} />
@@ -625,7 +625,7 @@ function EthicsRulingCheck({ check, lessonId, sources, onDone, onNext, nextLabel
   return (
     <div>
       <p className="check-card__prompt">{check.prompt}</p>
-      <KeyHint options={payload.options.length} verb="make your call" />
+      <KeyHint options={payload.options.length} verb="make your ruling" />
       <fieldset className="mc-list" disabled={revealed || showNewEvidence}>
         <legend className="check-card__sub">Your call</legend>
         {payload.options.map((opt, i) => (
@@ -648,7 +648,7 @@ function EthicsRulingCheck({ check, lessonId, sources, onDone, onNext, nextLabel
       </fieldset>
 
       <fieldset className="lens-list" disabled={revealed}>
-        <legend className="check-card__sub">Which lenses matter most here? Pick one or more.</legend>
+        <legend className="check-card__sub">Which factors matter here? Pick one or more.</legend>
         {availableLenses.map((lens) => (
           <label key={lens} className="lens-chip">
             <input type="checkbox" checked={lensesPicked.includes(lens)} onChange={() => toggleLens(lens)} />
@@ -671,7 +671,7 @@ function EthicsRulingCheck({ check, lessonId, sources, onDone, onNext, nextLabel
             <strong>New evidence.</strong> {payload.newEvidence}
           </p>
           <fieldset className="mc-list" disabled={revealed}>
-            <legend className="check-card__sub">Update your call, or keep it</legend>
+            <legend className="check-card__sub">Keep or change your ruling</legend>
             {payload.options.map((opt, i) => (
               <label key={opt} className="mc-option">
                 <input type="radio" name={`ethics-final-${check.id}`} checked={finalCall === opt} onChange={() => setFinalCall(opt)} />
@@ -749,7 +749,7 @@ function NextButton({ onNext, label }: { onNext: () => void; label: string }) {
 }
 
 function XpAward({ amount }: { amount: number }) {
-  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time: only a right first answer earns XP.";
+  return amount > 0 ? <span className="check-reveal__xp">+{amount} XP</span> : "No XP this time. You earn XP for a correct first answer.";
 }
 
 export function FactualReveal({
@@ -791,7 +791,7 @@ export function FactualReveal({
       {onShowAnswer ? (
         <>
           <p><span className="status" data-status="bad">✗ Not quite</span> {reteachOnWrong ? "Try again, or see the answer." : "Try again, or see the answer and why."}</p>
-          {reteachOnWrong && <p><strong>Why:</strong> {check.explanation}</p>}
+          {reteachOnWrong && <p>{check.explanation}</p>}
           {reteachOnWrong && <SourceLine sources={sources} />}
         </>
       ) : (
@@ -800,10 +800,10 @@ export function FactualReveal({
             <span className="status" data-status={correct ? "ok" : "bad"}>
               {correct ? (retried ? "✓ Right on the second try" : "✓ Right") : "✗ Not quite"}
             </span>{" "}
-            <strong>Answer:</strong> {answer}
+            Answer: {answer}
           </div>
           <p>
-            <strong>Why:</strong> {check.explanation}
+            {check.explanation}
           </p>
           <SourceLine sources={sources} />
         </>
@@ -813,7 +813,7 @@ export function FactualReveal({
           ? "Practice answers count toward this round."
           : summary.first
             ? <><XpAward amount={summary.xp} />{summary.streak && <> · Correct streak: <CountUp from={summary.streak - 1} to={summary.streak} /></>}</>
-            : "No XP this time: only your first answer to a check counts."}
+            : "No XP this time. Only your first answer to a check can earn XP."}
       </p>
       <div className="check-reveal__actions">
         {onRetry && (
@@ -863,7 +863,7 @@ export function EthicsReveal({
     <div className="check-reveal ethics-reveal" role="status" tabIndex={-1} ref={ref}>
       {initialCall !== finalCall && (
         <p className="check-reveal__shifted">
-          New evidence changed your call from <em>{initialCall}</em> to <em>{finalCall}</em>.
+          After seeing new evidence, you changed your ruling from <em>{initialCall}</em> to <em>{finalCall}</em>.
         </p>
       )}
       <dl className="ethics-reveal__facts">
@@ -882,11 +882,11 @@ export function EthicsReveal({
       </dl>
       <SourceLine sources={sources} />
       <div className="check-reveal__profile">
-        <p className="ethics-reveal__profile-title">Your Ethics Profile</p>
+        <p className="ethics-reveal__profile-title">Your Ethics profile</p>
         <p>
           {isFirst
-            ? `This ruling counts. Across ${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"}, you weighed:`
-            : "You ruled on this case before, so only your first ruling counts. Across your rulings, you weighed:"}
+            ? `You considered these factors across ${profile.rulings} ${profile.rulings === 1 ? "ruling" : "rulings"}:`
+            : "Only your first ruling in each case counts. Here are the factors you considered:"}
         </p>
         <ul className="check-reveal__lenses">
           {profile.lenses.map(({ lens, count }) => (
@@ -896,13 +896,13 @@ export function EthicsReveal({
           ))}
         </ul>
         <p>
-          New evidence changed your call in{" "}
+          You changed your ruling in{" "}
           {profile.shifted} of {profile.rulings}{" "}
-          {profile.rulings === 1 ? "ruling" : "rulings"}. There is no right or wrong call here.
+          {profile.rulings === 1 ? "ruling" : "rulings"}. There is no right answer here.
         </p>
       </div>
       <p className="check-reveal__meta">
-        {isFirst ? <><XpAward amount={ETHICS_STEP_XP} /> · The same for any position</> : "No XP this time: a case counts once."}
+        {isFirst ? <><XpAward amount={ETHICS_STEP_XP} /> · The same for any position</> : "You earn XP for a ruling once."}
       </p>
       <NextButton onNext={onNext} label={nextLabel} />
     </div>

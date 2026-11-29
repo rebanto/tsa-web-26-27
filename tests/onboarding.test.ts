@@ -65,10 +65,10 @@ describe("weekend plan", () => {
   });
 
   it("formats the countdown without displaying a negative duration", () => {
-    expect(timeLeft(28 * hour)).toBe("1d 4h left");
-    expect(timeLeft(2 * hour + 5 * 60_000)).toBe("2h 5m left");
-    expect(timeLeft(61_000)).toBe("1m left");
+    expect(timeLeft(28 * hour)).toBe("1 day, 4 hours left");
+    expect(timeLeft(2 * hour + 5 * 60_000)).toBe("2 hours, 5 minutes left");
+    expect(timeLeft(61_000)).toBe("1 minute left");
     expect(timeLeft(59_000)).toBe("Less than a minute left");
-    expect(timeLeft(0)).toBe("Time’s up");
+    expect(timeLeft(0)).toBe("Time's up");
   });
 });

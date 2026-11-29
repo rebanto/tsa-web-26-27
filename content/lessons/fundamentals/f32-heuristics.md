@@ -2,7 +2,7 @@
 id: f32-heuristics
 section: fundamentals
 order: 32
-title: "How much should a search trust its guess?"
+title: "How does an estimate change a search?"
 status: shipped
 predict: "On a grid with walls, you raise the weight on the estimate from 1 (A*) to 5. What happens?"
 predictChoices:
@@ -16,8 +16,8 @@ predictChoices:
     reply: "Slide the weight and see whether the shaded squares move."
 mechanisms: [heuristics]
 takeaway:
-  howItWorks: "A search scores each waiting square as the moves taken plus a weight times the estimated moves left, so a bigger weight pulls it harder toward the goal."
-  so: "On this grid, A* finds a shortest route while exploring fewer squares than Dijkstra’s algorithm. A bigger weight can save work at the cost of a longer route."
+  howItWorks: "The search scores each waiting square by adding moves taken to the estimated moves left times a weight. A higher weight gives the estimate more influence."
+  so: "On this grid, A* visits fewer squares than Dijkstra's algorithm and still finds a shortest route. Raising the weight can visit fewer squares but give a longer route."
   sources: [hart-nilsson-raphael-1968, patel-heuristics]
 figure:
   number: "4.60"
@@ -35,7 +35,7 @@ figure:
           score = moves taken + weight × estimate
         lang: text
         caption: "From src/figures/f32-heuristics.ts. The lowest score goes next."
-      - text: "Weight 0 ignores the estimate. That is Dijkstra’s algorithm, and because every move costs one, it spreads out like breadth-first search. Weight 1 is A*. The explored count includes the start and the goal. The route length counts moves between squares."
+      - text: "Weight 0 ignores the estimate. That is Dijkstra's algorithm, and because every move costs one, it spreads out like breadth-first search. Weight 1 is A*. The explored count includes the start and the goal. The route length counts moves between squares."
       - text: "The grid was made for this lesson. Each move costs one, and moving one square can lower the estimate by at most one."
   config: {}
 checks:
@@ -48,7 +48,7 @@ checks:
         - "By heading straight for the goal"
         - "By picking a waiting square at random"
       answer: 0
-    explanation: "With weight 0, the score is just the moves taken. On this grid it explores the most squares and still finds a shortest route."
+    explanation: "At weight 0, only the moves taken count. On this grid, the search visits the most squares and still finds a shortest route."
     sources: [patel-heuristics]
   - id: f32-check-overshoot
     type: multiple-choice
@@ -59,13 +59,13 @@ checks:
         - "5, because it explores the fewest places"
         - "Any weight, because they all find the same route"
       answer: 0
-    explanation: "Weight 1 is A*. On this grid, counting the moves left as if there were no walls still gives A* a shortest route. Above 1, the route can come out longer, like weight 5’s 16 moves on this grid."
+    explanation: "Weight 1 gives A*. Counting moves as though there were no walls still gives a shortest route on this grid. Higher weights can give a longer route. At weight 5, it takes 16 moves."
     sources: [hart-nilsson-raphael-1968, patel-heuristics]
 sources: [hart-nilsson-raphael-1968, patel-heuristics]
 terms: [Heuristic]
 ---
 
-Taking a shortcut in the search can leave you with a longer route.
+A search can check fewer squares and still give you a longer route.
 
 <!-- step: Score a waiting square -->
 
@@ -83,7 +83,7 @@ The weight says how much the search trusts its guess compared with the facts it 
 
 ### Three settings
 
-- $$W = 0$$: the estimate is ignored and $$f(n) = g(n)$$. The search spreads out evenly in every direction, like Dijkstra’s algorithm. Safe, but it checks a lot of squares. [@patel-heuristics]
+- $$W = 0$$: the estimate is ignored and $$f(n) = g(n)$$. The search spreads out evenly in every direction, like Dijkstra's algorithm. Safe, but it checks a lot of squares. [@patel-heuristics]
 - $$W = 1$$: ordinary A\*. On this grid the no-walls estimate never overshoots the true distance, so A\* is guaranteed to return a shortest route. [@hart-nilsson-raphael-1968]
 - $$W > 1$$: the estimate counts extra, so squares that *look* close to the goal jump the queue. The search usually checks fewer squares, but the guarantee is gone: it may settle for a longer route. [@patel-heuristics]
 

@@ -19,7 +19,7 @@ export const SHELF: readonly ShelfItem[] = [
   {
     href: "/arena/teach/",
     title: "Teach Bob",
-    does: "Bob is a real model that starts knowing nothing. Teach Bob with labeled reviews, then find the shortcut Bob took.",
+    does: "Train Bob on labeled reviews. Test which words Bob uses to classify a new review.",
     meta: ["1 player"],
     lessons: ["f2-train-and-break", "e5-bias-data"],
     fresh: true,
@@ -27,7 +27,7 @@ export const SHELF: readonly ShelfItem[] = [
   {
     href: "/arena/teach-off/",
     title: "Teach-off",
-    does: "Each player picks four reviews to teach a model. Same test. Higher score wins.",
+    does: "Each player picks four reviews to train a model. The higher score on the same test wins.",
     meta: ["Solo or 2 players"],
     lessons: ["f2-train-and-break", "e5-bias-data"],
     fresh: true,
@@ -42,7 +42,7 @@ export const SHELF: readonly ShelfItem[] = [
   {
     href: "/puzzles/",
     title: "Puzzles",
-    does: "Fact-check a reply, catch a fake citation, or fix a broken prompt.",
+    does: "Check claims and citations in AI replies or fix a prompt.",
     meta: ["Rated"],
     lessons: [],
   },

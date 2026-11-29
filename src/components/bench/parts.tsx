@@ -86,7 +86,7 @@ export function JudgedReview({ result }: { result: QuizResult }) {
     <li className="flex gap-3 border-b border-border py-3 last:border-b-0">
       <ResultMark ok={correct} />
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-foreground">“{example.text}”</p>
+        <p className="text-foreground">&quot;{example.text}&quot;</p>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span>Model:</span> <LabelTag label={verdict.label ?? null} />
           <span>· ours: {LABEL_NAME[example.label]}</span>

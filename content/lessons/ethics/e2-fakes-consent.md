@@ -14,8 +14,8 @@ predictChoices:
     reply: "Look for a separate place to check the message, then see how that approach fits each case."
 because: [learning-from-data]
 takeaway:
-  howItWorks: "A voice model can reuse patterns learned from recordings to generate new speech that resembles a speaker, and caller ID is a separate signal about a phone number."
-  so: "Ask what the speaker agreed to, and check a message through a channel you reach on your own before you act on it or pass it on."
+  howItWorks: "A voice model learns patterns in recordings and can generate new speech that sounds like the speaker. Caller ID reports a phone number."
+  so: "Check what the speaker gave you permission to do. Verify the message through a channel you choose before acting on it or sharing it."
   sources: [fcc-lingo-2024, nist-genai-profile-2024, jia-2018-speech]
 figure:
   number: "4.12"
@@ -52,7 +52,7 @@ checks:
     payload:
       options: ["Ask for separate permission for each script before sharing", "Ask for permission for a defined series with an easy way to withdraw", "Have club members read each reminder"]
       newEvidence: "The student agreed to the first recording because it was for one meeting. The new reminders would go on a public club account."
-    explanation: "Weigh who gains time, who gets control of the words and how the student could withdraw permission."
+    explanation: "Who saves time, and who controls what the recording says? Decide how the student could withdraw permission."
     sources: [nist-genai-profile-2024, fcc-lingo-2024]
     outcome: "The FCC documented the use of an imitation voice in the election calls. NIST recommends giving people ways to withdraw consent for use of their data. The club scenario is fictional."
     lenses: [consent, disclosure, benefits-costs, substitution, verification]
@@ -64,7 +64,7 @@ checks:
     payload:
       options: ["Check the official election office through a number I already trust", "Ask a trusted person to verify the message with me", "Pause and wait for an update through an official channel"]
       newEvidence: "The caller ID appears to match a familiar local contact. The FCC documented spoofed caller ID on the New Hampshire calls."
-    explanation: "Consider how to verify the content of the message with an independent source while there is still time to act."
+    explanation: "Find a way to verify the message with an independent source while there's time to act."
     sources: [fcc-lingo-2024]
     outcome: "On August 21, 2024, the FCC adopted a consent decree under which Lingo Telecom agreed to a caller ID compliance plan and a $1 million civil penalty."
     lenses: [consent, verification, disclosure, benefits-costs, substitution]
@@ -75,7 +75,7 @@ terms: ["Five Ethical Lenses"]
 
 <!-- step: The case -->
 
-A school club wants to reuse a student's recorded voice. Later, a familiar voice tells you the meeting moved. When can you reuse a voice, and when can you trust one?
+A school club wants to reuse a student's recorded voice. Later, a familiar voice says the meeting moved. What did the student agree to? How would you check the message?
 
 <!-- step: Decide what the club can reuse -->
 

@@ -13,10 +13,10 @@ export interface ToolSpec {
 }
 
 export const TOOL_TASKS: Record<string, { label: string; description: string }> = {
-  "study-from-notes": { label: "Study from your notes", description: "Work from the material your class actually uses." },
-  "cited-search": { label: "Find a source", description: "Follow an answer back to evidence you can inspect." },
+  "study-from-notes": { label: "Study from your notes", description: "Ask questions about your class notes." },
+  "cited-search": { label: "Find a source", description: "Find a source you can read and verify." },
   "general-chat": { label: "Draft and brainstorm", description: "Generate ideas, then check the claims yourself." },
-  "math-verification": { label: "Check the math", description: "Compare a calculated answer with your own working." },
+  "math-verification": { label: "Check the math", description: "Compare the tool's answer with your own work." },
 };
 
 export const ANSWER_METHODS: Record<string, string> = {

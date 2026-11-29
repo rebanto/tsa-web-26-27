@@ -14,7 +14,7 @@ predictChoices:
 mechanisms: [exploration-exploitation]
 takeaway:
   howItWorks: "Epsilon-greedy picks a random action some of the time and otherwise picks the action with the highest observed average reward."
-  so: "Try options beyond the early leader when a small sample could have given it a lucky start."
+  so: "Try each option enough times to check whether the early leader scored well by chance."
   sources: [sutton-barto-rl-introduction]
 figure:
   number: "4.73"
@@ -39,25 +39,25 @@ checks:
     type: multiple-choice
     prompt: "Machine X paid 2 points in 4 pulls. Machine Y paid 3 points in 8 pulls. Which does the agent pick when it uses its current best guess?"
     payload: { options: ["Y, because it paid more points in total.", "Y, because it has more pulls.", "X, because it paid more per pull."], answer: 2 }
-    explanation: "X averages 0.5 points per pull and Y averages 0.375. The agent compares averages."
+    explanation: "X averages 0.5 points per pull. Y averages 0.375 points per pull. The agent picks the higher average."
     sources: [sutton-barto-rl-introduction]
   - id: f42-check-random-pick
     type: multiple-choice
     prompt: "Machine A has the highest observed average. When the agent explores, can it still pick A?"
     payload: { options: ["Yes, the random pick can land on any machine.", "No, only lower averages enter the random draw.", "No, the random draw only uses the machine played least."], answer: 0 }
-    explanation: "Our exploration draw includes every machine, even the current leader."
+    explanation: "When the agent explores, it picks from all machines, including the one with the highest average."
     sources: [sutton-barto-rl-introduction]
 sources: [sutton-barto-rl-introduction]
 terms: []
 ---
 
-If a prize machine loses on its first pull, how will the agent learn whether it just had bad luck?
+A prize machine paid nothing on the first try. How many more times should the agent try it?
 
 <!-- step: Compare reward per pull -->
 
 ### The bandit problem
 
-Three made-up prize machines each pay 1 point or 0 per pull. Each has a hidden chance of paying out. You want the most points, but you don’t know which machine is best, and the only way to find out is to pull. This is called a **multi-armed bandit**. [@sutton-barto-rl-introduction]
+Three made-up prize machines each pay 1 point or 0 per pull. Each has a hidden chance of paying out. You want the most points, but you don't know which machine is best, and the only way to find out is to pull. This is called a **multi-armed bandit**. [@sutton-barto-rl-introduction]
 
 ### Estimating each machine
 
@@ -72,7 +72,7 @@ $$
 | 1 point in 2 pulls | $$\tfrac12 = 0.5$$ |
 | 2 points in 6 pulls | $$\tfrac26 \approx 0.33$$ |
 
-You don’t need to store every result. After the $$n$$-th pull with reward $$r$$, the average can be updated in one step: [@sutton-barto-rl-introduction]
+You don't need to store every result. After the $$n$$-th pull with reward $$r$$, the average can be updated in one step: [@sutton-barto-rl-introduction]
 
 $$
 Q \leftarrow Q + \frac{1}{n}\,(r - Q)
@@ -85,7 +85,7 @@ Read it as: move the estimate toward the new reward, by a step that shrinks as e
 - **Exploit**: pull the machine with the highest $$Q$$. You cash in on what you know.
 - **Explore**: pull something else. You learn about machines you might be wrong about.
 
-Pure exploiting has a trap. A machine that loses on its very first pull gets $$Q = 0$$ and may never be tried again, even if it is actually the best. Its estimate can’t improve without pulls. [@sutton-barto-rl-introduction]
+Pure exploiting has a trap. A machine that loses on its very first pull gets $$Q = 0$$ and may never be tried again, even if it is actually the best. Its estimate can't improve without pulls. [@sutton-barto-rl-introduction]
 
 ### Epsilon-greedy
 
@@ -113,4 +113,4 @@ If the best machine loses its first pull, the agent needs another chance to coll
 
 <!-- step: Hints -->
 
-Divide each machine’s points by its own pull count. When it’s time to explore, ask what goes into the random draw.
+Divide each machine's points by its own pull count. When it's time to explore, ask what goes into the random draw.
