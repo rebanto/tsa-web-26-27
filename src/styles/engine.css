@@ -1,0 +1,108 @@
+/* The adaptive engine's corner button, notice and panel (src/components/engine). */
+.engine-dock {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  /* Above the phone tab bar; the corner on wide screens. */
+  bottom: calc(env(safe-area-inset-bottom) + 4.75rem);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  .engine-dock { bottom: 1.5rem; right: 1.5rem; }
+}
+.engine-dock > * { pointer-events: auto; }
+.engine-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-popover);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  transition: scale 120ms var(--ease-out), border-color 120ms var(--ease-out);
+}
+.engine-button:hover { border-color: var(--color-primary); }
+.engine-button:active { scale: 0.97; }
+.engine-button:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.engine-button svg { color: var(--color-primary); }
+.engine-button__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-primary-wash);
+  color: var(--color-primary);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .engine-button[data-pulse] { animation: engine-pulse 1.4s var(--ease-out) 2; }
+  .engine-notice { animation: engine-in 260ms var(--ease-out) both; }
+}
+@keyframes engine-pulse {
+  0% { box-shadow: var(--shadow-float), 0 0 0 0 color-mix(in oklab, var(--color-primary) 55%, transparent); }
+  100% { box-shadow: var(--shadow-float), 0 0 0 12px transparent; }
+}
+@keyframes engine-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.engine-notice {
+  width: min(22rem, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-strong);
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-popover);
+  box-shadow: var(--shadow-float);
+}
+.engine-notice__kicker { font-size: 0.75rem; font-weight: 700; color: var(--color-primary); }
+.engine-notice__text { font-size: 0.875rem; line-height: 1.45; text-wrap: pretty; }
+
+/* Estimate bars: the fill is the estimate, the tick is mastery, the faint mark is where it started. */
+.engine-bar { display: flex; flex-direction: column; gap: 0.375rem; }
+.engine-bar__track { position: relative; height: 0.5rem; border-radius: 999px; background: var(--color-muted); overflow: visible; }
+.engine-bar__fill {
+  position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--color-primary);
+  transition: width 500ms var(--ease-out);
+}
+.engine-bar[data-status="shown"] .engine-bar__fill { background: var(--color-ok); }
+.engine-bar[data-status="weak"] .engine-bar__fill { background: var(--color-bad); }
+.engine-bar__status { color: var(--color-muted-foreground); }
+.engine-bar[data-status="shown"] .engine-bar__status { color: var(--color-ok); }
+.engine-bar[data-status="weak"] .engine-bar__status { color: var(--color-bad); }
+.engine-bar__goal { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--color-foreground); opacity: 0.55; }
+.engine-bar__prior { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--color-muted-foreground); opacity: 0.5; z-index: 1; }
+
+.engine-feed { display: flex; flex-direction: column; gap: 0; border-left: 1px solid var(--color-border); margin-left: 0.25rem; }
+.engine-feed__item { position: relative; display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0 1rem 1rem; }
+.engine-feed__item::before {
+  content: ""; position: absolute; left: -4.5px; top: 0.3rem; width: 8px; height: 8px; border-radius: 999px;
+  background: var(--color-popover); border: 2px solid var(--color-primary);
+}
+.engine-feed__item[data-kind="removed"]::before, .engine-feed__item[data-kind="placed-out"]::before { border-color: var(--color-ok); }
+.engine-chip {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.125rem 0.5rem; border-radius: var(--radius-sm);
+  font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);
+}
+.engine-chip--ok > span:first-child { color: var(--color-ok); }
+.engine-chip--bad > span:first-child { color: var(--color-bad); }
+@media (prefers-reduced-motion: no-preference) {
+  .engine-chart__line { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: engine-draw 900ms var(--ease-out) forwards; }
+}
+@keyframes engine-draw { to { stroke-dashoffset: 0; } }

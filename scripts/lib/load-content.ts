@@ -152,7 +152,7 @@ export function loadContent(root: string): LoadResult {
       }
     }
   }
-  // \`requires\` must point at a mechanism some other shipped lesson teaches.
+  // `requires` must point at a mechanism some other shipped lesson teaches.
   for (const { data } of lessons) {
     for (const m of data.requires) {
       const teacher = shippedTeachers.get(m);

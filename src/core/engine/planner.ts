@@ -13,9 +13,9 @@
  *    teaches something it needs and you haven't shown yet (just in time).
  * 4. Lessons whose every mechanism you've already shown (P(L) ≥ 0.95) are
  *    placed out: still on the path, marked skipped, never required.
- * 5. Repairs go right before the next lesson that needs a weak mechanism;
- *    one review of the longest-unseen mastered mechanism goes after the next
- *    lesson; practice follows a finished lesson you haven't shown yet.
+ * 5. Repairs come first (fix it before building on it); one practice stop
+ *    follows the latest finished lesson you haven't shown yet; one review of the longest-unseen mastered mechanism goes after the next
+ *    lesson.
  */
 import type { ProgressEvent, ProfileSetEvent } from "../contracts/events";
 import type { Goal, MechanismId, Section } from "../contracts/vocab";
@@ -176,27 +176,32 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
     .sort((a, b) => b.score - a.score);
   for (const { lesson, reason } of remaining) schedule(lesson, lesson.level === "stretch" && stretchReason ? stretchReason : reason);
 
-  // 5a. Practice after finished lessons you haven't shown yet.
+  // 5a. One practice stop, before moving on, on the weakest idea from your
+  // finished lessons that you haven't shown yet (and isn't up for repair).
   const solved = new Set(events.flatMap((e) => (e.type === "puzzle.attempted" && e.correct ? [e.puzzleId] : [])));
   const puzzlesFor = (lessonId: string) => catalog.puzzles.filter((z) => z.lessonId === lessonId).sort((a, b) => a.rating - b.rating);
-  for (let i = stops.length - 1; i >= 0; i--) {
-    const stop = stops[i]!;
-    if (stop.state !== "done") continue;
-    const lesson = byId.get(stop.lessonId)!;
-    const weakest = evidenceMechanisms(lesson).filter((m) => p(m) < 0.8).sort((a, b) => p(a) - p(b))[0];
-    const open = puzzlesFor(lesson.id).filter((z) => !solved.has(z.id));
-    if (!weakest || !open.length) continue;
-    stops.splice(i + 1, 0, {
-      key: `practice:${lesson.id}`, kind: "practice", lessonId: lesson.id, mechanism: weakest, href: `/puzzles/${open[0]!.id}/`, state: "ahead",
-      reason: { code: "practice", text: `Practice: the engine puts ${label(weakest).toLowerCase()} at ${pct(p(weakest))}. A puzzle or two will show it.`, mechanism: weakest },
-    });
-  }
-
-  // 5b. Repairs before the next lesson that needs a weak mechanism.
   const states = [...knowledge.values()];
   const weak = states.filter((s) => s.answers >= 1 && teacherOf.has(s.mechanism)
     && ((s.answers >= 2 && s.p < BKT.weak) || (s.misconception !== null && s.p < 0.6)))
     .sort((a, b) => a.p - b.p).slice(0, 3);
+  const repairing = new Set(weak.map((s) => s.mechanism));
+  const puzzlesOn = (m: MechanismId) => catalog.puzzles
+    .filter((z) => !solved.has(z.id) && evidenceMechanisms(byId.get(z.lessonId) ?? { section: "fundamentals", teaches: [], uses: [] } as unknown as EngineLesson).includes(m))
+    .sort((a, b) => a.rating - b.rating);
+  const practised = [...new Set(stops.filter((s) => s.state === "done").flatMap((s) => evidenceMechanisms(byId.get(s.lessonId)!)))]
+    .filter((m) => (knowledge.get(m)?.answers ?? 0) > 0 && p(m) < 0.8 && !repairing.has(m) && puzzlesOn(m).length > 0)
+    .sort((a, b) => p(a) - p(b));
+  const weakest = practised[0];
+  if (weakest) {
+    const puzzle = puzzlesOn(weakest)[0]!;
+    const firstAhead = stops.findIndex((s) => s.state === "ahead");
+    stops.splice(firstAhead >= 0 ? firstAhead : stops.length, 0, {
+      key: `practice:${weakest}`, kind: "practice", lessonId: puzzle.lessonId, mechanism: weakest, href: `/puzzles/${puzzle.id}/`, state: "ahead",
+      reason: { code: "practice", text: `Practice before moving on: the engine puts ${label(weakest).toLowerCase()} at ${pct(p(weakest))}. A puzzle or two will show it.`, mechanism: weakest },
+    });
+  }
+
+  // 5b. Repairs before the next lesson that needs a weak mechanism.
   for (const state of weak) insertRepair(state);
   function insertRepair(state: MechanismState) {
     const m = state.mechanism;
@@ -206,13 +211,9 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
       ? { code: "misconception", text: `Your last answer suggests a common mix-up: “${state.misconception}.” A quick repair before moving on.`, mechanism: m }
       : { code: "repair", text: `${state.right} of ${state.answers} right on ${label(m).toLowerCase()}; the engine's estimate is ${pct(state.p)}. A quick repair before moving on.`, mechanism: m };
     const stop: PlanStop = { key: `repair:${m}`, kind: "repair", lessonId: teacher.id, mechanism: m, href: open[0] ? `/puzzles/${open[0].id}/` : `${teacher.url}#lesson-steps`, state: "ahead", reason };
-    const needs = stops.findIndex((s) => s.state === "ahead" && s.kind === "lesson" && (() => {
-      const l = byId.get(s.lessonId)!;
-      return prerequisites(l).includes(m) || evidenceMechanisms(l).includes(m);
-    })());
+    // Repairs come first: fix it before building on it.
     const firstAhead = stops.findIndex((s) => s.state === "ahead");
-    const at = needs >= 0 ? needs : firstAhead >= 0 ? firstAhead : stops.length;
-    stops.splice(at, 0, stop);
+    stops.splice(firstAhead >= 0 ? firstAhead : stops.length, 0, stop);
   }
 
   // 5c. One review of a mastered mechanism you haven't seen in a while, after the next lesson.

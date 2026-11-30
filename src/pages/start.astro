@@ -1,18 +1,17 @@
 ---
 /**
- * Get started: a focused page without the site shell. Two choices, then the
- * first lesson. Without JavaScript, two plain links do the same job.
+ * Get started: a focused page without the site shell. The intake, then the
+ * path built from it. Without JavaScript, two plain links start the course.
  */
 import "../styles/fonts.css";
 import "../styles/global.css";
 import Logo from "../components/chrome/Logo.astro";
 import { Onboarding } from "../components/onboarding/Onboarding";
 import { SITE } from "../config/site";
+import EngineData from "../components/engine/EngineData.astro";
 import { lessons } from "../core/content";
-import { coursePath } from "../core/lesson-numbers";
 import { buttonVariants } from "../components/ui/button";
 
-const path = coursePath(lessons().map(({ data, url }) => ({ id: data.id, section: data.section, order: data.order, url })));
 const firstLesson = lessons("fundamentals")[0]?.url ?? "/fundamentals/";
 const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
 ---
@@ -22,7 +21,7 @@ const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Pick a pace and a starting point for the Show Your Work AI course." />
+    <meta name="description" content="Answer a few short questions and a five-question check. Show Your Work builds a lesson path to match, and it stays in your browser." />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -30,17 +29,19 @@ const toolsLesson = lessons("tools")[0]?.url ?? "/tools/";
     <title>Get started · {SITE.name}</title>
   </head>
   <body class="min-h-dvh bg-background text-foreground">
+    <EngineData placement />
     <header class="border-b border-border" data-ui>
       <div class="page flex h-14 items-center">
         <a class="-mx-1 inline-flex h-11 items-center rounded-md px-1 no-underline focus-visible:outline-2 focus-visible:outline-ring" href="/" aria-label={`${SITE.name} home`}><Logo /></a>
       </div>
     </header>
     <main class="page py-12 sm:py-20" id="main">
-      <Onboarding client:load path={path} />
+      <Onboarding client:load />
       <noscript>
         <style is:inline>.setup { display: none; }</style>
         <div data-ui class="mx-auto flex max-w-[32rem] flex-col gap-5">
           <h1 class="text-3xl font-bold tracking-[-0.025em]">Start your first lesson</h1>
+          <p class="text-muted-foreground">The questions that shape your path need JavaScript. Without it, you can start the course in order or jump to Tools.</p>
           <div class="flex flex-wrap gap-3">
             <a class={buttonVariants()} href={firstLesson}>Start learning</a>
             <a class={buttonVariants({ variant: "outline" })} href={toolsLesson}>Jump to Tools</a>

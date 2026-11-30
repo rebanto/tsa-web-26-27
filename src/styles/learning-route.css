@@ -268,3 +268,25 @@
 @media (forced-colors: active) {
   .route-meter { border: 1px solid CanvasText; }
 }
+
+/* The adaptive engine's stops (src/core/engine/planner.ts). */
+.route-map__reason { color: var(--ink-muted); font-size: var(--step--1); line-height: 1.4; text-wrap: pretty; max-width: 34rem; }
+.route-map__stop[data-kind="repair"] .route-map__node,
+.route-map__stop[data-kind="review"] .route-map__node {
+  border-style: dashed;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-wash);
+}
+.route-map__stop[data-kind="repair"] .route-map__state,
+.route-map__stop[data-kind="review"] .route-map__state { color: var(--color-primary); }
+.route-map__stop[data-state="skipped"] .route-map__node { border-style: dashed; color: var(--ink-muted); background: transparent; }
+.route-map__stop[data-state="skipped"] .route-map__title { color: var(--ink-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* A stop the engine just added grows into place: the motion is the update. */
+@media (prefers-reduced-motion: no-preference) {
+  .route-map__stop[data-kind="repair"], .route-map__stop[data-kind="review"] { animation: route-arrive 420ms var(--ease-out, ease-out) both; }
+}
+@keyframes route-arrive {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}

@@ -9,6 +9,7 @@
  * answer on any attempt, the same rule as the puzzle stats' "Solved" count).
  */
 import type { ProgressEvent } from "./contracts/events";
+import type { Plan } from "./engine/planner";
 import { completedLessons } from "./selectors";
 
 export interface RouteLesson {
@@ -24,7 +25,8 @@ export interface RoutePuzzle {
   rating: number;
 }
 
-export type StopState = "done" | "next" | "ahead";
+/** `skipped`: the engine placed you out of it (you'd already shown what it teaches). */
+export type StopState = "done" | "next" | "ahead" | "skipped";
 
 interface StopBase<L extends RouteLesson> {
   /** Stable DOM-safe id, e.g. `stop-f2-train-and-break` or `practice-f2-train-and-break`. */
@@ -38,6 +40,8 @@ interface StopBase<L extends RouteLesson> {
   index: number;
   /** True when the line from this stop to the next one has been traveled (it lies before where you are). */
   traveled: boolean;
+  /** Why the adaptive engine put this stop here, in one sentence. */
+  reason?: string;
 }
 
 export interface LessonStop<L extends RouteLesson = RouteLesson> extends StopBase<L> {
@@ -56,7 +60,14 @@ export interface PracticeStop<L extends RouteLesson = RouteLesson> extends StopB
   open: boolean;
 }
 
-export type RouteStop<L extends RouteLesson = RouteLesson> = LessonStop<L> | PracticeStop<L>;
+/** A stop the engine adds for you: a repair on a weak idea, or a spaced review. */
+export interface AdaptiveStop<L extends RouteLesson = RouteLesson> extends StopBase<L> {
+  kind: "repair" | "review";
+  /** The idea it works on, in plain words. */
+  topic: string;
+}
+
+export type RouteStop<L extends RouteLesson = RouteLesson> = LessonStop<L> | PracticeStop<L> | AdaptiveStop<L>;
 
 export interface LearningRoute<L extends RouteLesson = RouteLesson> {
   stops: RouteStop<L>[];
@@ -148,6 +159,45 @@ export function learningRoute<L extends RouteLesson>(
   if (!current) stops.forEach((stop) => { if (stop.state === "done") frontier = stop.index; });
   stops.forEach((stop) => { stop.traveled = stop.index + 1 <= frontier; });
 
+  return { stops, current, ...counts(stops) };
+}
+
+/**
+ * The route the adaptive engine planned (src/core/engine/planner.ts), in its
+ * order, keeping only these lessons (a page may show one section). Each stop
+ * carries the engine's reason.
+ */
+export function adaptiveRoute<L extends RouteLesson>(
+  lessons: readonly L[],
+  puzzles: readonly RoutePuzzle[],
+  events: readonly ProgressEvent[],
+  plan: Plan,
+  labels: Record<string, string>,
+): LearningRoute<L> {
+  const byId = new Map(lessons.map((l) => [l.id, l]));
+  const solved = solvedPuzzles(events);
+  const byLesson = puzzlesByLesson(puzzles);
+  const started = new Set(events.flatMap((event) => event.type === "check.answered" || event.type === "ethics.ruling" ? [event.lessonId] : []));
+  const numbers = new Map<string, number>();
+  const stops: RouteStop<L>[] = [];
+  for (const step of plan.stops) {
+    const lesson = byId.get(step.lessonId);
+    if (!lesson) continue;
+    if (step.kind === "lesson" && !numbers.has(lesson.id)) numbers.set(lesson.id, numbers.size + 1);
+    const state: StopState = step.state === "placed-out" ? "skipped" : step.state;
+    const base = { lesson, number: numbers.get(lesson.id) ?? numbers.size + 1, traveled: false, index: stops.length, href: step.href, state, reason: step.state === "done" ? undefined : step.reason.text };
+    if (step.kind === "lesson") stops.push({ ...base, kind: "lesson", key: `stop-${lesson.id}`, started: started.has(lesson.id) });
+    else if (step.kind === "practice") {
+      const own = byLesson.get(lesson.url) ?? [];
+      const solvedHere = own.filter((p) => solved.has(p.id)).length;
+      stops.push({ ...base, kind: "practice", key: `practice-${lesson.id}`, puzzles: own.map((p) => p.id), solved: solvedHere, total: own.length, open: false });
+    } else {
+      stops.push({ ...base, kind: step.kind, key: `${step.kind}-${step.mechanism}`, topic: labels[step.mechanism ?? ""] ?? step.mechanism ?? "" });
+    }
+  }
+  const current = stops.find((stop) => stop.state === "next");
+  const frontier = current?.index ?? stops.reduce((last, stop) => (stop.state === "done" ? stop.index : last), -1);
+  stops.forEach((stop) => { stop.traveled = stop.index + 1 <= frontier; });
   return { stops, current, ...counts(stops) };
 }
 

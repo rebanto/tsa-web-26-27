@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import { PathView } from "../components/engine/PathView";
+import { lessons } from "../core/content";
+import { visiblePuzzles } from "../core/puzzles/catalog";
+
+const all = lessons().map(({ data, url }) => ({ id: data.id, title: data.title, url, section: data.section }));
+const puzzles = visiblePuzzles(all.map((l) => l.url)).map(({ id, lesson, rating }) => ({ id, lesson, rating }));
+---
+
+<Base title="Your path" description="The path the engine built for you, with the reason for every stop.">
+  <PathView client:load lessons={all} puzzles={puzzles} />
+</Base>

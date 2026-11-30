@@ -50,7 +50,7 @@ function describe(stop: PlanStop, catalog: EngineCatalog): string {
   switch (stop.kind) {
     case "repair": return `a repair stop on ${name}`;
     case "review": return `a review of ${name}`;
-    case "practice": return `practice after ${lesson?.title ?? stop.lessonId}`;
+    case "practice": return `practice on ${name}`;
     default: return lesson?.title ?? stop.lessonId;
   }
 }
@@ -63,8 +63,16 @@ export function diffPlans(before: Plan, after: Plan, catalog: EngineCatalog): Om
     const reason = after.stops.find((s) => catalog.lessons.find((l) => l.id === s.lessonId)?.level === "stretch" && s.state !== "done")?.reason.text;
     out.push({ kind: "stretch", text: `Math-heavy extras joined your path. ${reason ?? ""}`.trim() });
   }
+  // One practice stop at a time: a lower estimate takes the slot, said as one switch.
+  const oldPractice = ahead(before).find((s) => s.kind === "practice");
+  const newPractice = ahead(after).find((s) => s.kind === "practice");
+  const switched = oldPractice && newPractice && oldPractice.key !== newPractice.key;
+  if (switched) {
+    out.push({ kind: "added", text: `Switched practice from ${(catalog.labels[oldPractice.mechanism!] ?? "").toLowerCase()} to ${(catalog.labels[newPractice.mechanism!] ?? "").toLowerCase()}, which the engine now puts lower. ${newPractice.reason.text}`, stopKey: newPractice.key, mechanism: newPractice.mechanism });
+  }
   for (const stop of ahead(after)) {
     const old = was.get(stop.key);
+    if (switched && stop.key === newPractice.key) continue;
     if (!old && stop.kind !== "lesson") out.push({ kind: "added", text: `Added ${describe(stop, catalog)}. ${stop.reason.text}`, stopKey: stop.key, mechanism: stop.mechanism });
   }
   for (const stop of after.stops) {
@@ -74,7 +82,7 @@ export function diffPlans(before: Plan, after: Plan, catalog: EngineCatalog): Om
     }
   }
   for (const stop of ahead(before)) {
-    if (now.has(stop.key) || stop.kind === "lesson") continue;
+    if (now.has(stop.key) || stop.kind === "lesson" || (switched && stop.key === oldPractice.key)) continue;
     const text = stop.kind === "repair" ? `Removed ${describe(stop, catalog)}: your answers since show it.`
       : stop.kind === "review" ? `Done reviewing ${(catalog.labels[stop.mechanism!] ?? stop.mechanism!).toLowerCase()}.`
         : `Removed ${describe(stop, catalog)}: you've shown it.`;
@@ -103,9 +111,12 @@ export function timeline(catalog: EngineCatalog, events: readonly ProgressEvent[
     const next = make(index, event.at);
     const evidence = observations.map((o) => ({ mechanism: o.mechanism, before: o.before, after: o.after, correct: o.correct, source: o.source }));
     if (event.type === "profile.set") {
-      changes.push({ at: event.at, event: index, kind: "profile", evidence: [], text: "Built your path from your answers about you." });
+      const first = next.next ? catalog.lessons.find((l) => l.id === next.next!.lessonId)?.title : undefined;
+      const extras = next.extras.length ? ` ${next.extras.length} math-heavy extras stay optional for now.` : "";
+      changes.push({ at: event.at, event: index, kind: "profile", evidence: [], text: `Built your path from your answers: ${next.lessons.total} lessons${first ? `, starting with ${first}` : ""}.${extras}` });
     }
-    const diff = diffPlans(current, next, catalog);
+    // A new profile reorders everything; the line above says so once.
+    const diff = event.type === "profile.set" ? [] : diffPlans(current, next, catalog);
     for (const change of diff) changes.push({ ...change, at: event.at, event: index, evidence: evidence.filter((e) => !change.mechanism || e.mechanism === change.mechanism) });
     if (diff.length || event.type === "profile.set" || observations.length) frames.push({ event: index, at: event.at, plan: next });
     current = next;

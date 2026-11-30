@@ -1,4 +1,5 @@
 import { completedLessons } from "./selectors";
+import { engineTimeline } from "./engine/client";
 import type { ProgressEvent } from "./contracts/events";
 import type { Section } from "./contracts/vocab";
 
@@ -85,12 +86,23 @@ export function planPath<T extends { section: Section }>(path: readonly T[], sta
   return firstTool > 0 ? [...path.slice(firstTool), ...path.slice(0, firstTool)] : path;
 }
 
+/**
+ * The next lesson. In the browser the adaptive engine decides (its first
+ * lesson stop that isn't done or placed out); elsewhere, the plain course order.
+ */
 export function nextLesson<T extends { id: string; section: Section }>(path: readonly T[], events: readonly ProgressEvent[], plan: Pick<LearningPlan, "start"> | null) {
+  const engine = engineTimeline(events);
+  if (engine) {
+    const ids = new Set(path.map((l) => l.id));
+    const stop = engine.final.stops.find((s) => s.kind === "lesson" && (s.state === "next" || s.state === "ahead") && ids.has(s.lessonId));
+    return stop ? path.find((l) => l.id === stop.lessonId) : undefined;
+  }
   const done = completedLessons(events);
   return planPath(path, plan?.start ?? "beginning").find((lesson) => !done.has(lesson.id));
 }
 
 export function needsLearningSetup(events: readonly ProgressEvent[], plan: Pick<LearningPlan, "start"> | null): boolean {
+  if (events.some((event) => event.type === "profile.set")) return false;
   return !plan && !events.some((event) => event.type === "lesson.completed" || event.type === "ethics.ruling" || (event.type === "check.answered" && event.lessonId !== "home-warmup"));
 }
 
