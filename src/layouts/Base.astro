@@ -94,7 +94,7 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
     <script is:inline type="application/json" id="demo-progress" set:html={JSON.stringify(demoEvents).replace(/</g, "\\u003c")} />
     <DemoBar client:load />
     <SiteHeader siteLessons={siteLessons} currentPath={currentPath} demoEvents={demoEvents} />
-    <div class="path-strip-slot"><EngineRailLoader client:idle /></div>
+    <EngineRailLoader client:idle />
     <SampleRibbon client:idle />
     {runningHead && <LessonBar runningHead={runningHead} currentPath={currentPath} />}
     <slot name="masthead" />

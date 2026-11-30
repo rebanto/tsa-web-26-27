@@ -28,7 +28,7 @@ const TITLES = [
   "What do you want from this course?",
   "How often do you use AI chatbots?",
   "How do you feel about math?",
-  "How long should each lesson be?",
+  "How much do you want to know?",
   "How much time do you have?",
   "Quick check",
 ];
@@ -54,9 +54,9 @@ const GOAL_LABEL: Record<Goal, string> = {
 const AI_USE_LABEL: Record<AiUse, string> = { never: "Never", sometimes: "Sometimes", daily: "Most days" };
 const MATH_LABEL: Record<MathComfort, string> = { low: "Math isn't my favorite", ok: "It's fine", high: "I like it" };
 const DEPTH_INFO: Record<Depth, { label: string; detail: string }> = {
-  quick: { label: "Short", detail: "The key idea and one try. Extras stay closed, and practice comes only when you need it." },
-  standard: { label: "Standard", detail: "The full lesson." },
-  deep: { label: "Deep dive", detail: "The full lesson with How this works open, more practice, and math-heavy extras on your path." },
+  quick: { label: "Just the main idea", detail: "Shorter lessons: the key idea and one try, no worked examples. Practice only when you need it." },
+  standard: { label: "The full lesson", detail: "Every step: the idea, a worked example, then a try." },
+  deep: { label: "Everything, including the extras", detail: "The full lesson with every extra open, How this works shown, more practice, and math-heavy lessons on your path." },
 };
 
 interface Draft {

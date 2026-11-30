@@ -225,3 +225,20 @@ describe("review fixes", () => {
     expect(weekLater.final.stops.some((s) => s.kind === "review")).toBe(true);
   });
 });
+
+describe("labs and games on the path", () => {
+  it("puts a lab or game right after the lesson it builds on, and marks it done once opened", () => {
+    const events: ProgressEvent[] = [profile()];
+    const t = timeline(catalog, events);
+    const stops = t.final.stops;
+    const teach = stops.findIndex((s) => s.key === "explore:teach-bob");
+    expect(teach).toBeGreaterThan(0);
+    expect(stops[teach - 1]!.lessonId).toBe("f2-train-and-break");
+    // Science pathway gets its lab; a business student doesn't.
+    expect(stops.some((s) => s.key === "explore:life-sciences")).toBe(true);
+    const business = timeline(catalog, [profile({ pathway: "business" })]).final.stops;
+    expect(business.some((s) => s.key === "explore:life-sciences")).toBe(false);
+    const visited = timeline(catalog, [...events, { type: "activity.visited", at: T0 + 1, activityId: "teach-bob" }]).final.stops;
+    expect(visited.find((s) => s.key === "explore:teach-bob")?.state).toBe("done");
+  });
+});

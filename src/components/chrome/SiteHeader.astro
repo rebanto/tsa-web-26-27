@@ -57,7 +57,7 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
         <ul class="flex items-center gap-1">
           <li>
             <a href={PATH_PLACE.href} aria-current={isActivePlace(PATH_PLACE, currentPath) ? current(PATH_PLACE.href) ?? "true" : undefined}
-              class={cn(item, "nav-path font-semibold text-primary hover:text-primary", isActivePlace(PATH_PLACE, currentPath) && [here, "after:bg-primary"])} data-glide-item>
+              class={cn(item, "font-semibold text-foreground", isActivePlace(PATH_PLACE, currentPath) && [here, "after:bg-foreground"])} data-glide-item>
               <Route className="size-4" strokeWidth={2.25} aria-hidden="true" />
               {PATH_PLACE.label}
             </a>

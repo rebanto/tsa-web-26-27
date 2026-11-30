@@ -1,15 +1,18 @@
 /**
- * Your path, on every page: a strip under the header with your next stop and
- * a "Why?" that opens the engine's reasoning in plain words (what it thinks
- * you know, and what it changed). When an answer changes your path, a notice
- * says so right away.
+ * The engine on every page, kept out of the way: when an answer changes your
+ * path, a notice says so right away, and "Why this path" (any element with
+ * data-open-engine, or the notice) opens its reasoning in plain words: what
+ * it thinks you know and what it changed. Opening a lab or game on your path
+ * records the visit, which marks that stop done.
  *
  * Everything shown is computed from this browser's saved answers by the pure
  * engine (src/core/engine); nothing is sent anywhere. Loaded lazily (Lazy.tsx).
  */
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Route, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { useEngine, type EngineView } from "../../core/engine/client";
+import { activityAt } from "../../core/engine/catalog";
+import { getClientStore } from "../../core/client-store";
 import type { Change } from "../../core/engine/timeline";
 import { stopTitle } from "../../core/engine/stop-title";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../ui/sheet";
@@ -34,6 +37,24 @@ export function EngineRail() {
     seen.current = count;
   }, [engine]);
 
+  // Opening a lab or Arena game on your path marks that stop done.
+  useEffect(() => {
+    const activity = activityAt(location.pathname);
+    if (!activity) return;
+    const store = getClientStore();
+    if (store.active() !== "mine" || store.mineEvents().some((e) => e.type === "activity.visited" && e.activityId === activity.id)) return;
+    store.record({ type: "activity.visited", at: Date.now(), activityId: activity.id });
+  }, []);
+
+  // "Why this path" opens from anywhere: a button with data-open-engine.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element | null)?.closest?.("[data-open-engine]")) setOpen(true);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(null), 9000);
@@ -41,30 +62,9 @@ export function EngineRail() {
   }, [notice]);
 
   if (!engine) return null;
-  const next = engine.final.next;
-  const { done, total, placedOut } = engine.final.lessons;
-  const onPathPage = typeof location !== "undefined" && location.pathname.startsWith("/path");
 
   return (
     <>
-      <div className="path-strip" data-ui>
-        <div className="page flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm">
-          <a className="path-strip__brand" href="/path/">
-            <Route className="size-4" strokeWidth={2.25} aria-hidden="true" />My path
-          </a>
-          {next ? (
-            <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="text-muted-foreground max-[520px]:hidden">Next:</span>
-              <a className="path-strip__next" href={next.href}>{stopTitle(next, engine.catalog)}</a>
-            </span>
-          ) : <span className="flex-1 text-muted-foreground">You've finished your path.</span>}
-          <button type="button" className="path-strip__why" onClick={() => setOpen(true)} data-pulse={notice ? "" : undefined}>
-            Why?
-          </button>
-          <span className="text-muted-foreground tabular-nums max-[640px]:hidden">{done + placedOut} of {total} lessons</span>
-          {!onPathPage && <a className="path-strip__open max-[400px]:hidden" href="/path/">Open <ArrowRight className="size-3.5" aria-hidden="true" /></a>}
-        </div>
-      </div>
       <div className="engine-dock" data-ui aria-live="polite">
         {notice && (
           <div className="engine-notice" role="status">

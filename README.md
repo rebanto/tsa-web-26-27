@@ -87,9 +87,9 @@ flowchart LR
 
 Most course sites give everyone the same list. Ours builds a path for each student and keeps rebuilding it, and it shows its work while it does.
 
-1. **It gets to know you.** `/start/` asks seven quick questions (grade, pathway, what you want to learn, how you use AI, math comfort, lesson length, pace) and runs a five-question placement check that picks each item from your answers so far. The engine turns that into **your** path: lessons from your pathway and the Ethics case closest to it move up, prerequisites come just in time, math-heavy extras stay optional unless they fit, and anything you've already shown is marked skipped.
+1. **It gets to know you.** `/start/` asks seven quick questions (grade, pathway, what you want to learn, how you use AI, math comfort, how much they want to know, pace) and runs a five-question placement check that picks each item from your answers so far. The engine turns that into **your** path: lessons from your pathway and the Ethics case closest to it move up, prerequisites come just in time, math-heavy extras stay optional unless they fit, and anything you've already shown is marked skipped.
 2. **It changes as you learn.** Every answer updates a [Bayesian Knowledge Tracing](https://doi.org/10.1007/BF01099821) estimate for each mechanism. Then the planner runs again. A tagged wrong answer (*"Thinks the model remembers the whole chat"*) adds a repair stop before you move on. A weak idea gets a practice puzzle. A mastered idea you haven't seen in two days gets a review. Mastered lessons are skipped.
-3. **You can see it think.** **My path** is first in the navigation: it shows this session's stops (sized by your pace), the road ahead with a reason on every stop, what the engine thinks you know and every change it made. A strip under the header shows your next stop on every page with a "Why?", and when an answer changes your path a notice says so right then. `/engine/` has the math, a replay of a student's week and two students' paths side by side.
+3. **You can see it think.** **My path** is first in the navigation: it shows this session's stops (sized by your pace), the road ahead with a reason on every stop, what the engine thinks you know and every change it made. Labs and Arena games that build on what you just learned join the path, and when an answer changes your path a notice says so right then. `/engine/` has the math, a replay of a student's week and two students' paths side by side.
 
 ```mermaid
 flowchart LR
@@ -101,7 +101,7 @@ flowchart LR
     P --> F["Change feed + notice"]:::e
 ```
 
-It is a small, deterministic algorithm in `src/core/engine/`: no live AI, nothing leaves the browser, and it never touches XP. **Try both phases** with the TSA demo bar above the site, or from a link: [as a new student](https://show-your-work-tsa.vercel.app/?demo=new) or [as a returning student](https://show-your-work-tsa.vercel.app/?demo=returning).
+It is a small, deterministic algorithm in `src/core/engine/`: no live AI, nothing leaves the browser, and it never touches XP. **Try both phases** with the green TSA demo chip in the corner of every page, or from a link: [as a new student](https://show-your-work-tsa.vercel.app/?demo=new) or [as a returning student](https://show-your-work-tsa.vercel.app/?demo=returning).
 
 ---
 

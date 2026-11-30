@@ -1,5 +1,5 @@
 /** Two example profiles, side by side: the first stops the engine plans for each, with reasons. */
-export interface PersonaStop { title: string; kind: "lesson" | "practice" | "repair" | "review"; reason: string }
+export interface PersonaStop { title: string; kind: "lesson" | "practice" | "repair" | "review" | "explore"; reason: string }
 export interface Persona { id: string; name: string; summary: string; stops: PersonaStop[] }
 
 export function PersonaCompare({ personas }: { personas: Persona[] }) {

@@ -5,7 +5,7 @@
  */
 import type { ProgressEvent } from "../contracts/events";
 import type { MechanismId } from "../contracts/vocab";
-import type { EngineCatalog } from "./catalog";
+import { ACTIVITIES, type EngineCatalog } from "./catalog";
 import { Tracer, type Observation } from "./knowledge";
 import { plan, type Plan, type PlanStop } from "./planner";
 
@@ -51,6 +51,7 @@ function describe(stop: PlanStop, catalog: EngineCatalog): string {
     case "repair": return `a repair stop on ${name}`;
     case "review": return `a review of ${name}`;
     case "practice": return `practice on ${name}`;
+    case "explore": return ACTIVITIES.find((a) => a.id === stop.activityId)?.title ?? stop.href;
     default: return lesson?.title ?? stop.lessonId;
   }
 }
@@ -82,7 +83,7 @@ export function diffPlans(before: Plan, after: Plan, catalog: EngineCatalog): Om
     }
   }
   for (const stop of ahead(before)) {
-    if (now.has(stop.key) || stop.kind === "lesson" || (switched && stop.key === oldPractice.key)) continue;
+    if (now.has(stop.key) || stop.kind === "lesson" || stop.kind === "explore" || (switched && stop.key === oldPractice.key)) continue;
     const text = stop.kind === "repair" ? `Removed ${describe(stop, catalog)}: your answers since show it.`
       : stop.kind === "review" ? `Done reviewing ${(catalog.labels[stop.mechanism!] ?? stop.mechanism!).toLowerCase()}.`
         : `Removed ${describe(stop, catalog)}: you've shown it.`;

@@ -20,15 +20,15 @@
 import type { ProgressEvent, ProfileSetEvent } from "../contracts/events";
 import type { Goal, MechanismId, Section } from "../contracts/vocab";
 import { completedLessons } from "../selectors";
-import { evidenceMechanisms, PATHWAY_INFO, puzzleMechanisms, prerequisites, teachers, type EngineCatalog, type EngineLesson } from "./catalog";
+import { ACTIVITIES, evidenceMechanisms, PATHWAY_INFO, puzzleMechanisms, prerequisites, teachers, type EngineCatalog, type EngineLesson } from "./catalog";
 import { BKT, estimate, type Knowledge, type MechanismState } from "./knowledge";
 
-export type StopKind = "lesson" | "practice" | "repair" | "review";
+export type StopKind = "lesson" | "practice" | "repair" | "review" | "explore";
 export type StopState = "done" | "next" | "ahead" | "placed-out";
 
 export type ReasonCode =
   | "done" | "course-order" | "goal" | "pathway" | "first-case" | "prerequisite"
-  | "placed-out" | "stretch" | "repair" | "misconception" | "review" | "practice";
+  | "placed-out" | "stretch" | "repair" | "misconception" | "review" | "practice" | "explore";
 
 export interface Reason {
   code: ReasonCode;
@@ -43,6 +43,8 @@ export interface PlanStop {
   kind: StopKind;
   lessonId: string;
   mechanism?: MechanismId;
+  /** Explore stops: the lab or Arena game (ACTIVITIES). */
+  activityId?: string;
   href: string;
   state: StopState;
   reason: Reason;
@@ -185,6 +187,34 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
   const remaining = onPath.filter((l) => !scheduled.has(l.id)).map((l) => ({ lesson: l, ...priority(l) }))
     .sort((a, b) => b.score - a.score);
   for (const { lesson, reason } of remaining) schedule(lesson, lesson.level === "stretch" && stretchReason ? stretchReason : reason);
+
+  // 4b. Labs and Arena games: each right after the lesson it builds on, if it fits you.
+  const visited = new Set(events.flatMap((e) => (e.type === "activity.visited" ? [e.activityId] : [])));
+  // Of the ones after lessons you already finished, only the newest unvisited one stays,
+  // so finished lessons don't stack up a queue of extras in front of what's next.
+  const finishedAt = new Map(events.flatMap((e) => (e.type === "lesson.completed" ? [[e.lessonId, e.at] as const] : [])));
+  let catchUp: string | null = null;
+  let catchUpAt = -1;
+  for (const activity of ACTIVITIES) {
+    if (visited.has(activity.id)) continue;
+    const at = Math.max(-1, ...activity.after.map((id) => finishedAt.get(id) ?? -1));
+    if (at > catchUpAt) { catchUpAt = at; catchUp = activity.id; }
+  }
+  for (const activity of ACTIVITIES) {
+    const afterFinished = activity.after.some((id) => finishedAt.has(id));
+    if (afterFinished && !visited.has(activity.id) && activity.id !== catchUp) continue;
+    if (activity.pathways && !(profile && activity.pathways.includes(profile.pathway))) continue;
+    if (activity.goals && !(profile && profile.goals.some((g) => activity.goals!.includes(g)))) continue;
+    const at = stops.findIndex((s) => s.kind === "lesson" && s.state !== "placed-out" && activity.after.includes(s.lessonId));
+    if (at < 0) continue;
+    const lesson = byId.get(stops[at]!.lessonId)!;
+    const fit = activity.pathways ? ` Picked for ${pathway.label.toLowerCase()}.` : activity.goals ? " Picked for your goals." : "";
+    stops.splice(at + 1, 0, {
+      key: `explore:${activity.id}`, kind: "explore", lessonId: lesson.id, activityId: activity.id, href: activity.href,
+      state: visited.has(activity.id) ? "done" : "ahead",
+      reason: { code: "explore", text: `${activity.does} It builds on ${lesson.title}.${fit}` },
+    });
+  }
 
   // Lesson length sets how sure the engine must be before practice is skipped.
   const practiceBelow = PRACTICE_BELOW[profile?.depth ?? "standard"];

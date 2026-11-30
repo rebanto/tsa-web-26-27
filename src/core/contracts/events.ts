@@ -107,6 +107,13 @@ export const PlacementAnswered = z.strictObject({
   correct: z.boolean(),
 });
 
+/** A lab or Arena game on your path was opened (it counts as done). */
+export const ActivityVisited = z.strictObject({
+  type: z.literal("activity.visited"),
+  at: Timestamp,
+  activityId: Id,
+});
+
 export const ProgressEvent = z.discriminatedUnion("type", [
   CheckAnswered,
   LessonCompleted,
@@ -116,6 +123,7 @@ export const ProgressEvent = z.discriminatedUnion("type", [
   PuzzleAttempted,
   ProfileSet,
   PlacementAnswered,
+  ActivityVisited,
 ]);
 export type ProgressEvent = z.infer<typeof ProgressEvent>;
 export type CheckAnsweredEvent = z.infer<typeof CheckAnswered>;

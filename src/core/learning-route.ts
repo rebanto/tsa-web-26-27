@@ -10,6 +10,7 @@
  */
 import type { ProgressEvent } from "./contracts/events";
 import type { Plan } from "./engine/planner";
+import { ACTIVITIES } from "./engine/catalog";
 import { completedLessons } from "./selectors";
 
 export interface RouteLesson {
@@ -64,8 +65,8 @@ export interface PracticeStop<L extends RouteLesson = RouteLesson> extends StopB
 
 /** A stop the engine adds for you: a repair on a weak idea, or a spaced review. */
 export interface AdaptiveStop<L extends RouteLesson = RouteLesson> extends StopBase<L> {
-  kind: "repair" | "review";
-  /** The idea it works on, in plain words. */
+  kind: "repair" | "review" | "explore";
+  /** The idea it works on, in plain words (explore: the lab or game's name). */
   topic: string;
 }
 
@@ -194,7 +195,8 @@ export function adaptiveRoute<L extends RouteLesson>(
       const solvedHere = own.filter((p) => solved.has(p.id)).length;
       stops.push({ ...base, kind: "practice", key: `practice-${step.mechanism ?? lesson.id}`, puzzles: own.map((p) => p.id), solved: solvedHere, total: own.length, open: false, topic: labels[step.mechanism ?? ""] });
     } else {
-      stops.push({ ...base, kind: step.kind, key: `${step.kind}-${step.mechanism}`, topic: labels[step.mechanism ?? ""] ?? step.mechanism ?? "" });
+      const activity = ACTIVITIES.find((a) => a.id === step.activityId);
+      stops.push({ ...base, kind: step.kind, key: `${step.kind}-${step.mechanism ?? step.activityId}`, topic: activity?.title ?? labels[step.mechanism ?? ""] ?? step.mechanism ?? "" });
     }
   }
   const current = stops.find((stop) => stop.state === "next");

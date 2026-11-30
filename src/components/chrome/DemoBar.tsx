@@ -1,7 +1,8 @@
 /**
- * The TSA demo bar: a strip above the site, apart from it, so judges can see
- * both experiences of the adaptive engine in one visit. It is not part of the
- * site a student would use, and it says so ("What is this?").
+ * The TSA demo control: a small green chip in the bottom-left corner, apart
+ * from the site, so judges can see both experiences of the adaptive engine in
+ * one visit without another bar at the top. It opens a panel that says it is
+ * not part of the site a student uses, and switches between:
  *
  * - New student: an empty account; the intake builds a path.
  * - Returning student: a week of answers the engine has already adapted to.
@@ -20,17 +21,20 @@ export function DemoBar() {
   useMineProgressEvents();
   const demo = useDemoAccount();
   const [confirm, setConfirm] = useState<Mode | null>(null);
-  const [explain, setExplain] = useState(false);
+  const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const current: Mode = demo ? "returning" : "new";
 
   useEffect(() => {
-    if (!explain) return;
+    if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) setExplain(false);
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setExplain(false);
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -38,7 +42,7 @@ export function DemoBar() {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [explain]);
+  }, [open]);
 
   const go = (mode: Mode) => {
     if (mode === current && confirm !== mode) {
@@ -54,34 +58,30 @@ export function DemoBar() {
   };
 
   return (
-    <div className="demo-bar" role="region" aria-label="TSA demo controls" data-ui>
-      <div className="page flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1.5 text-sm">
-        <div className="relative flex items-center gap-2" ref={box}>
-          <span className="demo-bar__tag">TSA demo</span>
-          <button type="button" className="demo-bar__info" aria-expanded={explain} aria-controls="demo-bar-explain" onClick={() => setExplain((v) => !v)}>
-            What is this?
-          </button>
-          {explain && (
-            <div id="demo-bar-explain" className="demo-bar__pop" role="note">
-              <p className="font-semibold">This bar is for TSA judges, not students.</p>
-              <p>The site builds a path for each student and changes it as they answer. To see both halves in one visit, switch between:</p>
-              <ul>
-                <li><strong>New student:</strong> an empty account. The intake asks about you, then builds your path.</li>
-                <li><strong>Returning student:</strong> a week of answers is already in. See where the engine moved things, and why.</li>
-              </ul>
-              <p>A real student never sees this bar. Both accounts live only in this browser.</p>
-            </div>
-          )}
+    <div className="demo-chip" ref={box} data-ui>
+      {open && (
+        <div id="demo-panel" className="demo-chip__panel" role="dialog" aria-label="TSA demo">
+          <p className="demo-chip__tag">TSA demo</p>
+          <p className="font-semibold">This is for TSA judges, not students.</p>
+          <p>The site builds a path for each student and changes it as they answer. To see both halves in one visit, view it as:</p>
+          <div className="demo-chip__switch" role="group" aria-label="Viewing as">
+            {(["new", "returning"] as Mode[]).map((mode) => (
+              <button key={mode} type="button" aria-pressed={current === mode} onClick={() => go(mode)}>
+                {confirm === mode ? "Replace your answers? Tap again" : LABEL[mode]}
+              </button>
+            ))}
+          </div>
+          <ul>
+            <li><strong>New student:</strong> an empty account. The intake asks about you, then builds your path.</li>
+            <li><strong>Returning student:</strong> a week of answers is already in. See where the engine moved things, and why.</li>
+          </ul>
+          <p className="text-muted-foreground">A real student never sees this. Both accounts live only in this browser.</p>
         </div>
-        <span className="text-muted-foreground max-[480px]:hidden">Viewing as</span>
-        <div className="demo-bar__switch" role="group" aria-label="Viewing as">
-          {(["new", "returning"] as Mode[]).map((mode) => (
-            <button key={mode} type="button" aria-pressed={current === mode} onClick={() => go(mode)}>
-              {confirm === mode ? "Replace your answers? Tap again" : LABEL[mode]}
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
+      <button ref={trigger} type="button" className="demo-chip__button" aria-expanded={open} aria-controls="demo-panel" onClick={() => setOpen((v) => !v)}>
+        <span className="demo-chip__tag">TSA demo</span>
+        <span className="sr-only">: viewing as {LABEL[current]}. Switch</span>
+      </button>
     </div>
   );
 }

@@ -24,7 +24,7 @@ const captionId = `${lesson.id}-figure`;
 <div class="guided-short">
   <LessonSteps {...props} goals={[goal]} hook={hook.before} recap={[]} checkTitle="Quick check">
     <LessonStep title={learn.title!} kind="learn" short="Learn" html={learn.before} />
-    <LessonStep title={example.title!} kind="example" short="See an example" html={example.before} />
+    <LessonStep title={example.title!} kind="example" short="See an example" html={example.before} optional />
     <LessonStep title={practice.title!} kind="try" short="Try the demo">
       <div class="prose mx-auto w-full max-w-[42rem]" set:html={practice.before} />
       <div class="grid min-w-0 gap-5">

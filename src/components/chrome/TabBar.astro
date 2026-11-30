@@ -48,7 +48,7 @@ const row =
   data-ui
 >
   <div class="flex h-16 items-stretch gap-0.5 px-1.5 py-1.5">
-    <a href={pathLink.href} aria-current={pathLink.active ? current(pathLink.href) ?? "true" : undefined} class={cn(item, pathLink.active ? [on, "before:bg-primary"] : "text-primary")}>
+    <a href={pathLink.href} aria-current={pathLink.active ? current(pathLink.href) ?? "true" : undefined} class={cn(item, pathLink.active ? [on, "before:bg-foreground"] : "font-semibold text-foreground")}>
       <pathLink.Icon className={icon} aria-hidden="true" strokeWidth={2} />
       {pathLink.label}
     </a>

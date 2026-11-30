@@ -28,6 +28,7 @@ function stateText<L extends RouteLesson>(stop: RouteStop<L>) {
   if (stop.state === "done") return "Done";
   if (stop.state === "skipped") return "Skipped · you already know it";
   if (stop.state === "next") return "Next";
+  if (stop.kind === "explore") return "Try it";
   if (stop.kind === "repair" || stop.kind === "review") return "Added for you";
   if (stop.kind === "practice" && stop.open) return stop.solved > 0 ? "In progress · optional" : "Ready to practice · optional";
   const started = stop.kind === "practice" ? stop.solved > 0 : stop.kind === "lesson" && stop.started;
@@ -37,6 +38,7 @@ function stateText<L extends RouteLesson>(stop: RouteStop<L>) {
 function action<L extends RouteLesson>(stop: RouteStop<L>) {
   if (stop.kind === "repair") return "Start repair";
   if (stop.kind === "review") return "Start review";
+  if (stop.kind === "explore") return "Open it";
   if (stop.kind === "practice") return stop.solved > 0 ? "Continue practice" : "Start practice";
   return stop.kind === "lesson" && stop.started ? "Continue lesson" : "Start lesson";
 }
@@ -57,8 +59,8 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
         const name = nounOf(noun, stop);
         const title = stop.kind === "lesson" ? stop.lesson.title
           : stop.kind === "practice" ? (stop.topic ? `Practice: ${stop.topic}` : `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`)
-            : `${stop.kind === "repair" ? "Repair" : "Review"}: ${stop.topic}`;
-        const adaptive = stop.kind === "repair" || stop.kind === "review";
+            : stop.kind === "explore" ? stop.topic : `${stop.kind === "repair" ? "Repair" : "Review"}: ${stop.topic}`;
+        const adaptive = stop.kind === "repair" || stop.kind === "review" || stop.kind === "explore";
         const extra = detail?.(stop);
         const from = weave(position) * 100;
         const to = weave(position + 1) * 100;
@@ -78,7 +80,7 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
               </span>
               <span className="route-map__text">
                 <span className="route-map__state">
-                  {adaptive ? (stop.kind === "repair" ? "Repair" : "Review") : <>{name} {stop.number}{stop.kind === "practice" && " practice"}</>}<span className="route-map__sep"> · </span>
+                  {adaptive ? (stop.kind === "repair" ? "Repair" : stop.kind === "review" ? "Review" : "Lab or game") : <>{name} {stop.number}{stop.kind === "practice" && " practice"}</>}<span className="route-map__sep"> · </span>
                   {stateText(stop)}
                   <span className="visually-hidden">: </span>
                 </span>
