@@ -56,7 +56,7 @@ export function DemoBar() {
 
   return (
     <div className="demo-bar" role="region" aria-label="TSA demo" data-ui>
-      <div className="page flex min-h-10 items-center gap-x-3 py-1 text-sm">
+      <div className="page flex min-h-12 items-center gap-x-3 py-2 text-sm">
         <div className="relative flex shrink-0 items-center gap-2" ref={box}>
           <span className="demo-bar__tag">TSA demo</span>
           <button type="button" className="demo-bar__info" aria-expanded={explain} aria-controls="demo-bar-explain" onClick={() => setExplain((v) => !v)}>
