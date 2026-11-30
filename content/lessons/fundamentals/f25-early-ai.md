@@ -11,6 +11,7 @@ predictChoices:
   - label: "No"
     reply: "Compare the old and new scores for \"Both off.\""
 mechanisms: [perceptron-learning]
+requires: [neurons-weights]
 takeaway:
   howItWorks: "A perceptron adds weighted inputs and a bias. It predicts yes if that score reaches the cutoff."
   so: "After training on one example, check whether the model still gets earlier examples right."
@@ -41,6 +42,9 @@ checks:
     payload:
       options: ["The update changes the bias used on every input","The left weight counts even when the left light is off","Training changes only the right weight"]
       answer: 0
+    misconceptions:
+      "1": "Thinks an off light still counts"
+      "2": "Thinks training changes only one weight"
     explanation: "When both lights are off, the inputs contribute 0. The bias rises from −1 to 0 and reaches the cutoff for yes."
     sources: [rosenblatt-1958]
   - id: f25-check-weighted-light
@@ -49,6 +53,9 @@ checks:
     payload:
       options: ["The right light","The left light","Both lights"]
       answer: 1
+    misconceptions:
+      "0": "Thinks the off light adds to the score"
+      "2": "Thinks both lights add to the score"
     explanation: "The left input is 1, so it contributes its weight. The right input is 0, so it contributes 0."
     sources: [rosenblatt-1958]
 sources: [dartmouth-1955, rosenblatt-1958, weizenbaum-1966]

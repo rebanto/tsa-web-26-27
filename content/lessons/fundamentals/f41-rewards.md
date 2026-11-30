@@ -37,12 +37,18 @@ checks:
     type: multiple-choice
     prompt: "A move costs 1 point now and leads to an exit worth 5 points on the next move. What is that route worth with a discount of 0.9?"
     payload: { options: ["4.0 points", "3.5 points", "4.5 points"], answer: 1 }
+    misconceptions:
+      "0": "Thinks later rewards count fully"
+      "2": "Thinks the first move costs nothing"
     explanation: "The first move earns −1. The exit comes one move later and adds 0.9 × 5, for a total of 3.5."
     sources: [sutton-barto-rl-introduction]
   - id: f41-check-policy
     type: multiple-choice
     prompt: "At a square, going up has a total of 3 points and going right has a total of 5 points, after discounting. What does the policy say?"
     payload: { options: ["Go up for the lower total.", "Pick at random each time.", "Go right for the higher total."], answer: 2 }
+    misconceptions:
+      "0": "Thinks the policy picks the lower total"
+      "1": "Thinks the policy picks at random"
     explanation: "The policy picks the move with the highest total after giving later rewards less weight."
     sources: [sutton-barto-rl-introduction]
 sources: [sutton-barto-rl-introduction]

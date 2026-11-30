@@ -40,6 +40,9 @@ checks:
         - The Voyager imaging team reports six new moons.
         - Two links lead to an official NASA website.
       answer: 1
+    misconceptions:
+      "0": "Thinks more references mean it's correct"
+      "2": "Thinks an official link proves the claim"
     explanation: "The researchers who analyzed the Voyager images report how many moons the spacecraft found in that encounter. The other choices give no evidence for the count."
     sources: [voyager-neptune-imaging]
   - id: t3-check-citation

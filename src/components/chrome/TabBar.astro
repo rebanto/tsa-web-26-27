@@ -8,9 +8,9 @@
  * The current tab is marked the way the header marks it: ink text and a
  * short rule on the bar's edge (the part's color inside a part). No pills.
  */
-import { BookOpen, ChevronRight, CircleUserRound, Ellipsis, FlaskConical, Gamepad2 } from "lucide-react";
+import { BookOpen, ChevronRight, CircleUserRound, Ellipsis, FlaskConical, Gamepad2, Route } from "lucide-react";
 import type { Section } from "../../core/contracts/vocab";
-import { COURSES_LABEL, LEARN_PLACES, MORE_PLACES, PLAY_PLACES, PROFILE_PLACE, isActivePlace, isLearnPath } from "./nav";
+import { COURSES_LABEL, LEARN_PLACES, MORE_PLACES, PATH_PLACE, PLAY_PLACES, PROFILE_PLACE, isActivePlace, isLearnPath } from "./nav";
 import { SECTION_ICON, sectionClass } from "../ui/section";
 import { lessonNoun } from "../../core/lesson-numbers";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ interface Props {
 }
 const { currentPath, lessonCounts } = Astro.props;
 const [labs, arena] = PLAY_PLACES as [(typeof PLAY_PLACES)[number], (typeof PLAY_PLACES)[number]];
+const pathLink = { href: PATH_PLACE.href, label: PATH_PLACE.label, active: isActivePlace(PATH_PLACE, currentPath), Icon: Route };
 const links = [
   { href: labs.href, label: labs.label, active: isActivePlace(labs, currentPath), Icon: FlaskConical },
   { href: arena.href, label: arena.label, active: isActivePlace(arena, currentPath), Icon: Gamepad2 },
@@ -47,6 +48,10 @@ const row =
   data-ui
 >
   <div class="flex h-16 items-stretch gap-0.5 px-1.5 py-1.5">
+    <a href={pathLink.href} aria-current={pathLink.active ? current(pathLink.href) ?? "true" : undefined} class={cn(item, pathLink.active ? [on, "before:bg-foreground"] : "font-semibold text-foreground")}>
+      <pathLink.Icon className={icon} aria-hidden="true" strokeWidth={2} />
+      {pathLink.label}
+    </a>
     <button
       type="button"
       class={cn(item, coursesActive ? [on, "before:bg-section"] : off)}

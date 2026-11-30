@@ -1,0 +1,244 @@
+# cspell:words mlcc pishro mcgillivray petrov vaswani
+# Placement items for the intake round (/start/). Separate from lesson checks on
+# purpose: no item repeats or paraphrases a lesson check. Every claim comes from
+# the lesson that teaches the mechanism, and `sources` are ids that lesson cites.
+
+- id: pl-rules-vs-learned-1
+  mechanism: rules-vs-learned
+  difficulty: 1
+  prompt: "A programmer types out a list of patterns and the reply to give for each one. What kind of system is this?"
+  options:
+    - "A rule-based system"
+    - "A model trained on lots of examples"
+    - "A table of counted word pairs"
+  answer: 0
+  explanation: "Rules are patterns a person writes by hand. ELIZA worked this way: it matched key words and filled in a template."
+  sources: [weizenbaum-1966]
+
+- id: pl-rules-vs-learned-2
+  mechanism: rules-vs-learned
+  difficulty: 2
+  prompt: "What does a bigram model use to choose the next word?"
+  options:
+    - "Only the word just before it, using counted word pairs"
+    - "All the text so far, using learned weights"
+    - "A hand-written template for each sentence"
+  answer: 0
+  explanation: "A bigram model counts which word follows which. It only looks one word back, so it loses track of the sentence fast."
+  sources: [jurafsky-martin-slp]
+
+- id: pl-learning-from-data-1
+  mechanism: learning-from-data
+  difficulty: 1
+  prompt: "In machine learning, what sets the weights of a model?"
+  options:
+    - "The training examples"
+    - "A programmer who types in each weight"
+    - "Nothing. The weights stay at zero."
+  answer: 0
+  explanation: "Training nudges the weights so the right labels get higher chances. The examples, not a programmer, set the weights."
+  sources: [jurafsky-martin-slp]
+
+- id: pl-learning-from-data-2
+  mechanism: learning-from-data
+  difficulty: 2
+  prompt: "Two headlines both have no ALL-CAPS words and no exclamation marks. One is clickbait and one is not. What does the filter do with them?"
+  options:
+    - "Gives them the same label, because it only sees those two measurements"
+    - "Gives them different labels, because it reads the words"
+    - "Refuses to label them"
+  answer: 0
+  explanation: "The filter never reads the words. It only measures ALL-CAPS share and exclamation marks, so two headlines with the same measurements get the same label."
+  sources: [jurafsky-martin-slp, webis-clickbait-17]
+
+- id: pl-tokens-1
+  mechanism: tokens
+  difficulty: 1
+  prompt: "What does a tokenizer do before a model reads your text?"
+  options:
+    - "Cuts it into pieces and swaps each piece for an ID number"
+    - "Checks each sentence against a list of true facts"
+    - "Translates it into English"
+  answer: 0
+  explanation: "A language model can't read letters. The tokenizer cuts text into tokens and gives each one a number from a fixed vocabulary."
+  sources: [jurafsky-martin-slp, openai-tiktoken]
+
+- id: pl-tokens-2
+  mechanism: tokens
+  difficulty: 2
+  prompt: "Which kind of text usually gets cut into more tokens?"
+  options:
+    - "Common words"
+    - "Rare words, names and many non-English languages"
+    - "Every word gets exactly one token"
+  answer: 1
+  explanation: "Common words usually get one token. Rare words, names and many non-English languages get cut into more pieces."
+  sources: [jurafsky-martin-slp, petrov-2023]
+
+- id: pl-next-token-probability-1
+  mechanism: next-token-probability
+  difficulty: 1
+  prompt: "At each step, what does a language model do?"
+  options:
+    - "Scores every token in its vocabulary as the possible next one"
+    - "Looks the answer up in a database of facts"
+    - "Writes the whole reply in one go"
+  answer: 0
+  explanation: "The model turns its scores into chances, picks one token, adds it to the end and repeats. It does one token at a time."
+  sources: [jurafsky-martin-slp]
+
+- id: pl-next-token-probability-2
+  mechanism: next-token-probability
+  difficulty: 2
+  prompt: "Suppose a model gives the first token a chance of 0.5. Given that token, it gives the second token a chance of 0.4. What chance does it give the two tokens together?"
+  options:
+    - "0.2"
+    - "0.9"
+    - "0.45"
+  answer: 0
+  explanation: "The chance of a whole reply is the chances of each step multiplied: 0.5 × 0.4 = 0.2."
+  sources: [jurafsky-martin-slp]
+
+- id: pl-training-labels-1
+  mechanism: training-labels
+  difficulty: 1
+  prompt: "A spam filter learns from emails that people marked \"spam\" or \"not spam\". Which part is the label?"
+  options:
+    - "The words in the email"
+    - "The mark \"spam\" or \"not spam\""
+    - "The sender's address"
+  answer: 1
+  explanation: "The label is the answer the model is supposed to learn. The email's features are the inputs it can use."
+  sources: [google-supervised-learning]
+
+- id: pl-training-labels-2
+  mechanism: training-labels
+  difficulty: 2
+  prompt: "A model learns the most common label for each color. Three red tickets in training are labeled Keep, Keep and Return. What does it predict for a new red ticket?"
+  options:
+    - "Keep"
+    - "Return"
+    - "It can't tell"
+  answer: 0
+  explanation: "The model predicts Return only if more than half of the red labels say Return. Here 1 of 3 does, so it predicts Keep."
+  sources: [google-supervised-learning]
+
+- id: pl-overfitting-1
+  mechanism: overfitting
+  difficulty: 1
+  prompt: "What is overfitting?"
+  options:
+    - "It fits its training examples so closely that it does worse on new ones"
+    - "It is too simple to fit even its training examples"
+    - "It was trained on too many examples"
+  answer: 0
+  explanation: "Overfitting is fitting the training examples, noise included, so closely that new examples go worse."
+  sources: [google-mlcc-overfitting]
+
+- id: pl-overfitting-2
+  mechanism: overfitting
+  difficulty: 2
+  prompt: "A curve with 10 adjustable numbers is fit to 10 training points. What can it do?"
+  options:
+    - "Pass through every point exactly, noise included"
+    - "Only draw a straight line"
+    - "Always match the true pattern behind the points"
+  answer: 0
+  explanation: "With as many adjustable numbers as points, the curve can hit every point. It then swings wildly between them, far from the true pattern."
+  sources: [google-mlcc-overfitting, google-mlcc-model-complexity]
+
+- id: pl-conditional-probability-1
+  mechanism: conditional-probability
+  difficulty: 1
+  prompt: "What does conditional probability measure?"
+  options:
+    - "The chance of something, given a clue"
+    - "The chance that a clue is a lie"
+    - "How many clues you have"
+  answer: 0
+  explanation: "Conditional probability is the chance of something once you know a clue. The clue rules out everything that doesn't match."
+  sources: [pishro-nik-bayes]
+
+- id: pl-conditional-probability-2
+  mechanism: conditional-probability
+  difficulty: 2
+  prompt: "Two boxes are emptied into one pile of 8 marbles. Box A had 3 red and 1 blue. Box B had 1 red and 3 blue. You pick a red marble. What is the chance it came from Box A?"
+  options:
+    - "3/8"
+    - "3/4"
+    - "1/2"
+  answer: 1
+  explanation: "Only the 4 red marbles match the clue, and 3 of them came from Box A. Count only the cards that fit the clue."
+  sources: [pishro-nik-bayes]
+
+- id: pl-context-window-1
+  mechanism: context-window
+  difficulty: 1
+  prompt: "What is a model's context window?"
+  options:
+    - "The most tokens it can read when it predicts the next one"
+    - "How long it remembers you between chats"
+    - "The size of its training set"
+  answer: 0
+  explanation: "The model reads a list of tokens with a maximum length. Anything outside that window has no effect on the next token."
+  sources: [jurafsky-martin-slp]
+
+- id: pl-temperature-1
+  mechanism: temperature
+  difficulty: 2
+  prompt: "A model's temperature is set above 1. What happens to the gaps between its token scores?"
+  options:
+    - "They shrink, so unlikely tokens get picked more often"
+    - "They grow, so the top token almost always wins"
+    - "They disappear, and the order flips"
+  answer: 0
+  explanation: "Temperature divides every score before softmax. Above 1 the gaps shrink and unlikely tokens get more of the chance. The order stays the same."
+  sources: [jurafsky-martin-slp]
+
+- id: pl-training-vs-inference-1
+  mechanism: training-vs-inference
+  difficulty: 1
+  prompt: "You chat with a chatbot that has already been trained. What is it doing as it replies?"
+  options:
+    - "Reading its stored numbers to predict tokens"
+    - "Updating its numbers from each message you type"
+    - "Training a new model for you"
+  answer: 0
+  explanation: "Using a model is inference. Your messages don't retrain it as you type, because training set its numbers before release."
+  sources: [google-supervised-learning]
+
+- id: pl-validation-1
+  mechanism: validation
+  difficulty: 2
+  prompt: "A team compares 100 models on the same validation set. Why might the best one's validation score be too high?"
+  options:
+    - "Some models score well by chance, so the best one looks better than it is"
+    - "Validation sets always give scores that are too high"
+    - "The best model must have trained on the validation set"
+  answer: 0
+  explanation: "Every score has some luck in it. The more models you compare, the more chances luck has to win, so a separate test set is needed."
+  sources: [google-mlcc-datasets]
+
+- id: pl-embeddings-1
+  mechanism: embeddings
+  difficulty: 2
+  prompt: "Robin and finch both show up near the words fly and nest. What does the idea behind embeddings say about them?"
+  options:
+    - "They are probably related, because words used in similar places tend to have related meanings"
+    - "They must be the same word"
+    - "They are unrelated unless a dictionary says otherwise"
+  answer: 0
+  explanation: "You shall know a word by the company it keeps. Words with similar company get vectors that point in similar directions."
+  sources: [jurafsky-martin-slp, mcgillivray-2022-embeddings]
+
+- id: pl-attention-1
+  mechanism: attention
+  difficulty: 3
+  prompt: "In attention, what does a word's query do?"
+  options:
+    - "It is matched against each word's key to decide how much weight that word's value gets"
+    - "It stores what the word means"
+    - "It picks the next token directly"
+  answer: 0
+  explanation: "The query is what a word is looking for. Scores from matching it with each key become weights for mixing the values."
+  sources: [vaswani-2017, jurafsky-martin-slp]

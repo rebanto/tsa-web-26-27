@@ -48,6 +48,9 @@ export const SITE_PLACES: Place[] = [
   { href: "/tsa/", label: "TSA", also: ["/references/"], line: "Event paperwork, references and work log" },
 ];
 
+/** Your own path, built by the engine: the first place in every nav. */
+export const PATH_PLACE: Place = { href: "/path/", label: "My path", line: "The path built for you, and why" };
+
 export const PROFILE_PLACE: Place = { href: "/profile/", label: "Profile", also: ["/progress/"] };
 
 /** The phone More sheet: the study aid and the site pages. */

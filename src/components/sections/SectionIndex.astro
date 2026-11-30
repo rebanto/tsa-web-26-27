@@ -103,6 +103,14 @@ const Icon = SECTION_ICON[section];
     </div>
   </header>
 
+  <a class="index-path-note" href="/path/">
+    <span class="flex min-w-0 flex-col gap-0.5">
+      <span class="font-semibold text-foreground">You're browsing every {noun} in {info.name}.</span>
+      <span class="text-sm text-muted-foreground">Your own path picks from these in the order that fits you, skips what you've shown and says why.</span>
+    </span>
+    <span class="index-path-note__go">Open my path <ArrowRight className="size-4" aria-hidden="true" /></span>
+  </a>
+
   <slot name="atlas" />
 
   {grouped && (

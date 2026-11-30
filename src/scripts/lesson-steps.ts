@@ -14,6 +14,7 @@
  *                   step is shown.
  * Diagrams: [data-frames] containers step through frames (see StepDiagram.astro).
  */
+import { getClientStore } from "../core/client-store";
 
 const STORE = "syw:lesson-steps:";
 
@@ -38,6 +39,57 @@ function save(key: string, value: Saved) {
   }
 }
 
+type Length = "quick" | "standard" | "deep";
+const FULL_KEY = (lesson: string) => `show-your-work:full-lesson:${lesson}`;
+
+/** The learner's lesson length, unless they asked for the full version of this lesson. */
+function lessonLength(lesson: string): Length {
+  try {
+    if (localStorage.getItem(FULL_KEY(lesson)) === "1") return "standard";
+  } catch {
+    // Storage blocked: use the saved profile only.
+  }
+  const events = getClientStore().mineEvents();
+  for (let i = events.length - 1; i >= 0; i--) {
+    const event = events[i]!;
+    if (event.type === "profile.set") return event.depth ?? "standard";
+  }
+  return "standard";
+}
+
+/** One quiet line above the steps saying which version this is, with the switch. */
+function insertLengthNote(root: HTMLElement, container: HTMLElement, length: Length, leftOut: number, total: number) {
+  const lesson = root.dataset.lsteps ?? "lesson";
+  let full = false;
+  try {
+    full = localStorage.getItem(FULL_KEY(lesson)) === "1";
+  } catch {
+    // Storage blocked.
+  }
+  if (!leftOut && length !== "deep" && !full) return;
+  const note = document.createElement("p");
+  note.className = "lsteps__length mx-auto w-full max-w-[42rem] text-sm text-muted-foreground";
+  note.dataset.ui = "";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "font-semibold text-foreground underline underline-offset-4";
+  if (leftOut) {
+    note.append(`Short version: ${total - leftOut} of ${total} steps, as you asked. `);
+    button.textContent = "Show the full lesson";
+    button.addEventListener("click", () => { try { localStorage.setItem(FULL_KEY(lesson), "1"); } catch { /* blocked */ } location.reload(); });
+  } else if (full) {
+    note.append("Full lesson. ");
+    button.textContent = "Back to the short version";
+    button.addEventListener("click", () => { try { localStorage.removeItem(FULL_KEY(lesson)); } catch { /* blocked */ } location.reload(); });
+  } else {
+    note.append("Deep dive: every extra is open. ");
+    button.textContent = "Change lesson length";
+    button.addEventListener("click", () => { location.href = "/start/"; });
+  }
+  note.append(button);
+  container.before(note);
+}
+
 export function initLessonSteps(root: HTMLElement) {
   if (root.hasAttribute("data-lsteps-ready")) return;
   root.dataset.lstepsReady = "";
@@ -45,8 +97,22 @@ export function initLessonSteps(root: HTMLElement) {
   const sequential = root.hasAttribute("data-lsteps-sequential");
   const container = root.querySelector<HTMLElement>("[data-lsteps-steps]");
   if (!container) return;
-  const steps = [...container.querySelectorAll<HTMLElement>("[data-lstep]")].filter((step) => !step.parentElement?.closest("[data-lstep]"));
-  if (steps.length === 0) return;
+  const allSteps = [...container.querySelectorAll<HTMLElement>("[data-lstep]")].filter((step) => !step.parentElement?.closest("[data-lstep]"));
+  if (allSteps.length === 0) return;
+  // Lesson length (the intake's "How much do you want to know?"): short leaves out
+  // optional steps, deep opens every extra. The learner can switch per lesson.
+  const length = lessonLength(key);
+  const optional = allSteps.filter((step) => step.hasAttribute("data-lstep-optional"));
+  const short = length === "quick" && optional.length > 0;
+  optional.forEach((step) => {
+    step.toggleAttribute("data-lstep-left-out", short);
+    if (short) step.hidden = true;
+  });
+  const steps = short ? allSteps.filter((step) => !step.hasAttribute("data-lstep-optional")) : allSteps;
+  if (length === "deep") {
+    container.querySelectorAll<HTMLDetailsElement>("details:not([data-lsteps-menu])").forEach((d) => { d.open = true; });
+  }
+  insertLengthNote(root, container, length, short ? optional.length : 0, allSteps.length);
   const bar = root.querySelector<HTMLElement>("[data-lsteps-bar]");
   const nav = root.querySelector<HTMLElement>("[data-lsteps-nav]");
   const back = root.querySelector<HTMLButtonElement>("[data-lsteps-back]");

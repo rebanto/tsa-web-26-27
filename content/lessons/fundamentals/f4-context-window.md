@@ -13,6 +13,7 @@ predictChoices:
   - label: "None of it"
     reply: "Check whether every tile in the first message is crossed out by the end."
 mechanisms: [context-window]
+requires: [tokens]
 because: [tokens]
 takeaway:
   howItWorks: "A model uses only the tokens inside its context window to predict what comes next."
@@ -48,6 +49,9 @@ checks:
         - "All of it, because the rule was said earlier in the same chat."
         - "Some of it, because older text fades out slowly."
       answer: 0
+    misconceptions:
+      "1": "Thinks the model remembers the whole chat"
+      "2": "Thinks old text fades out slowly"
     explanation: "The model uses tokens inside the window as input. A token stops affecting the next prediction once it falls outside the window."
     sources: [jurafsky-martin-slp]
   - id: f4-check-fix
@@ -59,6 +63,9 @@ checks:
         - "Type your next message in capital letters."
         - "Wait a few messages so the model catches up."
       answer: 0
+    misconceptions:
+      "1": "Thinks capital letters make the model listen"
+      "2": "Thinks waiting helps the model catch up"
     explanation: "The newest message fits in the window, so the model can use the instruction again. Capital letters and waiting don't bring the old tokens back."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, qwen25-1-5b-instruct, gpt-tokenizer]

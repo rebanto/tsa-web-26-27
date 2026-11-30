@@ -14,6 +14,7 @@ predictChoices:
   - label: "It stays about the same"
     reply: "Slide from 0 to 9 and compare the validation error."
 mechanisms: [overfitting]
+requires: [validation]
 takeaway:
   howItWorks: "Least squares picks the curve with the lowest squared error on the training points. A higher degree lets the curve fit more complex shapes, including noise in the data."
   so: "Compare training error with error on examples the model hasn't seen."
@@ -47,6 +48,9 @@ checks:
         - "It needs more bends"
         - "The new examples are too easy"
       answer: 0
+    misconceptions:
+      "1": "Thinks low training error needs more bends"
+      "2": "Thinks new examples were just too easy"
     explanation: "The degree 9 curve has low training error and high error on new data. That's overfitting."
     sources: [google-mlcc-overfitting]
   - id: f36-check-choose
@@ -58,6 +62,9 @@ checks:
         - "Training error, since lower is always better"
         - "Neither. Pick the most flexible model"
       answer: 0
+    misconceptions:
+      "1": "Thinks lower training error is always better"
+      "2": "Thinks the most flexible model is best"
     explanation: "Use validation error to choose a degree. Keep a separate test set for the final check."
     sources: [google-mlcc-overfitting, google-mlcc-datasets]
 sources: [google-mlcc-overfitting, google-mlcc-model-complexity, google-mlcc-datasets]

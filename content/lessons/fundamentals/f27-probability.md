@@ -38,6 +38,9 @@ checks:
     payload:
       options: ["All cards in both decks","All guitar cards in both decks","All cards from the Music deck"]
       answer: 1
+    misconceptions:
+      "0": "Thinks you count every card"
+      "2": "Thinks you count only one deck"
     explanation: "Only the guitar cards match the clue. The denominator counts both of them."
     sources: [pishro-nik-bayes]
   - id: f27-check-drum
@@ -46,6 +49,9 @@ checks:
     payload:
       options: ["1/8","1/2","1/6"]
       answer: 2
+    misconceptions:
+      "0": "Thinks you divide by all cards"
+      "1": "Thinks the clue doesn't change the chances"
     explanation: "Of the six drum cards, one came from the Music deck."
     sources: [pishro-nik-bayes]
 sources: [pishro-nik-bayes]

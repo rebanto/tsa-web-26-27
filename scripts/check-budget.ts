@@ -12,8 +12,12 @@ import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { attributeValues, DIST, htmlFiles, read, rel } from "./lib/dist";
 
-/** Starting proposal from mobile.md; tune once real figures exist. */
-const BUDGET_BYTES = 150 * 1024;
+/**
+ * Starting proposal from mobile.md was 150 KB. Raised to 155 KB on 2026-11-29
+ * for the adaptive engine: main already sat at 148.4 KB, and the engine itself
+ * loads lazily; only its small loaders (about 3 KB compressed) are up front.
+ */
+const BUDGET_BYTES = 155 * 1024;
 
 function staticImports(file: string, seen: Set<string>): void {
   if (seen.has(file) || !existsSync(file)) return;

@@ -15,6 +15,7 @@
 import Base from "../layouts/Base.astro";
 import { WorkingBoard } from "../components/home/WorkingBoard";
 import { CourseCards, RewardsPreview, StartButton, type CourseCardEntry } from "../components/home/HomeIslands";
+import { LazyHomeEngine } from "../components/engine/Lazy";
 import { HomeWarmup } from "../components/home/HomeWarmup";
 import { buttonVariants } from "../components/ui/button";
 import { typeClass } from "../components/ui/type";
@@ -96,14 +97,28 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
         </h1>
         <div class="home-in flex flex-col gap-4 lg:col-span-4 lg:pb-2" style="--i: 2">
           <p class={lead}>
-            Run real models and check their answers. Learn when to trust AI in this course for high school students.
+            An AI course that learns <em>you</em>. It builds a path from who you are, then rebuilds it after every answer, and shows you why.
           </p>
+          <ul class="home-personal" aria-label="What your path is built from">
+            <li><span aria-hidden="true">✓</span> Your grade, pathway and goals</li>
+            <li><span aria-hidden="true">✓</span> Your pace and lesson length</li>
+            <li><span aria-hidden="true">✓</span> Re-planned after every answer</li>
+          </ul>
           <StartButton client:load path={path} initialEvents={demoEvents} withSample align="start" />
         </div>
       </div>
       <div class="home-in--board">
         <WorkingBoard client:load lessonUrl={firstLessonUrl} />
       </div>
+    </section>
+
+    <!-- The engine: the course adapts to you -->
+    <section id="two-ways" class="flex scroll-mt-24 flex-col gap-6 sm:gap-8" aria-labelledby="engine-title" data-reveal>
+      <header class={opener} data-reveal-item>
+        <h2 id="engine-title" class={typeClass.heading}>No two students get the same course</h2>
+        <p class={typeClass.lead}>An engine estimates what you know from every answer, then rebuilds your path. It skips what you've shown, adds a repair when you mix something up, and says why each time. This is yours, live.</p>
+      </header>
+      <LazyHomeEngine client:visible />
     </section>
 
     <!-- Contents -->

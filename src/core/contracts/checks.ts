@@ -14,7 +14,7 @@
  * (docs/webmaster/decisions.md), so a check that still sets it fails to parse.
  */
 import { z } from "zod";
-import { Id, IsoDate, Lens } from "./vocab";
+import { Id, IsoDate, Lens, MechanismId } from "./vocab";
 
 export type Grading = "factual" | "ethics";
 
@@ -58,6 +58,17 @@ const CheckBase = z.strictObject({
   payload: z.unknown(),
   /** Why the answer is what it is (factual) or what to weigh (ethics). Human-written. */
   explanation: z.string().min(1),
+  /**
+   * Wrong options that reveal a known misconception, keyed by option index
+   * (multiple-choice) and labeled in plain words. The engine names it when picked.
+   */
+  misconceptions: z.record(z.string().regex(/^\d+$/), z.string().min(1)).optional(),
+  /**
+   * The mechanisms this check tests, when its lesson teaches or uses more than
+   * one (the engine updates only these). An empty list means it tests none:
+   * a study skill, not a mechanism.
+   */
+  mechanisms: z.array(MechanismId).optional(),
   sources: z.array(Id).default([]),
   /** Set when a recorded model output is part of the check. Both or neither. */
   model: z.string().optional(),

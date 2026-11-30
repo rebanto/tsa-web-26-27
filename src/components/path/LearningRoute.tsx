@@ -26,15 +26,21 @@ const nounOf = <L extends RouteLesson>(noun: LearningRouteProps<L>["noun"], stop
 
 function stateText<L extends RouteLesson>(stop: RouteStop<L>) {
   if (stop.state === "done") return "Done";
+  if (stop.state === "skipped") return "Skipped · you already know it";
   if (stop.state === "next") return "Next";
+  if (stop.kind === "explore") return "Try it";
+  if (stop.kind === "repair" || stop.kind === "review") return "Added for you";
   if (stop.kind === "practice" && stop.open) return stop.solved > 0 ? "In progress · optional" : "Ready to practice · optional";
-  const started = stop.kind === "practice" ? stop.solved > 0 : stop.started;
+  const started = stop.kind === "practice" ? stop.solved > 0 : stop.kind === "lesson" && stop.started;
   return started ? "In progress" : "Not started";
 }
 
 function action<L extends RouteLesson>(stop: RouteStop<L>) {
+  if (stop.kind === "repair") return "Start repair";
+  if (stop.kind === "review") return "Start review";
+  if (stop.kind === "explore") return "Open it";
   if (stop.kind === "practice") return stop.solved > 0 ? "Continue practice" : "Start practice";
-  return stop.started ? "Continue lesson" : "Start lesson";
+  return stop.kind === "lesson" && stop.started ? "Continue lesson" : "Start lesson";
 }
 
 /**
@@ -51,7 +57,10 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
         const next = stops[position + 1];
         const rowEnd = (position + 1) % columns === 0;
         const name = nounOf(noun, stop);
-        const title = stop.kind === "lesson" ? stop.lesson.title : `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`;
+        const title = stop.kind === "lesson" ? stop.lesson.title
+          : stop.kind === "practice" ? (stop.topic ? `Practice: ${stop.topic}` : `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`)
+            : stop.kind === "explore" ? stop.topic : `${stop.kind === "repair" ? "Repair" : "Review"}: ${stop.topic}`;
+        const adaptive = stop.kind === "repair" || stop.kind === "review" || stop.kind === "explore";
         const extra = detail?.(stop);
         const from = weave(position) * 100;
         const to = weave(position + 1) * 100;
@@ -67,11 +76,11 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
           >
             <a className="route-map__link" href={stop.href}>
               <span className="route-map__slot" aria-hidden="true">
-                <span className="route-map__node">{stop.state === "done" ? <Check /> : stop.kind === "practice" ? <Boards /> : stop.number}</span>
+                <span className="route-map__node">{stop.state === "done" ? <Check /> : stop.state === "skipped" ? <Skip /> : adaptive ? <Spark /> : stop.kind === "practice" ? <Boards /> : stop.number}</span>
               </span>
               <span className="route-map__text">
                 <span className="route-map__state">
-                  {name} {stop.number}{stop.kind === "practice" && " practice"}<span className="route-map__sep"> · </span>
+                  {adaptive ? (stop.kind === "repair" ? "Repair" : stop.kind === "review" ? "Review" : "Lab or game") : <>{name} {stop.number}{stop.kind === "practice" && " practice"}</>}<span className="route-map__sep"> · </span>
                   {stateText(stop)}
                   <span className="visually-hidden">: </span>
                 </span>
@@ -79,6 +88,7 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
                   {title}
                   <span className="visually-hidden">{/[.!?]$/.test(title) ? " " : ". "}</span>
                 </span>
+                {stop.reason && stop.state !== "done" && <span className="route-map__reason">{stop.reason}</span>}
                 {extra?.lines}
                 {stop.state === "next" && (
                   <span className={primary ? "button route-map__go" : "route-map__go"} data-variant={primary ? "primary" : undefined}>
@@ -124,6 +134,16 @@ export function JumpToCurrent({ target, children = "Jump to where you are" }: { 
 
 function Check() {
   return <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+}
+
+/** A skipped stop: an arrow stepping over a dot. */
+function Skip() {
+  return <svg viewBox="0 0 24 24" focusable="false"><path d="M4 15c2-6 14-6 16 0M17 12l3 3-3.5 2" /><circle cx="12" cy="17" r="1.5" /></svg>;
+}
+
+/** A stop the engine added: a small four-point star. */
+function Spark() {
+  return <svg viewBox="0 0 24 24" focusable="false"><path d="M12 4c.8 4.2 3.8 7.2 8 8-4.2.8-7.2 3.8-8 8-.8-4.2-3.8-7.2-8-8 4.2-.8 7.2-3.8 8-8z" /></svg>;
 }
 
 /** Two stacked boards: the puzzles' mark. */

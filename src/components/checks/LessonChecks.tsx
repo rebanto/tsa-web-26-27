@@ -254,7 +254,7 @@ function useAnswerKeys(cardRef: RefObject<HTMLElement | null>, handlers: KeyHand
 }
 
 /** Records a factual answer once and returns when it was recorded. */
-function recordFactual(check: Check, lessonId: string, correct: boolean): number {
+function recordFactual(check: Check, lessonId: string, correct: boolean, choice?: number): number {
   const at = Date.now();
   getClientStore().record({
     type: "check.answered",
@@ -262,6 +262,8 @@ function recordFactual(check: Check, lessonId: string, correct: boolean): number
     lessonId,
     checkId: check.id,
     correct,
+    // The option picked lets the engine name a tagged misconception.
+    ...(choice === undefined ? {} : { choice }),
   });
   return at;
 }
@@ -314,7 +316,7 @@ function MultipleChoiceCheck({ check, lessonId, sources, onDone, onNext, nextLab
   const full = correct || gaveUp;
   const submit = () => {
     if (!canAnswer || revealed) return;
-    setAnsweredAt(record(check, lessonId, correct));
+    setAnsweredAt(record(check, lessonId, correct, choice ?? undefined));
     onDone();
   };
   const retry = () => {

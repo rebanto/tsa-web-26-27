@@ -13,7 +13,7 @@ import { completion, totalXp } from "../../core/selectors";
 import { levelFor } from "../../core/levels";
 import { getClientStore, useDemoAccount, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
-import { Button, buttonVariants } from "../ui/button";
+import { buttonVariants } from "../ui/button";
 import { cn } from "@/lib/utils";
 
 export interface SiteLessonRef {
@@ -30,9 +30,8 @@ const noIdentity = () => undefined;
  * avatar. A green ring around the avatar fills as lessons are finished.
  *
  * There is no server account: a first visit opens as the browser-local
- * "Demo Student" (src/core/demo-progress.ts). Reset demo restores that
- * history; Start fresh empties it and continues as a guest. Both ask once
- * before replacing what this browser has saved. When XP goes up (an answer
+ * "Demo Student" (src/core/demo-progress.ts); the TSA demo bar (DemoBar.tsx)
+ * switches between the new and returning student. When XP goes up (an answer
  * just counted) the number pops once, to confirm, then settles.
  */
 export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteLessonRef[]; initialEvents: readonly ProgressEvent[] }) {
@@ -54,15 +53,8 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
   const identity = useSyncExternalStore(subscribeStore, readIdentity, noIdentity);
   const name = sample ? "Sample student" : identity?.name ?? (demo ? "Demo Student" : "Guest");
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("").toLocaleUpperCase();
-  const [confirm, setConfirm] = useState<"demo" | "guest" | null>(null);
-  const [message, setMessage] = useState("");
   const menu = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
-  const confirmButton = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (confirm) confirmButton.current?.focus();
-  }, [confirm]);
 
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
@@ -81,17 +73,6 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
     };
   }, []);
 
-  const close = () => {
-    if (menu.current) menu.current.open = false;
-    trigger.current?.focus();
-  };
-
-  const reset = () => {
-    const seed = confirm === "demo";
-    getClientStore().resetAccount(seed);
-    setMessage(seed ? "Demo progress restored." : "Started fresh as a guest.");
-    close();
-  };
 
   const r = 18;
   const c = 2 * Math.PI * r;
@@ -119,7 +100,6 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
         className="relative"
         ref={menu}
         data-account-menu
-        onToggle={(event) => { if (!event.currentTarget.open) setConfirm(null); }}
       >
         <summary
           ref={trigger}
@@ -159,18 +139,11 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
             </div>
           </dl>
           <div className="mx-1 my-1 h-px bg-border" />
-          {confirm ? <div className="flex flex-col gap-2 p-2">
-            <p className="text-muted-foreground">{confirm === "demo" ? "The demo will replace your saved progress." : "This clears all progress in this browser."}</p>
-            <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
-            <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
-          </div> : <>
-            <a className={cn(item, "font-semibold")} href="/profile/">Profile</a>
-            <button type="button" className={item} onClick={() => setConfirm("demo")}>Reset demo</button>
-            <button type="button" className={item} onClick={() => setConfirm("guest")}>Start fresh</button>
-          </>}
+          <a className={cn(item, "font-semibold")} href="/path/">My path</a>
+          <a className={item} href="/profile/">Profile</a>
+          <a className={item} href="/start/">Change my answers</a>
         </div>
       </details>
-      <span role="status" className="sr-only">{message}</span>
     </div>
   );
 }

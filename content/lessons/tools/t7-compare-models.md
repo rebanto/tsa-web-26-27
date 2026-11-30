@@ -23,6 +23,7 @@ figure:
       - text: Cost sorts by the input rate. Speed sorts by the shortest wait for the first answer token. Quality sorts by the science test score. Context sorts by the largest window. Equal values share a rank.
 checks:
   - id: t7-check-benchmark
+    mechanisms: []
     type: multiple-choice
     prompt: "One model leads on the science benchmark. You need to check how well it summarizes a long school handbook. What evidence should you collect next?"
     payload:
@@ -31,9 +32,13 @@ checks:
         - A count of how many paragraphs it writes
         - Summaries of handbook sections checked against the originals
       answer: 2
+    misconceptions:
+      "0": "Thinks one benchmark covers every task"
+      "1": "Thinks longer output means better summaries"
     explanation: "Compare the summary with the handbook. The science score covers the benchmark's questions. Paragraph count tells you the length."
     sources: [openai-gpt5-developer-evaluations]
   - id: t7-check-context
+    mechanisms: [context-window]
     type: multiple-choice
     prompt: "Your prompt includes a long transcript and asks for a short reply. Which number should you check first to find out if the text can fit in one request?"
     payload:

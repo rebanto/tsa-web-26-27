@@ -14,6 +14,8 @@ predictChoices:
   - label: "16"
     reply: "Pick 4 layers and check the count under the chart."
 mechanisms: [depth]
+requires: [activations]
+level: stretch
 takeaway:
   howItWorks: "In this demo, each layer doubles the number of straight sections in the previous layer's output."
   so: "For some patterns, several layers can represent the same output with fewer neurons."
@@ -44,6 +46,8 @@ checks:
         - "12"
         - "64"
       answer: 0
+    misconceptions:
+      "1": "Thinks each neuron adds two pieces"
     explanation: "Each neuron can add one change in slope, where its input sum crosses 0. Six changes give at most 7 straight sections. Three layers of 2 neurons give 8 sections in this demo."
     sources: [goodfellow-bengio-courville-2016]
   - id: f19-check-why
@@ -55,6 +59,8 @@ checks:
         - "Each layer adds two neurons, and each neuron adds one piece"
         - "Later layers use a stronger activation than earlier ones"
       answer: 0
+    misconceptions:
+      "1": "Thinks each layer just adds neurons"
     explanation: "Each layer divides every straight section of the previous output into two. In a single wide layer, each added neuron gives at most one new section."
     sources: [goodfellow-bengio-courville-2016, montufar-2014]
 sources: [goodfellow-bengio-courville-2016, montufar-2014, telgarsky-2016]

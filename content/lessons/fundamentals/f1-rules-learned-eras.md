@@ -50,6 +50,9 @@ checks:
         - "A bigram Markov chain"
         - "A trained neural language model"
       answer: 0
+    misconceptions:
+      "1": "Thinks a Markov chain follows written templates"
+      "2": "Thinks a trained model follows fixed templates"
     explanation: "Our demo matches 'I am' and puts 'tired' into a template. Weizenbaum's ELIZA also used rules to take a sentence apart and assemble a reply."
     sources: [weizenbaum-1966]
   - id: f1-check-sort

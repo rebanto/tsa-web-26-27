@@ -16,7 +16,7 @@ import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressE
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 import { badges as computeBadges, type BadgeStatus } from "../../core/badges";
-import { useLearningPlan } from "../lesson/CourseResume";
+import { useLearningPlan } from "../../core/use-learning-plan";
 import { planPath } from "../../core/onboarding";
 import type { PuzzleSummary } from "../../core/puzzles/schema";
 import { puzzleAttempts } from "../../core/puzzles/rating";
@@ -25,7 +25,8 @@ import { RatingChip } from "../puzzles/RatingChip";
 import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
 import { PuzzleStats } from "../puzzles/PuzzleStats";
 import { MatchArchive } from "../puzzles/MatchArchive";
-import { learningRoute, type RoutePuzzle } from "../../core/learning-route";
+import { adaptiveRoute, learningRoute, type RoutePuzzle } from "../../core/learning-route";
+import { engineTimeline, useEngineReady } from "../../core/engine/client";
 import { Button, buttonVariants } from "../ui/button";
 import { badgeVariants } from "../ui/badge";
 import { cardClass } from "../ui/card";
@@ -133,7 +134,12 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview" as Panel);
 
   const planned = useMemo(() => planPath(lessons, start), [lessons, start]);
-  const route = useMemo(() => learningRoute(planned, practice, events), [planned, practice, events]);
+  const engineReady = useEngineReady();
+  const route = useMemo(() => {
+    // Your own path is the adaptive engine's; the sample student keeps the plain course order.
+    const engine = isSample || !engineReady ? null : engineTimeline(events);
+    return engine ? adaptiveRoute(lessons, practice, events, engine.final, engine.catalog.labels) : learningRoute(planned, practice, events);
+  }, [planned, practice, events, isSample, lessons, engineReady]);
   const here = route.current;
   const summary = useMemo(() => {
     const counts = completion(events, lessons);
@@ -233,11 +239,12 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
 
         <section className={cn(cardClass.root, "flex-row flex-wrap items-center justify-between gap-4")} aria-labelledby="pv-next-title">
           <div className="flex min-w-0 flex-col gap-1">
-            <p className={meta}>{here ? (here.kind === "lesson" ? "Up next" : "Optional practice") : "All done"}</p>
+            <p className={meta}>{here ? (here.kind === "lesson" ? "Up next" : here.kind === "practice" ? "Practice" : "Added for you") : "All done"}</p>
             <h2 id="pv-next-title" className="text-lg font-semibold text-balance">
-              {here ? (here.kind === "practice" ? `Practice: ${here.lesson.title}` : here.lesson.title) : "You finished the course"}
+              {here ? (here.kind === "practice" ? `Practice: ${here.lesson.title}` : here.kind === "lesson" ? here.lesson.title : `${here.kind === "repair" ? "Repair" : "Review"}: ${here.topic}`) : "You finished the course"}
             </h2>
             {here?.kind === "practice" && <p className={meta}>{here.solved} of {plural(here.total, "puzzle")} solved</p>}
+            {here?.reason && <p className={cn(meta, "max-w-[40rem]")}>{here.reason} <a className={link} href="/path/">See your path</a></p>}
             {isEmpty && <p className={meta}>Finish a lesson to mark your first stop.</p>}
           </div>
           <div className="flex flex-wrap items-center gap-2">

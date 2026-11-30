@@ -68,7 +68,7 @@ The three sections are one tap away from the first screen through the phone tab 
 Measured on a mid-range Android over throttled 4G, not only on a laptop. Real measured numbers go in the QA log, not on slides until measured.
 
 - **Targets:** Core Web Vitals "good" thresholds on mobile: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 (cite web.dev when we quote them).
-- **JS budget per page,** enforced in CI from WP1.2. Starting proposal: ≤ 150 KB compressed for the initial load of any page, excluding a figure's own lazy chunk. Tune it once the stack is chosen.
+- **JS budget per page,** enforced in CI from WP1.2. Starting proposal: ≤ 150 KB compressed for the initial load of any page, excluding a figure's own lazy chunk. Tune it once the stack is chosen. Raised to ≤ 155 KB on 2026-11-29 for the adaptive engine (main was at 148.4 KB; the engine itself loads lazily).
 - **Every figure renders its worked starting state without its heavy code.** Heavy assets (the tokenizer vocabulary, recorded probability files, the classifier dataset) load after first paint or on first interaction. The static worked state is real precomputed output, never a spinner.
 - **Fonts:** one text face plus one mono, subset, at most a few files, `font-display: swap`.
 - No layout shift from late-loading fonts, images or the progress meter (reserve space).

@@ -14,6 +14,7 @@ predictChoices:
   - label: "Higher than its validation score"
     reply: "Pick 20 models, then compare the two scores."
 mechanisms: [validation]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "If you compare many models on one validation set, some may score well by chance. Test the model you picked on a separate set to estimate how well it does on new examples."
   so: "When someone reports the best score out of many tries, ask for a test score on examples they didn't use to pick the model."
@@ -47,6 +48,9 @@ checks:
         - "Its score on a test set they didn't use for any choice"
         - "Its score on the training set"
       answer: 1
+    misconceptions:
+      "0": "Thinks the picking score is still fair"
+      "2": "Thinks training score shows new-data results"
     explanation: "Of 50 models, some may score well on the validation set by chance. Test the winner on examples you didn't use to pick it."
     sources: [google-mlcc-datasets]
   - id: f35-check-size
@@ -58,6 +62,8 @@ checks:
         - "Using more validation examples"
         - "Running the test set first"
       answer: 1
+    misconceptions:
+      "0": "Thinks more models shrink lucky scores"
     explanation: "A larger validation set makes a high score by chance less likely. With 200 validation examples, the best of 100 guessers scored 56% instead of 75%."
     sources: []
 sources: [google-mlcc-datasets]

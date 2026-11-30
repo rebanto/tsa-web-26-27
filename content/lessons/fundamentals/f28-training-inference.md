@@ -11,6 +11,7 @@ predictChoices:
   - label: "No"
     reply: "Train once, then predict to see when each number changes."
 mechanisms: [training-vs-inference]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "Training stores a new average. To make a prediction, the model uses the average it has stored."
   so: "If an answer changes, check whether the tool used an updated model."
@@ -37,6 +38,9 @@ checks:
     payload:
       options: ["Predicting the next wait","Adding a wait and training again","Reading the last prediction"]
       answer: 1
+    misconceptions:
+      "0": "Thinks predicting updates the model"
+      "2": "Thinks reading a prediction trains the model"
     explanation: "Training includes the new wait in the average. A prediction uses the stored average without updating it."
     sources: [google-supervised-learning]
   - id: f28-check-predict
@@ -45,6 +49,9 @@ checks:
     payload:
       options: ["4 minutes both times","2 minutes, then 6 minutes","4 minutes, then 6 minutes"]
       answer: 0
+    misconceptions:
+      "1": "Thinks predictions replay the training data"
+      "2": "Thinks the model changes with each prediction"
     explanation: "The average stays at 4 minutes because the training wait times stay the same."
     sources: [google-supervised-learning]
 sources: [google-supervised-learning]

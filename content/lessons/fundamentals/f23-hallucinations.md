@@ -14,6 +14,7 @@ predictChoices:
   - label: "About the same"
     reply: "Multiply both replies' tokens and compare the two bars."
 mechanisms: [reply-probability]
+requires: [next-token-probability]
 because: [next-token-probability]
 takeaway:
   howItWorks: "Multiply the recorded token probabilities to find the probability the model gave the whole sequence for that prompt."
@@ -48,6 +49,9 @@ checks:
         - "The reply has a 90% chance of being true."
         - "The model checked a source before it answered."
       answer: 0
+    misconceptions:
+      "1": "Thinks token chance means the reply is true"
+      "2": "Thinks the model checked a source"
     explanation: "The probabilities tell you which text the model expects. The false Mars reply got about 79%. The true Paris reply got 65%."
     sources: [jurafsky-martin-slp, qwen25-1-5b-instruct]
   - id: f23-check-catch
@@ -59,6 +63,9 @@ checks:
         - "Ask again at a lower temperature"
         - "Trust it if the reply sounds confident"
       answer: 0
+    misconceptions:
+      "1": "Thinks lower temperature fixes made-up facts"
+      "2": "Thinks confident replies are reliable"
     explanation: "Lowering the temperature changes which tokens the model tends to pick. To verify a claim, check a reliable source."
     sources: [ji-2023-hallucination, jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, ji-2023-hallucination, qwen25-1-5b-instruct, nasa-mars-exploration, ville-de-paris-capital]

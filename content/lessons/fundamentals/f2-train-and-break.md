@@ -17,6 +17,7 @@ takeaway:
   so: "Wrong labels affect what a model learns. Test it on examples it hasn't seen."
   sources: [jurafsky-martin-slp]
 mechanisms: [learning-from-data]
+requires: [rules-vs-learned]
 figure:
   number: "4.2"
   title: "Clickbait classifier and Break It Mode"
@@ -51,6 +52,9 @@ checks:
         - "It moves its fence to fit them, because it can't tell a wrong label from a right one"
         - "It stops working until the labels are fixed"
       answer: 1
+    misconceptions:
+      "0": "Thinks the model spots wrong labels"
+      "2": "Thinks bad labels make the model stop"
     explanation: "The model uses the labels you give it. In the Mislabel run, wrong labels change where it puts the boundary."
     sources: [jurafsky-martin-slp]
   - id: f2-check-overfit

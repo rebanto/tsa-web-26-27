@@ -14,6 +14,8 @@ predictChoices:
   - label: "The first \"the\""
     reply: "Select word 5, \"cabinet\". Which row is highlighted?"
 mechanisms: [attention]
+requires: [embeddings, transformer]
+level: stretch
 takeaway:
   howItWorks: "Attention scores how well a query matches each available key. Softmax turns those scores into weights for adding up the values."
   so: "A query gives more weight to information from earlier tokens whose keys match it well."
@@ -47,6 +49,8 @@ checks:
         - "0.5, 0.5 and 0"
         - "0.4, 0.4 and 0.2"
       answer: 0
+    misconceptions:
+      "1": "Thinks softmax divides scores by their total"
     explanation: "Softmax raises e to each score, giving about 7.39, 7.39 and 1. It divides each number by the total, about 15.78. That gives the score of 0 a small positive weight."
     sources: [jurafsky-martin-slp]
   - id: f22-check-sum
@@ -58,6 +62,9 @@ checks:
         - "0"
         - "3"
       answer: 0
+    misconceptions:
+      "1": "Thinks opposite values cancel to zero"
+      "2": "Thinks attention picks the top-weighted value"
     explanation: "Multiply each value by its weight, then add the results. Here 0.75 × 3 + 0.25 × (−3) = 1.5."
     sources: [vaswani-2017, jurafsky-martin-slp]
 sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-attention]

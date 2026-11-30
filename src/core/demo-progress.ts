@@ -53,6 +53,22 @@ export const DEMO_SCENARIOS: readonly Scenario[] = [
   },
   // Started, not finished: one of two checks answered.
   { lessonId: "f3-tokens-next-word", day: 3, answers: { "f3-check-token-tax": 1 } },
+  // A tagged wrong answer ("remembers the whole chat"): the engine adds a repair stop.
+  { lessonId: "f4-context-window", day: 3, answers: { "f4-check-outside": 1 } },
+];
+
+/**
+ * The demo student's intake (/start/): who they said they are, and their
+ * placement answers. The engine builds the path from these, then adapts it
+ * to the lesson answers above.
+ */
+export const DEMO_PROFILE = { grade: 10, pathway: "science", goals: ["how-it-works", "careers"], aiUse: "sometimes", coded: false, math: "ok" } as const;
+export const DEMO_PLACEMENT: readonly { itemId: string; mechanism: string; correct: boolean }[] = [
+  { itemId: "pl-rules-vs-learned-1", mechanism: "rules-vs-learned", correct: true },
+  { itemId: "pl-learning-from-data-1", mechanism: "learning-from-data", correct: true },
+  { itemId: "pl-tokens-1", mechanism: "tokens", correct: true },
+  { itemId: "pl-next-token-probability-1", mechanism: "next-token-probability", correct: false },
+  { itemId: "pl-tokens-2", mechanism: "tokens", correct: true },
 ];
 
 export const DEMO_LESSON_IDS = DEMO_SCENARIOS.map((s) => s.lessonId);
@@ -85,7 +101,7 @@ function grade(check: LessonData["checks"][number], choice: Choice, base: { at: 
   if (check.type === "multiple-choice") {
     const payload = check.payload as { options: string[]; answer: number };
     if (!payload.options[choice]) fail("picks an option that doesn't exist");
-    return { ...base, type: "check.answered", correct: payload.answer === choice };
+    return { ...base, type: "check.answered", correct: payload.answer === choice, choice };
   }
   if (check.type === "spot-the-misconception") {
     const payload = check.payload as { segments: string[]; wrong: number };
@@ -101,6 +117,10 @@ function grade(check: LessonData["checks"][number], choice: Choice, base: { at: 
  */
 export function demoProgress(lessons: readonly LessonData[]): ProgressEvent[] {
   const events: ProgressEvent[] = [];
+  // The intake comes first, a few minutes before the first lesson.
+  const intakeAt = DEMO_START - 12 * MINUTE;
+  events.push(ProgressEvent.parse({ type: "profile.set", at: intakeAt, ...DEMO_PROFILE, goals: [...DEMO_PROFILE.goals] }));
+  DEMO_PLACEMENT.forEach((item, i) => events.push(ProgressEvent.parse({ type: "placement.answered", at: intakeAt + (i + 1) * MINUTE, ...item })));
   for (const scenario of DEMO_SCENARIOS) {
     const lesson = lessons.find((entry) => entry.id === scenario.lessonId);
     if (!lesson) continue;

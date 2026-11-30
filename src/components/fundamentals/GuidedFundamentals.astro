@@ -46,7 +46,7 @@ const kinds = ["learn", "example", "try", "try"] as const;
     const rendered = slot && Astro.slots.has(slot) ? await Astro.slots.render(slot) : "";
     const extension = extra && Astro.slots.has(extra) ? await Astro.slots.render(extra) : "";
     return (
-      <LessonStep id={`step-${id}`} {title} kind={kinds[index]}
+      <LessonStep id={`step-${id}`} {title} kind={kinds[index]} optional={kinds[index] === "example" && slot !== "figure"}
         html={prose[index]?.before || ((slot === "intro" || slot === "worked") ? rendered : undefined)} after={prose[index]?.after}>
         {slot === "figure" ? (
           <figure class:list={["mx-auto my-0 grid w-full min-w-0 gap-4 rounded-xl bg-muted p-4 sm:p-6", !wideFigure && "max-w-[42rem]"]} aria-labelledby={caption}>

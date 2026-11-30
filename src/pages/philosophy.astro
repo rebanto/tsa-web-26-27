@@ -1,18 +1,38 @@
 ---
 /**
  * Philosophy: why the site teaches the way it does, and who made it (the old
- * About page folded in). The claim, a short paragraph on how we want people
- * to learn, how every lesson works (colored by the three parts), then the
- * team, names only.
+ * About page folded in). It leads with the idea that matters most: the course
+ * is built for each student and rebuilt as they learn (the adaptive engine).
+ * Then how we want people to learn, how every lesson works (colored by the
+ * three parts), and the team, names only.
  */
 import Base from "../layouts/Base.astro";
 import { SITE } from "../config/site";
 import { SCHOOL, TEAM } from "../config/team";
 import { source } from "../core/content";
 import { typeClass } from "../components/ui/type";
+import { buttonVariants } from "../components/ui/button";
 
 const challenge = source("tsa-webmaster-challenge");
 const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+/** The engine in three beats, one per part color. */
+const engineBeats = [
+  { section: "fundamentals", word: "It asks.", text: "Seven quick questions and a short check: your grade, your pathway, what you want to learn, how much you want to know and how much time you have." },
+  { section: "tools", word: "It adapts.", text: "Every answer updates what it thinks you know. Then it re-plans: it skips what you've shown, adds a repair for a mix-up and brings back what you might forget." },
+  { section: "ethics", word: "It explains.", text: "Every stop on your path says why it's there, and every change shows the answers behind it. You can still open any lesson yourself." },
+] as const;
+
+/** What the engine changes for you. */
+const adapts = [
+  ["Order", "Lessons from your pathway and goals come first. A lesson's prerequisites come just before it."],
+  ["What's skipped", "A lesson whose ideas you've already shown is marked skipped, never required."],
+  ["Repairs", "A wrong answer that reveals a common mix-up adds a repair before you move on."],
+  ["Practice and reviews", "Practice on your weakest idea, and a review of something you mastered a while ago."],
+  ["Labs and games", "The lab or Arena game that builds on what you just learned joins your path."],
+  ["Lesson length", "Just the main idea, the full lesson, or everything with the extras open."],
+  ["Session size", "One lesson for ten minutes, three for an hour, or spread over a weekend."],
+] as const;
 
 /** How every lesson works, one beat per part color. */
 const beats = [
@@ -23,16 +43,58 @@ const beats = [
 
 ---
 
-<Base title="Philosophy" description={`How we teach AI at ${SITE.name} and who made the site.`} runningHead={{ full: `Philosophy · ${SITE.name}`, short: "Philosophy" }}>
+<Base title="Philosophy" description={`How ${SITE.name} builds a course for each student, how we teach AI, and who made the site.`} runningHead={{ full: `Philosophy · ${SITE.name}`, short: "Philosophy" }}>
   <div data-ui class="flex flex-col gap-20 sm:gap-28">
     <header class="flex max-w-[52rem] flex-col gap-6">
-      <h1 class={typeClass.title}>
-        How we teach <span class="text-primary">AI</span>
-      </h1>
-      <p class="max-w-[36rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
-        Try small models to see why they make mistakes and when those mistakes might happen again.
+      <h1 class={typeClass.title}>No two students get the same course</h1>
+      <p class="max-w-[38rem] text-lg leading-relaxed text-muted-foreground sm:text-xl">
+        The site learns you the way you learn AI here. It builds a small model of what you know from your answers, uses it to plan your path, and shows its work.
       </p>
+      <div class="flex flex-wrap gap-3">
+        <a class={buttonVariants()} href="/path/">Open my path</a>
+        <a class={buttonVariants({ variant: "secondary" })} href="/engine/">How the engine decides</a>
+      </div>
     </header>
+
+    <section aria-labelledby="engine-beats-title" class="flex flex-col gap-8">
+      <div class="flex max-w-[42rem] flex-col gap-3">
+        <h2 id="engine-beats-title" class={typeClass.heading}>Built around you, rebuilt as you learn</h2>
+        <p class={typeClass.lead}>Most courses give everyone the same list. A student who uses a chatbot every day and one who has never opened one shouldn't start in the same place, or move at the same speed.</p>
+      </div>
+      <ol class="grid gap-8 md:grid-cols-3 md:gap-10">
+        {engineBeats.map((b) => (
+          <li data-section={b.section} class="flex flex-col gap-3 border-t-4 border-section pt-5">
+            <span class="font-display text-[clamp(2rem,1.6vw_+_1.6rem,2.75rem)] leading-none font-bold tracking-[-0.04em] text-section-ink">{b.word}</span>
+            <p class="leading-relaxed text-muted-foreground">{b.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="adapts-title" class="grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <div class="flex flex-col gap-3 lg:col-span-5">
+        <h2 id="adapts-title" class={typeClass.heading}>What it changes for you</h2>
+        <p class={typeClass.lead}>Seven things, all from your own answers and choices. Open My path to see each one at work, with the reason next to it.</p>
+      </div>
+      <dl class="flex flex-col lg:col-span-7">
+        {adapts.map(([term, text]) => (
+          <div class="grid gap-1 border-t border-border py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+            <dt class="font-semibold text-foreground">{term}</dt>
+            <dd class="leading-relaxed text-muted-foreground">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section aria-labelledby="why-model-title" class="flex max-w-[42rem] flex-col gap-5">
+      <h2 id="why-model-title" class={typeClass.heading}>Why an AI course should work this way</h2>
+      <p class="text-lg leading-relaxed text-foreground">
+        The engine is a learned system, the kind of thing this course teaches. It turns your answers into probabilities, predicts what you know, and acts on that prediction.
+      </p>
+      <p class="text-lg leading-relaxed text-muted-foreground">
+        So it follows the rules we ask of any AI. It shows an estimate instead of a verdict, says why it made each change, can be wrong, and can be checked. It runs only in your browser, never touches your XP, and never stops you from opening a lesson.
+      </p>
+    </section>
 
     <section aria-labelledby="how-title" class="flex max-w-[42rem] flex-col gap-5">
       <h2 id="how-title" class={typeClass.heading}>How we want you to learn</h2>
@@ -40,7 +102,7 @@ const beats = [
         A chat box shows you the answer. Our lessons show how a model gets there. Change one setting in a small model and see what happens.
       </p>
       <p class="text-lg leading-relaxed text-muted-foreground">
-        Make a prediction, then run the demo to check it. When an AI gives you a confident answer, <span class="font-semibold text-primary">you know which questions to ask.</span>
+        Make a prediction, then run the demo to check it. When an AI gives you a confident answer, <span class="font-semibold text-foreground">you know which questions to ask.</span>
       </p>
     </section>
 

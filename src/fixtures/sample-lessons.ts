@@ -60,6 +60,8 @@ export const sampleFundamentals = {
   ],
   sources: ["weizenbaum-1976"],
   terms: [],
+  requires: [],
+  level: "core",
 } satisfies LessonFrontmatter;
 
 export const sampleTools = {
@@ -106,6 +108,8 @@ export const sampleTools = {
   ],
   sources: [],
   terms: [],
+  requires: [],
+  level: "core",
 } satisfies LessonFrontmatter;
 
 export const sampleLessons = [sampleFundamentals, sampleTools];

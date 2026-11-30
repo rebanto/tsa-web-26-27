@@ -12,6 +12,8 @@ predictChoices:
   - label: "More groups"
     reply: "Cut at 4 cm and compare the group count."
 mechanisms: [hierarchical-clustering]
+requires: [k-means]
+level: stretch
 takeaway:
   howItWorks: "Single linkage joins the groups with the closest pair of points and records the distance of each merge."
   so: "Check which groups your chosen cut height joins before drawing conclusions."
@@ -38,12 +40,17 @@ checks:
     type: multiple-choice
     prompt: "A group contains stems of 2 and 7 cm. Another contains stems of 10 and 12 cm. What distance does single linkage use between these groups?"
     payload: { options: ["3 cm", "8 cm", "10 cm"], answer: 0 }
+    misconceptions:
+      "2": "Thinks single linkage uses the farthest pair"
     explanation: "The closest points from different groups measure 7 and 10 centimeters. Their distance is 3 centimeters."
     sources: [sklearn-hierarchical-clustering]
   - id: f39-check-cut-height
     type: multiple-choice
     prompt: "Two branches join at 5 cm. You move the cut from 4 to exactly 5 cm. What happens to those two branches?"
     payload: { options: ["The branches stay separate.", "The branches now form one group.", "The merge moves down to 4 cm."], answer: 1 }
+    misconceptions:
+      "0": "Thinks a merge at the cut stays split"
+      "2": "Thinks moving the cut moves merges"
     explanation: "The cut includes merges at or below its height, so the merge at 5 centimeters joins the two groups. Moving the cut leaves all merge heights the same."
     sources: [scipy-cluster-cut]
 sources: [sklearn-hierarchical-clustering, scipy-cluster-cut]

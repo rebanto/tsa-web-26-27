@@ -14,6 +14,7 @@ predictChoices:
   - label: "Say it isn't sure"
     reply: "Open Predict a token and compare how certain the two replies sound."
 mechanisms: [tokens, next-token-probability]
+requires: [rules-vs-learned]
 takeaway:
   howItWorks: "A tokenizer splits text into numbered pieces called tokens. The model uses them to predict one new token at a time."
   so: "A model picks a likely next token. Check important claims against a source."
@@ -59,6 +60,7 @@ figure:
     comparisonRecording: f3-next-token-mars
 checks:
   - id: f3-check-token-tax
+    mechanisms: [tokens]
     type: multiple-choice
     prompt: "This tokenizer used the most tokens for the Hindi version. Which conclusion can you draw?"
     payload:
@@ -67,9 +69,13 @@ checks:
         - "With this tokenizer, this Hindi text takes more token slots than the other three versions."
         - "The Hindi version must have the most characters."
       answer: 1
+    misconceptions:
+      "0": "Thinks every tokenizer splits text alike"
+      "2": "Thinks more tokens means more characters"
     explanation: "The count depends on the text and the tokenizer. Another tokenizer can split the same sentence differently. Some tokens contain only part of a character."
     sources: [flores-200-dev-352, petrov-2023, gpt-tokenizer]
   - id: f3-check-likely-true
+    mechanisms: [next-token-probability]
     type: multiple-choice
     prompt: "In the recording, \"Paris\" got about 99.6%. What does that number describe?"
     payload:
@@ -78,6 +84,9 @@ checks:
         - "The model's confidence after it checked a reference"
         - "The share of the model's training text that mentions Paris"
       answer: 0
+    misconceptions:
+      "1": "Thinks the model checked a reference"
+      "2": "Thinks probability counts mentions in training"
     explanation: "The model gave \"Paris\" a 99.6% chance as the next token in this reply. It neither looked up the answer nor counted mentions of Paris in its training text. Check a separate source to confirm that Paris is correct."
     sources: [qwen25-1-5b-instruct, jurafsky-martin-slp, ville-de-paris-capital]
     model: Qwen/Qwen2.5-1.5B-Instruct

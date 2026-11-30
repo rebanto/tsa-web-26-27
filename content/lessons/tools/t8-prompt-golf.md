@@ -33,6 +33,8 @@ checks:
         - Put my value for x into the original equation and show both sides.
         - Show the first step for solving this equation.
       answer: 1
+    misconceptions:
+      "0": "Thinks asking for x checks the solution"
     explanation: "The second prompt asks for a check that the solution works. The first asks for a value and the third asks to start solving. Either can produce a reply without a check."
     sources: [openstax-elementary-algebra-2e]
   - id: t8-check-context
@@ -44,6 +46,9 @@ checks:
         - The model always chooses paragraphs for short prompts.
         - The new text gives the model less guidance about format.
       answer: 2
+    misconceptions:
+      "0": "Thinks editing a prompt changes training"
+      "1": "Thinks short prompts always get paragraphs"
     explanation: "Editing the prompt changes the text the model uses to predict its reply. The number of characters doesn't set the format. The model's training stays the same."
     sources: [transformers-text-generation-4573]
 sources: [qwen25-7b-instruct, transformers-text-generation-4573, openstax-elementary-algebra-2e]

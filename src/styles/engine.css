@@ -1,0 +1,119 @@
+/* The adaptive engine's notice and panel (src/components/engine). */
+.engine-dock {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  /* Above the phone tab bar; the corner on wide screens. */
+  bottom: calc(env(safe-area-inset-bottom) + 4.75rem);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  .engine-dock { bottom: 1.5rem; right: 1.5rem; }
+}
+.engine-dock > * { pointer-events: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .engine-notice { animation: engine-in 260ms var(--ease-out) both; }
+}
+@keyframes engine-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.engine-notice {
+  width: min(22rem, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-popover);
+  box-shadow: var(--shadow-float);
+}
+.engine-notice__kicker { font-size: 0.75rem; font-weight: 700; color: var(--color-muted-foreground); }
+.engine-notice__text { font-size: 0.875rem; line-height: 1.45; text-wrap: pretty; }
+
+/* Estimate bars: the fill is the estimate, the tick is mastery, the faint mark is where it started. */
+.engine-bar { display: flex; flex-direction: column; gap: 0.375rem; }
+.engine-bar__track { position: relative; height: 0.5rem; border-radius: 999px; background: var(--color-muted); overflow: visible; }
+.engine-bar__fill {
+  position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--color-primary);
+  transition: width 500ms var(--ease-out);
+}
+.engine-bar[data-status="shown"] .engine-bar__fill { background: var(--color-ok); }
+.engine-bar[data-status="weak"] .engine-bar__fill { background: var(--color-bad); }
+.engine-bar__status { color: var(--color-muted-foreground); }
+.engine-bar[data-status="shown"] .engine-bar__status { color: var(--color-ok); }
+.engine-bar[data-status="weak"] .engine-bar__status { color: var(--color-bad); }
+.engine-bar__goal { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--color-foreground); opacity: 0.55; }
+.engine-bar__prior { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--color-muted-foreground); opacity: 0.5; z-index: 1; }
+
+.engine-feed { display: flex; flex-direction: column; gap: 0; border-left: 1px solid var(--color-border); margin-left: 0.25rem; }
+.engine-feed__item { position: relative; display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0 1rem 1rem; }
+.engine-feed__item::before {
+  content: ""; position: absolute; left: -4.5px; top: 0.3rem; width: 8px; height: 8px; border-radius: 999px;
+  background: var(--color-popover); border: 2px solid var(--color-border-strong);
+}
+.engine-feed__item[data-kind="removed"]::before, .engine-feed__item[data-kind="placed-out"]::before { border-color: var(--color-ok); }
+.engine-chip {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.125rem 0.5rem; border-radius: var(--radius-sm);
+  font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);
+}
+.engine-chip--ok > span:first-child { color: var(--color-ok); }
+.engine-chip--bad > span:first-child { color: var(--color-bad); }
+@media (prefers-reduced-motion: no-preference) {
+  .engine-chart__line { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: engine-draw 900ms var(--ease-out) forwards; }
+}
+@keyframes engine-draw { to { stroke-dashoffset: 0; } }
+
+/* The TSA demo line (src/components/chrome/DemoBar.tsx): a slim green strip above the site, apart from it. */
+.demo-bar { border-bottom: 1px solid color-mix(in oklab, var(--color-reward) 30%, transparent); background: color-mix(in oklab, var(--color-reward) 10%, var(--color-background)); }
+.demo-bar__tag {
+  display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.5rem; border-radius: 999px;
+  background: var(--color-reward); color: #052e16; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
+}
+.demo-bar__info { min-height: 2rem; padding: 0 0.25rem; color: var(--color-muted-foreground); font-weight: 600; white-space: nowrap; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.demo-bar__info:hover, .demo-bar__info[aria-expanded="true"] { color: var(--color-foreground); }
+.demo-bar__info:focus-visible, .demo-bar__switch button:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.demo-bar__pop {
+  position: absolute; top: calc(100% + 0.5rem); left: 0; z-index: 60; width: min(24rem, calc(100vw - 2rem));
+  display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; border-radius: var(--radius-xl);
+  border: 1px solid color-mix(in oklab, var(--color-reward) 40%, transparent);
+  background: var(--color-popover); box-shadow: var(--shadow-float); font-size: 0.875rem; line-height: 1.45;
+}
+.demo-bar__pop ul { display: flex; flex-direction: column; gap: 0.25rem; padding-left: 1rem; list-style: disc; }
+.demo-bar__switch { display: inline-flex; padding: 2px; border-radius: 999px; background: color-mix(in oklab, var(--color-reward) 12%, var(--color-muted)); }
+.demo-bar__switch button { min-height: 1.875rem; padding: 0 0.75rem; border-radius: 999px; font-weight: 600; white-space: nowrap; color: var(--color-muted-foreground); }
+@media (max-width: 400px) { .demo-bar__switch button { padding: 0 0.5rem; font-size: 0.8125rem; } }
+.demo-bar__switch button[aria-pressed="true"] { background: var(--color-popover); color: var(--color-foreground); box-shadow: var(--shadow-card); }
+
+/* The simple knowledge view: three groups, status always with a mark. */
+.engine-group__title[data-status="weak"] { color: var(--color-bad); }
+.engine-group__title[data-status="learning"] { color: var(--color-muted-foreground); }
+.engine-group__title[data-status="shown"] { color: var(--color-ok); }
+.engine-pill {
+  display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 0.5rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong); font-size: 0.8125rem; font-weight: 500;
+}
+.engine-pill[data-status="weak"] { border-color: color-mix(in oklab, var(--color-bad) 55%, transparent); }
+.engine-pill[data-status="shown"] { border-color: color-mix(in oklab, var(--color-ok) 55%, transparent); }
+
+/* Home hero: what your path is built from. */
+.home-personal { display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.9375rem; font-weight: 600; }
+.home-personal span { color: var(--color-ok); margin-right: 0.25rem; }
+
+/* Section indexes point to your own path. */
+.index-path-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem;
+  padding: 1rem 1.25rem; border-radius: var(--radius-xl); border: 1px solid var(--color-border);
+  background: var(--color-card); text-decoration: none;
+}
+.index-path-note:hover { border-color: var(--color-border-strong); background: var(--color-accent); }
+.index-path-note:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.index-path-note__go { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 700; color: var(--color-foreground); white-space: nowrap; }
+
+/* Lesson length: steps left out of the short version. */
+[data-lstep-left-out] { display: none !important; }

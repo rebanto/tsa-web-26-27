@@ -14,6 +14,7 @@ predictChoices:
   - label: "Both about equally"
     reply: "Switch Attention off and compare the two top bars in stage 5."
 mechanisms: [transformer]
+requires: [embeddings, next-token-probability]
 takeaway:
   howItWorks: "In a Transformer that predicts the next token, attention lets each position use earlier positions. A small network works on each position separately."
   so: "When predicting a verb, a Transformer can use a subject from earlier in the sentence."
@@ -47,6 +48,9 @@ checks:
         - "Attention"
         - "The MLP"
       answer: 1
+    misconceptions:
+      "0": "Thinks the embedding mixes in earlier words"
+      "2": "Thinks the MLP looks at earlier words"
     explanation: "Attention lets each position use information from earlier positions. The embedding and the multilayer perceptron each work on one position at a time."
     sources: [jurafsky-martin-slp, vaswani-2017]
   - id: f21-check-off
@@ -58,6 +62,9 @@ checks:
         - "\"is\" is always the toy's most likely next word"
         - "Turning attention off also turned off the MLP"
       answer: 0
+    misconceptions:
+      "1": "Thinks the word is always the likeliest one"
+      "2": "Thinks turning off attention disables everything"
     explanation: "With attention off, the last position has no information about \"keys\". The model favors \"is\" after the singular noun. With attention on, information about \"keys\" makes the model favor \"are\"."
     sources: [jurafsky-martin-slp]
 sources: [vaswani-2017, jurafsky-martin-slp, sanderson-2024-transformers, linzen-2016]

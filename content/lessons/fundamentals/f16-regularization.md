@@ -14,6 +14,8 @@ predictChoices:
   - label: "Stay put"
     reply: "Move the strength to 20 and check whether the line still touches all four dots."
 mechanisms: [regularization]
+requires: [linear-regression, overfitting]
+level: stretch
 takeaway:
   howItWorks: "Ridge regression picks the line with the lowest sum of squared errors and a penalty on the squared slope."
   so: "Compare prediction errors before and after adding a penalty to the slope."
@@ -46,12 +48,18 @@ checks:
     type: multiple-choice
     prompt: "Two lines have slopes 1 and 3. With the same positive penalty strength, which pays the bigger slope penalty?"
     payload: { options: ["Slope 1", "Slope 3", "They pay the same"], answer: 1 }
+    misconceptions:
+      "0": "Thinks a smaller slope pays more"
+      "2": "Thinks every slope pays the same penalty"
     explanation: "Multiply the squared slope by the penalty strength. The squares are 1 and 9, so slope 3 gets the larger penalty."
     sources: [scikit-learn-ridge-penalty]
   - id: f16-check-zero-strength
     type: multiple-choice
     prompt: "What does this model minimize when the penalty strength is zero?"
     payload: { options: ["The slope alone", "Squared error plus the squared slope", "Squared error alone"], answer: 2 }
+    misconceptions:
+      "0": "Thinks no penalty leaves only the slope"
+      "1": "Thinks zero strength keeps the penalty"
     explanation: "With strength 0, every slope has a penalty of 0. The model picks the line with the smallest error."
     sources: [scikit-learn-ridge-penalty, scikit-learn-ordinary-least-squares]
 sources: [scikit-learn-ridge-penalty, scikit-learn-ordinary-least-squares]

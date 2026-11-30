@@ -1,0 +1,203 @@
+---
+/**
+ * How the engine works (/engine/): the adaptive engine explained, with its
+ * real formulas, real parameter values and a replay of a real history. The
+ * numbers on this page are imported from src/core/engine, never retyped.
+ */
+import katex from "katex";
+import "katex/dist/katex.min.css";
+import Base from "../layouts/Base.astro";
+import Source from "../components/lesson/Source.astro";
+import { lessons } from "../core/content";
+import { demoProgress } from "../core/demo-progress";
+import { engineCatalog } from "../core/engine/site-catalog";
+import { BKT, priorFor, traceKnowledge } from "../core/engine/knowledge";
+import { plan } from "../core/engine/planner";
+import type { ProfileSetEvent } from "../core/contracts/events";
+import { typeClass } from "../components/ui/type";
+import { buttonVariants } from "../components/ui/button";
+import { BktPlayground } from "../components/engine/EngineExplainer";
+import { ReplayScrubber } from "../components/engine/ReplayScrubber";
+import { PersonaCompare, type Persona } from "../components/engine/PersonaCompare";
+import { stopTitle } from "../components/engine/EngineParts";
+
+const catalog = engineCatalog();
+const demoEvents = demoProgress(lessons().map((l) => l.data));
+
+const tex = (src: string) => katex.renderToString(src, { displayMode: true, throwOnError: true, output: "htmlAndMathml" });
+const right = tex(String.raw`P(L \mid \checkmark) = \frac{P(L)\,(1-S)}{P(L)\,(1-S) + (1-P(L))\,G}`);
+const wrong = tex(String.raw`P(L \mid \times) = \frac{P(L)\,S}{P(L)\,S + (1-P(L))\,(1-G)}`);
+const learn = tex(String.raw`P(L') = P(L \mid \text{answer}) + \bigl(1 - P(L \mid \text{answer})\bigr)\,T`);
+
+const params = [
+  { symbol: "S", name: "Slip", value: BKT.slip, line: "The chance you know it but still get it wrong, by a slip or a misread." },
+  { symbol: "G", name: "Guess", value: BKT.guess, line: "The chance you don't know it but get it right anyway." },
+  { symbol: "T", name: "Learn", value: BKT.learn, line: "The chance you learn it from one try, right or wrong." },
+  { symbol: "", name: "Mastered at", value: BKT.mastered, line: "At this estimate the engine counts an idea as shown and stops asking." },
+  { symbol: "", name: "Weak below", value: BKT.weak, line: "Under this, after at least two answers, the engine adds a repair stop." },
+];
+
+// Intake answers only tilt the starting estimate. Computed live from priorFor.
+const at = 0;
+const profile = (p: Partial<ProfileSetEvent>): ProfileSetEvent => ({ type: "profile.set", at, grade: 10, pathway: "undecided", goals: ["how-it-works"], aiUse: "sometimes", coded: false, math: "ok", ...p });
+const priorExamples = [
+  { who: "Uses AI daily, grade 11", text: "tokens", mechanism: "tokens" as const, p: priorFor("tokens", profile({ aiUse: "daily", grade: 11 })) },
+  { who: "Has never used AI, grade 9", text: "tokens", mechanism: "tokens" as const, p: priorFor("tokens", profile({ aiUse: "never", grade: 9 })) },
+  { who: "Has coded, grade 10", text: "decision trees", mechanism: "decision-trees" as const, p: priorFor("decision-trees", profile({ coded: true })) },
+  { who: "Low comfort with math, grade 10", text: "linear regression", mechanism: "linear-regression" as const, p: priorFor("linear-regression", profile({ math: "low" })) },
+  { who: "No intake yet", text: "any idea", mechanism: "tokens" as const, p: priorFor("tokens", null) },
+];
+
+function personaFor(id: string, name: string, summary: string, intake: ProfileSetEvent): Persona {
+  const events = [intake];
+  const tracer = traceKnowledge(catalog, events);
+  const result = plan({ catalog, events, knowledge: tracer.knowledge, profile: intake, now: intake.at });
+  const stops = result.stops.filter((s) => s.state !== "done").slice(0, 8).map((s) => ({ title: stopTitle(s, catalog), kind: s.kind, reason: s.reason.text }));
+  return { id, name, summary, stops };
+}
+const personas: Persona[] = [
+  personaFor("art", "Grade 9, Art and media", "Wants to use AI for school. Math is not their strength. Uses AI sometimes.", profile({ grade: 9, pathway: "create", goals: ["school"], aiUse: "sometimes", coded: false, math: "low" })),
+  personaFor("code", "Grade 12, Computers and code", "Wants to know how AI works. Codes and uses AI every day.", profile({ grade: 12, pathway: "code", goals: ["how-it-works"], aiUse: "daily", coded: true, math: "ok" })),
+];
+
+const steps = [
+  ["Finished lessons first.", "Lessons you completed stay at the front, in the order you did them."],
+  ["Score the rest.", "Each remaining lesson gets a priority from your goals and your pathway. Ties keep the course order."],
+  ["Pull in what's needed, just in time.", "If a lesson needs an idea you haven't shown yet, the lesson that teaches it moves in front."],
+  ["Place out what you know.", "If your estimate for every idea in a lesson is 95% or more, the lesson stays on the path but is marked skipped."],
+  ["Repair first.", "A wrong answer that shows a specific mix-up adds a repair stop. So does an estimate under 45% after two answers."],
+  ["One practice stop.", "It targets the weakest idea from the lessons you finished."],
+  ["One review.", "It brings back a mastered idea you haven't seen in 2 days."],
+];
+---
+
+<Base title="How the engine works" description="How the site models what you know and plans your path: the real formulas, the real numbers and a replay.">
+  <div data-ui class="flex flex-col gap-16 sm:gap-24">
+    <header class="flex max-w-[44rem] flex-col gap-5">
+      <h1 class={typeClass.title}>How the engine works</h1>
+      <p class="text-lg leading-relaxed text-muted-foreground sm:text-xl">
+        This site learns about you. It keeps an estimate of what you know and plans your path from it. Like everything here, it shows its work.
+      </p>
+      <p class="leading-relaxed">
+        It all runs in this browser, from your saved answers. Nothing is sent anywhere. No AI model is involved. It is a small algorithm that gives the same path for the same answers every time.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a class={buttonVariants({ size: "default" })} href="/start/">Tell it about you</a>
+        <a class={buttonVariants({ variant: "secondary", size: "default" })} href="/path/">Your path</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="know-title" class="flex flex-col gap-6">
+      <div class="has-margin-notes flex max-w-[44rem] flex-col gap-4">
+        <h2 id="know-title" class={typeClass.heading}>What it thinks you know</h2>
+        <p class="leading-relaxed">
+          For every idea in the course, the engine keeps one number: the chance that you know it. Call it P(L). Each answer moves it. This method is called Bayesian Knowledge Tracing.<Source id="corbett-anderson-knowledge-tracing-1994" n={1} />
+        </p>
+        <p class="leading-relaxed text-muted-foreground">
+          A right answer raises the number, but not all the way. You might have guessed. A wrong answer lowers it, but not to zero. You might have slipped. Then the engine adds a small chance that you learned the idea from trying.
+        </p>
+        <div class="flex flex-col gap-1 overflow-x-auto" aria-label="The three formulas">
+          <div set:html={right} />
+          <div set:html={wrong} />
+          <div set:html={learn} />
+        </div>
+        <p class="text-sm text-muted-foreground">
+          The first formula is for a right answer, the second for a wrong one, the third for the learning step. S, G and T are in the table below.
+        </p>
+      </div>
+
+      <div class="flex max-w-[44rem] flex-col gap-3">
+        <h3 class="font-semibold">The numbers it uses</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <caption class="sr-only">The engine's knowledge tracing values</caption>
+            <thead>
+              <tr class="border-b border-border-strong">
+                <th scope="col" class="py-2 pr-4 font-semibold">Value</th>
+                <th scope="col" class="py-2 pr-4 font-semibold">Number</th>
+                <th scope="col" class="py-2 font-semibold">What it means</th>
+              </tr>
+            </thead>
+            <tbody>
+              {params.map((p) => (
+                <tr class="border-b border-border align-top">
+                  <th scope="row" class="py-2.5 pr-4 font-semibold whitespace-nowrap">{p.name}{p.symbol && ` (${p.symbol})`}</th>
+                  <td class="py-2.5 pr-4 tabular-nums">{p.value}</td>
+                  <td class="py-2.5 text-muted-foreground">{p.line}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="leading-relaxed">
+          Slip, guess and learn are starting values that we chose. We did not fit them to students, so treat them as a reasonable guess. The 95% mastery line is the one Corbett and Anderson used.
+        </p>
+      </div>
+
+      <div class="max-w-[44rem]"><BktPlayground client:load /></div>
+    </section>
+
+    <section aria-labelledby="plan-title" class="flex max-w-[44rem] flex-col gap-5">
+      <h2 id="plan-title" class={typeClass.heading}>How it plans your path</h2>
+      <p class="leading-relaxed text-muted-foreground">
+        The planner reads your estimates and your intake, then lists your stops in order. Every stop says why it is there.
+      </p>
+      <ol class="flex flex-col">
+        {steps.map(([head, body]) => (
+          <li class="border-t border-border py-3">
+            <p class="font-semibold">{head}</p>
+            <p class="text-muted-foreground">{body}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="flex flex-col gap-3 pt-2">
+        <h3 class="font-semibold">What your intake does</h3>
+        <p class="leading-relaxed">
+          Your intake answers only nudge the starting estimates. The placement round and your real answers decide the rest. Here are a few starting estimates, worked out live by the same function the engine uses.
+        </p>
+        <ul class="flex flex-col">
+          {priorExamples.map((e) => (
+            <li class="flex items-baseline justify-between gap-4 border-t border-border py-2 text-sm">
+              <span>{e.who}: <span class="text-muted-foreground">{e.text}</span></span>
+              <span class="font-semibold tabular-nums">{Math.round(e.p * 100)}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="adapt-title" class="flex flex-col gap-5">
+      <div class="flex max-w-[44rem] flex-col gap-3">
+        <h2 id="adapt-title" class={typeClass.heading}>Watch it adapt</h2>
+        <p class="leading-relaxed text-muted-foreground">
+          This is a saved history of a demo student, replayed one event at a time. Move the slider and the engine re-runs on everything up to that moment.
+        </p>
+      </div>
+      <ReplayScrubber client:load catalog={catalog} demoEvents={demoEvents} />
+    </section>
+
+    <section aria-labelledby="two-title" class="flex flex-col gap-5">
+      <div class="flex max-w-[44rem] flex-col gap-3">
+        <h2 id="two-title" class={typeClass.heading}>Two students, two paths</h2>
+        <p class="leading-relaxed text-muted-foreground">
+          Two example profiles we made up, with no answers yet. Same course, different first eight stops.
+        </p>
+      </div>
+      <PersonaCompare personas={personas} />
+    </section>
+
+    <section aria-labelledby="not-title" class="flex max-w-[44rem] flex-col gap-4">
+      <h2 id="not-title" class={typeClass.heading}>What it won't do</h2>
+      <ul class="flex flex-col">
+        <li class="border-t border-border py-3">It does not use a live AI. No data leaves your browser.</li>
+        <li class="border-t border-border py-3">It never changes your XP. XP still comes only from your first answers.</li>
+        <li class="border-t border-border py-3">It never grades Ethics rulings. Those are your calls.</li>
+        <li class="border-t border-border py-3">It can be wrong. It is an estimate from a few answers. You can always open any lesson.</li>
+      </ul>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a class={buttonVariants({ size: "default" })} href="/start/">Tell it about you</a>
+        <a class={buttonVariants({ variant: "secondary", size: "default" })} href="/path/">Your path</a>
+      </div>
+    </section>
+  </div>
+</Base>

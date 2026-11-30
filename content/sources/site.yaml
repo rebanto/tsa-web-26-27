@@ -581,3 +581,15 @@
   usedIn: [site]
   verified: true
   note: Design process reference documented in the project philosophy.
+
+- id: corbett-anderson-knowledge-tracing-1994
+  kind: paper
+  title: "Knowledge tracing: Modeling the acquisition of procedural knowledge"
+  authors: [Albert T. Corbett, John R. Anderson]
+  year: 1994
+  container: User Modeling and User-Adapted Interaction, vol. 4, pp. 253–278
+  url: https://doi.org/10.1007/BF01099821
+  accessed: "2026-11-29"
+  usedIn: [site]
+  verified: false
+  note: "The Crossref record for DOI 10.1007/BF01099821 confirms the title, both authors, journal, volume 4 (issue 4) and pages 253–278, but lists the issue year as 1995, while the paper is commonly cited as 1994. The Springer page needs a login redirect, so a teammate should open it, settle the year, and then set verified: true."

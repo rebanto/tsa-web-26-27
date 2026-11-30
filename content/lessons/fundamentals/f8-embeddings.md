@@ -14,6 +14,7 @@ predictChoices:
   - label: "Balloon"
     reply: "Look for the words that balloon shares with plane."
 mechanisms: [embeddings]
+requires: [tokens]
 because: [tokens]
 takeaway:
   howItWorks: "An embedding is a list of numbers. Words that appear in similar contexts can have vectors that point in similar directions."
@@ -45,6 +46,9 @@ checks:
         - "Both words start with the same letter."
         - "Pear and peach appear next to each other."
       answer: 0
+    misconceptions:
+      "1": "Thinks similar spelling makes similar vectors"
+      "2": "Thinks neighboring words get matching vectors"
     explanation: "The same words appear near each fruit: the, tastes and sweet. The two count rows match, so their vectors point in the same direction."
     sources: [jurafsky-martin-slp]
   - id: f8-check-swap
@@ -56,6 +60,9 @@ checks:
         - "Cello can move ahead of guitar because the context counts changed."
         - "All words must end up equally close to violin."
       answer: 1
+    misconceptions:
+      "0": "Thinks a word's spelling sets its neighbors"
+      "2": "Thinks new context makes all words equal"
     explanation: "The new sentences change the counts for violin. If the new counts match cello more closely, cello gets the higher cosine similarity score."
     sources: [jurafsky-martin-slp]
 sources: [jurafsky-martin-slp, mcgillivray-2022-embeddings, qwen25-1-5b-embedding-config, bolukbasi-2016, f8-flight-text]

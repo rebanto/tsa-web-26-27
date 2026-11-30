@@ -1,0 +1,13 @@
+---
+/** The engine's catalog for the browser (src/core/engine/client.ts reads it). */
+import { engineCatalog } from "../../core/engine/site-catalog";
+
+interface Props {
+  /** Include the placement items (only /start/ asks them). */
+  placement?: boolean;
+}
+const { placement = false } = Astro.props;
+const catalog = engineCatalog();
+const data = placement ? catalog : { ...catalog, placement: [] };
+---
+<script is:inline type="application/json" id="engine-catalog" set:html={JSON.stringify(data).replace(/</g, "\u003c")} />
