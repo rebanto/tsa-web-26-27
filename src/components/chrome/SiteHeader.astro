@@ -36,7 +36,7 @@ const current = (href: string) => (currentPath === href ? "page" : currentPath.s
 
 // One size for every place: 36px tall, no weight change between states.
 const item =
-  "relative inline-flex h-9 items-center gap-1 rounded-md px-3 text-sm font-medium text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "relative inline-flex h-9 items-center gap-1 rounded-md px-3 whitespace-nowrap text-sm font-medium text-muted-foreground no-underline transition-colors duration-[120ms] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 // The current place: ink text and a 2px rule sitting on the header's bottom edge.
 const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.8125rem] after:h-0.5 after:rounded-full after:content-['']";
 ---

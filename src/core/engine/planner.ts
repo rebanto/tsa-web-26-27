@@ -43,8 +43,9 @@ export interface PlanStop {
   kind: StopKind;
   lessonId: string;
   mechanism?: MechanismId;
-  /** Explore stops: the lab or Arena game (ACTIVITIES). */
+  /** Explore stops: the lab or Arena game (ACTIVITIES), and its name. */
   activityId?: string;
+  title?: string;
   href: string;
   state: StopState;
   reason: Reason;
@@ -210,7 +211,7 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
     const lesson = byId.get(stops[at]!.lessonId)!;
     const fit = activity.pathways ? ` Picked for ${pathway.label.toLowerCase()}.` : activity.goals ? " Picked for your goals." : "";
     stops.splice(at + 1, 0, {
-      key: `explore:${activity.id}`, kind: "explore", lessonId: lesson.id, activityId: activity.id, href: activity.href,
+      key: `explore:${activity.id}`, kind: "explore", lessonId: lesson.id, activityId: activity.id, title: activity.title, href: activity.href,
       state: visited.has(activity.id) ? "done" : "ahead",
       reason: { code: "explore", text: `${activity.does} It builds on ${lesson.title}.${fit}` },
     });

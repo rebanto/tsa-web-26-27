@@ -25,9 +25,9 @@ const Icon = parent ? SECTION_ICON[parent] : undefined;
 ---
 
 {parent && (
-  <div class="running-head relative border-b border-border bg-section-wash/45" data-ui data-section={parent}>
-    <div class="page flex min-h-12 flex-wrap items-center justify-between gap-x-3">
-      <nav aria-label="Breadcrumb" class="min-w-0 py-2 text-sm">
+  <div class="running-head relative" data-ui data-section={parent}>
+    <div class="page flex min-h-10 flex-wrap items-center justify-between gap-x-3">
+      <nav aria-label="Breadcrumb" class="min-w-0 py-1 text-sm">
         <p class="flex min-w-0 items-center gap-2 text-muted-foreground">
           <a class="inline-flex min-h-8 items-center gap-2 font-semibold text-section-ink no-underline hover:underline underline-offset-4" href={`/${parent}/`}>
             {Icon && <Icon className="size-4 shrink-0" strokeWidth={2} aria-hidden="true" />}
@@ -41,7 +41,7 @@ const Icon = parent ? SECTION_ICON[parent] : undefined;
       {runningHead.details && (
         <button
           type="button"
-          class="running-head__details -mr-2 inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground pointer-fine:h-9"
+          class="running-head__details -mr-2 inline-flex h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold text-muted-foreground hover:bg-accent hover:text-foreground pointer-fine:h-8"
           data-details-open=""
           aria-haspopup="dialog"
           aria-controls="lesson-details"

@@ -101,7 +101,7 @@ flowchart LR
     P --> F["Change feed + notice"]:::e
 ```
 
-It is a small, deterministic algorithm in `src/core/engine/`: no live AI, nothing leaves the browser, and it never touches XP. **Try both phases** with the green TSA demo chip in the corner of every page, or from a link: [as a new student](https://show-your-work-tsa.vercel.app/?demo=new) or [as a returning student](https://show-your-work-tsa.vercel.app/?demo=returning).
+It is a small, deterministic algorithm in `src/core/engine/`: no live AI, nothing leaves the browser, and it never touches XP. **Try both phases** with the green TSA demo line above every page, or from a link: [as a new student](https://show-your-work-tsa.vercel.app/?demo=new) or [as a returning student](https://show-your-work-tsa.vercel.app/?demo=returning).
 
 ---
 

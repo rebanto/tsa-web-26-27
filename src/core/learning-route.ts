@@ -10,7 +10,6 @@
  */
 import type { ProgressEvent } from "./contracts/events";
 import type { Plan } from "./engine/planner";
-import { ACTIVITIES } from "./engine/catalog";
 import { completedLessons } from "./selectors";
 
 export interface RouteLesson {
@@ -195,8 +194,7 @@ export function adaptiveRoute<L extends RouteLesson>(
       const solvedHere = own.filter((p) => solved.has(p.id)).length;
       stops.push({ ...base, kind: "practice", key: `practice-${step.mechanism ?? lesson.id}`, puzzles: own.map((p) => p.id), solved: solvedHere, total: own.length, open: false, topic: labels[step.mechanism ?? ""] });
     } else {
-      const activity = ACTIVITIES.find((a) => a.id === step.activityId);
-      stops.push({ ...base, kind: step.kind, key: `${step.kind}-${step.mechanism ?? step.activityId}`, topic: activity?.title ?? labels[step.mechanism ?? ""] ?? step.mechanism ?? "" });
+      stops.push({ ...base, kind: step.kind, key: `${step.kind}-${step.mechanism ?? step.activityId}`, topic: step.title ?? labels[step.mechanism ?? ""] ?? step.mechanism ?? "" });
     }
   }
   const current = stops.find((stop) => stop.state === "next");
