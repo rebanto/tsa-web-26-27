@@ -31,6 +31,7 @@ figure:
       - text: Both pans start equal. Subtracting 5 from one side puts it 5 below the other. Subtract 5 from both to get 3x = 15, then divide both sides by 3. Substitution checks the result against the original equation.
 checks:
   - id: t2-check-prompt-context
+    mechanisms: [next-token-probability]
     type: multiple-choice
     prompt: "Why could asking for a substitution check change the reply even when the equation and the model stay the same?"
     payload:
@@ -45,6 +46,7 @@ checks:
     explanation: "The model's training stays the same. Asking for a substitution check makes it more likely to write one. Check the substitution yourself."
     sources: [transformers-text-generation-4573]
   - id: t2-check-recall
+    mechanisms: []
     type: multiple-choice
     prompt: "Try from memory. For 4x + 7 = 23, which step removes 7 and keeps the equation balanced?"
     payload:

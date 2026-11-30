@@ -18,6 +18,7 @@ figure:
   demo: false
 checks:
   - id: t6-check-structure
+    mechanisms: []
     type: multiple-choice
     prompt: "A lab gets two different predictions for the shape of a protein. What evidence could settle which is closer?"
     payload:
@@ -32,6 +33,7 @@ checks:
     explanation: "Compare the predicted shape with a measured structure of the protein. A detailed or familiar picture doesn't confirm the shape."
     sources: [jumper-alphafold-2021]
   - id: t6-check-transcript
+    mechanisms: []
     type: multiple-choice
     prompt: "An AI transcript of a council meeting lists a vote as 15 to 4. What should a reporter check before publishing?"
     payload:

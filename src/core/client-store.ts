@@ -30,12 +30,17 @@ export function getClientStore(): ProgressStore {
     });
     // A demo link (`?demo=new` or `?demo=returning`) opens that account, then drops the parameter.
     const demoParam = new URLSearchParams(location.search).get("demo");
+    // Never silently replace the learner's own answers: ask first.
+    const replace = (demoParam === "new" || demoParam === "returning")
+      && (!store.hasOwnWork() || window.confirm("Open the demo? It replaces the progress saved in this browser."));
     if (demoParam === "new" || demoParam === "returning") {
-      store.resetAccount(demoParam === "returning");
-      try {
-        window.localStorage.removeItem(PLAN_KEY);
-      } catch {
-        // Storage blocked: nothing saved to clear.
+      if (replace) store.resetAccount(demoParam === "returning");
+      if (replace) {
+        try {
+          window.localStorage.removeItem(PLAN_KEY);
+        } catch {
+          // Storage blocked: nothing saved to clear.
+        }
       }
       const url = new URL(location.href);
       url.searchParams.delete("demo");

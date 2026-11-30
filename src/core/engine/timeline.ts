@@ -97,7 +97,12 @@ export function diffPlans(before: Plan, after: Plan, catalog: EngineCatalog): Om
   return out;
 }
 
-export function timeline(catalog: EngineCatalog, events: readonly ProgressEvent[]): Timeline {
+/**
+ * `now` (optional) is the time the final plan is for. Replays leave it out, so
+ * every frame uses its own event's time; the live site passes the clock, so a
+ * review comes due while you're away even with no new answers.
+ */
+export function timeline(catalog: EngineCatalog, events: readonly ProgressEvent[], now?: number): Timeline {
   const tracer = new Tracer(catalog);
   const changes: Change[] = [];
   const frames: Frame[] = [];
@@ -121,5 +126,7 @@ export function timeline(catalog: EngineCatalog, events: readonly ProgressEvent[
     if (diff.length || event.type === "profile.set" || observations.length) frames.push({ event: index, at: event.at, plan: next });
     current = next;
   });
-  return { changes, frames, tracer, final: current };
+  const lastAt = events.at(-1)?.at ?? 0;
+  const final = now !== undefined && now > lastAt && events.length > 0 ? make(events.length - 1, now) : current;
+  return { changes, frames, tracer, final };
 }

@@ -10,7 +10,7 @@
  */
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { useDemoAccount, useMineProgressEvents } from "../../core/client-store";
+import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { switchDemo } from "../../core/demo-switch";
 import { buttonVariants } from "../ui/button";
 import { cn } from "@/lib/utils";
@@ -33,10 +33,10 @@ const MODES: Record<Mode, { title: string; body: string; action: string; href: s
 };
 
 export function DemoSwitch() {
-  const demo = useDemoAccount();
-  const events = useMineProgressEvents();
+  // Re-render when progress changes; ask before replacing any answers the learner made.
+  useMineProgressEvents();
   const [confirm, setConfirm] = useState<Mode | null>(null);
-  const own = !demo && events.length > 0;
+  const own = getClientStore().hasOwnWork();
   const go = (mode: Mode) => {
     if (own && confirm !== mode) {
       setConfirm(mode);

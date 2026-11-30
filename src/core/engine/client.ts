@@ -18,6 +18,7 @@ type TimelineModule = typeof import("./timeline");
 let catalog: EngineCatalog | null = null;
 let engine: TimelineModule | null = null;
 let loading = false;
+let failed = false;
 const ready = new Set<() => void>();
 
 function inlineCatalog(): EngineCatalog | null {
@@ -30,20 +31,30 @@ function inlineCatalog(): EngineCatalog | null {
 }
 
 function load(): void {
-  if (loading || typeof window === "undefined") return;
+  // After a failure, only retryEngine() tries again (no request loop).
+  if (loading || failed || typeof window === "undefined") return;
   loading = true;
   const inline = inlineCatalog();
   const data = inline
     ? Promise.resolve(inline)
     : fetch("/engine-catalog.json").then((r) => (r.ok ? (r.json() as Promise<EngineCatalog>) : null)).catch(() => null);
   void Promise.all([data, import("./timeline")]).then(([c, m]) => {
-    if (!c) return;
+    if (!c) throw new Error("No engine catalog");
     catalog = c;
     engine = m;
+    failed = false;
     for (const notify of ready) notify();
   }).catch(() => {
-    // Offline or blocked: the site keeps the plain course order.
+    // Offline or blocked: the site keeps the plain course order. A later call can try again.
+    loading = false;
+    failed = true;
+    for (const notify of ready) notify();
   });
+}
+
+/** True after a load failed (until a retry succeeds). */
+export function engineFailed(): boolean {
+  return failed;
 }
 
 /** Calls `notify` once the engine has loaded (starting the load if needed). */
@@ -75,7 +86,8 @@ export function engineTimeline(events: readonly ProgressEvent[]): EngineView | n
     return null;
   }
   if (memo?.events === events) return memo.result;
-  memo = { events, result: { ...engine.timeline(catalog, events), catalog } };
+  // The final plan is for now, so reviews come due between visits.
+  memo = { events, result: { ...engine.timeline(catalog, events, Date.now()), catalog } };
   return memo.result;
 }
 
@@ -94,4 +106,15 @@ export function useEngine(): EngineView | null {
 /** True once the engine has loaded (never during server render or hydration). */
 export function useEngineReady(): boolean {
   return useSyncExternalStore(subscribe, () => engine !== null && catalog !== null, () => false);
+}
+
+/** "loading", "ready" or "failed" (callers show the plain course order while not ready). */
+export function useEngineStatus(): "loading" | "ready" | "failed" {
+  return useSyncExternalStore(subscribe, () => (engine && catalog ? "ready" : failed ? "failed" : "loading"), () => "loading");
+}
+
+/** Try loading the engine again after a failure. */
+export function retryEngine(): void {
+  failed = false;
+  load();
 }

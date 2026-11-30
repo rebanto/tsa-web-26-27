@@ -152,6 +152,15 @@ export function loadContent(root: string): LoadResult {
       }
     }
   }
+  // A lesson with several mechanisms tags each graded check with the ones it tests (the engine's evidence).
+  for (const { data } of lessons) {
+    const own = data.mechanisms ?? data.because ?? [];
+    for (const check of data.checks) {
+      if (check.type === "ruling") continue;
+      if (own.length > 1 && !check.mechanisms) errors.push(`${data.id}: check "${check.id}" needs \`mechanisms\` (its lesson has ${own.length}).`);
+      for (const m of check.mechanisms ?? []) if (!own.includes(m)) errors.push(`${data.id}: check "${check.id}" tags "${m}", which its lesson doesn't teach or use.`);
+    }
+  }
   // `requires` must point at a mechanism some other shipped lesson teaches.
   for (const { data } of lessons) {
     for (const m of data.requires) {

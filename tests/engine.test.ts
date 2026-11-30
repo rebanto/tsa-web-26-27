@@ -82,11 +82,13 @@ describe("knowledge tracing", () => {
     expect(priorFor("tokens", daily)).toBeLessThanOrEqual(0.5);
   });
 
-  it("counts only the first answer to a check", () => {
+  it("counts a check's first answer, then only the first right answer after a miss", () => {
     const f1 = first("fundamentals");
     const check = f1.checks[0]!.id;
-    const tracer = traceKnowledge(catalog, [answer(f1.id, check, false, T0), answer(f1.id, check, true, T0 + 1)]);
-    expect(tracer.observations.every((o) => !o.correct)).toBe(true);
+    const tracer = traceKnowledge(catalog, [
+      answer(f1.id, check, false, T0), answer(f1.id, check, false, T0 + 1), answer(f1.id, check, true, T0 + 2), answer(f1.id, check, true, T0 + 3),
+    ]);
+    expect(tracer.observations.filter((o) => o.mechanism === f1.teaches[0]).map((o) => o.correct)).toEqual([false, true]);
   });
 });
 
@@ -138,7 +140,7 @@ describe("planner", () => {
   it("places out of a lesson once its mechanism is shown", () => {
     const item = catalog.placement[0];
     if (!item) return;
-    const events: ProgressEvent[] = [profile(), ...[0, 1, 2, 3].map((i): ProgressEvent => ({ type: "placement.answered", at: T0 + i, itemId: item.id, mechanism: item.mechanism, correct: true }))];
+    const events: ProgressEvent[] = [profile(), ...[0, 1, 2, 3].map((i): ProgressEvent => ({ type: "placement.answered", at: T0 + i, itemId: `${item.id}-${i}`, mechanism: item.mechanism, correct: true }))];
     const t = timeline(catalog, events);
     expect(t.final.stops.some((s) => s.state === "placed-out")).toBe(true);
   });
@@ -174,5 +176,52 @@ describe("engine speed", () => {
     expect(t.final.lessons.done).toBe(catalog.lessons.length);
     // A whole course (about 170 events) must replay well under a second, even on a school laptop.
     expect(ms).toBeLessThan(400);
+  });
+});
+
+describe("review fixes", () => {
+  const f3 = () => catalog.lessons.find((l) => l.id === "f3-tokens-next-word")!;
+
+  it("tags every puzzle on a lesson with several mechanisms, within that lesson", () => {
+    for (const puzzle of catalog.puzzles) {
+      const lesson = catalog.lessons.find((l) => l.id === puzzle.lessonId)!;
+      const own = lesson.section === "fundamentals" ? lesson.teaches : lesson.uses;
+      if (own.length > 1) expect(puzzle.mechanisms, puzzle.id).toBeDefined();
+      for (const m of puzzle.mechanisms ?? []) expect(own, puzzle.id).toContain(m);
+    }
+  });
+
+  it("updates only the mechanism a check tests", () => {
+    const tracer = traceKnowledge(catalog, [profile(), answer("f3-tokens-next-word", "f3-check-token-tax", false, T0 + 1, 0)]);
+    expect(tracer.knowledge.get("tokens")?.answers).toBe(1);
+    expect(tracer.knowledge.get("next-token-probability")?.answers ?? 0).toBe(0);
+    expect(f3().checks.find((c) => c.id === "f3-check-token-tax")?.mechanisms).toEqual(["tokens"]);
+  });
+
+  it("counts a placement item once, however often the intake is redone", () => {
+    const item = catalog.placement[0]!;
+    const twice: ProgressEvent[] = [0, 1, 2].map((i) => ({ type: "placement.answered", at: T0 + i, itemId: item.id, mechanism: item.mechanism, correct: true }));
+    expect(traceKnowledge(catalog, twice).knowledge.get(item.mechanism)?.answers).toBe(1);
+  });
+
+  it("clears a repair when a missed check is answered right later", () => {
+    const lesson = catalog.lessons.find((l) => l.section === "fundamentals" && l.checks.length >= 2 && l.teaches.length === 1)!;
+    const [a, b] = lesson.checks;
+    const m = lesson.teaches[0]!;
+    const missed: ProgressEvent[] = [profile(), answer(lesson.id, a!.id, false, T0 + 1000), answer(lesson.id, b!.id, false, T0 + 2000)];
+    expect(timeline(catalog, missed).final.stops.some((s) => s.key === `repair:${m}`)).toBe(true);
+    const retried = [...missed, answer(lesson.id, a!.id, true, T0 + 3000), answer(lesson.id, a!.id, true, T0 + 4000)];
+    const t = timeline(catalog, retried);
+    expect(t.tracer.knowledge.get(m)?.answers).toBe(3); // the second right retry doesn't count
+    expect(t.final.stops.some((s) => s.key === `repair:${m}`)).toBe(false);
+  });
+
+  it("brings a review due with time alone", () => {
+    const lesson = catalog.lessons.find((l) => l.section === "fundamentals" && l.checks.length >= 2 && l.teaches.length === 1 && l.order === 1)!;
+    const events: ProgressEvent[] = [profile(), ...[0, 1, 2].map((i): ProgressEvent => ({ type: "placement.answered", at: T0 + i, itemId: `pl-${lesson.teaches[0]}-${i}`, mechanism: lesson.teaches[0]!, correct: true }))];
+    const sameDay = timeline(catalog, events, T0 + 60_000);
+    const weekLater = timeline(catalog, events, T0 + 7 * 86_400_000);
+    expect(sameDay.final.stops.some((s) => s.kind === "review")).toBe(false);
+    expect(weekLater.final.stops.some((s) => s.kind === "review")).toBe(true);
   });
 });

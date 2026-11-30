@@ -4,7 +4,7 @@
  * know. It updates the moment an answer changes the plan.
  */
 import { useMemo } from "react";
-import { useEngine } from "../../core/engine/client";
+import { retryEngine, useEngine, useEngineStatus } from "../../core/engine/client";
 import { PATHWAY_INFO } from "../../core/engine/catalog";
 import { adaptiveRoute, type RoutePuzzle } from "../../core/learning-route";
 import { useMineProgressEvents } from "../../core/client-store";
@@ -20,9 +20,21 @@ const GOAL_LABEL = { "how-it-works": "how AI works", school: "using AI for schoo
 
 export function PathView({ lessons, puzzles }: { lessons: PathLesson[]; puzzles: RoutePuzzle[] }) {
   const engine = useEngine();
+  const status = useEngineStatus();
   const events = useMineProgressEvents();
   const route = useMemo(() => engine ? adaptiveRoute(lessons, puzzles, events, engine.final, engine.catalog.labels) : null, [engine, lessons, puzzles, events]);
-  if (!engine || !route) return <p className="text-muted-foreground">Loading your path…</p>;
+  if (!engine || !route) {
+    return status === "failed" ? (
+      <div className="flex flex-col items-start gap-3" role="status">
+        <h1 className="font-display text-3xl font-bold">Your path</h1>
+        <p className="text-muted-foreground">The engine couldn't load, so this page can't show your path right now. The course still works in its usual order.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={buttonVariants()} onClick={retryEngine}>Try again</button>
+          <a className={buttonVariants({ variant: "secondary" })} href="/fundamentals/">Open Fundamentals</a>
+        </div>
+      </div>
+    ) : <p className="text-muted-foreground" role="status">Loading your path…</p>;
+  }
   const profile = engine.tracer.currentProfile();
   const { final } = engine;
   const added = route.stops.filter((s) => (s.kind === "repair" || s.kind === "review") && s.state !== "done").length;

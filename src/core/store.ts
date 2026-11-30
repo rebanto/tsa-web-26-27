@@ -51,6 +51,8 @@ export interface ProgressStore {
   active(): ProfileId;
   setActive(profile: ProfileId): void;
   isDemo(): boolean;
+  /** True when this browser holds answers the learner made (beyond the demo seed). Switching accounts would lose them. */
+  hasOwnWork(): boolean;
   identity(): ProfileIdentity | undefined;
   joinedAt(): number | undefined;
   saveIdentity(identity: ProfileIdentity): void;
@@ -197,6 +199,7 @@ export function createStore(options: {
     active: () => state.active,
     setActive: (profile) => commit((current) => ({ ...current, active: profile })),
     isDemo: () => state.demo === true,
+    hasOwnWork: () => state.events.length > (state.demo ? (demoEvents?.length ?? 0) : 0),
     identity: () => state.identity,
     joinedAt: () => state.joinedAt,
     saveIdentity: (identity) => {

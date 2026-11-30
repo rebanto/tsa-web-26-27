@@ -60,6 +60,7 @@ figure:
     comparisonRecording: f3-next-token-mars
 checks:
   - id: f3-check-token-tax
+    mechanisms: [tokens]
     type: multiple-choice
     prompt: "This tokenizer used the most tokens for the Hindi version. Which conclusion can you draw?"
     payload:
@@ -74,6 +75,7 @@ checks:
     explanation: "The count depends on the text and the tokenizer. Another tokenizer can split the same sentence differently. Some tokens contain only part of a character."
     sources: [flores-200-dev-352, petrov-2023, gpt-tokenizer]
   - id: f3-check-likely-true
+    mechanisms: [next-token-probability]
     type: multiple-choice
     prompt: "In the recording, \"Paris\" got about 99.6%. What does that number describe?"
     payload:

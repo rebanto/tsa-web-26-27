@@ -99,7 +99,7 @@ export function Placement({ catalog, first, onDone, onSkip, onBack }: Props) {
             </>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">This doesn't affect your XP. It only helps us skip what you already know.</p>
+        <p className="text-sm text-muted-foreground">This doesn't affect your XP. It sets where your path starts; lessons are skipped once your answers show you know them.</p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

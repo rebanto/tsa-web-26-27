@@ -17,7 +17,7 @@
  */
 import type { ProgressEvent, ProfileSetEvent } from "../contracts/events";
 import type { MechanismId } from "../contracts/vocab";
-import { evidenceMechanisms, type EngineCatalog, type EngineLesson } from "./catalog";
+import { checkMechanisms, puzzleMechanisms, type EngineCatalog, type EngineLesson, type EnginePuzzle } from "./catalog";
 
 export const BKT = {
   slip: 0.1,
@@ -95,20 +95,27 @@ export function latestProfile(events: readonly ProgressEvent[]): ProfileSetEvent
   return null;
 }
 
+/**
+ * Which tries count. For a lesson check or a puzzle: the first try, and then
+ * the first right answer after a miss (a reassessment: it is how a repair
+ * clears). Later tries don't count, so retrying can't pile up evidence. A
+ * placement item counts once, however often the intake is redone.
+ */
+type Seen = "missed" | "done";
+
 /** Incremental tracer, so a replay can read the estimates after every event. */
 export class Tracer {
   readonly knowledge: Knowledge = new Map();
   readonly observations: Observation[] = [];
   private profile: ProfileSetEvent | null = null;
   private readonly lessons: Map<string, EngineLesson>;
-  private readonly puzzleLesson: Map<string, string>;
-  private readonly seenChecks = new Set<string>();
-  private readonly seenPuzzles = new Set<string>();
+  private readonly puzzles: Map<string, EnginePuzzle>;
+  private readonly seen = new Map<string, Seen>();
   private readonly seenPractice = new Set<string>();
 
   constructor(catalog: EngineCatalog) {
     this.lessons = new Map(catalog.lessons.map((l) => [l.id, l]));
-    this.puzzleLesson = new Map(catalog.puzzles.map((p) => [p.id, p.lessonId]));
+    this.puzzles = new Map(catalog.puzzles.map((p) => [p.id, p]));
   }
 
   state(mechanism: MechanismId, at: number): MechanismState {
@@ -135,6 +142,15 @@ export class Tracer {
     return full;
   }
 
+  /** Whether this try counts (see `Seen`), recording it if so. */
+  private counts(key: string, correct: boolean): boolean {
+    const before = this.seen.get(key);
+    if (before === "done") return false;
+    if (before === "missed" && !correct) return false;
+    this.seen.set(key, correct || before === "missed" ? "done" : "missed");
+    return true;
+  }
+
   /** Feed one event. Returns the observations it produced. */
   push(event: ProgressEvent): Observation[] {
     switch (event.type) {
@@ -148,17 +164,20 @@ export class Tracer {
         }
         return [];
       }
-      case "placement.answered":
+      case "placement.answered": {
+        // Once per item, so redoing the intake can't repeat the same evidence.
+        const key = `placement:${event.itemId}`;
+        if (this.seen.has(key)) return [];
+        this.seen.set(key, "done");
         // The event names its mechanism, so pages that don't ship the placement items still count it.
         return [this.observe({ at: event.at, mechanism: event.mechanism, correct: event.correct, source: "placement", ref: event.itemId })];
+      }
       case "check.answered": {
-        if (this.seenChecks.has(event.checkId)) return [];
-        this.seenChecks.add(event.checkId);
         const lesson = this.lessons.get(event.lessonId);
-        if (!lesson) return [];
+        if (!lesson || !this.counts(`check:${event.checkId}`, event.correct)) return [];
         const check = lesson.checks.find((c) => c.id === event.checkId);
         const misconception = !event.correct && event.choice !== undefined ? check?.misconceptions?.[String(event.choice)] : undefined;
-        return evidenceMechanisms(lesson).map((mechanism) =>
+        return checkMechanisms(lesson, event.checkId).map((mechanism) =>
           this.observe({ at: event.at, mechanism, correct: event.correct, source: "check", ref: event.checkId, lessonId: lesson.id, misconception }));
       }
       case "practice.answered": {
@@ -167,16 +186,15 @@ export class Tracer {
         this.seenPractice.add(key);
         const lesson = this.lessons.get(event.lessonId);
         if (!lesson) return [];
-        return evidenceMechanisms(lesson).map((mechanism) =>
+        return checkMechanisms(lesson, event.checkId).map((mechanism) =>
           this.observe({ at: event.at, mechanism, correct: event.correct, source: "practice", ref: event.checkId, lessonId: lesson.id }));
       }
       case "puzzle.attempted": {
-        if (!event.rated || this.seenPuzzles.has(event.puzzleId)) return [];
-        this.seenPuzzles.add(event.puzzleId);
-        const lesson = this.lessons.get(this.puzzleLesson.get(event.puzzleId) ?? "");
-        if (!lesson) return [];
-        return evidenceMechanisms(lesson).map((mechanism) =>
-          this.observe({ at: event.at, mechanism, correct: event.correct, source: "puzzle", ref: event.puzzleId, lessonId: lesson.id }));
+        const puzzle = this.puzzles.get(event.puzzleId);
+        if (!puzzle || !this.counts(`puzzle:${event.puzzleId}`, event.correct)) return [];
+        const lesson = this.lessons.get(puzzle.lessonId);
+        return puzzleMechanisms(puzzle, lesson).map((mechanism) =>
+          this.observe({ at: event.at, mechanism, correct: event.correct, source: "puzzle", ref: event.puzzleId, lessonId: puzzle.lessonId }));
       }
       default:
         return [];

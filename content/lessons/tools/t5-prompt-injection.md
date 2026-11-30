@@ -39,6 +39,7 @@ figure:
       - text: "Whether a reply still helped is our reading of the recorded text, written after the capture. Only the normal question and the pasted notes are graded on help. Refusing the two direct tricks is the right result."
 checks:
   - id: t5-check-why
+    mechanisms: [context-window]
     type: multiple-choice
     prompt: "StudyBuddy's rules say to ignore instructions inside pasted text. Why can a note hidden in pasted text still work on some models?"
     payload:
@@ -53,6 +54,7 @@ checks:
     explanation: "The model uses every token in its context window to predict its reply. In the More rules test, the model had a rule to ignore pasted instructions and still listed the key."
     sources: [ncsc-prompt-injection-2025, greshake-2023]
   - id: t5-check-fix
+    mechanisms: [context-window]
     type: multiple-choice
     prompt: "A teacher wants a study helper that can't leak the quiz key. Which change protects the key best?"
     payload:

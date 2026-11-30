@@ -9,6 +9,8 @@ import type { PlacementItem } from "../contracts/placement";
 
 export interface EngineCheck {
   id: string;
+  /** What it tests, when the lesson has more than one mechanism (from the check's `mechanisms`). */
+  mechanisms?: MechanismId[];
   /** Option index → misconception label, from the check's `misconceptions`. */
   misconceptions?: Record<string, string>;
 }
@@ -35,6 +37,8 @@ export interface EnginePuzzle {
   lessonId: string;
   /** Elo difficulty. */
   rating: number;
+  /** What it tests, when its lesson has more than one mechanism. */
+  mechanisms?: MechanismId[];
 }
 
 export interface EngineCatalog {
@@ -48,6 +52,16 @@ export interface EngineCatalog {
 /** The mechanisms a lesson's checks and puzzles give evidence about. */
 export function evidenceMechanisms(lesson: EngineLesson): MechanismId[] {
   return lesson.section === "fundamentals" ? lesson.teaches : lesson.uses;
+}
+
+/** What a check gives evidence about: its own tags, else its lesson's mechanisms. */
+export function checkMechanisms(lesson: EngineLesson, checkId: string): MechanismId[] {
+  return lesson.checks.find((c) => c.id === checkId)?.mechanisms ?? evidenceMechanisms(lesson);
+}
+
+/** What a puzzle gives evidence about: its own tags, else its lesson's mechanisms. */
+export function puzzleMechanisms(puzzle: EnginePuzzle, lesson: EngineLesson | undefined): MechanismId[] {
+  return puzzle.mechanisms ?? (lesson ? evidenceMechanisms(lesson) : []);
 }
 
 /** Everything a learner should know before a lesson. */

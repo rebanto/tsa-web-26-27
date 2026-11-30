@@ -20,7 +20,7 @@
 import type { ProgressEvent, ProfileSetEvent } from "../contracts/events";
 import type { Goal, MechanismId, Section } from "../contracts/vocab";
 import { completedLessons } from "../selectors";
-import { evidenceMechanisms, PATHWAY_INFO, prerequisites, teachers, type EngineCatalog, type EngineLesson } from "./catalog";
+import { evidenceMechanisms, PATHWAY_INFO, puzzleMechanisms, prerequisites, teachers, type EngineCatalog, type EngineLesson } from "./catalog";
 import { BKT, estimate, type Knowledge, type MechanismState } from "./knowledge";
 
 export type StopKind = "lesson" | "practice" | "repair" | "review";
@@ -185,8 +185,9 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
     && ((s.answers >= 2 && s.p < BKT.weak) || (s.misconception !== null && s.p < 0.6)))
     .sort((a, b) => a.p - b.p).slice(0, 3);
   const repairing = new Set(weak.map((s) => s.mechanism));
+  // Unsolved puzzles on an idea; a missed one still counts once when you get it right.
   const puzzlesOn = (m: MechanismId) => catalog.puzzles
-    .filter((z) => !solved.has(z.id) && evidenceMechanisms(byId.get(z.lessonId) ?? { section: "fundamentals", teaches: [], uses: [] } as unknown as EngineLesson).includes(m))
+    .filter((z) => !solved.has(z.id) && puzzleMechanisms(z, byId.get(z.lessonId)).includes(m))
     .sort((a, b) => a.rating - b.rating);
   const practised = [...new Set(stops.filter((s) => s.state === "done").flatMap((s) => evidenceMechanisms(byId.get(s.lessonId)!)))]
     .filter((m) => (knowledge.get(m)?.answers ?? 0) > 0 && p(m) < 0.8 && !repairing.has(m) && puzzlesOn(m).length > 0)
@@ -206,11 +207,11 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
   function insertRepair(state: MechanismState) {
     const m = state.mechanism;
     const teacher = teacherOf.get(m)!;
-    const open = catalog.puzzles.filter((z) => evidenceMechanisms(byId.get(z.lessonId) ?? teacher).includes(m) && !solved.has(z.id)).sort((a, b) => a.rating - b.rating);
+    const open = puzzlesOn(m);
     const reason: Reason = state.misconception
       ? { code: "misconception", text: `Your last answer suggests a common mix-up: “${state.misconception}.” A quick repair before moving on.`, mechanism: m }
       : { code: "repair", text: `${state.right} of ${state.answers} right on ${label(m).toLowerCase()}; the engine's estimate is ${pct(state.p)}. A quick repair before moving on.`, mechanism: m };
-    const stop: PlanStop = { key: `repair:${m}`, kind: "repair", lessonId: teacher.id, mechanism: m, href: open[0] ? `/puzzles/${open[0].id}/` : `${teacher.url}#lesson-steps`, state: "ahead", reason };
+    const stop: PlanStop = { key: `repair:${m}`, kind: "repair", lessonId: teacher.id, mechanism: m, href: open[0] ? `/puzzles/${open[0].id}/` : teacher.url, state: "ahead", reason };
     // Repairs come first: fix it before building on it.
     const firstAhead = stops.findIndex((s) => s.state === "ahead");
     stops.splice(firstAhead >= 0 ? firstAhead : stops.length, 0, stop);
