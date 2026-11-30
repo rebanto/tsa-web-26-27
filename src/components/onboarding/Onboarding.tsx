@@ -134,8 +134,10 @@ export function Onboarding() {
   /** TSA demo: leave the intake for the returning student's account and path. */
   function backToReturning() {
     if (getClientStore().hasOwnWork() && !window.confirm("Switch to the returning student? Your answers here will be replaced.")) return;
-    switchDemo("returning");
-    window.location.assign("/path/");
+    // This page has no seeded week, so /path/ (which does) opens the returning
+    // account from the demo link. Clearing first keeps it from asking twice.
+    switchDemo("new");
+    window.location.assign("/path/?demo=returning");
   }
 
   function toggleGoal(goal: Goal) {
