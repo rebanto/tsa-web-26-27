@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://show-your-work-tsa.vercel.app"><img src="docs/readme/hero.svg" alt="Show Your Work: make AI show its work. Fundamentals, Tools & Techniques, Ethics." width="100%"></a>
+<a href="https://show-your-work-tsa.vercel.app"><img src="docs/readme/hero.png" alt="Show Your Work: Make AI show its work. An AI-literacy course for high school students." width="100%"></a>
 
 **An interactive AI-literacy course for high school students, built for the TSA High School Webmaster event, 2026–27.**
 
