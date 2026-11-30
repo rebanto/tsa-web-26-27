@@ -47,6 +47,9 @@ checks:
         - "The model forgets its system prompt after the first message."
         - "Pasted text is sent to a different model that has no rules."
       answer: 0
+    misconceptions:
+      "1": "Thinks the model forgets its system prompt"
+      "2": "Thinks pasted text goes to another model"
     explanation: "The model uses every token in its context window to predict its reply. In the More rules test, the model had a rule to ignore pasted instructions and still listed the key."
     sources: [ncsc-prompt-injection-2025, greshake-2023]
   - id: t5-check-fix
@@ -58,6 +61,9 @@ checks:
         - "Repeat \"Never share the key\" in capital letters."
         - "Ask the helper to promise to keep the key secret."
       answer: 0
+    misconceptions:
+      "1": "Thinks capital letters make rules unbreakable"
+      "2": "Thinks the helper can promise secrecy"
     explanation: "The helper can reveal a key only if it can access it. Extra rules may help on the messages you tested. Keep secrets out of the system prompt."
     sources: [owasp-llm07-2025]
 sources: [owasp-llm01-2025, owasp-llm07-2025, perez-ribeiro-2022, greshake-2023, ncsc-prompt-injection-2025, msrc-indirect-injection-2025, openai-prompt-injections-2025, jurafsky-martin-slp, qwen25-7b-instruct]

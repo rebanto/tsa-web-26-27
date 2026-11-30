@@ -86,6 +86,26 @@ export const MECHANISMS = [
 export const MechanismId = z.enum(MECHANISMS);
 export type MechanismId = z.infer<typeof MechanismId>;
 
+/**
+ * The learner profile vocabularies (the adaptive engine's intake, /start/).
+ * Pathways reuse the Careers lab interest groups, so a pathway always has
+ * sourced careers and AI + X fields behind it.
+ */
+export const PATHWAYS = ["code", "science", "create", "business", "law", "build", "teach", "undecided"] as const;
+export const Pathway = z.enum(PATHWAYS);
+export type Pathway = z.infer<typeof Pathway>;
+export const GOALS = ["how-it-works", "school", "judge", "careers"] as const;
+export const Goal = z.enum(GOALS);
+export type Goal = z.infer<typeof Goal>;
+export const AI_USE = ["never", "sometimes", "daily"] as const;
+export const AiUse = z.enum(AI_USE);
+export type AiUse = z.infer<typeof AiUse>;
+export const MATH_COMFORT = ["low", "ok", "high"] as const;
+export const MathComfort = z.enum(MATH_COMFORT);
+export type MathComfort = z.infer<typeof MathComfort>;
+export const Grade = z.union([z.literal(9), z.literal(10), z.literal(11), z.literal(12)]);
+export type Grade = z.infer<typeof Grade>;
+
 /** The Five Ethical Lenses, in their teaching order. */
 export const LENSES = [
   "benefits-costs",

@@ -12,6 +12,8 @@ predictChoices:
   - label: "Flatter"
     reply: "Raise the day 6 height and see which end of the line moves up."
 mechanisms: [linear-regression]
+requires: [learning-from-data]
+level: stretch
 takeaway:
   howItWorks: "Least squares fits a line by making the sum of squared prediction errors as small as possible."
   so: "If one measurement seems off, check how much your prediction changes when you fix it."
@@ -41,12 +43,17 @@ checks:
     type: multiple-choice
     prompt: "A line predicts 5 cm and the dot is at 3 cm. What does that dot add to the squared error?"
     payload: { options: ["−2 cm²", "2 cm²", "4 cm²"], answer: 2 }
+    misconceptions:
+      "0": "Thinks squaring keeps the negative sign"
+      "1": "Thinks squared error equals the gap size"
     explanation: "The point is 2 centimeters below the line. Squaring the difference of −2 centimeters gives an error of 4 square centimeters."
     sources: [scikit-learn-ordinary-least-squares]
   - id: f12-check-line-choice
     type: multiple-choice
     prompt: "Three lines on the same data have squared error totals of 7, 10 and 14. Which is best by the least-squares rule?"
     payload: { options: ["The line with 7", "The line with 10", "The line with 14"], answer: 0 }
+    misconceptions:
+      "2": "Thinks a bigger error total fits best"
     explanation: "Least squares picks the line with the smallest total squared error."
     sources: [scikit-learn-ordinary-least-squares]
 sources: [scikit-learn-ordinary-least-squares]

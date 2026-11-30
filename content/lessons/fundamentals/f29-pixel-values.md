@@ -37,6 +37,9 @@ checks:
     payload:
       options: ["7","12","24"]
       answer: 1
+    misconceptions:
+      "0": "Thinks you add width and height"
+      "2": "Thinks each pixel needs two values"
     explanation: "The grid has 4 × 3 = 12 pixels, with one value per pixel."
     sources: [w3c-png-grayscale]
   - id: f29-check-swap
@@ -45,6 +48,9 @@ checks:
     payload:
       options: ["It rises","It falls","It stays the same"]
       answer: 2
+    misconceptions:
+      "0": "Thinks moving pixels changes the average"
+      "1": "Thinks moving pixels changes the average"
     explanation: "The two positions swap values. The sum stays the same."
     sources: [w3c-png-grayscale]
 sources: [w3c-png-grayscale]

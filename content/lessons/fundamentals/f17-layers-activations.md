@@ -14,6 +14,7 @@ predictChoices:
   - label: "No border at all"
     reply: "Pick None and look for where filled dots meet hollow ones."
 mechanisms: [activations]
+requires: [neurons-weights]
 takeaway:
   howItWorks: "Each layer adds up weighted inputs and applies an activation such as ReLU. The activation lets later layers make predictions with a boundary that isn't a straight line."
   so: "Adding layers only changes which boundary shapes the network can learn if the layers use nonlinear activations."
@@ -47,6 +48,9 @@ checks:
         - "−2, 0.5 and 3"
         - "0, 1 and 1"
       answer: 0
+    misconceptions:
+      "1": "Thinks ReLU keeps negative numbers"
+      "2": "Thinks ReLU only outputs 0 or 1"
     explanation: "ReLU replaces negative numbers with 0 and leaves the rest alone. Sigmoid would put all three numbers between 0 and 1."
     sources: [google-mlcc-activation-functions, jurafsky-martin-slp]
   - id: f17-check-linear
@@ -58,6 +62,9 @@ checks:
         - "A curved one, because there are five layers"
         - "Any shape, if each layer is wide enough"
       answer: 0
+    misconceptions:
+      "1": "Thinks more layers always bend the border"
+      "2": "Thinks width alone makes any shape"
     explanation: "Without an activation, each layer only multiplies and adds. Five such layers act like one layer, so None keeps the boundary straight."
     sources: [jurafsky-martin-slp, google-mlcc-activation-functions]
 sources: [jurafsky-martin-slp, google-mlcc-activation-functions, goodfellow-bengio-courville-2016]

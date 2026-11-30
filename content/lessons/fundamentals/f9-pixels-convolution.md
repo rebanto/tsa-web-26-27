@@ -14,6 +14,7 @@ predictChoices:
   - label: "Nowhere: a thin line has no edges"
     reply: "Try the Vertical line drawing and see whether any of the sums change."
 mechanisms: [convolution]
+requires: [pixel-values]
 takeaway:
   howItWorks: "At each position, a filter multiplies pixel values by the matching weights and adds the products. A strong match gives a large positive or negative sum."
   so: "A filter detects the pixel pattern its weights specify. People can set those weights by hand, or the model can learn them."
@@ -55,6 +56,9 @@ checks:
         - "Only at the bar's left and right ends"
         - "Nowhere"
       answer: 2
+    misconceptions:
+      "0": "Thinks the filter marks every edge"
+      "1": "Thinks the filter lights up whole shapes"
     explanation: "The vertical-edge filter subtracts the left column's total from the right column's total. At the middle of the top and bottom edges, the totals match and the difference is 0. The map is positive near the left end and negative near the right end."
     sources: [cs231n-convnets]
   - id: f9-check-numbers
@@ -67,6 +71,10 @@ checks:
         - "One number for the whole photo"
         - "5 numbers, one for each column"
       answer: 0
+    misconceptions:
+      "1": "Thinks a computer sees shapes, not numbers"
+      "2": "Thinks a photo is one number"
+      "3": "Thinks each column gets one number"
     explanation: "Each grayscale pixel has one brightness value. A 5 × 4 grid has 20 values. An RGB image uses three values per pixel, one for each color channel."
     sources: [cs231n-image-classification]
 sources: [cs231n-image-classification, cs231n-convnets, goodfellow-deep-learning-ch9, lecun-1998-gradient, wang-2020-cnn-explainer]

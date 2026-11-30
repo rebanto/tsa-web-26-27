@@ -11,6 +11,7 @@ predictChoices:
   - label: "It changes to Keep"
     reply: "Flip ticket 1 and check which label has the majority."
 mechanisms: [training-labels]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "This model learns a majority label for each color by counting the answers people supplied."
   so: "Check how people assigned the training labels before you trust a prediction."
@@ -36,6 +37,9 @@ checks:
     payload:
       options: ["The color","The ticket number","Keep or Return"]
       answer: 2
+    misconceptions:
+      "0": "Thinks the label is the input"
+      "1": "Thinks the label is the ticket number"
     explanation: "The label is the answer the model is meant to predict. In this demo, the color is the input."
     sources: [google-supervised-learning]
   - id: f26-check-ties
@@ -44,6 +48,8 @@ checks:
     payload:
       options: ["Keep","Return","Blue"]
       answer: 0
+    misconceptions:
+      "1": "Thinks ties go to Return"
     explanation: "The model predicts Return if more than half the orange labels say Return. It predicts Keep when the counts tie."
     sources: [google-supervised-learning]
 sources: [google-supervised-learning]

@@ -12,6 +12,7 @@ predictChoices:
   - label: "No, it will stick with A."
     reply: "Run at 0%, then increase the exploration chance and compare B's pulls."
 mechanisms: [exploration-exploitation]
+requires: [reward-policy]
 takeaway:
   howItWorks: "Epsilon-greedy picks a random action some of the time and otherwise picks the action with the highest observed average reward."
   so: "Try each option enough times to check whether the early leader scored well by chance."
@@ -39,12 +40,18 @@ checks:
     type: multiple-choice
     prompt: "Machine X paid 2 points in 4 pulls. Machine Y paid 3 points in 8 pulls. Which does the agent pick when it uses its current best guess?"
     payload: { options: ["Y, because it paid more points in total.", "Y, because it has more pulls.", "X, because it paid more per pull."], answer: 2 }
+    misconceptions:
+      "0": "Thinks more total points beat a higher average"
+      "1": "Thinks more pulls means a better machine"
     explanation: "X averages 0.5 points per pull. Y averages 0.375 points per pull. The agent picks the higher average."
     sources: [sutton-barto-rl-introduction]
   - id: f42-check-random-pick
     type: multiple-choice
     prompt: "Machine A has the highest observed average. When the agent explores, can it still pick A?"
     payload: { options: ["Yes, the random pick can land on any machine.", "No, only lower averages enter the random draw.", "No, the random draw only uses the machine played least."], answer: 0 }
+    misconceptions:
+      "1": "Thinks exploring never retries the best machine"
+      "2": "Thinks exploring only picks the least played"
     explanation: "When the agent explores, it picks from all machines, including the one with the highest average."
     sources: [sutton-barto-rl-introduction]
 sources: [sutton-barto-rl-introduction]

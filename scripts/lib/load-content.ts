@@ -7,6 +7,7 @@ import { join, relative } from "node:path";
 import matter from "gray-matter";
 import { parse as parseYaml } from "yaml";
 import { RecordedOutput } from "../../src/core/contracts/registry";
+import { PlacementFile } from "../../src/core/contracts/placement";
 import { recordedCatalogErrors } from "../../src/core/recorded-validation";
 import { recordingIntegrityErrors } from "./recording-integrity";
 import { TemperatureScanFile } from "../../src/core/contracts/temperature-scan";
@@ -132,6 +133,31 @@ export function loadContent(root: string): LoadResult {
   for (const mechanism of MECHANISMS) {
     if (!shippedTeachers.has(mechanism)) {
       errors.push(`"${mechanism}" has no shipped Fundamentals lesson that teaches it.`);
+    }
+  }
+  // Placement items (the intake quiz): schema, sources, a shipped teacher, unique ids.
+  const placementFile = join(root, "content/placement.yaml");
+  const placementData = readYaml(placementFile);
+  if (placementData.ok) {
+    const parsed = PlacementFile.safeParse(placementData.data);
+    if (!parsed.success) errors.push(...parsed.error.issues.map((i) => `${rel(placementFile)}: ${i.path.join(".")}: ${i.message}`));
+    else {
+      const sourceIds = new Set(sources.map((s) => s.id));
+      const seen = new Set<string>();
+      for (const item of parsed.data) {
+        if (seen.has(item.id)) errors.push(`${rel(placementFile)}: duplicate placement id "${item.id}".`);
+        seen.add(item.id);
+        if (!shippedTeachers.has(item.mechanism)) errors.push(`${rel(placementFile)}: "${item.id}" tests "${item.mechanism}", which no shipped lesson teaches.`);
+        for (const id of item.sources) if (!sourceIds.has(id)) errors.push(`${rel(placementFile)}: "${item.id}" cites unknown source "${id}".`);
+      }
+    }
+  }
+  // \`requires\` must point at a mechanism some other shipped lesson teaches.
+  for (const { data } of lessons) {
+    for (const m of data.requires) {
+      const teacher = shippedTeachers.get(m);
+      if (!teacher) errors.push(`${data.id}: requires "${m}", which no shipped lesson teaches.`);
+      if (data.mechanisms?.includes(m)) errors.push(`${data.id}: requires "${m}", which it teaches itself.`);
     }
   }
   return { bundle, errors, counts: { lessons: lessons.length, sources: sources.length, terms: glossary.length, recorded } };

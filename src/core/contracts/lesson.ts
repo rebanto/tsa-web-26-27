@@ -110,6 +110,13 @@ export const LessonFrontmatter = z
     mechanisms: z.array(MechanismId).optional(),
     /** Tools and Ethics: mechanism ids this lesson traces back to (`Why it happens ←`). */
     because: z.array(MechanismId).optional(),
+    /**
+     * Mechanisms a learner should know before this lesson (the adaptive
+     * engine's prerequisite graph). Tools and Ethics also depend on `because`.
+     */
+    requires: z.array(MechanismId).default([]),
+    /** `stretch` lessons are math-heavy extras the engine adds only when they fit the learner. */
+    level: z.enum(["core", "stretch"]).default("core"),
     figure: Figure,
     checks: z.array(Check).min(1),
     sources: z.array(Id).default([]),

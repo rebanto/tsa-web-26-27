@@ -18,6 +18,7 @@ takeaway:
   so: "Check how rare the target is and which errors the model makes. Use test examples the model hasn't seen."
   sources: [google-mlcc-accuracy, google-mlcc-thresholds]
 mechanisms: [error-types]
+requires: [learning-from-data]
 because: [learning-from-data]
 figure:
   number: "4.22"
@@ -51,6 +52,9 @@ checks:
         - "A miss: it skips a photo that is your phone"
         - "Both. Either mistake is equally likely to keep you from finding your phone"
       answer: 1
+    misconceptions:
+      "0": "Thinks false alarms are always worse"
+      "2": "Thinks both mistakes always cost the same"
     explanation: "A false alarm costs you one look because you check every flag. A miss means you never see the photo of your phone. As in Tag it, a low cutoff catches more photos and produces more false alarms."
     sources: [google-mlcc-accuracy]
   - id: f11-check-leak
@@ -62,6 +66,9 @@ checks:
         - "Measure accuracy on a test made up only of photos it never saw"
         - "Shuffle the same 100 photos and run the test again"
       answer: 1
+    misconceptions:
+      "0": "Thinks partly new test data is fine"
+      "2": "Thinks rerunning the same photos fixes it"
     explanation: "Training examples make it easier for the model to score well. In Spot the leak, adding 24 training headlines raised the score from 59% to 69%. Keep training examples out of the test to measure performance on new ones."
     sources: [google-mlcc-datasets, sklearn-cross-validation]
 sources: [google-mlcc-thresholds, google-mlcc-accuracy, google-mlcc-datasets, sklearn-cross-validation, sklearn-pitfalls, webis-clickbait-17]

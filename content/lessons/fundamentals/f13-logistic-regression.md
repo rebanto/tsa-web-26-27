@@ -14,6 +14,8 @@ predictChoices:
   - label: "Both raise it by the same amount"
     reply: "Check the score and the percentage for both jumps."
 mechanisms: [logistic-regression]
+requires: [linear-regression]
+level: stretch
 takeaway:
   howItWorks: "Logistic regression uses a sigmoid to turn a linear score into a probability."
   so: "Compare the percentages. Equal changes in score can produce different changes in probability."
@@ -40,12 +42,17 @@ checks:
     type: multiple-choice
     prompt: "A logistic model's score comes out to zero. What probability does its sigmoid return?"
     payload: { options: ["0%", "50%", "100%"], answer: 1 }
+    misconceptions:
+      "0": "Thinks a zero score means zero probability"
     explanation: "A score of 0 gives 50%."
     sources: [google-mlcc-sigmoid]
   - id: f13-check-near-top
     type: multiple-choice
     prompt: "The score is already large and positive. Another small rise will do what to the probability?"
     payload: { options: ["Push it past 100%", "Lower it a little", "Raise it a little"], answer: 2 }
+    misconceptions:
+      "0": "Thinks probability can pass 100%"
+      "1": "Thinks a higher score lowers probability"
     explanation: "The sigmoid gets flatter as the score increases. The probability keeps rising toward 100%."
     sources: [google-mlcc-sigmoid]
 sources: [google-mlcc-sigmoid, google-mlcc-thresholds]

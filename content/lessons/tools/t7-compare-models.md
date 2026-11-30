@@ -31,6 +31,9 @@ checks:
         - A count of how many paragraphs it writes
         - Summaries of handbook sections checked against the originals
       answer: 2
+    misconceptions:
+      "0": "Thinks one benchmark covers every task"
+      "1": "Thinks longer output means better summaries"
     explanation: "Compare the summary with the handbook. The science score covers the benchmark's questions. Paragraph count tells you the length."
     sources: [openai-gpt5-developer-evaluations]
   - id: t7-check-context

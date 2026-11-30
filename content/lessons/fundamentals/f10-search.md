@@ -53,6 +53,9 @@ checks:
         - "BFS and A* with the same estimate"
         - "BFS and greedy best-first"
       answer: 1
+    misconceptions:
+      "0": "Thinks depth-first and greedy always find shortest"
+      "2": "Thinks greedy search guarantees a shortest route"
     explanation: "Breadth-first search visits squares in order of distance from the start. A* adds an estimate that never exceeds the true moves left. Both find a shortest route on this grid. Depth-first and greedy search can take longer routes."
     sources: [berkeley-cs188-uninformed-search, patel-a-star]
   - id: f10-check-estimate
@@ -64,6 +67,9 @@ checks:
         - "It treats the estimate as the exact number of moves to the goal."
         - "It removes walls along the estimated route."
       answer: 0
+    misconceptions:
+      "1": "Thinks the estimate is the exact distance"
+      "2": "Thinks the estimate removes walls"
     explanation: "A* adds the moves taken and the estimated moves left. Both squares take the same number of moves to reach, so A* picks the one with the smaller estimate."
     sources: [berkeley-cs188-informed-search]
 sources: [berkeley-cs188-uninformed-search, berkeley-cs188-informed-search, patel-a-star]

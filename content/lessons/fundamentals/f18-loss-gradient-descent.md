@@ -14,6 +14,8 @@ predictChoices:
   - label: "It gets smaller"
     reply: "Press Take one step a few times and compare each move with the last."
 mechanisms: [loss-landscape]
+requires: [neurons-weights]
+level: stretch
 takeaway:
   howItWorks: "Gradient descent subtracts the learning rate times the current slope from w. The moves get smaller as the curve flattens."
   so: "If the loss has several minima, your starting value can determine which one gradient descent reaches."
@@ -47,6 +49,9 @@ checks:
         - "2.4"
         - "2.1"
       answer: 0
+    misconceptions:
+      "1": "Thinks gradient descent adds the slope"
+      "2": "Thinks a step just adds the learning rate"
     explanation: "The change in w is −0.1 × 4 = −0.4. Subtract 0.4 from 2 to get 1.6."
     sources: [google-mlcc-gradient-descent]
   - id: f18-check-valley
@@ -58,6 +63,9 @@ checks:
         - "The learning rate ran out of steps"
         - "The right valley is really the lowest point"
       answer: 0
+    misconceptions:
+      "1": "Thinks it stops after a set number of steps"
+      "2": "Thinks the valley it reached is lowest"
     explanation: "Gradient descent uses the slope at the current value of w. At either minimum, the slope is 0 and w stops changing. Starting at −0.5 reaches the lower minimum."
     sources: [goodfellow-bengio-courville-2016]
 sources: [google-mlcc-linear-regression-loss, google-mlcc-gradient-descent, goodfellow-bengio-courville-2016]

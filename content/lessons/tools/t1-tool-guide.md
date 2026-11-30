@@ -92,6 +92,9 @@ checks:
         - "ChatGPT with only the topic name"
         - "Use no AI"
       answer: 0
+    misconceptions:
+      "1": "Thinks Wolfram|Alpha handles any subject"
+      "2": "Thinks ChatGPT knows the packet from its topic"
     explanation: "Gemini Notebook can use the packet and link to the passages it used. ChatGPT can't check the packet if you give it only the topic. Wolfram|Alpha is for math."
     sources: [tool-notebooklm-2026]
   - id: t1-check-none
@@ -104,6 +107,9 @@ checks:
         - "Ask an AI search tool to find sample reflections"
         - "Use no AI"
       answer: 2
+    misconceptions:
+      "0": "Thinks drafting with AI is allowed"
+      "1": "Thinks AI search counts as no AI"
     explanation: "The teacher's rule rules out AI drafts and examples found by AI. Read the chapter and write the reflection yourself to show what you noticed."
     sources: [bloomfield-hills-ai-guidance]
   - id: t1-check-algebra
@@ -117,6 +123,10 @@ checks:
         - "Claude"
         - "Gemini Notebook"
       answer: 1
+    misconceptions:
+      "0": "Thinks a search tool solves equations"
+      "2": "Thinks a chatbot calculates like a solver"
+      "3": "Thinks a notebook tool solves equations"
     explanation: "Wolfram|Alpha solves equations with math rules. Compare its result with the value you found by hand. The other tools search or generate text."
     sources: [wolfram-algebra-examples]
 sources:

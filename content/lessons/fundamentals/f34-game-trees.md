@@ -16,6 +16,7 @@ predictChoices:
   - label: "All five"
     reply: "Turn on the scores and check every square."
 mechanisms: [game-search]
+requires: [path-search]
 takeaway:
   howItWorks: "Minimax scores finished games and works backward. Keep the highest score on X's turn and the lowest on O's turn."
   so: "A full search is practical only in small games. Check which replies a game-playing model considered before it picked a move."
@@ -51,6 +52,9 @@ checks:
         - "0"
         - "−1"
       answer: 2
+    misconceptions:
+      "0": "Thinks O picks the best score for X"
+      "1": "Thinks O picks the middle score"
     explanation: "O chooses the reply with the lowest score for X. That gives the position a score of −1."
     sources: [berkeley-cs188-minimax]
   - id: f34-check-draw
@@ -62,6 +66,9 @@ checks:
         - "X can't win even if O makes a mistake"
         - "O will win if X plays there"
       answer: 0
+    misconceptions:
+      "1": "Thinks a draw means X can't win"
+      "2": "Thinks a draw means O wins"
     explanation: "Minimax assumes both sides choose their best moves. X may still win if O makes a mistake."
     sources: [berkeley-cs188-minimax]
 sources: [berkeley-cs188-minimax]

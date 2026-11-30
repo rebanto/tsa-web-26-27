@@ -12,6 +12,7 @@ predictChoices:
   - label: "Working sensors will still pass."
     reply: "Try 2°C and check the rows marked Working."
 mechanisms: [anomaly-detection]
+requires: [error-types]
 takeaway:
   howItWorks: "The detector flags a reading if its distance from the baseline average meets or exceeds the cutoff."
   so: "Check how many faults you miss and how many false alarms you can handle before you choose a cutoff."
@@ -38,12 +39,17 @@ checks:
     type: multiple-choice
     prompt: "A sensor reads 16°C, the baseline is 20°C, and the cutoff is 4°C. What does the detector do?"
     payload: { options: ["Flags it because the gap meets the cutoff.", "Lets it pass because the gap equals the cutoff.", "Lets it pass because the reading is below average."], answer: 0 }
+    misconceptions:
+      "1": "Thinks equal to the cutoff passes"
+      "2": "Thinks readings below average pass"
     explanation: "The reading is 4°C below average, so its distance from the baseline is 4°C. The detector flags a distance equal to the cutoff."
     sources: [chandola-anomaly-survey]
   - id: f40-check-missed-fault
     type: multiple-choice
     prompt: "A faulty sensor has a gap of 1°C and passes a detector with a 3°C cutoff. What kind of result is that?"
     payload: { options: ["A false alarm", "A missed fault", "A correctly flagged fault"], answer: 1 }
+    misconceptions:
+      "0": "Thinks a missed fault is a false alarm"
     explanation: "The test notes identify a fault, but the detector lets the reading pass. That's a missed fault."
     sources: [chandola-anomaly-survey]
 sources: [chandola-anomaly-survey]

@@ -12,6 +12,7 @@ predictChoices:
   - label: "Some species will mix"
     reply: "Reveal the species after both runs. Look for a row with more than one species."
 mechanisms: [k-means]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "K-means puts each point in the group with the nearest center. It moves each center to the group's mean and repeats."
   so: "Before naming a cluster, check what you measured and which examples are in it."
@@ -46,6 +47,9 @@ checks:
         - "7, the average of the three measurements"
         - "12, the largest measurement"
       answer: 1
+    misconceptions:
+      "0": "Thinks the center moves to the middle value"
+      "2": "Thinks the center moves to the largest value"
     explanation: "Update adds 3 + 6 + 12 and divides by 3. The mean is 7."
     sources: [scikit-learn-k-means]
   - id: f6-check-cluster-label
@@ -57,6 +61,9 @@ checks:
         - "They have exactly the same bill and flipper lengths, because a group shares one measurement."
         - "Both are nearest the same center, but their species could still differ."
       answer: 2
+    misconceptions:
+      "0": "Thinks each group matches one species"
+      "1": "Thinks grouped points have identical measurements"
     explanation: "K-means groups penguins by which center is nearest. It doesn't use species labels. The agreement table uses the dataset's species column to show that some groups contain more than one species."
     sources: [scikit-learn-k-means, palmer-penguins-data]
 sources: [palmer-penguins-data, palmer-penguins-release, gorman-penguin-study, scikit-learn-k-means, scikit-learn-standard-scaler, google-cluster-evaluation]

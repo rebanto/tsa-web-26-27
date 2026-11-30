@@ -14,6 +14,7 @@ predictChoices:
   - label: "It goes up"
     reply: "Pick Add one ! and compare the scores."
 mechanisms: [robustness]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "Changing how an input is written can change its measurements. The model may then predict something different even if the meaning stays the same."
   so: "Test the model on changes you expect in use. Count each kind of error as well as the overall score."
@@ -47,6 +48,9 @@ checks:
         - "The headlines changed meaning"
         - "The filter was retrained on the new headlines"
       answer: 0
+    misconceptions:
+      "1": "Thinks the headlines changed meaning"
+      "2": "Thinks the filter retrained itself"
     explanation: "The filter counts only ALL-CAPS words and exclamation marks. An extra mark can put a normal headline above the cutoff without changing its meaning."
     sources: []
   - id: f38-check-night
@@ -58,6 +62,9 @@ checks:
         - "Trust the daytime score"
         - "Test it again on the same daytime photos"
       answer: 0
+    misconceptions:
+      "1": "Thinks a daytime score covers night photos"
+      "2": "Thinks retesting daytime photos covers night"
     explanation: "The daytime score covers daytime photos only. Test labeled night photos to measure how the app handles darker inputs."
     sources: [hendrycks-dietterich-2019, google-mlcc-monitoring]
 sources: [hendrycks-dietterich-2019, google-mlcc-monitoring]

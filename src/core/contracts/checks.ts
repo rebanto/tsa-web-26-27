@@ -58,6 +58,11 @@ const CheckBase = z.strictObject({
   payload: z.unknown(),
   /** Why the answer is what it is (factual) or what to weigh (ethics). Human-written. */
   explanation: z.string().min(1),
+  /**
+   * Wrong options that reveal a known misconception, keyed by option index
+   * (multiple-choice) and labeled in plain words. The engine names it when picked.
+   */
+  misconceptions: z.record(z.string().regex(/^\d+$/), z.string().min(1)).optional(),
   sources: z.array(Id).default([]),
   /** Set when a recorded model output is part of the check. Both or neither. */
   model: z.string().optional(),

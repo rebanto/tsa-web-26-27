@@ -12,6 +12,7 @@ predictChoices:
   - label: "Change to Quiet"
     reply: "Find which example shares the final group with 15:00 after the second split."
 mechanisms: [decision-trees]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "A decision tree learns questions that group examples with similar labels. It predicts the most common label in the final group."
   so: "Follow the questions and check how many examples support the answer at the end."
@@ -45,6 +46,9 @@ checks:
     type: multiple-choice
     prompt: "A visitor follows the tree to a final group with three Quiet records and one Busy record. What does the tree predict?"
     payload: { options: ["Quiet", "Busy", "It must split again"], answer: 0 }
+    misconceptions:
+      "1": "Thinks the tree predicts the rarer label"
+      "2": "Thinks a mixed group must split again"
     explanation: "The tree uses the most common label in the final group. There are three Quiet labels and one Busy label."
     sources: [scikit-learn-tree-splits]
 sources: [scikit-learn-tree-splits]

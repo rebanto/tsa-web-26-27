@@ -1,0 +1,247 @@
+/**
+ * The planner: your path through the course, rebuilt after every answer.
+ *
+ * Inputs are the course catalog, your intake answers and the knowledge
+ * estimates (./knowledge.ts). Output is an ordered list of stops, each with
+ * the reason it is where it is. Pure and deterministic: the same history
+ * always gives the same path, so a replay can show exactly when it changed.
+ *
+ * How the order is built:
+ * 1. Finished lessons come first, in the order you finished them.
+ * 2. Every remaining lesson gets a priority from your goals and pathway.
+ * 3. Take the highest-priority lesson. Before it, schedule any lesson that
+ *    teaches something it needs and you haven't shown yet (just in time).
+ * 4. Lessons whose every mechanism you've already shown (P(L) ≥ 0.95) are
+ *    placed out: still on the path, marked skipped, never required.
+ * 5. Repairs go right before the next lesson that needs a weak mechanism;
+ *    one review of the longest-unseen mastered mechanism goes after the next
+ *    lesson; practice follows a finished lesson you haven't shown yet.
+ */
+import type { ProgressEvent, ProfileSetEvent } from "../contracts/events";
+import type { Goal, MechanismId, Section } from "../contracts/vocab";
+import { completedLessons } from "../selectors";
+import { evidenceMechanisms, PATHWAY_INFO, prerequisites, teachers, type EngineCatalog, type EngineLesson } from "./catalog";
+import { BKT, estimate, type Knowledge, type MechanismState } from "./knowledge";
+
+export type StopKind = "lesson" | "practice" | "repair" | "review";
+export type StopState = "done" | "next" | "ahead" | "placed-out";
+
+export type ReasonCode =
+  | "done" | "course-order" | "goal" | "pathway" | "first-case" | "prerequisite"
+  | "placed-out" | "stretch" | "repair" | "misconception" | "review" | "practice";
+
+export interface Reason {
+  code: ReasonCode;
+  /** One plain sentence. */
+  text: string;
+  mechanism?: MechanismId;
+}
+
+export interface PlanStop {
+  /** Stable across re-plans: `lesson:<id>`, `practice:<id>`, `repair:<mechanism>`, `review:<mechanism>`. */
+  key: string;
+  kind: StopKind;
+  lessonId: string;
+  mechanism?: MechanismId;
+  href: string;
+  state: StopState;
+  reason: Reason;
+}
+
+export interface Plan {
+  stops: PlanStop[];
+  next: PlanStop | undefined;
+  /** Stretch lessons left off the path, with why. */
+  extras: { lessonId: string; reason: Reason }[];
+  stretch: boolean;
+  lessons: { done: number; placedOut: number; total: number };
+}
+
+const SECTION_RANK: Record<Section, number> = { fundamentals: 0, tools: 1, ethics: 2 };
+const GOAL_WEIGHT: Record<Goal, Partial<Record<Section, number>>> = {
+  "how-it-works": { fundamentals: 3 },
+  school: { tools: 3 },
+  judge: { ethics: 3 },
+  careers: { tools: 1, ethics: 1 },
+};
+const GOAL_TEXT: Record<Goal, string> = {
+  "how-it-works": "You want to know how AI works",
+  school: "You want to use AI well at school",
+  judge: "You want to judge what AI changes for people",
+  careers: "You're thinking about careers",
+};
+/** Reviews come back after this long without seeing a mastered mechanism. */
+export const REVIEW_AFTER = 2 * 86_400_000;
+
+export interface PlanInput {
+  catalog: EngineCatalog;
+  events: readonly ProgressEvent[];
+  knowledge: Knowledge;
+  profile: ProfileSetEvent | null;
+  /** The time the plan is for. The latest event's time, so replays are deterministic. */
+  now: number;
+}
+
+/** Whether stretch lessons belong on this learner's path. */
+export function stretchFits(profile: ProfileSetEvent | null, knowledge: Knowledge, events: readonly ProgressEvent[]): Reason | null {
+  if (profile && profile.grade >= 11 && profile.math !== "low") return { code: "stretch", text: `Added because you're in grade ${profile.grade} and comfortable with math.` };
+  if (profile?.math === "high") return { code: "stretch", text: "Added because you said math comes easily." };
+  const mastered = [...knowledge.values()].filter((s) => s.p >= BKT.mastered).length;
+  if (mastered >= 4) return { code: "stretch", text: `Unlocked: you've shown ${mastered} mechanisms already.` };
+  const rated = events.filter((e) => e.type === "puzzle.attempted" && e.rated);
+  const rating = rated.at(-1)?.type === "puzzle.attempted" ? (rated.at(-1) as { ratingAfter: number }).ratingAfter : 1000;
+  if (rating >= 1150) return { code: "stretch", text: `Unlocked: your puzzle rating reached ${rating}.` };
+  return null;
+}
+
+const pct = (p: number) => `${Math.round(p * 100)}%`;
+
+export function plan({ catalog, events, knowledge, profile, now }: PlanInput): Plan {
+  const done = completedLessons(events);
+  const label = (m: MechanismId) => catalog.labels[m] ?? m;
+  const teacherOf = teachers(catalog);
+  const byId = new Map(catalog.lessons.map((l) => [l.id, l]));
+  const p = (m: MechanismId) => estimate(knowledge, m, profile);
+  const shown = (m: MechanismId) => p(m) >= BKT.mastered;
+
+  const stretchReason = stretchFits(profile, knowledge, events);
+  const extras: Plan["extras"] = [];
+  const onPath = catalog.lessons.filter((lesson) => {
+    if (lesson.level === "core" || done.has(lesson.id) || stretchReason) return true;
+    extras.push({ lessonId: lesson.id, reason: { code: "stretch", text: "An optional math-heavy extra. It joins your path if you show the basics quickly." } });
+    return false;
+  });
+  const onPathIds = new Set(onPath.map((l) => l.id));
+
+  // Priority from goals and pathway; ties keep course order.
+  const pathway = profile ? PATHWAY_INFO[profile.pathway] : PATHWAY_INFO.undecided;
+  const courseRank = (l: EngineLesson) => SECTION_RANK[l.section] * 1000 + l.order;
+  function priority(lesson: EngineLesson): { score: number; reason: Reason } {
+    let score = 0;
+    let reason: Reason = { code: "course-order", text: "Next in the course." };
+    if (!profile) return { score: -courseRank(lesson) / 1e4, reason };
+    const defaults: Record<Section, number> = { fundamentals: 2, tools: 1, ethics: 0 };
+    score += defaults[lesson.section];
+    let best = 0;
+    for (const goal of profile.goals) {
+      const w = GOAL_WEIGHT[goal][lesson.section] ?? 0;
+      score += w;
+      if (w > best) { best = w; reason = { code: "goal", text: `${GOAL_TEXT[goal]}.` }; }
+    }
+    if (pathway.lessons.includes(lesson.id)) {
+      score += profile.goals.includes("careers") ? 3 : 2;
+      reason = { code: "pathway", text: `Its examples come from ${pathway.label.toLowerCase()}, your pathway.` };
+    }
+    if (pathway.firstCase === lesson.id) {
+      score += 2.5;
+      reason = { code: "first-case", text: `The Ethics case closest to ${pathway.label.toLowerCase()}.` };
+    }
+    return { score: score - courseRank(lesson) / 1e4, reason };
+  }
+
+  const stops: PlanStop[] = [];
+  const scheduled = new Set<string>();
+  const lessonStop = (lesson: EngineLesson, reason: Reason): PlanStop => ({
+    key: `lesson:${lesson.id}`, kind: "lesson", lessonId: lesson.id, href: lesson.url, state: "ahead", reason,
+  });
+
+  // 1. Finished lessons, in the order finished.
+  for (const event of events) {
+    if (event.type !== "lesson.completed" || scheduled.has(event.lessonId)) continue;
+    const lesson = byId.get(event.lessonId);
+    if (!lesson) continue;
+    scheduled.add(lesson.id);
+    stops.push({ ...lessonStop(lesson, { code: "done", text: "Finished." }), state: "done" });
+  }
+
+  // A mechanism is covered once a scheduled lesson teaches it, or you've shown it.
+  const covered = (m: MechanismId) => shown(m) || !teacherOf.has(m) || !onPathIds.has(teacherOf.get(m)!.id)
+    || [...scheduled].some((id) => byId.get(id)?.teaches.includes(m));
+
+  function schedule(lesson: EngineLesson, reason: Reason, depth = 0) {
+    if (scheduled.has(lesson.id) || depth > 12) return;
+    scheduled.add(lesson.id);
+    for (const m of prerequisites(lesson)) {
+      if (covered(m)) continue;
+      const teacher = teacherOf.get(m)!;
+      schedule(teacher, { code: "prerequisite", text: `Comes before ${lesson.title}, which uses ${label(m).toLowerCase()}.`, mechanism: m }, depth + 1);
+    }
+    const placedOut = lesson.section === "fundamentals" && lesson.teaches.length > 0 && lesson.teaches.every(shown);
+    stops.push(placedOut
+      ? { ...lessonStop(lesson, { code: "placed-out", text: `Skipped: you've already shown ${lesson.teaches.map((m) => `${label(m).toLowerCase()} (${pct(p(m))})`).join(" and ")}.` }), state: "placed-out" }
+      : lessonStop(lesson, reason));
+  }
+
+  const remaining = onPath.filter((l) => !scheduled.has(l.id)).map((l) => ({ lesson: l, ...priority(l) }))
+    .sort((a, b) => b.score - a.score);
+  for (const { lesson, reason } of remaining) schedule(lesson, lesson.level === "stretch" && stretchReason ? stretchReason : reason);
+
+  // 5a. Practice after finished lessons you haven't shown yet.
+  const solved = new Set(events.flatMap((e) => (e.type === "puzzle.attempted" && e.correct ? [e.puzzleId] : [])));
+  const puzzlesFor = (lessonId: string) => catalog.puzzles.filter((z) => z.lessonId === lessonId).sort((a, b) => a.rating - b.rating);
+  for (let i = stops.length - 1; i >= 0; i--) {
+    const stop = stops[i]!;
+    if (stop.state !== "done") continue;
+    const lesson = byId.get(stop.lessonId)!;
+    const weakest = evidenceMechanisms(lesson).filter((m) => p(m) < 0.8).sort((a, b) => p(a) - p(b))[0];
+    const open = puzzlesFor(lesson.id).filter((z) => !solved.has(z.id));
+    if (!weakest || !open.length) continue;
+    stops.splice(i + 1, 0, {
+      key: `practice:${lesson.id}`, kind: "practice", lessonId: lesson.id, mechanism: weakest, href: `/puzzles/${open[0]!.id}/`, state: "ahead",
+      reason: { code: "practice", text: `Practice: the engine puts ${label(weakest).toLowerCase()} at ${pct(p(weakest))}. A puzzle or two will show it.`, mechanism: weakest },
+    });
+  }
+
+  // 5b. Repairs before the next lesson that needs a weak mechanism.
+  const states = [...knowledge.values()];
+  const weak = states.filter((s) => s.answers >= 1 && teacherOf.has(s.mechanism)
+    && ((s.answers >= 2 && s.p < BKT.weak) || (s.misconception !== null && s.p < 0.6)))
+    .sort((a, b) => a.p - b.p).slice(0, 3);
+  for (const state of weak) insertRepair(state);
+  function insertRepair(state: MechanismState) {
+    const m = state.mechanism;
+    const teacher = teacherOf.get(m)!;
+    const open = catalog.puzzles.filter((z) => evidenceMechanisms(byId.get(z.lessonId) ?? teacher).includes(m) && !solved.has(z.id)).sort((a, b) => a.rating - b.rating);
+    const reason: Reason = state.misconception
+      ? { code: "misconception", text: `Your last answer suggests a common mix-up: “${state.misconception}.” A quick repair before moving on.`, mechanism: m }
+      : { code: "repair", text: `${state.right} of ${state.answers} right on ${label(m).toLowerCase()}; the engine's estimate is ${pct(state.p)}. A quick repair before moving on.`, mechanism: m };
+    const stop: PlanStop = { key: `repair:${m}`, kind: "repair", lessonId: teacher.id, mechanism: m, href: open[0] ? `/puzzles/${open[0].id}/` : `${teacher.url}#lesson-steps`, state: "ahead", reason };
+    const needs = stops.findIndex((s) => s.state === "ahead" && s.kind === "lesson" && (() => {
+      const l = byId.get(s.lessonId)!;
+      return prerequisites(l).includes(m) || evidenceMechanisms(l).includes(m);
+    })());
+    const firstAhead = stops.findIndex((s) => s.state === "ahead");
+    const at = needs >= 0 ? needs : firstAhead >= 0 ? firstAhead : stops.length;
+    stops.splice(at, 0, stop);
+  }
+
+  // 5c. One review of a mastered mechanism you haven't seen in a while, after the next lesson.
+  const due = states.filter((s) => s.p >= BKT.mastered && s.lastAt !== null && now - s.lastAt >= REVIEW_AFTER && teacherOf.has(s.mechanism))
+    .sort((a, b) => (a.lastAt ?? 0) - (b.lastAt ?? 0))[0];
+  if (due) {
+    const teacher = teacherOf.get(due.mechanism)!;
+    const days = Math.floor((now - (due.lastAt ?? now)) / 86_400_000);
+    const open = puzzlesFor(teacher.id).filter((z) => !solved.has(z.id));
+    const firstAhead = stops.findIndex((s) => s.state === "ahead" && s.kind === "lesson");
+    stops.splice(firstAhead >= 0 ? firstAhead + 1 : stops.length, 0, {
+      key: `review:${due.mechanism}`, kind: "review", lessonId: teacher.id, mechanism: due.mechanism,
+      href: open[0] ? `/puzzles/${open[0].id}/` : teacher.url, state: "ahead",
+      reason: { code: "review", text: `Review: you showed ${label(due.mechanism).toLowerCase()}, ${days} days ago. One quick puzzle keeps it fresh.`, mechanism: due.mechanism },
+    });
+  }
+
+  const next = stops.find((s) => s.state === "ahead");
+  if (next) next.state = "next";
+  const lessonStops = stops.filter((s) => s.kind === "lesson");
+  return {
+    stops,
+    next,
+    extras,
+    stretch: stretchReason !== null,
+    lessons: {
+      done: lessonStops.filter((s) => s.state === "done").length,
+      placedOut: lessonStops.filter((s) => s.state === "placed-out").length,
+      total: lessonStops.length,
+    },
+  };
+}

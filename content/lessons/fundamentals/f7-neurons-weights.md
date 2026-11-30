@@ -13,6 +13,7 @@ predictChoices:
   - label: "Stay about where it is"
     reply: "Press Reset, set the rate to 20 and run 20 steps. Does the line move at all?"
 mechanisms: [neurons-weights]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "The neuron multiplies each input by a weight and adds a bias to the sum. A sigmoid turns that result into a number between 0 and 1. Gradient descent adjusts the weights and bias to reduce the loss."
   so: "Lower loss doesn't always mean more correct answers. Check the measure you care about."
@@ -52,6 +53,9 @@ checks:
         - "It goes down, because w₂ × x₂ changes from 0 to −2."
         - "It stays the same, because only x₁ is positive."
       answer: 1
+    misconceptions:
+      "0": "Thinks a bigger weight always raises output"
+      "2": "Thinks only positive inputs matter"
     explanation: "Each weight multiplies its own input. Here x₂ is negative, so raising w₂ lowers the weighted sum. The sigmoid gives a lower output for a lower sum. With a positive x₂, raising w₂ would raise the output."
     sources: [cs231n-neural-networks-1]
   - id: f7-check-rate
@@ -63,6 +67,8 @@ checks:
         - "The neuron already found the lowest loss, and the jumps are rounding errors."
         - "Each step goes so far that it jumps past the low point and often lands higher. A smaller rate fixes it."
       answer: 2
+    misconceptions:
+      "1": "Thinks loss jumps are just rounding errors"
     explanation: "The slope tells you which direction reduces loss for a small step. The learning rate sets the step size. With rate 20, the step is too large and the loss rises. The data and the minimum possible loss stay the same."
     sources: [cs231n-optimization-1, goodfellow-bengio-courville-2016]
 sources: [cs231n-neural-networks-1, cs231n-optimization-1, goodfellow-bengio-courville-2016, rosenblatt-1958, minsky-papert-1969, rumelhart-hinton-williams-1986]

@@ -12,6 +12,7 @@ predictChoices:
   - label: "Adventure wins"
     reply: "Change the number of neighbors to three and see which labels join the vote."
 mechanisms: [nearest-neighbors]
+requires: [learning-from-data]
 takeaway:
   howItWorks: "Nearest neighbors ranks labeled examples by distance and predicts the most common label among the closest ones."
   so: "Check whether the distance measure fits what you want the model to predict."
@@ -44,6 +45,9 @@ checks:
     type: multiple-choice
     prompt: "The five closest examples in order vote A, B, B, A, B. Which label wins with five neighbors?"
     payload: { options: ["A, because it comes first", "B, because it has three votes", "A and B tie"], answer: 1 }
+    misconceptions:
+      "0": "Thinks the first neighbor wins"
+      "2": "Thinks five neighbors can tie"
     explanation: "Each of the five nearest examples counts once. Three have label B and two have label A."
     sources: [scikit-learn-neighbors-vote]
 sources: [scikit-learn-neighbors-vote]

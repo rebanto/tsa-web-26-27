@@ -1,0 +1,114 @@
+/**
+ * The engine over time: replay the history event by event, re-plan after
+ * each one, and write down every change with its evidence. This feeds the
+ * "Why did my path change?" feed, the estimate chart and the replay scrubber.
+ */
+import type { ProgressEvent } from "../contracts/events";
+import type { MechanismId } from "../contracts/vocab";
+import type { EngineCatalog } from "./catalog";
+import { Tracer, type Observation } from "./knowledge";
+import { plan, type Plan, type PlanStop } from "./planner";
+
+export type ChangeKind = "profile" | "added" | "removed" | "placed-out" | "moved-up" | "stretch";
+
+export interface Change {
+  at: number;
+  /** Index of the event that caused it. */
+  event: number;
+  kind: ChangeKind;
+  text: string;
+  stopKey?: string;
+  mechanism?: MechanismId;
+  /** The answers behind it (estimate before → after). */
+  evidence: { mechanism: MechanismId; before: number; after: number; correct: boolean; source: Observation["source"] }[];
+}
+
+export interface Frame {
+  event: number;
+  at: number;
+  plan: Plan;
+}
+
+export interface Timeline {
+  changes: Change[];
+  /** The plan after each event that changed something, plus the first and last. */
+  frames: Frame[];
+  tracer: Tracer;
+  final: Plan;
+}
+
+/** Events that can't change the plan don't cost a re-plan. */
+const QUIET = new Set<ProgressEvent["type"]>(["badge.earned"]);
+
+function ahead(plan: Plan): PlanStop[] {
+  return plan.stops.filter((s) => s.state === "ahead" || s.state === "next");
+}
+
+function describe(stop: PlanStop, catalog: EngineCatalog): string {
+  const lesson = catalog.lessons.find((l) => l.id === stop.lessonId);
+  const name = stop.mechanism ? (catalog.labels[stop.mechanism] ?? stop.mechanism).toLowerCase() : "";
+  switch (stop.kind) {
+    case "repair": return `a repair stop on ${name}`;
+    case "review": return `a review of ${name}`;
+    case "practice": return `practice after ${lesson?.title ?? stop.lessonId}`;
+    default: return lesson?.title ?? stop.lessonId;
+  }
+}
+
+export function diffPlans(before: Plan, after: Plan, catalog: EngineCatalog): Omit<Change, "at" | "event" | "evidence">[] {
+  const out: Omit<Change, "at" | "event" | "evidence">[] = [];
+  const was = new Map(before.stops.map((s) => [s.key, s]));
+  const now = new Map(after.stops.map((s) => [s.key, s]));
+  if (!before.stretch && after.stretch) {
+    const reason = after.stops.find((s) => catalog.lessons.find((l) => l.id === s.lessonId)?.level === "stretch" && s.state !== "done")?.reason.text;
+    out.push({ kind: "stretch", text: `Math-heavy extras joined your path. ${reason ?? ""}`.trim() });
+  }
+  for (const stop of ahead(after)) {
+    const old = was.get(stop.key);
+    if (!old && stop.kind !== "lesson") out.push({ kind: "added", text: `Added ${describe(stop, catalog)}. ${stop.reason.text}`, stopKey: stop.key, mechanism: stop.mechanism });
+  }
+  for (const stop of after.stops) {
+    const old = was.get(stop.key);
+    if (stop.state === "placed-out" && old && old.state !== "placed-out") {
+      out.push({ kind: "placed-out", text: `${describe(stop, catalog)}: ${stop.reason.text}`, stopKey: stop.key });
+    }
+  }
+  for (const stop of ahead(before)) {
+    if (now.has(stop.key) || stop.kind === "lesson") continue;
+    const text = stop.kind === "repair" ? `Removed ${describe(stop, catalog)}: your answers since show it.`
+      : stop.kind === "review" ? `Done reviewing ${(catalog.labels[stop.mechanism!] ?? stop.mechanism!).toLowerCase()}.`
+        : `Removed ${describe(stop, catalog)}: you've shown it.`;
+    out.push({ kind: "removed", text, stopKey: stop.key, mechanism: stop.mechanism });
+  }
+  // Big jumps forward (a lesson moved up 3+ places) are worth a line.
+  const posBefore = new Map(ahead(before).filter((s) => s.kind === "lesson").map((s, i) => [s.key, i]));
+  ahead(after).filter((s) => s.kind === "lesson").forEach((stop, i) => {
+    const old = posBefore.get(stop.key);
+    if (old !== undefined && old - i >= 3) out.push({ kind: "moved-up", text: `Moved ${describe(stop, catalog)} up ${old - i} places. ${stop.reason.text}`, stopKey: stop.key });
+  });
+  return out;
+}
+
+export function timeline(catalog: EngineCatalog, events: readonly ProgressEvent[]): Timeline {
+  const tracer = new Tracer(catalog);
+  const changes: Change[] = [];
+  const frames: Frame[] = [];
+  const make = (index: number, at: number) => plan({ catalog, events: events.slice(0, index + 1), knowledge: tracer.knowledge, profile: tracer.currentProfile(), now: at });
+  let current = plan({ catalog, events: [], knowledge: tracer.knowledge, profile: null, now: events[0]?.at ?? 0 });
+  frames.push({ event: -1, at: events[0]?.at ?? 0, plan: current });
+
+  events.forEach((event, index) => {
+    const observations = tracer.push(event);
+    if (QUIET.has(event.type)) return;
+    const next = make(index, event.at);
+    const evidence = observations.map((o) => ({ mechanism: o.mechanism, before: o.before, after: o.after, correct: o.correct, source: o.source }));
+    if (event.type === "profile.set") {
+      changes.push({ at: event.at, event: index, kind: "profile", evidence: [], text: "Built your path from your answers about you." });
+    }
+    const diff = diffPlans(current, next, catalog);
+    for (const change of diff) changes.push({ ...change, at: event.at, event: index, evidence: evidence.filter((e) => !change.mechanism || e.mechanism === change.mechanism) });
+    if (diff.length || event.type === "profile.set" || observations.length) frames.push({ event: index, at: event.at, plan: next });
+    current = next;
+  });
+  return { changes, frames, tracer, final: current };
+}

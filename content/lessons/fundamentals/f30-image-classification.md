@@ -12,6 +12,7 @@ predictChoices:
   - label: "It could get 7"
     reply: "Try 1 pixel right and compare the winner with the actual label."
 mechanisms: [image-distance]
+requires: [pixel-values]
 takeaway:
   howItWorks: "This classifier compares the input with one average image per class and picks the closest."
   so: "Test centered examples and images where the object is out of position."
@@ -39,6 +40,8 @@ checks:
     payload:
       options: ["1","7","Tie"]
       answer: 1
+    misconceptions:
+      "0": "Thinks the larger distance wins"
     explanation: "The average image for 7 has the smaller distance, so the classifier picks 7."
     sources: [sklearn-nearest-centroid]
   - id: f30-check-moving
@@ -47,6 +50,9 @@ checks:
     payload:
       options: ["The slide changes its true label","The average drawings slide too","The same white pixels are compared with different positions in the averages"]
       answer: 2
+    misconceptions:
+      "0": "Thinks sliding changes the true label"
+      "1": "Thinks the average drawings slide too"
     explanation: "The classifier compares pixels at the same grid positions. Moving the drawing changes which pixels match."
     sources: [sklearn-nearest-centroid]
 sources: [cs231n-image-classification, sklearn-nearest-centroid]

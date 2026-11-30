@@ -14,6 +14,8 @@ predictChoices:
   - label: "Exactly 0"
     reply: "Switch to Backward, then run the nudge test on x₁ → B."
 mechanisms: [backpropagation]
+requires: [loss-landscape, activations]
+level: stretch
 takeaway:
   howItWorks: "Backpropagation starts with the error at the output and works backward one layer at a time. It multiplies slopes using the chain rule to get the slope for each weight in one pass."
   so: "When a ReLU neuron is off for an example, the error from that example doesn't change its input weights."
@@ -49,6 +51,9 @@ checks:
         - "−0.25"
         - "1.5"
       answer: 0
+    misconceptions:
+      "1": "Thinks you divide by the input"
+      "2": "Thinks you add the error and input"
     explanation: "Multiply the error signal by the input to find the slope for the weight. Here −0.5 × 2 = −1, so gradient descent would raise the weight."
     sources: [jurafsky-martin-slp]
   - id: f20-check-why-back
@@ -60,6 +65,9 @@ checks:
         - "Only the output layer has weights to change"
         - "The slopes near the input are always 0"
       answer: 0
+    misconceptions:
+      "1": "Thinks only the output layer has weights"
+      "2": "Thinks slopes near the input are zero"
     explanation: "Multiply the output's error signal by the connecting weight and the hidden neuron's ReLU slope. Backpropagation computes this signal once and reuses it for the weights entering the neuron."
     sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016]
 sources: [jurafsky-martin-slp, goodfellow-bengio-courville-2016, google-mlcc-backpropagation]

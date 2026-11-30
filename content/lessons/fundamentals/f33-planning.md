@@ -16,6 +16,7 @@ predictChoices:
   - label: "5 moves"
     reply: "Build it, then see how few moves the planner needs."
 mechanisms: [planning]
+requires: [path-search]
 takeaway:
   howItWorks: "A planner represents a state as facts. An action lists the facts it requires and which facts it adds or removes. The planner searches until it finds a state where all the goal facts are true."
   so: "Check whether the actions match what can happen. A search that checks shorter plans first finds a plan with the fewest steps."
@@ -53,6 +54,9 @@ checks:
         - "B must already be on the table"
         - "B becomes clear after the move"
       answer: 0
+    misconceptions:
+      "1": "Thinks Needs means already on the table"
+      "2": "Thinks Needs lists what happens after"
     explanation: "The facts listed under Needs must be true before the action. \"B is clear\" means no block sits on B."
     sources: [fikes-nilsson-1971]
   - id: f33-check-effects
@@ -64,6 +68,9 @@ checks:
         - "A is clear"
         - "A on C"
       answer: 0
+    misconceptions:
+      "1": "Thinks the moved block stops being clear"
+      "2": "Thinks the new fact stops being true"
     explanation: "A now sits on C, so C is no longer clear. The action removes \"A on table\" and adds \"A on C\". A stays clear."
     sources: [fikes-nilsson-1971]
 sources: [fikes-nilsson-1971]

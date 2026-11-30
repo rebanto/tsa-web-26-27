@@ -39,6 +39,9 @@ checks:
         - The request adds context for predicting the next tokens.
         - A longer prompt makes the model verify every claim.
       answer: 1
+    misconceptions:
+      "0": "Thinks prompts change the model's training"
+      "2": "Thinks longer prompts make the model verify"
     explanation: "The model's training stays the same. Asking for a substitution check makes it more likely to write one. Check the substitution yourself."
     sources: [transformers-text-generation-4573]
   - id: t2-check-recall
@@ -50,6 +53,9 @@ checks:
         - Subtract 7 from the right side only.
         - Subtract 7 from both sides.
       answer: 2
+    misconceptions:
+      "0": "Thinks changing one side keeps balance"
+      "1": "Thinks changing one side keeps balance"
     explanation: "Subtract 7 from both sides to get 4x = 16. Subtracting from only one side changes the equation."
     sources: [openstax-elementary-algebra-2e]
 sources: [openstax-elementary-algebra-2e, qwen25-7b-instruct, transformers-text-generation-4573, unesco-student-ai-framework-2024]

@@ -26,6 +26,9 @@ checks:
         - An experimentally measured structure of the same protein
         - A poll of which prediction looks more familiar
       answer: 1
+    misconceptions:
+      "0": "Thinks a detailed picture proves accuracy"
+      "2": "Thinks looking familiar proves accuracy"
     explanation: "Compare the predicted shape with a measured structure of the protein. A detailed or familiar picture doesn't confirm the shape."
     sources: [jumper-alphafold-2021]
   - id: t6-check-transcript
@@ -37,6 +40,8 @@ checks:
         - Whether another AI transcribes the same clip the same way
         - Whether the transcript uses the newspaper's style
       answer: 0
+    misconceptions:
+      "1": "Thinks a second AI confirms the first"
     explanation: "Check the audio or official record to confirm the count. A second tool can repeat the same mistake."
     sources: [ap-ai-newsroom-standards-2026]
 sources: [jumper-alphafold-2021, fda-idx-dr-2018, adobe-design-firefly-2023, muchman-aba-512-2024, ap-ai-newsroom-standards-2026, github-copilot-inline, bls-software-testing, brynjolfsson-ai-at-work-2025]

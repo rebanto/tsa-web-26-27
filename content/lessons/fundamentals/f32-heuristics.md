@@ -15,6 +15,8 @@ predictChoices:
   - label: "Nothing changes"
     reply: "Slide the weight and see whether the shaded squares move."
 mechanisms: [heuristics]
+requires: [path-search]
+level: stretch
 takeaway:
   howItWorks: "The search scores each waiting square by adding moves taken to the estimated moves left times a weight. A higher weight gives the estimate more influence."
   so: "On this grid, A* visits fewer squares than Dijkstra's algorithm and still finds a shortest route. Raising the weight can visit fewer squares but give a longer route."
@@ -48,6 +50,9 @@ checks:
         - "By heading straight for the goal"
         - "By picking a waiting square at random"
       answer: 0
+    misconceptions:
+      "1": "Thinks weight 0 aims straight at the goal"
+      "2": "Thinks weight 0 picks squares at random"
     explanation: "At weight 0, only the moves taken count. On this grid, the search visits the most squares and still finds a shortest route."
     sources: [patel-heuristics]
   - id: f32-check-overshoot
@@ -59,6 +64,9 @@ checks:
         - "5, because it explores the fewest places"
         - "Any weight, because they all find the same route"
       answer: 0
+    misconceptions:
+      "1": "Thinks fewest places means shortest route"
+      "2": "Thinks every weight finds a shortest route"
     explanation: "Weight 1 gives A*. Counting moves as though there were no walls still gives a shortest route on this grid. Higher weights can give a longer route. At weight 5, it takes 16 moves."
     sources: [hart-nilsson-raphael-1968, patel-heuristics]
 sources: [hart-nilsson-raphael-1968, patel-heuristics]

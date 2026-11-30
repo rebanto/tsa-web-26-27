@@ -14,6 +14,7 @@ predictChoices:
   - label: "Better than on its test"
     reply: "Turn on the fee column and compare the two scores."
 mechanisms: [data-leakage]
+requires: [validation]
 takeaway:
   howItWorks: "Data leakage lets a model use information during training and testing that it won't have when it makes predictions in use."
   so: "If a test score seems too high, check whether each input will be available when the model makes predictions."
@@ -58,6 +59,9 @@ checks:
         - "It trained on more records"
         - "Its held-back records were easier"
       answer: 0
+    misconceptions:
+      "1": "Thinks more training records caused the score"
+      "2": "Thinks held-back records were easier"
     explanation: "The held-back records came from the same file and included the late fee. On checkout day the fee is unknown, so the score falls."
     sources: [kaufman-rosset-perlich-2011]
 sources: [kaufman-rosset-perlich-2011, sklearn-pitfalls, google-mlcc-monitoring]

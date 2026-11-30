@@ -14,6 +14,7 @@ predictChoices:
   - label: "Nothing changes"
     reply: "Slide from 0.2 to 1.5 and check whether any percentage moves."
 mechanisms: [temperature]
+requires: [next-token-probability]
 because: [next-token-probability]
 takeaway:
   howItWorks: "The model divides its scores by the temperature before it computes probabilities. At lower temperatures, it picks the highest-scoring tokens more often. At higher temperatures, lower-scoring tokens get more of the probability."
@@ -59,6 +60,9 @@ checks:
         - "The least likely one moves to the top."
         - "They all end up with the same chance."
       answer: 0
+    misconceptions:
+      "1": "Thinks high temperature reorders the tokens"
+      "2": "Thinks high temperature makes tokens equal"
     explanation: "Dividing each score by the same positive number keeps the order. At 1.5, \"are\" still leads with 18%, but the gap between it and the other four tokens shrinks. All other tokens together get 72%."
     sources: [jurafsky-martin-slp]
     model: Qwen/Qwen2.5-1.5B-Instruct
@@ -72,6 +76,9 @@ checks:
         - "The claim is accurate, because a low temperature removes mistakes."
         - "The model checked a reference before it replied."
       answer: 0
+    misconceptions:
+      "1": "Thinks low temperature removes mistakes"
+      "2": "Thinks the model checked a reference"
     explanation: "At a low temperature, the model picks likely tokens more often. This example is still wrong. Nobody has walked on Mars."
     sources: [jurafsky-martin-slp, nasa-mars-exploration]
     model: Qwen/Qwen2.5-1.5B-Instruct

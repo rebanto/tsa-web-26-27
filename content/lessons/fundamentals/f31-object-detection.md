@@ -39,6 +39,9 @@ checks:
     payload:
       options: ["8/24","24/8","8/16"]
       answer: 0
+    misconceptions:
+      "1": "Thinks you divide union by overlap"
+      "2": "Thinks you subtract the overlap from the union"
     explanation: "Intersection over union is shared area divided by the area covered by either box."
     sources: [torchvision-box-iou]
   - id: f31-check-same-label
@@ -47,6 +50,8 @@ checks:
     payload:
       options: ["100%","50%","0%"]
       answer: 2
+    misconceptions:
+      "0": "Thinks the same label means full overlap"
     explanation: "The boxes share no area, so their overlap score is 0 for any label."
     sources: [torchvision-box-iou]
 sources: [liu-ssd, torchvision-box-iou]
