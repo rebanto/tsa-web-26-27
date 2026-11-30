@@ -14,6 +14,7 @@ import { levelFor } from "../../core/levels";
 import { getClientStore, useDemoAccount, useProgressEvents } from "../../core/client-store";
 import type { ProgressEvent } from "../../core/contracts/events";
 import { Button, buttonVariants } from "../ui/button";
+import { switchDemo } from "../../core/demo-switch";
 import { cn } from "@/lib/utils";
 
 export interface SiteLessonRef {
@@ -30,8 +31,8 @@ const noIdentity = () => undefined;
  * avatar. A green ring around the avatar fills as lessons are finished.
  *
  * There is no server account: a first visit opens as the browser-local
- * "Demo Student" (src/core/demo-progress.ts). Reset demo restores that
- * history; Start fresh empties it and continues as a guest. Both ask once
+ * "Demo Student" (src/core/demo-progress.ts). "Demo: returning student" restores that
+ * history; "Demo: new student" empties it and opens the intake. Both ask once
  * before replacing what this browser has saved. When XP goes up (an answer
  * just counted) the number pops once, to confirm, then settles.
  */
@@ -88,9 +89,10 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
 
   const reset = () => {
     const seed = confirm === "demo";
-    getClientStore().resetAccount(seed);
-    setMessage(seed ? "Demo progress restored." : "Started fresh as a guest.");
+    switchDemo(seed ? "returning" : "new");
+    setMessage(seed ? "Opened the returning student." : "Started as a new student.");
     close();
+    window.location.assign(seed ? "/path/" : "/start/");
   };
 
   const r = 18;
@@ -160,13 +162,13 @@ export function AccountArea({ siteLessons, initialEvents }: { siteLessons: SiteL
           </dl>
           <div className="mx-1 my-1 h-px bg-border" />
           {confirm ? <div className="flex flex-col gap-2 p-2">
-            <p className="text-muted-foreground">{confirm === "demo" ? "The demo will replace your saved progress." : "This clears all progress in this browser."}</p>
-            <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Reset demo" : "Start fresh"}</button>
+            <p className="text-muted-foreground">{confirm === "demo" ? "A week of demo answers will replace your saved progress." : "This clears all progress in this browser, then asks about you."}</p>
+            <button type="button" className={buttonVariants({ variant: "outline" })} ref={confirmButton} onClick={reset}>{confirm === "demo" ? "Open returning student" : "Start as new student"}</button>
             <Button variant="ghost" onClick={() => { setConfirm(null); trigger.current?.focus(); }}>Cancel</Button>
           </div> : <>
             <a className={cn(item, "font-semibold")} href="/profile/">Profile</a>
-            <button type="button" className={item} onClick={() => setConfirm("demo")}>Reset demo</button>
-            <button type="button" className={item} onClick={() => setConfirm("guest")}>Start fresh</button>
+            <button type="button" className={item} onClick={() => setConfirm("demo")}>Demo: returning student</button>
+            <button type="button" className={item} onClick={() => setConfirm("guest")}>Demo: new student</button>
           </>}
         </div>
       </details>

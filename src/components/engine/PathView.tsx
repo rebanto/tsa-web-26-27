@@ -13,7 +13,6 @@ import { LearningRoute, JumpToCurrent } from "../path/LearningRoute";
 import { buttonVariants } from "../ui/button";
 import { EstimateBars, ChangeFeed } from "./EngineParts";
 import { cn } from "@/lib/utils";
-import "../../styles/engine.css";
 
 export interface PathLesson { id: string; title: string; url: string; section: Section }
 
@@ -55,7 +54,7 @@ export function PathView({ lessons, puzzles }: { lessons: PathLesson[]; puzzles:
           <section aria-labelledby="extras" className="flex flex-col gap-2 border-t border-border pt-6">
             <h2 id="extras" className="font-semibold">Optional extras ({final.extras.length})</h2>
             <p className="text-sm text-muted-foreground">{final.extras[0]!.reason.text}</p>
-            <ul className="flex flex-wrap gap-2" role="list">
+            <ul className="flex flex-wrap gap-2">
               {final.extras.map(({ lessonId }) => {
                 const lesson = engine.catalog.lessons.find((l) => l.id === lessonId)!;
                 return <li key={lessonId}><a className={cn(buttonVariants({ variant: "secondary", size: "sm" }))} href={lesson.url}>{lesson.title}</a></li>;

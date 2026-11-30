@@ -150,3 +150,11 @@ describe("planner", () => {
     expect(a.final.stops).toEqual(b.final.stops);
   });
 });
+
+describe("demo switch", () => {
+  it("clears the same learning-plan key onboarding saves", async () => {
+    const { ONBOARDING_KEY } = await import("../src/core/onboarding");
+    const { PLAN_KEY } = await import("../src/core/client-store");
+    expect(PLAN_KEY).toBe(ONBOARDING_KEY);
+  });
+});

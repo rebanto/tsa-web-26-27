@@ -139,3 +139,9 @@
     }
   }
 }
+
+/* Your engine's estimates on mechanism dots (src/core/engine). */
+.brain-dot[data-known] { stroke-width: 2.5; }
+.brain-dot[data-known="shown"] { stroke: var(--color-ok); }
+.brain-dot[data-known="learning"] { stroke: var(--color-primary); stroke-dasharray: 2 2; }
+.brain-dot[data-known="weak"] { stroke: var(--color-bad); stroke-dasharray: 1 2; }

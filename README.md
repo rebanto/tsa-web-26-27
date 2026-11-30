@@ -27,6 +27,7 @@
 ## Contents
 
 - [The idea in one line](#the-idea-in-one-line)
+- [A course that learns you](#a-course-that-learns-you)
 - [A tour of the site](#a-tour-of-the-site)
 - [The philosophy](#the-philosophy)
 - [How we built it](#how-we-built-it)
@@ -79,6 +80,28 @@ flowchart LR
 ```
 
 <sub>The full map is generated from lesson frontmatter: `npm run mechanism-map`. CI fails if a Tools or Ethics lesson points at a mechanism that no shipped Fundamentals lesson teaches.</sub>
+
+---
+
+## A course that learns you
+
+Most course sites give everyone the same list. Ours builds a path for each student and keeps rebuilding it, and it shows its work while it does.
+
+1. **It gets to know you.** `/start/` asks six quick questions (grade, pathway, what you want to learn, how you use AI, math comfort, pace) and runs a five-question placement check that picks each item from your answers so far. The engine turns that into **your** path: lessons from your pathway and the Ethics case closest to it move up, prerequisites come just in time, math-heavy extras stay optional unless they fit, and anything you've already shown is marked skipped.
+2. **It changes as you learn.** Every answer updates a [Bayesian Knowledge Tracing](https://doi.org/10.1007/BF01099821) estimate for each mechanism. Then the planner runs again. A tagged wrong answer (*"Thinks the model remembers the whole chat"*) adds a repair stop before you move on. A weak idea gets a practice puzzle. A mastered idea you haven't seen in two days gets a review. Mastered lessons are skipped.
+3. **You can see it think.** A corner panel on every page shows its estimates, a stepped chart of how they moved, and a feed of every path change with the answers behind it. When an answer changes your path, a notice says so right then. `/path/` shows the whole route with a reason on every stop, and `/engine/` explains the math, replays a student's week and puts two students' paths side by side.
+
+```mermaid
+flowchart LR
+    classDef e fill:#12131b,stroke:#9599ff,color:#f1f1f6
+    I["Intake + placement"]:::e --> K["Estimates per mechanism<br/>(BKT, in the browser)"]:::e
+    A["Every answer"]:::e --> K
+    K --> P["Planner: order, skips,<br/>repairs, practice, reviews"]:::e
+    P --> R["Your path, each stop with its reason"]:::e
+    P --> F["Change feed + notice"]:::e
+```
+
+It is a small, deterministic algorithm in `src/core/engine/`: no live AI, nothing leaves the browser, and it never touches XP. **Try both phases:** [as a new student](https://show-your-work-tsa.vercel.app/?demo=new) or [as a returning student](https://show-your-work-tsa.vercel.app/?demo=returning).
 
 ---
 

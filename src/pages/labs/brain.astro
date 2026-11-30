@@ -61,7 +61,7 @@ const outline = buttonVariants({ variant: "outline" });
             })}
             {nodes.map(({ id, kind, title }, index) => {
               const [x, y] = points.get(id)!;
-              return <circle data-brain-dot={index} data-kind={kind} cx={x} cy={y} r={kind === "source" ? 3 : kind === "mechanism" ? 6 : 4.5} class="brain-dot"><title>{title}</title></circle>;
+              return <circle data-brain-dot={index} data-kind={kind} data-node={id} cx={x} cy={y} r={kind === "source" ? 3 : kind === "mechanism" ? 6 : 4.5} class="brain-dot"><title>{title}</title></circle>;
             })}
             <g data-brain-label class="brain-label" display="none"><rect rx="6" /><text></text></g>
           </svg>
@@ -72,6 +72,7 @@ const outline = buttonVariants({ variant: "outline" });
                 {plural} <span class="tabular-nums">{nodes.length}</span>
               </span>
             ))}
+            <span class="col-span-2 w-full text-center text-xs">Ringed mechanisms show your engine's estimate: solid green = shown, dashed = still learning, dotted red = needs work.</span>
           </figcaption>
         </figure>
         <div data-brain-controls hidden class="min-w-0 rounded-xl bg-card p-4 shadow-card sm:p-5">
@@ -115,6 +116,23 @@ const outline = buttonVariants({ variant: "outline" });
 </Base>
 
 <script>
+  // Mechanism dots take your engine estimate: brighter and ringed once you've shown it.
+  import { getClientStore } from "../../core/client-store";
+  import { engineTimeline, onEngineReady } from "../../core/engine/client";
+  const shade = () => {
+    const engine = engineTimeline(getClientStore().mineEvents());
+    if (!engine) return;
+    document.querySelectorAll<SVGCircleElement>("circle[data-node^='mechanism:']").forEach((dot) => {
+      const state = engine.tracer.knowledge.get(dot.dataset.node!.slice("mechanism:".length) as never);
+      if (!state || state.answers === 0) { dot.removeAttribute("data-known"); return; }
+      dot.dataset.known = state.p >= 0.95 ? "shown" : state.p < 0.45 && state.answers >= 2 ? "weak" : "learning";
+      dot.style.setProperty("--known", String(Math.round(state.p * 100) / 100));
+      dot.querySelector("title")!.textContent = `${dot.querySelector("title")!.textContent!.split(" · ")[0]} · the engine's estimate: ${Math.round(state.p * 100)}%`;
+    });
+  };
+  onEngineReady(shade);
+  getClientStore().subscribe(shade);
+
   const brain = document.querySelector<HTMLElement>("[data-brain]");
   if (brain) {
     const observer = new IntersectionObserver((entries) => {

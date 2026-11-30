@@ -90,8 +90,8 @@ export function planPath<T extends { section: Section }>(path: readonly T[], sta
  * The next lesson. In the browser the adaptive engine decides (its first
  * lesson stop that isn't done or placed out); elsewhere, the plain course order.
  */
-export function nextLesson<T extends { id: string; section: Section }>(path: readonly T[], events: readonly ProgressEvent[], plan: Pick<LearningPlan, "start"> | null) {
-  const engine = engineTimeline(events);
+export function nextLesson<T extends { id: string; section: Section }>(path: readonly T[], events: readonly ProgressEvent[], plan: Pick<LearningPlan, "start"> | null, useEngine = true) {
+  const engine = useEngine ? engineTimeline(events) : null;
   if (engine) {
     const ids = new Set(path.map((l) => l.id));
     const stop = engine.final.stops.find((s) => s.kind === "lesson" && (s.state === "next" || s.state === "ahead") && ids.has(s.lessonId));

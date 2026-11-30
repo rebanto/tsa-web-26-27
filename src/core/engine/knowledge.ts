@@ -102,15 +102,13 @@ export class Tracer {
   private profile: ProfileSetEvent | null = null;
   private readonly lessons: Map<string, EngineLesson>;
   private readonly puzzleLesson: Map<string, string>;
-  private readonly placement: Map<string, MechanismId>;
   private readonly seenChecks = new Set<string>();
   private readonly seenPuzzles = new Set<string>();
   private readonly seenPractice = new Set<string>();
 
-  constructor(private readonly catalog: EngineCatalog) {
+  constructor(catalog: EngineCatalog) {
     this.lessons = new Map(catalog.lessons.map((l) => [l.id, l]));
     this.puzzleLesson = new Map(catalog.puzzles.map((p) => [p.id, p.lessonId]));
-    this.placement = new Map(catalog.placement.map((item) => [item.id, item.mechanism]));
   }
 
   state(mechanism: MechanismId, at: number): MechanismState {
@@ -151,7 +149,7 @@ export class Tracer {
         return [];
       }
       case "placement.answered":
-        if (!this.placement.has(event.itemId)) return [];
+        // The event names its mechanism, so pages that don't ship the placement items still count it.
         return [this.observe({ at: event.at, mechanism: event.mechanism, correct: event.correct, source: "placement", ref: event.itemId })];
       case "check.answered": {
         if (this.seenChecks.has(event.checkId)) return [];

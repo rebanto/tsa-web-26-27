@@ -4,7 +4,7 @@ import { ArrowRight, SkipForward } from "lucide-react";
 import type { ProgressEvent } from "../../core/contracts/events";
 import type { Goal } from "../../core/contracts/vocab";
 import { PATHWAY_INFO } from "../../core/engine/catalog";
-import { engineTimeline } from "../../core/engine/client";
+import { engineTimeline, useEngine } from "../../core/engine/client";
 import type { PlanStop } from "../../core/engine/planner";
 import { latestProfile } from "../../core/engine/knowledge";
 import { buttonVariants } from "../ui/button";
@@ -22,7 +22,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export function Reveal({ events }: { events: readonly ProgressEvent[] }) {
   useEffect(() => { document.getElementById("intake-reveal")?.focus(); }, []);
-  const view = engineTimeline(events);
+  const live = useEngine();
+  const view = live ?? engineTimeline(events);
   const profile = latestProfile(events);
   if (!view) {
     return (

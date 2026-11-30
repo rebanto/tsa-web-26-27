@@ -8,6 +8,7 @@
 import { getClientStore } from "../core/client-store";
 import type { Section } from "../core/contracts/vocab";
 import { nextLesson, readLearningPlan, subscribeLearningPlan } from "../core/onboarding";
+import { onEngineReady } from "../core/engine/client";
 import { sectionLearningState } from "../core/section-learning";
 import { ethicsProfile } from "../core/selectors";
 
@@ -99,5 +100,6 @@ if (root) {
   };
   render();
   store.subscribe(render);
+  onEngineReady(render);
   subscribeLearningPlan(render);
 }

@@ -82,11 +82,13 @@ const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName}
     <a
       href={next ? next.url : "/practice/"}
       rel={next ? "next" : undefined}
+      data-up-next
       class="up-next group relative isolate flex items-center gap-4 overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground no-underline shadow-glow transition-[background-color,scale] duration-[120ms] hover:bg-primary-strong active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-6"
     >
       <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="text-sm font-medium opacity-85">{next ? "Up next" : "More practice"}</span>
-        <span class="font-display text-xl leading-snug font-bold tracking-[-0.02em] sm:text-2xl">{next ? next.title : "Review with mixed practice"}</span>
+        <span class="text-sm font-medium opacity-85" data-up-next-label>{next ? "Up next" : "More practice"}</span>
+        <span class="font-display text-xl leading-snug font-bold tracking-[-0.02em] sm:text-2xl" data-up-next-title>{next ? next.title : "Review with mixed practice"}</span>
+        <span class="text-sm opacity-85 text-pretty" data-up-next-reason hidden></span>
       </span>
       <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-foreground/15 transition-[background-color] duration-[120ms] group-hover:bg-primary-foreground/25" aria-hidden="true">
         <ArrowRight className="size-5 transition-transform duration-[120ms] group-hover:translate-x-0.5" />
@@ -122,3 +124,29 @@ const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName}
   )}
 </section>
 
+<script>
+  // Up next follows the adaptive engine's plan once it has loaded: the stop
+  // it chose for you (maybe a repair or practice) and why.
+  import { getClientStore } from "../../core/client-store";
+  import { engineTimeline, onEngineReady } from "../../core/engine/client";
+
+  const link = document.querySelector<HTMLAnchorElement>("[data-up-next]");
+  const here = location.pathname;
+  const render = () => {
+    const engine = engineTimeline(getClientStore().mineEvents());
+    const stop = engine?.final.stops.find((s) => (s.state === "next" || s.state === "ahead") && !(s.kind === "lesson" && here.startsWith(s.href)));
+    if (!link || !engine || !stop) return;
+    const lesson = engine.catalog.lessons.find((l) => l.id === stop.lessonId);
+    const topic = stop.mechanism ? engine.catalog.labels[stop.mechanism] ?? stop.mechanism : "";
+    const title = stop.kind === "repair" ? `Repair: ${topic}` : stop.kind === "review" ? `Review: ${topic}` : stop.kind === "practice" ? `Practice: ${topic}` : lesson?.title ?? "";
+    link.href = stop.href;
+    link.removeAttribute("rel");
+    link.querySelector("[data-up-next-label]")!.textContent = "Up next for you";
+    link.querySelector("[data-up-next-title]")!.textContent = title;
+    const reason = link.querySelector<HTMLElement>("[data-up-next-reason]")!;
+    reason.textContent = stop.reason.text;
+    reason.hidden = false;
+  };
+  onEngineReady(render);
+  getClientStore().subscribe(render);
+</script>

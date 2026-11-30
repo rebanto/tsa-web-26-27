@@ -15,7 +15,6 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../ui/sheet";
 import { buttonVariants } from "../ui/button";
 import { cn } from "@/lib/utils";
 import { EstimateBars, EstimateChart, ChangeFeed, stopTitle } from "./EngineParts";
-import "../../styles/engine.css";
 
 export function EngineRail() {
   const engine = useEngine();

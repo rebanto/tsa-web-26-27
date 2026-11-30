@@ -16,7 +16,7 @@ import { getClientStore, useCanSaveProgress, useMineProgressEvents, useProgressE
 import type { ProgressEvent } from "../../core/contracts/events";
 import { WARMUP_CARDS } from "../home/warmup-cards";
 import { badges as computeBadges, type BadgeStatus } from "../../core/badges";
-import { useLearningPlan } from "../lesson/CourseResume";
+import { useLearningPlan } from "../../core/use-learning-plan";
 import { planPath } from "../../core/onboarding";
 import type { PuzzleSummary } from "../../core/puzzles/schema";
 import { puzzleAttempts } from "../../core/puzzles/rating";
@@ -26,7 +26,7 @@ import { RatingHistoryChart } from "../puzzles/RatingHistoryChart";
 import { PuzzleStats } from "../puzzles/PuzzleStats";
 import { MatchArchive } from "../puzzles/MatchArchive";
 import { adaptiveRoute, learningRoute, type RoutePuzzle } from "../../core/learning-route";
-import { engineTimeline } from "../../core/engine/client";
+import { engineTimeline, useEngineReady } from "../../core/engine/client";
 import { Button, buttonVariants } from "../ui/button";
 import { badgeVariants } from "../ui/badge";
 import { cardClass } from "../ui/card";
@@ -134,11 +134,12 @@ export function ProgressView({ lessons, catalog, practice, initialEvents, childr
   const panel = useSyncExternalStore(subscribePanel, currentPanel, () => "overview" as Panel);
 
   const planned = useMemo(() => planPath(lessons, start), [lessons, start]);
+  const engineReady = useEngineReady();
   const route = useMemo(() => {
     // Your own path is the adaptive engine's; the sample student keeps the plain course order.
-    const engine = isSample ? null : engineTimeline(events);
+    const engine = isSample || !engineReady ? null : engineTimeline(events);
     return engine ? adaptiveRoute(lessons, practice, events, engine.final, engine.catalog.labels) : learningRoute(planned, practice, events);
-  }, [planned, practice, events, isSample, lessons]);
+  }, [planned, practice, events, isSample, lessons, engineReady]);
   const here = route.current;
   const summary = useMemo(() => {
     const counts = completion(events, lessons);

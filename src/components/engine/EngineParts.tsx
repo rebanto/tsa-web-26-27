@@ -6,7 +6,6 @@
  */
 import { BKT, type MechanismState } from "../../core/engine/knowledge";
 import type { EngineCatalog } from "../../core/engine/catalog";
-import type { PlanStop } from "../../core/engine/planner";
 import type { Change, Timeline } from "../../core/engine/timeline";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +13,7 @@ type View = Pick<Timeline, "tracer" | "changes"> & { catalog: EngineCatalog };
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 
-export function stopTitle(stop: PlanStop, catalog: EngineCatalog): string {
-  const lesson = catalog.lessons.find((l) => l.id === stop.lessonId);
-  const topic = stop.mechanism ? catalog.labels[stop.mechanism] ?? stop.mechanism : "";
-  if (stop.kind === "repair") return `Repair: ${topic}`;
-  if (stop.kind === "review") return `Review: ${topic}`;
-  if (stop.kind === "practice") return `Practice: ${lesson?.title ?? stop.lessonId}`;
-  return lesson?.title ?? stop.lessonId;
-}
+export { stopTitle } from "../../core/engine/stop-title";
 
 export type EstimateStatus = "shown" | "weak" | "learning";
 export function estimateStatus(state: Pick<MechanismState, "p" | "answers">): EstimateStatus {
@@ -44,7 +36,7 @@ export function EstimateBars({ engine, limit = 8 }: { engine: View; limit?: numb
   const states = activeStates(engine).slice(0, limit);
   if (!states.length) return <p className="text-sm text-muted-foreground">No answers yet. Answer a check in any lesson and the first bar appears here.</p>;
   return (
-    <ul className="flex flex-col gap-3" role="list">
+    <ul className="flex flex-col gap-3">
       {states.map((s) => {
         const status = estimateStatus(s);
         return (
@@ -135,7 +127,7 @@ export function ChangeFeed({ engine, limit, changes }: { engine: View; limit?: n
   const list = [...(changes ?? engine.changes)].reverse().slice(0, limit ?? Infinity);
   if (!list.length) return <p className="text-sm text-muted-foreground">No changes yet. Your path changes when your answers show something new.</p>;
   return (
-    <ol className="engine-feed" role="list">
+    <ol className="engine-feed">
       {list.map((c, i) => (
         <li key={`${c.event}-${i}`} className="engine-feed__item" data-kind={c.kind}>
           <time className="text-xs text-muted-foreground tabular-nums" dateTime={new Date(c.at).toISOString()}>{time(c.at)}</time>

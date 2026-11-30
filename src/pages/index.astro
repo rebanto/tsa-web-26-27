@@ -15,6 +15,7 @@
 import Base from "../layouts/Base.astro";
 import { WorkingBoard } from "../components/home/WorkingBoard";
 import { CourseCards, RewardsPreview, StartButton, type CourseCardEntry } from "../components/home/HomeIslands";
+import { LazyHomeEngine } from "../components/engine/Lazy";
 import { HomeWarmup } from "../components/home/HomeWarmup";
 import { buttonVariants } from "../components/ui/button";
 import { typeClass } from "../components/ui/type";
@@ -96,7 +97,7 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
         </h1>
         <div class="home-in flex flex-col gap-4 lg:col-span-4 lg:pb-2" style="--i: 2">
           <p class={lead}>
-            Run real models and check their answers. Learn when to trust AI in this course for high school students.
+            An AI course that learns you. Tell it who you are and it builds your path. Every answer changes that path, and it shows you why.
           </p>
           <StartButton client:load path={path} initialEvents={demoEvents} withSample align="start" />
         </div>
@@ -104,6 +105,15 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
       <div class="home-in--board">
         <WorkingBoard client:load lessonUrl={firstLessonUrl} />
       </div>
+    </section>
+
+    <!-- The engine: the course adapts to you -->
+    <section id="two-ways" class="flex scroll-mt-24 flex-col gap-6 sm:gap-8" aria-labelledby="engine-title" data-reveal>
+      <header class={opener} data-reveal-item>
+        <h2 id="engine-title" class={typeClass.heading}>A course that changes as you learn</h2>
+        <p class={typeClass.lead}>An engine estimates what you know from every answer, then rebuilds your path: it skips what you've shown, adds a repair when you mix something up, and says why each time. This is it, live.</p>
+      </header>
+      <LazyHomeEngine client:visible />
     </section>
 
     <!-- Contents -->

@@ -22,8 +22,7 @@ import SiteHeader from "../components/chrome/SiteHeader.astro";
 import SiteFooter from "../components/chrome/SiteFooter.astro";
 import TabBar from "../components/chrome/TabBar.astro";
 import LessonBar from "../components/chrome/LessonBar.astro";
-import EngineData from "../components/engine/EngineData.astro";
-import { EngineRail } from "../components/engine/EngineRail";
+import { EngineRailLoader } from "../components/engine/Lazy";
 
 interface Props {
   title?: string;
@@ -92,7 +91,6 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
       </div>
     )}
     <script is:inline type="application/json" id="demo-progress" set:html={JSON.stringify(demoEvents).replace(/</g, "\\u003c")} />
-    <EngineData />
     <SiteHeader siteLessons={siteLessons} currentPath={currentPath} demoEvents={demoEvents} />
     <SampleRibbon client:idle />
     {runningHead && <LessonBar runningHead={runningHead} currentPath={currentPath} />}
@@ -101,7 +99,7 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
       <slot />
     </main>
     <SiteFooter><slot name="footer" /></SiteFooter>
-    <EngineRail client:idle />
+    <EngineRailLoader client:idle />
     <TabBar currentPath={currentPath} lessonCounts={lessonCounts} />
   </body>
 </html>

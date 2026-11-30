@@ -15,19 +15,25 @@ import { completedLessons, completion, totalXp } from "../../core/selectors";
 import { badges as computeBadges } from "../../core/badges";
 import { SECTIONS, type Section } from "../../core/contracts/vocab";
 import type { ProgressEvent } from "../../core/contracts/events";
-import { useLearningPlan, type ResumeEntry } from "../lesson/CourseResume";
+import { useLearningPlan, type ResumeEntry } from "../../core/use-learning-plan";
 import { buttonVariants } from "../ui/button";
 import { cardClass } from "../ui/card";
 import { SECTION_ICON, SECTION_SHORT } from "../ui/section";
 import { cn } from "@/lib/utils";
+import { useEngine } from "../../core/engine/client";
+import { stopTitle } from "../../core/engine/stop-title";
 
 export function StartButton({ path, initialEvents, withSample = false, align = "center" }: { path: ResumeEntry[]; initialEvents?: readonly ProgressEvent[]; withSample?: boolean; align?: "center" | "start" }) {
   const plan = useLearningPlan();
   const events = useMineProgressEvents(initialEvents);
-  const next = nextLesson(path, events, plan);
+  const engine = useEngine();
+  const next = nextLesson(path, events, plan, engine !== null);
   const setup = needsLearningSetup(events, plan);
-  const href = setup ? "/start/" : next?.url ?? "/profile/";
-  const label = setup ? "Start learning" : next ? "Continue learning" : "See your profile";
+  // The engine's next stop may be a repair or practice, not only a lesson.
+  const stop = engine?.final.next;
+  const href = setup ? "/start/" : stop?.href ?? next?.url ?? "/profile/";
+  const label = setup ? "Start learning" : stop || next ? "Continue learning" : "See your profile";
+  const nextTitle = stop && engine ? stopTitle(stop, engine.catalog) : next?.title;
   const center = align === "center";
   return (
     <div className={cn("flex flex-col gap-2", center ? "items-center text-center" : "items-start")}>
@@ -37,13 +43,13 @@ export function StartButton({ path, initialEvents, withSample = false, align = "
           <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
         </a>
         {withSample && (
-          <a className={cn(buttonVariants({ variant: "ghost" }), "px-2 text-muted-foreground hover:text-foreground")} href="/profile/?profile=sample" aria-label="View sample student">
-            View sample
+          <a className={cn(buttonVariants({ variant: "ghost" }), "px-2 text-muted-foreground hover:text-foreground")} href="#two-ways">
+            See it two ways
           </a>
         )}
       </div>
       <p className="min-h-5 text-sm text-muted-foreground">
-        {!setup && next && <>Next: <span className="font-semibold text-foreground">{next.title}</span></>}
+        {!setup && nextTitle && <>Next: <span className="font-semibold text-foreground">{nextTitle}</span></>}
       </p>
     </div>
   );
