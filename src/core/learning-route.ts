@@ -58,6 +58,8 @@ export interface PracticeStop<L extends RouteLesson = RouteLesson> extends StopB
   total: number;
   /** Its lesson is done but some puzzles aren't solved: recommended, never required. */
   open: boolean;
+  /** Set when the adaptive engine added it: the idea it practices. */
+  topic?: string;
 }
 
 /** A stop the engine adds for you: a repair on a weak idea, or a spaced review. */
@@ -190,7 +192,7 @@ export function adaptiveRoute<L extends RouteLesson>(
     else if (step.kind === "practice") {
       const own = byLesson.get(lesson.url) ?? [];
       const solvedHere = own.filter((p) => solved.has(p.id)).length;
-      stops.push({ ...base, kind: "practice", key: `practice-${lesson.id}`, puzzles: own.map((p) => p.id), solved: solvedHere, total: own.length, open: false });
+      stops.push({ ...base, kind: "practice", key: `practice-${step.mechanism ?? lesson.id}`, puzzles: own.map((p) => p.id), solved: solvedHere, total: own.length, open: false, topic: labels[step.mechanism ?? ""] });
     } else {
       stops.push({ ...base, kind: step.kind, key: `${step.kind}-${step.mechanism}`, topic: labels[step.mechanism ?? ""] ?? step.mechanism ?? "" });
     }

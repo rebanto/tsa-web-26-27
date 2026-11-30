@@ -90,15 +90,11 @@ export function Reveal({ events }: { events: readonly ProgressEvent[] }) {
       )}
 
       <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          {plan.next
-            ? <a className={buttonVariants({ size: "lg" })} href={plan.next.href}>Start: {title(plan.next)} <ArrowRight aria-hidden="true" /></a>
-            : <a className={buttonVariants({ size: "lg" })} href="/profile/">See progress <ArrowRight aria-hidden="true" /></a>}
+        <div className="flex flex-wrap items-center gap-3">
+          <a className={buttonVariants({ size: "lg" })} href="/path/">Open my path <ArrowRight aria-hidden="true" /></a>
+          {plan.next && <a className={buttonVariants({ variant: "secondary", size: "lg" })} href={plan.next.href}>Start: {title(plan.next)}</a>}
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-1">
-          <a className={buttonVariants({ variant: "link" })} href="/path/">See the whole path</a>
-          <a className={buttonVariants({ variant: "link" })} href="/engine/">How the engine decides</a>
-        </div>
+        <a className={cn(buttonVariants({ variant: "link" }), "self-start px-0")} href="/engine/">How the engine decides</a>
         <p className="text-sm text-muted-foreground">Everything stays in this browser. You can redo this any time.</p>
       </div>
     </div>

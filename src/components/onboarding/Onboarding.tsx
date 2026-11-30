@@ -6,8 +6,8 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight } from "lucide-react";
-import type { AiUse, Goal, Grade, MathComfort, Pathway } from "../../core/contracts/vocab";
-import { AI_USE, GOALS, MATH_COMFORT, PATHWAYS } from "../../core/contracts/vocab";
+import type { AiUse, Depth, Goal, Grade, MathComfort, Pathway } from "../../core/contracts/vocab";
+import { AI_USE, DEPTHS, GOALS, MATH_COMFORT, PATHWAYS } from "../../core/contracts/vocab";
 import type { PlacementItem } from "../../core/contracts/placement";
 import { getClientStore, useMineProgressEvents } from "../../core/client-store";
 import { PATHWAY_INFO } from "../../core/engine/catalog";
@@ -21,14 +21,15 @@ import { Choice } from "./choice";
 import { Placement, pickItem } from "./Placement";
 import { Reveal } from "./Reveal";
 
-const STEP_COUNT = 7;
+const STEP_COUNT = 8;
 const TITLES = [
   "What grade are you in?",
   "What are you most interested in?",
   "What do you want from this course?",
   "How often do you use AI chatbots?",
   "How do you feel about math?",
-  "How long do you want to study?",
+  "How long should each lesson be?",
+  "How much time do you have?",
   "Quick check",
 ];
 
@@ -52,6 +53,11 @@ const GOAL_LABEL: Record<Goal, string> = {
 };
 const AI_USE_LABEL: Record<AiUse, string> = { never: "Never", sometimes: "Sometimes", daily: "Most days" };
 const MATH_LABEL: Record<MathComfort, string> = { low: "Math isn't my favorite", ok: "It's fine", high: "I like it" };
+const DEPTH_INFO: Record<Depth, { label: string; detail: string }> = {
+  quick: { label: "Short", detail: "The key idea and one try. Extras stay closed, and practice comes only when you need it." },
+  standard: { label: "Standard", detail: "The full lesson." },
+  deep: { label: "Deep dive", detail: "The full lesson with How this works open, more practice, and math-heavy extras on your path." },
+};
 
 interface Draft {
   grade: Grade;
@@ -60,6 +66,7 @@ interface Draft {
   aiUse: AiUse;
   coded: boolean;
   math: MathComfort;
+  depth: Depth;
   pace: Pace;
 }
 
@@ -80,6 +87,7 @@ export function Onboarding() {
 
   const answers: Partial<Draft> = {
     grade: before?.grade, pathway: before?.pathway, goals: before?.goals, aiUse: before?.aiUse, coded: before?.coded, math: before?.math,
+    depth: before?.depth ?? "standard",
     pace: previousPlan?.pace ?? "ten-minute", ...edits,
   };
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setEdits((e) => ({ ...e, [key]: value }));
@@ -103,22 +111,23 @@ export function Onboarding() {
     answers.aiUse !== undefined,
     answers.math !== undefined,
     true,
+    true,
   ];
 
   /** Save the profile and the pace, then open the quick check (or the path if there is none). */
   function finishQuestions() {
-    const { grade, pathway, goals, aiUse, math, pace } = answers as Draft;
+    const { grade, pathway, goals, aiUse, math, depth, pace } = answers as Draft;
     const coded = answers.coded ?? false;
-    const key = JSON.stringify([grade, pathway, goals, aiUse, coded, math]);
+    const key = JSON.stringify([grade, pathway, goals, aiUse, coded, math, depth]);
     if (recorded.current !== key) {
       recorded.current = key;
-      recordProfile({ grade, pathway, goals, aiUse, coded, math });
+      recordProfile({ grade, pathway, goals, aiUse, coded, math, depth });
     }
     saveLearningPlan(createLearningPlan({ pace, start: "beginning" }, new Date(), previousPlan));
     const catalog = pageCatalog();
     const item = catalog && catalog.placement.length > 0 ? pickItem(catalog, []) : null;
     setFirst(item);
-    goTo(item ? 6 : 7);
+    goTo(item ? 7 : 8);
   }
 
   function toggleGoal(goal: Goal) {
@@ -128,7 +137,7 @@ export function Onboarding() {
 
   const catalog = pageCatalog();
 
-  if (step === 7) {
+  if (step === 8) {
     return (
       <div className="setup mx-auto flex w-full max-w-[32rem] flex-col gap-8" data-ui>
         <Reveal events={events} />
@@ -147,8 +156,8 @@ export function Onboarding() {
 
       <h1 className="text-3xl font-bold tracking-[-0.025em] text-balance outline-none sm:text-4xl" tabIndex={-1} ref={heading}>{TITLES[step]}</h1>
 
-      {step === 6 && catalog && first ? (
-        <Placement catalog={catalog} first={first} onDone={() => goTo(7)} onSkip={() => goTo(7)} onBack={() => goTo(5)} />
+      {step === 7 && catalog && first ? (
+        <Placement catalog={catalog} first={first} onDone={() => goTo(8)} onSkip={() => goTo(8)} onBack={() => goTo(6)} />
       ) : (
         <>
           <div className="flex animate-fade-up flex-col gap-5" key={step}>
@@ -201,6 +210,14 @@ export function Onboarding() {
             )}
             {step === 5 && (
               <fieldset className="flex flex-col gap-3">
+                <legend className="sr-only">Lesson length</legend>
+                {DEPTHS.map((d) => (
+                  <Choice key={d} type="radio" name="depth" checked={answers.depth === d} onChange={() => set("depth", d)} label={DEPTH_INFO[d].label} detail={DEPTH_INFO[d].detail} />
+                ))}
+              </fieldset>
+            )}
+            {step === 6 && (
+              <fieldset className="flex flex-col gap-3">
                 <legend className="sr-only">Study pace</legend>
                 {(Object.entries(PACES) as [Pace, (typeof PACES)[Pace]][]).map(([value, item]) => (
                   <Choice key={value} type="radio" name="pace" checked={answers.pace === value} onChange={() => set("pace", value)} label={item.label} detail={item.detail} />
@@ -214,13 +231,13 @@ export function Onboarding() {
               {step === 0
                 ? <a className={buttonVariants({ variant: "ghost" })} href="/">Back to home</a>
                 : <Button variant="ghost" onClick={() => goTo(step - 1)}>Back</Button>}
-              {step < 5 ? (
+              {step < 6 ? (
                 <Button disabled={!complete[step]} onClick={() => goTo(step + 1)}>Continue <ArrowRight aria-hidden="true" /></Button>
               ) : (
                 <Button onClick={finishQuestions}>{pageCatalog()?.placement.length ? "Continue" : "See my path"} <ArrowRight aria-hidden="true" /></Button>
               )}
             </div>
-            {step < 5 && !complete[step] && (
+            {step < 6 && !complete[step] && (
               <p className="text-right text-sm text-muted-foreground">Pick {step === 2 ? "at least one" : "one"} to continue.</p>
             )}
           </div>

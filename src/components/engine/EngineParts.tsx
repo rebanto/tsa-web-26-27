@@ -148,3 +148,39 @@ export function ChangeFeed({ engine, limit, changes }: { engine: View; limit?: n
     </ol>
   );
 }
+
+const GROUPS: { status: EstimateStatus; title: string; mark: string }[] = [
+  { status: "weak", title: "Needs work", mark: "✗" },
+  { status: "learning", title: "Still learning", mark: "~" },
+  { status: "shown", title: "You've shown it", mark: "✓" },
+];
+
+/**
+ * What the engine thinks you know, in three plain groups (the simple view for
+ * the panel and Your path). The exact estimates are in each item's title and
+ * on /engine/.
+ */
+export function KnowledgeGroups({ engine }: { engine: View }) {
+  const states = activeStates(engine);
+  if (!states.length) return <p className="text-sm text-muted-foreground">Nothing yet. Answer a check in any lesson and it starts here.</p>;
+  return (
+    <div className="flex flex-col gap-3">
+      {GROUPS.map(({ status, title, mark }) => {
+        const items = states.filter((s) => estimateStatus(s) === status);
+        if (!items.length) return null;
+        return (
+          <div key={status} className="flex flex-col gap-1.5">
+            <p className="engine-group__title text-xs font-semibold" data-status={status}><span aria-hidden="true">{mark} </span>{title}</p>
+            <ul className="flex flex-wrap gap-1.5">
+              {items.map((s) => (
+                <li key={s.mechanism} className="engine-pill" data-status={status} title={`The engine's estimate: ${pct(s.p)} · ${s.right} of ${s.answers} right`}>
+                  {engine.catalog.labels[s.mechanism] ?? s.mechanism}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

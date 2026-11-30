@@ -106,3 +106,97 @@
   .engine-chart__line { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: engine-draw 900ms var(--ease-out) forwards; }
 }
 @keyframes engine-draw { to { stroke-dashoffset: 0; } }
+
+/* The TSA demo bar (src/components/chrome/DemoBar.tsx): apart from the site, in the reward tone. */
+.demo-bar { border-bottom: 1px solid var(--color-border); background: color-mix(in oklab, var(--color-reward) 9%, var(--color-background)); }
+.demo-bar__tag {
+  display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.5rem; border-radius: var(--radius-sm);
+  border: 1px dashed var(--color-reward); color: var(--color-reward-ink); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em;
+}
+.demo-bar__info { min-height: 2.25rem; padding: 0 0.25rem; color: var(--color-muted-foreground); font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.demo-bar__info:hover, .demo-bar__info[aria-expanded="true"] { color: var(--color-foreground); }
+.demo-bar__info:focus-visible, .demo-bar__switch button:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.demo-bar__pop {
+  position: absolute; top: calc(100% + 0.5rem); left: 0; z-index: 60; width: min(24rem, calc(100vw - 2rem));
+  display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem; border-radius: var(--radius-xl);
+  background: var(--color-popover); box-shadow: var(--shadow-float); font-size: 0.875rem; line-height: 1.45;
+}
+.demo-bar__pop ul { display: flex; flex-direction: column; gap: 0.25rem; padding-left: 1rem; list-style: disc; }
+.demo-bar__switch { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--color-muted); }
+.demo-bar__switch button {
+  min-height: 2.25rem; padding: 0 0.875rem; border-radius: 999px; font-weight: 600; color: var(--color-muted-foreground);
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+}
+.demo-bar__switch button[aria-pressed="true"] { background: var(--color-popover); color: var(--color-foreground); box-shadow: var(--shadow-card); }
+
+/* The simple knowledge view: three groups, status always with a mark. */
+.engine-group__title[data-status="weak"] { color: var(--color-bad); }
+.engine-group__title[data-status="learning"] { color: var(--color-primary); }
+.engine-group__title[data-status="shown"] { color: var(--color-ok); }
+.engine-pill {
+  display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 0.5rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong); font-size: 0.8125rem; font-weight: 500;
+}
+.engine-pill[data-status="weak"] { border-color: color-mix(in oklab, var(--color-bad) 55%, transparent); }
+.engine-pill[data-status="shown"] { border-color: color-mix(in oklab, var(--color-ok) 55%, transparent); }
+
+/* My path (/path/). */
+.path-hero {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem;
+  padding: 1.75rem; border-radius: var(--radius-2xl); border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
+  background: var(--color-card);
+}
+@media (min-width: 640px) { .path-hero { padding: 2.25rem 2.5rem; } }
+.path-hero__kicker { font-size: 0.875rem; font-weight: 700; color: var(--color-primary); }
+.path-session { display: flex; flex-direction: column; gap: 1rem; }
+.path-stop {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem;
+  padding: 1rem 1.25rem; border-radius: var(--radius-xl); border: 1px solid var(--color-border);
+  background: var(--color-card); color: var(--color-foreground); text-decoration: none;
+  transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out), scale 120ms var(--ease-out);
+}
+.path-stop:hover { border-color: var(--color-primary); }
+.path-stop:active { scale: 0.99; }
+.path-stop:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.path-stop[aria-current="step"] { border-color: var(--color-primary); background: color-mix(in oklab, var(--color-primary) 10%, var(--color-card)); }
+.path-stop__n {
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 999px;
+  border: 2px solid var(--color-border-strong); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.path-stop[aria-current="step"] .path-stop__n { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-foreground); }
+.path-stop[data-kind="repair"] .path-stop__n, .path-stop[data-kind="review"] .path-stop__n, .path-stop[data-kind="practice"] .path-stop__n { border-style: dashed; }
+.path-stop__kind { font-size: 0.75rem; font-weight: 700; color: var(--color-primary); }
+.path-stop__go { color: var(--color-muted-foreground); }
+.path-stop:hover .path-stop__go { color: var(--color-primary); }
+.path-done summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+
+/* The My path strip under the header (EngineRail). A fixed-height slot holds its place before it loads. */
+.path-strip-slot { min-height: 3rem; }
+.path-strip { border-bottom: 1px solid var(--color-border); background: color-mix(in oklab, var(--color-primary) 7%, var(--color-background)); }
+.path-strip__brand { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.25rem; font-weight: 700; color: var(--color-primary); text-decoration: none; }
+.path-strip__next { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--color-foreground); text-decoration: none; }
+.path-strip__next:hover { text-decoration: underline; text-underline-offset: 3px; }
+.path-strip__why, .path-strip__open {
+  display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.25rem; padding: 0 0.75rem; border-radius: 999px;
+  border: 1px solid var(--color-border-strong); background: var(--color-popover); font-weight: 600; color: var(--color-foreground); text-decoration: none;
+}
+.path-strip__why:hover, .path-strip__open:hover { border-color: var(--color-primary); }
+.path-strip__why:focus-visible, .path-strip__open:focus-visible, .path-strip__brand:focus-visible, .path-strip__next:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .path-strip__why[data-pulse] { animation: engine-pulse 1.4s var(--ease-out) 2; }
+}
+
+/* Home hero: what your path is built from. */
+.home-personal { display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.9375rem; font-weight: 600; }
+.home-personal span { color: var(--color-primary); margin-right: 0.25rem; }
+
+/* Section indexes point to your own path. */
+.index-path-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem;
+  padding: 1rem 1.25rem; border-radius: var(--radius-xl); border: 1px solid var(--color-border); border-left: 3px solid var(--color-primary);
+  background: var(--color-card); text-decoration: none;
+}
+.index-path-note:hover { border-color: var(--color-primary); }
+.index-path-note:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+.index-path-note__go { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 700; color: var(--color-primary); white-space: nowrap; }

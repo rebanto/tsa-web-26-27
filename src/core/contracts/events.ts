@@ -7,7 +7,7 @@
  * to carry `xp` fails to parse.
  */
 import { z } from "zod";
-import { AiUse, Goal, Grade, Id, Lens, LegacyConfidence, MathComfort, MechanismId, Pathway, PuzzleType, Section } from "./vocab";
+import { AiUse, Depth, Goal, Grade, Id, Lens, LegacyConfidence, MathComfort, MechanismId, Pathway, PuzzleType, Section } from "./vocab";
 
 const Timestamp = z.number().int().nonnegative();
 
@@ -94,6 +94,8 @@ export const ProfileSet = z.strictObject({
   aiUse: AiUse,
   coded: z.boolean(),
   math: MathComfort,
+  /** Lesson length. Saved profiles from before it existed read as "standard". */
+  depth: Depth.optional(),
 });
 
 /** A placement item answered during intake. Never earns XP and never completes a lesson. */

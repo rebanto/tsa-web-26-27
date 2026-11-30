@@ -8,6 +8,6 @@ const all = lessons().map(({ data, url }) => ({ id: data.id, title: data.title, 
 const puzzles = visiblePuzzles(all.map((l) => l.url)).map(({ id, lesson, rating }) => ({ id, lesson, rating }));
 ---
 
-<Base title="Your path" description="The path the engine built for you, with the reason for every stop.">
+<Base title="My path" description="The path the engine built for you, with the reason for every stop.">
   <PathView client:load lessons={all} puzzles={puzzles} />
 </Base>

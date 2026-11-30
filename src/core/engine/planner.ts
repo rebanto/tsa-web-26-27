@@ -70,6 +70,8 @@ const GOAL_TEXT: Record<Goal, string> = {
   judge: "You want to judge what AI changes for people",
   careers: "You're thinking about careers",
 };
+/** Practice is suggested below this estimate: less with short lessons, more with deep dives. */
+export const PRACTICE_BELOW = { quick: 0.6, standard: 0.8, deep: 0.9 } as const;
 /** Reviews come back after this long without seeing a mastered mechanism. */
 export const REVIEW_AFTER = 2 * 86_400_000;
 
@@ -84,8 +86,16 @@ export interface PlanInput {
 
 /** Whether stretch lessons belong on this learner's path. */
 export function stretchFits(profile: ProfileSetEvent | null, knowledge: Knowledge, events: readonly ProgressEvent[]): Reason | null {
+  const depth = profile?.depth ?? "standard";
+  if (depth === "deep") return { code: "stretch", text: "Added because you chose deep-dive lessons." };
+  // Short lessons: math-heavy extras join only when your answers show you're ready.
+  if (depth === "quick") return unlocked(knowledge, events);
   if (profile && profile.grade >= 11 && profile.math !== "low") return { code: "stretch", text: `Added because you're in grade ${profile.grade} and comfortable with math.` };
   if (profile?.math === "high") return { code: "stretch", text: "Added because you said math comes easily." };
+  return unlocked(knowledge, events);
+}
+
+function unlocked(knowledge: Knowledge, events: readonly ProgressEvent[]): Reason | null {
   const mastered = [...knowledge.values()].filter((s) => s.p >= BKT.mastered).length;
   if (mastered >= 4) return { code: "stretch", text: `Unlocked: you've shown ${mastered} mechanisms already.` };
   const rated = events.filter((e) => e.type === "puzzle.attempted" && e.rated);
@@ -176,6 +186,8 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
     .sort((a, b) => b.score - a.score);
   for (const { lesson, reason } of remaining) schedule(lesson, lesson.level === "stretch" && stretchReason ? stretchReason : reason);
 
+  // Lesson length sets how sure the engine must be before practice is skipped.
+  const practiceBelow = PRACTICE_BELOW[profile?.depth ?? "standard"];
   // 5a. One practice stop, before moving on, on the weakest idea from your
   // finished lessons that you haven't shown yet (and isn't up for repair).
   const solved = new Set(events.flatMap((e) => (e.type === "puzzle.attempted" && e.correct ? [e.puzzleId] : [])));
@@ -190,7 +202,7 @@ export function plan({ catalog, events, knowledge, profile, now }: PlanInput): P
     .filter((z) => !solved.has(z.id) && puzzleMechanisms(z, byId.get(z.lessonId)).includes(m))
     .sort((a, b) => a.rating - b.rating);
   const practised = [...new Set(stops.filter((s) => s.state === "done").flatMap((s) => evidenceMechanisms(byId.get(s.lessonId)!)))]
-    .filter((m) => (knowledge.get(m)?.answers ?? 0) > 0 && p(m) < 0.8 && !repairing.has(m) && puzzlesOn(m).length > 0)
+    .filter((m) => (knowledge.get(m)?.answers ?? 0) > 0 && p(m) < practiceBelow && !repairing.has(m) && puzzlesOn(m).length > 0)
     .sort((a, b) => p(a) - p(b));
   const weakest = practised[0];
   if (weakest) {

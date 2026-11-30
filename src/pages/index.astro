@@ -97,8 +97,13 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
         </h1>
         <div class="home-in flex flex-col gap-4 lg:col-span-4 lg:pb-2" style="--i: 2">
           <p class={lead}>
-            An AI course that learns you. Tell it who you are and it builds your path. Every answer changes that path, and it shows you why.
+            An AI course that learns <em>you</em>. It builds a path from who you are, then rebuilds it after every answer, and shows you why.
           </p>
+          <ul class="home-personal" aria-label="What your path is built from">
+            <li><span aria-hidden="true">✓</span> Your grade, pathway and goals</li>
+            <li><span aria-hidden="true">✓</span> Your pace and lesson length</li>
+            <li><span aria-hidden="true">✓</span> Re-planned after every answer</li>
+          </ul>
           <StartButton client:load path={path} initialEvents={demoEvents} withSample align="start" />
         </div>
       </div>
@@ -110,8 +115,8 @@ const opener = "flex max-w-[46rem] flex-col gap-3";
     <!-- The engine: the course adapts to you -->
     <section id="two-ways" class="flex scroll-mt-24 flex-col gap-6 sm:gap-8" aria-labelledby="engine-title" data-reveal>
       <header class={opener} data-reveal-item>
-        <h2 id="engine-title" class={typeClass.heading}>A course that changes as you learn</h2>
-        <p class={typeClass.lead}>An engine estimates what you know from every answer, then rebuilds your path: it skips what you've shown, adds a repair when you mix something up, and says why each time. This is it, live.</p>
+        <h2 id="engine-title" class={typeClass.heading}>No two students get the same course</h2>
+        <p class={typeClass.lead}>An engine estimates what you know from every answer, then rebuilds your path. It skips what you've shown, adds a repair when you mix something up, and says why each time. This is yours, live.</p>
       </header>
       <LazyHomeEngine client:visible />
     </section>

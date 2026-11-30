@@ -56,7 +56,7 @@ export function LearningRoute<L extends RouteLesson>({ route, noun, label, layou
         const rowEnd = (position + 1) % columns === 0;
         const name = nounOf(noun, stop);
         const title = stop.kind === "lesson" ? stop.lesson.title
-          : stop.kind === "practice" ? `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`
+          : stop.kind === "practice" ? (stop.topic ? `Practice: ${stop.topic}` : `${stop.solved} of ${stop.total} ${stop.total === 1 ? "puzzle" : "puzzles"} solved`)
             : `${stop.kind === "repair" ? "Repair" : "Review"}: ${stop.topic}`;
         const adaptive = stop.kind === "repair" || stop.kind === "review";
         const extra = detail?.(stop);

@@ -14,11 +14,11 @@
  * Phones get the logo and the account area; the places move to the bottom
  * tab bar (TabBar.astro). Static except AccountArea and the small script.
  */
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Route } from "lucide-react";
 import { SITE } from "../../config/site";
 import { AccountArea, type SiteLessonRef } from "./SiteChrome";
 import type { ProgressEvent } from "../../core/contracts/events";
-import { COURSES_LABEL, LEARN_PLACES, PLAY_PLACES, SITE_PLACES, STUDY_PLACE, isActivePlace, isLearnPath } from "./nav";
+import { COURSES_LABEL, LEARN_PLACES, PATH_PLACE, PLAY_PLACES, SITE_PLACES, STUDY_PLACE, isActivePlace, isLearnPath } from "./nav";
 import { SECTION_ICON, sectionClass } from "../ui/section";
 import { lessonNoun } from "../../core/lesson-numbers";
 import { cn } from "@/lib/utils";
@@ -55,6 +55,13 @@ const here = "text-foreground after:absolute after:inset-x-3 after:-bottom-[0.81
       <div class="relative" data-glide-root>
         <span data-glide aria-hidden="true"></span>
         <ul class="flex items-center gap-1">
+          <li>
+            <a href={PATH_PLACE.href} aria-current={isActivePlace(PATH_PLACE, currentPath) ? current(PATH_PLACE.href) ?? "true" : undefined}
+              class={cn(item, "nav-path font-semibold text-primary hover:text-primary", isActivePlace(PATH_PLACE, currentPath) && [here, "after:bg-primary"])} data-glide-item>
+              <Route className="size-4" strokeWidth={2.25} aria-hidden="true" />
+              {PATH_PLACE.label}
+            </a>
+          </li>
           <li class="relative" data-courses>
             <button
               type="button"

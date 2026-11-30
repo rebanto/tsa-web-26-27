@@ -149,4 +149,10 @@ const allLabel = lesson.section === "ethics" ? "All cases" : `All ${sectionName}
   };
   onEngineReady(render);
   getClientStore().subscribe(render);
+
+  // Deep-dive lessons (the intake's lesson length) open every How this works panel.
+  const profile = [...getClientStore().mineEvents()].reverse().find((e) => e.type === "profile.set");
+  if (profile?.type === "profile.set" && profile.depth === "deep") {
+    document.querySelectorAll<HTMLDetailsElement>("details.how").forEach((panel) => { panel.open = true; });
+  }
 </script>

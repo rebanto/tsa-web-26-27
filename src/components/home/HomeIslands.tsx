@@ -32,7 +32,7 @@ export function StartButton({ path, initialEvents, withSample = false, align = "
   // The engine's next stop may be a repair or practice, not only a lesson.
   const stop = engine?.final.next;
   const href = setup ? "/start/" : stop?.href ?? next?.url ?? "/profile/";
-  const label = setup ? "Start learning" : stop || next ? "Continue learning" : "See your profile";
+  const label = setup ? "Build my path" : stop || next ? "Continue my path" : "See your profile";
   const nextTitle = stop && engine ? stopTitle(stop, engine.catalog) : next?.title;
   const center = align === "center";
   return (
@@ -43,8 +43,8 @@ export function StartButton({ path, initialEvents, withSample = false, align = "
           <ArrowRight className="transition-transform duration-[120ms] ease-out group-hover:translate-x-0.5" aria-hidden="true" />
         </a>
         {withSample && (
-          <a className={cn(buttonVariants({ variant: "ghost" }), "px-2 text-muted-foreground hover:text-foreground")} href="#two-ways">
-            See it two ways
+          <a className={cn(buttonVariants({ variant: "ghost" }), "px-2 text-muted-foreground hover:text-foreground")} href={setup ? "#two-ways" : "/path/"}>
+            {setup ? "How it adapts" : "See my path"}
           </a>
         )}
       </div>

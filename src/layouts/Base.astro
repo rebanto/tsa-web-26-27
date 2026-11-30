@@ -18,6 +18,7 @@ import { lessons } from "../core/content";
 import { demoProgress } from "../core/demo-progress";
 import { IS_PREVIEW_BUILD } from "../config/build";
 import { SampleRibbon } from "../components/chrome/SiteChrome";
+import { DemoBar } from "../components/chrome/DemoBar";
 import SiteHeader from "../components/chrome/SiteHeader.astro";
 import SiteFooter from "../components/chrome/SiteFooter.astro";
 import TabBar from "../components/chrome/TabBar.astro";
@@ -91,7 +92,9 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
       </div>
     )}
     <script is:inline type="application/json" id="demo-progress" set:html={JSON.stringify(demoEvents).replace(/</g, "\\u003c")} />
+    <DemoBar client:load />
     <SiteHeader siteLessons={siteLessons} currentPath={currentPath} demoEvents={demoEvents} />
+    <div class="path-strip-slot"><EngineRailLoader client:idle /></div>
     <SampleRibbon client:idle />
     {runningHead && <LessonBar runningHead={runningHead} currentPath={currentPath} />}
     <slot name="masthead" />
@@ -99,7 +102,6 @@ const pageSection = area === "practice" || isPuzzlePlay ? "play" : area || "home
       <slot />
     </main>
     <SiteFooter><slot name="footer" /></SiteFooter>
-    <EngineRailLoader client:idle />
     <TabBar currentPath={currentPath} lessonCounts={lessonCounts} />
   </body>
 </html>

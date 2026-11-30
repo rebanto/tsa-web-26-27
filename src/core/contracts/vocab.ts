@@ -103,6 +103,10 @@ export type AiUse = z.infer<typeof AiUse>;
 export const MATH_COMFORT = ["low", "ok", "high"] as const;
 export const MathComfort = z.enum(MATH_COMFORT);
 export type MathComfort = z.infer<typeof MathComfort>;
+/** How long each lesson runs (/start/): short keeps extras closed, deep opens them and adds math-heavy extras. */
+export const DEPTHS = ["quick", "standard", "deep"] as const;
+export const Depth = z.enum(DEPTHS);
+export type Depth = z.infer<typeof Depth>;
 export const Grade = z.union([z.literal(9), z.literal(10), z.literal(11), z.literal(12)]);
 export type Grade = z.infer<typeof Grade>;
 
