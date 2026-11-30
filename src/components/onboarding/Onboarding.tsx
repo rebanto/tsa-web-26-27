@@ -16,7 +16,7 @@ import { latestProfile } from "../../core/engine/knowledge";
 import {
   createLearningPlan, PACES, readLearningPlan, saveLearningPlan, subscribeLearningPlan, type Pace,
 } from "../../core/onboarding";
-import { Button, buttonVariants } from "../ui/button";
+import { Button } from "../ui/button";
 import { Choice } from "./choice";
 import { Placement, pickItem } from "./Placement";
 import { Reveal } from "./Reveal";
@@ -229,7 +229,7 @@ export function Onboarding() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
               {step === 0
-                ? <a className={buttonVariants({ variant: "ghost" })} href="/">Back to home</a>
+                ? <span />
                 : <Button variant="ghost" onClick={() => goTo(step - 1)}>Back</Button>}
               {step < 6 ? (
                 <Button disabled={!complete[step]} onClick={() => goTo(step + 1)}>Continue <ArrowRight aria-hidden="true" /></Button>
