@@ -158,3 +158,21 @@ describe("demo switch", () => {
     expect(PLAN_KEY).toBe(ONBOARDING_KEY);
   });
 });
+
+describe("engine speed", () => {
+  it("replays a long history quickly enough for every page load", () => {
+    const events: ProgressEvent[] = [profile()];
+    let at = T0;
+    for (const lesson of catalog.lessons) {
+      lesson.checks.forEach((check, i) => events.push(answer(lesson.id, check.id, (i + lesson.order) % 3 !== 0, (at += 60_000))));
+      events.push({ type: "lesson.completed", at: (at += 60_000), lessonId: lesson.id, section: lesson.section });
+    }
+    const start = performance.now();
+    const t = timeline(catalog, events);
+    const ms = performance.now() - start;
+    expect(events.length).toBeGreaterThan(150);
+    expect(t.final.lessons.done).toBe(catalog.lessons.length);
+    // A whole course (about 170 events) must replay well under a second, even on a school laptop.
+    expect(ms).toBeLessThan(400);
+  });
+});
