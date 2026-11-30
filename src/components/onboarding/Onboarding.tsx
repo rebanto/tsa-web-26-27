@@ -17,6 +17,7 @@ import {
   createLearningPlan, PACES, readLearningPlan, saveLearningPlan, subscribeLearningPlan, type Pace,
 } from "../../core/onboarding";
 import { Button } from "../ui/button";
+import { switchDemo } from "../../core/demo-switch";
 import { Choice } from "./choice";
 import { Placement, pickItem } from "./Placement";
 import { Reveal } from "./Reveal";
@@ -130,6 +131,13 @@ export function Onboarding() {
     goTo(item ? 7 : 8);
   }
 
+  /** TSA demo: leave the intake for the returning student's account and path. */
+  function backToReturning() {
+    if (getClientStore().hasOwnWork() && !window.confirm("Switch to the returning student? Your answers here will be replaced.")) return;
+    switchDemo("returning");
+    window.location.assign("/path/");
+  }
+
   function toggleGoal(goal: Goal) {
     const current = answers.goals ?? [];
     set("goals", GOALS.filter((g) => (g === goal ? !current.includes(g) : current.includes(g))));
@@ -229,7 +237,7 @@ export function Onboarding() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
               {step === 0
-                ? <span />
+                ? <Button variant="ghost" onClick={backToReturning}>Back to returning student</Button>
                 : <Button variant="ghost" onClick={() => goTo(step - 1)}>Back</Button>}
               {step < 6 ? (
                 <Button disabled={!complete[step]} onClick={() => goTo(step + 1)}>Continue <ArrowRight aria-hidden="true" /></Button>
