@@ -6,8 +6,8 @@
  *   sheet on phones), each with its question and lesson count.
  * - Labs and Arena: explore bigger mechanisms; play quick games.
  * - Cheat sheet: every takeaway and term (study aid, in the header).
- * - Philosophy and TSA: why the site works this way, and the event paperwork
- *   with references (right side of the header).
+ * - Philosophy and TSA documentation: why the site works this way, and the
+ *   event paperwork with references (right side of the header).
  * - Profile: your progress, XP and badges.
  */
 import type { Section } from "../../core/contracts/vocab";
@@ -45,7 +45,7 @@ export const STUDY_PLACE: Place = { href: "/cheat-sheet/", label: "Cheat sheet",
 /** About the site, at the header's right edge. */
 export const SITE_PLACES: Place[] = [
   { href: "/philosophy/", label: "Philosophy", line: "How we teach and who made the site" },
-  { href: "/tsa/", label: "TSA", also: ["/references/"], line: "Event paperwork, references and work log" },
+  { href: "/tsa/", label: "TSA documentation", also: ["/references/"], line: "Webmaster forms and references" },
 ];
 
 /** Your own path, built by the engine: the first place in every nav. */

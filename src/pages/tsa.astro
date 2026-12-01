@@ -1,43 +1,46 @@
 ---
 /**
- * TSA: the Webmaster event's forms, one row each, with where it stands and
- * how to open it. The References tab (/references/) holds every source.
+ * TSA documentation: the Webmaster event's forms, one row each, with its
+ * status and how to open it. The References tab (/references/) holds every source.
  * Nothing here claims a signature, permission or approval we don't have.
  */
-import { Check, CircleDashed, Download, FileClock, PencilLine } from "lucide-react";
+import { Check, CircleDashed, Download } from "lucide-react";
 import Base from "../layouts/Base.astro";
 import TsaTabs from "../components/tsa/TsaTabs.astro";
-import log from "../../docs/webmaster/plan-of-work-log.md?raw";
 import { badgeVariants } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import { typeClass } from "../components/ui/type";
 import { cn } from "@/lib/utils";
 
-const entries = [...log.matchAll(/^\| \d{4}-\d{2}-\d{2} \|/gm)].length;
-
-type Status = "live" | "progress" | "draft" | "waiting";
-const STATUS: Record<Status, { label: string; variant: "default" | "secondary" | "outline"; icon: typeof Check }> = {
+type Status = "live" | "waiting";
+const STATUS: Record<Status, { label: string; variant: "default" | "outline"; icon: typeof Check }> = {
   live: { label: "Live", variant: "default", icon: Check },
-  progress: { label: "In progress", variant: "secondary", icon: FileClock },
-  draft: { label: "Draft", variant: "secondary", icon: PencilLine },
   waiting: { label: "Waiting on advisor", variant: "outline", icon: CircleDashed },
 };
 
-const forms: { title: string; status: Status; note: string; action?: { label: string; href: string; download?: boolean } }[] = [
+const forms: { title: string; status: Status; note: string; action: { label: string; href: string; download?: boolean } }[] = [
   { title: "Reference page", status: "live", note: "Every source and credit.", action: { label: "Open References", href: "/references/" } },
-  { title: "Plan of Work Log", status: "progress", note: `${entries} entries so far.`, action: { label: "Download", href: "/plan-of-work-log.md", download: true } },
-  { title: "Resources and AI Reflection", status: "draft", note: "Being rewritten in our own words. Four pages max." },
-  { title: "Student Copyright Checklist", status: "waiting", note: "Posted here once signed. One page max." },
-  { title: "Written permissions", status: "waiting", note: "Posted here if the rights review needs any." },
+  {
+    title: "Resources and AI Reflection",
+    status: "live",
+    note: "How we used and checked AI during development.",
+    action: { label: "Download AI reflection (PDF)", href: "/tsa/resources-and-ai-reflection.pdf", download: true },
+  },
+  {
+    title: "Student Copyright Checklist",
+    status: "waiting",
+    note: "Includes the students’ responses.",
+    action: { label: "Download copyright checklist (PDF)", href: "/tsa/student-copyright-checklist.pdf", download: true },
+  },
 ];
 ---
 
-<Base title="TSA" description="Our TSA High School Webmaster forms and references." runningHead={{ full: "TSA · Show Your Work", short: "TSA" }}>
+<Base title="TSA documentation" description="Download our TSA High School Webmaster forms and browse our references." runningHead={{ full: "TSA documentation · Show Your Work", short: "TSA documentation" }}>
   <div data-ui class="flex flex-col gap-8">
     <header class="flex flex-col gap-6">
       <div class="flex max-w-[44rem] flex-col gap-3">
-        <h1 class={typeClass.title}>TSA Webmaster</h1>
-        <p class={typeClass.lead}>Our forms for the 2026 to 2027 High School Webmaster event.</p>
+        <h1 class={typeClass.title}>TSA documentation</h1>
+        <p class={typeClass.lead}>Forms and references for the 2026–27 High School Webmaster event.</p>
       </div>
       <TsaTabs current="forms" />
     </header>
@@ -54,11 +57,9 @@ const forms: { title: string; status: Status; note: string; action?: { label: st
               </div>
               <p class="text-sm text-muted-foreground">{note}</p>
             </div>
-            {action && (
-              <a class={cn(buttonVariants({ variant: "outline" }), "w-fit shrink-0")} href={action.href} download={action.download || undefined}>
-                {action.download && <Download aria-hidden="true" />}{action.label}
-              </a>
-            )}
+            <a class={cn(buttonVariants({ variant: "outline" }), "w-fit shrink-0")} href={action.href} download={action.download || undefined}>
+              {action.download && <Download aria-hidden="true" />}{action.label}
+            </a>
           </li>
         );
       })}
